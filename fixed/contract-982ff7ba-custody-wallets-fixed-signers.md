@@ -27,18 +27,6 @@ action: Before any owner moves its account to real code, have two owners sign a 
   whose owners can change.
 evidence_level: bytecode
 checks:
-- id: sender-tx
-  tx: '0xbab592b353e594187730f25193bd88ef1d85be5699c046da4e387aae4459a01f'
-  to: '0x982ff7ba2626fad84c5a53ea7abb7cc12d572edd'
-  ok: true
-  says: "the latest payment; 0xbd690d11 sent it"
-  for: [notes]
-- id: sender-tx-first
-  tx: '0xd225a05ce7f79208dc5c8515ebb6690487332899b066ed586d84a5dc585c4d03'
-  to: '0x982ff7ba2626fad84c5a53ea7abb7cc12d572edd'
-  ok: true
-  says: "the first payment; 0xbd690d11 sent it"
-  for: [notes]
 - id: recover
   bytecode: '0x982ff7ba2626fad84c5a53ea7abb7cc12d572edd'
   has: 8281526020019450505050506020604051602081039080840390855afa1580156111ed573d6000803e3d6000fd5b505050602060405103518282815181106112
@@ -175,8 +163,6 @@ This wallet pays out only when two owners sign with ECDSA; the owner list was fi
 
 Unverified code, same hash as the parent card's wallet. The spend function requires the signature count to equal signerNum (slot 4), hashes the payout with the nonce (slot 3), calls ecrecover with all remaining gas, and for each recovered address requires an owner flag in the mapping at slot 1 ('Signer must be the owner.'). The owner mapping is written only by initialize, which reverts once slot 0 is set. This address's owners are not listed: they are visible only in its initialize call.
 
-Who sends: the code takes a payment from any account, but one account, 0xbd690d11, sent all 24 payments this wallet had made by 2026-12-28. Customers never receive or send the signatures, so the keys' owners can vouch in their own transaction: covered (the census on #6156).
-
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 139 addresses run this code.
@@ -193,4 +179,3 @@ Who sends: the code takes a payment from any account, but one account, 0xbd690d1
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: who sends the payments is checked; stays covered (the census on #6156).

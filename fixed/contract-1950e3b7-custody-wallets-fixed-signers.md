@@ -27,18 +27,6 @@ action: Before any owner moves its account to real code, have two owners sign a 
   whose owners can change.
 evidence_level: bytecode
 checks:
-- id: sender-tx
-  tx: '0xdd143403b77816759a562dad9ae08345fdde7b91703d756b4fba9e07d9dbe704'
-  to: '0x1950e3b73e8e1a7eacbc1e25c6767a79c7eb1fc8'
-  ok: true
-  says: "the latest payment; 0x0d4165f7 sent it"
-  for: [notes]
-- id: sender-tx-first
-  tx: '0x65379f2196c25a2b86817e853c8ba22ad7ec8dfa6f562f1ccefb9c3d9675c3a1'
-  to: '0x1950e3b73e8e1a7eacbc1e25c6767a79c7eb1fc8'
-  ok: true
-  says: "the oldest of its 1,000 latest payments; 0x0d4165f7 sent it"
-  for: [notes]
 - id: recover
   bytecode: '0x1950e3b73e8e1a7eacbc1e25c6767a79c7eb1fc8'
   has: 8281526020019450505050506020604051602081039080840390855afa1580156111ed573d6000803e3d6000fd5b505050602060405103518282815181106112
@@ -210,8 +198,6 @@ This wallet pays out only when two owners sign with ECDSA; owners were fixed at 
 
 Unverified code, read from bytecode and a decompiler. The spend functions (0x0adcf464 for ETH/tokens, 0x98ad68a7 for NFTs) need signerNum signatures, recover each with the ecrecover precompile, require the address to be an owner in the mapping at slot 1, and send. That mapping is written only by initialize, which reverts once the flag in slot 0 is set. Same code hash as the parent card's wallet; this address has its own owners and counter.
 
-Who sends: the code takes a payment from any account, but one account, 0x0d4165f7, sent its 1,000 latest payments, read on 2026-12-28. Customers never receive or send the signatures, so the keys' owners can vouch in their own transaction: covered (the census on #6156).
-
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 139 addresses run this code.
@@ -228,4 +214,3 @@ Who sends: the code takes a payment from any account, but one account, 0x0d4165f
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: who sends the payments is checked; stays covered (the census on #6156).

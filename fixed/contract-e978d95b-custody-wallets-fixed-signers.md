@@ -27,18 +27,6 @@ action: Before every owner moves its account to real code, have one owner sign a
   whose owners can change.
 evidence_level: bytecode
 checks:
-- id: sender-tx
-  tx: '0x62eb0806a973a94386ce5d94a815894232cc592e0ba0bd9a13b1ecfa0dfcabe0'
-  to: '0xe978d95b437d75826aba2ed1a0bdb534f173e28c'
-  ok: true
-  says: "the latest payment; 0xc4a9f478 sent it"
-  for: [notes]
-- id: sender-tx-first
-  tx: '0x80f6b7d5707b287a5b2d22aca4b3aba025806c04d4d28f9a0163f1e87d3128d4'
-  to: '0xe978d95b437d75826aba2ed1a0bdb534f173e28c'
-  ok: true
-  says: "the first payment; 0xc4a9f478 sent it"
-  for: [notes]
 - id: recover
   bytecode: '0xe978d95b437d75826aba2ed1a0bdb534f173e28c'
   has: 8281526020019450505050506020604051602081039080840390855afa1580156111ed573d6000803e3d6000fd5b505050602060405103518282815181106112
@@ -220,8 +208,6 @@ This wallet pays out when one of its owners signs with ECDSA. Owners are fixed a
 
 Unverified code, same hash as the parent card's wallet (0x523d67...7693). The spend function (0x0adcf464; 0x98ad68a7 for NFTs) requires the number of signatures to equal signerNum (slot 4, 1 at the block), hashes the payout with the nonce (slot 3), calls the ecrecover precompile with all remaining gas and requires each recovered address to be an owner (mapping at slot 1). The mapping is written only by initialize, which reverts once the flag in slot 0 is set. Here the factory 0x606675C9d1B5beb71D456153750ea6a6Ba1A5e0D created the wallet and called initialize in the same transaction 0x6529b5ba8f7f083ad5751307ec0900784071cd9431f25f45ac98c65b4ccf57ff (May 2022) with signerNum 1 and four owners in its calldata; unlike the parent card (2 signatures), one owner suffices here.
 
-Who sends: the code takes a payment from any account, but one account, 0xc4a9f478, sent all 54 payments this wallet had made by 2026-12-28. Customers never receive or send the signatures, so the keys' owners can vouch in their own transaction: covered (the census on #6156).
-
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 139 addresses run this code.
@@ -236,4 +222,3 @@ Who sends: the code takes a payment from any account, but one account, 0xc4a9f47
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: who sends the payments is checked; stays covered (the census on #6156).

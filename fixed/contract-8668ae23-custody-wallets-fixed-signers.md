@@ -27,18 +27,6 @@ action: Before any owner moves its account to real code, have two owners sign a 
   whose owners can change.
 evidence_level: bytecode
 checks:
-- id: sender-tx
-  tx: '0xf58f4a1f1175e81497b17c5681d19c6d3a969f8a27cc2fb4796f733fe80cda50'
-  to: '0x8668ae237a1ce6ec475a1ca19b1415e56912f025'
-  ok: true
-  says: "the latest payment; 0xee27d289 sent it"
-  for: [notes]
-- id: sender-tx-first
-  tx: '0x8e57de0e9d8e7ab63d5a887fc79a5c8c901637f42cbad4c366e4fc18519b07f4'
-  to: '0x8668ae237a1ce6ec475a1ca19b1415e56912f025'
-  ok: true
-  says: "the first payment; 0xee27d289 sent it"
-  for: [notes]
 - id: recover
   bytecode: '0x8668ae237a1ce6ec475a1ca19b1415e56912f025'
   has: 8281526020019450505050506020604051602081039080840390855afa1580156111ed573d6000803e3d6000fd5b505050602060405103518282815181106112
@@ -175,8 +163,6 @@ This wallet pays out only when two of its owners sign with ECDSA. Owners are fix
 
 Unverified code, same code hash as contract-14a63554. The spend function (0x0adcf464; 0x98ad68a7 for NFTs) requires the signature count to equal signerNum (slot 4), calls the ecrecover precompile with all remaining gas, and for each recovered address requires it to be an owner in the mapping at slot 1. The owner mapping is written only by initialize, which reverts once slot 0 holds the initialized flag. No ERC-1271 selector, no delegatecall.
 
-Who sends: the code takes a payment from any account, but one account, 0xee27d289, sent all 157 payments this wallet had made by 2026-12-28. Customers never receive or send the signatures, so the keys' owners can vouch in their own transaction: covered (the census on #6156).
-
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 139 addresses run this code.
@@ -193,4 +179,3 @@ Who sends: the code takes a payment from any account, but one account, 0xee27d28
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: who sends the payments is checked; stays covered (the census on #6156).

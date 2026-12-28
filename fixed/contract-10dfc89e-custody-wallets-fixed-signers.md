@@ -27,18 +27,6 @@ action: Before any owner moves its account to real code, have two owners sign a 
   whose owners can change.
 evidence_level: bytecode
 checks:
-- id: sender-tx
-  tx: '0xc6abefdb3eeb78bdac2ab87ccae54c086fa812b167257e6fd41b2354e79d3fda'
-  to: '0x10dfc89e374750c9916bb777e8fbc7f8f9fcc36e'
-  ok: true
-  says: "the latest payment; 0x0d4165f7 sent it"
-  for: [notes]
-- id: sender-tx-first
-  tx: '0x5a2a4e63b3edae2a8696198f4303cc83499bd178b1bff198ceb0c47d76212da6'
-  to: '0x10dfc89e374750c9916bb777e8fbc7f8f9fcc36e'
-  ok: true
-  says: "the first payment; 0x0d4165f7 sent it"
-  for: [notes]
 - id: recover
   bytecode: '0x10dfc89e374750c9916bb777e8fbc7f8f9fcc36e'
   has: 8281526020019450505050506020604051602081039080840390855afa1580156111ed573d6000803e3d6000fd5b505050602060405103518282815181106112
@@ -169,8 +157,6 @@ This wallet pays out only when two owners sign with ECDSA. No function changes t
 
 Unverified code (decompiled and disassembled), the same code hash as the card for 0x14a6…6fdba. The spend functions (0x0adcf464 for ETH and tokens, 0x98ad68a7 for NFTs) require as many signatures as signerNum (2 here), recover each with the ecrecover precompile and all remaining gas, require each recovered address to be flagged as owner ('Signer must be the owner.') and not repeated, then increment spendNonce and pay. The owner flags are written only by initialize, which reverts once initialized.
 
-Who sends: the code takes a payment from any account, but one account, 0x0d4165f7, sent all 495 payments this wallet had made by 2026-12-28. Customers never receive or send the signatures, so the keys' owners can vouch in their own transaction: covered (the census on #6156).
-
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 139 addresses run this code.
@@ -187,4 +173,3 @@ Who sends: the code takes a payment from any account, but one account, 0x0d4165f
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: who sends the payments is checked; stays covered (the census on #6156).
