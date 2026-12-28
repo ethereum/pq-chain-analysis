@@ -352,6 +352,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at block 26,600,000. The card's one open question (Is the path live?) is answered: the operate path exists but the pool's admin has paused the vault's user operations on both sides. The pool's per-user supply and borrow words carry allowed flag 0 at the block; LogPauseUser events pin the pauses to block 21,374,547 (both sides) and block 26,371,133 (borrow set again, supply unchanged); the perfect-operation gates revert for a paused user; the last LogOperate (21,370,681) predates the pauses. Unpausing routes through the pool's fallback, which accepts only a DEX-factory global or per-dex auth, and Fluid's InstaTimelock holds a global auth on the DEX factory. The forged-report exposure is therefore held shut by one known operator's setting, so the card re-rates MEDIUM to LOW by rubric step 3 (#1838)."
   claims: "1b85d3a7debd5f41fb56aadd9070e4f2497b9086b13471ae5c66fe5cf9992706"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The pause also refuses withdrawals while positions are inside, so the path counts as open; the oracle changes by a governance vote: MEDIUM."
+  claims: "56d63a9432ee86a1dd43f5dab95e2bae939c0baace869c19ebd07e7284a8f58d"
 related: []
 ---
 

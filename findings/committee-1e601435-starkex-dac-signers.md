@@ -111,7 +111,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Myria's exchange is frozen and refuses state updates; only its governor can unfreeze it; users leave with escape, which needs no committee."
+  claims: "174fee34420650dcd0bc7fa9d5f0be62566181a818ce79ccb480878976781ffb"
 related: []
 ---
 

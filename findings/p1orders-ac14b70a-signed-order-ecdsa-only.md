@@ -197,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: An open order counts by ecrecover alone, but the perpetual is in final settlement: trade() reverts at the block and only an upgrade reopens it. LOW. Every check re-ran."
   claims: "b4ca09670ea29cba083ba4782c4696e7ca0b15dab20e5384f5642d3ee410a2a8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Final settlement refuses every trade, only the 2-signature admin can upgrade the perpetual, and users withdraw by their own call."
+  claims: "dde538f676313e07f08d1543fd2900bbcec0e97286865356df1b41e50b6d8a10"
 related:
 - p1orders-3ea6f88e-signed-order-ecdsa-only
 - p1inverseorders-1d3cccee-signed-order-ecdsa-only
