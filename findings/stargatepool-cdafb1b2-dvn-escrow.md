@@ -331,6 +331,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: assetIds(pool) is 0 and setAssetId keeps both maps in step, so nothing routes to it today; the owner can register it, and four forged DVN keys would then pay: LOW."
   claims: "5a730d29a770a055b293282edb3d4d8ad29ab16383b45ed2b93aea8be7e07c66"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The pool tracks 8.7080 METIS and owes its own providers 0.3055; the rest is owed on Metis and has no way back, so the closed route counts as open: MEDIUM."
+  claims: "0c0fb8fa3486c8a41eb2297ebbbd1692c6bcef9ae63891dd19e73b28fb0e825a"
 related:
 - tokenmessaging-6d6620ef-dvn-escrow
 - dvn-589dedbd-ecdsa-signer-quorum
