@@ -227,12 +227,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All deposit paths require the initialized signer via ECDSA.recover; pinned reads establish the code-free signer and its owner-controlled proxy upgrade path, with no duplicate listed."
   claims: "daf22bb0123742d433d9d4534613a247dc809babde482bd092fbf3364c4c6fb8"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Bridge users lose the signed deposit; payouts are the owner's direct call with no signature, shown by the exit check"
-  claims: "db067f851a09ec1139740349d3c6b33c8ff96380922d1725ee9a3cc04f82f819"
 related: []
 ---
 

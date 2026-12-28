@@ -333,12 +333,6 @@ reviews:
     if its account takes real code referral mints revert until the proxy admin upgrades. Mints without a referrer
     keep working, referrers withdraw their commissions by their own call. Its two EIP-1167 clones are their own
     fixed-signer rows. Refuter agrees; Claude read the sheet.'
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Buyers lose the referral mint; owner, platform and referrers withdraw their balances with no signature, shown by the exit check"
-  claims: "fbddde0c15a0c5dc7de1d3ca68f196d19105a1f9b3d96fb23fc17bc9c757420b"
 related: []
 ---
 

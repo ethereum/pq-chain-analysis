@@ -177,12 +177,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks that pass on the node: the affiliate signer is fixed in initialize (the verified source has no other write to affiliateSigner), is recovered only for referral mints, and the sale is minted out but can still be reopened. PQ-17, INFORMATIONAL and liveness follow the rules."
   claims: "bdf49a167bcb4ab91990b7a9386994c22bb09638b04a38a953bca89adbac82f7"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Buyers lose the referral mint; owner, platform and referrers withdraw their balances with no signature, shown by the exit check"
-  claims: "02e804d633c542715b0627f40e39111cf488300fbf7f7864055ec45a40eb7761"
 related: []
 ---
 

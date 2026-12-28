@@ -150,6 +150,14 @@ checks:
   - what
   - justification
   - notes
+- id: "deposit"
+  tx: "0xb1cb132a5c131d75a835f8534791088d95aae5470adea29c1bfc0cd1138134a9"
+  to: "0x342bf88482af5e58c8e2868cd8366d4e571c0a21"
+  ok: true
+  says: "a claimer's deposit went to the operator's own account, not to this contract"
+  for:
+  - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -189,7 +197,7 @@ The router forwards each deposit claim to the eNAT Burn token, which mints bENAT
 
 ### Mechanism
 
-Unverified code. The router pushes the constant 0x342bf884…0a21 and compares the address the ecrecover precompile returns with it. claimDeposit calls the eNAT Burn token 0x56d0…f064 with selector 2b681307 and batchClaimDeposit with f7568d1a. The token dispatches 2b681307 to its own claim function, recovers a signature itself, compares it with the same constant and reverts 2e53e0ff otherwise; each claim mints bENAT (Transfer from zero). Neither contract has an ERC-1271 selector, a setter or a proxy. Claims are sent by relayers. The router holds no ETH and no bENAT. Amended text: bridge users need the key's signature and lose the deposit claim when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+Unverified code. The router pushes the constant 0x342bf884…0a21 and compares the address the ecrecover precompile returns with it. claimDeposit calls the eNAT Burn token 0x56d0…f064 with selector 2b681307 and batchClaimDeposit with f7568d1a. The token dispatches 2b681307 to its own claim function, recovers a signature itself, compares it with the same constant and reverts 2e53e0ff otherwise; each claim mints bENAT (Transfer from zero). Neither contract has an ERC-1271 selector, a setter or a proxy. Claims are sent by relayers. The router holds no ETH and no bENAT. Amended text: bridge users need the key's signature and lose the deposit claim when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). A claimer first sends the eNAT to the operator's own account, which can send it back by a plain transfer, with or without code: a refused claim leaves the deposit with the operator, not locked here.
 
 ### Checks
 
@@ -204,3 +212,4 @@ Unverified code. The router pushes the constant 0x342bf884…0a21 and compares t
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: said where a claimer's deposit sits when the claim is refused (#6011).

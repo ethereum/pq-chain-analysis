@@ -166,12 +166,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source confirms redemption and withdraw require ECDSA.recover == constant _key with no setter, and owner-only dealRedemption/dealWithdrawIncome pay any recipient, so an INFORMATIONAL PQ-17 migration notice with liveness impact fits the rules."
   claims: "f1322ff3febff92b1c16934a5abbe6b6c9a1e2f40d58cb059b748f36919f7ab7"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Users bring the signature; the owner can pay them directly in what the pool can send; its USDT is stuck whatever the key does, shown by a call"
-  claims: "f5ea18cad2d9a28e830fff004809e71df7b9f42d255f326bd810edf55bb462e1"
 related: []
 ---
 

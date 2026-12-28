@@ -110,6 +110,14 @@ checks:
   - what
   - justification
   - notes
+- id: "deposit"
+  tx: "0xb6961411cabce7adf3eb6c5b027e1724bf5eeaa6ce2edbbf41a9263735d8b7cd"
+  to: "0x342bf88482af5e58c8e2868cd8366d4e571c0a21"
+  ok: true
+  says: "a claimer's deposit went to the operator's own account, not to this contract"
+  for:
+  - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -147,7 +155,7 @@ Its wrap functions accept an item only with a signature recovered to the operato
 
 ### Mechanism
 
-Unverified code, read from the disassembly and the decompiler. wrap(uint256,bytes32,bytes) (0xdf176317) checks that the signed item names the caller, the token and an unexpired deadline, hashes it under EIP-712 ('eNAT Wrapped'), recovers the signer with an all-gas staticcall to address 1, and at 0x1289 compares it with the PUSH32 constant 0x342bf88482af5e58c8e2868cd8366d4e571c0a21; a match jumps to 0x12da, a mismatch reverts with 0x2e53e0ff. The batch entry 0xca93aae9 runs the same check (every recovery in the traced window, 411 in 49 transactions, returned 0x342b...0a21). The constant has no setter and the code is not a proxy. The contract holds no ETH or tokens at the block. Amended text: holders need the key's signature and lose the wrap when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+Unverified code, read from the disassembly and the decompiler. wrap(uint256,bytes32,bytes) (0xdf176317) checks that the signed item names the caller, the token and an unexpired deadline, hashes it under EIP-712 ('eNAT Wrapped'), recovers the signer with an all-gas staticcall to address 1, and at 0x1289 compares it with the PUSH32 constant 0x342bf88482af5e58c8e2868cd8366d4e571c0a21; a match jumps to 0x12da, a mismatch reverts with 0x2e53e0ff. The batch entry 0xca93aae9 runs the same check (every recovery in the traced window, 411 in 49 transactions, returned 0x342b...0a21). The constant has no setter and the code is not a proxy. The contract holds no ETH or tokens at the block. Amended text: holders need the key's signature and lose the wrap when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). A claimer first sends the eNAT to the operator's own account, which can send it back by a plain transfer, with or without code: a refused claim leaves the deposit with the operator, not locked here.
 
 ### Checks
 
@@ -162,3 +170,4 @@ Unverified code, read from the disassembly and the decompiler. wrap(uint256,byte
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: said where a claimer's deposit sits when the claim is refused (#6011).

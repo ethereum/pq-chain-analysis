@@ -215,12 +215,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawMEV requires ECDSA.recover == operateSigner (WithdrawMEV.sol:1421,1439), set only in the constructor (1406); signer has no code at the block"
   claims: "c43a2b2051eac833990792660176b95ea818bebb722a62a8099698e5cb30278a"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Payees bring the signature and lose the signed withdrawal; the one live owner can pay the whole balance to anyone, shown by a call, so nothing locks"
-  claims: "92cc6d070ccf99c7bc23f2f149bd664639c265252b24bf168bea5a45b9f0b5cb"
 related: []
 ---
 
