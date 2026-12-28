@@ -2,9 +2,9 @@
 id: validatormanagercontract-5d0c75fa-rotate-signer-before-migrating
 format: 2
 title: A validator key must be replaced before its account moves to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
-justification: A validator on real code stops counting; rotateValidators needs the validators' signatures.
+justification: 'If the one validator takes real code, its approvals stop; users can''t make it vouch, and only it signs a new one in.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Replace the validator key with rotateValidators before moving that validator's account to real code.
 evidence_level: source
 checks:
@@ -131,6 +132,16 @@ checks:
   says: the validator account has sent no transaction
   for:
   - notes
+- id: "who-sends"
+  source: "0x5d0c75fa055549ff4fe9e38928c8b1d82ffff895"
+  file: "ValidatorManagerContract.sol"
+  line: 312
+  has: "function checkThreshold(bytes32 _message, uint256[] memory _signersIndexes, uint8[] memory _v, bytes32[] memory _r, bytes32[] memory _s) public view {"
+  says: "anyone can have the validator's signatures checked"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -165,7 +176,7 @@ related: []
 
 ## What happens
 
-The contract changes its validator set when validators holding two thirds of the power sign with ECDSA. The one validator read holds all the power. If its account takes real code, its signature stops counting.
+Validators holding two thirds of the power sign approvals and set changes with ECDSA here; one validator holds all the power. If its account takes real code, both stop, and whoever needs an approval can't make it vouch. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -175,7 +186,7 @@ The contract changes its validator set when validators holding two thirds of the
 
 ### Mechanism
 
-ecdsa and whole show checkThreshold recovering each signature with ECDSA and requiring the listed validator. rotate shows rotateValidators installing a new set; setter-whole shows it checks the threshold first. vals, powers, total, thr-num, thr-den, nonce-state, vcode and vnonce give the state read.
+ecdsa and whole show checkThreshold recovering each signature with ECDSA and requiring the listed validator. rotate shows rotateValidators installing a new set; setter-whole shows it checks the threshold first. vals, powers, total, thr-num, thr-den, nonce-state, vcode and vnonce give the state read. checkThreshold is open to any caller, who brings the signatures. No contract that relies on this address was found. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). 
 
 ### Checks
 
@@ -186,3 +197,4 @@ ecdsa and whole show checkThreshold recovering each signature with ECDSA and req
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

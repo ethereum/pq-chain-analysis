@@ -4,7 +4,7 @@ format: 2
 title: Collection factory stops if its one-time signer key moves to real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the signer key's account takes real code; the key can be set once and never replaced.
+justification: 'If the key takes real code, creators lose new collections and can''t make it vouch; it can''t be set again.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -19,10 +19,12 @@ contract:
   upgradeable: 'no'
 value:
   usd: 13
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Keep the signer key's account free of real code (an EIP-7702 delegation keeps working) while this factory
   should create collections.
 evidence_level: bytecode
@@ -172,6 +174,15 @@ checks:
   says: setContractActive() refuses a caller without the admin role
   for:
   - what
+- id: "who-sends"
+  tx: "0x9652dcf03d2b1071432ca23e5996ba67dcddc7eca1006190312534b0c2ed944b"
+  to: "0x7176c8c1331379e573a4e1a35c711eb4f437b19b"
+  ok: true
+  says: "an account other than the key sent the signed creation, and it succeeded"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -211,7 +222,7 @@ related: []
 
 ## What happens
 
-This factory creates a new collection for a fee only with a signature from one stored signer key. The key can be set only once and is set, so if its account takes real code, no collection can be created. Creation is paused today, and the admin can resume it; it has created one collection, in 2024.
+This factory creates a collection for a fee only with a signature of one stored signer key, which can be set only once. If its account takes real code, none can be created and creators can't make it vouch. Creation is paused today, and the admin can resume it; it made one collection, in 2024.
 
 ## Evidence
 
@@ -222,7 +233,7 @@ This factory creates a new collection for a fee only with a signature from one s
 
 ### Mechanism
 
-Unverified code, read from the bytecode. The payable function 0x471f3281 (name, symbol, uri, signature, owner and four numbers) checks a signature through isValidSignature(uint256,uint256,bytes) (0xafe340c6): it hashes the message, recovers it with ecrecover (GAS STATICCALL to 0x01, all gas forwarded) and compares the result with the address in slot 2 (signer()); on mismatch it reverts 'Invalid sig'. It then checks a nonce against slot 7, takes a fee (0.007 or 0.015 ETH), CREATEs a clone and initializes it. setSigner (0x6c19e783) reverts 'Already set' when slot 2 is non-zero and is the only SSTORE to slot 2; signer() returns 0x32f3...c2cc, so the key cannot be replaced. The contract has no proxy or delegatecall. The signer key's account has no code and nonce 3. The real call at block 21,272,768 from 0x02a5...80ab created one collection; replaying its signature through isValidSignature from that sender at the block returns true.
+Unverified code, read from the bytecode. The payable function 0x471f3281 (name, symbol, uri, signature, owner and four numbers) checks a signature through isValidSignature(uint256,uint256,bytes) (0xafe340c6): it hashes the message, recovers it with ecrecover (GAS STATICCALL to 0x01, all gas forwarded) and compares the result with the address in slot 2 (signer()); on mismatch it reverts 'Invalid sig'. It then checks a nonce against slot 7, takes a fee (0.007 or 0.015 ETH), CREATEs a clone and initializes it. setSigner (0x6c19e783) reverts 'Already set' when slot 2 is non-zero and is the only SSTORE to slot 2; signer() returns 0x32f3...c2cc, so the key cannot be replaced. The contract has no proxy or delegatecall. The signer key's account has no code and nonce 3. The real call at block 21,272,768 from 0x02a5...80ab created one collection; replaying its signature through isValidSignature from that sender at the block returns true. The creator sends the call and brings the signature. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). 
 
 ### Checks
 
@@ -240,3 +251,4 @@ Unverified code, read from the bytecode. The payable function 0x471f3281 (name, 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

@@ -2,9 +2,9 @@
 id: beefyclient-6ed05baa-rotate-signer-before-migrating
 format: 2
 title: Snowbridge light client refuses validators whose accounts take real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
-justification: Updates stop if a third of validators take real code; each can rotate its BEEFY key first.
+justification: 'If a third of the validators take real code, updates stop and relayers can''t make one vouch; only signed sets rotate.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Ask Polkadot's validators to rotate their BEEFY keys before moving their accounts to real code; a signed
   commitment installs the next set.
 evidence_level: source
@@ -294,6 +295,16 @@ checks:
   says: a submitFinal call carries exactly the required number of proofs
   for:
   - notes
+- id: "who-sends"
+  source: "0x6ed05baa904df3de117ecfa638d4cb84e1b8a00c"
+  file: "src/BeefyClient.sol"
+  lines: [250, 251]
+  has: "external"
+  says: "submitInitial is open to any sender"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -342,7 +353,7 @@ related: []
 
 ## What happens
 
-It accepts Polkadot commitments signed with ECDSA by its stored validator set. A validator whose account takes real code stops counting; a third doing so stops updates. Not active at the block: any account can call submitInitial and submitFinal with a commitment signed by the stored set.
+It accepts Polkadot commitments signed with ECDSA by its stored validator set. If a third of them take real code, updates stop, and whoever sends one can't make a validator vouch. Snowbridge's gateway now names another client, so no money waits on this one. A 7702 delegation still works.
 
 ## Evidence
 
@@ -354,7 +365,7 @@ It accepts Polkadot commitments signed with ECDSA by its stored validator set. A
 
 ### Mechanism
 
-submitInitial (src/BeefyClient.sol 250-301) proves proof.account into vset.root (272, 580-587) and requires ECDSA.recover(commitmentHash, signature) == proof.account (280), newer than latestBeefyBlock (253), with a bitfield claiming computeQuorum(vset.length) = length - (length-1)/3 (286, 479-481). submitFinal (343-391) validates the ticket and calls verifyCommitment (366), which recovers every sampled proof the same way (518-520) and requires proofs.length == ticket.numRequiredSignatures (496-498); a next-session commitment checks the MMR leaf proof (374-375) and installs the next set from the leaf (379-383), so only a commitment signed by the stored set can replace it. At the block the set is id 3624 with 600 validators and root 0x8cf0ea4b...0bd89; latestBeefyBlock is 28,206,087 (last written at block 23,582,549). Snowbridge's gateway 0x27ca963c names BEEFY_CLIENT 0xbcbebc20. Under EIP-8151 a recovery of an account with real code returns nothing, so such a validator cannot equal proof.account; ECDSA.recover treats an empty recovery as invalid (ECDSA.sol 139-142) and reverts; a 7702 delegation still recovers. The last real submission, tx 0xc4b83958 (block 23,582,549), carried 28 proofs and used 531,630 of its 537,017 gas limit (5,387 spare); verifyCommitment recovers each proof in a loop (504-524), so under EIP-8151 the 28 cold recoveries add 86,800 gas and that call runs out of gas at activation: a separate PQ-18 row for this address covers it.
+submitInitial (src/BeefyClient.sol 250-301) proves proof.account into vset.root (272, 580-587) and requires ECDSA.recover(commitmentHash, signature) == proof.account (280), newer than latestBeefyBlock (253), with a bitfield claiming computeQuorum(vset.length) = length - (length-1)/3 (286, 479-481). submitFinal (343-391) validates the ticket and calls verifyCommitment (366), which recovers every sampled proof the same way (518-520) and requires proofs.length == ticket.numRequiredSignatures (496-498); a next-session commitment checks the MMR leaf proof (374-375) and installs the next set from the leaf (379-383), so only a commitment signed by the stored set can replace it. At the block the set is id 3624 with 600 validators and root 0x8cf0ea4b...0bd89; latestBeefyBlock is 28,206,087 (last written at block 23,582,549). Snowbridge's gateway 0x27ca963c names BEEFY_CLIENT 0xbcbebc20. Under EIP-8151 a recovery of an account with real code returns nothing, so such a validator cannot equal proof.account; ECDSA.recover treats an empty recovery as invalid (ECDSA.sol 139-142) and reverts; a 7702 delegation still recovers. The last real submission, tx 0xc4b83958 (block 23,582,549), carried 28 proofs and used 531,630 of its 537,017 gas limit (5,387 spare); verifyCommitment recovers each proof in a loop (504-524), so under EIP-8151 the 28 cold recoveries add 86,800 gas and that call runs out of gas at activation: a separate PQ-18 row for this address covers it. submitInitial and submitFinal have no gate on their sender. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). 
 
 ### Checks
 
@@ -362,13 +373,10 @@ submitInitial (src/BeefyClient.sol 250-301) proves proof.account into vset.root 
 - Ruled out: A fixed gas amount: the code calls precompile 1 with GAS, so it fixes no gas.
 - Ruled out: An ERC-1271 path: selector 0x1626ba7e is absent; proofs are compared with a recovered address only.
 - Ruled out: A proxy, upgrade or owner: the tool reads no proxy or delegation and upgradeable no.
-- Ruled out: An implementation behind proxies or clones, or a retired copy: not a proxy, one copy in the row, no other in the study's tables.
 - Ruled out: A live dependency of Snowbridge's gateway: BEEFY_CLIENT() is 0xbcbebc20, another client at block 33,923,005; this client's last write was block 23,582,549.
-- Ruled out: A party relying on a signature it cannot undo: proofs and bitfield are call arguments (submitInitial 272-280, submitFinal 366); nothing stores a signature.
-- Ruled out: A separate activation-day gas failure: the last real submitFinal (tx 0xc4b83958, block 23,582,549, 28 proofs) used 531,630 of its 537,017 gas limit (5,387 spare), so under EIP-8151 its 28 cold recoveries add 86,800 gas and that call runs out of gas; a separate PQ-18 row for this address covers it.
-- Ruled out: A validator with real code today: the 600 addresses are a Merkle root and cannot be listed; an EIP-7702 delegation still recovers, so only real code stops one.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

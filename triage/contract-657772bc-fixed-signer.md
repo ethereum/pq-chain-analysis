@@ -4,8 +4,7 @@ format: 2
 title: Signed quotes stop working if the fixed quote signer moves to real code
 status: candidate
 severity: INFORMATIONAL
-justification: Works until the quote signer's account takes real code; the key is fixed in the code and cannot be
-  replaced.
+justification: 'If the quote signer takes real code, takers lose the quote and can''t make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,6 +22,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Keep the quote signer's account free of real code, or deploy a new contract with a replaceable signer before
   it moves.
 evidence_level: bytecode
@@ -68,6 +68,14 @@ checks:
   says: the contract holds no ETH
   for:
   - what
+- id: "who-sends"
+  bytecode: "0x657772bca06fce84295531a33ed9dc761b2b8f63"
+  has: "331480159061069b57"
+  says: "the quote function compares its sender with the account the quote names"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -101,7 +109,7 @@ related: []
 
 ## What happens
 
-It accepts a quote only when its signature recovers to one quote signer, an address written into its code. No function replaces that signer, and it holds no ETH at the block. If the signer's account takes real code, signed quotes stop working; an EIP-7702 delegation keeps working.
+It accepts a quote only from the account the quote names, with a signature of one quote signer written into its code. No function replaces that signer. If its account takes real code, signed quotes stop working and takers can't make it vouch; an EIP-7702 delegation keeps working. It holds no ETH.
 
 ## Evidence
 
@@ -111,7 +119,7 @@ It accepts a quote only when its signature recovers to one quote signer, an addr
 
 ### Mechanism
 
-Unverified code. The signed function calls the ecrecover precompile with all gas (PUSH1 1, GAS, STATICCALL at 0x58a) and compares the result with a PUSH32 constant 0xd7bb87916b9820430d807585d79514bc37567bff (0x595-0x5c3); quoteSigner() (0xf413bdb3) returns the same constant. The selector table has 13 functions: setPaused, weth, paused, acceptOwnership, nonces, owner, distributor, pendingOwner, transferOwnership, quoteSigner and three unnamed; no SSTORE of the signer exists because it is an immutable. The signer is an account with no code and nonce 3; the owner 0x7f4a…b397 is an account with no code and nonce 34; the contract is not paused.
+Unverified code. The signed function calls the ecrecover precompile with all gas (PUSH1 1, GAS, STATICCALL at 0x58a) and compares the result with a PUSH32 constant 0xd7bb87916b9820430d807585d79514bc37567bff (0x595-0x5c3); quoteSigner() (0xf413bdb3) returns the same constant. The selector table has 13 functions: setPaused, weth, paused, acceptOwnership, nonces, owner, distributor, pendingOwner, transferOwnership, quoteSigner and three unnamed; no SSTORE of the signer exists because it is an immutable. The signer is an account with no code and nonce 3; the owner 0x7f4a…b397 is an account with no code and nonce 34; the contract is not paused. The taker sends the quote: the decompiled code refuses any other sender. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). 
 
 ### Checks
 
@@ -127,3 +135,4 @@ Unverified code. The signed function calls the ecrecover precompile with all gas
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

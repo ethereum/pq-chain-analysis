@@ -2,9 +2,9 @@
 id: validatorsregistry-bcba1f21-rotate-signer-before-migrating
 format: 2
 title: Old bridge validators must rotate their keys before moving to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
-justification: Works until a validator moves to real code; a signed update can replace that key first.
+justification: 'If too many validators take real code, updates stop and users can''t make one vouch; the bridge already lets them exit.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -27,6 +27,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Replace a validator's key through a signed update carrying new validators before that validator's account
   moves to real code.
 evidence_level: source
@@ -202,6 +203,44 @@ checks:
   says: the source names the Fantom Foundation as its security contact
   for:
   - project
+- id: "dead-time"
+  source: "0xb903716b3dd10b0115e93eb29d8eb99e23336387"
+  file: "contracts/TokenDeposit.sol"
+  line: 32
+  has: "TIME_UNTIL_DEAD = 200 days;"
+  says: "the bridge counts as dead after 200 days without an update"
+  for:
+  - what
+  - justification
+  - notes
+- id: "exit-admin"
+  call: "0xb903716b3dd10b0115e93eb29d8eb99e23336387"
+  fn: "exitAdministrator()(address)"
+  is: "0x9cbcb6e26bf13b31cbd6887a25e5671a7c06bc6c"
+  says: "at the block the bridge names an exit contract"
+  for:
+  - what
+  - justification
+  - notes
+- id: "exit-own"
+  source: "0x9cbcb6e26bf13b31cbd6887a25e5671a7c06bc6c"
+  file: "contracts/DirectExitAdministrator.sol"
+  lines: [21, 39]
+  has: "deposit.withdrawWhileDead(msg.sender, token, amount);"
+  says: "once it is dead, a user takes its own balance out on a proof, without any signature"
+  for:
+  - what
+  - justification
+  - notes
+- id: "dead-now"
+  call: "0xb903716b3dd10b0115e93eb29d8eb99e23336387"
+  fn: "fetchDeadStatus()(bool)"
+  is: true
+  says: "the bridge counts as dead at the block"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -234,7 +273,7 @@ related: []
 
 ## What happens
 
-This registry approves state updates for an older bridge when validators holding enough weight sign with ECDSA. A validator whose account moves to real code stops counting; an EIP-7702 delegation keeps working. It is dormant: the last update was on 2026-04-13.
+This registry approves state updates for an older bridge when validators with enough weight sign with ECDSA. If too many take real code, updates stop, and users can't make one vouch. The last update was on 2026-04-13, so the bridge counts as dead and users can take balances out by proof alone.
 
 ## Evidence
 
@@ -246,19 +285,16 @@ This registry approves state updates for an older bridge when validators holding
 
 ### Mechanism
 
-verifyUpdate (lines 74-99) hashes the update with msg.sender, recovers each signature with ECDSA.recover (line 82), requires a stored weight above zero (lines 83-84) and ascending signers, and accepts when the weight exceeds two thirds of totalWeight (line 91) or getQuorum (line 95), which falls to one third after 189 days without an oracle update. The caller is the owner, UpdateManager 0x9a59 (owner() at the block), whose update (lines 49-72) calls verifyUpdate (line 52), writes the state oracle 0xb170, may set the bridge's proof verifier and exit administrator, may replace the verifier, and passes newValidators to setValidators (lines 67-69). setValidators (lines 29-64) is onlyOwner and replaces a validator's address by id. So a key is rotated only by an update the current validators sign. At the block there are 10 validators of weight 5e24 each (totalWeight 5e25); the oracle was last updated at 1776047459 (2026-04-13), so getQuorum returns one third and four validators can sign an update. The bridge 0xb903 (TokenDeposit) reads that oracle, is owned by the manager and holds 0.468 WETH.
+verifyUpdate (lines 74-99) hashes the update with msg.sender, recovers each signature with ECDSA.recover (line 82), requires a stored weight above zero (lines 83-84) and ascending signers, and accepts when the weight exceeds two thirds of totalWeight (line 91) or getQuorum (line 95), which falls to one third after 189 days without an oracle update. The caller is the owner, UpdateManager 0x9a59 (owner() at the block), whose update (lines 49-72) calls verifyUpdate (line 52), writes the state oracle 0xb170, may set the bridge's proof verifier and exit administrator, may replace the verifier, and passes newValidators to setValidators (lines 67-69). setValidators (lines 29-64) is onlyOwner and replaces a validator's address by id. So a key is rotated only by an update the current validators sign. At the block there are 10 validators of weight 5e24 each (totalWeight 5e25); the oracle was last updated at 1776047459 (2026-04-13), so getQuorum returns one third and four validators can sign an update. The bridge 0xb903 (TokenDeposit) reads that oracle, is owned by the manager and holds 0.468 WETH. A relayer brings the signatures and users wait. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Their way out needs no validator: the exit contract.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-size path for validators with code: verifyUpdate has none (lines 81-89).
 - Ruled out: a direct path: the registry's owner is UpdateManager 0x9a59, whose only call to setValidators is inside update after verifyUpdate (lines 49-72); its AccessControl roles only set heartbeat, fees and the monitor (lines 99-125).
-- Ruled out: the key state: lastValidatorId is 10 and validator 1 (0xfc585f049f5b43a213785590fd8a995e7d3a3c3c) has weight 5e24, no code and nonce 0 at the block; all ten were read the same way.
-- Ruled out: path closed for good: no. The oracle has been quiet for 219 days and the bridge's 200-day dead window (TokenDeposit line 136) has passed, but deadState is still 0 at the block; four validators can still sign an update, and even after the bridge is declared dead an update can still set its proof verifier and exit administrator (UpdateManager lines 56-61).
-- Ruled out: the other copy of this code: 0x72965045a6691e5a74299d1e878f303264d4d910 is the verifier of the current update manager 0xb0becf0fbfe431d42ba0fbd8dfbfbb0dcfd62da4 (its owner), with state oracle 0xb7e8cc3f5fea12443136f0cc13d81f109b2ded7f, updated 4,596 seconds before the block; it is in use and needs its own row.
-- Ruled out: the replay 0x5f44386be2b31571c78a17cd70f2e57ca2ccf2812a49e1b351e27a5cbb3e56ce fails under EIP-8151 alone, but it calls the current manager 0xb0be and reaches the copy 0x7296, not this address; a sender-gas-limits finding belongs to that copy.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

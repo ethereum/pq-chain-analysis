@@ -4,8 +4,7 @@ format: 2
 title: Bridge stalls if validators move their accounts to real code unrotated
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if validators move their accounts to real code; a new validator set can rotate their
-  keys first.
+justification: 'If two of four validators take real code, users'' payouts stop and they can''t make one vouch; the admin can pay out.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +23,7 @@ value:
 activity:
   txs_90d: 136
 impact: liveness
+unfixed: third-party
 action: Rotate a validator's key out with updateValset before that validator's signing account moves to real code.
 evidence_level: bytecode
 checks:
@@ -151,6 +151,37 @@ checks:
   says: validator 0xe72623...cabd has no code
   for:
   - evidence-1
+- id: "x-deposit"
+  selector: "0x09beeedf51aa45718f46837c94712d89b157a9d3"
+  fn: "sendToCosmos(address,string,uint256)"
+  says: "users deposit tokens to the bridge with sendToCosmos"
+  at: 26700000
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-admin-withdraw"
+  call: "0x09beeedf51aa45718f46837c94712d89b157a9d3"
+  data: "0x9e281a98000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000000000000000000000000001"
+  from: "0xd7f771664541b3f647cba2be9ab1bc121beec913"
+  is: "0x"
+  says: "withdrawToken (0x9e281a98) from the admin Safe moves USDT out"
+  at: 26700000
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-other-withdraw"
+  call: "0x09beeedf51aa45718f46837c94712d89b157a9d3"
+  data: "0x9e281a98000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x10049c176e29f1ab862cfd9595b743ccbc5f6e09"
+  reverts: true
+  says: "withdrawToken from another account reverts"
+  at: 26700000
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -186,7 +217,7 @@ related: []
 
 ## What happens
 
-This bridge pays out batches and accepts new validator sets only with ECDSA signatures of validators holding two thirds of the power. A validator whose account takes real code can no longer sign for the bridge; an EIP-7702 delegation keeps working. The admin Safe can still withdraw tokens.
+This bridge pays out batches and accepts new validator sets only with ECDSA signatures of validators holding two thirds of the power. If too many take real code, payouts stop and users can't make a validator vouch; the admin Safe can still move the tokens out. A 7702 delegation keeps working.
 
 ## Evidence
 
@@ -197,7 +228,7 @@ This bridge pays out batches and accepts new validator sets only with ECDSA sign
 
 ### Mechanism
 
-Unverified Gravity-bridge code (gravity id oraibridge-1). submitBatch (0x8690ff98), submitLogicCall (0x6941db93) and updateValset (0xaca6b1c1) take the current validator set, check it against the stored checkpoint, and verify signatures over an Ethereum Signed Message hash with ecrecover against each listed validator, summing power until it exceeds 0xaaaaaaaa (two thirds of 2^32). updateValset stores the checkpoint of a new set signed by the current one; the stored valset nonce is 80, so sets have been replaced. No admin function resets the set: the decompiled code shows only updateAdminAddress and withdrawToken (0x9e281a98), both gated on the admin, a Safe 1.3.0 (3 of 5 owners); an eth_call of withdrawToken from the Safe succeeds and from a validator reverts. In the batch of block 26,421,213 the sender 0x10049c...6e09 relays a set of four validators (0x10049c, 0x31ff21, 0xe72623, 0x210359), three of which sign; all four accounts have no code at the block. Each holds about a quarter of the power, so two migrating validators would stop batches and set updates.
+Unverified Gravity-bridge code (gravity id oraibridge-1). submitBatch (0x8690ff98), submitLogicCall (0x6941db93) and updateValset (0xaca6b1c1) take the current validator set, check it against the stored checkpoint, and verify signatures over an Ethereum Signed Message hash with ecrecover against each listed validator, summing power until it exceeds 0xaaaaaaaa (two thirds of 2^32). updateValset stores the checkpoint of a new set signed by the current one; the stored valset nonce is 80, so sets have been replaced. No admin function resets the set: the decompiled code shows only updateAdminAddress and withdrawToken (0x9e281a98), both gated on the admin, a Safe 1.3.0 (3 of 5 owners); an eth_call of withdrawToken from the Safe succeeds and from a validator reverts. In the batch of block 26,421,213 the sender 0x10049c...6e09 relays a set of four validators (0x10049c, 0x31ff21, 0xe72623, 0x210359), three of which sign; all four accounts have no code at the block. Each holds about a quarter of the power, so two migrating validators would stop batches and set updates. A relayer brings the validators' signatures; users wait for the payout. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). The way out needs no signature of theirs: the admin Safe's withdrawToken.
 
 ### Checks
 
@@ -211,3 +242,4 @@ Unverified Gravity-bridge code (gravity id oraibridge-1). submitBatch (0x8690ff9
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

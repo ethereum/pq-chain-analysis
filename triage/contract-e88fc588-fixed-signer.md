@@ -4,8 +4,7 @@ format: 2
 title: Quotes stop settling if the fixed quote signer moves to real code
 status: candidate
 severity: INFORMATIONAL
-justification: Works until the quote signer's account takes real code; the signer is a constant in the code and
-  nothing can replace it.
+justification: 'If the quote signer takes real code, takers lose the quote and can''t make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +23,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Keep the quote signer's account free of real code, or deploy a new contract with a new signer before it
   moves.
 evidence_level: bytecode
@@ -67,6 +67,15 @@ checks:
   says: the contract is not paused
   for:
   - what
+- id: "who-sends"
+  tx: "0xaafe168410ee66d5e0211d01bd05c0c1e428806758705d2d812bcf7b972f43cb"
+  to: "0xe88fc588ea54cc568d263b2fb6934a20138346f3"
+  ok: true
+  says: "an account other than the key sent a signed quote, and it succeeded"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -102,7 +111,7 @@ related: []
 
 ## What happens
 
-This contract accepts a signed quote only when ECDSA recovers one signer address that is written into its code. If that signer's account moves to real code, no quote is accepted again; an EIP-7702 delegation keeps working. The contract is not paused at the block.
+This contract accepts a signed quote only when ECDSA recovers one signer written into its code. If that signer's account moves to real code, no quote is accepted again and takers can't make it vouch; an EIP-7702 delegation keeps working. The contract is not paused at the block.
 
 ## Evidence
 
@@ -112,7 +121,7 @@ This contract accepts a signed quote only when ECDSA recovers one signer address
 
 ### Mechanism
 
-Unverified code, read from the disassembly. The quote path hashes the quote, applies the 'Ethereum Signed Message:\n32' prefix (PUSH32 at 0x0ec5), splits a 65-byte signature (0x1861) and calls precompile 1 with all gas (PUSH1 1 GAS STATICCALL at 0x195c). At 0x13f0 the recovered address is compared with PUSH32 0xd1a8eac394f34d54a5f368ab6d78cbf0ec893f5b and the call goes on only when they are equal. The constant is an immutable: it sits in the runtime code (also returned by selector 0xf413bdb3), so no storage write changes it, and the code has no proxy slots or DELEGATECALL (facts). The signer has no code and nonce 0 at the block. Owner is 0x0ba6fdcd222c85bc45bbb0443f6c82780a47b9dc (a Safe proxy); paused() is false.
+Unverified code, read from the disassembly. The quote path hashes the quote, applies the 'Ethereum Signed Message:\n32' prefix (PUSH32 at 0x0ec5), splits a 65-byte signature (0x1861) and calls precompile 1 with all gas (PUSH1 1 GAS STATICCALL at 0x195c). At 0x13f0 the recovered address is compared with PUSH32 0xd1a8eac394f34d54a5f368ab6d78cbf0ec893f5b and the call goes on only when they are equal. The constant is an immutable: it sits in the runtime code (also returned by selector 0xf413bdb3), so no storage write changes it, and the code has no proxy slots or DELEGATECALL (facts). The signer has no code and nonce 0 at the block. Owner is 0x0ba6fdcd222c85bc45bbb0443f6c82780a47b9dc (a Safe proxy); paused() is false. The taker sends the quote. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). 
 
 ### Checks
 
@@ -130,3 +139,4 @@ Unverified code, read from the disassembly. The quote path hashes the quote, app
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

@@ -2,10 +2,9 @@
 id: managedvalidator-58d384e2-rotate-signer-before-migrating
 format: 2
 title: Validator signatures stop counting if a validator's account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
-justification: A validator that takes real code stops counting toward the 9 of 12 needed; a new set can be installed
-  first.
+justification: 'If four of 12 take real code, users'' withdrawals stop and they can''t make one vouch; the bridge''s owner can pay out.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,6 +22,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Install a new validator set with updateValidators, from a signed directory-chain update, before any validator's
   account takes real code.
 evidence_level: source
@@ -354,6 +354,33 @@ checks:
   says: ecrecover returns nothing for an account with real code and still recovers an EIP-7702 delegation
   for:
   - what
+- id: "exit-start"
+  call: "0xb1632e7de8b3d18277cc3c99b6819795bbde8654"
+  data: "0x00be16e400000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x734eedad58606eff1aaf6ff3699fa4ae4f36e8c1"
+  is: "0x"
+  says: "the bridge's owner can trigger the mass exit at the block"
+  for:
+  - what
+  - justification
+  - notes
+- id: "exit-pay"
+  source: "0xf4cffc5c815f6890ecac5d6f62bbb6e11f5791b5"
+  file: "contracts/TokenBridge.sol"
+  lines: [317, 325]
+  has: "token.safeTransfer(beneficiary, tokenBalance);"
+  says: "once a mass exit has run 90 days, the owner can take the tokens out"
+  for:
+  - what
+  - justification
+  - notes
+- id: "owner-safe"
+  call: "0x734eedad58606eff1aaf6ff3699fa4ae4f36e8c1"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "the owner is a Safe that acts on three signatures"
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -387,7 +414,7 @@ related: [managedvalidator-58d384e2-sender-gas-limits, chromiatokenbridge-b1632e
 
 ## What happens
 
-ChromiaTokenBridge 0xb163…8654 has this contract check each withdrawal request: 9 of its 12 stored validators must sign with ECDSA. A validator whose account takes real code no longer counts; once four do, requests fail. An EIP-7702 delegation keeps working. The bridge is not paused at the block.
+ChromiaTokenBridge 0xb163…8654 asks this contract about each withdrawal: 9 of its 12 stored validators must sign with ECDSA. If four take real code, requests fail and users can't make a validator vouch. The bridge's owner, a Safe, can then trigger an exit and pay out after 90 days.
 
 ## Evidence
 
@@ -399,22 +426,18 @@ ChromiaTokenBridge 0xb163…8654 has this contract check each withdrawal request
 
 ### Mechanism
 
-The bridge proxy 0xb1632e7d (ChromiaTokenBridge, 0xf4cffc5c) calls isValidSignatures here from withdrawRequest (TokenBridge.sol line 254). _isValidSignatures (BaseManagedValidator.sol lines 86-101) requires each named signer to be in the stored set (line 93), recovers its signature over the eth-signed hash, then the plain one (line 111), and needs total - (total-1)/3 matches (line 105): 9 of the 12 stored at the block. ECDSA.sol line 61 reverts when ecrecover returns zero, so under EIP-8151 a signature of a validator with real code reverts the call; left out, it is one match fewer. Three of 12 can be missing; a fourth puts 9 out of reach. The set changes only in updateValidators (lines 26-60, any caller): the update names this contract's blockchainRid (line 41; set, so setBlockchainRid is closed), has a serial above previousUpdateSerial (line 47; 301 at the block) and is proven in a directory-chain block that directoryChainValidator accepts (line 52; ManagedValidator.sol line 22). The skip at line 51 needs an empty set. That contract, 0xc7559275 (DirectoryChainValidator, same base code), counts ECDSA signatures of its own stored set (12 at the block), so a replacement needs a quorum of those keys to still recover.
+The bridge proxy 0xb1632e7d (ChromiaTokenBridge, 0xf4cffc5c) calls isValidSignatures here from withdrawRequest (TokenBridge.sol line 254). _isValidSignatures (BaseManagedValidator.sol lines 86-101) requires each named signer to be in the stored set (line 93), recovers its signature over the eth-signed hash, then the plain one (line 111), and needs total - (total-1)/3 matches (line 105): 9 of the 12 stored at the block. ECDSA.sol line 61 reverts when ecrecover returns zero, so under EIP-8151 a signature of a validator with real code reverts the call; left out, it is one match fewer. Three of 12 can be missing; a fourth puts 9 out of reach. The set changes only in updateValidators (lines 26-60, any caller): the update names this contract's blockchainRid (line 41; set, so setBlockchainRid is closed), has a serial above previousUpdateSerial (line 47; 301 at the block) and is proven in a directory-chain block that directoryChainValidator accepts (line 52; ManagedValidator.sol line 22). The skip at line 51 needs an empty set. That contract, 0xc7559275 (DirectoryChainValidator, same base code), counts ECDSA signatures of its own stored set (12 at the block), so a replacement needs a quorum of those keys to still recover. withdrawRequest is open to any caller, who brings the signatures. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). The way out needs no signature of theirs: the owner's emergencyWithdraw.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 or code-size branch for a validator with code: none in the source (lines 86-112); 1626ba7e and 0b135d3f are absent from the runtime code.
-- Ruled out: The gas issue of a real withdrawal request checked here (a tight sender gas limit): the bridge's card chromiatokenbridge-b1632e7d-sender-gas-limits; not folded in.
 - Ruled out: An owner, admin or upgrade path to the set: the source has no owner; validators is written only in _updateValidators (lines 67-76), called at line 58; the tool found no proxy slot and no DELEGATECALL.
 - Ruled out: A direct call in place of a signature: none here; the bridge's pause() asks isValidator(msg.sender) and recovers nothing.
-- Ruled out: A signature relied on earlier and checked later: the block signatures are checked in the call that uses them (TokenBridge.sol line 254); nothing here stores one.
 - Ruled out: Unused code or a closed path: the bridge returns this address from validator(); paused() and isMassExit() are false, its RID is set and a token is allowed. A validator can pause; the owner unpauses.
-- Ruled out: The copy 0xd4228481 and its directory validator: other addresses with their own keys; their state is not used here.
-- Ruled out: Not read: each validator's code at the block, or whether the two sets share keys (24 reads or more); the card claims neither.
-- Ruled out: The bridge's upgrade path: its source sets validator only in initialize (TokenBridge.sol line 114); the proxy's admin was not read.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

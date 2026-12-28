@@ -2,10 +2,9 @@
 id: hub2eth-897c27fa-rotate-signer-before-migrating
 format: 2
 title: Bridge's single validator must be replaced before moving to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
-justification: One validator holds all the power; if it migrates unprepared nothing passes, and no other key can
-  replace it.
+justification: 'If the one validator takes real code, users'' payouts stop and they can''t make it vouch; the guardian can move the money.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Sign a new validator set with updateValset, adding other keys, before the one validator's account takes
   real code.
 evidence_level: source
@@ -119,6 +119,45 @@ checks:
   for:
   - justification
   - what
+- id: "x-batch-tx"
+  tx: "0xafeb2794881ca26ecdf974a4668de4ceb1edf7b28f82256f826f84293d349e05"
+  to: "0x897c27fa372aa730d4c75b1243e7ea38879194e2"
+  ok: true
+  says: "a signed batch was paid in the window, so validators' public keys are on chain"
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-guardian-halt"
+  source: "0x897c27fa372aa730d4c75b1243e7ea38879194e2"
+  file: "Hub2Eth.sol"
+  line: 1073
+  has: "require(msg.sender == guardian, \"permission denied\");"
+  says: "only the guardian can call panicHalt, which sends chosen tokens to a safe address"
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-guardian-sweeps"
+  source: "0x897c27fa372aa730d4c75b1243e7ea38879194e2"
+  file: "Hub2Eth.sol"
+  line: 1077
+  has: "token.safeTransfer(_safeAddress, token.balanceOf(address(this)));"
+  says: "panicHalt sends the whole balance of each named token to the address the guardian gives"
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-guardian"
+  call: "0x897c27fa372aa730d4c75b1243e7ea38879194e2"
+  fn: "guardian()(address)"
+  is: "0x70ad4814d105bfacc2426deb15b89626e9af53dd"
+  says: "the guardian at the block"
+  at: 26588000
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -161,7 +200,7 @@ related: []
 
 ## What happens
 
-The bridge holds deposited tokens and releases batches and set changes when validators above the threshold sign; one validator holds all the power. A validator that moves to real code stops counting; an EIP-7702 delegation keeps working. It is in use: 219 events since block 25,000,000.
+The bridge holds users' tokens and pays out when validators above the threshold sign; one validator holds all the power. If it moves to real code, payouts and set changes stop, and users can't make it vouch. The guardian can still send the tokens to a new contract. A 7702 delegation keeps working.
 
 ## Evidence
 
@@ -171,7 +210,7 @@ The bridge holds deposited tokens and releases batches and set changes when vali
 
 ### Mechanism
 
-checkValidatorSignatures (Hub2Eth.sol, lines 667-707) calls verifySig (lines 632-642), which requires ecrecover to return the listed validator, and sums powers until above state_powerThreshold (2,863,311,530 at the block). updateValset (lines 714-781), submitBatch and submitLogicCall use it. updateValset stores a new validator checkpoint signed by the current set (line 777), so a key can be replaced without a code change. transferToChain pulls users' tokens into the contract (line 1035). state_lastEventNonce is 2,104 at the block and 1,885 at block 25,000,000; the valset nonce is 229.
+checkValidatorSignatures (Hub2Eth.sol, lines 667-707) calls verifySig (lines 632-642), which requires ecrecover to return the listed validator, and sums powers until above state_powerThreshold (2,863,311,530 at the block). updateValset (lines 714-781), submitBatch and submitLogicCall use it. updateValset stores a new validator checkpoint signed by the current set (line 777), so a key can be replaced without a code change. transferToChain pulls users' tokens into the contract (line 1035). state_lastEventNonce is 2,104 at the block and 1,885 at block 25,000,000; the valset nonce is 229. A relayer brings the validator's signature; users wait for the payout. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). The way out needs no signature of theirs: the guardian's panicHalt.
 
 ### Checks
 
@@ -185,3 +224,4 @@ checkValidatorSignatures (Hub2Eth.sol, lines 667-707) calls verifySig (lines 632
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

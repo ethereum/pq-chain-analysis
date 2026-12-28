@@ -2,10 +2,9 @@
 id: kumo-9d7ad8b4-rotate-signer-before-migrating
 format: 2
 title: Kumo validators must rotate their signing keys before moving to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
-justification: A validator whose account takes real code stops counting; its mints fail until a replacement validator
-  key is added.
+justification: 'If the validators take real code, miners can''t mint the points they earned or make one vouch; nothing replaces them.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +23,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Tell validators to add a replacement key with addValidator before moving their accounts to real code.
 evidence_level: source
 checks:
@@ -223,6 +223,16 @@ checks:
   says: approve sets the caller's own allowance directly
   for:
   - notes
+- id: "who-sends"
+  source: "0x9d7ad8b4f0100f51a66738800b8bbe4d45bd89ab"
+  file: "Kumo.sol"
+  lines: [23, 25]
+  has: "function withdraw( address miner, uint256 points, uint256 start, uint256 end, bytes memory signature)"
+  says: "withdraw has no gate on its sender: anyone brings the validator's signature"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -262,7 +272,7 @@ related: []
 
 ## What happens
 
-Kumo mints KUMO when a registered validator signs a miner's points for withdraw. A validator whose account takes real code stops counting, so its withdraw mints fail; a validator can add a replacement key with addValidator before migrating. An EIP-7702 delegation keeps working.
+Kumo mints KUMO to a miner when a registered validator signs the miner's points. A validator whose account takes real code stops counting, and only validators sign new ones in; if all move, no miner can mint, and miners can't make one vouch. Holders keep their tokens. A 7702 delegation works.
 
 ## Evidence
 
@@ -274,7 +284,7 @@ Kumo mints KUMO when a registered validator signs a miner's points for withdraw.
 
 ### Mechanism
 
-Kumo is an ERC-20 token with a custom mint. withdraw(miner, points, start, end, signature) (Kumo.sol, lines 23-65) hashes the miner, points, start and end with the eth_sign prefix (line 31), recovers the signer with ECDSA.recover (line 32) and requires validators[validator] > 0 (line 33). It computes kumoAmount from the reserve curve (lines 56-59), stores lastBlock and redeemedPoints for the miner (lines 61-62) and mints KUMO (line 64). addValidator (lines 67-77) adds a validator when a registered validator signs keccak256(abi.encodePacked(validator, 1)); removeValidator (lines 79-90) clears a validator when a validator with an earlier registration timestamp signs command 2. ECDSA.recover calls the ecrecover precompile directly (ECDSA.sol line 148), with no fixed gas amount and no ERC-1271 path. The constructor registers the genesis validator 0x362DDcc157804063b89C9D80a90a4b31DB318F99 (line 20); its mapping entry is still set at the block (timestamp 1,735,411,751). Under EIP-8151 a validator whose account takes real code stops recovering, so its withdraw, addValidator and removeValidator signatures fail; a current validator can add a replacement key with addValidator before migrating. The permit/approve path is a separate signed-shortcut notice.
+Kumo is an ERC-20 token with a custom mint. withdraw(miner, points, start, end, signature) (Kumo.sol, lines 23-65) hashes the miner, points, start and end with the eth_sign prefix (line 31), recovers the signer with ECDSA.recover (line 32) and requires validators[validator] > 0 (line 33). It computes kumoAmount from the reserve curve (lines 56-59), stores lastBlock and redeemedPoints for the miner (lines 61-62) and mints KUMO (line 64). addValidator (lines 67-77) adds a validator when a registered validator signs keccak256(abi.encodePacked(validator, 1)); removeValidator (lines 79-90) clears a validator when a validator with an earlier registration timestamp signs command 2. ECDSA.recover calls the ecrecover precompile directly (ECDSA.sol line 148), with no fixed gas amount and no ERC-1271 path. The constructor registers the genesis validator 0x362DDcc157804063b89C9D80a90a4b31DB318F99 (line 20); its mapping entry is still set at the block (timestamp 1,735,411,751). Under EIP-8151 a validator whose account takes real code stops recovering, so its withdraw, addValidator and removeValidator signatures fail; a current validator can add a replacement key with addValidator before migrating. withdraw has no gate on its sender; the miner loses the mint. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). 
 
 ### Checks
 
@@ -284,9 +294,9 @@ Kumo is an ERC-20 token with a custom mint. withdraw(miner, points, start, end, 
 - Ruled out: a direct call for a validator to do the same act: withdraw, addValidator and removeValidator each recover a registered validator's signature and have no msg.sender alternative.
 - Ruled out: the contract is in use, not an idle copy: totalSupply is 4,102,147.34 KUMO, above the 3,000,000 minted in the constructor, and reserveOutKumo has fallen from its initial 100,000,000 KUMO while reserveInPoints has risen from 1,000,000,000,000 points, so withdraw has minted about 1.1 million KUMO; the dossier lists no other copy.
 - Ruled out: the genesis validator cannot remove itself: removeValidator needs a signer registered earlier (validators[signer] < validators[validator], line 86); it can add a replacement key with addValidator before migrating.
-- Ruled out: the permit/approve path is a separate signed-shortcut notice: permit recovers the holder's ECDSA signature (ERC20Permit.sol lines 44-67) and approve sets the same allowance directly (ERC20.sol lines 127-131); this card covers the validator set in withdraw, not permit.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

@@ -2,10 +2,9 @@
 id: managedvalidator-988414f2-rotate-signer-before-migrating
 format: 2
 title: A validator whose account takes real code stops counting in this check
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
-justification: This check refuses a validator once its account takes real code; updateValidators can install a new
-  set first.
+justification: 'If four of 12 take real code, anchoring stops and its readers can''t make one vouch; only signed sets replace them.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,6 +22,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Install a new validator set with updateValidators before any validator moves its account to real code.
 evidence_level: source
 checks:
@@ -289,6 +289,16 @@ checks:
   says: ecrecover returns the address for empty code or a 7702 delegation, and empty output otherwise
   for:
   - what
+- id: "who-sends"
+  source: "0xeb6915f71bb18bcd8a6763187fcb004ff91e8695"
+  file: "contracts/anchoring/Anchoring.sol"
+  line: 22
+  has: "function anchorBlock(bytes memory blockHeaderRawData, bytes[] memory signatures, address[] memory signers) public {"
+  says: "anchorBlock is open to any sender"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -323,7 +333,7 @@ related: [managedvalidator-988414f2-sender-gas-limits, anchoring-eb6915f7-sender
 
 ## What happens
 
-Anchoring contract 0xeb69…8695 has this contract check block signatures; nine of its twelve stored validator keys must sign with ECDSA. A validator whose account takes real code stops counting; an EIP-7702 delegation keeps working. If four do, anchoring stops. Anchoring is live at the block.
+Anchoring contract 0xeb69…8695 has this contract check block signatures; nine of its twelve stored validator keys must sign with ECDSA. If four take real code, anchoring stops, and whoever relies on the anchored blocks can't make a validator vouch. It holds no money; a 7702 delegation keeps working.
 
 ## Evidence
 
@@ -335,7 +345,7 @@ Anchoring contract 0xeb69…8695 has this contract check block signatures; nine 
 
 ### Mechanism
 
-Anchoring 0xeb6915f7 names this address as validator; anchorBlock reverts unless validator.isValidSignatures passes (Anchoring.sol line 27). isValidSignatures (BaseManagedValidator.sol lines 82-101) requires each named signer in the stored set (line 93), recovers its signature on the prefixed hash and, if that is not the signer, on the plain hash (line 111), and needs total - (total-1)/3 matches (lines 89, 105): 9 of 12 at the block. EC._ecrecover reverts when ecrecover gives zero (ECDSA.sol lines 60-61), so under EIP-8151 a signature of a validator with real code reverts the call, and leaving it out uses one of three spare places. Only _updateValidators writes the set (lines 67-76), called only from updateValidators (lines 26-60, public, no owner). It needs a directory-chain block header that commits to the update (lines 38-49), a serial above the last (line 47; 298 at the block) and, as the set is not empty (line 51), signatures that directoryChainValidator accepts (ManagedValidator.sol line 22). That contract, 0xc7559275 (DirectoryChainValidator, set in the constructor, no setter), checks them with the same code against its own 12 stored validators, and approves its own updates the same way (its line 13). The RID is set, so setBlockchainRid reverts. lastAnchoredHeight rose from 32,203,601 (block 26,408,232) to 32,377,150 at the block: live.
+Anchoring 0xeb6915f7 names this address as validator; anchorBlock reverts unless validator.isValidSignatures passes (Anchoring.sol line 27). isValidSignatures (BaseManagedValidator.sol lines 82-101) requires each named signer in the stored set (line 93), recovers its signature on the prefixed hash and, if that is not the signer, on the plain hash (line 111), and needs total - (total-1)/3 matches (lines 89, 105): 9 of 12 at the block. EC._ecrecover reverts when ecrecover gives zero (ECDSA.sol lines 60-61), so under EIP-8151 a signature of a validator with real code reverts the call, and leaving it out uses one of three spare places. Only _updateValidators writes the set (lines 67-76), called only from updateValidators (lines 26-60, public, no owner). It needs a directory-chain block header that commits to the update (lines 38-49), a serial above the last (line 47; 298 at the block) and, as the set is not empty (line 51), signatures that directoryChainValidator accepts (ManagedValidator.sol line 22). That contract, 0xc7559275 (DirectoryChainValidator, set in the constructor, no setter), checks them with the same code against its own 12 stored validators, and approves its own updates the same way (its line 13). The RID is set, so setBlockchainRid reverts. lastAnchoredHeight rose from 32,203,601 (block 26,408,232) to 32,377,150 at the block: live. anchorBlock has no gate on its sender. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). 
 
 ### Checks
 
@@ -344,12 +354,10 @@ Anchoring 0xeb6915f7 names this address as validator; anchorBlock reverts unless
 - Ruled out: A way past the signatures: isValidSignatures has no caller check; Anchoring.sol (lines 8-40) has no owner, no validator setter and no other function that records a block.
 - Ruled out: An owner, admin or upgrade path that replaces the validators: none in the source; not a proxy.
 - Ruled out: A closed, unset or unused state: twelve keys are stored, Anchoring names this address and its height rose in the 30,767 blocks before the block.
-- Ruled out: Something that fails with nobody migrating: a real anchorBlock transaction through this validator has a tight gas limit. That is the Anchoring contract's card, anchoring-eb6915f7-sender-gas-limits, not this one.
 - Ruled out: A signature another party holds and has acted on: anchorBlock records only a height and a block RID (lines 29-31). Other contracts that may name this validator were not searched.
-- Ruled out: The twelve validator accounts' code was not read one by one; at least nine signed shortly before the block.
-- Ruled out: The directory validator contract 0xc7559275 keeps its own keys under the same check: its notice is a row of its own, which it lacks. Copies at 0xd4228481 and 0x58d384e2 have their own state.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
