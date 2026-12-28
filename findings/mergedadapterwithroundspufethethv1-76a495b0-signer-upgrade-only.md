@@ -2,7 +2,7 @@
 id: mergedadapterwithroundspufethethv1-76a495b0-signer-upgrade-only
 format: 2
 title: "pufETH depositors on Venus are locked in if RedStone's keys take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Once four of five keys have real code, prices stop and Venus depositors can't withdraw until Venus names another source."
 category: migration-notice
@@ -463,6 +463,12 @@ reviews:
     The redone card names RedStone''s pufETH/ETH and ETH+/ETH feeds (same five keys fixed in code, threshold 2,
     the same ProxyAdmin owned by a 2-of-3 Safe) and says pufETH/USD feeds read the pufETH/ETH one; the third proxy
     0x1bb8…144b has never updated. A fresh refuter agrees; sheet read by Claude. INFORMATIONAL.'
+- who: "skylenet:T-01a2be8d-b1cb-7612-86fb-45628262da92, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks match the 2/5 feed threshold, proxy admin Safe and Venus stale-price lock and switch."
+  claims: "bc617016a30a7898e987eb8fd949de32f6ad15408d9e7ff8e361e35129d7a71c"
 related: []
 ---
 

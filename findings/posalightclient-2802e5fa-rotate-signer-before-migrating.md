@@ -2,7 +2,7 @@
 id: posalightclient-2802e5fa-rotate-signer-before-migrating
 format: 2
 title: "Tokens sent from Darwinia are stuck if three bridge relayers take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If three relayers take real code, tokens on their way from Darwinia lock, unless the token bridge's owner switches."
 category: migration-notice
@@ -332,6 +332,12 @@ reviews:
     the relayers can swap a key with swap_relayer; last import March 2024. Correction: dropped the author''s open
     question (who still reads merkle_root), since the card claims nothing about use and an INFORMATIONAL notice
     does not depend on it'
+- who: "skylenet:T-01a2be8d-b1cb-7612-86fb-45628262da92, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks match the 3/5 relayer threshold, last imported root, unpaused bridge and 2-of-3 admin switch."
+  claims: "a81194501dcb223efac544c311cae0d537e26f7066633b69361a1f7068ed980c"
 related: []
 ---
 
