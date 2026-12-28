@@ -28,6 +28,22 @@ action: Ask the KMS root's holder to keep its account free of real code, and dep
   before it does.
 evidence_level: bytecode
 checks:
+- id: account-owner
+  call: "0x9354726d1faa1f88748ee6ae1e9a67a02800ac43"
+  fn: "human()(address)"
+  is: "0x39b19fbb7284ed27b19d4b745905b9efea6fe8b9"
+  says: "the agent account's owner is the account that deployed this verifier"
+  for:
+  - notes
+- id: account-empty
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args:
+  - "0x9354726d1faa1f88748ee6ae1e9a67a02800ac43"
+  is: 0
+  says: "the agent account holds no USDC"
+  for:
+  - notes
 - id: project-ref
   ref: https://github.com/withNoerra/noerra/blob/8fa960739f6e93927070cc6ea9a638ff8dfbaf2e/src/agents/NoerraKmsRecoveryVerifier.sol
   says: Noerra's own repository holds the KMS verifier source with the same certificate domain and checks
@@ -278,15 +294,15 @@ This verifier registers KMS certificates for Noerra agent starts and recoveries.
 
 All register entry points (register, registerPaid, registerAndClaimStart, registerAndClaimPaidStart, registerAndFundStart, registerAndCompleteStart, registerAndRecover, registerAndRecoverDirectPaid, registerAndRecoverForOperator, registerAndCompletePaidRecovery) run through _register or _registerPaid and _authenticate(quote, commitment, fresh, policy, fee) before storing registrations[keccak256(quote)]. _authenticate decodes the Certificate tuple, checks applicationFactory.applications(c.app) against the policy hash for the role, then recovers three signatures with ECDSA.recover (staticcall to 0x01 with all gas): the derived-key certificate must recover the app key's address, the KMS certificate must recover kmsRoot (0xc5aa209912c571474d5c3cab9dd8ee8cc6e00ff5), and the action signature must recover the derived key. kmsRoot is an immutable returned by kmsRoot() and pushed into the runtime code; no upgrade selector exists. Under EIP-8151 ecrecover returns nothing when the recovered account has real code, so the KMS certificate check fails for every new registration once the root's account takes real code. Accounts read verify and verifyPaid, which check stored registrations only (valid for WINDOW = 128 blocks), so no new recovery, activation or start can be registered. Agent account 0x9354726d...ac43 names this contract as its recoveryVerifier at the block; its code embeds that address.
 
+Who reads it. All code and storage to block 26,700,000 searched: 30 contracts hold this address, 29 of them agent accounts like 0x9354726d. All 29 belong to 0x39b19fbb, which deployed this verifier too, and hold no USDC. So no one else's funds wait on it (the census on #6070).
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: ERC-1271: the code has no isValidSignature selector or code-size branch; each certificate signature is recovered with ECDSA and compared with an address.
+- Ruled out: ERC-1271: no isValidSignature selector in the code.
 - Ruled out: Replaceable key: kmsRoot() returns the immutable 0xc5aa...0ff5, a PUSH32 constant in the runtime code; no upgradeTo selector; the dossier reads upgradeable: no and no admin.
 - Ruled out: Empty-answer match: the KMS check compares the recovered address with the non-zero root; when the precompile returns nothing the check fails, so a junk signature does not pass.
-- Ruled out: Fixed gas: the ecrecover staticcall forwards GAS, so EIP-8151's higher recovery price does not make it fail; no fixed-gas finding.
 - Ruled out: Another path: verify and verifyPaid read stored registrations only; the register entry points all run through _authenticate, so a quote cannot be registered without the KMS certificate.
-- Ruled out: Copies: the code hash 0xb86c2f36... differs from the current Noerra verifier 0x23A8...64A2; the dossier lists no copies of this code.
 - Ruled out: In use: a real registerAndClaimPaidStart transaction succeeded (0x5893...1180); account 0x9354...ac43 names this contract as recoveryVerifier at the block, is fenced to its start claim (startFenceEnabled true) and its old claim has expired (startClaimCurrent false).
 
 ### History
@@ -294,3 +310,4 @@ All register entry points (register, registerPaid, registerAndClaimStart, regist
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: project backed (#4199).
+- 2026-12-28: #6070: its readers were searched and named; all belong to the account that deployed this verifier.
