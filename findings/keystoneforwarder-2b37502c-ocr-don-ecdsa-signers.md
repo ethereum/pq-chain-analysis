@@ -3,8 +3,8 @@ id: keystoneforwarder-2b37502c-ocr-don-ecdsa-signers
 format: 2
 title: "Chainlink heartbeat forwarder accepts reports a quantum attacker could forge"
 status: confirmed
-severity: LOW
-justification: "A forged signer quorum only fakes a heartbeat time today; the receiver's owner can point it elsewhere."
+severity: MEDIUM
+justification: "Two forged keys push any report to any receiver that trusts it; the fix is a new forwarder that receivers move to."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Move the heartbeat to a forwarder that checks a post-quantum attestation before any receiver with funds uses this one."
+action: "Deploy a forwarder that checks a post-quantum attestation and have receivers trust that one."
 evidence_level: source
 checks:
 - id: "real"
@@ -245,7 +245,7 @@ related: []
 
 ## What happens
 
-This forwarder passes a report to a receiver once two of four Chainlink nodes sign it with ECDSA. A quantum attacker who derives two keys can forge reports. Its one receiver today only stores the report's time, so a forged report can fake a sign of life but take nothing.
+This forwarder passes a report to the receiver its sender names, once two of four Chainlink nodes sign it with ECDSA. A quantum attacker who derives two keys can forge reports to any receiver that trusts it. Its one receiver today only stores the report's time.
 
 ## Evidence
 
@@ -257,7 +257,7 @@ This forwarder passes a report to a receiver once two of four Chainlink nodes si
 
 ### Mechanism
 
-report (KeystoneForwarder.sol 260-312) reads the DON's config, needs f+1 signatures (f is 1, four signers), recovers each with ecrecover and calls onReport on the receiver the sender named. The forwarder delivered to three receivers in all: 0x03c4749d today and since block 25,295,574, and earlier 0x56e22863 and 0x218283ec, whose last deliveries are at blocks 25,295,573 and 25,094,280. The 10,000 blocks after the last of them and the 10,000 blocks before the block each name only 0x03c4749d (266 of 266 and 268 of 268). That receiver is an unverified 2,275-byte contract whose code has no token transfer; it stores one timestamp (slot 3). Rated LOW (exposure rubric): the check guards an auxiliary feature through which nothing can be taken. A receiver with funds behind it would make it MEDIUM, as for the other KeystoneForwarders. setConfig is the owner's, an RBACTimelock, and only replaces ECDSA signers; the contract is not upgradeable.
+report (KeystoneForwarder.sol 260-312) reads the DON's config, needs f+1 signatures (f is 1, four signers), recovers each with ecrecover and calls onReport on the receiver the sender named. The forwarder delivered to three receivers in all: 0x03c4749d today and since block 25,295,574, and earlier 0x56e22863 and 0x218283ec, whose last deliveries are at blocks 25,295,573 and 25,094,280. The 10,000 blocks after the last of them and the 10,000 blocks before the block each name only 0x03c4749d (266 of 266 and 268 of 268). That receiver is an unverified 2,275-byte contract whose code has no token transfer; it stores one timestamp (slot 3). Rated MEDIUM (exposure rubric, step 3), as the other KeystoneForwarders: the sender names the receiver, so any contract may come to trust it, and what today's receiver does is use, not a guard (the census on #5908). setConfig is the owner's, an RBACTimelock, and only replaces ECDSA signers; the contract is not upgradeable.
 
 ### Checks
 
@@ -275,3 +275,4 @@ report (KeystoneForwarder.sol 260-312) reads the DON's config, needs f+1 signatu
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: checked by a second reader: signers, f and the receiver's code read; that no other receiver is in use rests on delivery records no check here re-reads, so it stays a candidate.
 - 2026-12-25: confirmed: delivery logs show 0x03c4749d is the only receiver since block 25,295,574; two earlier receivers last received at blocks 25,295,573 and 25,094,280; the receiver stores one timestamp and has no token transfer.
+- 2026-12-28: LOW to MEDIUM for #5908 (the census ruling on closed paths, 2026-12-28): LOW had rested on what its one receiver does today.

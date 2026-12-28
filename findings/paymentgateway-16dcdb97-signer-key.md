@@ -3,8 +3,8 @@ id: paymentgateway-16dcdb97-signer-key
 format: 2
 title: "Payment gateway with no validator set yet"
 status: confirmed
-severity: LOW
-justification: "No validator is listed, so no withdrawal passes; the owner can list one, whose ECDSA key would then decide."
+severity: MEDIUM
+justification: "One forged key pays out the refund contract once a validator is listed; nothing shows that no depositor is owed."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-loss
 action: "Don't add a validator here; use a gateway that checks a post-quantum signature."
 evidence_level: source
 checks:
@@ -136,6 +136,10 @@ checks:
   for:
   - notes
   - justification
+- id: "waiting-read"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f0baaad0dbed19e4e348d6274daa06848970e996/closed-paths/README.md"
+  says: "the record of the count: 98 deposits and no withdrawal"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -165,7 +169,7 @@ This gateway pays withdrawals from a refund contract when a listed validator has
 
 ### Mechanism
 
-withdraw (lines 122-124) runs the checkSigner modifier (lines 38-43): it hashes the recipient, the caller, this contract, the amount and the caller's nonce, recovers the signer with OpenZeppelin ECDSA and requires validators.contains(signer). It then calls transfer on the refund contract at refundAddress (lines 102-105), which pays out. updateValidators (lines 164-166, onlyOwner) adds or removes validators. At the block the validator set is empty, so every withdrawal reverts with PaymentGateway: !verify; the owner is an account without code that has sent 49 transactions, so it can add validators and reopen the path. The contract is not paused. Rated LOW (exposure rubric): no key can sign at the block, and one known operator decides whether one can. The path is dormant at the block: with no validator listed a signed withdrawal reverts, and the refund contract that pays it holds no ETH and no LWC.
+withdraw (lines 122-124) runs the checkSigner modifier (lines 38-43): it hashes the recipient, the caller, this contract, the amount and the caller's nonce, recovers the signer with OpenZeppelin ECDSA and requires validators.contains(signer). It then calls transfer on the refund contract at refundAddress (lines 102-105), which pays out. updateValidators (lines 164-166, onlyOwner) adds or removes validators. At the block the validator set is empty, so every withdrawal reverts with PaymentGateway: !verify; the owner is an account without code that has sent 49 transactions, so it can add validators and reopen the path. The contract is not paused. Rated MEDIUM (exposure rubric, step 3) as if it were open (the census on #5908): 98 accounts deposited 14,415 LWC in March 2023, and no withdrawal was ever paid. Nothing shows whether any of them is owed one; none was found who is; a record of the depositors' balances that shows nothing owed would make it LOW. The owner can only list ECDSA validators; the fix is a new gateway. The path is dormant at the block: with no validator listed a signed withdrawal reverts, and the refund contract that pays it holds no ETH and no LWC.
 
 ### Checks
 
@@ -183,3 +187,4 @@ withdraw (lines 122-124) runs the checkSigner modifier (lines 38-43): it hashes 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
 - 2026-12-24: confirmed by a second reader: the validator set, the pause flag, the owner and the refund contract read at the block; LOW kept (exposure rubric, step 3: one known operator decides whether a key can sign).
+- 2026-12-28: LOW to MEDIUM for #5908 (the census ruling on closed paths, 2026-12-28): nothing shows that no depositor is owed; none was found who is.

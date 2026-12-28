@@ -3,8 +3,8 @@ id: contract-fdeaf7d9-signer-key
 format: 2
 title: "Bridge releases assets on its owner's one ECDSA key"
 status: confirmed
-severity: LOW
-justification: "Releases are switched off; the owner, who is also the only signer, can switch them on or upgrade the bridge."
+severity: MEDIUM
+justification: "One forged key releases what the bridge holds once releases are on; nothing shows that no depositor waits for one."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-loss
 action: "Upgrade the bridge to check a post-quantum signature before switching releases on again."
 evidence_level: onchain
 checks:
@@ -317,6 +317,10 @@ checks:
   says: the bridge holds no ETH at the block
   for:
   - notes
+- id: "waiting-read"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f0baaad0dbed19e4e348d6274daa06848970e996/closed-paths/README.md"
+  says: "the record of the count: 75 deposits and 11 releases"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -353,7 +357,7 @@ This bridge pays out when its witnesses sign a release with ECDSA. It has one wi
 
 ### Mechanism
 
-Unverified code 0xeda4c406 behind a TransparentUpgradeableProxy (CCProxy) whose admin is CCProxyAdmin 0x4495f85d; read from a decompilation, calls and a trace. releaseAsset (0xa531494e) hashes keccak of the packed amount, from, to, symbol, fee and chain id (1), prefixes EIP-191, recovers each signer with ecrecover and requires requiredSigners 1 of the witnesses (witnessAll(0) is the owner). It requires the switch byte packed with the admin in slot 2 to be 1, refuses a release already handled, and pays from the bridge's token balance. addWitness, dropWitness, setRequired, changeSwitch, changeAdmin, transferOwnership and changeFunder are owner-only; the owner is 0x6f27d2f9… (an account with no code, nonce 33), also the only witness, the admin and the owner of the proxy admin that upgrades the implementation. The real release at block 26,647,991 succeeded; the switch is off at the block and the bridge holds 0.00 ETH and 2 priced tokens worth $0. Rated LOW (exposure rubric): releases are off, and one known operator holds the switch, the witness and the upgrade.
+Unverified code 0xeda4c406 behind a TransparentUpgradeableProxy (CCProxy) whose admin is CCProxyAdmin 0x4495f85d; read from a decompilation, calls and a trace. releaseAsset (0xa531494e) hashes keccak of the packed amount, from, to, symbol, fee and chain id (1), prefixes EIP-191, recovers each signer with ecrecover and requires requiredSigners 1 of the witnesses (witnessAll(0) is the owner). It requires the switch byte packed with the admin in slot 2 to be 1, refuses a release already handled, and pays from the bridge's token balance. addWitness, dropWitness, setRequired, changeSwitch, changeAdmin, transferOwnership and changeFunder are owner-only; the owner is 0x6f27d2f9… (an account with no code, nonce 33), also the only witness, the admin and the owner of the proxy admin that upgrades the implementation. The real release at block 26,647,991 succeeded; the switch is off at the block and the bridge holds 0.00 ETH and 2 priced tokens worth $0. Rated MEDIUM (exposure rubric, step 3) as if it were open (the census on #5908): 13 accounts locked assets here in 75 deposits, and the last eight of the 11 releases, in November 2026, sent what was left to one address. Nothing shows that no depositor is waiting for a release, and none was found who is; a read of the other chain that shows nobody still holds what these deposits issued would make it LOW. The fix is an upgrade by the owner to a post-quantum check.
 
 ### Checks
 
@@ -370,3 +374,4 @@ Unverified code 0xeda4c406 behind a TransparentUpgradeableProxy (CCProxy) whose 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed; test-key release checks and the owner-only setters and proxy admin checks added.
+- 2026-12-28: LOW to MEDIUM for #5908 (the census ruling on closed paths, 2026-12-28): nothing shows that no depositor is waiting; none was found who is.

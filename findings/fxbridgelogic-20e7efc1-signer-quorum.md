@@ -3,8 +3,8 @@ id: fxbridgelogic-20e7efc1-signer-quorum
 format: 2
 title: "Function X bridge would pay batches on validators' ECDSA keys"
 status: confirmed
-severity: LOW
-justification: "Nothing can leave or be minted at the block; the owner can list a token, which forged validator keys could then release."
+severity: MEDIUM
+justification: "Forged validator keys pay out once a token is listed; nothing shows that nobody on the other chain waits for that."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-loss
 action: "Upgrade the bridge to check post-quantum validator signatures."
 evidence_level: source
 checks:
@@ -184,6 +184,12 @@ checks:
   for:
   - justification
   - notes
+- id: "later-bridge"
+  call: "0x3f2ae98f4e1aba32b0777bfc485468d8175eb6a2"
+  fn: "state_fxOriginatedToken()(address)"
+  is: "0x097c90e1bafe4df4d0efdefd1a128b3246e452c2"
+  says: "the token's owner is a later bridge for the same FX token"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -213,7 +219,7 @@ This bridge pays out batches of tokens and mints FX when validators with enough 
 
 ### Mechanism
 
-The address is an EIP-1967 proxy running FxBridgeLogic. checkValidatorSignatures (lines 284-300) loops over the supplied set; for each signature with v != 0 it calls verifySig, which compares the stored validator with plain ecrecover of the eth-signed hash (line 275) and reverts on a mismatch; the signing power must exceed state_powerThreshold (line 299). The proxy admin can upgrade. Rated LOW (exposure rubric, step 1): nothing can be released or minted at the block, and the owner, one known operator, decides whether a token is listed. The path is closed at the block but can reopen: submitBatch pays only FX, which it mints and the FX token refuses, or a listed bridge token, and none is listed. The owner, a key account with transactions, can list one; the bridge is not paused.
+The address is an EIP-1967 proxy running FxBridgeLogic. checkValidatorSignatures (lines 284-300) loops over the supplied set; for each signature with v != 0 it calls verifySig, which compares the stored validator with plain ecrecover of the eth-signed hash (line 275) and reverts on a mismatch; the signing power must exceed state_powerThreshold (line 299). The proxy admin can upgrade. Rated MEDIUM (exposure rubric, step 3) as if it were open (the census on #5908): no token is listed and FX refuses this bridge's mints, but nothing shows that nobody on the other chain waits to come back. The bridge's own events don't settle it: tokens issued there need not come from a deposit here. A later bridge took over FX's mint right in July 2021; whether it still serves those users isn't known. A read of the other chain that shows nobody waiting would make it LOW. The fix is an upgrade by the proxy's admin. The path is closed at the block but can reopen: submitBatch pays only FX, which it mints and the FX token refuses, or a listed bridge token, and none is listed. The owner, a key account with transactions, can list one; the bridge is not paused.
 
 ### Checks
 
@@ -231,3 +237,4 @@ The address is an EIP-1967 proxy running FxBridgeLogic. checkValidatorSignatures
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
 - 2026-12-24: confirmed by a second reader; re-rated MEDIUM to LOW (exposure rubric, step 1): no bridge token is listed and FX refuses the bridge's mints, so nothing can be released at the block; impact set to liveness.
+- 2026-12-28: LOW to MEDIUM for #5908 (the census ruling on closed paths): nothing shows that nobody waits on the other chain; none was found who does.

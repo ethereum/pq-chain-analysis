@@ -3,8 +3,8 @@ id: prismbridge-15da62ca-signer-key
 format: 2
 title: "Ethernal Elves bridge credits tokens on one ECDSA key"
 status: confirmed
-severity: LOW
-justification: "The bridge is closed and Elves takes no credits from it; its admin could reopen both."
+severity: MEDIUM
+justification: "One forged key credits tokens once the bridge reopens; nothing shows that no user waits to bring tokens back."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-loss
 action: "Keep the bridge closed, or upgrade it to check a post-quantum signature first."
 evidence_level: source
 checks:
@@ -157,6 +157,10 @@ checks:
   for:
   - notes
   - justification
+- id: "waiting-read"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f0baaad0dbed19e4e348d6274daa06848970e996/closed-paths/README.md"
+  says: "the record of its last use: 11 July 2022, a day before it closed"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -192,7 +196,7 @@ This bridge credits game tokens and Elves when one stored validator has signed t
 
 ### Mechanism
 
-For each item they reject a signature byte string already used, then call _isSignedByValidator on an Ethereum signed-message hash of the item. _isSignedByValidator reads r, s and v from the bytes, calls ecrecover and returns signer == validator, where validator is a storage variable. setAddresses (onlyOwner: admin == msg.sender) writes both elves and validator; flipActiveStatus (onlyOwner) toggles isBridgeOpen. The proxy's ProxyAdmin 0x7779...7901 is owned by the same admin account, so the code can also be upgraded. Rated LOW (exposure rubric): nothing can be credited through the check at the block. The path is closed at the block but can reopen: the bridge is closed and the Elves implementation lacks the functions it credits through, so a credit reverts. The admin, a key account with transactions, owns both proxies and could reopen both.
+For each item they reject a signature byte string already used, then call _isSignedByValidator on an Ethereum signed-message hash of the item. _isSignedByValidator reads r, s and v from the bytes, calls ecrecover and returns signer == validator, where validator is a storage variable. setAddresses (onlyOwner: admin == msg.sender) writes both elves and validator; flipActiveStatus (onlyOwner) toggles isBridgeOpen. The proxy's ProxyAdmin 0x7779...7901 is owned by the same admin account, so the code can also be upgraded. Rated MEDIUM (exposure rubric, step 3) as if it were open (the census on #5908): it was last used in July 2022, and nothing shows whether anyone still holds game tokens on the other chain; none was found who does. A read of that chain that shows nobody left to bring tokens back would make it LOW. The fix is an upgrade by the admin to a post-quantum check. The path is closed at the block but can reopen: the bridge is closed and the Elves implementation lacks the functions it credits through, so a credit reverts. The admin, a key account with transactions, owns both proxies and could reopen both.
 
 ### Checks
 
@@ -210,3 +214,4 @@ For each item they reject a signature byte string already used, then call _isSig
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
 - 2026-12-24: confirmed by a second reader: the open flag, the Elves side and the admin read at the block; LOW kept (exposure rubric, step 3: nothing can be credited through the check at the block).
+- 2026-12-28: LOW to MEDIUM for #5908 (the census ruling on closed paths, 2026-12-28): nothing shows that no user is waiting; none was found who is.
