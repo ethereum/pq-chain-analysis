@@ -21,6 +21,7 @@ contract:
   admin: '0x571c746a19a1f5006ddd41207af3a805ca3e80ca'
 value:
   usd: 1144
+  whose: operator
   basis: held
 activity:
   txs_90d: 32
@@ -216,3 +217,4 @@ The proxy (EIP-1967, admin 0x571c..80ca) runs unverified implementation 0xf1c6..
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: whose filled in: mint proceeds.

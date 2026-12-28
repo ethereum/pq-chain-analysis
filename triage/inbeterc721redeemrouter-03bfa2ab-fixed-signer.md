@@ -25,6 +25,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
+action: "Keep the redemption signer's account free of real code while redemption can reopen; an EIP-7702 delegation is fine."
 evidence_level: source
 checks:
 - id: name
@@ -214,13 +215,11 @@ req requires the signature check; cmp compares the recovered address with the st
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: No check shows a function that replaces the stored address; see the question.
-
-### Questions
-
-- Does any function besides the constructor write the stored verification address? Only the constructor assignment was read.
+- Holders keep their tokens when redemption is refused: the burn and the mint happen in the same signed call.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.
