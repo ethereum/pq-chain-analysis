@@ -1,10 +1,10 @@
 ---
 id: bridgecommittee-053b8117-signer-upgrade-only
 format: 2
-title: Committee signer key changes only by signed upgrade; replace it before real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Works until a member takes real code; the member set changes only by an upgrade the committee signs.
+title: 'Bridge releases stop for good if the main committee member takes real code'
+status: candidate
+severity: HIGH
+justification: 'Users can''t make a member vouch; if enough move, the bridge''s money locks unless the members sign an upgrade first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,7 +25,8 @@ value:
   basis: held
 activity:
   txs_90d: 5
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Sign an upgrade that lets the committee replace its members before any member's account takes real code.
 evidence_level: source
 checks:
@@ -222,7 +223,7 @@ related: []
 
 ## What happens
 
-Signatures are recovered with ECDSA and the signer's stake counted. Members are set once; only an upgrade the committee signs replaces them. A member whose account takes real code stops counting. Live: a member holds 10000 stake, is not blocklisted and has sent no transaction; a config names it.
+This committee's ECDSA signatures release a bridge's tokens. One member read holds 10,000 stake. If members with enough stake take real code, no release passes, and the upgrade that could replace them needs their signatures too. Users can't make a member vouch; a 7702 delegation still works.
 
 ## Evidence
 
@@ -233,7 +234,7 @@ Signatures are recovered with ECDSA and the signer's stake counted. Members are 
 
 ### Mechanism
 
-recover and ecrecover: each signature goes through ECDSA tryRecover. stake and sum: a recovered address needs stake above zero and its stake is added. setup and init: stake is written only in the initializer. blk: a blocklist update sets only a flag. authz, flag and signedup: an upgrade passes only after the committee's signed upgrade message, which needs the stake of need. mstake, mblk, mcode, mnonce and cfg: the state at the block.
+recover and ecrecover: each signature goes through ECDSA tryRecover. stake and sum: a recovered address needs stake above zero and its stake is added. setup and init: stake is written only in the initializer. blk: a blocklist update sets only a flag. authz, flag and signedup: an upgrade passes only after the committee's signed upgrade message, which needs the stake of need. mstake, mblk, mcode, mnonce and cfg: the state at the block. Relayers bring the members' signatures, and users of the bridge lose when too few count. No bridge that relies on it was found holding money, which doesn't set the rating. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Like bridgeimplementation-3ee18b22, rated HIGH: users' funds would lock for good, and only an upgrade the members sign first prevents it.
 
 ### Checks
 
@@ -245,3 +246,4 @@ recover and ecrecover: each signature goes through ECDSA tryRecover. stake and s
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).

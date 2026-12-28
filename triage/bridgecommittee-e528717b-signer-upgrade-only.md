@@ -1,10 +1,10 @@
 ---
 id: bridgecommittee-e528717b-signer-upgrade-only
 format: 2
-title: Bridge committee keys can only be replaced by an upgrade before taking real code
+title: 'Bridge releases lock if two of three committee members take real code'
 status: candidate
-severity: INFORMATIONAL
-justification: Breaks only if a member's account takes real code; two of the three members can first sign an upgrade.
+severity: HIGH
+justification: 'Users can''t make a member vouch; if enough move, the bridge''s money locks unless the members sign an upgrade first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -12,8 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xe528717b25959fe5f93a8301bb489b609dd767cb'
-  name: BridgeCommittee
-  code: verified
+  name:
+  code: bytecode
   code_url: https://etherscan.io/address/0xcac8bc2be88f8456822f0f23b4d614b51ce199d9#code
   proxy_of: '0xcac8bc2be88f8456822f0f23b4d614b51ce199d9'
   copies: 1
@@ -22,10 +22,11 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Sign an upgrade that can replace a member's key, and replace it, before that member's account takes real
   code.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: impl
   storage: '0xe528717b25959fe5f93a8301bb489b609dd767cb'
@@ -35,7 +36,7 @@ checks:
   for:
   - notes
 - id: purpose
-  source: '0xcac8bc2be88f8456822f0f23b4d614b51ce199d9'
+  source: "0xde7abd5d94c926a4fce924cfecf9d28580adfb10"
   file: contracts/BridgeCommittee.sol
   lines:
   - 9
@@ -45,7 +46,7 @@ checks:
   for:
   - what
 - id: recover
-  source: '0xcac8bc2be88f8456822f0f23b4d614b51ce199d9'
+  source: "0xde7abd5d94c926a4fce924cfecf9d28580adfb10"
   file: contracts/BridgeCommittee.sol
   line: 92
   has: (signer,,) = ECDSA.tryRecover(BridgeUtils.computeHash(message), v, r, s);
@@ -55,7 +56,7 @@ checks:
   - justification
   - what
 - id: stake
-  source: '0xcac8bc2be88f8456822f0f23b4d614b51ce199d9'
+  source: "0xde7abd5d94c926a4fce924cfecf9d28580adfb10"
   file: contracts/BridgeCommittee.sol
   lines:
   - 94
@@ -66,7 +67,7 @@ checks:
   - evidence-1
   - what
 - id: quorum
-  source: '0xcac8bc2be88f8456822f0f23b4d614b51ce199d9'
+  source: "0xde7abd5d94c926a4fce924cfecf9d28580adfb10"
   file: contracts/BridgeCommittee.sol
   line: 105
   has: 'require(approvalStake >= requiredStake, "BridgeCommittee: Insufficient stake amount");'
@@ -75,7 +76,7 @@ checks:
   - evidence-1
   - what
 - id: initwrite
-  source: '0xcac8bc2be88f8456822f0f23b4d614b51ce199d9'
+  source: "0xde7abd5d94c926a4fce924cfecf9d28580adfb10"
   file: contracts/BridgeCommittee.sol
   line: 51
   has: committeeStake[committee[i]] = stake[i];
@@ -85,7 +86,7 @@ checks:
   - justification
   - what
 - id: initializer
-  source: '0xcac8bc2be88f8456822f0f23b4d614b51ce199d9'
+  source: "0xde7abd5d94c926a4fce924cfecf9d28580adfb10"
   file: contracts/BridgeCommittee.sol
   lines:
   - 30
@@ -102,7 +103,7 @@ checks:
   for:
   - notes
 - id: upgrade
-  source: '0xcac8bc2be88f8456822f0f23b4d614b51ce199d9'
+  source: "0xde7abd5d94c926a4fce924cfecf9d28580adfb10"
   file: contracts/utils/CommitteeUpgradeable.sol
   lines:
   - 47
@@ -114,7 +115,7 @@ checks:
   - justification
   - what
 - id: authorize
-  source: '0xcac8bc2be88f8456822f0f23b4d614b51ce199d9'
+  source: "0xde7abd5d94c926a4fce924cfecf9d28580adfb10"
   file: contracts/utils/CommitteeUpgradeable.sol
   line: 73
   has: 'require(_upgradeAuthorized, "CommitteeUpgradeable: Unauthorized upgrade");'
@@ -122,7 +123,7 @@ checks:
   for:
   - action
 - id: upstake
-  source: '0xcac8bc2be88f8456822f0f23b4d614b51ce199d9'
+  source: "0xde7abd5d94c926a4fce924cfecf9d28580adfb10"
   file: contracts/utils/BridgeUtils.sol
   line: 59
   has: uint32 public constant UPGRADE_STAKE_REQUIRED = 5001;
@@ -133,7 +134,7 @@ checks:
   - justification
   - what
 - id: txstake
-  source: '0xcac8bc2be88f8456822f0f23b4d614b51ce199d9'
+  source: "0xde7abd5d94c926a4fce924cfecf9d28580adfb10"
   file: contracts/utils/BridgeUtils.sol
   line: 56
   has: uint32 public constant TRANSFER_STAKE_REQUIRED = 3334;
@@ -218,6 +219,24 @@ checks:
   says: the committee holds no ETH
   for:
   - notes
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000cac8bc2be88f8456822f0f23b4d614b51ce199d9000000000000000000000000000000000000000000000000000000000000039e0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000058f00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001eb10000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x505e6c0e03f9d933c5834dffc7b925b7e3d9be2ec9be6162eedf93ac341e52d7"
+  says: "this contract's code, its 3 immutable words zeroed, hashes to this"
+  for: [action, evidence-1, evidence-2, justification, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000de7abd5d94c926a4fce924cfecf9d28580adfb10000000000000000000000000000000000000000000000000000000000000039e0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000058f00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001eb10000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x505e6c0e03f9d933c5834dffc7b925b7e3d9be2ec9be6162eedf93ac341e52d7"
+  says: "so does the code of the contract the source lines are read at: the same code but for that"
+  for: [action, evidence-1, evidence-2, justification, what]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -251,28 +270,26 @@ related: []
 
 ## What happens
 
-This committee approves bridge messages when ECDSA signatures of its stored members reach the stake the message type needs. A member whose account takes real code stops counting; an EIP-7702 delegation keeps working. No function replaces a member; an upgrade signed by over half the stake can.
+Three members with equal stake sign this bridge committee's releases with ECDSA. If two take real code, no upgrade passes, and if all three do, no release either. Only an upgrade that two of them sign replaces a member. Users can't make a member vouch; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
-- [verifySignatures](https://etherscan.io/address/0xcac8bc2be88f8456822f0f23b4d614b51ce199d9#code) recovers each signature with ECDSA and adds the stake of the stored member it matches.
+- [verifySignatures](https://etherscan.io/address/0xde7abd5d94c926a4fce924cfecf9d28580adfb10#code) recovers each signature with ECDSA and adds the stake of the stored member it matches.
 - Members [0x7403…9807](https://etherscan.io/address/0x74035bc3c9699d019dc8e952d3bf0a379e219807), 0x16b7…d822 and 0xe654…534e hold 3,334 stake each and have no code; a transfer needs 3,334, an upgrade 5,001.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an ERC-1967 proxy running BridgeCommittee 0xcac8…9d9. verifySignatures (BridgeCommittee.sol lines 75-106) recovers each 65-byte signature with ECDSA.tryRecover over the hash of the bridge message, requires the recovered address not blocklisted and with stake above zero, and sums the stake against the type's requirement (BridgeUtils.sol lines 56-63: 3,334 for a token transfer, 5,001 for an upgrade). Under EIP-8151 a member with real code recovers address(0), which has no stake, so the whole call reverts unless that signature is left out. committeeStake is written only in initialize (line 51), which ran once (initializer at line 32; the Initializable slot reads 1). updateBlocklistWithSignatures only blocks addresses, it adds none. upgradeWithSignatures (CommitteeUpgradeable.sol lines 47-65) needs an UPGRADE message signed by 5,001 stake, then sets the flag that _authorizeUpgrade (lines 72-75) requires; it is the only way to change the member set. The proxy's creation transaction 0x4ac4…73e9 calls initialize with three members of 3,334 stake each (total 10,002, minimum 6,667); the stake reads confirm the three. With one member migrated, the two others still hold 6,668 and can upgrade; with two migrated, no upgrade can pass. No upgrade has happened yet (nonces(5) is 0). The three members have no code and nonce 0, so they are presumed live.
+The address is an ERC-1967 proxy running BridgeCommittee 0xcac8…9d9. verifySignatures (BridgeCommittee.sol lines 75-106) recovers each 65-byte signature with ECDSA.tryRecover over the hash of the bridge message, requires the recovered address not blocklisted and with stake above zero, and sums the stake against the type's requirement (BridgeUtils.sol lines 56-63: 3,334 for a token transfer, 5,001 for an upgrade). Under EIP-8151 a member with real code recovers address(0), which has no stake, so the whole call reverts unless that signature is left out. committeeStake is written only in initialize (line 51), which ran once (initializer at line 32; the Initializable slot reads 1). updateBlocklistWithSignatures only blocks addresses, it adds none. upgradeWithSignatures (CommitteeUpgradeable.sol lines 47-65) needs an UPGRADE message signed by 5,001 stake, then sets the flag that _authorizeUpgrade (lines 72-75) requires; it is the only way to change the member set. The proxy's creation transaction 0x4ac4…73e9 calls initialize with three members of 3,334 stake each (total 10,002, minimum 6,667); the stake reads confirm the three. With one member migrated, the two others still hold 6,668 and can upgrade; with two migrated, no upgrade can pass. No upgrade has happened yet (nonces(5) is 0). The three members have no code and nonce 0, so they are presumed live. Relayers bring the signatures; users lose when too few count. No bridge that relies on it was found holding money, which doesn't set the rating. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Like bridgeimplementation-3ee18b22, rated HIGH: users' funds would lock for good, and only an upgrade the members sign first prevents it.
 
 ### Checks
 
+- The code has no verified source of its own. Its lines are read at 0xde7abd5d, which runs the same code but for three immutable words (`same-code`, `same-code-twin`).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path or code-size branch for a member with code: verifySignatures has none (BridgeCommittee.sol lines 75-106).
 - Ruled out: a setter for members: committeeStake and committeeIndex are written only in initialize (lines 51-52); the blocklist update only removes signing rights.
 - Ruled out: re-initialization: the proxy's Initializable slot is 1 and initialize carries the initializer modifier.
-- Ruled out: a fixed gas amount: ECDSA.tryRecover uses the Solidity ecrecover builtin, which forwards all gas.
-- Ruled out: a later re-check of a signature someone already acted on: signatures are checked in the same call that acts on the message.
-- Ruled out: funds at this address: it holds 0 ETH and has no function that receives or sends tokens; the bridge's funds are in the contract that trusts it.
 
 ### Questions
 
@@ -282,3 +299,4 @@ The address is an ERC-1967 proxy running BridgeCommittee 0xcac8…9d9. verifySig
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).

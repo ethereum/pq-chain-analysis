@@ -1,10 +1,10 @@
 ---
 id: depositaddress-11b3f026-fixed-signer
 format: 2
-title: DepositAddress refunds lock if its fixed refund signer takes real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only if the refund signer moves its account to real code; the signer cannot be replaced.
+title: 'DepositAddress refunds lock if its fixed refund signer takes real code'
+status: candidate
+severity: CRITICAL
+justification: 'If the refund signer takes real code, a payer''s stuck deposit can''t be returned; it can''t be replaced or made to vouch.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 2
 impact: funds-locked
+unfixed: third-party
 action: Have the paying wallet take any refund with refundTo before its refund signer's account takes real code.
 evidence_level: source
 checks:
@@ -229,7 +230,7 @@ related: []
 
 ## What happens
 
-This deposit address wraps the ETH it receives into a burn address by a public flush; it holds nothing now. What flush cannot take leaves only by refundTo, signed by a refund signer fixed in its code. If that signer's account takes real code, refunds lock; an EIP-7702 delegation still works.
+This address turns ETH sent to it into a burn on behalf of the sender. What the public flush can't take leaves only by refundTo, signed with ECDSA by a refund signer fixed in its code. If that signer's account takes real code, that money locks, and the payer can't make it vouch. It holds none now.
 
 ## Evidence
 
@@ -240,7 +241,7 @@ This deposit address wraps the ETH it receives into a burn address by a public f
 
 ### Mechanism
 
-The address is a 301-byte clone with immutable args that delegates every call to DepositAddress 0xa5da6cde (verified on Sourcify), a fixed address in its own code with no storage slot. Its args decode as (token zETH 0xc544e6df, burnAddress 0xd855a21a, refundAddress 0, refundSigner 0xf6ecb8a9, feeRecipient 0x83440756, fee, referrer 0, referralBps 0), so its refund mode is the signer (lines 22-31: exactly one of the two is set). refundTo (lines 75-84) recovers a signature over the chain, this address, the asset, the recipient and a deadline with OpenZeppelin ECDSA.recover and requires it to equal the stored refund signer; there is no ERC-1271 branch. Under EIP-8151 a signer with real code recovers nothing, so refundTo can never pass. The signer sits in the clone's immutable args and the implementation has no setter, so it cannot be replaced. refund (lines 65-69) reverts NotRefundable because the refund address is zero. flush (line 45) stays permissionless but only wraps the underlying (native ETH for zETH) into the burn address; zETH minted here by a rage exit or a wrong token (lines 62-64) leave only by refundTo. At the block the address holds no ETH and no zETH, and the refund signer has no code and nonce 0.
+The address is a 301-byte clone with immutable args that delegates every call to DepositAddress 0xa5da6cde (verified on Sourcify), a fixed address in its own code with no storage slot. Its args decode as (token zETH 0xc544e6df, burnAddress 0xd855a21a, refundAddress 0, refundSigner 0xf6ecb8a9, feeRecipient 0x83440756, fee, referrer 0, referralBps 0), so its refund mode is the signer (lines 22-31: exactly one of the two is set). refundTo (lines 75-84) recovers a signature over the chain, this address, the asset, the recipient and a deadline with OpenZeppelin ECDSA.recover and requires it to equal the stored refund signer; there is no ERC-1271 branch. Under EIP-8151 a signer with real code recovers nothing, so refundTo can never pass. The signer sits in the clone's immutable args and the implementation has no setter, so it cannot be replaced. refund (lines 65-69) reverts NotRefundable because the refund address is zero. flush (line 45) stays permissionless but only wraps the underlying (native ETH for zETH) into the burn address; zETH minted here by a rage exit or a wrong token (lines 62-64) leave only by refundTo. At the block the address holds no ETH and no zETH, and the refund signer has no code and nonce 0. Who loses: the payer whose money needs a refund. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated CRITICAL: others' funds would lock for good, and no update path exists. What it holds today doesn't set the rating.
 
 ### Checks
 
@@ -255,3 +256,4 @@ The address is a 301-byte clone with immutable args that delegates every call to
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).

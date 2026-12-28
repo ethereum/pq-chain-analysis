@@ -1,11 +1,10 @@
 ---
 id: contract-5dcb5f7b-signer-upgrade-only
 format: 2
-title: Bridge committee keys change only by upgrade, before members take real code
+title: 'A bridge''s money locks if enough committee members take real code'
 status: candidate
-severity: INFORMATIONAL
-justification: For the key set, nothing breaks until a member takes real code; only an upgrade replaces a key. Relayer
-  gas is separate.
+severity: HIGH
+justification: 'Users can''t make a member vouch; if enough move, the bridge''s money locks unless the members sign an upgrade first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,7 +24,8 @@ value:
   basis: held
 activity:
   txs_90d: 401
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Replace a member's key through a committee-signed upgrade before that member's account takes real code.
 evidence_level: bytecode
 checks:
@@ -177,7 +177,7 @@ related: []
 
 ## What happens
 
-This contract checks the committee signatures a token bridge needs to release funds, adding up the signers' stake. A signature from a member with real code makes the check revert, so it must be left out (7702 delegation still works). Only a committee-signed upgrade can replace a member's key.
+A bridge pays out of its vault, 853,646 USDT among other tokens, only when this committee's members with enough stake sign with ECDSA. If enough of them take real code, nothing pays out, and the upgrade that could replace them needs their signatures too. Users can't make a member vouch.
 
 ## Evidence
 
@@ -188,7 +188,7 @@ This contract checks the committee signatures a token bridge needs to release fu
 
 ### Mechanism
 
-The proxy runs implementation 0x7579…a087, unverified. Its dispatcher has the selectors of MystenLabs' BridgeCommittee (verifySignatures, updateBlocklistWithSignatures, upgradeWithSignatures with the bridge Message struct, committeeStake, committeeIndex, blocklist, config, initialize, initializeConfig, upgradeToAndCall), so that open source is the lead for the logic. verifySignatures recovers each signature with ECDSA.tryRecover, refuses a blocklisted signer or one with no stake, and sums stake against the message's required stake. The bridge at 0xa5b1…e768 names this address as its committee. Members are set only by initialize, which is locked (initializer slot is 1); updateBlocklistWithSignatures only blocks or unblocks members; a new key needs upgradeWithSignatures, signed by the committee, which installs new code. Under EIP-8151 a member whose account has real code recovers nothing, so its signature makes the whole set revert until it is left out; enough such members stop transfers.
+The proxy runs implementation 0x7579…a087, unverified. Its dispatcher has the selectors of MystenLabs' BridgeCommittee (verifySignatures, updateBlocklistWithSignatures, upgradeWithSignatures with the bridge Message struct, committeeStake, committeeIndex, blocklist, config, initialize, initializeConfig, upgradeToAndCall), so that open source is the lead for the logic. verifySignatures recovers each signature with ECDSA.tryRecover, refuses a blocklisted signer or one with no stake, and sums stake against the message's required stake. The bridge at 0xa5b1…e768 names this address as its committee. Members are set only by initialize, which is locked (initializer slot is 1); updateBlocklistWithSignatures only blocks or unblocks members; a new key needs upgradeWithSignatures, signed by the committee, which installs new code. Under EIP-8151 a member whose account has real code recovers nothing, so its signature makes the whole set revert until it is left out; enough such members stop transfers. Relayers bring the members' signatures, and users of the bridge lose when too few count. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Like bridgeimplementation-3ee18b22, rated HIGH: users' funds would lock for good, and only an upgrade the members sign first prevents it.
 
 ### Checks
 
@@ -208,3 +208,4 @@ The proxy runs implementation 0x7579…a087, unverified. Its dispatcher has the 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).

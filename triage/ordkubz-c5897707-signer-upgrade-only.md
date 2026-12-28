@@ -1,11 +1,10 @@
 ---
 id: ordkubz-c5897707-signer-upgrade-only
 format: 2
-title: OrdKubz withdrawals fail once its signer key takes real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only when the signer's account takes real code; no function replaces the key, so an upgrade
-  must.
+title: 'Bridged OrdKubz tokens lock if the withdrawal signer takes real code'
+status: candidate
+severity: HIGH
+justification: 'If the signer takes real code, a holder can''t withdraw a bridged token or make it vouch; only an owner''s upgrade helps.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -27,7 +26,8 @@ value:
   basis: held
 activity:
   txs_90d: 302
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Upgrade to a new withdrawal signer before the current signer's account takes real code.
 evidence_level: source
 checks:
@@ -270,7 +270,7 @@ related: []
 
 ## What happens
 
-OrdKubz releases a bridged token only through withdraw, which needs a signature recovering to its stored signer. If that account takes real code, every call to withdraw reverts until the proxy's admin upgrades the contract. Bridging is closed at the block and the contract owns none of its tokens.
+OrdKubz returns a token bridged into it only through withdraw, which needs an ECDSA signature of one stored signer. If that signer's account takes real code, holders can't get such tokens back until the proxy's admin upgrades, and can't make it vouch. Bridging is closed, and it holds none today.
 
 ## Evidence
 
@@ -282,7 +282,7 @@ OrdKubz releases a bridged token only through withdraw, which needs a signature 
 
 ### Mechanism
 
-withdraw (OrdKubz.sol 333-351) builds the string 'ord-kubz-withdraw_<tokenId>_<nonce>' and calls checkValidity (294-308), which recovers with OpenZeppelin ECDSA over toEthSignedMessageHash(keccak256(msg.sender, action)) and requires the result == signer; there is no ERC-1271 branch. signer is a storage variable (line 31) written only in initialize (line 82); the proxy's initialize reverts as already initialized and the runtime has no setSigner or updateSigner selector, so only a code upgrade replaces it. The EIP-1967 admin slot names ProxyAdmin 0xf025a72e, whose upgrade() is onlyOwner (ProxyAdmin.sol line 62); that owner 0x759c5F29 is an EOA with nonce 1780. ECDSA.recover calls the builtin ecrecover (ECDSA.sol line 169), which forwards all gas, so no amount is fixed. canBridge is false and balanceOf(this) is 0, so nothing waits; the contract's owner 0x6C8Ee01F (EOA, nonce 2429) can reopen deposits with setCanBridge. An EIP-7702 delegation at the signer still recovers; only real code breaks it.
+withdraw (OrdKubz.sol 333-351) builds the string 'ord-kubz-withdraw_<tokenId>_<nonce>' and calls checkValidity (294-308), which recovers with OpenZeppelin ECDSA over toEthSignedMessageHash(keccak256(msg.sender, action)) and requires the result == signer; there is no ERC-1271 branch. signer is a storage variable (line 31) written only in initialize (line 82); the proxy's initialize reverts as already initialized and the runtime has no setSigner or updateSigner selector, so only a code upgrade replaces it. The EIP-1967 admin slot names ProxyAdmin 0xf025a72e, whose upgrade() is onlyOwner (ProxyAdmin.sol line 62); that owner 0x759c5F29 is an EOA with nonce 1780. ECDSA.recover calls the builtin ecrecover (ECDSA.sol line 169), which forwards all gas, so no amount is fixed. canBridge is false and balanceOf(this) is 0, so nothing waits; the contract's owner 0x6C8Ee01F (EOA, nonce 2429) can reopen deposits with setCanBridge. An EIP-7702 delegation at the signer still recovers; only real code breaks it. withdraw pays its sender, who brings the signature. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH: others' funds would lock for good, and an upgrade by the proxy admin's live owner prevents it. No token waits at the block, but the owner can reopen deposits.
 
 ### Checks
 
@@ -299,3 +299,4 @@ withdraw (OrdKubz.sol 333-351) builds the string 'ord-kubz-withdraw_<tokenId>_<n
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).

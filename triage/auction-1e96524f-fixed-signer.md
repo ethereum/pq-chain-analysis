@@ -1,10 +1,10 @@
 ---
 id: auction-1e96524f-fixed-signer
 format: 2
-title: Auction stops taking and settling bids if its hot wallet takes real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Nothing breaks unless the hot wallet's account takes real code; its key is fixed in the code.
+title: 'Bidders'' ETH locks if the auction''s fixed signer takes real code'
+status: candidate
+severity: CRITICAL
+justification: 'If the fixed key takes real code, no bid can be cancelled or claimed; bidders can''t make it vouch, nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,9 +24,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
-action: Settle or cancel open bids, and deploy an auction with a replaceable signer, before the hot wallet's account
-  takes real code.
+impact: funds-locked
+unfixed: third-party
+action: 'Cancel or settle every open bid before the hot wallet''s account takes real code, and move to an auction whose signer can be replaced.'
 evidence_level: source
 checks:
 - id: sig
@@ -149,7 +149,7 @@ related: []
 
 ## What happens
 
-Bids, top-ups, cancels and claims each need an ECDSA signature from one hot wallet address fixed in the code. If that account takes real code, every one of them reverts and bidders cannot get their ETH back; an EIP-7702 delegation keeps working. At the block it holds no ETH.
+This auction takes ETH bids and lets it out by cancel or claim, each only with an ECDSA signature of one key fixed in the code. If that key's account takes real code, every bid placed by then stays locked, and bidders can't make it vouch. It held no ETH at the block; anyone can still be given a bid.
 
 ## Evidence
 
@@ -160,7 +160,7 @@ Bids, top-ups, cancels and claims each need an ECDSA signature from one hot wall
 
 ### Mechanism
 
-isSigned (Auction.sol, lines 36-47) hashes prefix, bid id, amount and msg.sender, recovers the signer with ecrecover and compares it with the constant hotwallet (line 18). makeBid (59), upBid (78), cancelBid (94) and claimBid (112) all require it. cancelBid refunds the bidder (line 99); claimBid pays the caller and the fee to hotwallet (lines 119-123). The only owner function is setFee (lines 126-129); Ownable adds transferOwnership and renounceOwnership. Nothing replaces hotwallet, and the contract is not a proxy. hotwallet is an account without code at the block and is also owner().
+isSigned (Auction.sol, lines 36-47) hashes prefix, bid id, amount and msg.sender, recovers the signer with ecrecover and compares it with the constant hotwallet (line 18). makeBid (59), upBid (78), cancelBid (94) and claimBid (112) all require it. cancelBid refunds the bidder (line 99); claimBid pays the caller and the fee to hotwallet (lines 119-123). The only owner function is setFee (lines 126-129); Ownable adds transferOwnership and renounceOwnership. Nothing replaces hotwallet, and the contract is not a proxy. hotwallet is an account without code at the block and is also owner(). The signed hash names msg.sender: a bidder brings the signature and gets the ETH. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated CRITICAL: others' funds would lock for good, and no update path exists. auction-58520766 is the same design. What it holds today doesn't set the rating.
 
 ### Checks
 
@@ -173,3 +173,4 @@ isSigned (Auction.sol, lines 36-47) hashes prefix, bid id, amount and msg.sender
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).

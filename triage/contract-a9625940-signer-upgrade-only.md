@@ -1,11 +1,10 @@
 ---
 id: contract-a9625940-signer-upgrade-only
 format: 2
-title: NFT sale stops delivering reserved mints if its signer's account takes real code
+title: 'Buyers'' paid mints stay undelivered if the sale''s signer takes real code'
 status: candidate
-severity: INFORMATIONAL
-justification: Breaks only if the signer moves its account to real code; the owner, the same account, can upgrade
-  the key first.
+severity: HIGH
+justification: 'If the signer takes real code, buyers can''t collect mints they paid for or make it vouch; only an owner''s upgrade helps.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,7 +23,8 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-loss
+unfixed: third-party
 action: Upgrade the implementation to trust a new signer key before the signer's account moves to real code.
 evidence_level: bytecode
 checks:
@@ -239,7 +239,7 @@ related: []
 
 ## What happens
 
-This sale hands out each paid, reserved mint from its treasury through a claim that needs an ECDSA signature by one stored signer key. If that key's account takes real code, claims and the whitelist mint fail until an upgrade sets a new key; the public mint stays open.
+This sale takes 0.1 ETH a mint and hands the token over later, by a claim that needs an ECDSA signature of one stored key. If that key's account takes real code, buyers can't collect what they paid for until the owner upgrades, and can't make it vouch. 11 paid mints were undelivered at the block.
 
 ## Evidence
 
@@ -251,17 +251,15 @@ This sale hands out each paid, reserved mint from its treasury through a claim t
 
 ### Mechanism
 
-Unverified UUPS implementation behind an EIP-1967 proxy, read from bytecode. mintWhitelist(uint256,bytes) and the public mint(uint256) take 0.1 ETH per mint, forward it to a treasury fixed at initialization, and record each mint index against the buyer (mapping at slot 0x160). mintWhitelist also requires a signature: function 0x1803 hashes abi.encode(msg.sender), adds the eth_sign prefix, recovers with the precompile (all gas forwarded) and compares with the signer at slot 0x163. Delivery is function 0x27324f32 (and 0x67a75d57, which loops over it): it requires a reserved index, a Merkle proof against merkleRoot, and a signature over two arguments that function 0x0f1c recovers and compares with the slot 0x163 signer; it then clears the reservation and calls safeTransferFrom on the ERC-1155 token at slot 0x165, from the treasury to the buyer. Slot 0x163 is written once, in the initializer (initialized flag set at slot 0); no setter writes it. upgradeTo and upgradeToAndCall check msg.sender against the owner at slot 0x97, which is the same account as the signer. No ERC-1271 selector is in the code. At the block: not paused (slot 0x16b is 0), 17 indexes sold, 11 of them still reserved (indexes 4, 5, 6, 9 to 16; two held by the signer itself), and the treasury, an account with no code, has not approved the sale on the token, so a claim reverts until it does.
+Unverified UUPS implementation behind an EIP-1967 proxy, read from bytecode. mintWhitelist(uint256,bytes) and the public mint(uint256) take 0.1 ETH per mint, forward it to a treasury fixed at initialization, and record each mint index against the buyer (mapping at slot 0x160). mintWhitelist also requires a signature: function 0x1803 hashes abi.encode(msg.sender), adds the eth_sign prefix, recovers with the precompile (all gas forwarded) and compares with the signer at slot 0x163. Delivery is function 0x27324f32 (and 0x67a75d57, which loops over it): it requires a reserved index, a Merkle proof against merkleRoot, and a signature over two arguments that function 0x0f1c recovers and compares with the slot 0x163 signer; it then clears the reservation and calls safeTransferFrom on the ERC-1155 token at slot 0x165, from the treasury to the buyer. Slot 0x163 is written once, in the initializer (initialized flag set at slot 0); no setter writes it. upgradeTo and upgradeToAndCall check msg.sender against the owner at slot 0x97, which is the same account as the signer. No ERC-1271 selector is in the code. At the block: not paused (slot 0x16b is 0), 17 indexes sold, 11 of them still reserved (indexes 4, 5, 6, 9 to 16; two held by the signer itself), and the treasury, an account with no code, has not approved the sale on the token, so a claim reverts until it does. Two of the 11 belong to the signer itself; the others are buyers' who paid the treasury. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH: people who paid would lose what they bought, and an upgrade by the live owner prevents it.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: a fixed gas amount: the ecrecover staticcall forwards GAS (bytes ...855afa at 0x23a9), so nothing breaks with nobody migrating.
 - Ruled out: an ERC-1271 path for a signer with code: neither 0x1626ba7e nor 0x20c13b0b is in the implementation.
 - Ruled out: a setter for the signer: no setSigner selector, and the only write to slot 0x163 is in the initializer, which slot 0 marks as done; the minter-role functions set times and whitelists, not the signer.
 - Ruled out: a closed path: claims need the treasury's approval on the token (false at the block), but the treasury is an account with no code and 135 transactions, so it can approve again; the card states the dormancy.
 - Ruled out: a direct path for buyers: the public mint replaces the whitelisted mint without a signature, but delivery of a reservation has no unsigned path in this contract; the treasury could send the tokens itself, outside this contract.
-- Ruled out: an unused address: the proxy is initialized and holds 11 reservations, so the card is about this address.
 
 ### Questions
 
@@ -271,3 +269,4 @@ Unverified UUPS implementation behind an EIP-1967 proxy, read from bytecode. min
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
