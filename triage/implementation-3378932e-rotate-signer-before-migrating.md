@@ -1,10 +1,10 @@
 ---
 id: implementation-3378932e-rotate-signer-before-migrating
 format: 2
-title: Guardian key must be replaced before its account moves to real code
+title: "A token bridge can't pay users out if this core's one guardian takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the one guardian takes real code, messages stop and users can''t make it vouch; it signs its own successor.'
+severity: HIGH
+justification: "Users of the bridge on this core couldn't withdraw; only an upgrade the same guardian must sign first prevents it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,9 +22,9 @@ value:
   basis: held
 activity:
   txs_90d: 2
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Replace the guardian key through a new guardian set before moving that key's account to real code.
+action: "Replace the guardian key through a new guardian set before moving that key's account to real code."
 evidence_level: source
 checks:
 - id: ecrecover
@@ -105,6 +105,40 @@ checks:
   - what
   - justification
   - notes
+- id: bridge-core
+  call: "0xedf0f8d602c44d52bc5c7d53439542493ec60c2f"
+  fn: "wormhole()(address)"
+  is: "0x3378932e90dbf0724edfd470f5b2ead2333d89eb"
+  says: "the token bridge names this core"
+  for: [what, justification, evidence-3, notes]
+- id: bridge-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xedf0f8d602c44d52bc5c7d53439542493ec60c2f"]
+  is: 136321382
+  says: "the token bridge holds 136.32 USDC"
+  for: [what, notes, justification]
+- id: bridge-books
+  call: "0xedf0f8d602c44d52bc5c7d53439542493ec60c2f"
+  fn: "outstandingBridged(address)(uint256)"
+  args: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]
+  is: 136321382
+  says: "the bridge's books show the same USDC as sent to other chains, so it belongs to users"
+  for: [what, notes]
+- id: bridge-verifies
+  source: "0xef0fd41574bcd95f0163e03d77df658c940f9149"
+  file: "Bridge.sol"
+  line: 496
+  has: "wormhole().parseAndVerifyVM(encodedVm);"
+  says: "a payout first has the core check the message's signatures"
+  for: [what, evidence-3, justification]
+- id: core-upgrade
+  source: "0xf7c74241c02e649e206838cce6d16b9ba4509021"
+  file: "Implementation.sol"
+  line: 1656
+  has: "function submitContractUpgrade(bytes memory _vm) public {"
+  says: "the core upgrades itself on a message signed by the current guardian set"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -136,18 +170,19 @@ related: []
 
 ## What happens
 
-Messages are accepted when signatures recovered with ecrecover match the keys of the current guardian set, which holds one key. If that key's account takes real code, no message passes, nor a new guardian set, and whoever waits for one can't make it vouch; an EIP-7702 delegation keeps working.
+This message core accepts a message only with an ECDSA signature of its one guardian. The token bridge 0xedf0…0c2f holds users' USDC and pays out only on such messages. If the guardian's account takes real code, no payout passes, and neither does an upgrade or a new guardian set.
 
 ## Evidence
 
 - [verifySignatures](https://etherscan.io/address/0xf7c74241c02e649e206838cce6d16b9ba4509021#code) recovers each signature with ecrecover and compares it with the guardian key at the given index.
 - [submitNewGuardianSet](https://etherscan.io/address/0xf7c74241c02e649e206838cce6d16b9ba4509021#code) installs a new set only for a message signed by the current set.
+- The [token bridge](https://etherscan.io/address/0xedf0f8d602c44d52bc5c7d53439542493ec60c2f) names this core and pays users only on messages it accepts.
 
 ## Reviewer notes
 
 ### Mechanism
 
-ecrecover and compare show the recovery and the match against the stored key, with no ERC-1271 branch in those lines. setter and currentset show the replacement path. set0 and index show the stored set; keycode shows the key's account has no code at the block. Any contract or user brings the guardian's signature. No contract holding money was found that relies on this core: only relayer code 0xcc65caf8 names it. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). 
+ecrecover and compare show the recovery and the match against the stored key, with no ERC-1271 branch in those lines. setter and currentset show the replacement path. set0 and index show the stored set; keycode shows the key's account has no code at the block. Any contract or user brings the guardian's signature. A token bridge holding users' money relies on this core: 0xedf0f8d6…0c2f names it as wormhole() and calls parseAndVerifyVM in each payout (20 payouts up to block 26,544,944). It held 136.32 USDC and 0.01 WETH at the block, and its own books show the same USDC as bridged out. A search of internal calls since block 11,500,000 found one other caller, 0x901caf77 (0xcc65caf8's proxy). They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). The core and the bridge can be upgraded, by a message the same guardian signs. An upgrade is an update path even then (AGENTS.md, "Signers who replace their own keys"): HIGH. 
 
 ### Checks
 
@@ -159,3 +194,4 @@ ecrecover and compare show the recovery and the match against the stored key, wi
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: INFORMATIONAL to HIGH: "no contract holding money relies on this core" was wrong; a token bridge with users' USDC does (#6055).

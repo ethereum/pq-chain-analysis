@@ -1,10 +1,10 @@
 ---
 id: hub2eth-897c27fa-rotate-signer-before-migrating
 format: 2
-title: Bridge's single validator must be replaced before moving to real code
+title: "Users' tokens stay locked if the bridge's only validator takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the one validator takes real code, users'' payouts stop and they can''t make it vouch; the guardian can move the money.'
+severity: CRITICAL
+justification: "Users' deposits would be locked for good: only the validator's own signature pays them or names a new validator."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,10 +22,9 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Sign a new validator set with updateValset, adding other keys, before the one validator's account takes
-  real code.
+action: "Sign a new validator set with updateValset, adding other keys, before the one validator's account takes real code."
 evidence_level: source
 checks:
 - id: ecdsa
@@ -200,7 +199,7 @@ related: []
 
 ## What happens
 
-The bridge holds users' tokens and pays out when validators above the threshold sign; one validator holds all the power. If it moves to real code, payouts and set changes stop, and users can't make it vouch. The guardian can still send the tokens to a new contract. A 7702 delegation keeps working.
+The bridge holds users' tokens and pays them out only when validators above the threshold sign; one validator holds all the power. If its account takes real code, payouts stop, and so does the only way to name another validator. The guardian can move the tokens, but only to an address it chooses.
 
 ## Evidence
 
@@ -210,14 +209,14 @@ The bridge holds users' tokens and pays out when validators above the threshold 
 
 ### Mechanism
 
-checkValidatorSignatures (Hub2Eth.sol, lines 667-707) calls verifySig (lines 632-642), which requires ecrecover to return the listed validator, and sums powers until above state_powerThreshold (2,863,311,530 at the block). updateValset (lines 714-781), submitBatch and submitLogicCall use it. updateValset stores a new validator checkpoint signed by the current set (line 777), so a key can be replaced without a code change. transferToChain pulls users' tokens into the contract (line 1035). state_lastEventNonce is 2,104 at the block and 1,885 at block 25,000,000; the valset nonce is 229. A relayer brings the validator's signature; users wait for the payout. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). The way out needs no signature of theirs: the guardian's panicHalt.
+checkValidatorSignatures (Hub2Eth.sol, lines 667-707) calls verifySig (lines 632-642), which requires ecrecover to return the listed validator, and sums powers until above state_powerThreshold (2,863,311,530 at the block). updateValset (lines 714-781), submitBatch and submitLogicCall use it. updateValset stores a new validator checkpoint signed by the current set (line 777), so a key can be replaced without a code change. transferToChain pulls users' tokens into the contract (line 1035). state_lastEventNonce is 2,104 at the block and 1,885 at block 25,000,000; the valset nonce is 229. A relayer brings the validator's signature; users wait for the payout. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). No update path: the contract is not upgradeable, and only the validator's own signature changes the set. The guardian's panicHalt sends the tokens to an address it names. An owner's or guardian's own choice to pay is no way out for users (the census on #6055). CRITICAL.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for validators with code: verifySig has none (lines 632-642).
 - Ruled out: a direct call by a validator instead of a signature: updateValset, submitBatch and submitLogicCall require signatures whoever calls them.
-- Ruled out: the guardian (an account with 52 transactions, no code) as an alternative: panicHalt (lines 1072-1079) only sends tokens to an address the guardian chooses; it replaces no validator and needs no signature, so it stays an exit for the tokens.
+- Ruled out: the guardian (an account with 52 transactions, no code) as an alternative: panicHalt (lines 1072-1079) only sends tokens to an address the guardian chooses; it replaces no validator and needs no signature, so users can't count on it.
 - Ruled out: the quantum-exposure card hub2eth-897c27fa-validator-signatures is a different issue on this address.
 
 ### History
@@ -225,3 +224,4 @@ checkValidatorSignatures (Hub2Eth.sol, lines 667-707) calls verifySig (lines 632
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: INFORMATIONAL to CRITICAL: the guardian's panicHalt pays the guardian's choice, not users, and nothing else replaces the validator (#6055).
