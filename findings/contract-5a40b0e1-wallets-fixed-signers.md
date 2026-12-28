@@ -42,6 +42,7 @@ checks:
   for:
   - action
   - what
+  - whose
 - id: ecrec
   bytecode: '0x5a40b0e1eb3d64ca3e64158ae292b486ee5f2ec0'
   has: 602081039080840390855afa15801561
@@ -50,6 +51,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - whose
 - id: isown
   bytecode: '0x5a40b0e1eb3d64ca3e64158ae292b486ee5f2ec0'
   has: 6001600160a01b0316816001600160a01b03161115806104fa57506001600160a01b03811660009081526002602052604090205460ff16155b15
@@ -58,6 +60,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - whose
 - id: thr
   storage: '0x5a40b0e1eb3d64ca3e64158ae292b486ee5f2ec0'
   slot: '0x1'
@@ -67,6 +70,7 @@ checks:
   - action
   - justification
   - what
+  - whose
 - id: nonce
   storage: '0x5a40b0e1eb3d64ca3e64158ae292b486ee5f2ec0'
   slot: '0x0'
@@ -103,6 +107,7 @@ checks:
   - action
   - justification
   - what
+  - whose
 - id: o1
   storage: '0x5a40b0e1eb3d64ca3e64158ae292b486ee5f2ec0'
   slot: '0x4b917ec6a9d23f4d7f95feffe186ba0432e8ff9b2892ffb414d3a2c0b46b032f'
@@ -112,6 +117,7 @@ checks:
   - action
   - justification
   - what
+  - whose
 - id: o2
   storage: '0x5a40b0e1eb3d64ca3e64158ae292b486ee5f2ec0'
   slot: '0x3'
@@ -161,6 +167,7 @@ checks:
   says: the wallet holds 0.064 ETH
   for:
   - what
+  - whose
 - id: no1271a
   bytecode: '0x5a40b0e1eb3d64ca3e64158ae292b486ee5f2ec0'
   has: 1626ba7e
@@ -210,12 +217,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Fixed executor (slot 4, not an owner, 2,364 txs) alone sends execute; bytecode has one SSTORE (nonce) and no setter, so owners cannot replace the sender: third-party per the 2026-12-19 ruling."
   claims: "78df054fe246dd154643405b986b7d0a2d94c39d2eae7a2393996e5dda89cca8"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: two-owner multisig-like wallet: execute needs executor plus one owner signature via ecrecover, no ERC-1271 or setter, owners are plain keys; owners count as one holder, so only they lose their ETH"
+  claims: "3b8fc1fe4827f6f1c1217dc305d58473e160c6cf04af2d176dddd333e5842355"
 related: []
 ---
 
 ## What happens
 
-Its fixed executor, not an owner, pays out with one ECDSA signature from either of two fixed owners. An owner with real code vouches only where its code runs first, and only the executor sends; nothing replaces it. Once both owners take code, the 0.064 ETH locks unless the executor calls them first.
+Its fixed executor, not an owner, pays out on one signature from either of two fixed owners. An owner with real code vouches only where its code runs first; only the executor sends, nothing replaces it. Once both owners take code, the owners' own 0.064 ETH locks unless the executor calls them first.
 
 ## Evidence
 
@@ -242,3 +255,4 @@ Unverified SimpleMultiSig-like code, read from the disassembly. Five functions: 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed third-party.
+- 2026-12-26: #5535: Part B: the wallet's ETH is the owners' own; INFORMATIONAL, funds-locked and unfixed third-party stand.

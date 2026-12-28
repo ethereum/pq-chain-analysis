@@ -37,6 +37,7 @@ checks:
   for:
   - evidence-2
   - what
+  - whose
 - id: slot0
   storage: '0x95fba41008f1fdd363fd5fd739970064cdaa3c87'
   slot: 0
@@ -149,6 +150,7 @@ checks:
   for:
   - action
   - what
+  - whose
 - id: hypo
   call: '0x95fba41008f1fdd363fd5fd739970064cdaa3c87'
   data: '0x56c91c6f00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000050000000000000000000000001111111111111111111111111111111111111111'
@@ -278,12 +280,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
   claims: "cd640a0f281b2c3436b78e385d4fbce5acc564e25b892cff12144943f0632814"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: owner recovered from slots 0-2, no setter or ERC-1271; bad refused today, hypo passes with owner zero; funding tx 0x015e...f694 and 150,000,000 wei balance both checked"
+  claims: "8a5fc7c1e8d7b54768f104349cd7fdec237434b80b55f597cb1520290bf5d884"
 related: []
 ---
 
 ## What happens
 
-It pays its ETH to its owner, or makes calls, only on that owner's ECDSA signature; the key is fixed at deployment. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+It pays its ETH to its owner, or makes calls, only on that owner's ECDSA signature; the key is fixed at deployment. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass.
 
 ## Evidence
 
@@ -305,8 +313,14 @@ owner() recovers an address with ECDSA from a constant digest and v, r, s kept i
 - Ruled out: a setter for the owner: transferOwnership, setOwner and changeOwner are absent.
 - Ruled out: a break with nobody migrating: the recovery gets all remaining gas, and today a signature that recovers nothing is refused.
 
+### Questions
+
+- Whose funds this contract holds or can move (who sent its ETH, any tokens or allowances to it) is not established: no check reads it.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.
+- 2026-12-26: census reader on #5648: no check shows whose ETH this is, so the claim that it is the owner's own moved to Questions; the card stays a candidate.

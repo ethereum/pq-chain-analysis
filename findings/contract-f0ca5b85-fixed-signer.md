@@ -36,6 +36,7 @@ checks:
   says: owner() returns 0x3ef4…f0fd, the key every signed path is matched with
   for:
   - what
+  - whose
 - id: owner-eoa
   code: '0x3ef438c34ce51a697a24247fe033c4562c94f0fd'
   is: empty
@@ -156,6 +157,7 @@ checks:
   - action
   - evidence-1
   - what
+  - whose
 - id: sweep-real
   call: '0xf0ca5b85fcfb6b06c9c02f7b1a5b84550956ab77'
   data: '0x56c91c6f00562c287b75e9320b45e8c3aa3045d55d5488371e182a6eab28fedc1e3319845292f7353bc753ac41b20d31039618b1538250dc6738dd0740544288824f9af6000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000070000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf'
@@ -324,12 +326,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: derive, sweep-ok and sweep-code show owner() recovered from slots 0-2 and paid on its signature; migrated-owner and migrated-sweep show the fail-open; PQ-17 'Not covered' fits third-party"
   claims: "0f77af50db7f6c20b92e4f3c389ea4eda471123fb744816c63371971efdec4b4"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Part B holds: ETH leaves only by the withdrawal to owner() (sweep-code; fallback calls carry zero value), so the 150,000,000 wei is the owner's own; junk-signature pass is run."
+  claims: "3f2126f6c6ee6680789922ea197f0c14bd0b640fac884373b2601df0d065c50c"
 related: []
 ---
 
 ## What happens
 
-It pays all its ETH to its owner on the owner's signature, and reads the owner from a stored signature. If the owner's account has code, both recoveries come back empty and match, so any caller passes with a junk signature; the caller sends and skips the owner's vouch, and warming changes nothing.
+It pays all its ETH to its owner on the owner's signature, read from a stored signature. If the owner's account has code, both recoveries return empty and match, so a junk signature passes; the caller sends and skips the vouch; warming changes nothing. The ETH is the owner's own.
 
 ## Evidence
 
@@ -356,3 +364,4 @@ owner() calls ecrecover on a constant hash with v, s and r read from slots 0, 1 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: #3445: kept with unfixed: third-party: an empty recovery matches the empty owner, and the caller who gains sends the transaction without the owner's vouch.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.

@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: the signer is fixed in the clone's code and only its ECDSA signature releases stranded funds. Its holder is unknown, so unfixed third-party with the question open."
   claims: "105956e8728457084320d922d838fad2896cac30512589387547fe5c3f738d7c"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims only a fixed no-code signer, ECDSA compare, no 1271, no setter; no loser or whose claimed, key-holder question left in Questions; no caller opcode in logic (0x33 hit is metadata length)."
+  claims: "6be4fc18357e9a4200f2045ee11cd9b890dfd377ccbc4c368a27d4cc19588a93"
 related: []
 ---
 
@@ -209,7 +215,7 @@ The address is a 237-byte clone with immutable arguments that delegates every ca
 
 - Header facts: this address alone, at block 26,438,999; 30 addresses run this code.
 - Ruled out: an ERC-1271 path for a signer with code: neither 1626ba7e nor its shifted form 0b135d3f is in the logic's bytecode.
-- Ruled out: a direct-call path for the same rescue: the only unsigned function deposits tokens into the rollup; it does not pay a chosen recipient and does not move ETH, so this is not a signed shortcut beside a direct call.
+- Ruled out: a direct-call path: the only unsigned function deposits tokens into the rollup; it pays no chosen recipient and moves no ETH.
 - Ruled out: a fixed gas amount: the recovery staticcall forwards GAS, not a constant.
 - Ruled out: the deposit path being closed: the rollup's version 0xfd39c8f7 equals the stored one at the block, and the reusable flag is set.
 - Ruled out: other copies: the code family has 30 addresses; this card is about this address only.
@@ -225,3 +231,4 @@ The address is a 237-byte clone with immutable arguments that delegates every ca
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: unfixed third-party until a check shows who holds the key (the lead's ruling, #4943).
+- 2026-12-26: #5535: Part B: no check shows who holds the key or who is owed the funds, so it stays a candidate with that question; INFORMATIONAL, funds-locked and unfixed third-party stand.

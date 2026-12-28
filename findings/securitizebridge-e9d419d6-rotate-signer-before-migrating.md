@@ -3,8 +3,8 @@ id: securitizebridge-e9d419d6-rotate-signer-before-migrating
 format: 2
 title: Securitize bridge stops issuing BUIDL if seven Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade changes the verifier.
+severity: "HIGH"
+justification: "Relayers submit guardian signatures; seven with real code stop transfers, and the owner can upgrade the verifier."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -52,6 +52,7 @@ checks:
   for:
   - what
   - evidence-1
+  - justification
 - id: mint
   source: '0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e'
   file: contracts/bridge/SecuritizeBridge.sol
@@ -61,6 +62,7 @@ checks:
   for:
   - what
   - evidence-1
+  - justification
 - id: token
   call: '0xe9d419d61935bb511dd6b59c495ca16d5e084e76'
   fn: dsToken()(address)
@@ -94,6 +96,7 @@ checks:
   - evidence-2
   - upgradeable
   - action
+  - justification
 - id: upgrade-selector
   selector: '0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e'
   fn: upgradeToAndCall(address,bytes)
@@ -109,6 +112,7 @@ checks:
   for:
   - evidence-2
   - action
+  - justification
 - id: project
   source: '0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e'
   file: contracts/bridge/SecuritizeBridge.sol
@@ -183,6 +187,34 @@ checks:
   for:
   - what
   - justification
+- id: owner-live
+  nonce: '0xe01605f6b6dc593b7d2917f4a0940db2a625b09e'
+  min: '1'
+  says: the owner is a live account that can send the upgrade
+  for:
+  - justification
+  - action
+  - notes
+- id: upgrade-owner
+  call: '0xe9d419d61935bb511dd6b59c495ca16d5e084e76'
+  data: '0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xe01605f6b6dc593b7d2917f4a0940db2a625b09e'
+  is: 0x
+  says: upgradeToAndCall passes when the bridge's owner sends it
+  for:
+  - upgradeable
+  - evidence-2
+  - action
+  - justification
+- id: upgrade-other
+  call: '0xe9d419d61935bb511dd6b59c495ca16d5e084e76'
+  data: '0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: '0x118cdaa7'
+  says: upgradeToAndCall reverts with OwnableUnauthorizedAccount for another account
+  for:
+  - upgradeable
+  - justification
 sources:
 - who: skylenet:T-01a28e35-9d4c-7749-beea-2f6fe8802d31, Anthropic Claude
   date: 2026-12-19
@@ -238,3 +270,4 @@ executeVAAv1 (SecuritizeBridge.sol 328-400) has the Wormhole core verify the mes
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: review settled the upgrade question: SecuritizeBridge inherits BaseContract, whose _authorizeUpgrade is the only one in its chain and is onlyOwner, and its code has upgradeToAndCall.
+- 2026-12-26: INFORMATIONAL to HIGH (R4; the owner, 2026-12-26): users' transfers never arrive if seven guardians take real code, and the owner's upgrade can replace the verifier.

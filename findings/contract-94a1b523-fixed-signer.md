@@ -46,6 +46,7 @@ checks:
   for:
   - evidence-1
   - what
+  - whose
 - id: owner-recover
   bytecode: '0x94a1b52369b9409f958105eda441af3c3eca50d3'
   has: 5b5f80546002546001805460408051868152602081018083527fa2538e6a0dc944c66603cabd3f5cd3d42a9170bb528ae299f9460e8b43fb7f14
@@ -99,6 +100,7 @@ checks:
   for:
   - action
   - what
+  - whose
 - id: withdraw-sig
   bytecode: '0x94a1b52369b9409f958105eda441af3c3eca50d3'
   has: 5b5050506020604051035173ffffffffffffffffffffffffffffffffffffffff1614610946576040517f5cd5d233
@@ -192,12 +194,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
   claims: "efc0f672f3bf3bbb7b637019d7fc560b333aef981f7565661b7f24643f13db5c"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: owner() recovers a stored signature (owner-recover), no setter or ERC-1271; junk-today refused, junk-zero withdraws to the owner; owner is a live key with no code; every claim backed"
+  claims: "386b00b8e389ad142e236450ce5e0d8b88514c1d4a01452a1470f89f6e50682d"
 related: []
 ---
 
 ## What happens
 
-It makes calls, and sends its ETH to its owner, on the owner's ECDSA signature. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+It makes calls, and sends its ETH to its owner, on the owner's ECDSA signature. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass.
 
 ## Evidence
 
@@ -217,8 +225,14 @@ Read from the disassembly. owner() runs ecrecover on a constant hash with v, r, 
 - Ruled out: a failure with nobody migrating: the owner has no real code at the block and every recovery forwards all gas.
 - Ruled out: a proxy: the EIP-1967 implementation slot is empty.
 
+### Questions
+
+- Whose funds this contract holds or can move (who sent its ETH, any tokens or allowances to it) is not established: no check reads it.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.
+- 2026-12-26: census reader on #5648: no check shows whose ETH this is, so the claim that it is the owner's own moved to Questions; the card stays a candidate.

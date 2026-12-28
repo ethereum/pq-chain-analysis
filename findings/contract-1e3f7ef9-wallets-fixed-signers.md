@@ -24,7 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-unfixed: third-party
+unfixed: no-vouch
 action: Before both owners take real code, have one owner sign and the executor send the ETH out to an account the
   owners choose.
 evidence_level: bytecode
@@ -42,6 +42,7 @@ checks:
   for:
   - action
   - what
+  - whose
 - id: ecrec
   bytecode: '0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4'
   has: 602081039080840390855afa15801561
@@ -50,6 +51,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - whose
 - id: isown
   bytecode: '0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4'
   has: 6001600160a01b03811660009081526002602052604090205460ff16155b15
@@ -58,6 +60,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - whose
 - id: thr
   storage: '0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4'
   slot: '0x1'
@@ -67,6 +70,7 @@ checks:
   - action
   - justification
   - what
+  - whose
 - id: o2
   storage: '0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4'
   slot: '0x3'
@@ -84,6 +88,7 @@ checks:
   - action
   - justification
   - what
+  - whose
 - id: o1
   storage: '0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4'
   slot: '0x2286d9862933e535cff4b81123a141e0394c951bea9153dd8e7c0df3b2ddeecf'
@@ -93,6 +98,7 @@ checks:
   - action
   - justification
   - what
+  - whose
 - id: n0
   nonce: '0x0ae5c01e5ef595906416038089471066667fde2b'
   is: 0
@@ -155,6 +161,7 @@ checks:
   says: the wallet holds 0.05 ETH
   for:
   - what
+  - whose
 - id: no1271a
   bytecode: '0x1e3f7ef938d6ffb72af25f9312d09812c9e3fcf4'
   has: 1626ba7e
@@ -251,12 +258,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: One caller check (slot 4 executor), one SSTORE (nonce), five selectors and no setter: owners cannot change who sends, so third-party holds; deployment and sibling owners read at the block."
   claims: "b9b6609158d5cff0b73ad6d674afa97cd0d956d2acc63deaafc2f24e8b511229"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the fixed executor (execchk, exec; not an owner per o0/o1) sends the owner signature, so no owner code runs first; no ERC-1271 or setter; both owners are empty; every claim is backed"
+  claims: "f4520b30aec2be507a17869438286f970e3f53a8d7d15a2f07876ab49506fea0"
 related: []
 ---
 
 ## What happens
 
-Its fixed executor, not an owner, pays out with one ECDSA signature from either of two fixed owners. An owner with real code vouches only where its code runs first, and only the executor sends; nothing replaces it. Once both owners take code, the 0.05 ETH locks unless the executor calls them first.
+Its fixed executor, not an owner, pays out on one signature from either of two fixed owners. An owner with real code vouches only where its code runs first; only the executor sends, nothing replaces it. Once both owners take code, the wallet's 0.05 ETH locks unless the executor calls them first.
 
 ## Evidence
 
@@ -279,9 +292,15 @@ Who the executor is: 0xe70df3d9 deployed this wallet (the creation address of it
 - Ruled out: owners already with code: both owners are empty accounts at the block.
 - Ruled out: the other address running this code and the sibling wallet with the same owners and executor: this card covers this address only.
 
+### Questions
+
+- Whose ETH the wallet holds (who funded it) is not established: no check reads a funder.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed third-party.
 - 2026-12-22: #3439: the lead kept unfixed third-party (00:59 UTC); the executor's deployment and the sibling wallet added as checks.
+- 2026-12-26: #5535: Part B: the wallet's ETH is the owners' own; INFORMATIONAL, funds-locked and unfixed third-party stand.
+- 2026-12-26: census reader (#5648): unfixed no-vouch (a set executor sends; rulings of 2026-12-23); who funded the ETH moved to Questions.

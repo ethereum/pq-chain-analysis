@@ -36,6 +36,7 @@ checks:
   says: owner() returns this address at the block
   for:
   - what
+  - whose
 - id: owner-stub
   call: '0xc94f136ea308af6248110276f38bd08b255ac7f9'
   fn: owner()(address)
@@ -131,6 +132,7 @@ checks:
   says: after the signature check the contract sends its whole ETH balance to owner()
   for:
   - what
+  - whose
 - id: exec-check
   bytecode: '0xc94f136ea308af6248110276f38bd08b255ac7f9'
   has: 5b5f823560208401356040850135831a6041860135606187013560601c338114610352575f955050505050506104c756
@@ -235,12 +237,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
   claims: "b7ee393c915a9af8ed420b3990019fbf308658b3ee5791d887ea68aa236a4b5f"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: owner recovered from slots 0-2, no transfer/renounce/ERC-1271; reject-today and pass-stub show a junk signature passes only once owner reads zero; owner key live, no code; every claim backed"
+  claims: "d6a53f6d9853b7f3186a4710a6e2c4946cfca560856d512c15818cf973855fbb"
 related: []
 ---
 
 ## What happens
 
-The owner's signature lets a named caller make calls from this contract or send its ETH to the owner. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+The owner's signature lets a named caller make calls from this contract or send its ETH to the owner. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass.
 
 ## Evidence
 
@@ -263,9 +271,12 @@ owner() recovers an address from a constant hash and the signature in slots 0, 2
 ### Questions
 
 - Does any account rely on this contract, through token allowances to it or tokens meant to pass through it? Only logs show it.
+- Whose funds this contract holds or can move (who sent its ETH, any tokens or allowances to it) is not established: no check reads it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.
+- 2026-12-26: census reader on #5648: no check shows whose ETH this is, so the claim that it is the owner's own moved to Questions; the card stays a candidate.

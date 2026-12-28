@@ -81,10 +81,11 @@ checks:
 - id: withdrawsend
   bytecode: '0x0f93ba871d56f112e533d62119aa64af4b07ec32'
   has: 5b5f610701610834565b90505f8173ffffffffffffffffffffffffffffffffffffffff16476040516107289061112b565b5f6040518083038185875af1
-  says: the runtime code calls the routine at 0x834 and then CALLs that address with SELFBALANCE
+  says: the runtime code calls the owner() routine at 0x834 and then CALLs it with SELFBALANCE
   for:
   - action
   - what
+  - whose
 - id: withdrawcmp
   bytecode: '0x0f93ba871d56f112e533d62119aa64af4b07ec32'
   has: 5b73ffffffffffffffffffffffffffffffffffffffff166001828588886040515f81526020016040526040516109a19493929190610fc6565b6020604051602081039080840390855afa1580156109c1573d5f5f3e3d5ffd5b5050506020604051035173ffffffffffffffffffffffffffffffffffffffff16
@@ -107,6 +108,7 @@ checks:
   says: owner() returns 0x3ef438c34ce51a697a24247fe033c4562c94f0fd
   for:
   - evidence-1
+  - whose
 - id: ownercode
   code: '0x3ef438c34ce51a697a24247fe033c4562c94f0fd'
   is: empty
@@ -152,12 +154,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
   claims: "f827ffe6b8c7b729db4ea8a8f89cb5eca8c81b02eac7442d10a33bcf016cbc61"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Once owner() reads zero a junk signature passes (my override read at 0x1936d57; today BadSignature); payouts go only to owner() (withdrawsend), so only the key holder loses; a stranger sends."
+  claims: "943b826d9ab434d44477f35786d48301b7c932ed524cde3a9ff5ebd6f77a0153"
 related: []
 ---
 
 ## What happens
 
-This contract runs any batch of calls, or sends its ETH to its owner, for a caller that shows the owner's ECDSA signature. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+This contract runs any batch of calls, or sends its ETH to its owner, for a caller with the owner's ECDSA signature. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass. The ETH is the owner's own.
 
 ## Evidence
 
@@ -184,3 +192,4 @@ Unverified code, judged from the disassembly. owner() (0x8da5cb5b, routine at 0x
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.

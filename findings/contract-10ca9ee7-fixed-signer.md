@@ -36,6 +36,7 @@ checks:
   for:
   - action
   - evidence-1
+  - whose
 - id: owner-sig
   storage: '0x10ca9ee7ad26a2963e87cb4c6d236bfb06152e1e'
   slot: '0x0'
@@ -86,6 +87,7 @@ checks:
   says: the code holds the bytes that call the routine at 0x1031, the code of owner(), and then read ADDRESS
   for:
   - what
+  - whose
 - id: void-today
   call: '0x10ca9ee7ad26a2963e87cb4c6d236bfb06152e1e'
   data: '0x56c91c6f00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000aa0000000000000000000000001111111111111111111111111111111111111111'
@@ -137,6 +139,13 @@ checks:
   says: the precompile, given the fixed hash, v (slot 0), r (slot 2) and s (slot 1), returns 0x3ef438c34ce51a697a24247fe033c4562c94f0fd
   for:
   - evidence-1
+- id: sweep-send
+  bytecode: '0x10ca9ee7ad26a2963e87cb4c6d236bfb06152e1e'
+  has: 5f80610968611031565b61097130610744565b3161097a6100b7565b908161098581610857565b03925af1
+  says: the sweep calls the owner() routine at 0x1031 and CALLs it with the contract's whole ETH balance
+  for:
+  - what
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -173,12 +182,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
   claims: "4b4b87663f1e5b55372af2de0a9ec9abb17107447b48cad2f069bf3397aed1f5"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Junk signature passes once owner() reads zero (override read at 0x1936d57 accepted v=0; control reverts BadSignature); sweep-send pays only owner(), so the key holder loses; a stranger sends."
+  claims: "897c038e7e498394b779bdd3fc35a27e9cafbe3c7705297af56158a1f6801aff"
 related: []
 ---
 
 ## What happens
 
-It makes calls, or sends its ETH to its owner, for a signature that recovers to the owner, itself recovered from a signature stored in it. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+It makes calls, or sends its ETH to its owner, on a signature that recovers the owner, itself recovered from a stored signature. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass. The ETH is the owner's own.
 
 ## Evidence
 
@@ -210,3 +225,4 @@ owner() (0x8da5cb5b) recovers the fixed hash 0xa2538e6a...7f14 with v, r, s read
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.

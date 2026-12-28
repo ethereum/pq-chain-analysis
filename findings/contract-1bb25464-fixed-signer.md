@@ -82,6 +82,7 @@ checks:
   - action
   - evidence-1
   - what
+  - whose
 - id: ownercode
   code: '0x3ef438c34ce51a697a24247fe033c4562c94f0fd'
   is: empty
@@ -189,12 +190,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
   claims: "531065aa175ceca4a859a3714fdc55810cb500194fad425a286298b1693021f8"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Junk signature passes once owner() reads zero (simowner, simpass vs control); cmp sends the balance only to owner(), so only the key holder loses (whose operator); a stranger sends."
+  claims: "2229bfe9dc301dcfd484c91dd150ba5024750297704a4a7eb73bb40d87f33bac"
 related: []
 ---
 
 ## What happens
 
-It sends its ETH to its owner, or makes listed calls, for a caller with the owner's signature; the owner key is fixed at deployment. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+It sends its ETH to its owner, or makes listed calls, for a caller with the owner's signature; the owner key is fixed. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass. The ETH is the owner's own.
 
 ## Evidence
 
@@ -222,3 +229,4 @@ owner() (internal 0x7b4) is not stored: it STATICCALLs ecrecover with all gas on
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.

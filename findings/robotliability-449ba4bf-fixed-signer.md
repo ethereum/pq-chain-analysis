@@ -3,8 +3,8 @@ id: robotliability-449ba4bf-fixed-signer
 format: 2
 title: 'Robonomics liability: the promisee loses if the promisor takes real code'
 status: confirmed
-severity: INFORMATIONAL
-justification: Only the promisor's own code could vouch, and the lighthouse sends finalize; nothing replaces the promisor.
+severity: "CRITICAL"
+justification: "The promisee's WETH stays locked if the promisor takes real code; the lighthouse sends finalize and nothing replaces it."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -169,6 +169,7 @@ checks:
   for:
   - evidence-3
   - whose
+  - justification
 - id: lighthouse
   call: '0x449ba4bf8cef0b655a8012c162a59f8c2bfadd68'
   fn: lighthouse()(address)
@@ -212,6 +213,7 @@ checks:
   - evidence-3
   - what
   - whose
+  - justification
 - id: validator
   call: '0x449ba4bf8cef0b655a8012c162a59f8c2bfadd68'
   fn: validator()(address)
@@ -258,6 +260,12 @@ checks:
   reverts: true
   says: "and it is refused when any other account sends it"
   for: [evidence-2, justification]
+- id: eip
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: ecrecover returns nothing for an account with real code unless it vouches in the same transaction
+  for:
+  - what
+  - justification
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
@@ -305,3 +313,4 @@ RobotLiability light contract, verified, the same code as the card robotliabilit
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of robotliability-367b3f1a-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: confirmed by a second reader (#5108), who ran finalize with a test promisor from the lighthouse and from another account at the block.
+- 2026-12-26: INFORMATIONAL to CRITICAL (R3/R4; the owner, 2026-12-26): the promisee loses its WETH and nothing replaces the promisor or frees the funds.

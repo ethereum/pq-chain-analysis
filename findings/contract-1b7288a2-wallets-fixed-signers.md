@@ -85,6 +85,7 @@ checks:
   for:
   - action
   - what
+  - whose
 - id: exec-call
   bytecode: '0x1b7288a2fd231b35b693d616c3440c5d775bf02a'
   has: 6000604051808303816000865af1
@@ -112,6 +113,7 @@ checks:
   says: the owner the stored signature recovers at the block
   for:
   - what
+  - whose
 - id: owner-code
   code: '0x3ef438c34ce51a697a24247fe033c4562c94f0fd'
   is: empty
@@ -217,12 +219,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
   claims: "24079e286f81a0e3b3bb099d8736e14ad10983e82a62a2a60b1f9add208c640a"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Junk signature passes once owner() reads zero (owner-zero, withdraw-open vs withdraw-today); send-owner pays only owner(), so only the key holder loses; a stranger sends, so third-party."
+  claims: "340fb7f5d20c1645e2c183d53c42fec0e12f44707dd122b146bae14ffad2bab2"
 related: []
 ---
 
 ## What happens
 
-It runs batches of calls as itself, and sends its ETH to its owner, on the owner's ECDSA signature. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+It runs batches of calls as itself, and sends its ETH to its owner, on the owner's ECDSA signature. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass. The ETH is the owner's own.
 
 ## Evidence
 
@@ -248,3 +256,4 @@ From the runtime bytecode. owner() returns ecrecover of a fixed hash 0xa2538e6a.
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.

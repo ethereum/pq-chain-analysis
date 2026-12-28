@@ -252,3 +252,4 @@ The address is a clone (OpenZeppelin clone with immutable args) of RegistrationS
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: unfixed third-party until a check shows who holds the key (the lead's ruling, #4943).
+- 2026-12-26: #5535: Part B: no check shows who holds the key or who is owed the funds, so it stays a candidate with that question; INFORMATIONAL, funds-locked and unfixed third-party stand.

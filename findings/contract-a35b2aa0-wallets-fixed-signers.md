@@ -66,6 +66,7 @@ checks:
   for:
   - action
   - what
+  - whose
 - id: cmp1
   bytecode: '0xa35b2aa0be02d1d934aeb137b2bb9cf5cdd39c87'
   has: 5b505050602060405103516001600160a01b0316146104bf57
@@ -144,6 +145,7 @@ checks:
   - action
   - evidence-2
   - what
+  - whose
 - id: ownercode
   code: '0x3ef438c34ce51a697a24247fe033c4562c94f0fd'
   is: empty
@@ -251,12 +253,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
   claims: "a2ec6f6da43b91e10c6eaeb995c8b85af6d891e85a29e6a365db9ee11191aa84"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: owner() from slots 0-2 compared by fallback and payout (cmp1, cmp2); no setter; bad reverts today, forged passes when owner reads zero; owner has no code; every claim backed"
+  claims: "6f4a03af404a2c36c251ee206189ffdc85aad34bd91d708c04c6d11ee89ed6da"
 related: []
 ---
 
 ## What happens
 
-This wallet runs calls and pays out its ETH only on its owner's ECDSA signature, a key fixed at deployment; both paths are open. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+This wallet runs calls and pays out its ETH only on its owner's ECDSA signature, a key fixed at deployment; both paths are open. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass.
 
 ## Evidence
 
@@ -278,8 +286,14 @@ Unverified code, read from its disassembly. The dispatcher lists eight selectors
 - Ruled out: a fixed gas amount: both recoveries forward all gas.
 - Ruled out: acceptance of a bad signature today: with the stored owner, an all-zero signature reverts.
 
+### Questions
+
+- Whose funds this contract holds or can move (who sent its ETH, any tokens or allowances to it) is not established: no check reads it.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.
+- 2026-12-26: census reader on #5648: no check shows whose ETH this is, so the claim that it is the owner's own moved to Questions; the card stays a candidate.

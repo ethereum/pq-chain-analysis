@@ -3,8 +3,8 @@ id: reviewerdistributor-d58db8d9-fixed-signer
 format: 2
 title: "Reviewers are not paid if the fixed TEE signer's account takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: "Breaks only if the TEE signer's account takes real code; the signer can be set once and never replaced."
+severity: "CRITICAL"
+justification: "The TEE signer is set and nothing replaces it; if its account takes real code, the tokens for reviewers stay locked."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -57,6 +57,7 @@ checks:
   for:
   - notes
   - action
+  - justification
 - id: register-recover
   source: '0xd58db8d9af1b905db4bba3e77cee275a726a5df1'
   file: src/ReviewerDistributor.sol
@@ -103,6 +104,7 @@ checks:
   for:
   - what
   - evidence-2
+  - justification
 - id: payout-recover
   source: '0xd58db8d9af1b905db4bba3e77cee275a726a5df1'
   file: src/ReviewerDistributor.sol
@@ -212,12 +214,14 @@ checks:
   says: the TEE signer has no code at the block
   for:
   - notes
+  - justification
 - id: tee-nonce
   nonce: '0xfd718d7f94db102fff0056733ead3280c42dbd6c'
   is: 0
   says: the TEE signer has never sent a transaction
   for:
   - notes
+  - justification
 - id: collection-call
   call: '0xd58db8d9af1b905db4bba3e77cee275a726a5df1'
   fn: collection()(address)
@@ -283,6 +287,7 @@ checks:
   for:
   - what
   - notes
+  - justification
 - id: token1-balance
   call: '0xf168670e314b148e14fde84793f43a80f264c1b8'
   fn: balanceOf(address,uint256)(uint256)
@@ -294,6 +299,7 @@ checks:
   for:
   - what
   - notes
+  - justification
 - id: token2-balance
   call: '0xf168670e314b148e14fde84793f43a80f264c1b8'
   fn: balanceOf(address,uint256)(uint256)
@@ -305,12 +311,28 @@ checks:
   for:
   - what
   - notes
+  - justification
 - id: eip-amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: the amended EIP-8151 lets only the signer's own code vouch, and a warm signer only lowers the price
   for:
   - what
   - justification
+- id: funded-logs
+  logs: '0xf168670e314b148e14fde84793f43a80f264c1b8'
+  topic: '0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62'
+  topics:
+  - '0x0000000000000000000000006b46fee7daa0611c20fd454850178b59320b99fa'
+  - '0x0000000000000000000000006b46fee7daa0611c20fd454850178b59320b99fa'
+  - '0x000000000000000000000000d58db8d9af1b905db4bba3e77cee275a726a5df1'
+  from: 26429687
+  to: 26438999
+  count: 2
+  says: the owner transferred five of token id 1 and five of token id 2 to the distributor
+  for:
+  - justification
+  - what
+  - notes
 sources:
 - who: "skylenet:T-01a298e2-bad3-7189-8dca-79bfd13b40cd"
   date: 2026-12-22
@@ -322,7 +344,7 @@ related: []
 
 ## What happens
 
-Reviewers register with a signature from one trusted key, which the owner can set only once; later that key signs whether the paper was accepted, and each reviewer gets a token. If that key's account takes real code, both steps fail, and reviewers cannot make it vouch.
+Reviewers register with a signature from one trusted key the owner sets once; later that key signs whether the paper was accepted, and each reviewer gets a token. The key is already set and cannot be replaced. If its account takes real code, both steps fail and the tokens held here stay locked.
 
 ## Evidence
 
@@ -334,20 +356,22 @@ Reviewers register with a signature from one trusted key, which the owner can se
 
 ### Mechanism
 
-The constructor (51-75) sets immutable collection, owner, N and the windows and creates recipients of length N. initializeTeeSigner (77-85) lets the owner set teeSigner once (teeSigner must be zero at 80; zero rejected at 81). register (129-145) requires not distributed, a TEE signer, before registrationEnd, isFullyFunded (216-221), slotIndex < N, not already registered, then ECDSA.tryRecover(registrationDigest(msg.sender), r, vs) at 136-137 and requires err == NoError and signer == teeSigner at 138; it adds msg.sender to recipients (141-143). isAccepted (114-119) and isRejected (121-126) call ECDSA.tryRecover and require NoError and signer == teeSigner. payout (148-190) requires not distributed, a TEE signer and the payout window; if payoutTokenId == 0 it picks 1 for isAccepted, 2 for isRejected, and reverts InvalidSignature otherwise (158-166); then sets distributed = true and sends one token to each registered recipient with collection.safeTransferFrom (170-187). With real code at teeSigner, tryRecover fails, isAccepted and isRejected return false, payout reverts InvalidSignature at 164, and register reverts InvalidSignature at 138-139. No rescue, upgrade or setter after initializeTeeSigner (18-23).
+The constructor (51-75) sets immutable collection, owner, N and the windows. initializeTeeSigner (77-85) lets the owner set teeSigner once (teeSigner must be zero at 80; zero rejected at 81). register (129-145) requires not distributed, a TEE signer, before registrationEnd, isFullyFunded (216-221), slotIndex < N, not already registered, then ECDSA.tryRecover(registrationDigest(msg.sender), r, vs) at 136-137 and requires err == NoError and signer == teeSigner at 138; it adds msg.sender to recipients (141-143). isAccepted (114-119) and isRejected (121-126) call ECDSA.tryRecover and require NoError and signer == teeSigner. payout (148-190) requires not distributed, a TEE signer and the payout window; if payoutTokenId == 0 it picks 1 for isAccepted, 2 for isRejected, and reverts InvalidSignature otherwise (158-166); then sets distributed = true and sends one token to each registered recipient with collection.safeTransferFrom (170-187). With real code at teeSigner, tryRecover fails, isAccepted and isRejected return false, payout reverts InvalidSignature at 164, and register reverts InvalidSignature at 138-139. No rescue, upgrade or setter after initializeTeeSigner (18-23).
 
 ### Checks
 
-- Header facts: block 26,438,999; verified source ReviewerDistributor; 6,270 bytes; proxy slots empty; no upgrade selector; owner() = 0x6b46fee7daa0611c20fd454850178b59320b99fa; collection() = 0xf168670e314b148e14fde84793f43a80f264c1b8; N = 5; registrationEnd 1802386800, payoutStart 1810418400, payoutEnd 1810677600; slotIndex 0; distributed false; payoutTokenId 0; isFullyFunded true; value 0.
-- Signer and owner: teeSigner() = 0xfd718d7f94db102fff0056733ead3280c42dbd6c at the block, no code, nonce 0; the owner has no code and nonce 9.
-- Held: collection.balanceOf(this, 1) = 5 and collection.balanceOf(this, 2) = 5 at the block.
+- Header facts at block 26,438,999: verified source; 6,270 bytes; proxy slots empty; no upgrade selector; owner() = 0x6b46fee7daa0611c20fd454850178b59320b99fa; collection() = 0xf168670e314b148e14fde84793f43a80f264c1b8; N = 5; slotIndex 0; distributed false; payoutTokenId 0; isFullyFunded true; value 0.
+- Signer and owner: teeSigner() = 0xfd718d7f94db102fff0056733ead3280c42dbd6c, no code, nonce 0; the owner has no code and nonce 9.
+- Held: balanceOf(this, 1) = 5 and balanceOf(this, 2) = 5; the owner sent them in blocks 26,434,136 and 26,434,144.
 - Ruled out: ERC-1271; ECDSA.tryRecover calls ecrecover only.
 - Ruled out: update path; no rescue or upgrade, only initializeTeeSigner once, immutable collection and windows.
-- Ruled out: PQ-15, as first filed: payout and register each check a signature in the call that uses it, and reviewers hold no payout signature before it is published. A signer that migrates does no more than one that never signs, so this is a notice about a fixed key.
+- Ruled out: PQ-15; payout and register each check a signature in the call that uses it, and no payout signature is published before it. A migrating signer does no more than one that never signs: a notice about a fixed key.
 - Ruled out: fixed gas; tryRecover forwards all gas.
-- Related: reviewerdistributor-b7d2580d-fixed-signer is the same distributor with an isFullyFunded check in payout; its teeSigner() is the zero address at the block and it holds no tokens.
+- Who loses (R4, the owner, 2026-12-26): reviewers are owed the tokens held here, and the owner's funding cannot be paid out; the TEE signer is fixed and nothing replaces it, so nothing gets the tokens out: CRITICAL.
+- Related: reviewerdistributor-b7d2580d-fixed-signer is the same distributor with an isFullyFunded check in payout; its teeSigner() is zero and it holds no tokens.
 
 ### History
 
 - 2026-12-22: reported for #4355 by the escrow-shape scan; scaffolded at block 26438999.
 - 2026-12-22: #4393: re-patterned from PQ-15 (HIGH) to PQ-17: no party relies on a payout signature before the call that checks it.
+- 2026-12-26: INFORMATIONAL to CRITICAL (R4; the owner, 2026-12-26): the TEE signer is fixed and nothing replaces it, so the tokens held here stay locked.

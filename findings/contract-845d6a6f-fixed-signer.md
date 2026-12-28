@@ -45,6 +45,7 @@ checks:
   - evidence-1
   - notes
   - what
+  - whose
 - id: batch-cmp
   bytecode: '0x845d6a6f27d34f989c2b31fb8e1a9b2f07459bdd'
   has: 838052039060015afa156103e6575f5173ffffffffffffffffffffffffffffffffffffffff8061089b610720565b169116036108be57
@@ -76,6 +77,7 @@ checks:
   - evidence-3
   - justification
   - what
+  - whose
 - id: slot0
   storage: '0x845d6a6f27d34f989c2b31fb8e1a9b2f07459bdd'
   slot: '0x0000000000000000000000000000000000000000000000000000000000000000'
@@ -238,12 +240,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: owner() recovers a fixed digest from a stored signature with all remaining gas, the recovery output is zeroed so an empty answer reads as the zero address, no function rewrites the stored signature, and the override checks show a junk signature passing once owner() reads zero. Under the amended text this is the third-party case AGENTS.md names (a contract that reads an empty answer as its unset owner): the stranger who sends gains, and the owner's code cannot run first in that transaction to vouch."
   claims: "2de203d4ca3dafe3b054f91dc847c742474fc4a3381af75aff9adb2e502d585e"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: owner recovered from storage with no ERC-1271 (owner-zero opens it), owner key live with no code; ETH goes only to the owner on its signature, so only the holder loses"
+  claims: "e0f0c7f563ceb108b2bfa756055761687b1ffae3402d5dce78a55bd70a8817e1"
 related: []
 ---
 
 ## What happens
 
-It sends all its ETH to its owner, or makes listed calls, only on that owner's signature; the key is fixed at deployment. If the owner takes code, its stored signature recovers nothing unless it vouches, which it cannot do in a stranger's transaction: a junk signature would pass.
+It sends all its ETH to its owner, or makes listed calls, only on that owner's signature; the key is fixed at deployment. If the owner takes code, the stored signature recovers nothing and cannot vouch in a stranger's transaction, so a junk signature would pass. The ETH is the owner's own.
 
 ## Evidence
 
@@ -275,3 +283,4 @@ owner() is not stored: it recovers, with the precompile at 0x01 and all remainin
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151.
+- 2026-12-26: #5535: Part B: the ETH paid out is the owner's own; INFORMATIONAL, funds-loss and unfixed third-party stand.
