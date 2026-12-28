@@ -274,6 +274,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: commitHeaderRange verifies an SP1 proof of Ed25519-checked Celestia validator votes (SP1Blobstream.sol:160); guardian can freeze; not frozen at block"
   claims: "92b2d92cd14cc5b42cc73467bf4c9e8c61fdd42945c1fc0d4c5e1b574e1db13f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Relayer check on; both approved relayers are plain accounts the guardian Safe can remove and replace by a post-quantum one; no other way to add a header."
+  claims: "cb33543a6a47744054d9968cc46991442320acf7eea75adb527ce4768c313e43"
 related:
 - sp1vector-02993cdc-proof-signatures
 ---
