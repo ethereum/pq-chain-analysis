@@ -3,8 +3,8 @@ id: contract-707f480a-dvn-signer-key
 format: 2
 title: "LayerZero verifier trusted alone by three tokens rests on one forgeable key"
 status: confirmed
-severity: LOW
-justification: "The key alone forges messages to three tokens, but none can mint today; one account can drop this verifier."
+severity: MEDIUM
+justification: "One forged key approves any message; its users can drop it, but no post-quantum verifier exists to switch to."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -331,7 +331,7 @@ LayerZero's own registry calls this verifier Brale. An administrator submits app
 
 The three adapters (0xe5d3c599, 0x1e2400f2, 0xa1295196) require this verifier and no other from Arbitrum, the first two also from Avalanche. Their tokens have supply 0, and a delivered message for one token reverts with RateLimitExceeded because the inbound limit is zero. If the operator sets a limit, this one key mints up to it. Ethena's USDe (0x5d3a1ff2) and sUSDe (0x211cc4dd) adapters name this verifier with three others for endpoint 30326 (Initia), but no sender is set there, so a message from it reverts (NoPeer).
 
-Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier from the three adapters that trust it by setter calls. Ethena's unconnected route isn't counted as a second owner, since nothing can arrive on it.
+Rated MEDIUM (exposure rubric, step 3; the census ruling on #5863, 2026-12-27): a verifier is rated by design, since any application can require it with one setting. One account can drop it by a setter call, but there is no post-quantum verifier to switch to yet.
 
 ### Checks
 
@@ -347,4 +347,5 @@ Rated LOW (exposure rubric, step 3; #5229): one account can drop this verifier f
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5267.
-- 2026-12-25: confirmed for #5282: the applications rebuilt from every receive setting that names this verifier and re-read at the block; each payout or mint run with balance or supply reads around it. Rating unchanged.
+- 2026-12-25: confirmed for #5282. Rating unchanged.
+- 2026-12-28: LOW to MEDIUM at step 3 (#5908): LOW had rested on its tokens minting nothing today.
