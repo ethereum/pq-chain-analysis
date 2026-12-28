@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Myria's exchange is frozen and refuses state updates; only its governor can unfreeze it; users leave with escape, which needs no committee."
   claims: "174fee34420650dcd0bc7fa9d5f0be62566181a818ce79ccb480878976781ffb"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The governor 0xc49ec6bb is a plain key holding both governor roles; it can name a successor, a stranger can't. The action names it; path stays closed; LOW holds"
+  claims: "522b929f14098445b40ee7e510f74230c9423c5969132b47fdb78f30d614d631"
 related: []
 ---
 

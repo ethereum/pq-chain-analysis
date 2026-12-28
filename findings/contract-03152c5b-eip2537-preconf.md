@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: In state 0 every mint and withdrawal is refused, only the owner can start it, and this copy never minted a token."
   claims: "ec43d56c31d60f4c96679dbc575d93a810ea3ed09cba14812bf2779f933d445d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The owner 0xce8cad52 is a plain key that can move ownership in one call, a stranger can't; the action names it; the bridge stays closed at the block, so LOW holds"
+  claims: "8fbc0c4da1f6f123396aef7ac4c6756afdde4d2c740126223b27aa77f5b926a6"
 related: []
 ---
 

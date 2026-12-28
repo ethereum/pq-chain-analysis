@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: edgeX's exchange is frozen; only its governor can unfreeze it; escape checks a proof against sharedStateHash, which needs no committee."
   claims: "01b6a4d6481d492f08b2c211e2b46556769f5c3dfb36f97de2d2320390b1b019"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The governor and the upgrader are Safes needing 3 signatures; the notes name both and neither is a plain key, so the action stands; the closed path and LOW hold"
+  claims: "aacdd768f51d09001a9af1d1b2d575774c3428fdddef45423122776f8bde2f01"
 related: []
 ---
 

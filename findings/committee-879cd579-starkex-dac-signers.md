@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Sorare's exchange is frozen and refuses state updates; only its governor can unfreeze it; users leave with escape, which needs no committee."
   claims: "358ac2cba1d9b7b74129a4b519b121276646fd5d9ab8f4257efa6c5a24f501c1"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Governor 0x3f48bb68 and upgrader 0x5918481f are plain keys that can name successors, strangers can't; the action names both, a Safe is in the notes; LOW holds as a closed path"
+  claims: "409b586eebf23f9ce0ce649926052a0ed92b51a02227dd56ad180192a2d1e414"
 related: []
 ---
 
