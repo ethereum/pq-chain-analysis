@@ -2,7 +2,7 @@
 id: dvn-3b0531eb-rotate-signer-before-migrating
 format: 2
 title: "Tokens on their way to Ethereum lock if this LayerZero verifier's keys take code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If two of its signers take real code, messages to Ethereum lock until each application's owner switches verifier."
 category: migration-notice
@@ -230,6 +230,12 @@ reviews:
     to real code, it stops verifying and can no longer change its signers, which needs the same signatures. An EIP-7702
     delegation keeps working. Replace a signer through a signed setSigner instruction in execute before that signer''s
     account moves to INFORMATIONAL PQ-17 (confirmed), re-rated from the old unrated entry. Refuter agreed.'
+- who: "skylenet:T-01a2be64-ca43-7321-ba2f-02cd1f35788a, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at the block: quorum 1-of-2 ECDSA signer, USAT requires it, 3-of-5 delegate can switch, no ERC-1271 or upgrade path."
+  claims: "4a64b7b7f30df1c1f22bd590cf5013f8f3d992d7ef661224b1d70a62405b3551"
 related: []
 ---
 
