@@ -2,7 +2,7 @@
 id: contract-4accf543-signer-upgrade-only
 format: 2
 title: 'Locked TUNE can''t be claimed back if the claim signer takes real code'
-status: candidate
+status: confirmed
 severity: HIGH
 justification: 'If the signer takes real code, users can''t get back TUNE they locked or make it vouch; only the owner''s upgrade helps.'
 category: migration-notice
@@ -260,6 +260,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claim recovers via precompile 1 and reverts \"Invalid sign\" unless it matches slot-2 signer; bytecode writes slot 2 only in the initializer (other SSTOREs: slots 3, 4, 7, maps); ProxyAdmin can upgrade"
   claims: "686c0ff39f78f4d37ff21cbcb2121f81deee15029934e66d2d2b75d1b5f2bdff"
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the claim recovers the stored signer (code-less), the signer is written only in the initializer, and safuToken pays the admin itself; the ProxyAdmin owner can upgrade."
+  claims: "51eb5283d4bd9329c972127952b2712fa46f5ccd99abeedcc0c15b2e2fc3ced7"
 related: []
 ---
 

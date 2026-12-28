@@ -2,7 +2,7 @@
 id: tokenvault-4463084c-fixed-signer
 format: 2
 title: "Optimex market makers aren't paid if a trade's signing key takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "A market maker who delivered would lose its payment: settlement needs two fixed keys, and nothing replaces them."
 category: migration-notice
@@ -439,6 +439,12 @@ reviews:
     and a signer whose account takes real code cannot vouch in that call; settlement stalls while claim stays open.
     The team settles or expires trades before the MPC account takes real code and depositors settle before an ephemeral
     key takes real code. Refuter agreed, no objection; no corrections.'
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: settlement needs the trade's ephemeral and MPC signatures, both code-less; the stored trades are past timeout, claim succeeds and settlement reverts Timeout."
+  claims: "bf2a95c344a76d7a1105924ef0560597860b2dd5f90d649f954d48c4e3d1427b"
 related: []
 ---
 

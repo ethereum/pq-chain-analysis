@@ -2,7 +2,7 @@
 id: contract-f9e8568a-rotate-signer-before-migrating
 format: 2
 title: Bridge deposits lock once two of three notaries' accounts take real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Users can't make a notary vouch, and only two notaries' signatures pay a deposit out or replace a notary."
 category: migration-notice
@@ -151,7 +151,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: two of three notaries are needed; the pay and rotate simulations pass with two test keys at the block, the real notaries are code-less, and there is no owner or upgrade."
+  claims: "aad5fab43f8cd77df63a50e50f40622b2ec8e7c4a3b35b0cfd9f8a080a870f7b"
 related:
 - contract-f9e8568a-notary-quorum
 - contract-a1b3bd40-rotate-signer-before-migrating
