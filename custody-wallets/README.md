@@ -34,6 +34,15 @@ Largest transfer between each wallet and the payout account:
 | `0xe14e3cf9` | 1,969,796 SNX `0xee9d6cc9e9f50c17ca93f577627c969c249e402ecc5d0f89e0257aeb706fe770` | a test |
 | `0xee9bca9b` | a test | 100 ETH `0x633135461e79617053c709433bb312431a4b5d83c8386658246862d6dbe04139` |
 
+Where `0xa712fc56` and `0xee9bca9b` got their ETH:
+
+- **`0xa712fc56`:** two outside accounts paid in, `0xc2afa675` 1,000 ETH (`0x7d851c81b2b05b0a2012e07df7ec5d7858d4d93e3e455549606698a8e8101134`)
+  and `0x6c55c336` 690 ETH (`0xde99482d9e660b1b86cacfbdaba7a734d71214b1a48c5a89a4d5cb5e724bf6d3`). Neither ever exchanged ETH with the
+  payout account. In block 26,385,961 it sent 1,150 ETH on to the payout account.
+- **`0xee9bca9b`:** `0x039e4b54` paid in 650 ETH (`0xef567c3d26c12908bd7abe696b754c16fefe53f1b61a344426e1b2f942a8ec4c`). That account
+  deals with the payout account both ways: 3,500 ETH from it (`0xfda1421724de7c1a9d17e08a84bae7a483b61fc79987d0196b345d3f7420606e`),
+  2,500 ETH to it (`0xce927bb709baafe2522e3cc6f3496bf5c03cd975c2c8229472b1a16279de368e`). 70 and 100 ETH went on to the payout account.
+
 Only tests with it, no larger sum: `0x01ae7901`, `0x412a579d`, `0x50d2bd49`, `0x7e2c4f33`, `0x846aec1b`. No transfer with
 it: `0x29b3856e`, `0x2c3be446`, `0xa575e736`, `0xe99127b5`, `0xf0b90ad9`. For these ten, whose money they hold isn't shown.
 
