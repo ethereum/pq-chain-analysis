@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyers need the key's signature and lose the presale purchase; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "167557ccf843c8ad85278a5916919e64078f834bc92132c75d200f16c3def647"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the full run of runs.json at 445367fc passes on a fork of the block with ecrecover answered as the signer, and the same call without that stops at the signature; the guards named match the source"
+  claims: "2f3aeb75079033cd1594b1e333163720ac802294b368f3c4e3fcd6191e88c117"
 related: []
 ---
 

@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters need the key's signature and lose mints that carry the platform fee; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "2feacd877db8692aec488642492b5208eb4063a3798253354056909b7d221af4"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the full run of runs.json at 445367fc passes on a fork of the block with ecrecover answered as the signer, and the same call without that stops at the signature; the guards named match the source"
+  claims: "fa34e2814a46dd0952b332c7bd48807f6fdcd9aa250834eb919753735450d892"
 related: []
 ---
 
