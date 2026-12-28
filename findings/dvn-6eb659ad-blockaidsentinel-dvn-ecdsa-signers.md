@@ -211,7 +211,13 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signers, nonces and the 30101 config now have passing checks (23 ok); MEDIUM holds by design: owner can drop the verifier, none post-quantum exists; justification and action state no more."
+  claims: "b234763f813ada8aa97f1cee0c1f14cb02d7bc0fba4ab9150098a40624142150"
 related: []
 ---
 

@@ -208,6 +208,12 @@ reviews:
   note: 're-rated: Quantum exposure (PQ-4): MuMuTycoon claims pay from the distributor''s own MUTY balance (0 at
     the block) on one ECDSA claim signer; claim enforces the pause flag, and the live owner EOA alone can pause
     or replace the signer (its own key could reverse that): LOW. Re-rated MEDIUM to LOW (candidate). Refuter agreed.'
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All my points landed: 22 checks pass; ecrecover, no-1271, signer-only claims, withdraw and pause are checked; MEDIUM holds by design (no upgrade, the fix is a new distributor)"
+  claims: "92cb8df3ad22c03eda8b3840387e758c0eab03dc5cc4644c2c2ea1ed1f142090"
 related: []
 ---
 

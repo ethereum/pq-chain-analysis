@@ -89,6 +89,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a re-run check: the wrapper forwards the coordinator's word to the paying consumer's callback and adds no check of its own, and the owner can disable new requests while fulfilled ones still land. The relay path is live and the owner is one known operator, so LOW fits the rubric. I corrected whose from users to operator before checking: the only outflows are the owner-only withdraw and withdrawNative sweeps and there is no refund path, so the held fees and float are the operator's, which is what the whose check's source line shows. Header facts re-read clean."
   claims: "ecfda442a22fc8eb547769d8a3be6c3aec48e710456748cb0a5c49be23d09ba9"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both fixes landed: History now rests on the design and fix, and the coordinator and no-upgrade claims have checks that re-ran ok. MEDIUM follows (immutable relay, consumers move)."
+  claims: "4105255ce765ccc9fe8258910c6109821eb68f7f3115c7bea31517f715fde2a7"
 related: [vrfcoordinatorv2-5-d7f86b4b-vrf-secp256k1]
 ---
 

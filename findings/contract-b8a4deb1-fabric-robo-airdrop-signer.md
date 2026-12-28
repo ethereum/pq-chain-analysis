@@ -245,6 +245,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show ecrecover against slot-1 signer with no ERC-1271, owner-only setter; node reads give an EOA signer and 0 token balance, so the path is dormant as stated"
   claims: "46d291cd22d68a75f53ac7d4d33bba3addb46dfbecd0c5077f753848f6f55e61"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: the code is immutable and a new signer is ECDSA too, so the fix is a new airdrop; the owner is a shown 3-of-5 Safe (no guard, modules), its execTransaction replaces the signer."
+  claims: "6d13c6c3d4e17903c61ba27a1531c49a28138660deaa8de0019389396dbc4718"
 related: []
 ---
 

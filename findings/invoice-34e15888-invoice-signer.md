@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: pay pulls the payer's tokens into the contract, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "a0a3430731521af1abfdf4053cd0b6d2b1e594e7f9b86a83b7f72ac95f8403f6"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixes landed: project check (BitPay's repo ref), owner/quoteSigner/signer-code and no-upgrade checks ok; July sentence dropped; setSigner takes only an ECDSA key, so MEDIUM (new deployment) holds"
+  claims: "d7209cee560a4c7c3828f5189d3a98c01c848e2bb274c6aeb99ad947b7c15c7f"
 related: []
 ---
 
