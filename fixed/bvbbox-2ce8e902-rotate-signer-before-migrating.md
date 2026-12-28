@@ -24,7 +24,7 @@ value:
 activity:
   txs_90d: 1
 impact: liveness
-action: Before a signer's account moves to real code, use mintByWhitelist so that another key can sign in its place.
+action: Before a signer's account moves to real code, have the owner name another key for its channel with setSigners.
 evidence_level: source
 checks:
 - id: recover
@@ -56,14 +56,32 @@ checks:
 - id: setter
   source: '0x2ce8e90200c02ee7f82f99708dc0dfee9c292bd7'
   file: BvbBox.sol
-  line: 2110
-  has: function mintByWhitelist
-  says: mintByWhitelist changes who may sign
+  lines: [2182, 2183]
+  has: signers[channel] = _signer;
+  says: setSigners, owner only, writes a channel's signer
   for:
   - action
   - evidence-2
   - justification
   - what
+- id: owner-rotates
+  call: '0x2ce8e90200c02ee7f82f99708dc0dfee9c292bd7'
+  data: '0xc7b3570800000000000000000000000000000000000000000000000000000000000000000000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11'
+  from: '0x4451f3673fcc07099626952102e49cb165b519a4'
+  is: '0x'
+  says: the owner's direct setSigners call names a new key at the block
+  for:
+  - action
+  - justification
+- id: stranger-refused
+  call: '0x2ce8e90200c02ee7f82f99708dc0dfee9c292bd7'
+  data: '0xc7b3570800000000000000000000000000000000000000000000000000000000000000000000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11'
+  from: '0x7777777777777777777777777777777777777713'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: another account's setSigners call is refused
+  for:
+  - action
+  - justification
 - id: signer-code
   code: '0xfffff1b5d514c577be108e2a3678b8f98e246c73'
   is: empty
@@ -86,19 +104,19 @@ related: []
 
 ## What happens
 
-BvbBox accepts a call to mintByWhitelist only with an ECDSA signature of an address on the signer list it keeps. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. mintByWhitelist changes who may sign.
+BvbBox accepts a call to mintByWhitelist only with an ECDSA signature of an address on the signer list it keeps. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. The owner names another signer with setSigners.
 
 ## Evidence
 
 - [mintByWhitelist](https://etherscan.io/address/0x2ce8e90200c02ee7f82f99708dc0dfee9c292bd7#code) recovers the signature with ECDSA and accepts only an address on the signer list it keeps; the code never asks that account.
-- [mintByWhitelist](https://etherscan.io/address/0x2ce8e90200c02ee7f82f99708dc0dfee9c292bd7#code) changes who may sign.
+- [setSigners](https://etherscan.io/address/0x2ce8e90200c02ee7f82f99708dc0dfee9c292bd7#code) lets the owner name another signer for a channel by a direct call.
 - The address recovered in its latest signature check on record is [0xffff…6c73](https://etherscan.io/address/0xfffff1b5d514c577be108e2a3678b8f98e246c73), an account without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-mintByWhitelist (BvbBox.sol, line 2110) recovers a signer on line 2122 and tests it on line 2122 against an address on the signer list it keeps. Neither isValidSignature selector is in the code, so that account is never asked. mintByWhitelist (BvbBox.sol, line 2110) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+mintByWhitelist (BvbBox.sol, line 2110) recovers a signer on line 2122 and tests it on line 2122 against an address on the signer list it keeps. Neither isValidSignature selector is in the code, so that account is never asked. setSigners (BvbBox.sol, lines 2182-2183, onlyOwner) writes it; the owner's direct call succeeds at the block and another account's is refused. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -108,12 +126,9 @@ mintByWhitelist (BvbBox.sol, line 2110) recovers a signer on line 2122 and tests
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its action names a function that checks the signature, not one that replaces the signer.
+- 2026-12-28: re-read: the action named the mint, not the setter; the owner's setSigners replaces the signer by a direct call, so the card is covered and returns to fixed/.

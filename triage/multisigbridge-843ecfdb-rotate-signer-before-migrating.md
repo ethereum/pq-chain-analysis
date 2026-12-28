@@ -3,9 +3,8 @@ id: multisigbridge-843ecfdb-rotate-signer-before-migrating
 format: 2
 title: Bridge payouts wait on three dormant managers' keys vouching or a quorum change
 status: candidate
-severity: INFORMATIONAL
-justification: Users' bridged funds leave only on three manager signatures; users cannot make the managers'
-  accounts vouch.
+severity: CRITICAL
+justification: Users' bridged funds leave only on three managers' signatures, and only those managers can change the set.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,8 +25,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Have the managers vouch for their signatures or add managers with createOrSignManagerChange before either
-  account takes code.
+unfixed: third-party
+action: Add fresh manager keys with createOrSignManagerChange, so a quorum stays without code, before any manager moves its account to code.
 evidence_level: source
 checks:
 - id: recover
@@ -396,7 +395,7 @@ related: []
 
 ## What happens
 
-This bridge pays out ETH and tokens when three of its four managers sign with ECDSA. Only a manager submits a payout, so the sending manager calls the other managers' accounts first and their accounts vouch in that transaction.
+This bridge pays out ETH and tokens only when three of its four managers sign with ECDSA, and only that quorum changes the managers. If two managers' accounts take real code and do not vouch, no payout or change can pass, and users' funds stay locked; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -407,7 +406,7 @@ This bridge pays out ETH and tokens when three of its four managers sign with EC
 
 ### Mechanism
 
-createOrSignWithdraw, createOrSignManagerChange and createOrSignUpgrade can be called only by a manager (isManager, line 1011) and each requires validSignature (lines 1068, 1088, 1104). validSignature prefixes the hash and calls getManagerFromSignatures, which recovers each 65-byte signature with OpenZeppelin's ECDSA.recover (plain ecrecover, line 146; no SignatureChecker, no ERC-1271), counts it only if managers[recovered] == 1 (line 1128), rejects duplicates, and needs the count to reach current_min_signatures (line 1115). That is ceil(66% of managers) (line 1194): 3 of the 4 managers at the block. Withdrawals pay ETH (sendValue) or tokens (transfer or mint). createOrSignManagerChange adds and removes managers and recomputes the quorum, but preValidateAddsAndRemoves refuses to remove a seed manager (line 1186); the three constructor managers are seeds, the fourth is not. The contract is not upgradeable; its own 'upgrade' only names a successor after a quorum signs, then the owner (an EOA) sweeps funds there. With two managers at real code, the quorum cannot be met, so no payout, manager change or move to a successor can happen; the owner has no path that moves funds without it. Activity: only 0xa70b...021e among the managers has ever sent a transaction (the others have nonce 0); its last, at block 17,257,923 (2023-05-14), was a plain ETH transfer elsewhere, and its nonce is unchanged since. Any manager can restart the signed functions by calling them again.
+createOrSignWithdraw, createOrSignManagerChange and createOrSignUpgrade can be called only by a manager (isManager, line 1011) and each requires validSignature (lines 1068, 1088, 1104). validSignature prefixes the hash and calls getManagerFromSignatures, which recovers each 65-byte signature with OpenZeppelin's ECDSA.recover (plain ecrecover, line 146; no SignatureChecker, no ERC-1271), counts it only if managers[recovered] == 1 (line 1128), rejects duplicates, and needs the count to reach current_min_signatures (line 1115). That is ceil(66% of managers) (line 1194): 3 of the 4 managers at the block. Withdrawals pay ETH (sendValue) or tokens (transfer or mint). createOrSignManagerChange adds and removes managers and recomputes the quorum, but preValidateAddsAndRemoves refuses to remove a seed manager (line 1186); the three constructor managers are seeds, the fourth is not. The contract is not upgradeable; its own 'upgrade' only names a successor after a quorum signs, then the owner (an EOA) sweeps funds there. With two managers at real code, the quorum cannot be met, so no payout, manager change or move to a successor can happen; the owner has no path that moves funds without it. Activity: only 0xa70b...021e among the managers has sent a transaction (the others have nonce 0), its last a plain ETH transfer at block 17,257,923 (2023-05-14).
 
 ### Checks
 
@@ -417,7 +416,11 @@ createOrSignWithdraw, createOrSignManagerChange and createOrSignUpgrade can be c
 - Ruled out: a direct path without signatures: owner-only functions move funds only after a quorum-signed upgrade sets upgrade = true.
 - Ruled out: an upgradeable signer set by code upgrade only: the managers change only by createOrSignManagerChange.
 - Ruled out: a closed path: the managers have no code and three never sent a transaction (presumed live).
-- Ruled out: a fix the users can run: payouts are manager-submitted (isManager at MultiSigBridge.sol 1010-1012, used by createOrSignWithdraw at 1056), so the submitting manager calls the other managers' accounts first and their accounts vouch: covered under the owner's ruling 3.
+- Coverage: payouts are manager-submitted (isManager, lines 1010-1012; createOrSignWithdraw, 1056), so a sending manager could carry the others' vouches; users, who lose, can neither send nor make them vouch: unfixed third-party.
+
+### Questions
+
+- #3442 (2026-12-19) read manager-submitted payouts as covered; the census decides which reading stands.
 
 ### History
 
@@ -425,3 +428,4 @@ createOrSignWithdraw, createOrSignManagerChange and createOrSignUpgrade can be c
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: reworked for the second reader's re-check (#3442): the manager-change citation corrected to lines 1081-1093, and moved under the lead's 08:56 ruling (payouts are manager-submitted, so the sending manager's transaction carries the vouches) with the isManager caller-gate source check added.
 - 2026-12-28: back from fixed/ (#6053).
+- 2026-12-28: re-read: INFORMATIONAL to CRITICAL (no update path; users' funds lock).

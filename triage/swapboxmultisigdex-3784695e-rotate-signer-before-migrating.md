@@ -170,10 +170,11 @@ transferTo, callOKXSwapTo and createOrSignManagerChange hash their arguments and
 
 ### Questions
 
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
+- Whose is the USDT? receiveERC20 never ran (no event from the contract); a manager sent 5.01 in tests, and 1,000 and 59.9 came from two contracts through other senders. Users' orders in transit make it CRITICAL (only the managers' quorum changes them); the managers' own money, a covered notice.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: re-read: rating waits on whose money it holds.

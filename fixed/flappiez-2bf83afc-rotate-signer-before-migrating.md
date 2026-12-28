@@ -24,7 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Before a signer's account moves to real code, use whitelistMint so that another key can sign in its place.
+action: Before the signer's account moves to real code, have the owner name another key with setSignerPublicKey.
 evidence_level: source
 checks:
 - id: recover
@@ -56,14 +56,31 @@ checks:
 - id: setter
   source: '0x2bf83afcaaac638ff259fa1cccb005da071d426b'
   file: contracts/Flappiez.sol
-  line: 61
-  has: function whitelistMint
-  says: whitelistMint changes who may sign
+  lines: [178, 179]
+  has: '_signerPublicKey = signerPublicKey_;'
+  says: setSignerPublicKey, owner only, writes the signer
   for:
   - action
-  - evidence-2
   - justification
   - what
+- id: holder-rotates
+  call: '0x2bf83afcaaac638ff259fa1cccb005da071d426b'
+  data: '0x300617830000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11'
+  from: '0xe34172b778a14c779287b45ce331a5b20abcc37a'
+  is: '0x'
+  says: the owner's direct call names a new signer at the block
+  for:
+  - action
+  - justification
+- id: stranger-refused
+  call: '0x2bf83afcaaac638ff259fa1cccb005da071d426b'
+  data: '0x300617830000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11'
+  from: '0x7777777777777777777777777777777777777713'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: another account's call is refused
+  for:
+  - action
+  - justification
 - id: signer-code
   code: '0xcf51b6ed0f603a2df78b66ccdd192d5d0638b0af'
   is: empty
@@ -130,7 +147,7 @@ Flappiez's whitelistMint checks the stored signer's ECDSA signature, and at the 
 
 ### Mechanism
 
-whitelistMint (contracts/Flappiez.sol, line 61) recovers a signer on line 69 and tests it on line 69 against an address on the signer list it keeps. Neither isValidSignature selector is in the code, so that account is never asked. whitelistMint (contracts/Flappiez.sol, line 61) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+whitelistMint (contracts/Flappiez.sol, line 61) recovers a signer on line 69 and tests it on line 69 against an address on the signer list it keeps. Neither isValidSignature selector is in the code, so that account is never asked. setSignerPublicKey (contracts/Flappiez.sol, lines 178-179, onlyOwner) writes it; the owner's direct call succeeds at the block and another account's is refused. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -140,13 +157,10 @@ whitelistMint (contracts/Flappiez.sol, line 61) recovers a signer on line 69 and
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.
 - 2026-12-28: back from fixed/ (#6053): its action names a function that checks the signature, not one that replaces the signer.
+- 2026-12-28: re-read: the action named the mint, not the setter; the owner's setSignerPublicKey replaces the signer by a direct call, so the card is covered and returns to fixed/.
