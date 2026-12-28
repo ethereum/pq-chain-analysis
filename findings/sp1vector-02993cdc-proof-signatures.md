@@ -296,7 +296,7 @@ related:
 
 ## What happens
 
-This contract records Avail headers and data roots when an SP1 proof shows that Avail's validators signed them with Ed25519. A quantum attacker with those keys and an approved relayer's key can record false roots, and Avail's bridge mints AVAIL on them. The guardian can let in a post-quantum relayer only.
+It records Avail headers and data roots when an SP1 proof shows that Avail's validators signed them with Ed25519. A quantum attacker with those keys and an approved relayer's key can record false roots, and Avail's bridge mints AVAIL on them. The guardian can let in a post-quantum relayer only.
 
 ## Evidence
 
