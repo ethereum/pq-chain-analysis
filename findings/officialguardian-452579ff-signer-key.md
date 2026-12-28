@@ -4,7 +4,7 @@ format: 2
 title: "Loopring guardian contract with no manager set yet"
 status: confirmed
 severity: LOW
-justification: "It has no manager, so no signature passes; its owner can add one, whose ECDSA key would then decide."
+justification: "It has no manager and never had one, so no signature passes and nobody relied on one; only its owner can add one."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -88,6 +88,35 @@ checks:
   - what
   - justification
   - action
+- id: "add-owner"
+  call: "0x452579ff98fe4380b75956d548d09f044dd06737"
+  data: "0x2d06177a000000000000000000000000cccccccccccccccccccccccccccccccccccccccc"
+  from: "0xfbbdec9bd33324b960195d9ff951377d41a35980"
+  is: "0x"
+  says: "the owner can add a manager"
+  for: [justification, action]
+- id: "add-other"
+  call: "0x452579ff98fe4380b75956d548d09f044dd06737"
+  data: "0x2d06177a000000000000000000000000cccccccccccccccccccccccccccccccccccccccc"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "another account cannot"
+  for: [justification, notes]
+- id: "never-manager"
+  logs: "0x452579ff98fe4380b75956d548d09f044dd06737"
+  topic: "0x3b4a40cccf2058c593542587329dd385be4f0b588db5471fbd9598e56dd7093a"
+  from: 10916752
+  to: 26700000
+  count: 0
+  says: "from its deployment to the block it never logged ManagerAdded"
+  for: [justification, notes]
+- id: "add-logs"
+  source: "0x452579ff98fe4380b75956d548d09f044dd06737"
+  file: "Main.sol"
+  line: 835
+  has: "emit ManagerAdded(manager);"
+  says: "adding a manager always logs that event"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -117,7 +146,7 @@ This contract signs as a guardian for wallets when one of its managers has signe
 
 ### Mechanism
 
-transact (lines 879-894) lets a manager call whitelisted targets directly; it needs no signature. At the block numManagers is 0, so the signed path is dormant: the owner can reopen it by adding a manager. Rated LOW (exposure rubric): no key can sign at the block, and one known operator decides whether one can.
+transact (lines 879-894) lets a manager call whitelisted targets directly; it needs no signature. At the block numManagers is 0, so the signed path is dormant: the owner can reopen it by adding a manager. Rated LOW (exposure rubric; the three conditions for a closed path, the census on #5908): the manager list is empty, only the owner can add to it, and nobody is stranded: every added manager is logged (add-logs), and none was from the deployment in September 2020 to the block (never-manager). So it could never approve anything for a wallet, and the empty list takes nothing away.
 
 ### Checks
 
@@ -133,3 +162,4 @@ transact (lines 879-894) lets a manager call whitelisted targets directly; it ne
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: confirmed by a second reader.
+- 2026-12-28: LOW kept under the three conditions for a closed path (the census on #5908): the reason now names the guard, who can lift it, and why nobody waits behind it.
