@@ -235,7 +235,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only relayers submit proofs to Jovay's rollup; both are plain accounts its owner can remove and replace by a post-quantum one, in one setting each: LOW."
+  claims: "72d05f4f69ace6f4bf5c9ca15a47a44b81eab8c033c14a9995e1567313ed70c1"
 related: []
 ---
 
