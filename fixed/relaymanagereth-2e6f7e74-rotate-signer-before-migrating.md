@@ -2,9 +2,9 @@
 id: relaymanagereth-2e6f7e74-rotate-signer-before-migrating
 format: 2
 title: 'RelayManagerETH: replace a signer before its account moves to real code'
-status: candidate
-severity: CRITICAL
-justification: Bridged IDO leaves only on the signers' quorum, and only that quorum adds or removes signers.
+status: confirmed
+severity: INFORMATIONAL
+justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,8 +23,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
-unfixed: third-party
+impact: liveness
 action: Before a signer's account moves to real code, use addSigner so that another key can sign in its place.
 evidence_level: source
 checks:
@@ -65,6 +64,14 @@ checks:
   - evidence-2
   - justification
   - what
+- id: pay-gate
+  source: '0x2e6f7e74490567a830ee133c4fd2038038a07989'
+  file: RelayManagerETH.sol
+  lines: [1220, 1226]
+  has: onlyOperator
+  says: send, the only release of bridged IDO, is gated by onlyOperator, so only an operator sends it
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -106,13 +113,8 @@ _verify (RelayManagerETH.sol, line 1270) recovers a signer on line 1279 and test
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
-### Questions
-
-- What waits to be sent: the contract holds 0.83 IDO at the block, locked by deposit and released only by send.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
-- 2026-12-28: re-read: INFORMATIONAL to CRITICAL: deposit locks IDO here and only send, on the signers' quorum, releases it; addSigner, removeSigner and setThreshold need that quorum.
+- 2026-12-28: back from fixed/ (#6053), re-read under the census's ruling on #6162 and the lead's rule on #6053 (8156445080): send is onlyOperator, so only the operator sends the call that releases IDO: covered.

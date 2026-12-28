@@ -2,9 +2,10 @@
 id: nftbridgetransfers-3a470598-rotate-signer-before-migrating
 format: 2
 title: NFT bridge stops if all three managers move their accounts to real code
-status: candidate
-severity: CRITICAL
-justification: Deposited NFTs leave only on a second manager's signature, and only the managers replace each other.
+status: confirmed
+severity: INFORMATIONAL
+justification: A manager whose account takes real code cannot sign; it stops only if all three do, and others can
+  replace a key first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,8 +23,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
-unfixed: third-party
+impact: liveness
 action: Replace a manager key with changeManager before its account moves to real code, keeping at least one signer
   without real code.
 evidence_level: source
@@ -167,6 +167,14 @@ checks:
   says: holds no NFT of the second collection
   for:
   - notes
+- id: pay-gate
+  source: '0x3a47059869d6b650086ca9081ae00e9aad9135a4'
+  file: NFTBridgeTransfers.sol
+  line: 370
+  has: isManager
+  says: setUnlockerApproval, the only release of deposited NFTs, is gated by isManager, so only a manager sends it
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -229,5 +237,4 @@ setBankVault, setGasFee, setUnlocker, setUnlockerApproval and changeManager are 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
-- 2026-12-28: re-read: INFORMATIONAL to CRITICAL: depositors lose their NFTs once no manager can sign, and only the managers change the set.
+- 2026-12-28: back from fixed/ (#6053), re-read under the census's ruling on #6162 and the lead's rule on #6053 (8156445080): setUnlockerApproval is isManager-gated, so only the managers send the call that releases NFTs: covered.
