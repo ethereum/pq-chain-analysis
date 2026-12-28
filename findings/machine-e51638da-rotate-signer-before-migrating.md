@@ -253,7 +253,7 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: CoreBridge compares each ecrecover result with Wormhole's guardian key, 13 of 19 (source checks); the update path has no caller gate and is dormant, stale Base data; redeem prices from stored total (Machine.sol 437-462)"
+  note: "tools/verify_card.py, another model, from --prepare: CoreBridge compares each ecrecover result with Wormhole's guardian key, 13 of 19 (source checks); the update path doesn't check msg.sender and is dormant, stale Base data; redeem prices from stored total (Machine.sol 437-462)"
   claims: "51eed0be9a34cb39fe6ec6d99bc69af26c5a44b79a2c2557a48972957c7e550c"
 related: []
 ---
