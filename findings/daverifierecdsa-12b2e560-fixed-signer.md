@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyDA recovers with ECDSA.recoverCalldata and compares immutable DA_PROVER (lines 15, 21, 29), no setter; prover no code; StateOracle reads this as DA_VERIFIER and is upgradeable; readers lose, unfixed third-party"
   claims: "67e63113f0c1be2fa8a3144c0eec3ccfe5c7e85a3936a4c5e50ace4aa81ccbea"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyDA recovers with ECDSA.recoverCalldata and compares immutable DA_PROVER (lines 15, 21, 29), no setter; prover no code; StateOracle reads this as DA_VERIFIER and is upgradeable; readers lose, unfixed third-party"
+  claims: "5b45de6a7bcce34104c3096049e907e98cf545f26b0c813e3c3644a139553680"
 related: []
 ---
 

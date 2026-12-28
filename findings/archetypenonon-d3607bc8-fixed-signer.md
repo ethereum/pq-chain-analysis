@@ -224,6 +224,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateAffiliate recovers ECDSA and compares to affiliateSigner written only in initialize (lines 89, 397-399), no setter; supply 5000 = maxSupply, owner can raise; signer no code; buyers lose, unfixed third-party"
   claims: "58117e154ef71b304e07cd39aca3e6bfdaf126f2e5a49109381be8112aaae598"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateAffiliate recovers ECDSA and compares to affiliateSigner written only in initialize (lines 89, 397-399), no setter; supply 5000 = maxSupply, owner can raise; signer no code; buyers lose, unfixed third-party"
+  claims: "aa1efad786b89185bd1a66517608c5b9bcf0a96644dc90f57932f75f18a455a4"
 related: []
 ---
 

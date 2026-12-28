@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: selector 0xe27693b1 passes constant 0x6cff9a61 to check reverting signature invalid (bytecode), no setter or proxy; tx succeeded; holds 71.1 USDT (team); signer no code; payers lose, unfixed third-party"
   claims: "3e3036a99f940c800257ca1d17f6289e41ded1fd6d63caf5f031d9c8e9b1fdf8"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: selector 0xe27693b1 passes constant 0x6cff9a61 to check reverting signature invalid (bytecode), no setter or proxy; tx succeeded; holds 71.1 USDT (team); signer no code; payers lose, unfixed third-party"
+  claims: "f2f46d138a36dfcc07e574b0d9676743300f637565e41991f58b78aef4b52523"
 related: []
 ---
 
