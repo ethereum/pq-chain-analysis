@@ -24,6 +24,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
+action: "Keep the signer's account free of real code (an EIP-7702 delegation still works), or deploy a new contract with another signer first."
 evidence_level: bytecode
 checks:
 - id: signer
@@ -202,12 +203,9 @@ All six deposit functions (depositCoin, depositCoinTo, depositUSDC, depositUSDCT
 - Ruled out: an ERC-1271 path: the recovered address is compared directly with slot 4; no isValidSignature call exists in the code.
 - Ruled out: the key already unusable: the signer is an EOA with nonce 312 and an EIP-7702 delegation at the block, so it signs today.
 
-### Questions
-
-- Who holds the signer key 0x976ea74026e726554db657fa54763abd0c3a0aa9 (the sale's team or a service)? Without it the action is left empty.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

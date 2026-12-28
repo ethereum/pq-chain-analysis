@@ -266,10 +266,7 @@ updateDataFeedsValuesPartial (MultiFeedAdapterWithoutRounds.sol line 68) is publ
 - Ruled out: the updater whitelist: it compares msg.sender for timing only, so an updater with real code still sends.
 - Ruled out: closed for good: the five node accounts have no code and the update function is public, so the path can reopen; the copy in use, EthereumMultiFeedAdapterWithoutRoundsV3 behind proxy 0xd72a6ba4, has its own cards.
 - Team: the five signers fixed in MultiFeedAdapterWithoutRoundsPrimaryProd.sol (lines 15-19) are the production signers in RedStone's own repository (redstone-finance/redstone-oracles-monorepo, packages/stellar-connector/stellar/contracts/redstone-adapter/src/config/config_prod.rs lines 12-16 at 6109c58b), whose relayer manifests list this same address as a price feed on Base and Sei.
-
-### Questions
-
-- Which protocols still read this adapter (whose service depends on it)? Needs its callers.
+- Use: no contract read or updated it from block 24,000,000 to the block (execution traces); its ETH price is of 2025-02-05. So nobody is known to rely on it.
 
 ### History
 
@@ -278,3 +275,4 @@ updateDataFeedsValuesPartial (MultiFeedAdapterWithoutRounds.sol line 68) is publ
 - 2026-12-09: second reading limits the inactivity claim to the ETH feed, whose timestamp was checked; other feeds update independently.
 - 2026-12-09: team name checked for #582.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

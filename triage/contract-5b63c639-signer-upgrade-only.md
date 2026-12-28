@@ -27,6 +27,49 @@ action: Before the broker account takes real code, upgrade the config proxy 0x32
   broker() returns a new key.
 evidence_level: bytecode
 checks:
+- id: config-impl
+  storage: "0x32a5d69f59de8271cf5fb9f613d5487a713924b8"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x00000000000000000000000059dea8bb448b5167fb1cc6380a40a088588aa6c1"
+  says: "the config proxy runs the implementation that returns the broker"
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: config-broker
+  call: "0x32a5d69f59de8271cf5fb9f613d5487a713924b8"
+  fn: "broker()(address)"
+  is: "0x1d78064b9bb8986ddad3b537a5c5621645611177"
+  says: "the config proxy names this broker"
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: config-upgrade
+  call: "0x32a5d69f59de8271cf5fb9f613d5487a713924b8"
+  data: "0x3659cfe600000000000000000000000059dea8bb448b5167fb1cc6380a40a088588aa6c1"
+  from: "0xb78c4903c73b77c7fd562f18af4bf7df6bd3967d"
+  is: "0x"
+  says: "the account 0xb78c...967d can upgrade the config proxy"
+  for:
+  - what
+  - justification
+  - action
+  - notes
+- id: config-upgrade-other
+  call: "0x32a5d69f59de8271cf5fb9f613d5487a713924b8"
+  data: "0x3659cfe600000000000000000000000059dea8bb448b5167fb1cc6380a40a088588aa6c1"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "Must master"
+  says: "nobody else can"
+  for:
+  - notes
+- id: config-master-code
+  code: "0xb78c4903c73b77c7fd562f18af4bf7df6bd3967d"
+  is: "empty"
+  says: "that account has no code: a plain key"
+  for:
+  - notes
 - id: mint-sel
   bytecode: '0x5b63c639401787a07c2b0ac6d0d4c31c169cbb8b'
   has: 63d6b5ca28
@@ -142,7 +185,7 @@ ClashOfNFT Passcard mints on a signature of the broker account named by a config
 
 ### Mechanism
 
-The code is unverified. mintForMe(bytes,uint256,uint8) (selector d6b5ca28) reverts with Already if mapping slot 0x0f keyed by the caller is set, builds a hash of the contract, the caller, a constant and the arguments, and recovers the signer through the helper at 0x2399, which uses ECDSA and the ecrecover precompile with all remaining gas. It then calls broker() (selector abff0110) on the config proxy 0x32a5d69f59de8271cf5fb9f613d5487a713924b8 (bytes 7332a5d69f59de8271cf5fb9f613d5487a713924b8...63abff0110) and reverts unless the recovered address equals the broker (bytes 5b6001600160a01b0316816001600160a01b031614611d7b). It mints to the caller and marks the caller, with no token transfer. The config proxy is an ERC-1967 proxy to implementation 0x59dea8bb, whose broker() returns the constant 0x1d78064b9bb8986ddad3b537a5c5621645611177 (bytes 731d78064b9bb8986ddad3b537a5c5621645611177); the implementation has no setter for it, and upgradeTo on the proxy is gated by the master check against 0xa5c8c8b5. The broker has no code at block 26438999. mintForMe(uint8,address) (selector dd951ed7) mints by paying with transferFrom and needs no broker signature. totalSupply is 0 at the block. A migration notice: PQ-17, INFORMATIONAL. Amended text: buyers need the key's signature and lose the signed mint when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+The code is unverified. mintForMe(bytes,uint256,uint8) (selector d6b5ca28) reverts with Already if mapping slot 0x0f keyed by the caller is set, builds a hash of the contract, the caller, a constant and the arguments, and recovers the signer through the helper at 0x2399, which uses ECDSA and the ecrecover precompile with all remaining gas. It then calls broker() (selector abff0110) on the config proxy 0x32a5d69f59de8271cf5fb9f613d5487a713924b8 (bytes 7332a5d69f59de8271cf5fb9f613d5487a713924b8...63abff0110) and reverts unless the recovered address equals the broker (bytes 5b6001600160a01b0316816001600160a01b031614611d7b). It mints to the caller and marks the caller, with no token transfer. The config proxy is an ERC-1967 proxy to implementation 0x59dea8bb, whose broker() returns the constant 0x1d78064b9bb8986ddad3b537a5c5621645611177 (bytes 731d78064b9bb8986ddad3b537a5c5621645611177); the implementation has no setter for it, and upgradeTo on the proxy asks the registry 0xa5c8c8b5 whether the caller is its master, 0xb78c4903, a plain account. The broker has no code at block 26438999. mintForMe(uint8,address) (selector dd951ed7) mints by paying with transferFrom and needs no broker signature. totalSupply is 0 at the block. A migration notice: PQ-17, INFORMATIONAL. Amended text: buyers need the key's signature and lose the signed mint when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -155,3 +198,4 @@ The code is unverified. mintForMe(bytes,uint256,uint8) (selector d6b5ca28) rever
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: census reading: checks added for the config proxy's implementation and for who upgrades it (#6059).
