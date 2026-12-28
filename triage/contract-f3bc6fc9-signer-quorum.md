@@ -102,6 +102,13 @@ checks:
   is: "0x"
   says: "the admin can make another address the relayer"
   for: ["justification", "action", "evidence-2"]
+- id: "drop-relayer"
+  call: "0xf3bc6fc90a2c1d1cf2e8c7f255474152c23fa38e"
+  data: "0xd547741fe2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0xf20c7a7ec13b326736dd34aeb036d4978f17ffc4"
+  is: "0x"
+  says: "the admin can take the relayer role from an address"
+  for: ["justification", "notes"]
 - id: "name-admin"
   call: "0xf3bc6fc90a2c1d1cf2e8c7f255474152c23fa38e"
   data: "0x2f2ff15d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000dead"
@@ -144,7 +151,7 @@ This vault releases locked coins when two federation signers approve with ECDSA,
 
 releaseFromBurn (EscrowVault.sol lines 235-267) requires RELAYER_ROLE (246), then two distinct holders of SIGNER_ROLE over releaseDigest (270-290), and sends ETH or tokens. No signer is listed at the block (signerCount is 0), and nothing was ever locked (nextLockId is 0).
 
-Rated LOW (exposure rubric, step 3; the census rule on #209, 2026-12-26: a setting that can name an account is LOW). The relayer role is a second lock that opens with an account's ECDSA key too, which can be recovered once that account has sent a transaction; so a forger with two signer keys and a relayer's takes everything. The role goes to any account by one grantRole call, and nothing in the code limits which: the admin can give it, and its own role, to accounts with post-quantum authorisation. The signers' keys may then be forged without effect. The admin is a plain account, so it has to act before its key can be forged.
+Rated LOW (exposure rubric, step 3; the census rule on #209, 2026-12-26: a setting that can name an account is LOW). The relayer role is a second lock that opens with an account's ECDSA key too, which can be recovered once that account has sent a transaction; so a forger with two signer keys and a relayer's takes everything. One grantRole call gives the role to any account, one revokeRole call takes it away, and nothing in the code limits which: the admin can give it, and its own role, to accounts with post-quantum authorisation. The signers' keys may then be forged without effect. The admin is a plain account, so it has to act before its key can be forged.
 
 ### Checks
 
@@ -161,3 +168,4 @@ Rated LOW (exposure rubric, step 3; the census rule on #209, 2026-12-26: a setti
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26724900.
+- 2026-12-28: MEDIUM to LOW at step 3: first rated for the relayer's key being forgeable too, which the fork run shows; the admin can give that role to a post-quantum account by one call (the census rule on #209, 2026-12-26).
