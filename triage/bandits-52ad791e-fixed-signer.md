@@ -230,13 +230,11 @@ mintByUserPrivate (Bandits.sol, lines 131-170) requires privateSale, one mint pe
 - Ruled out: a setter for admin: the name appears only at lines 27, 44 and 162 of the verified sources, so the row's claim that the key can be rotated through ownership is wrong: ownership moves the owner, not the signing key.
 - Ruled out: a closed path: the private sale is off and the cap is reached, but the owner is a live account (nonce 91) and setPrivateSaleStatus and setCount are onlyOwner.
 - Ruled out: the dossier lists 314 recoveries in 2022 (blocks 15,310,221 to 15,315,235), all of 0x449d...2b00, the stored admin; no replay or gas constant is listed, so nothing breaks under the change by itself.
-
-### Questions
-
-- Who holds the admin signing key 0x449d685a27161c70e8994967152ba0af3bfc2b00? It differs from the owner, and neither source nor chain names its holder.
+- Who holds the signing key 0x449d…2b00 is not read. The finding doesn't rest on it: the buyer sends the mint, and the digest names that buyer (one mint per sender).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: #6036: the open question is answered as not needed, and moved to Checks.

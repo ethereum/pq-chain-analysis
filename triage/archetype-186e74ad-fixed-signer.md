@@ -27,6 +27,7 @@ activity:
   txs_90d: 61
 impact: liveness
 unfixed: third-party
+action: 'Tell the affiliate signer''s holder to keep a plain account: no function replaces the signer, set once at initialization.'
 evidence_level: source
 checks:
 - id: ecdsa
@@ -241,3 +242,4 @@ The address is a minimal clone of Archetype v0.3.1 (not upgradeable). mint (line
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: #6036: the action was empty; filled.
