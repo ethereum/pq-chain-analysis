@@ -3,3 +3,23 @@
   is: empty
   says: "the proxy admin's owner is a plain account without code"
   for: [justification, action, notes]
+- id: token
+  call: "0xfde177747c29d02d2a0a487ee287f56f98c5cae3"
+  fn: "token()(address)"
+  is: "0xb533687ef77459093368c43e95f8df1c2b5a1f7a"
+  says: "ASG is the one token the bridge takes and pays"
+  for: [notes]
+- id: held-token
+  call: "0xb533687ef77459093368c43e95f8df1c2b5a1f7a"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xfde177747c29d02d2a0a487ee287f56f98c5cae3"]
+  is: "518649979000000000"
+  says: "the bridge holds 0.5186 ASG"
+  for: [notes]
+- id: held-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xfde177747c29d02d2a0a487ee287f56f98c5cae3"]
+  is: "696750439205280"
+  says: "the bridge holds 0.0007 ETH"
+  for: [notes]
