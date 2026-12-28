@@ -34,6 +34,17 @@ unfixed: third-party
 action: "Switch both contracts that rely on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x24f474222fa2324797a6e6208dc1bf89ef659078']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/a1fcd51bcb1eaa72a80526e87ab157d94b43aac9/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
 - id: actor-threshold
   call: '0x881e543f2737f42807fa25e9cd99b6d01214359c'
   fn: getThreshold()(uint256)
@@ -248,7 +259,7 @@ This Hyperlane module passes messages from six chains only when three of its fiv
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420 (StaticMessageIdMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by message id: it recovers three signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 88188 for recipient 0xb562c02e69011b35da88afadfb7daaf44b552cb9. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 2 reach this module. Both are token bridges that can't pass a message once these validators are gone, counted by design, empty or not: BridgeAdapter 0x18585670, which releases tokens from a vault, and AtosCollateral 0xb562c02e. The holder of their governance role, 0x881e543f, can name another module for each in one call (setIsm). So both can be switched only by an account whom users can't make act: HIGH (the census on #6011 and #6118). The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 2 reach this module. Both are token bridges that can't pass a message once these validators are gone, counted by design, empty or not: BridgeAdapter 0x18585670, which releases tokens from a vault, and AtosCollateral 0xb562c02e. The holder of their governance role, 0x881e543f, can name another module for each in one call (setIsm). So both can be switched only by an account whom users can't make act: HIGH (the census on #6011 and #6118). The module holds no ETH and was never sent a token.
 
 ### Checks
 
