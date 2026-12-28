@@ -25,7 +25,7 @@ value:
 activity:
   txs_90d: 2166
 impact: funds-loss
-action: "Make a post-quantum account the rollup's only relayer with addRelayer and removeRelayer; setMode(1) adds only BN254 proofs."
+action: "Add a post-quantum relayer to the rollup and remove both present ones (addRelayer, removeRelayer); setMode(1) does not help."
 evidence_level: source
 checks:
 - id: c1
@@ -139,6 +139,30 @@ checks:
   min: 10137
   says: "it has sent transactions, so its public key is known"
   for: [what, notes]
+- id: relayer-2
+  call: "0xe0a28b8918a62edb825055221a1df12c7c81bac1"
+  fn: "isRelayer(address)(bool)"
+  args: ["0xae13ce4cd416cb4598865aa5ac8d13532bd3cd99"]
+  is: true
+  says: "a second account is a relayer too"
+  for: [what, notes]
+- id: relayer-2-plain
+  code: "0xae13ce4cd416cb4598865aa5ac8d13532bd3cd99"
+  is: "empty"
+  says: "it has no code either"
+  for: [what, notes]
+- id: relayer-2-key
+  nonce: "0xae13ce4cd416cb4598865aa5ac8d13532bd3cd99"
+  min: 10130
+  says: "it has sent transactions, so its public key is known"
+  for: [what, notes]
+- id: remove-2
+  call: "0xe0a28b8918a62edb825055221a1df12c7c81bac1"
+  data: "0x60f0a5ac000000000000000000000000ae13ce4cd416cb4598865aa5ac8d13532bd3cd99"
+  from: "0xa1e7758a84b40ba7aa1a80b3d3096e918a7950bb"
+  is: "0x"
+  says: "the owner can take the second relayer off the list as well"
+  for: [justification, action, notes]
 - id: add
   call: "0xe0a28b8918a62edb825055221a1df12c7c81bac1"
   data: "0xdd39f00d0000000000000000000000002222222222222222222222222222222222222222"
@@ -151,7 +175,7 @@ checks:
   data: "0x60f0a5ac000000000000000000000000a217ee134cb95b1ab56ef83a33956e5a979bf6e7"
   from: "0xa1e7758a84b40ba7aa1a80b3d3096e918a7950bb"
   is: "0x"
-  says: "and take the present one off the list"
+  says: "and take the first relayer off the list"
   for: [action, notes]
 - id: add-stranger
   call: "0xe0a28b8918a62edb825055221a1df12c7c81bac1"
@@ -229,7 +253,7 @@ This contract checks Intel TEE attestation quotes for Jovay's rollup. It accepts
 
 ### Mechanism
 
-verifyAndAttestOnChain dispatches by quote version to _verifyQuoteV3, _verifyQuoteV4 or _verifyQuoteV5 (lines 219, 253, 292). Each hashes the header and body with sha256. Each calls P256Verifier.ecdsaVerify (line 22) with the quote's 64-byte signature and 64-byte attestation key. ecdsaVerify does a staticcall to P256_VERIFIER (line 34). On success, the function returns the 32-byte commitment taken from the report data. Jovay's rollup, in mode 0, finalizes a batch on this commitment alone. The rollup's verifyBatch admits relayers only, and its owner, one account, sets that list. A relayer must have no code when it is added. Requiring ZK proofs too (setMode(1)) does not help: those are SP1 proofs on BN254, which a quantum computer forges as well. Cached keys are managed by addKey, deleteKey and clearCache under owner or authorized control. Uncached quotes go through Automata's quote verifiers, which check Intel's PCK chain and collateral with P-256 (SigVerifyBase.verifySignature, line 38).
+verifyAndAttestOnChain dispatches by quote version to _verifyQuoteV3, _verifyQuoteV4 or _verifyQuoteV5 (lines 219, 253, 292). Each hashes the header and body with sha256. Each calls P256Verifier.ecdsaVerify (line 22) with the quote's 64-byte signature and 64-byte attestation key. ecdsaVerify does a staticcall to P256_VERIFIER (line 34). On success, the function returns the 32-byte commitment taken from the report data. Jovay's rollup, in mode 0, finalizes a batch on this commitment alone. The rollup's verifyBatch admits relayers only, and its owner, one account, sets that list. It holds two plain accounts, 0xa217ee13 and 0xae13ce4c: the only addRelayer calls ever made, and none was removed (traces, a reading). Both have to go. A relayer must have no code when it is added. Requiring ZK proofs too (setMode(1)) does not help: those are SP1 proofs on BN254, which a quantum computer forges as well. Cached keys are managed by addKey, deleteKey and clearCache under owner or authorized control. Uncached quotes go through Automata's quote verifiers, which check Intel's PCK chain and collateral with P-256 (SigVerifyBase.verifySignature, line 38).
 
 ### Checks
 
