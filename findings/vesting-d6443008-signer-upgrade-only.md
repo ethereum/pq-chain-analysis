@@ -2,7 +2,7 @@
 id: vesting-d6443008-signer-upgrade-only
 format: 2
 title: Vesting signer key is replaceable only by upgrade before it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, vesters lose the signed joining and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -439,6 +439,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signer fixed per item: Vesting.sol:193-195 checks items[_name].signer, the addItem re-add reverts, editItem sets only times; upgrade from the admin owner succeeds; 4 items live, none canceled"
   claims: "df761034bc8874a9ed52235b26919910f3e3b24edf668a552974a545adf1aab4"
+- who: "skylenet:T-01a2bde8-f984-75f4-bfa1-181262737cc4, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: addVesterCryptography recovers item signer (same 0x5feab\u202686e3 for all 4 items); addItem/edit cannot change it; admin can upgrade."
+  claims: "2bd888674925dd24c192879c500adc83334539d9e9e6b225e6fd9b3895c2801b"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: spotfeed-77e16844-fixed-signer
 format: 2
 title: "imdUSD holders can't redeem if its spot feed's signer takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "If the key takes real code, imdUSD holders can never redeem: the vault can't change its feed."
 category: migration-notice
@@ -148,7 +148,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bde8-f984-75f4-bfa1-181262737cc4, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitAttestation recovers to immutable attester 0x5598\u20262982 with no ERC-1271; vault's immutable spotFeed makes cash revert while stale."
+  claims: "596575e6ee144ef9f9a37c993ea00617de2e1f8977d32474781a45fb438fac72"
 related: []
 ---
 
