@@ -1,10 +1,10 @@
 ---
 id: contract-01e82b67-rotate-signer-before-migrating
 format: 2
-title: Bridge core stops if its guardians move their accounts to real code
+title: "A token bridge's money locks if two of its four guardians take real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: Works until guardians move to real code; the guardians can install a new guardian set first.
+severity: HIGH
+justification: "Users can't make a guardian vouch; two lost keys lock the bridge, and only the guardians can sign a fix first."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -12,8 +12,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x01e82b67367de9f805e55de730d5007a752912a8'
+  name: "Implementation"
   label: 'deployed by Alephium: Deployer'
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x01e82b67367de9f805e55de730d5007a752912a8#code
   proxy_of: '0x092d8e03f672300359e035ba174a922ed414123e'
   copies: 2
@@ -24,7 +25,8 @@ value:
   basis: held
 activity:
   txs_90d: 644
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Install a new guardian set with submitNewGuardianSet before any guardian moves its signing account to real
   code.
 evidence_level: executed
@@ -191,6 +193,19 @@ checks:
   says: the implementation alone has no guardians, so it is not used on its own
   for:
   - notes
+- id: "users-money"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x579a3bde631c3d8068cbfe3dc45b0f14ec18dd43"]
+  is: 160088056548
+  says: "the token bridge that asks this contract holds 160,088 USDT, among other tokens"
+  for: [what, evidence-3, notes]
+- id: "relayed"
+  tx: "0x847fc84e77895c5b4e21b7778fba37533f23dde4625b402edbfa819d57f66fca"
+  to: "0x579a3bde631c3d8068cbfe3dc45b0f14ec18dd43"
+  ok: true
+  says: "a relayer that is no guardian redeemed a transfer with three guardians' signatures"
+  for: [what, evidence-3, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -217,35 +232,39 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3 of 4 guardian keys by ECDSA, rotate needs the current set; step 6: live, no pause, current set 0 of code-less keys, the dossier's plain replay passes"
   claims: "53a8b5a3d3bdb35d3609c9c0cae930e3759935ae445f52c3f07928ebd334ceb5"
-related: []
+related:
+- implementation-01e82b67-signer-quorum
 ---
 
 ## What happens
 
-This bridge core accepts a message only if three of its four guardians sign it with ECDSA; a token bridge uses it. A guardian whose account takes real code stops counting and its signature fails the message; an EIP-7702 delegation still works. With two on real code, no message reaches quorum.
+This contract checks messages for a token bridge that holds users' tokens, 160,088 USDT among them. Three of its four guardians must sign each with ECDSA. If two take real code, no transfer pays out, and no new guardian or upgrade passes either. Users can't make a guardian vouch.
 
 ## Evidence
 
-- [Replaying a real transfer](https://etherscan.io/tx/0x847fc84e77895c5b4e21b7778fba37533f23dde4625b402edbfa819d57f66fca) with real code at one guardian reverts; with an EIP-7702 delegation it succeeds.
-- The [contract](https://etherscan.io/address/0x01e82b67367de9f805e55de730d5007a752912a8) holds four guardian keys and needs three signatures; a new set needs a message signed by the current one.
+- The [code](https://etherscan.io/address/0x092d8e03f672300359e035ba174a922ed414123e#code) recovers each guardian signature with ecrecover and refuses a message below the quorum of three.
+- A [new guardian set](https://etherscan.io/address/0x01e82b67367de9f805e55de730d5007a752912a8#code), and an upgrade, need a message the current guardians signed.
+- [A relayed transfer](https://etherscan.io/tx/0x847fc84e77895c5b4e21b7778fba37533f23dde4625b402edbfa819d57f66fca) passed; replayed with real code at one of its guardians, it reverts.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an ERC-1967 proxy to unverified Wormhole-style core code. parseAndVerifyVM (0xc0fd8bde) and verifySignatures (0xa0cce1b3) recover each guardian signature with ecrecover and compare it with the key at its index in the current guardian set; the code reverts with 'no quorum' below quorum(n) = 2n/3 + 1, which is 3 for the 4 keys of guardian set 0. The token bridge at 0x579a3bde631c3d8068cbfe3dc45b0f14ec18dd43 names this address as its wormhole() and calls it from completeTransfer (0xc6878519), as in tx 0x847fc84e, which carries 3 signatures; the guardian 0x214f15d5 is one of them, and the replay with real code at that guardian reverts. submitNewGuardianSet (0x6606b4e0) installs a new set from a governance message that must be signed by the current guardian set ('not signed by current guardian set', 'new guardian set is empty', 'index must increase in steps of 1'); submitContractUpgrade (0x5cb8cae2) replaces the code the same way. The ERC-1967 admin slot is zero, and the decompiled code shows no owner function, so changes go through guardian-signed messages.
+The address is an ERC-1967 proxy to Wormhole-style core code. parseAndVerifyVM and verifySignatures recover each guardian signature with ecrecover and compare it with the key at its index in guardian set 0; below quorum(4) = 3 the code reverts with 'no quorum'. The token bridge 0x579a3bde names this address as its wormhole() and asks it in completeTransfer. submitNewGuardianSet and submitContractUpgrade take only a message the current set signed, and the ERC-1967 admin slot is zero. So with two of four guardians on real code nothing passes again.
+
+Who loses: the bridge's users. At the block it held 160,088 USDT, 14,838 USDC, 4.6 WETH and 0.27 WBTC, read from their balances; this address holds nothing, so the card's value is 0. Relayers submit the messages, not the guardians, and no direct call replaces a guardian: unfixed third-party (patterns.md, PQ-17).
+
+Rated HIGH like bridgeimplementation-3ee18b22 (the owner, 2026-12-26, #5325): users' funds lock, and the only prevention is a change the guardians sign first.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: an ERC-1271 path for guardians with code: neither 0x1626ba7e nor 0x20c13b0b appears in the implementation's code.
-- Ruled out: a guardian already on real code: 0x214f15d5, 0x78c7b8dd, 0x4b2cbea0 and 0x9efb0cd7 hold no code at the block.
-- Ruled out: an admin that could replace the guardians without their signatures: the ERC-1967 admin slot is zero, and no owner function appears in the decompiled code.
-- Ruled out: the implementation 0x092d8e03 alone: its guardian set 0 is empty, so it is not used on its own; this proxy is the address in use (644 calls in 90 days).
-- Ruled out: a separate issue, not folded in here: replay 0x80173fc72a007c68437d5adb2a205fbee3f5b5e3374b501e80f2bed6fc41ada8 fails under EIP-8151 alone, a sender gas limit question for its own row.
-- Ruled out: a dormant or closed path: the message check has no pause or phase; its guards are the guardian signatures, the quorum of the current set 0 (four keys without code) and the message's own replay guard, and transfer 0x847fc84e went through and its replay passes under EIP-8151, so the path is live at the block.
+- Header facts: this address alone, at block 26,438,999.
+- Ruled out: an ERC-1271 path for guardians with code: neither selector is in the implementation's code.
+- Ruled out: a guardian already on real code: all four hold no code at the block.
+- Ruled out: an admin that could replace the guardians without their signatures: the admin slot is zero, and no owner function was found.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: users lose and can't make a signer vouch (#6011).

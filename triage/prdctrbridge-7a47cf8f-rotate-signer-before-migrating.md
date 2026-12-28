@@ -1,10 +1,10 @@
 ---
 id: prdctrbridge-7a47cf8f-rotate-signer-before-migrating
 format: 2
-title: Bridge authors must replace their keys before moving to real code
+title: "A bridge's tokens lock if three of its five authors take real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: Works until an author moves to real code; a majority of the other authors can then replace that key.
+severity: HIGH
+justification: "Holders can't make an author vouch; once three move, tokens sent back never pay out unless the live owner upgrades."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,7 +23,8 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Replace an author's key with addAuthor and removeAuthor before that author's account moves to real code.
 evidence_level: source
 checks:
@@ -199,6 +200,33 @@ checks:
   says: nor the ERC-1271 selector in its shifted form
   for:
   - notes
+- id: "prd-held"
+  call: "0xc84782858b7bef5d25182dbac956a6aa463aefe5"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228"]
+  is: "5010005500000000000"
+  says: "the bridge holds 501,000,550 PRD (10 decimals)"
+  for: [what, evidence-2, notes]
+- id: "upgrade-run"
+  call: "0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228"
+  data: "0x4f1ef286000000000000000000000000b0517f1fd9e439d5119e0fae1053c8b882ec36bf00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xe7bb721a15a75dbf144445c96651c95fcee3dc2b"
+  is: "0x"
+  says: "the owner Safe can change the bridge's code"
+  for: [justification, action, evidence-3, notes]
+- id: "upgrade-other"
+  call: "0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228"
+  data: "0x4f1ef286000000000000000000000000b0517f1fd9e439d5119e0fae1053c8b882ec36bf00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "0x118cdaa7"
+  says: "another account cannot"
+  for: [notes]
+- id: "safe-threshold"
+  call: "0xe7bb721a15a75dbf144445c96651c95fcee3dc2b"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "the owner is a Safe that needs two of its four owners"
+  for: [justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -225,34 +253,39 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source settles it: lowers need (active/2)+1 ecrecover'd authors (884, 889, 956), addAuthor/removeAuthor rotate keys under that majority (194, 519); node: not paused, 5 active."
   claims: "18e3428a3df69f7ac418c0e79099e45d8da43e7628d97692065bd434ad1296a0"
-related: []
+related:
+- prdctrbridge-7a47cf8f-signer-quorum
 ---
 
 ## What happens
 
-This bridge pays out tokens sent back from its other network only when more than half of its active authors sign the payout with ECDSA. An author whose account takes real code stops counting until the authors replace its key; an EIP-7702 delegation keeps working.
+This bridge pays tokens sent back from its other network only when three of its five active authors sign with ECDSA. If three take real code first, the 501 million PRD it holds stay until the owner upgrades. Whoever brings the payout can't make an author vouch.
 
 ## Evidence
 
 - [_recoverAuthorId](https://etherscan.io/address/0xb0517f1fd9e439d5119e0fae1053c8b882ec36bf#code) matches each ECDSA-recovered address with the authors; a payout needs half the active ones plus one.
-- [addAuthor and removeAuthor](https://etherscan.io/address/0xb0517f1fd9e439d5119e0fae1053c8b882ec36bf#code) change the authors when the same majority confirms; the sending author counts as one.
-- [At the block](https://etherscan.io/address/0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228#readProxyContract) the bridge is not paused and has 5 active authors; its owner can pause it or upgrade it.
+- [claimLower](https://etherscan.io/address/0xb0517f1fd9e439d5119e0fae1053c8b882ec36bf#code) pays the recipient only after that check; the bridge held 501,000,550 PRD at the block.
+- [The bridge](https://etherscan.io/address/0x7a47cf8fa87bd6c7733c9b25d24bfdb8cd8e2228#code) can be upgraded by its owner, a 2-of-4 Safe; another account is refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-claimLower (lines 214-221), relayerLower and revertLower go through _processLower, which calls _verifyConfirmations(true, ...) (863). For a lower every confirmation is a 65-byte signature (954-957); _recoverAuthorId (866-885) runs ecrecover and looks the result up in t1AddressToId. The payout needs numActiveAuthors / 2 + 1 distinct active authors (889). An author with real code recovers nothing and maps to id 0, never an author. addAuthor (186-205) and removeAuthor (507-534) change the set under the same majority, where the sending author counts without a signature (960); removeAuthor refuses at 4 or fewer active authors (521). The owner can pause, unpause and upgrade (295, 555, 775) but cannot change authors otherwise.
+claimLower (lines 214-221), relayerLower and revertLower go through _processLower, which calls _verifyConfirmations(true, ...) (863). For a payout every confirmation is a 65-byte signature (954-957); _recoverAuthorId (866-885) runs ecrecover and looks the result up in t1AddressToId. The payout needs numActiveAuthors / 2 + 1 = 3 distinct active authors (889). An author with real code maps to id 0, never an author. addAuthor (186-205) and removeAuthor (507-534) change the set under the same majority.
+
+Who loses: whoever sent tokens to the other network and is owed them back. claimLower has no gate on its sender, the authors only sign, and no direct call replaces one: unfixed third-party (patterns.md, PQ-17). PRD isn't priced, so the card's value is 0.
+
+Rated HIGH: the tokens would lock for good, and an upgrade by a live owner prevents it. The census is asked on #6005 whether a simple upgrade makes such a card LOW.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path for authors with code: the bridge has no isValidSignature call; selector 1626ba7e and its shifted form are absent from the implementation's code.
-- Ruled out: a direct twin for payouts: no function releases a lower without author signatures; the owner's revertLower after 3 days still runs _processLower (545-548).
-- Ruled out: a re-checked signature with loss (voided-by-migration): the signed hash covers only the lower data (917-919), so the other authors can confirm the same lower again.
-- Ruled out: a fixed gas amount: ecrecover is called from Solidity with all gas. The sender-gas-limits issue of this address is a separate row.
+- Ruled out: an ERC-1271 path for authors with code: neither form of its selector is in the implementation's code.
+- Ruled out: another way out: the owner's revertLower after three days still runs _processLower (545-548).
+- Ruled out: a signature that dies with its author: the signed hash covers only the payout data (917-919), so the other authors can confirm it again.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: users lose and can't make a signer vouch (#6011).

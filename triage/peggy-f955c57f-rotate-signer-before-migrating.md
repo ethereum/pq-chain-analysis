@@ -1,11 +1,10 @@
 ---
 id: peggy-f955c57f-rotate-signer-before-migrating
 format: 2
-title: Injective bridge validators must rotate keys before taking real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Nothing breaks unless validators move their accounts to real code, and the set can rotate their keys
-  first.
+title: "Injective bridge withdrawals lock if enough validators take real code"
+status: candidate
+severity: HIGH
+justification: "Users can't make a validator vouch; if enough power moves, their money stays unless the live admin Safe upgrades."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,9 +25,9 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
-action: Ask each validator to move its signing key to a new address by a valset update before its account takes
-  real code.
+impact: funds-locked
+unfixed: third-party
+action: "Have each validator's key replaced by a valset update before its account takes real code, and keep the upgrade Safe ready."
 evidence_level: source
 checks:
 - id: ecdsa
@@ -173,7 +172,7 @@ checks:
   code: '0x545a65a9d36ecedceeb7162574859a2a50ecf9ed'
   is: contract
   bytes: 170
-  says: the ProxyAdmin's owner is a contract (170 bytes, not identified)
+  says: the ProxyAdmin's owner is a contract (170 bytes, a Safe proxy)
   for:
   - what
 - id: signer-1
@@ -194,6 +193,45 @@ checks:
   says: a recovered validator has no code today
   for:
   - justification
+- id: "who-sends"
+  source: "0x100dcb8b78c608d148cb207ac3875935dfe6abdc"
+  file: "Peggy.sol"
+  line: 1452
+  has: ") external nonReentrant whenNotPaused {"
+  says: "submitBatch has no gate on its sender: any relayer brings the validators' signatures"
+  for: [what, justification, notes]
+- id: "batch-tx"
+  tx: "0xb4cfe18298fbe534df869778e9ec0eae7d01bd6622888756448d1e0e8e90ae30"
+  to: "0xf955c57f9ea9dc8781965feae0b6a2ace2bad6f3"
+  ok: true
+  says: "a relayer that is not among the validators it lists sent this payout batch, and it succeeded"
+  for: [what, evidence-3, notes]
+- id: "safe-owners"
+  call: "0x545a65a9d36ecedceeb7162574859a2a50ecf9ed"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "the ProxyAdmin's owner is a Safe that needs three of its owners"
+  for: [justification, notes]
+- id: "safe-live"
+  call: "0x545a65a9d36ecedceeb7162574859a2a50ecf9ed"
+  fn: "nonce()(uint256)"
+  is: 10
+  says: "that Safe has executed ten transactions"
+  for: [justification, notes]
+- id: "upgrade"
+  call: "0x4b5dec94b961d06e568f98d69dfeabdf2b25d6bb"
+  data: "0x99a88ec4000000000000000000000000f955c57f9ea9dc8781965feae0b6a2ace2bad6f3000000000000000000000000100dcb8b78c608d148cb207ac3875935dfe6abdc"
+  from: "0x545a65a9d36ecedceeb7162574859a2a50ecf9ed"
+  is: "0x"
+  says: "the Safe can change the bridge's code"
+  for: [justification, action, evidence-3, notes]
+- id: "upgrade-other"
+  call: "0x4b5dec94b961d06e568f98d69dfeabdf2b25d6bb"
+  data: "0x99a88ec4000000000000000000000000f955c57f9ea9dc8781965feae0b6a2ace2bad6f3000000000000000000000000100dcb8b78c608d148cb207ac3875935dfe6abdc"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "caller is not the owner"
+  says: "another account cannot"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -216,37 +254,40 @@ reviews:
     reverts, under signer_delegated passes); validators can rotate first through updateValset, and the ProxyAdmin''s
     3-of-5 Safe can upgrade. Its tight-gas valset replay is the sibling PQ-18 row. Refuter agrees; Claude read the
     sheet.'
-related: []
+related:
+- peggy-f955c57f-validator-signatures
 ---
 
 ## What happens
 
-Withdrawals from this bridge and changes to its validator set need ECDSA signatures from validators holding more than a set power threshold. A validator whose account takes real code stops counting; if too much power moves unrotated, both stop until the proxy admin upgrades the code.
+This bridge pays withdrawals, and changes its validators, only on ECDSA signatures of validators above a power threshold. If enough of them take real code, users' tokens stay locked until the admin Safe upgrades the bridge. Users can't make a validator vouch.
 
 ## Evidence
 
 - The [verified source](https://etherscan.io/address/0x100dcb8b78c608d148cb207ac3875935dfe6abdc#code) recovers each validator signature with ecrecover and needs their power to exceed the threshold.
-- [updateValset](https://etherscan.io/address/0x100dcb8b78c608d148cb207ac3875935dfe6abdc#code) installs a new validator set when the current set signs it; the proxy admin can also upgrade the code.
+- [updateValset](https://etherscan.io/address/0x100dcb8b78c608d148cb207ac3875935dfe6abdc#code) installs a new validator set only when the current set signs it.
+- [A relayer](https://etherscan.io/tx/0xb4cfe18298fbe534df869778e9ec0eae7d01bd6622888756448d1e0e8e90ae30) that is no validator sent a payout batch; [the ProxyAdmin](https://etherscan.io/address/0x4b5dec94b961d06e568f98d69dfeabdf2b25d6bb#code) lets one Safe change the code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Proxy 0xf955 runs Peggy at 0x100d. submitBatch (line 1436) and updateValset (line 1349) both take the current valset, check it against state_lastValsetCheckpoint, and call checkValidatorSignatures (1296-1342): for each validator with v != 0, verifySig (1253-1264) compares the stored validator address with ecrecover of the eth-signed hash, reverting on mismatch; powers are summed and must exceed state_powerThreshold (2,863,311,530 at the block). A relayer can pass v = 0 to skip a validator, so a validator whose account takes real code (ecrecover returns nothing under EIP-8151) just stops counting; once the remaining signers cannot exceed the threshold, batches (token payouts at 1524) and valset updates both fail. updateValset installs a new checkpoint signed by the current set, so a validator can be replaced before it migrates. Peggy's owner is renounced (owner() = 0), so nobody can pause; the contract is not paused. The EIP-1967 admin is ProxyAdmin 0x4b5d, owned by contract 0x545a (170 bytes), which can upgrade the implementation.
+Proxy 0xf955 runs Peggy at 0x100d. submitBatch (line 1436) and updateValset (1349) take any sender, check the supplied set against state_lastValsetCheckpoint and call checkValidatorSignatures (1296-1342): verifySig (1253-1264) compares each listed validator with ecrecover, and the powers must exceed state_powerThreshold (2,863,311,530, two thirds of the total). A relayer passes v = 0 to skip a validator, so one with real code just stops counting. Once the rest hold less than the threshold, payouts (1524) and new sets both fail.
+
+Who loses: users who sent tokens to Injective, $4.45M of priced tokens at the block. They and the relayers aren't the signers, and no direct call replaces a validator: unfixed third-party (patterns.md, PQ-17; the same reading as bridgeimplementation-3ee18b22). Ownership is renounced, so nobody can pause or rescue.
+
+Rated HIGH: users' money would lock for good, and an upgrade by a live admin prevents it. The ProxyAdmin 0x4b5d is owned by the Safe 0x545a, three of five plain accounts, ten transactions sent. The census is asked on #6005 whether a simple upgrade makes such a card LOW.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271 or a code-size branch for validators with code: verifySig is pure and only calls ecrecover (line 1263).
-- Ruled out: Unused implementation: this is the proxy in use, with 1,916 recoveries in 93 transactions in the two-week window and 4.45M USD held.
-- Ruled out: Key state: the three most frequent recovered signers have no code at the block; the full valset is stored only as a checkpoint hash, so its members cannot be read without logs.
-- Ruled out: Pause or closed path: paused() is false and owner() is the zero address, so the path cannot be paused any more.
-- Ruled out: Direct path: no function releases tokens without validator signatures; deployERC20 reverts; the only other way is a proxy upgrade.
-- Ruled out: Replay 0x532303a4 (run eip8151_signer_code reverts) not cited: the transaction calls wrapper 0xb422b27b... (selector 0x18405256) that embeds submitBatch calldata; without a trace I cannot exclude another check of the same signer in the wrapper.
-- Ruled out: Breaks by itself: replay 0x92ce6ef1 (updateValset, kind tight) reverts under EIP-8151 alone at 309,300 gas versus 308,422 today; that is a sender gas-limit issue on this contract, a separate rated finding, not part of this notice.
-- Ruled out: Copies: the code family has 2 addresses; the dossier lists no copies in use and only this address holds value.
+- Ruled out: another way out: no function releases tokens without validator signatures; deployERC20 reverts.
+- Key state: three validators recovered often in the study's weeks have no code at the block; the full set is stored as a hash only.
+- The gas limit of a relayed update is its own card (peggy-f955c57f-sender-gas-limits), forged signatures another (peggy-f955c57f-validator-signatures).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: users lose and can't make a validator vouch (#6011).

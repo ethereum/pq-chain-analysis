@@ -1,10 +1,10 @@
 ---
 id: defxbridge-eaef4235-rotate-signer-before-migrating
 format: 2
-title: DefxBridge stalls if a validator key moves to real code unrotated
+title: "DefX bridge's withdrawals lock if one hot validator key takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: Nothing breaks unless a validator moves its key's account to real code; the keys can be rotated first.
+severity: HIGH
+justification: "Users can't make a hot key vouch; if one and a cold key move, their deposits stay unless the live owner upgrades."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,7 +24,8 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Replace a validator's hot or cold key through proposeValidatorSet before moving that key's account to real
   code.
 evidence_level: source
@@ -306,6 +307,27 @@ checks:
   says: the bridge holds 0.69 USDC of deposits
   for:
   - whose
+- id: "users-paid"
+  source: "0xca88d12919ecfe0eaf91326a1d9daedf4517b794"
+  file: "contracts/DefxBridge.sol"
+  line: 559
+  has: "withdrawals[i].user,"
+  says: "the signed request names the user who is to be paid"
+  for: [what, justification, notes]
+- id: "upgrade-run"
+  call: "0xeaef42356f5893e1043b38b050d6ed6a0231e8b0"
+  data: "0x4f1ef286000000000000000000000000ca88d12919ecfe0eaf91326a1d9daedf4517b79400000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x390c1bd56c94e9cc7224f6407446650be64949ad"
+  is: "0x"
+  says: "the owner Safe can change the bridge's code"
+  for: [justification, action, evidence-2, notes]
+- id: "upgrade-other"
+  call: "0xeaef42356f5893e1043b38b050d6ed6a0231e8b0"
+  data: "0x4f1ef286000000000000000000000000ca88d12919ecfe0eaf91326a1d9daedf4517b79400000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "0x118cdaa7"
+  says: "another account cannot"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -334,34 +356,38 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawals need all three hot keys, settings all three cold keys, ECDSA only; proposeValidatorSet/finalize rotate the sets"
   claims: "2b63f54fbaec8208db1e8c5da64cf2e1cc6ab341e3f7302ad1f5bb276d9db87e"
-related: []
+related:
+- defxbridge-eaef4235-validator-signatures
 ---
 
 ## What happens
 
-This bridge pays out withdrawals when all three hot validator keys sign with ECDSA, and changes its settings or its validators when all three cold keys sign. A key whose account takes real code no longer counts, which stops those actions; an EIP-7702 delegation keeps working.
+This bridge pays a user's withdrawal only when all three hot validator keys sign it with ECDSA, and all three cold keys must sign to change a key. If a hot and a cold key take real code, users' deposits stay until the owner upgrades. Users can't make a key vouch.
 
 ## Evidence
 
-- The [verified source](https://etherscan.io/address/0xca88d12919ecfe0eaf91326a1d9daedf4517b794#code) recovers each signature with ECDSA, matches it to the stored keys and needs over two thirds of their power; each of the three has power 1.
-- proposeValidatorSet replaces the keys when all three cold keys sign; the [owner](https://etherscan.io/address/0x390c1bd56c94e9cc7224f6407446650be64949ad), a 2-of-3 Safe of the cold keys, can upgrade the code.
+- [verifyValidatorQuorom](https://etherscan.io/address/0xca88d12919ecfe0eaf91326a1d9daedf4517b794#code) recovers each signature with ECDSA and needs over two thirds of the power, which is all three keys today.
+- [The bridge](https://etherscan.io/address/0xeaef42356f5893e1043b38b050d6ed6a0231e8b0#code) can be upgraded by its owner, a 2-of-3 Safe; another account is refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address is an ERC-1967 proxy of DefxBridge (UUPS; _authorizeUpgrade is onlyOwner). verifyValidatorQuorom (ValidatorLibrary lines 89-141) recovers every signature with OpenZeppelin ECDSA.recover, adds the power of each distinct stored key it matches and requires 3 x power > 2 x total. At the block the hot and cold sets each hold three keys of power 1 and the total is 3, so all three keys of a set must sign. batchRequestWithdrawals and invalidateWithdrawals check the hot set; token, locker, period and threshold changes and proposeValidatorSet / cancelValidatorSetUpdate check the cold set. proposeValidatorSet (sent by a cold key) stores a new hot and cold set; after the 60-second dispute period any cold key calls finalizeValidatorSetUpdate. No update is pending at the block (epochTimestampInSeconds is 0). If a hot key's account takes real code, withdrawals stop until the cold keys rotate it. If a cold key's does, the cold quorum and so rotation are lost, and only an upgrade by the owner, a Safe 1.4.1 with threshold 2 whose owners are the three cold keys, restores them. The bridge is not paused at the block; lockers (the cold keys, threshold 2) can pause it by direct call.
+The address is an ERC-1967 proxy of DefxBridge (UUPS; _authorizeUpgrade is onlyOwner). verifyValidatorQuorom (ValidatorLibrary lines 89-141) recovers every signature with ECDSA.recover, adds the power of each distinct stored key it matches and requires 3 x power > 2 x total. The hot and cold sets each hold three keys of power 1, so all three of a set must sign. batchRequestWithdrawals (DefxBridge 569-575) checks the hot set; proposeValidatorSet checks the cold set and can replace both after a 60-second dispute period. One hot key on real code stops withdrawals; the cold keys can replace it while all three still sign.
+
+Who loses: the users named in the requests. Whether they or an operator send the request, neither can make a key vouch, and no direct call replaces a key: unfixed third-party (patterns.md, PQ-17). The bridge held about $19 of priced tokens at the block; the amount doesn't set the rating.
+
+Rated HIGH: users' deposits would lock for good, and an upgrade by a live owner prevents it. The owner is a 2-of-3 Safe of the three cold keys, so its owners' keys migrate with them. The census is asked on #6005 whether a simple upgrade makes such a card LOW.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path for a key with code: verifyValidatorQuorom has none, and neither 0x1626ba7e nor 0x20c13b0b is in the implementation's code.
+- Ruled out: an ERC-1271 path for a key with code: neither selector is in the implementation's code.
 - Ruled out: a key already with code: all six stored keys have empty code at the block.
-- Ruled out: a fixed gas amount: the recovery goes through OpenZeppelin ECDSA.recover, which calls the precompile with all remaining gas.
-- Ruled out: an implementation never used alone: this address is the initialized proxy, holds tokens of users and has its own validator sets; the implementation 0xca88d129 itself is not this card's subject.
-- Ruled out: deposits by permit (batchDepositWithPermit) rely on each token's own permit, a separate issue of those tokens, and fall back to an existing allowance.
+- Ruled out: another way out: the source has no withdrawal that skips the hot keys. Two lockers can pause the bridge, not empty it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: users lose and can't make a signer vouch (#6011).
