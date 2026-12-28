@@ -204,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: onlyTssAddress gate (ZetaConnectorEth.sol:581) and transfer (582) read; TSS is an EOA with nonce 79221; paused=true and ZETA balance 0 settle the dormant state stated."
   claims: "485d99238d147c994dfcdc4a552c1b2ace20eba8b34ade4421c97364c510a0ae"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW follows by design: updateTssAddress (line 463) lets the 5-of-n Safe or the key name any non-zero account, so a post-quantum one; justification and History do not lean on balance or pause."
+  claims: "282a653627f1ed6b006f5b4ca6a048c2281ffd17037faa42a3a71a50322e9328"
 related:
 - erc20custody-0bad40d9-tss-withdrawer-releases-pool
 ---
