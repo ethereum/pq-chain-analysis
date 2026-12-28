@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-runs ok; the whitelist signer is set at deployment and no function writes it, so PQ-17 fixed-signer, INFORMATIONAL"
   claims: "f5a7bf06cad3f43787800eb1787a80fc4ecc2e73a63050817c935383b3909dc0"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the whitelist mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "a0b56ff2c0918c0d1e519a6d1ab893076fec9f8bdf7481812b1ec7982f552f6c"
 related: []
 ---
 

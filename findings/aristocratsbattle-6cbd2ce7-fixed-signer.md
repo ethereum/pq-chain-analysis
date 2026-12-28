@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(isFreeMintActive, \"Free mint is not active\");') that fails at the block ( fn: 'isFreeMintActive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function toggleFreeMintStatus() external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "b037b6fea10f73c2cf7269af03cc4a3244ef1131075c13e7663898af55cd824a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the signed mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "d854f36122767a3786cc161eee237019cc25d7ce6a542b94da6a3352a90baeb5"
 related: []
 ---
 

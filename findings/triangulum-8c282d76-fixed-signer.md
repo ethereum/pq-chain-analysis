@@ -126,6 +126,12 @@ reviews:
     (131 recoveries, none since up to 24.7M) and the only call in 90 days is an approval, not a mint; the card says
     the sale is open but not that signed mints look dormant, which patterns.md requires for a restartable contract
     (gap 24.7M to 26.3M unchecked).'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the allowlist or free mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "63977e0aff1f73ce59364fb0a4d9d315d8424089a56c7f1c574f7a5f15a1f1b7"
 related: []
 ---
 

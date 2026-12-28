@@ -139,6 +139,12 @@ reviews:
     the contract''s own RUGME and WETH liquidity (the operator''s; position 515179 is owned by the contract), and
     holders can sell to the pool with no signature, so impact stays liveness. Re-rated MEDIUM to INFORMATIONAL,
     PQ-17. The refuter''s objection (whose) was applied by the reader with the refuter''s checks.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Token holders bring the key's signature and lose the refund that a rug opens; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "5585ad1ab7bcbdbe2f4259a97c40ca58d64ff3c52aae9254f8d440d168c803b9"
 related: []
 ---
 

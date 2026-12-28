@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkValidity: ECDSA vs signer written only in constructor; state stated: allowlistMintActive false, owner can switch on, 3,000 of 6,000 minted"
   claims: "557bea68fe4bc78395ea6bb03f9537418df275d8cff121c4c9bf072ebd0a6742"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the allowlist mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "facad2168c7d07fd35edfa2f8973467ac4bef18ae0c788af6466f5f249890a1a"
 related: []
 ---
 

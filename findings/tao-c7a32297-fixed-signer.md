@@ -145,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: _isVerifiedIdentity recovers with ecrecover and returns signer == _Signer (lines 1733-1735), status is 2 (PreSaleMint) so the presale is open, and the stored signer 0x4f12f4c8 has no code and nonce 0. The signer cannot be replaced: _Signer is written only in the constructor (line 1669) and no setter exists (grep over the verified source)."
   claims: "52ce260ac04fbe432680b8c889103b751e32d72c4213cf61253099c281c069dd"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Presale buyers bring the key's signature and lose the presale mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "6ab6352cdb7adec334f2553d65cda7e592a6d486346787f27653161a36aeba13"
 related: []
 ---
 

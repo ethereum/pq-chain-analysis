@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: firstPresale is shut at the block (currentState() read; SaltyPirateCrew.sol:98); the owner can reopen it with setContractState (line 62); recovery against the signer, no 1271 selector."
   claims: "7d626e27a226f8c9e25bfc55751d6e1084e76746a045b37dd2ca9ed0bbb0f7ff"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Presale buyers bring the key's signature and lose the presale mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "06420d6c9811397ba12f6b5ae20c7109cb49cba84fde2156d11a602bc0f60b55"
 related: []
 ---
 

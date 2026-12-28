@@ -174,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: swapGuard rewrites the guard list on guard signatures and the set is one code-less account; claimByTimeout pays unsigned after the 259,200-second timeout, with the contract not paused at the block."
   claims: "728d65d1a5d7273c2a4710b112fd481d09bf0a87cf15303b41a4134bb853ebe0"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the signed claim; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "9c576d165f4ab6e914b04401787a37e31e74b64ff3e1c9951c66171a2186f777"
 related: []
 ---
 

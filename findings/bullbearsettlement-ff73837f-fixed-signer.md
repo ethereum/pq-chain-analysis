@@ -164,6 +164,12 @@ reviews:
     real code fees fall to zero and relayed swaps revert, while users still swap by calling execute directly: a
     migration notice. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed (settled late: the row was missed
     at 19:20 UTC).'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Swappers bring the key's signature and lose the relayed swap; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "3e94abc94fca21d5198ee2cdf9753ca67fb7bf0f9f405e532c00e0dadc3e29dc"
 related: []
 ---
 

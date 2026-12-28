@@ -181,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: supply 6969 = collectionSize so saleMint cap fails (Bullsht.sol:63); live owner can raise it via setCollectionSize (line 196); signer fixed at line 47, no other write"
   claims: "a14077a7676dbc16f8da434eff1ee63416b66a4a70a34ae67d96d9e2a835fb93"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "edd4483d71d2ca43315f13f5c1c9fb77a480ae86d835590bb087c6c1291fecc2"
 related: []
 ---
 

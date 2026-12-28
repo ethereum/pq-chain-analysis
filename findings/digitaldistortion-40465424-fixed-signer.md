@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: earlyMint is shut at the block (earlyMintIsActive() read; DigitalDistortion.sol:58); the owner can reopen it with flipEarlyMintState (line 36); recovery against the signer, no 1271 selector."
   claims: "fabb477ff64a8ed824fe5f8573b44e4c883bdf8e0481a1a11bdfa26f3a51dd0d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the early mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "dd9fbc7ad1627ee3490eb8f5cf9361c8447961ffa5c52204cc2c9158fe05eebb"
 related: []
 ---
 

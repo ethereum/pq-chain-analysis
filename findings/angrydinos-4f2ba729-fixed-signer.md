@@ -147,6 +147,12 @@ reviews:
   note: 're-rated: Angry Dinos: the whitelist mint''s signer is in the code with no setter; sold out at 4,444, but
     the live owner can reopen it with editSupply or editState (dormant): a migration notice. Re-rated MEDIUM to
     INFORMATIONAL, PQ-17. Refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the whitelist mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "8a5aeff6e51c8fd0017d5f4af5d63263d376b81760f479b57c0ee043218e3bf2"
 related: []
 ---
 

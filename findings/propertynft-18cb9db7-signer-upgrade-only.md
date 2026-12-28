@@ -232,6 +232,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signer set only at PropertyNFT.sol:119, ECDSA-only check at :491, cap at :192/:225 with totalSupply 6000; card states the path dormant, reopenable only by the live upgrade key"
   claims: "fad7a8d945647cde796013e2256aea68cb69b71dd18b777dc0d4e40c9cd6b2cf"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the presale or partner mint; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
+  claims: "aebb1b852bca1b7f76818eceaa579fb1ecda90787e9d27693c26023280343dcd"
 related: []
 ---
 

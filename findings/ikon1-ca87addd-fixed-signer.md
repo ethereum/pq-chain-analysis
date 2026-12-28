@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recover/cmp (CollectionBase.sol:134-135), ctor/init, slot 0, nocode, nonce 0, inactive and the owner-or-admin activate all pass; source has no signer setter."
   claims: "a395c9d3bf89e6a21b6fffc79f64b3779b412cd57c99a4024841f19a5cb203a1"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the purchase; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "ace56d3168d8e36c8be53d9e71c6a9364490a6ea4cae4456d61c899a59d2fe8b"
 related: []
 ---
 

@@ -202,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: energi-core: LPBondsExchangeProxy.sol:1 reads \"// Copyright 2025 Energi Core\"; all 14 checks and the header facts hold on the node"
   claims: "5d6b91528500eeef9a8aafd3334f5ffb0c3bf01cce865b6ce644858b10fbe01f"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bondholders bring the key's signature and lose the exchange; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
+  claims: "31f3249789bbb4f0cfa579c8db59df573b677a715a9a59f46309c34e0c3ad6bc"
 related: []
 ---
 

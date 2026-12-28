@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MarsGenesisCore.sol fixes the mint signer in its constructor and uses ecrecover without a fallback; prepared state checks show the pause is admin-reopenable and supply remains below the cap."
   claims: "17ed57ed44ad4f42ac367bf5dc82879f4f3ebb237fa691c71c83391a783fc57d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the signed land mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "6b565e49d917d9bb07106e0f6890e727ccfb670f4344feba7a1c77010370373a"
 related: []
 ---
 

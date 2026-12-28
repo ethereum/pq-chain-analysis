@@ -115,6 +115,12 @@ reviews:
   note: 're-rated: GasDAO: airdrop claims need cSigner, set only in the constructor with no setter; no deadline,
     about 60% of the cap unminted, so claims stop if the signer takes code: a migration notice. Re-rated MEDIUM
     to INFORMATIONAL, PQ-17. Refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose their airdrop share; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "654ab9e145fed234c9003387afacf48a1a875c452079857a0a9b1721dd3d1e93"
 related: []
 ---
 

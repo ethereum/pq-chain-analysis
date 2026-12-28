@@ -266,6 +266,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintWhitelist compares ecrecover with a signer written only at deployment (no setter selector, no proxy, no delegatecall); sale off and allocation used up but owner-only reopeners, 19 of 3,450 left"
   claims: "4aa033929680a4f22e5a5aa765adc50e10846113703a7dd4c68e1cdf0b2329f3"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the whitelist mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "48ce2abbb736e5ef751885ca684b550d09b0220432129cbd12b8400249dd094f"
 related: []
 ---
 

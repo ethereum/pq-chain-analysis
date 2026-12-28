@@ -148,6 +148,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(privateSaleIsEnabled, \"Private sale must be enabled\");') that fails at the block ( fn: 'privateSaleIsEnabled()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setPrivateSaleState() external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "9916351f91d44aaf028f0d4aa564d7d501eaeec9a0c200ab5a549af5e94dd1c3"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the private mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "2600fcf341cfeab400723ca62fd53abb4f796b69c7cffb2d27507b9bd7e76f07"
 related: []
 ---
 

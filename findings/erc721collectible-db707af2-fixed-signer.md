@@ -389,6 +389,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the signing key is written once in setup and no function replaces it, both sales are paused with activate named as the setter, and the card says so; the move to fixed-signer is right."
   claims: "6d1d657f89cc7fd4014cb597204d77badaa6511048e3f84dfdb9d8d8b845c7f3"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the purchase; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "cbd1f382a7bf7463f68eebbd2c468f24e790c4e805a8631a306994b9c2dd96c3"
 related: []
 ---
 

@@ -202,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: purchase and claim require recovery == _signingAddress (CollectionBase.sol:85-86, 109-110), written only once in the constructor's initializer (54, guard 45); inactive, admin can reactivate."
   claims: "b96cc3d7e5c6482ea1205904c7d56a8094ef8d3ae6aab9478321d2f5ce9096ab"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the purchase or claim; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "9bdabda9a9b14f48810e72d5e8dd5e562bd9cd4a8000d324fae87e4dd1717f61"
 related: []
 ---
 

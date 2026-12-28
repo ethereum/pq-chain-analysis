@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whitelistBuy needs whitelistActive (off, Squiggles.sol:1425), signingAuthority fixed at line 1340 and codeless; owner can setWhitelistActive"
   claims: "706f1165f2153538b7c14676fc6c59cea3f91945884f53bcf2dfdabd052ead3d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the whitelist purchase; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "77becbf54b352b0d3e39e677477e48107a468007dcbe4cad879a4caf59a47df5"
 related: []
 ---
 

@@ -83,7 +83,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Holders bring the key's signature and lose the signed burn; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "c0523d49aa34ccbb9af9583c17f26fe6c4dfabb53a60110329b985d141200c10"
 related: []
 ---
 

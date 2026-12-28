@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 1,555 of IM_MAX 1,555 minted (lines 1346,1364); owner can setMax; PRIVATE_SIGNER is set only at line 1318, no setter"
   claims: "8241fafdc03348085871b65b422b557c5a13a116ddabb483c9b31de09459f1d8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the signed mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "31c00d589b29bf7ba6554ee60607e77a1d1ecf40144322453c85ac0138469709"
 related: []
 ---
 

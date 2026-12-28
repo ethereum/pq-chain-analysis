@@ -99,7 +99,13 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Task owners bring the key's signature and lose the attestation; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "de35ef56c8a2c271a1e05533852a871a8d3da77111845b63b4f6c957c22e098e"
 related: []
 ---
 

@@ -207,6 +207,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateAffiliate (Archetype.sol:468-481) requires ECDSA.recover == config.affiliateSigner, which only initialize (line 148) writes; signer has no code; cap reopenable by setMaxSupply"
   claims: "6f404032fd354d49820d069051470bcfdeee818fcdcefbc3028683c23d870624"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the referral mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "c05773fed0e1bd44944f556664676b02a22a6dad0285c853bb92fcdb3589f1f3"
 related: []
 ---
 

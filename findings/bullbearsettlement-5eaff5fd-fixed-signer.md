@@ -147,6 +147,12 @@ reviews:
   note: 're-rated: BullBearSettlement: the immutable BENCHMARK_ATTESTOR gates the relayed route and the fee benchmark;
     execute() is live and needs no attestor; it holds no ETH, so the lost fee is the operator''s: a migration notice,
     as its three siblings. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Swappers bring the key's signature and lose the relayed swap; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "b3d7151f277e2215e5963bf815d3899cf0a07334badc38b8e07e9e669b09ba72"
 related: []
 ---
 

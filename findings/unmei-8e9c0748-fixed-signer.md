@@ -159,6 +159,12 @@ reviews:
     sale is off. Open the public sale with setPublicStatus if the whitelist signer''s account takes real code; the
     key has INFORMATIONAL PQ-17 (confirmed), moved from the old entry. Refuter agree. Reader (overnight rule): whose
     set to null (no check shows whose money it is).'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the whitelist mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "1aec14330c43037e1ead9bff50242078ad3ded80a8d0a6e8addd36f7345bf09a"
 related: []
 ---
 

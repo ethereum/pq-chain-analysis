@@ -169,6 +169,12 @@ reviews:
     mint instead. Run any whitelist sale before the signer''s account moves to real code; after that, sell through
     the public INFORMATIONAL PQ-17 (confirmed), moved from the old entry. Refuter agree. Reader (overnight rule):
     whose set to null (no check shows whose money it is).'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the whitelist mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "2d7ce024ba412f73c4d2657f494653600218c251577c7a6515e08100c377100e"
 related: []
 ---
 
