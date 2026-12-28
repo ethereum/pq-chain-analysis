@@ -4,7 +4,7 @@ format: 2
 title: KalqiXSP1Verifier passes SP1 proofs a quantum computer could forge
 status: confirmed
 severity: LOW
-justification: 'A forged proof could set a false exit root, but only the trusted batcher submits and the team can switch verifiers.'
+justification: "A forger also needs the batcher's key, 0x856e57b3; the admin 0x46cedc4d can give that role to a new account by one call."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: 'Switch KalqiX to a post-quantum proof system with changeVerifier, or the wrapper with changeSP1Verifier, before a quantum threat.'
+action: "Give the batcher role to a post-quantum account, revoke 0x856e57b3, and move the admin roles of 0x46cedc4d to such an account."
 evidence_level: trace
 checks:
 - id: kalqix-uses
@@ -178,6 +178,65 @@ checks:
   is: '43576389990000000000'
   says: AAVE held by the bridge, in raw token units
   for: [notes]
+- id: "batcher-plain"
+  code: "0x856e57b368c24383ce4b6f05947558e4e6bac9c4"
+  is: empty
+  says: "the batcher is an account with no code, one ECDSA key"
+  for: [justification, notes]
+- id: "batcher-key"
+  nonce: "0x856e57b368c24383ce4b6f05947558e4e6bac9c4"
+  min: 3376
+  says: "it has sent transactions, so its public key is known"
+  for: [justification, notes]
+- id: "batchers-all"
+  logs: "0xff53125b3ca2bb2879c26248d28c8ea8c05b0345"
+  topic: "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d"
+  topics: ["0x738c5807d9595b642def2e9ae50414fd24e180746253a1419bafdab805be629c"]
+  from: 26225632
+  to: 26588000
+  count: 1
+  says: "from its deployment to the block the batcher role was granted once"
+  for: [justification, notes]
+- id: "role-admin"
+  call: "0xff53125b3ca2bb2879c26248d28c8ea8c05b0345"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x46cedc4d9cc1cc1e9744b1cd47e0fd6a03196462"]
+  is: true
+  says: "the team's key 0x46cedc4d is KalqiX's default admin"
+  for: [justification, action, notes]
+- id: "role-admin-plain"
+  code: "0x46cedc4d9cc1cc1e9744b1cd47e0fd6a03196462"
+  is: empty
+  says: "that key is an account with no code"
+  for: [action, notes]
+- id: "batcher-new"
+  call: "0xff53125b3ca2bb2879c26248d28c8ea8c05b0345"
+  data: "0x2f2ff15d738c5807d9595b642def2e9ae50414fd24e180746253a1419bafdab805be629c000000000000000000000000cccccccccccccccccccccccccccccccccccccccc"
+  from: "0x46cedc4d9cc1cc1e9744b1cd47e0fd6a03196462"
+  is: "0x"
+  says: "it can give the batcher role to a new account"
+  for: [justification, action, notes]
+- id: "batcher-drop"
+  call: "0xff53125b3ca2bb2879c26248d28c8ea8c05b0345"
+  data: "0xd547741f738c5807d9595b642def2e9ae50414fd24e180746253a1419bafdab805be629c000000000000000000000000856e57b368c24383ce4b6f05947558e4e6bac9c4"
+  from: "0x46cedc4d9cc1cc1e9744b1cd47e0fd6a03196462"
+  is: "0x"
+  says: "and take it from the present one"
+  for: [action, notes]
+- id: "batcher-new-other"
+  call: "0xff53125b3ca2bb2879c26248d28c8ea8c05b0345"
+  data: "0x2f2ff15d738c5807d9595b642def2e9ae50414fd24e180746253a1419bafdab805be629c000000000000000000000000cccccccccccccccccccccccccccccccccccccccc"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "0xec2b7c3e"
+  says: "another account cannot"
+  for: [notes]
+- id: "admin-moves"
+  call: "0xff53125b3ca2bb2879c26248d28c8ea8c05b0345"
+  data: "0x2f2ff15d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000cccccccccccccccccccccccccccccccccccccccc"
+  from: "0x46cedc4d9cc1cc1e9744b1cd47e0fd6a03196462"
+  is: "0x"
+  says: "the admin role can move to another account as well"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -213,7 +272,7 @@ KalqiXSP1Verifier is the wrapper KalqiX uses to check its blocks' SP1 proofs: it
 
 ### Mechanism
 
-verifyBlock (KalqiX.sol 139-226) is open only to the trusted batcher (149). It calls the stored verifier, the wrapper KalqiXSP1Verifier (185), which encodes the public values and calls its sp1Verifier, Succinct's gateway (wrapper 114); the gateway's v6.1.0 route runs Groth16 on BN254. KalqiX then stores the new global exit root (214), which the bridge's claimAsset checks claims against before paying tokens out (bridge 928, 421). With a forged proof the batcher could set an exit root that pays claims nobody made; no one else can submit a block. The team's deployer key holds EMERGENCY_COUNCIL_ADMIN, which changes KalqiX's verifier (388-390), and the wrapper's manager role, which changes its SP1 verifier (76). One known operator: LOW.
+verifyBlock (KalqiX.sol 139-226) is open only to the trusted batcher (149). It calls the stored verifier, the wrapper KalqiXSP1Verifier (185), which encodes the public values and calls its sp1Verifier, Succinct's gateway (wrapper 114); the gateway's v6.1.0 route runs Groth16 on BN254. KalqiX then stores the new global exit root (214), which the bridge's claimAsset checks claims against before paying tokens out (bridge 928, 421). With a forged proof the batcher could set an exit root that pays claims nobody made; no one else can submit a block. The team's deployer key holds EMERGENCY_COUNCIL_ADMIN, which changes KalqiX's verifier (388-390), and the wrapper's manager role, which changes its SP1 verifier (76). Rated LOW (exposure rubric, step 3; the census on #5908: a role that one call gives to a new account). The batcher 0x856e57b3 is a plain account whose key is public, so its key stops a classical attacker who breaks BN254, not a quantum one. The deployer key, also the default admin, can give the role to a post-quantum account and revoke this one. It is a plain key that could grant the role back or switch the verifier, so its roles move too. A post-quantum proof system would also do, but none is there to switch to yet.
 
 ### Checks
 
@@ -232,3 +291,4 @@ verifyBlock (KalqiX.sol 139-226) is open only to the trusted batcher (149). It c
 - 2026-12-09: valued at KalqiX's bridge escrow (was 0, held), as its own card values it; not additive.
 - 2026-12-09: linked to the gateway by transaction 0xc1351342: KalqiX called the wrapper, which called the gateway and v6.1.0.
 - 2026-12-09: rated LOW (step 2): only the trusted batcher submits, and the team's key can switch the verifier on KalqiX or on the wrapper.
+- 2026-12-28: LOW kept for another reason: one call gives the batcher role to a new account. The old action waited for a post-quantum proof system. The reason and the action name both keys (the census's ruling of 04:31 UTC on #5908).

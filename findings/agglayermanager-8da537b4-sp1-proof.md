@@ -4,7 +4,7 @@ format: 2
 title: AgglayerManager settles a rollup on SP1 proofs a quantum computer could forge
 status: confirmed
 severity: LOW
-justification: 'A forged proof could settle a false exit root, but only the trusted aggregator submits; a timelock can freeze its route.'
+justification: "A forger also needs the aggregator's key, 0x13b3eb34; the timelock can give that role to a new account by one call."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: 'Add a post-quantum pessimistic route through the timelock and freeze route 0x0100000e before a quantum threat.'
+action: "Through the timelock, give the aggregator role to a post-quantum account and revoke 0x13b3eb34."
 evidence_level: trace
 checks:
 - id: groth16-verification
@@ -152,6 +152,51 @@ checks:
   is: '0'
   says: the rollup's bridge holds no ETH at the block
   for: [notes]
+- id: "aggregator-plain"
+  code: "0x13b3eb34ff65e7f612e195023c8f68dfee610c57"
+  is: empty
+  says: "the aggregator is an account with no code, one ECDSA key"
+  for: [justification, notes]
+- id: "aggregator-key"
+  nonce: "0x13b3eb34ff65e7f612e195023c8f68dfee610c57"
+  min: 568
+  says: "it has sent transactions, so its public key is known"
+  for: [justification, notes]
+- id: "role-admin"
+  call: "0x8da537b4806962951de147880f15d87e9a761a7d"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0xec607225abc934ba2c1f887ae6b5805003a207df"]
+  is: true
+  says: "the timelock is the manager's default admin"
+  for: [justification, action, notes]
+- id: "aggregator-new"
+  call: "0x8da537b4806962951de147880f15d87e9a761a7d"
+  data: "0x2f2ff15d084e94f375e9d647f87f5b2ceffba1e062c70f6009fdbcf80291e803b5c9edd4000000000000000000000000cccccccccccccccccccccccccccccccccccccccc"
+  from: "0xec607225abc934ba2c1f887ae6b5805003a207df"
+  is: "0x"
+  says: "the timelock can give the aggregator role to a new account"
+  for: [justification, action, notes]
+- id: "aggregator-drop"
+  call: "0x8da537b4806962951de147880f15d87e9a761a7d"
+  data: "0xd547741f084e94f375e9d647f87f5b2ceffba1e062c70f6009fdbcf80291e803b5c9edd400000000000000000000000013b3eb34ff65e7f612e195023c8f68dfee610c57"
+  from: "0xec607225abc934ba2c1f887ae6b5805003a207df"
+  is: "0x"
+  says: "and take it from the present one"
+  for: [action, notes]
+- id: "aggregator-new-other"
+  call: "0x8da537b4806962951de147880f15d87e9a761a7d"
+  data: "0x2f2ff15d084e94f375e9d647f87f5b2ceffba1e062c70f6009fdbcf80291e803b5c9edd4000000000000000000000000cccccccccccccccccccccccccccccccccccccccc"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "0xec2b7c3e"
+  says: "another account cannot"
+  for: [notes]
+- id: "proposer"
+  call: "0xec607225abc934ba2c1f887ae6b5805003a207df"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x701e55ccf6ba23706cdff5db26e30c72f5d59eff"]
+  is: true
+  says: "the multisig 0x701e55cc is the timelock's proposer"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -183,6 +228,8 @@ AgglayerManager settles its one rollup's exit roots on pessimistic proofs, check
 
 verifyPessimisticTrustedAggregator (AgglayerManager.sol 1300-1395) is open only to the trusted aggregator (1307). For a gateway rollup it calls AgglayerGateway.verifyPessimisticProof (1369), which reads the route named by the proof's first four bytes and calls its SP1 verifier (gateway 230-240); then it sets the rollup's local exit root (1387) and updates the global exit root (1392), which the bridge pays withdrawals against. The manager has one rollup, of gateway type; transaction 0xa1cbfaf5 used route 0x0100000e, which points to SP1's v6.1.0 Groth16 verifier over BN254 and is open. With a forged proof the aggregator could settle an exit root the chain never produced; nobody else can submit one. Timelock 0xec607225 (one-hour delay) holds the gateway's freeze and add-route roles and owns the proxy admin. One known operator: LOW.
 
+Rated LOW (exposure rubric, step 3; the census on #5908: a role that one call gives to a new account). The aggregator 0x13b3eb34 is a plain account whose key is public, so its key stops a classical attacker who breaks BN254, not a quantum one. The timelock can give the role to a post-quantum account and revoke this one; its proposer is the multisig 0x701e55cc (2 of 5 ECDSA owners), which could grant the role back. Its keys are a wallet's question (PQ-12); it has only a PQ-19 card. A frozen route stops every settlement, and a post-quantum route needs a proof system that doesn't exist yet.
+
 ### Checks
 
 - eth_getCode at block 26,588,000: 2,227 bytes
@@ -198,3 +245,4 @@ verifyPessimisticTrustedAggregator (AgglayerManager.sol 1300-1395) is open only 
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
 - 2026-12-09: linked to the verifier by transaction 0xa1cbfaf5 (Xatu traces, then its call tree on an archive node) and the route it used.
 - 2026-12-09: rated LOW (step 2): only the trusted aggregator submits, and the timelock that holds the gateway's roles can freeze the route.
+- 2026-12-28: LOW kept for another reason: one call gives the aggregator role to a new account. The old action waited for a post-quantum route. The reason and the action name the aggregator, the notes who grants the role (the census's ruling of 04:31 UTC on #5908).

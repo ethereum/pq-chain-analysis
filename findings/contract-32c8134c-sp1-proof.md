@@ -4,7 +4,7 @@ format: 2
 title: An intent verifier accepts SP1 proofs that a BN254 attacker could forge
 status: confirmed
 severity: LOW
-justification: "A forger also needs the relayer's ECDSA key, and the consumer's owner can name a new relayer account in one call."
+justification: "A forger also needs the key of the one relayer, 0xca153dd5; the consumer's owner can name a new one in one call."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Name a post-quantum account as the consumer's relayer, and ask Succinct to add a post-quantum route to the gateway."
+action: "Make a post-quantum account the consumer's relayer, drop 0xca153dd5, and move the consumer's ownership to such an account too."
 evidence_level: onchain
 checks:
 - id: gateway-in-code
@@ -132,6 +132,21 @@ checks:
   is: "0x"
   says: "the owner can hand its ownership to a new account"
   for: [justification, action, notes]
+- id: "relayers-all"
+  logs: "0x508583c410e5973e838ce335392d81d6def3fcd2"
+  topic: "0x4b36b2e66f38ed349bec532105790177f1283bcbc094e6cd48565195d3033c43"
+  from: 26058795
+  to: 26588000
+  count: 1
+  says: "from its deployment to the block one relayer was ever set, 0xca153dd5"
+  for: [justification, notes]
+- id: "relayer-drop"
+  call: "0x508583c410e5973e838ce335392d81d6def3fcd2"
+  data: "0xecd8dc3a000000000000000000000000ca153dd568b648031aebb1e3b9aefa9358001c700000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xca153dd568b648031aebb1e3b9aefa9358001c70"
+  is: "0x"
+  says: "the owner can take 0xca153dd5 off the relayer list"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -179,6 +194,8 @@ BN254 attacker, not against a quantum computer. LOW (one known operator) either 
 setRelayer(address,bool), so it can give the role to a post-quantum account, take it from the old one and hand over the
 ownership the same way. Succinct can freeze the v6.1.0 route, but it is an outside party.
 
+The owner is the relayer's own key, so the fix moves the ownership as well (owner-handover).
+
 ### Checks
 
 - Block 26,588,000: 1,611 bytes; no owner, no upgrade path; gateway address in the code. Not verified anywhere; $0.
@@ -197,3 +214,4 @@ ownership the same way. Succinct can freeze the v6.1.0 route, but it is an outsi
   rated LOW and confirmed.
 - 2026-12-28: reason corrected for #5908: the relayer that stands as a second lock is an ECDSA account, which a quantum
   computer opens too, and Succinct is an outside party; LOW kept because the consumer's owner can name a new relayer account by one call.
+- 2026-12-28: the reason names the one relayer, and the action takes its role away and moves the owner, a plain key that could name it again (the census's ruling of 04:31 UTC on #5908). LOW kept.
