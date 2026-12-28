@@ -1,0 +1,12 @@
+# opcodes.py
+0xae1b7dc35cfec147ac55ecfeb1fc316f8d2c57ac 5911 [('0xfe0', 'STATICCALL'), ('0x1145', 'CALL')]
+0x8d4432e9e99f42dbf13c8d7c1994b29e3e3a5127 5130 [('0xde7', 'STATICCALL'), ('0xf4f', 'CALL')]
+0x813f7e208038592a340e0d2489682ef1c5a8c960 5130 [('0xde7', 'STATICCALL'), ('0xf4f', 'CALL')]
+
+# stranger-real.py: latest payment and heir claim of each used wallet, one block before
+0xae1b7dc35cfec147ac55ecfeb1fc316f8d2c57ac 5911 [('0xfe0', 'STATICCALL'), ('0x1145', 'CALL')]
+0x8d4432e9e99f42dbf13c8d7c1994b29e3e3a5127 5130 [('0xde7', 'STATICCALL'), ('0xf4f', 'CALL')]
+0x813f7e208038592a340e0d2489682ef1c5a8c960 5130 [('0xde7', 'STATICCALL'), ('0xf4f', 'CALL')]
+
+# stranger-test-keys.py, block 26,726,400
+89 of 89: spend signed by both test keys passes; client key signing twice is refused with 0x05312688 (BadSig); the wallet's real keys kept, refused with BadSig
