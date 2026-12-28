@@ -23,7 +23,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
-action: Keep the token out of this contract, or set its trusted signer to an address whose key nobody holds.
+action: "Deploy an airdrop that checks a post-quantum signature, and send the tokens to that one."
 evidence_level: bytecode
 checks:
 - id: recover
@@ -99,10 +99,7 @@ checks:
   bytecode: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
   has: 610eb8565b73ffffffffffffffffffffffffffffffffffffffff80921692831561085d575050600154827fffffffffffffffffffffffff0000000000000000000000000000000000000000821617600155
   says: updateTrustedSigner passes the owner check and writes a nonzero address into slot 1
-  for:
-  - action
-  - evidence-2
-  - justification
+  for: [evidence-2, justification, notes]
 - id: only-owner
   bytecode: '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
   has: 5b73ffffffffffffffffffffffffffffffffffffffff5f54163303610ed857
@@ -145,10 +142,7 @@ checks:
   fn: owner()(address)
   is: '0x1e63183fb2123f0674582a5a2d251e72de0bd8bf'
   says: the owner at the block, who can replace the signer and withdraw tokens
-  for:
-  - action
-  - evidence-2
-  - justification
+  for: [evidence-2, justification, notes]
 - id: balance
   call: '0x32b4d049fe4c888d2b92eecaf729f44df6b1f36e'
   fn: balanceOf(address)(uint256)
@@ -156,11 +150,67 @@ checks:
   - '0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8'
   is: 0
   says: the contract holds none of the token the claim pays, so a claim's transfer cannot pay at the block
-  for:
-  - action
-  - evidence-2
-  - justification
-  - what
+  for: [evidence-2, notes]
+- id: owner-safe
+  storage: "0x1e63183fb2123f0674582a5a2d251e72de0bd8bf"
+  slot: "0x0"
+  is: "0x00000000000000000000000041675c099f32341bf84bfc5382af534df5c7461a"
+  says: "the owner is a proxy to the Safe 1.4.1 code"
+  for: [notes]
+- id: safe-threshold
+  call: "0x1e63183fb2123f0674582a5a2d251e72de0bd8bf"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "that Safe needs 3 signatures"
+  for: [evidence-2, notes]
+- id: safe-owners
+  call: "0x1e63183fb2123f0674582a5a2d251e72de0bd8bf"
+  fn: "getOwners()(address[])"
+  is: ["0x0afd6db47bfa6daf531d4325f91d74d58b98184c", "0x9965b24d2b2205716be8b153e8a6c118c1aed3d9", "0x4e08e84f5c3040e075e1fa37f6598e965196dc78", "0xdcfc3dd65f88cc17c8ff9ea5e0de96d39d7276fc", "0x8636f27dc08942cf8ea23c34a18f5f60711587ff"]
+  says: "it has 5 owners"
+  for: [notes]
+- id: safe-guard
+  storage: "0x1e63183fb2123f0674582a5a2d251e72de0bd8bf"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: 0
+  says: "it has no transaction guard"
+  for: [notes]
+- id: safe-modules
+  call: "0x1e63183fb2123f0674582a5a2d251e72de0bd8bf"
+  fn: "getModulesPaginated(address,uint256)(address[],address)"
+  args: ["0x0000000000000000000000000000000000000001", "10"]
+  is: [[], "0x0000000000000000000000000000000000000001"]
+  says: "it has no modules"
+  for: [notes]
+- id: safe-sets-signer
+  call: "0x1e63183fb2123f0674582a5a2d251e72de0bd8bf"
+  data: "0x6a761202000000000000000000000000b8a4deb1c30404555ffeaf30e65b24339abbc2d80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000000247530625f000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c30000000000000000000000000afd6db47bfa6daf531d4325f91d74d58b98184c0000000000000000000000000000000000000000000000000000000000000000010000000000000000000000004e08e84f5c3040e075e1fa37f6598e965196dc780000000000000000000000000000000000000000000000000000000000000000010000000000000000000000009965b24d2b2205716be8b153e8a6c118c1aed3d90000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000"
+  from: "0x0afd6db47bfa6daf531d4325f91d74d58b98184c"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  override:
+    '0x1e63183fb2123f0674582a5a2d251e72de0bd8bf':
+      stateDiff:
+        '0x1d6cb51e679c91d99220ab7b8fc3448dc632708abb0f7ed2b026efe8855bca2e': '0x0000000000000000000000000000000000000000000000000000000000000001'
+        '0xe2544730b87aba5eec9c08e574de319fa63b10a0d12748a2cad11111ba3a04cb': '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: "three owners' approvals let the Safe's execTransaction store another signer address"
+  for: [evidence-2, justification, notes]
+- id: safe-two-refused
+  call: "0x1e63183fb2123f0674582a5a2d251e72de0bd8bf"
+  data: "0x6a761202000000000000000000000000b8a4deb1c30404555ffeaf30e65b24339abbc2d80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000000247530625f000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000820000000000000000000000000afd6db47bfa6daf531d4325f91d74d58b98184c0000000000000000000000000000000000000000000000000000000000000000010000000000000000000000004e08e84f5c3040e075e1fa37f6598e965196dc78000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0afd6db47bfa6daf531d4325f91d74d58b98184c"
+  reverts_with: "GS020"
+  override:
+    '0x1e63183fb2123f0674582a5a2d251e72de0bd8bf':
+      stateDiff:
+        '0x1d6cb51e679c91d99220ab7b8fc3448dc632708abb0f7ed2b026efe8855bca2e': '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: "two approvals are refused"
+  for: [notes]
+- id: no-upgrade
+  selector: "0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the code has no upgrade function"
+  for: [justification, action, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -200,18 +250,18 @@ related: []
 
 ## What happens
 
-This contract pays out a token airdrop: a claim needs a Merkle proof against a fixed list and an ECDSA signature from one stored signer key. A quantum attacker who forges that key could pay out all of the token it holds; it holds none at the block, so claims are dormant until some is sent.
+This contract pays out a token airdrop: a claim needs a Merkle proof against a fixed list and an ECDSA signature from one stored signer key. A quantum attacker who recovers that key can sign claims and take any of the token that is sent here.
 
 ## Evidence
 
 - The [code](https://etherscan.io/address/0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8#code) (unverified) recovers the claim signature with ECDSA, requires the stored signer, and has no ERC-1271 path.
-- It holds 0 of the [token](https://etherscan.io/token/0x32b4d049fe4c888d2b92eecaf729f44df6b1f36e?a=0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8) it pays; the owner can replace the signer and withdraw.
+- It holds 0 of the [token](https://etherscan.io/token/0x32b4d049fe4c888d2b92eecaf729f44df6b1f36e?a=0xb8a4deb1c30404555ffeaf30e65b24339abbc2d8) it pays; the owner, a Safe needing 3 signatures, can store another signer address.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The claim function (selector 0x877634db; args: a number, an amount, a recipient, a proof, a signature) takes a reentrancy lock, requires a nonzero recipient and that the caller has not claimed, then hashes abi.encodePacked(caller, number, amount, recipient, chainid) with the eth_sign prefix, recovers it with ECDSA (65-byte signatures, low s) through the precompile and reverts with InvalidSignature unless it equals slot 1 (trustedSigner). The Merkle leaf is keccak256(abi.encode(number, amount)), checked against a root fixed in the code; the caller is not in the leaf and claimed is keyed by caller. It then marks the caller, transfers the amount of the token fixed in the code to the recipient, and emits Claimed. updateTrustedSigner (owner only, nonzero) replaces slot 1; withdrawRemainingTokens and emergencyWithdraw (owner only) send a token balance out. No pause, deadline or cap: the token balance is the only limit. Rated MEDIUM (exposure rubric, step 3): the code can't change, so claims need a new deployment. The owner naming a dead signer or withdrawing the tokens stops the claims too.
+The claim function (selector 0x877634db; args: a number, an amount, a recipient, a proof, a signature) requires that the caller has not claimed, then hashes abi.encodePacked(caller, number, amount, recipient, chainid) with the eth_sign prefix, recovers it with ECDSA (65-byte signatures, low s) through the precompile and reverts with InvalidSignature unless it equals slot 1 (trustedSigner). The Merkle leaf is keccak256(abi.encode(number, amount)), checked against a root fixed in the code; the caller is not in the leaf and claimed is keyed by caller. It then marks the caller, transfers the amount of the token fixed in the code to the recipient, and emits Claimed. updateTrustedSigner (owner only, nonzero) replaces slot 1. The code also exposes withdrawRemainingTokens and emergencyWithdraw. At the block it holds none of the token (balance), so a claim would revert at the transfer; the claim path itself is not switched off by anything read here. The owner is a 3-of-5 Safe 1.4.1 with no guard or module; its own execTransaction can store another signer (safe-sets-signer), which is one more ECDSA key. Rated MEDIUM (exposure rubric, step 3): the code can't change, so claims need a new deployment.
 
 ### Checks
 

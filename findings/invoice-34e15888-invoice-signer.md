@@ -4,7 +4,7 @@ format: 2
 title: BitPay Invoice trusts one ECDSA quote key a quantum attacker could forge
 status: confirmed
 severity: MEDIUM
-justification: "One forged key marks invoices as paid on any terms; the code can't change, so BitPay fixes it by a new deployment."
+justification: "One forged key marks invoices as paid on any terms; the code can't change, so the fix is a new deployment."
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -87,6 +87,33 @@ checks:
   says: owner can transfer ownership
   for:
   - what
+- id: team
+  ref: "https://github.com/bitpay/bitcore/blob/c46fe994c7f7f18ffc03b0bbdae1cb797dd49740/packages/bitcore-node/src/providers/chain-state/evm/abi/invoice.ts"
+  says: "BitPay's own bitcore repository publishes the interface of this Invoice contract, quoteSigner and pay included"
+  for: [project, what, notes]
+- id: owner
+  call: "0x34e158883efc81c5d92fde785fba48db738711ee"
+  fn: "owner()(address)"
+  is: "0x2730ef3c0c180e7f7bcfca249c757421b208e333"
+  says: "the owner"
+  for: [notes]
+- id: quote-signer
+  call: "0x34e158883efc81c5d92fde785fba48db738711ee"
+  fn: "quoteSigner()(address)"
+  is: "0x2730ef3c0c180e7f7bcfca249c757421b208e333"
+  says: "the quote signer is the same account"
+  for: [notes]
+- id: signer-code
+  code: "0x2730ef3c0c180e7f7bcfca249c757421b208e333"
+  is: "empty"
+  says: "that account has no code"
+  for: [notes]
+- id: no-upgrade
+  selector: "0x34e158883efc81c5d92fde785fba48db738711ee"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the code has no upgrade function"
+  for: [justification, action, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -124,7 +151,7 @@ The contract takes ETH or token payments for BitPay invoices and marks an invoic
 
 ### Mechanism
 
-pay (lines 64-85) calls validatePayment (lines 42-61), which requires an unpaid payload (53), an unexpired quote (54), a hash match (58) and ecrecover(prefixed keccak(value, gasPrice, expiration, payload, tokenContract)) == quoteSigner (59). Then the token is pulled with safeTransferFrom (81) or msg.value is used, isPaid[payload] is set (83) and PaymentAccepted emitted. isValidPayment (38) has the same check as a view. withdraw (92-100) sends the contract's whole ETH or token balance to owner under the isAdmin modifier (88). setSigner (102) and setAdmin (105) are also owner-only. On-chain, owner() equals quoteSigner(), an EOA, so one ECDSA key controls both quotes and funds. The contract was swept and its signer reset in July 2026. Rated MEDIUM (exposure rubric, step 3): pay still accepts any quote its signer signs, and the fix is a new deployment.
+pay (lines 64-85) calls validatePayment (lines 42-61), which requires an unpaid payload (53), an unexpired quote (54), a hash match (58) and ecrecover(prefixed keccak(value, gasPrice, expiration, payload, tokenContract)) == quoteSigner (59). Then the token is pulled with safeTransferFrom (81) or msg.value is used, isPaid[payload] is set (83) and PaymentAccepted emitted. isValidPayment (38) has the same check as a view. withdraw (92-100) sends the contract's whole ETH or token balance to owner under the isAdmin modifier (88). setSigner (102) and setAdmin (105) are also owner-only. On-chain, owner() equals quoteSigner(), an EOA, so one ECDSA key controls both quotes and funds. One forged key therefore reaches both. Rated MEDIUM (exposure rubric, step 3): pay still accepts any quote its signer signs, and the fix is a new deployment.
 
 ### Checks
 

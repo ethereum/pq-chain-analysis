@@ -65,6 +65,18 @@ checks:
   says: the LINK it holds is request revenue and float the owner sweeps out
   for:
   - whose
+- id: coordinator
+  call: "0x02aae1a04f9828517b3007f83f6181900cad910c"
+  fn: "s_vrfCoordinator()(address)"
+  is: "0xd7f86b4b8cae7d942340ff628f82735b7a20893a"
+  says: "the wrapper takes its words from Chainlink's v2.5 coordinator 0xd7f86b4b"
+  for: [what, notes]
+- id: no-upgrade
+  selector: "0x02aae1a04f9828517b3007f83f6181900cad910c"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the wrapper has no upgrade function"
+  for: [justification, action, notes]
 sources:
 - who: "skylenet:T-01a27777-2771-7316-8485-a7b96d02c1e2"
   date: 2026-12-15
@@ -93,7 +105,7 @@ The wrapper lets consumers buy Chainlink VRF v2.5 randomness per request without
 
 ### Mechanism
 
-requestRandomWordsInNative (line 538) takes the payer's ETH, records the callback and requests from the coordinator; fulfillRandomWords (line 618) looks up the callback, deletes it and relays the word with exact gas (line 629), emitting WrapperFulfillmentFailed if the consumer reverts. The wrapper adds no check of its own on the word: what a foreseen word takes is decided by each consumer contract behind it. Its 35,775 USD at the block is request float and revenue the owner sweeps (withdraw, line 575; withdrawNative, line 589). The owner 0xcc4b5b07... is the same address that owns the v2.5 coordinator. Rated MEDIUM like that coordinator (vrfcoordinatorv2-5-d7f86b4b): its consumers must move to a new relay. Disabling it only stops new requests.
+requestRandomWordsInNative (line 538) takes the payer's ETH, records the callback and requests from the coordinator; fulfillRandomWords (line 618) looks up the callback, deletes it and relays the word with exact gas (line 629), emitting WrapperFulfillmentFailed if the consumer reverts. The wrapper adds no check of its own on the word: what a foreseen word takes is decided by each consumer contract behind it. Its 35,775 USD at the block is request float and revenue the owner sweeps (withdraw, line 575; withdrawNative, line 589). Rated MEDIUM (exposure rubric, step 3): the wrapper can't change, so its consumers must move to a new relay. Disabling it only stops new requests (disable).
 
 ### Checks
 
@@ -107,4 +119,4 @@ requestRandomWordsInNative (line 538) takes the payer's ETH, records the callbac
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
-- 2026-12-28: LOW to MEDIUM at step 3 (#5908): it holding no game funds is no reason, since its consumers do; the coordinator behind it is MEDIUM.
+- 2026-12-28: LOW to MEDIUM at step 3 (#5908): the wrapper cannot change, so the fix is a new relay that its consumers move to.

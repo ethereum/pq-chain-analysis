@@ -170,6 +170,13 @@ checks:
   for:
   - evidence-1
   - what
+- id: ens
+  call: "0xf29100983e058b709f3d539b0c765937b804ac15"
+  fn: "name(bytes32)(string)"
+  args: ["0x16af07f98439eeec1089a583bfd3ce0edba3690db9c99f47d639d6428af78675"]
+  is: "gamma.satoris.eth"
+  says: "the owner's ENS reverse record reads gamma.satoris.eth"
+  for: [what, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -211,7 +218,7 @@ Its trades can run a flash-loan module that requires an ECDSA signature by the e
 
 ### Mechanism
 
-Unverified code. The executor's own code has no ecrecover. Trade entry 41290f43 admits an allowlisted caller (slot-8 mapping; the owner is on it), then delegatecalls the Morpho flash-loan module 0x9192f4d5. In the flash-loan callback the module recovers a signer and requires it to equal slot 4 of the executor, its owner, then raises the nonce in slot 7. setOwner (0x13af4035) requires CALLER == slot 4 and rewrites slot 4. The trade selector e3a9b573 is owner-only. Rated MEDIUM (census on #5908, 2026-12-28): one forged key opens both locks, and naming a post-quantum account closes the signed trades, since neither contract asks a contract signer. The executor holds no ETH or WETH.
+Unverified code. Trade entry 41290f43 admits an allowlisted caller (slot-8 mapping; the owner is on it), then delegatecalls the Morpho flash-loan module 0x9192f4d5. In the flash-loan callback the module recovers a signer and requires it to equal slot 4 of the executor, its owner, then raises the nonce in slot 7. setOwner (0x13af4035) requires CALLER == slot 4 and rewrites slot 4. The trade selector e3a9b573 is owner-only. Rated MEDIUM (census on #5908, 2026-12-28): one forged key opens both locks, and naming a post-quantum account closes the signed trades, since neither contract asks a contract signer. The executor holds no ETH or WETH.
 
 ### Checks
 
@@ -228,4 +235,4 @@ Unverified code. The executor's own code has no ecrecover. Trade entry 41290f43 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: LOW to MEDIUM (#5908), step 3: setOwner can name an account, but the owner also signs. The recovery was located in the flash-loan module; the old text placed it in the executor.
+- 2026-12-28: LOW to MEDIUM (#5908), step 3: setOwner can name an account, but the owner also signs. The signature check sits in the flash-loan module.
