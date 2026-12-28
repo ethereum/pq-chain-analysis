@@ -29,7 +29,7 @@ action: Deploy a new feed with RedStone's current signer keys before a third of 
 evidence_level: source
 checks:
 - id: readers
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
   says: "the search for contracts that read this one, and what it found"
   for: [notes, justification]
 - id: signers

@@ -30,7 +30,7 @@ action: Upgrade the adapter to a new signer list before any of its five fixed si
 evidence_level: source
 checks:
 - id: readers
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
   says: "the search for contracts that read this one, and what it found"
   for: [notes, justification]
 - id: recover
@@ -199,7 +199,7 @@ updateDataFeedsValues (RedstoneAdapterBase.sol line 93) checks the updater, then
 
 ### Checks
 
-- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. It has never stored a price, so nothing can rely on one. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for signers with code: getAuthorisedSignerIndex only compares the recovered address with five constants (PrimaryProd lines 15-21).
 - Ruled out: a fixed gas amount: recoverSignerAddress uses Solidity's ecrecover, which forwards all gas (SignatureLib.sol line 25).

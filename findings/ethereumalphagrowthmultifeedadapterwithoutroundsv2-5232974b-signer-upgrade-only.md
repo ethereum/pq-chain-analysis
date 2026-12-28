@@ -31,7 +31,7 @@ action: Upgrade the adapter to accept a node's new key before that node's accoun
 evidence_level: executed
 checks:
 - id: readers
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
   says: "the search for contracts that read this one, and what it found"
   for: [notes, justification]
 - id: ecdsa
@@ -164,6 +164,10 @@ checks:
   - what
   - justification
   - notes
+- id: stale-tests
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/stale-prices.md"
+  says: "what each reader's users can do once the price is stale"
+  for: [notes, justification]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -217,7 +221,7 @@ updateDataFeedsValuesPartial (MultiFeedAdapterWithoutRounds line 56) extracts da
 
 ### Checks
 
-- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): two price feeds, 0xd308867e (PAXG) and 0xa908a8a0 (USDC/USDT); a lending market's adapter 0xebe2a245 reads the first; borrowers can repay and leave, and lenders can withdraw, without this price. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): two price feeds, 0xd308867e (PAXG) and 0xa908a8a0 (USDC/USDT); Euler's 14 vaults on the router 0x3643e210 read the first through 0xebe2a245. With the price a month old, their depositors without debt still redeem (simulated, check `stale-tests`); a borrower repays first. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or second path for nodes with code: getAuthorisedSignerIndex only compares the recovered address with constants (lines 12-23), and the recovery reverts on a zero result.
 - Ruled out: a setter for the node list or threshold: both are pure constants in the code; only an upgrade of the proxy changes them.
@@ -225,10 +229,6 @@ updateDataFeedsValuesPartial (MultiFeedAdapterWithoutRounds line 56) extracts da
 - Ruled out: the updater whitelist: it compares msg.sender, so an updater whose account has real code still sends updates.
 - Ruled out: the replay bundles no other signed step: the transaction calls this adapter directly from updater 0xbecab300.
 - Ruled out: all five node addresses have no code at the block.
-
-### Questions
-
-- Which protocols read this adapter's prices (whose service depends on it)? Needs the callers of the adapter.
 
 ### History
 

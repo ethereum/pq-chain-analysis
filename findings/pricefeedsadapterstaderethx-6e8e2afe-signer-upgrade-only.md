@@ -31,7 +31,7 @@ action: Upgrade the proxy to new signer keys before four of the five listed sign
 evidence_level: source
 checks:
 - id: readers
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
   says: "the search for contracts that read this one, and what it found"
   for: [notes, justification]
 - id: rec
@@ -211,7 +211,7 @@ The proxy delegates to PriceFeedsAdapterStaderEthx 0xeb9cdd70 (EIP-1967 slot). u
 
 ### Checks
 
-- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. It has never stored a price, so nothing can rely on one. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: a replaceable signer set (rotate-signer-before-migrating): the five signers are constants in getAuthorisedSignerIndex (adapter lines 34-45) and no setter exists; only an upgrade through the ProxyAdmin replaces them.
 - Ruled out: an ERC-1271 or code-size path for signers with code: the recovered address is only compared with the constants.
