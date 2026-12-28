@@ -2,7 +2,7 @@
 id: contract-28617b62-owner-ecdsa-keys
 format: 2
 title: "Two forgeable signer keys control a LINK timelock with no delay"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys act as the timelock without delay; its admin can hand the role to a new multisig."
 category: quantum-exposure
@@ -188,7 +188,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setRoot recovers with ECDSA (ManyChainMultiSig.sol:220); signed/one-short show 2 keys pass; acts moves the timelock's 328,107 LINK in one step as bypasser (delay 0)"
+  claims: "72df3aa25be0c6e409785b8699d85828b36261665bef244e0eb1a8da72d87130"
 related: []
 ---
 
