@@ -2,7 +2,7 @@
 id: contract-0b8a826d-signer-upgrade-only
 format: 2
 title: PAXG claims stop if the claim signer's account moves to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the PAXG claim and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -229,12 +229,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok at the block: the bytecode ECDSA comparison with the stored claim signer, the spent initializer, the owner-only upgrade, the owner a live plain account. PQ-17 INFORMATIONAL with liveness fits; the card stays a candidate on bytecode evidence."
   claims: "4c5a8165393b064c561d2739bf5016cd9502019bc6754ec12f734727a7f6d4da"
-- who: "CPerezz:census-01a28342-ConfirmB, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks hold; the 0.02 PAXG is the owner's pool (owner emergencyWithdraw, no signature), claimants lose only a refused payout; the live owner can upgrade; third-party holds."
-  claims: "7eff3e3d43660089e320e521a3128aa8cb43e3fefc758a4698afe80dc662fc40"
 related: []
 ---
 
