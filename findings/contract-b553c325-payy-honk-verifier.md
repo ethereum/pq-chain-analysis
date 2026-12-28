@@ -265,6 +265,12 @@ reviews:
     Payy''s rollup 0x367c1eaf; the owner Safe 0x230dfb03 can re-add it with one addZkVerifier call, so it is dormant,
     not closed (AUTHOR.md lines 163-166); a forger also needs the prover''s and validators'' keys; the rollup holds
     710.76 USDC: LOW PQ-7 (candidate). Re-rated MEDIUM to LOW. A refuter agreed again.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The rollup refuses this verifier because it isn't listed; only its owner Safe can list one, and another verifier proves its blocks."
+  claims: "71869bb30b9c72ccc1847f1000ad8b3237755306e399f2972785798895e3da5c"
 related: []
 ---
 

@@ -440,6 +440,12 @@ reviews:
     through the Safe 0xcca54b09''s zero-delay timelock, could register its wrapper again with one updateVerifier
     call (checked), so it is dormant (AUTHOR.md lines 163-166), and that Safe is the one known operator that controls
     it: LOW (candidate). Re-rated MEDIUM to LOW. Refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: No live batch version is routed to this verifier; only the Scroll Safe can route one here, and other verifiers finalize batches, so nobody waits for it."
+  claims: "c4d1a7b9dcdc6c56463402e2236fa4d22065adf6e4e76eb954c104833173cfab"
 related: []
 ---
 

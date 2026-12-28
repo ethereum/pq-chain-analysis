@@ -157,7 +157,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Zircuit's portal takes withdrawals from permissioned games that name no proof verifier; only the upgrade Safe can change that; withdrawals run without this contract."
+  claims: "58cdbb85559b64e8354e3ae046ce078626d93a03d44a23ea92c7e7d84125fd1a"
 related: []
 ---
 

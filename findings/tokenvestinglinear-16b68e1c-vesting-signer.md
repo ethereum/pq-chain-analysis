@@ -240,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signed redirect (TokenVestingLinear.sol:308,326-327) is dormant: signer reads 0x01, a fresh-key approval reverts InvalidSignaturePassed and passes once stored; only the owner Safe can set it."
   claims: "19ccb96993b32121f3938b053334dfbdc18249fadda585684ecf3a98f595586d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers listed by a Solana address need the signer's approval, which nobody can give today; any signer set is one ECDSA key and the code can't change: MEDIUM."
+  claims: "d25d9eec2a2cb47a6366083e40510b787c1443149bb068be493a74abb4394121"
 related:
 - tokenvestinglinear-16b68e1c-rotate-signer-before-migrating
 - tokenvestinglinear-8657f374-vesting-signer

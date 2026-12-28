@@ -181,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The app's owner holds the only switch: receive-off shows it is off at the block and can-reopen shows the owner can turn it on. Keeping it off until a post-quantum client replaces this one is a setting by one known operator, the rubric's LOW row (census ruling #5330 Q5); the other claims rest on passing checks."
   claims: "3216556b7fe36c45e34d5e0e8b46205fd326c53cb1f3622ab5ea1d923b42cb30"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Receiving is off and the pool behind bridged USDC was taken out, so the path counts as open; the client can't change, a new one is needed: MEDIUM."
+  claims: "3df6767a4cc1c2ab436022a705e03d8425c541f93b7f0c72fc90323c97f62d25"
 related: []
 ---
 
