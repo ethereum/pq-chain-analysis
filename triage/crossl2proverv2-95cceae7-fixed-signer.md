@@ -323,7 +323,7 @@ Who reads it. Search: every contract's code and storage changes to block 26,700,
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
 - The signed functions can still run: validateEvent and validateSolLogs only read. Beside the signature they test only that the proof matches the signed root. The contract has no flag, window, cap, pause or owner.
-- It last recovered a signature on 2026-11-18, recovering 0x4632…6209; 18,802 transactions called the address in the 90 days before the block.
+- Its last recovery on record is of 2026-11-18; 18,802 transactions called the address in the 90 days before the block.
 
 ### History
 
