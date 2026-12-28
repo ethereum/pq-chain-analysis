@@ -31,6 +31,11 @@ unfixed: third-party
 action: Upgrade to a new withdrawal signer before the current signer's account takes real code.
 evidence_level: source
 checks:
+- id: actor
+  code: '0x759c5f293edc487aa02186f0099864ebc53191c1'
+  is: empty
+  says: "the proxy admin's owner is a plain key"
+  for: [justification, action, notes]
 - id: recover
   source: '0xcb31597502d65b05cc5d65dc151a0b95851eabfd'
   file: contracts/OrdKubz.sol

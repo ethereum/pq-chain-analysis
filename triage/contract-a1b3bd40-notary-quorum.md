@@ -33,6 +33,17 @@ impact: funds-loss
 action: "Deploy an escrow whose notaries sign with a post-quantum scheme, and have it hold no more than one transfer until then."
 evidence_level: executed
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xa1b3bd4026fa6a5f51a97a9fc40de883bbd869c2']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/118ace45042b21fd0e748db4dd0ded719c92117c/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
 - id: notaries
   call: "0xa1b3bd4026fa6a5f51a97a9fc40de883bbd869c2"
   fn: notaries()(address[])
@@ -137,6 +148,7 @@ Unverified code, 10,587 bytes: a later version of the verified BridgeEscrow at 0
 
 ### Checks
 
+- Holds at the block: no ETH; no token was ever sent to it.
 - eth_getCode at block 26,720,000: 10,587 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -150,3 +162,4 @@ Unverified code, 10,587 bytes: a later version of the verified BridgeEscrow at 0
 ### History
 
 - 2026-12-27: filed for #5881, beside contract-a1b3bd40-rotate-signer-before-migrating.
+- 2026-12-28: #6034: a check reads what it holds.
