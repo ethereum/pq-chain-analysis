@@ -168,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both stored signers are unset, so no claim passes; the owner can set them, which is the reopening condition the card names; LOW holds."
   claims: "dddd2a1f8fb383f551b70372bfb2eff66029793729e1cab035266f46410e83a0"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sig1/sig2 empty and set*-other refused show only the owner can open it; never-zero and signer-never-zero show it never had a signer; pays-by-transfer and no-mint bound the payout"
+  claims: "b8f063a9f644ca76c8f7655e50c3fd817d8a9a54defd44e0fdcf107c5fa83239"
 related:
 - hellobridge-0eeb3852-rotate-signer-before-migrating
 ---

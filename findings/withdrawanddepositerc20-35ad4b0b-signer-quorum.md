@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw needs a majority of stored oracle keys; none is stored, no deposit was made and no WBTC is held: dormant"
   claims: "b32f20ba0a57946997490010b038775e450e5f9227d2cf3ea33d8b4a87325f5e"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: oracles 0, recover and quorum show nothing passes; update-src and large show only the large oracle installs keys; deposits, wbtc, withdraw-sends and pays-own bound it"
+  claims: "b8bf19c52fb44a8a3535400928988021c21feac3956ff96ebfad1ca5fad11bf3"
 related:
 - withdrawanddepositerc20-35ad4b0b-rotate-signer-before-migrating
 ---
