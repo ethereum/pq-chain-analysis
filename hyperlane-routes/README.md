@@ -38,7 +38,8 @@ All 570 contracts have been read since, whatever they hold: 1,122 of those lines
 - `0xe0e96a39` on `0xee3a7cbf` only records an event for a message it gets. It is no token route.
 
 15 lines were removed: the coins of Pangea's older bridge name an adapter (`0xc66d2474`) that sends messages from Solana
-to `0x1227e98d`, but the coins accept only messages from Base, BNB Chain, Robinhood Chain and chain 99901.
+to `0x1227e98d`, but the coins list only Base, BNB Chain, Robinhood Chain and Elysium (99901) as chains. No remote coin
+is set for any chain on any of them at the block, so they take no message at all yet.
 
 ## Coins that can't switch their own module
 
