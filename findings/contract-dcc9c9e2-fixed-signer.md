@@ -2,7 +2,7 @@
 id: contract-dcc9c9e2-fixed-signer
 format: 2
 title: Purchase co-signing key cannot change; its holder must not move to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the purchase and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -168,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: rwsign-signer, recover and compare show the owner co-signature by ecrecover; init-once and upgrade-guard show nothing replaces slot 0x66 here, and no ownership setter selector is present"
   claims: "092529cf292725cf14854237e07c53d0d5fd0f4793f68099d223cd3194f27c54"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only a purchase is refused and the marketplace holds no money; the owner key is set once in a spent initialize and upgradeTo reverts here, so third-party; proxy search found none."
+  claims: "833d154598c83b6312c1143b39da8361bd50ee699464cff8764d9b0d21500ae8"
 related: []
 ---
 

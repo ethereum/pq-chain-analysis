@@ -2,7 +2,7 @@
 id: contract-11e98914-fixed-signer
 format: 2
 title: Staking claims stop if their unreplaceable signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the reward claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -236,6 +236,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode shows the claim routine ecrecovers and compares slot 1 (no ERC-1271); slot 1 has one write, in three-signature setNewAuthority; key 2 is the LOOT token contract"
   claims: "df9654991669c503b95089860343ef93c2285f006c672798fa001d8707d4015a"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unstake() runs with no signature (checked); whose=operator backed by no-eth, funding and owner-slot (the 10 USDT is the signer's own); no Questions; all checks ok"
+  claims: "a3411379d48c6614429ddd5870315a18c8be7e196804e1f73eb514d913bc3868"
 related: []
 ---
 

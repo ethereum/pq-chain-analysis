@@ -2,7 +2,7 @@
 id: contract-56096dc9-fixed-signer
 format: 2
 title: Policy verifier rejects all attestations once its one attester takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, users of the verifier lose the policy check and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -200,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the single registered attester, the missing add/set functions and the all-gas ECDSA lookup are checked; the attester account is code-less at the block"
   claims: "0e0739430699a9e3c20d3ac1b5e71b35c28c20c5d3431bec6431da7e68e52fb7"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: its one reader, ShieldedPool, asks the verifier on deposits only (policyAppliesToOperations = 1), so users keep their exit; nothing held here; attester list fixed, so third-party."
+  claims: "62350cc02ea986810e2536ede8ba495bf23c50ecc5dbb24d135fc49dc92aa1b9"
 related: []
 ---
 

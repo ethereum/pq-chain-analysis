@@ -2,7 +2,7 @@
 id: babymallows-10755dd4-fixed-signer
 format: 2
 title: Babymallow's signed mint stops if its fixed signer key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, holders lose the signed mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint (BabyMallows.sol:47) requires ECDSA.recover to equal signer, fixed at line 20 with no setter (slot 12 unchanged); mint reverts CLOSED and owner can reopen via setSale"
   claims: "13784bc9c156db160e4b0481a9bc725e96020f8a091c4e06526624dd6815b024"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint (BabyMallows.sol:47) needs an ECDSA signature from the deploy-time signer (slot 12, no setter, not a proxy); sale closed now, owner reopens; owner airdrops are another party's path."
+  claims: "1a86fe39f86fbf9fb2e5baacb590d09301dccaefa11e6ab87a01f75f7a597e85"
 related: []
 ---
 

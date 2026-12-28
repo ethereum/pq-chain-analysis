@@ -2,7 +2,7 @@
 id: contract-5b63c639-signer-upgrade-only
 format: 2
 title: ClashOfNFT signed mints stop if the broker account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the signed mint and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -168,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintForMe(bytes,uint256,uint8) recovers the signature and reverts unless it equals broker() from the config proxy (bytes 5b6001600160a01b0316816001600160a01b031614611d7b); the config implementation returns the broker constant (bytes 731d78064b9bb8986ddad3b537a5c5621645611177), so only an upgrade replaces it, and the broker has no code at the block"
   claims: "086164e9c0de2b6b54f674544eec58f5bfe7d2b20237481929df0d6c119b771c"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Broker comes from a config proxy that only a plain-key master upgrades; the implementation returns a constant. Mint moves no tokens and a paid mint exists; nothing is deposited behind the signature."
+  claims: "0755a3e23a78e46788059b59b8e62d5396b9e15712841a578ee7071b67deedfc"
 related: []
 ---
 
