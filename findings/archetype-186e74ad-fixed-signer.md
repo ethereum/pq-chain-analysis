@@ -247,7 +247,8 @@ The address is a minimal clone of Archetype v0.3.1 (not upgradeable). mint (line
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: #6036: the action was empty; filled.
-- 2026-12-28: the open question closed (#6093). This signer, 0x1f285dd528cf4cde3081c6d48d9df7a4f8fa9383, is the exact
-  address already confirmed on four sibling cards (archetype-0511ab09, archetype-13b58991, archetype-47c6ac05,
-  archetypeerc721a-9743fa6f): a platform-level signer shared across otherwise-unrelated Archetype collections, not a
-  per-project key. Its action needs no named holder, matching those cards' wording exactly. Confirmed INFORMATIONAL.
+- 2026-12-28: the open question answered: the holder's name doesn't change the rating (#6036); only that key's
+  account can break referral mints, and no money waits on the signature.
+- 2026-12-28: closed for good (#6093): this signer is the same address already confirmed on four sibling cards
+  (archetype-0511ab09, -13b58991, -47c6ac05, archetypeerc721a-9743fa6f), a platform-level key, not a per-project
+  one. Action matches those cards' wording. Confirmed INFORMATIONAL.
