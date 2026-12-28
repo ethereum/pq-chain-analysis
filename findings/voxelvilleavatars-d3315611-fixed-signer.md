@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters need the key's signature and lose the mint; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "8547ecf9390642215fb2fda4dd94b2a4cec19fd16be326e3a22d30fb72079ae1"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: airdropMint passes on a fork of the block with ecrecover answered as the signer; mint, the other coupon function, stops there at the Locked phase, which only the owner sets"
+  claims: "dcd8d1bc1c2c49410215344d3e2ce055bfbb2fec0a2d210eebcb042194dd8287"
 related: []
 ---
 
