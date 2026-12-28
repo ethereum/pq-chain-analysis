@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Replace the signer with changeAdmin before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -125,12 +126,9 @@ _verifySiganture (RiemannNFT.sol, line 2066) recovers a signer on line 2067 and 
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
+- 2026-12-28: re-read: unfixed third-party: recipients lose the free mint and cannot make the admin vouch, and only its own signature replaces it; nothing locks, so it stays INFORMATIONAL.

@@ -235,10 +235,11 @@ The address is an EIP-1967 proxy to WithdrawAndDepositErc20, initialized with to
 
 ### Questions
 
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
+- Does the large oracle sign with keys other than the oracle keys it installs? If so, another key replaces them (#6053 step 2); if not, its upgrade is the update path.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: re-read: the large oracle installs the keys; the rating waits on whose keys sign for it.

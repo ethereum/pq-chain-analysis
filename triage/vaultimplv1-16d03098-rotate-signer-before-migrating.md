@@ -3,8 +3,8 @@ id: vaultimplv1-16d03098-rotate-signer-before-migrating
 format: 2
 title: Vault stops deposits and withdrawals if a signing key moves to real code
 status: candidate
-severity: INFORMATIONAL
-justification: Nothing breaks unless a key's account moves to real code; each key can sign its own replacement first.
+severity: HIGH
+justification: Users' deposits leave only with both keys' signatures; only each key's own signature or an upgrade replaces it.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,7 +23,8 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Replace the broker or co-signer key with setBrokerAddress or setCoSignerAddress before moving that key's
   account to real code.
 evidence_level: source
@@ -253,12 +254,9 @@ The proxy delegates to VaultImplV1. deposit and withdraw (lines 203-314) each re
 - Ruled out: a gas limit on the recovery: OpenZeppelin ECDSA forwards all gas to ecrecover; no replay exists for this address (two transactions ever: creation and setup).
 - Ruled out: the keys already have code: both have no code and nonce 0 at the block.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
+- 2026-12-28: re-read: INFORMATIONAL to HIGH: users' funds would lock, each key replaces only itself, and the maintainers' upgrade is the update path.

@@ -2,7 +2,7 @@
 id: trueprofilelogic-000d2d31-rotate-signer-before-migrating
 format: 2
 title: Profile proofs stop validating if their issuer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if an issuer key moves to real code; the owner can allow a new key and proofs can be
   re-signed first.
@@ -183,12 +183,9 @@ addTrueProof (lines 205-210) requires the caller and the address recovered from 
 - Ruled out: a fixed key: the recovered address is compared with the accessAllowed mapping, which the owner sets with allowAccess and denyAccess, not with a constant.
 - Ruled out: a fixed gas amount: the recovery is a plain ecrecover with all gas (lines 206, 246).
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
+- 2026-12-28: re-read: the owner lists a new issuer key with allowAccess, a direct owner call, and the new key signs its proofs: covered, and it returns to fixed/.
