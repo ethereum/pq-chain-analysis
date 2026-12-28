@@ -24,6 +24,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
+action: "Keep the quote signer's account free of real code (an EIP-7702 delegation keeps working), or retire this pool first."
 evidence_level: bytecode
 checks:
 - id: signer
@@ -201,10 +202,6 @@ DESIGNATED_SIGNER() returns 0x08938a61ba9523298dbcacee0cda5b371fb7f1f8, which th
 - Ruled out: breaks-by-itself: ecrecover's STATICCALL forwards all remaining gas (GAS opcode), so no fixed gas amount fails under EIP-8151.
 - Ruled out: delegatecall: the only 0xf4 and 0xfa bytes after the last ecrecover sit in the metadata trailer, not in code.
 
-### Questions
-
-- Who holds the signer key 0x08938a61ba9523298dbcacee0cda5b371fb7f1f8 (Blade/Clipper's quote service is likely but not shown), and is this empty pool meant to be used at all?
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
@@ -216,3 +213,4 @@ DESIGNATED_SIGNER() returns 0x08938a61ba9523298dbcacee0cda5b371fb7f1f8, which th
   functions are setTriageRole (halts trade) and takeFees (a capped fee withdrawal); neither deposits or swaps (task
   #1649).
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

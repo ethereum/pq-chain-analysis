@@ -1,10 +1,10 @@
 ---
 id: priceoracle-822b4c47-fixed-signer
 format: 2
-title: Price oracle stops accepting prices if its signer takes real code
+title: "NFTs in Forward's vaults stay locked if this oracle's one signer takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, readers of the oracle lose the price and can''t make it vouch; nothing replaces it.'
+severity: HIGH
+justification: "Vault owners couldn't withdraw their NFTs: each withdrawal needs a signed price, unless Forward's owner switches."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,11 +22,48 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Deploy a new price oracle with another signer before the signing account moves to real code.
+action: "Have Forward's owner name another price oracle before the signing account moves to real code."
 evidence_level: source
 checks:
+- id: reader
+  call: "0x856523801f13fb8ca62e597ac8b738d40d0df38e"
+  fn: "priceOracle()(address)"
+  is: "0x822b4c4713433c6b88547845850a39343bf0957e"
+  says: "Forward reads its prices from this oracle"
+  for: [what, justification, notes]
+- id: vault-price
+  source: "0x856523801f13fb8ca62e597ac8b738d40d0df38e"
+  file: "src/Vault.sol"
+  line: 139
+  has: 'uint256 price = protocol.priceOracle().getPrice('
+  says: "withdrawing an NFT from a vault asks this oracle for a price first"
+  for: [what, justification, notes]
+- id: no-skip
+  call: "0x856523801f13fb8ca62e597ac8b738d40d0df38e"
+  fn: "withdrawValidator()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "no validator is set, so no withdrawal skips the price"
+  for: [what, justification, notes]
+- id: switch
+  source: "0x856523801f13fb8ca62e597ac8b738d40d0df38e"
+  file: "src/Forward.sol"
+  line: 225
+  has: 'function updatePriceOracle(address newPriceOracle) external onlyOwner {'
+  says: "Forward's owner can name another oracle"
+  for: [justification, action, notes]
+- id: forward-owner
+  call: "0x856523801f13fb8ca62e597ac8b738d40d0df38e"
+  fn: "owner()(address)"
+  is: "0xf3d63166f0ca56c3c1a3508fce03ff0cf3fb691e"
+  says: "Forward's owner at the block"
+  for: [justification, action, notes]
+- id: forward-owner-live
+  nonce: "0xf3d63166f0ca56c3c1a3508fce03ff0cf3fb691e"
+  min: 683
+  says: "the owner has sent transactions"
+  for: [justification, notes]
 - id: getprice
   source: '0x822b4c4713433c6b88547845850a39343bf0957e'
   file: src/PriceOracle.sol
@@ -126,7 +163,7 @@ related: []
 
 ## What happens
 
-This oracle returns an NFT price only when the message is signed by one signer fixed at deployment. If that signer's account takes real code, every price check reverts; an EIP-7702 delegation, which the signer has today, keeps working. Readers of the oracle cannot make it vouch.
+Forward keeps users' NFTs in vaults, and a withdrawal needs a price from this oracle. The oracle takes a price only when one signer, fixed at deployment, signed it. If that signer's account takes real code, every price is refused and the NFTs stay in until Forward's owner names another oracle.
 
 ## Evidence
 
@@ -136,7 +173,7 @@ This oracle returns an NFT price only when the message is signed by one signer f
 
 ### Mechanism
 
-getPrice (PriceOracle.sol 16-59) decodes the message and calls _verifyMessage (ReservoirOracle.sol 33-104), which recovers the signer with ecrecover and returns true only if it equals RESERVOIR_ORACLE_ADDRESS, an immutable set in the constructor (line 23, 27-29). The deployed code embeds 0x32da57e736e05f75aa4fae2e9be60fd904492726. No setter exists; the contract is not a proxy. The recovery is a STATICCALL with all remaining gas (GAS STATICCALL), so no fixed gas amount. Amended text: readers of the oracle need the key's signature and lose the price when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+getPrice (PriceOracle.sol 16-59) decodes the message and calls _verifyMessage (ReservoirOracle.sol 33-104), which recovers the signer with ecrecover and returns true only if it equals RESERVOIR_ORACLE_ADDRESS, an immutable set in the constructor (line 23, 27-29). The deployed code embeds 0x32da57e736e05f75aa4fae2e9be60fd904492726. No setter exists; the contract is not a proxy. The recovery is a STATICCALL with all remaining gas (GAS STATICCALL), so no fixed gas amount. Amended text: readers of the oracle need the key's signature and lose the price when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Readers, from a search of calls, contract code and storage writes in blocks 11,000,000 to 26,730,000: Forward 0x85652380 stores this oracle, and two contracts, 0x2c4a657c and 0x070df28e, have called it. In a Forward vault, withdrawERC721s (Vault.sol 114-185) asks for a price unless a validator lets the owner skip royalties, and none is set. Forward's owner can switch by updatePriceOracle (225): rated by its reader, HIGH (the census on #6070).
 
 ### Checks
 
@@ -144,10 +181,10 @@ getPrice (PriceOracle.sol 16-59) decodes the message and calls _verifyMessage (R
 - Ruled out: fixed gas: the precompile call forwards all gas (opcodes GAS, STATICCALL in the runtime code).
 - Ruled out: a way to replace the signer: the address is immutable and no function sets it (PriceOracle.sol 9-60).
 - Ruled out: the signer already having real code: at the block it holds an EIP-7702 delegation, which EIP-8151 still recovers.
-- Ruled out: who relies on it: no dependents are listed and getPrice is a view function, so the 90-day transaction count says nothing; not claimed.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: INFORMATIONAL to HIGH: rated by its reader, Forward, whose vaults need a price before a withdrawal (skylenet's reading on #6089, the census's rule on #6070).

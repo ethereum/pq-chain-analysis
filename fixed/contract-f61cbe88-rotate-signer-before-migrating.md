@@ -124,3 +124,4 @@ Unverified code, read from bytecode and a decompiler. Each signature to the exec
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: delegateTo and transfer are self-scoped (a holder moves only its own balance or votes); the mechanical pass's probed "replacing call" was plain ERC-20 transfer, not a gated setter, which is why a stranger's call did not revert. Holds.

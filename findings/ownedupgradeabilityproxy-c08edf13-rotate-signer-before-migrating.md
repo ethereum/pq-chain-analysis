@@ -1,10 +1,10 @@
 ---
 id: ownedupgradeabilityproxy-c08edf13-rotate-signer-before-migrating
 format: 2
-title: Bridge payouts stop if a peer's account moves to real code
+title: "Bridge users' tokens stay locked if a peer's account moves to real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: Payouts stop if a peer moves to real code; peers can rotate first, and users cannot make a peer vouch.
+severity: HIGH
+justification: "If one of three peers takes real code, payouts lock and so does replacing it; only the proxy owner's upgrade helps."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,10 +24,9 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Rotate a peer's key with addPeerByPeer and removePeerByPeer before it moves to real code; the proxy owner
-  can also upgrade.
+action: "Rotate a peer's key with addPeerByPeer and removePeerByPeer before it moves to real code; the proxy owner can also upgrade."
 evidence_level: source
 checks:
 - id: impl
@@ -238,18 +237,18 @@ reviews:
     by the reader on the refuter''s objections: added unfixed third-party with public-function checks (Master.sol
     219-223, 330-333); What happens no longer says the bridge halts until an upgrade, only that payouts and mints
     stop until peers or the owner replace the key; the action names the upgrade path.'
-- who: "reader-178"
-  date: 2026-12-21
+- who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
+  date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: anyone may call withdraw and mintTokensByPeers, which need all three peers (Master.sol:266,280,306; peersCount 3); peers are replaced only by peer signatures, and the code-less proxy owner can upgradeTo, so unfixed third-party holds."
-  claims: "60db0e85328bb123fa21edf9d9e58f027e6cef8fe88a8b8ad8d8b2b6b1c6811a"
+  note: "tools/verify_card.py, another model, from --prepare: 3 peers need all 3 signatures (3 - 2/3 = 3; 4 peers stays 3); proxy owner can upgradeTo; HIGH."
+  claims: "4592adcef4d96e4f15ecc20a088d9aeb535906fe549379e65dc9e394ee2d6a02"
 related: []
 ---
 
 ## What happens
 
-This bridge pays out ETH and tokens, and mints XOR, only when all three peers sign with ECDSA. Users submit those signatures and cannot make a peer vouch, so a peer moving to real code stops payouts and mints until peers or the proxy owner replace it.
+This bridge pays out ETH and tokens, and mints XOR, only when all three peers sign with ECDSA. If one peer's account takes real code, payouts stop, and so does replacing the peer, which needs the same signatures. Users' money then waits for the proxy owner's upgrade.
 
 ## Evidence
 
@@ -260,7 +259,7 @@ This bridge pays out ETH and tokens, and mints XOR, only when all three peers si
 
 ### Mechanism
 
-The address is an OwnedUpgradeabilityProxy whose fallback delegates to Master at 0xb555...4146 (implementation() at the block). Master.withdraw, mintTokensByPeers, register, addPeerByPeer and removePeerByPeer each require checkSignatures over a hash. checkSignatures (lines 258-293 of the implementation's source) recovers each (v, r, s) with ecrecover on the eth_sign hash (line 306), counts a recovered address only if isPeer[address] is set and not already counted (line 280), and requires peersCount - (peersCount - 1) / 3 signatures (line 266). peersCount is 3, so all three peers must sign. Under EIP-8151 a peer whose account holds real code recovers to nothing, so only two can count and every signed function fails, including addPeerByPeer and removePeerByPeer, so the peers can no longer replace the lost key. Before that, the three peers can add a fourth key (needSigs stays 3 with four peers) and remove the old one. The proxy owner 0x64ed...8504, an account with no code and nonce 14, can call upgradeTo to replace the code. The Master owner_ (the same address) can only addToken.
+The address is an OwnedUpgradeabilityProxy whose fallback delegates to Master at 0xb555...4146 (implementation() at the block). Master.withdraw, mintTokensByPeers, register, addPeerByPeer and removePeerByPeer each require checkSignatures over a hash. checkSignatures (lines 258-293 of the implementation's source) recovers each (v, r, s) with ecrecover on the eth_sign hash (line 306), counts a recovered address only if isPeer[address] is set and not already counted (line 280), and requires peersCount - (peersCount - 1) / 3 signatures (line 266). peersCount is 3, so all three peers must sign. Under EIP-8151 a peer whose account holds real code recovers to nothing, so only two can count and every signed function fails, including addPeerByPeer and removePeerByPeer, so the peers can no longer replace the lost key. Before that, the three peers can add a fourth key (needSigs stays 3 with four peers) and remove the old one. The proxy owner 0x64ed...8504, an account with no code and nonce 14, can call upgradeTo to replace the code. The Master owner_ (the same address) can only addToken. An update exists, the proxy owner's upgradeTo, and only it prevents the lock: HIGH.
 
 ### Checks
 
@@ -274,3 +273,4 @@ The address is an OwnedUpgradeabilityProxy whose fallback delegates to Master at
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: INFORMATIONAL to HIGH: one peer's migration locks payouts and the peers' own rotation, and only an upgrade frees the money (the census's rule on #6055, #6070).

@@ -1,11 +1,10 @@
 ---
 id: tokenvault-4463084c-fixed-signer
 format: 2
-title: Optimex vault trades stall if a signer's account takes real code
+title: "Optimex market makers aren't paid if a trade's signing key takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: Settlement needs two fixed ECDSA keys; if either takes real code it fails; claim refunds after the
-  timeout.
+severity: CRITICAL
+justification: "A market maker who delivered would lose its payment: settlement needs two fixed keys, and nothing replaces them."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,10 +23,9 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-loss
 unfixed: third-party
-action: Settle or expire trades before the MPC account takes real code, and have depositors settle before an ephemeral
-  key account takes real code.
+action: "Settle every open trade before the MPC account or an ephemeral key's account takes real code."
 evidence_level: source
 checks:
 - id: detail-struct
@@ -441,18 +439,18 @@ reviews:
     and a signer whose account takes real code cannot vouch in that call; settlement stalls while claim stays open.
     The team settles or expires trades before the MPC account takes real code and depositors settle before an ephemeral
     key takes real code. Refuter agreed, no objection; no corrections.'
-- who: "reader-174"
-  date: 2026-12-21
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: settlement compares two ECDSA recoveries with the trade's stored ephemeral and MPC keys, which no function replaces; the sender is neither signer, so a signer with real code cannot vouch and the PMM goes unpaid (third-party)."
-  claims: "fb947e33c72077f4de13abd54a3f093c1f115c0f3b7967934890f3979d389e8f"
+  note: "tools/verify_card.py, another model, from --prepare: settlement needs the trade's ephemeral and MPC signatures, both code-less; the stored trades are past timeout, claim succeeds and settlement reverts Timeout."
+  claims: "bf2a95c344a76d7a1105924ef0560597860b2dd5f90d649f954d48c4e3d1427b"
 related: []
 ---
 
 ## What happens
 
-Settlement pays the PMM only on ECDSA signatures from the ephemeral key and MPC key fixed in the trade. If either account takes real code, settlement reverts. Claim refunds the deposit after the timeout; the PMM is unpaid and cannot make the signer vouch. The 20.3 USDC is from two expired trades.
+A trade pays the market maker who filled it only on ECDSA signatures of two keys fixed in the trade. If either key's account takes real code, settlement fails for good, and after the timeout the user takes the deposit back. The market maker has then delivered and isn't paid.
 
 ## Evidence
 
@@ -464,20 +462,19 @@ Settlement pays the PMM only on ECDSA signatures from the ephemeral key and MPC 
 
 ### Mechanism
 
-TokenVault.deposit (TokenVault.sol 37-91) pulls USDC from the caller and stores _tradeHashes[tradeId] = keccak256(abi.encode(TradeDetail)) (78-82; BaseVault 127-131); TradeDetail holds amount, timeout, mpc, ephemeralAssetAddress and refundAddress (IBaseVault.sol 7-13). settlement (103-155) checks the stored hash and timeout, recovers the presign over Presign(tradeId, keccak256(toAddress, amount)) and the MPC signature over Settlement(totalFee, keccak256(presign)) with ECDSA.recover (BaseVault 133-151; ECDSA 148), requires them to equal detail.ephemeralAssetAddress and detail.mpc, then pays toAddress (the selected PMM) and the fee. No function writes _tradeHashes after deposit except deletes in settlement and claim; not a proxy; setProtocol changes only the protocol (BaseVault 72-79). claim (163-182) after timeout transfers detail.amount to detail.refundAddress with no signature. Under EIP-8151 ecrecover returns nothing for an account with real code (a 7702 delegation still recovers), so ECDSA.recover reverts (ECDSA 148-151, 172-173) and settlement fails. At the block the two stored trades (blocks 22,630,430 and 22,635,679; 10,207,359 and 10,100,521 units) are past their June 2025 timeouts: settlement reverts Timeout(), claim succeeds. Both keys have no code. Not covered: the depositor whose ephemeral key signs gains the refund and does not vouch; the unpaid PMM cannot make it vouch.
+TokenVault.deposit (TokenVault.sol 37-91) pulls USDC from the caller and stores _tradeHashes[tradeId] = keccak256(abi.encode(TradeDetail)) (78-82; BaseVault 127-131); TradeDetail holds amount, timeout, mpc, ephemeralAssetAddress and refundAddress (IBaseVault.sol 7-13). settlement (103-155) checks the stored hash and timeout, recovers the presign over Presign(tradeId, keccak256(toAddress, amount)) and the MPC signature over Settlement(totalFee, keccak256(presign)) with ECDSA.recover (BaseVault 133-151; ECDSA 148), requires them to equal detail.ephemeralAssetAddress and detail.mpc, then pays toAddress (the selected PMM) and the fee. No function writes _tradeHashes after deposit except deletes in settlement and claim; not a proxy; setProtocol changes only the protocol (BaseVault 72-79). claim (163-182) after timeout transfers detail.amount to detail.refundAddress with no signature. Under EIP-8151 ecrecover returns nothing for an account with real code (a 7702 delegation still recovers), so ECDSA.recover reverts (ECDSA 148-151, 172-173) and settlement fails. At the block the two stored trades (blocks 22,630,430 and 22,635,679; 10,207,359 and 10,100,521 units) are past their June 2025 timeouts: settlement reverts Timeout(), claim succeeds. Both keys have no code. Not covered: the depositor whose ephemeral key signs gains the refund and does not vouch; the unpaid PMM cannot make it vouch. The unpaid party did nothing, and no function changes the keys of an open trade: CRITICAL.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a signer with code: neither isValidSignature selector is in the runtime code; both recoveries use ECDSA.recover only (BaseVault.sol 133-151).
 - Ruled out: a fixed gas amount or a break with nobody migrating: ECDSA.recover calls ecrecover directly (ECDSA.sol 148), which forwards all remaining gas.
-- Ruled out: a rechecked signature (PQ-15): the presign and MPC signature are recovered in settlement, the call that pays the PMM; no earlier check or fallback relies on them.
 - Ruled out: an upgrade or setter that replaces the keys: not a proxy (header facts); _tradeHashes is written only by deposit (82), deleted by settlement (136) and claim (172); setProtocol changes only the protocol address (BaseVault 72-79).
 - Ruled out: a direct call that pays the PMM without a signature: settlement has no branch that skips the two recoveries (TokenVault.sol 117-144).
 - Ruled out: a path closed for good: deposit (TokenVault.sol 37-91) is open to a caller naming itself in the trade input with a future timeout, so a new trade reopens settlement; at the block the two stored trades are past timeout (settlement reverts Timeout; claim succeeds) and the USDC balance is unchanged since block 23,104,873.
-- Ruled out: an EIP-7702 delegation: it still recovers under EIP-8151 (eip ref); the finding needs real code.
 
 ### History
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: INFORMATIONAL to CRITICAL: a market maker who delivered can't be paid, and nothing replaces the trade's keys (the census's rule on #6055, #6070).
