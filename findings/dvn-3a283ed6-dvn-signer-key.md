@@ -2,7 +2,7 @@
 id: dvn-3a283ed6-dvn-signer-key
 format: 2
 title: "LayerZero verifier no application lists rests on one forgeable key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "An application can require this verifier with one setting, and no post-quantum verifier exists yet to choose instead."
 category: quantum-exposure
@@ -207,7 +207,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DVN verifier (hash check); search named: two applications chose and replaced it, none uses it now; MEDIUM by design; all parts covered; 25 checks ok."
+  claims: "680d2126e60605fc45016fd14d20cf64796b5926d984fa88fa372099aefdbc62"
 related: []
 ---
 
