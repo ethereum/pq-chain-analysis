@@ -1,7 +1,7 @@
 ---
 id: dvn-1e129c36-dvn-signer-key
 format: 2
-title: "LayerZero verifier no application lists rests on one forgeable key"
+title: "LayerZero verifier one read application requires rests on one forgeable key"
 status: candidate
 severity: MEDIUM
 justification: "An application can require this verifier with one setting, and no post-quantum verifier exists yet to choose instead."
@@ -201,6 +201,41 @@ checks:
   is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", false]
   says: "its messages from endpoint 30102 come through ReceiveUln302, whose settings these are"
   for: [notes]
+- id: "no-default-read"
+  call: "0x74f55bc2a79a27a0bf1d1a35db5d0fc36b9fdb9d"
+  data: "0x8eb0bf30000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000ffffffff"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000173272739bd7aa6e4e214714048a9fe69945305900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000db979d0a36af0525afa60fc265b1525505c55d79000000000000000000000000f4064220871e3b94ca6ab3b0cee8e29178bf47de0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the default read setting of ReadLib1002, which an application without its own gets, requires two other verifiers and names no optional one"
+  for: [evidence-2, notes]
+- id: "read-setting"
+  call: "0x74f55bc2a79a27a0bf1d1a35db5d0fc36b9fdb9d"
+  data: "0x8eb0bf3000000000000000000000000004e051ffa0289654f442f52d8414fc081fe6759200000000000000000000000000000000000000000000000000000000ffffffff"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000173272739bd7aa6e4e214714048a9fe69945305900000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000001e129c36bc3afc3f0d46a42c9d9cab7586bda94c0000000000000000000000000000000000000000000000000000000000000000"
+  says: "at the block the read setting of application 0x04e051ff in ReadLib1002 requires one verifier, 0x1e129c36, and names no optional one"
+  for: [what, evidence-2, notes]
+- id: "read-library"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "getReceiveLibrary(address,uint32)(address,bool)"
+  args: ["0x04e051ffa0289654f442f52d8414fc081fe67592", 4294967295]
+  is: ["0x74f55bc2a79a27a0bf1d1a35db5d0fc36b9fdb9d", true]
+  says: "at the block the endpoint gives ReadLib1002 as the receive library of 0x04e051ff for read results, as the default"
+  for: [evidence-2, notes]
+- id: "read-set"
+  logs: "0x74f55bc2a79a27a0bf1d1a35db5d0fc36b9fdb9d"
+  topic: "0xe8e2a5b92fc69ac50188ea142042492be8e8c34febb10b2cd02983684336e142"
+  from: 21181120
+  to: 21181120
+  has: 1e129c36bc3afc3f0d46a42c9d9cab7586bda94c
+  says: "in block 21,181,120 application 0x04e051ff set a read setting that names this verifier"
+  for: [notes]
+- id: "read-approved"
+  logs: "0x74f55bc2a79a27a0bf1d1a35db5d0fc36b9fdb9d"
+  topic: "0x04708e5dfef6005d6d646eb761e3b9e412e1cc5749fc9d884bca441cc7a95258"
+  from: 21181136
+  to: 21181136
+  has: 1e129c36bc3afc3f0d46a42c9d9cab7586bda94c
+  says: "in block 21,181,136 this verifier approved a read result in ReadLib1002"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2b4e3-aa85-7355-94c4-5bc806382ab1"
   date: 2026-12-27
@@ -212,40 +247,39 @@ related: []
 
 ## What happens
 
-This LayerZero verifier approves cross-chain messages on one ECDSA signature. A quantum attacker who derives the key can approve fake ones. No application requires it today. Two chose it and later replaced it, and any application can choose it again with one setting.
+This LayerZero verifier approves cross-chain messages on one ECDSA signature. A quantum attacker who derives the key can approve fake ones. One application requires it, as its only verifier, for the read results it receives. Two others chose it for messages and later replaced it.
 
 ## Evidence
 
 - The [verifier](https://etherscan.io/address/0x1e129c36bc3afc3f0d46a42c9d9cab7586bda94c#code) accepts one signature, checked with ecrecover, to approve messages or to name a new administrator.
-- No application's settings and no default setting of [ReceiveUln302](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2) or ReceiveUln301 name this verifier.
+- [0x04e051ff](https://etherscan.io/address/0x04e051ffa0289654f442f52d8414fc081fe67592) requires it alone in the read library [ReadLib1002](https://etherscan.io/address/0x74f55bc2a79a27a0bf1d1a35db5d0fc36b9fdb9d); no default setting names it.
 - [0x17201883](https://etherscan.io/address/0x17201883bc0f1fd4e1b1469b79e878075edc5739) and [0xafc34e2e](https://etherscan.io/address/0xafc34e2ed3037d5d52209ed27a93d6df46c07c35) once listed it in their receive settings and no longer do.
 
 ## Reviewer notes
 
 ### Mechanism
 
-An administrator submits approvals through execute, which checks the signature on each and calls the receive library's verify. The signer can also name a new administrator itself (quorumChangeAdmin takes no role), so the one key is enough for both. The signer is 0xe451542544a031640513cf0c9a6e324b3ca51e15, named in the constructor arguments of deployment 0xed99c2b7 (block 21,180,646). It has sent no transaction on Ethereum, so an attacker waits for a signature here or takes one from another chain where the operator uses the same key; other chains were not read. setSigner takes an address, so the operator can only change to another ECDSA key.
+An administrator submits approvals through execute, which checks the signature on each and calls the receive library's verify. The signer can also name a new administrator itself (quorumChangeAdmin takes no role), so the one key is enough for both. The signer is 0xe451542544a031640513cf0c9a6e324b3ca51e15, named in the constructor arguments of deployment 0xed99c2b7 (block 21,180,646). It has sent no transaction on Ethereum, so an attacker waits for a signature here or takes one from another chain (not read) where the operator uses the same key. setSigner takes an address, so the operator can only change to another ECDSA key.
 
-0x17201883 named it for messages from endpoint 30101 in block 21,189,497; 0xafc34e2e named it for messages from endpoint 30102 in block 24,922,717. Each has since set settings without it, in ReceiveUln302 and in library 0xbb2ea70c, which logged the same choice.
+0x17201883 named it for messages from endpoint 30101 in block 21,189,497, 0xafc34e2e from endpoint 30102 in block 24,922,717. Both have since set settings without it, in ReceiveUln302 and in 0xbb2ea70c.
 
-Rated MEDIUM by design ("A setting with nothing to switch to"; the census ruling on #5863): whoever would require it fixes that only by a setting, with nothing post-quantum to switch to.
+0x04e051ff made it the only verifier of its read results in ReadLib1002 in block 21,181,120, and it approved one in block 21,181,136. At the block that setting stands and ReadLib1002 is still its read library.
+
+Rated MEDIUM by design ("A setting with nothing to switch to"; the census ruling on #5863).
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 20,004 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,700,000: no answer
+- At block 26,700,000: 20,004 bytes of code; no EIP-1967, EIP-1822, beacon or ZeppelinOS slot, not an EIP-1167 clone, no DELEGATECALL and no upgrade selector; owner() and admin() give no answer
 - Sourcify for 0x1e129c36bc3afc3f0d46a42c9d9cab7586bda94c: verified, name DVN
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- Header facts: this address alone, at block 26,700,000. It is one of the 68 addresses that run code 0xd0ea859f.
-- Its runtime code hash equals that of 0x3b0531eb, a verified LayerZero verifier whose source the checks cite.
-- Signers and quorum from the constructor arguments, confirmed by quorum(), signerSize() and signers(address) at the block; no UpdateSigner event changed them.
-- Who relies on it: no application. From every UlnConfigSet and DefaultUlnConfigsSet event of the LayerZero libraries 0xc02ab410, 0x245b6e8f, 0xbb2ea70c and 0xd231084b up to block 26,700,000, from an index of mainnet's logs: only the settings below ever named it, and each was replaced. The no-default checks read every default receive setting of ReceiveUln302 and ReceiveUln301, one per range of endpoint ids that holds them, by a helper put at an empty address; no other range up to 65,535 holds one.
-- Forge pair: quorumChangeAdmin signed by test keys set as signers by a state override, from an account with no role; then without the override.
-- Replaced settings: each UlnConfigSet event re-read, and the application's settings in both libraries re-read at the block.
+- Header facts: this address alone; one of the 68 addresses that run code 0xd0ea859f, the code of 0x3b0531eb, whose verified source the checks cite.
+- Signers and quorum: constructor arguments, confirmed by quorum(), signerSize() and signers(address); no UpdateSigner event since.
+- Who relies on it: application 0x04e051ff, for read results. From every UlnConfigSet and DefaultUlnConfigsSet event of the LayerZero libraries 0xc02ab410, 0x245b6e8f, 0xbb2ea70c and 0xd231084b, and every settings event of ReadLib1002 0x74f55bc2, up to block 26,700,000, from an index of mainnet's logs: only the settings above ever named it. The no-default checks read every default receive setting of ReceiveUln302 and ReceiveUln301 by a helper put at an empty address (no other range of endpoint ids up to 65,535 holds one), no-default-read ReadLib1002's.
+- Forge pair: quorumChangeAdmin signed by test keys made signers by a state override, from an account with no role, then without it.
+- Settings: each event re-read, and each application's settings re-read at the block.
 
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-27: judgment written for issue #5902 (the census ruling on #5863: a verifier that no application names is filed, rated by design).
+- 2026-12-28: 0x04e051ff requires it for read results (parithosh, #5937): title, text, evidence 2 and notes corrected. Rating unchanged: that application can switch by its own setting, to nothing post-quantum.

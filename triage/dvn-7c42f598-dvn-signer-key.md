@@ -174,6 +174,34 @@ checks:
   is: ["0xc02ab410f0734efa3f14628780e6e695156024c2", true]
   says: "its messages from endpoint 30101 come through ReceiveUln302, whose settings these are"
   for: [notes]
+- id: "no-default-read"
+  call: "0x74f55bc2a79a27a0bf1d1a35db5d0fc36b9fdb9d"
+  data: "0x8eb0bf30000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000ffffffff"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000173272739bd7aa6e4e214714048a9fe69945305900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000db979d0a36af0525afa60fc265b1525505c55d79000000000000000000000000f4064220871e3b94ca6ab3b0cee8e29178bf47de0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the default read setting of ReadLib1002, which an application without its own gets, requires two other verifiers and names no optional one"
+  for: [notes]
+- id: "read-set"
+  logs: "0x74f55bc2a79a27a0bf1d1a35db5d0fc36b9fdb9d"
+  topic: "0xe8e2a5b92fc69ac50188ea142042492be8e8c34febb10b2cd02983684336e142"
+  from: 21180783
+  to: 21180783
+  has: 7c42f598d22e8711998bac7c3360a7b3a514863d
+  says: "in block 21,180,783 application 0x04e051ff set a read setting that names this verifier"
+  for: [notes]
+- id: "read-approved"
+  logs: "0x74f55bc2a79a27a0bf1d1a35db5d0fc36b9fdb9d"
+  topic: "0x04708e5dfef6005d6d646eb761e3b9e412e1cc5749fc9d884bca441cc7a95258"
+  from: 21180800
+  to: 21180800
+  has: 7c42f598d22e8711998bac7c3360a7b3a514863d
+  says: "in block 21,180,800 this verifier approved a read result in ReadLib1002"
+  for: [notes]
+- id: "read-setting"
+  call: "0x74f55bc2a79a27a0bf1d1a35db5d0fc36b9fdb9d"
+  data: "0x8eb0bf3000000000000000000000000004e051ffa0289654f442f52d8414fc081fe6759200000000000000000000000000000000000000000000000000000000ffffffff"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000173272739bd7aa6e4e214714048a9fe69945305900000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000001e129c36bc3afc3f0d46a42c9d9cab7586bda94c0000000000000000000000000000000000000000000000000000000000000000"
+  says: "at the block the read setting of application 0x04e051ff in ReadLib1002 requires one verifier, 0x1e129c36, and names no optional one"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2b4e3-aa85-7355-94c4-5bc806382ab1"
   date: 2026-12-27
@@ -185,7 +213,7 @@ related: []
 
 ## What happens
 
-This LayerZero verifier approves cross-chain messages on one ECDSA signature. A quantum attacker who derives the key can approve fake ones. No application requires it today. One chose it and later replaced it, and any application can choose it again with one setting.
+This LayerZero verifier approves cross-chain messages on one ECDSA signature. A quantum attacker who derives the key can approve fake ones. No application requires it today. Two chose it and later replaced it, and any application can choose it again with one setting.
 
 ## Evidence
 
@@ -201,24 +229,24 @@ An administrator submits approvals through execute, which checks the signature o
 
 0x17201883 named it for messages from endpoint 30101 in block 21,189,474. It has since set settings without it, in ReceiveUln302 and in library 0xbb2ea70c, which logged the same choice.
 
-Rated MEDIUM by design ("A setting with nothing to switch to"; the census ruling on #5863): whoever would require it fixes that only by a setting, with nothing post-quantum to switch to.
+0x04e051ff named it for read results in ReadLib1002 in block 21,180,783, and it approved one in block 21,180,800; that application has since replaced it by 0x1e129c36.
+
+Rated MEDIUM by design ("A setting with nothing to switch to"; the census ruling on #5863).
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 20,004 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,700,000: no answer
+- At block 26,700,000: 20,004 bytes of code; no EIP-1967, EIP-1822, beacon or ZeppelinOS slot, not an EIP-1167 clone, no DELEGATECALL and no upgrade selector; owner() and admin() give no answer
 - Sourcify for 0x7c42f598d22e8711998bac7c3360a7b3a514863d: verified, name DVN
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Header facts: this address alone, at block 26,700,000. It is one of the 68 addresses that run code 0xd0ea859f.
 - Its runtime code hash equals that of 0x3b0531eb, a verified LayerZero verifier whose source the checks cite.
-- Signers and quorum from the constructor arguments, confirmed by quorum(), signerSize() and signers(address) at the block; no UpdateSigner event changed them.
-- Who relies on it: no application. From every UlnConfigSet and DefaultUlnConfigsSet event of the LayerZero libraries 0xc02ab410, 0x245b6e8f, 0xbb2ea70c and 0xd231084b up to block 26,700,000, from an index of mainnet's logs: only the settings below ever named it, and each was replaced. The no-default checks read every default receive setting of ReceiveUln302 and ReceiveUln301, one per range of endpoint ids that holds them, by a helper put at an empty address; no other range up to 65,535 holds one.
-- Forge pair: quorumChangeAdmin signed by test keys set as signers by a state override, from an account with no role; then without the override.
-- Replaced settings: each UlnConfigSet event re-read, and the application's settings in both libraries re-read at the block.
+- Signers and quorum: constructor arguments, confirmed by quorum(), signerSize() and signers(address); no UpdateSigner event since.
+- Who relies on it: no application. From every UlnConfigSet and DefaultUlnConfigsSet event of the LayerZero libraries 0xc02ab410, 0x245b6e8f, 0xbb2ea70c and 0xd231084b, and every settings event of ReadLib1002 0x74f55bc2, up to block 26,700,000, from an index of mainnet's logs: only the settings above named it, all replaced. The no-default checks read every default receive setting of ReceiveUln302 and ReceiveUln301 by a helper put at an empty address (no other range of endpoint ids up to 65,535 holds one), no-default-read ReadLib1002's.
+- Forge pair: quorumChangeAdmin signed by test keys made signers by a state override, from an account with no role, then without it.
+- Settings: each event re-read, and each application's settings re-read at the block.
 
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-27: judgment written for issue #5902 (the census ruling on #5863: a verifier that no application names is filed, rated by design).
+- 2026-12-28: the read setting 0x04e051ff gave it and replaced, from parithosh's reading on #5937, added to the notes.

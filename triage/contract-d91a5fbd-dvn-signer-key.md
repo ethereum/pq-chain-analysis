@@ -147,6 +147,12 @@ checks:
   is: '0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e'
   says: "none of the 14 default receive settings of ReceiveUln301 for endpoint ids 28,500 to 30,999 names this verifier"
   for: [what, evidence-2, justification, notes]
+- id: "no-default-read"
+  call: "0x74f55bc2a79a27a0bf1d1a35db5d0fc36b9fdb9d"
+  data: "0x8eb0bf30000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000ffffffff"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000173272739bd7aa6e4e214714048a9fe69945305900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000db979d0a36af0525afa60fc265b1525505c55d79000000000000000000000000f4064220871e3b94ca6ab3b0cee8e29178bf47de0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the default read setting of ReadLib1002, which an application without its own gets, requires two other verifiers and names no optional one"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2b4e3-aa85-7355-94c4-5bc806382ab1"
   date: 2026-12-28
@@ -175,19 +181,17 @@ Rated MEDIUM by design ("A setting with nothing to switch to"; the census ruling
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 20,004 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,700,000: no answer
+- At block 26,700,000: 20,004 bytes of code; no EIP-1967, EIP-1822, beacon or ZeppelinOS slot, not an EIP-1167 clone, no DELEGATECALL and no upgrade selector; owner() and admin() give no answer
 - Sourcify and Routescan for 0xd91a5fbdcdb0e3479f02c657f6bee2f842454c7a: not verified
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Header facts: this address alone, at block 26,700,000. It is one of the 68 addresses that run code 0xd0ea859f.
 - Its runtime code hash equals that of 0x3b0531eb, a verified LayerZero verifier whose source the checks cite.
 - Signers and quorum from the constructor arguments, confirmed by quorum(), signerSize() and signers(address) at the block; no UpdateSigner event changed them.
-- Who relies on it: no application. From every UlnConfigSet and DefaultUlnConfigsSet event of the LayerZero libraries 0xc02ab410, 0x245b6e8f, 0xbb2ea70c and 0xd231084b up to block 26,700,000, from an index of mainnet's logs: none names it. The no-default checks read every default receive setting of ReceiveUln302 and ReceiveUln301, one per range of endpoint ids that holds them, by a helper put at an empty address; no other range up to 65,535 holds one.
+- Who relies on it: no application. From every UlnConfigSet and DefaultUlnConfigsSet event of the LayerZero libraries 0xc02ab410, 0x245b6e8f, 0xbb2ea70c and 0xd231084b, and every settings event of ReadLib1002 0x74f55bc2, up to block 26,700,000, from an index of mainnet's logs: none names it. The no-default checks read every default receive setting of ReceiveUln302 and ReceiveUln301 by a helper put at an empty address (no other range of endpoint ids up to 65,535 holds one), no-default-read ReadLib1002's.
 - Forge pair: quorumChangeAdmin signed by test keys set as signers by a state override, from an account with no role; then without the override.
 
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-27: judgment written for issue #5902 (the census ruling on #5863: a verifier that no application names is filed, rated by design).
+- 2026-12-28: ReadLib1002, the read library, added to the libraries the notes searched (parithosh's reading on #5937).

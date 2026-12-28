@@ -147,6 +147,34 @@ checks:
   is: '0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e'
   says: "none of the 14 default receive settings of ReceiveUln301 for endpoint ids 28,500 to 30,999 names this verifier"
   for: [what, evidence-2, justification, notes]
+- id: "no-default-read"
+  call: "0x74f55bc2a79a27a0bf1d1a35db5d0fc36b9fdb9d"
+  data: "0x8eb0bf30000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000ffffffff"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000173272739bd7aa6e4e214714048a9fe69945305900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000db979d0a36af0525afa60fc265b1525505c55d79000000000000000000000000f4064220871e3b94ca6ab3b0cee8e29178bf47de0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the default read setting of ReadLib1002, which an application without its own gets, requires two other verifiers and names no optional one"
+  for: [notes]
+- id: "approved-first"
+  logs: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  topic: "0x2cb0eed7538baeae4c6fde038c0fd0384d27de0dd55a228c65847bda6aa1ab56"
+  from: 26380162
+  to: 26380162
+  has: 487b3900b03e66d6171e3f8573544fb478be8dc2
+  says: "in block 26,380,162 this verifier approved a message in ReceiveUln302"
+  for: [notes]
+- id: "approved-last"
+  logs: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  topic: "0x2cb0eed7538baeae4c6fde038c0fd0384d27de0dd55a228c65847bda6aa1ab56"
+  from: 26691303
+  to: 26691303
+  has: 487b3900b03e66d6171e3f8573544fb478be8dc2
+  says: "in block 26,691,303 this verifier approved a message in ReceiveUln302"
+  for: [notes]
+- id: "approved-app"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000cd2eb13d6831d4602d80e5db9230a57596cdca6300000000000000000000000000000000000000000000000000000000000075e8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002d00000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000000400000000000000000000000006559ee34d85a88317bf0bfe307444116c631b67000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba50000000000000000000000000000000000000000000000000000000000000000"
+  says: "the receive setting of 0xcd2eb13d for endpoint 30184 requires four other verifiers and names no optional one"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2b4e3-aa85-7355-94c4-5bc806382ab1"
   date: 2026-12-28
@@ -175,19 +203,17 @@ Rated MEDIUM by design ("A setting with nothing to switch to"; the census ruling
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 20,004 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,700,000: no answer
+- At block 26,700,000: 20,004 bytes of code; no EIP-1967, EIP-1822, beacon or ZeppelinOS slot, not an EIP-1167 clone, no DELEGATECALL and no upgrade selector; owner() and admin() give no answer
 - Sourcify for 0x487b3900b03e66d6171e3f8573544fb478be8dc2: verified, name DVN
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Header facts: this address alone, at block 26,700,000. It is one of the 68 addresses that run code 0xd0ea859f.
 - Its runtime code hash equals that of 0x3b0531eb, a verified LayerZero verifier whose source the checks cite.
 - Signers and quorum from the constructor arguments, confirmed by quorum(), signerSize() and signers(address) at the block; no UpdateSigner event changed them.
-- Who relies on it: no application. From every UlnConfigSet and DefaultUlnConfigsSet event of the LayerZero libraries 0xc02ab410, 0x245b6e8f, 0xbb2ea70c and 0xd231084b up to block 26,700,000, from an index of mainnet's logs: none names it. The no-default checks read every default receive setting of ReceiveUln302 and ReceiveUln301, one per range of endpoint ids that holds them, by a helper put at an empty address; no other range up to 65,535 holds one.
+- Who relies on it: no application. From every UlnConfigSet and DefaultUlnConfigsSet event of the LayerZero libraries 0xc02ab410, 0x245b6e8f, 0xbb2ea70c and 0xd231084b, and every settings event of ReadLib1002 0x74f55bc2, up to block 26,700,000, from an index of mainnet's logs: none names it. It is at work all the same: from the same index, it approved 92 messages from endpoint 30184 to application 0xcd2eb13d, from block 26,380,162 to block 26,691,303. That application requires four other verifiers and names no optional one, so it does not rely on this one. The no-default checks read every default receive setting of ReceiveUln302 and ReceiveUln301 by a helper put at an empty address (no other range of endpoint ids up to 65,535 holds one), no-default-read ReadLib1002's.
 - Forge pair: quorumChangeAdmin signed by test keys set as signers by a state override, from an account with no role; then without the override.
 
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-27: judgment written for issue #5902 (the census ruling on #5863: a verifier that no application names is filed, rated by design).
+- 2026-12-28: its approvals for 0xcd2eb13d, from parithosh's reading on #5937, added to the notes.
