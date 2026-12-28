@@ -4,7 +4,7 @@ format: 2
 title: "Data committee contract with no members set yet"
 status: confirmed
 severity: LOW
-justification: "No member is set and no signature is needed; the owner can set members, whose ECDSA keys would then decide."
+justification: "No member is set and no signature is needed; only the owner can set members. No user waits on a signature here."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -100,6 +100,27 @@ checks:
   for:
   - notes
   - justification
+- id: "setup-owner"
+  call: "0x26dbad29188d5127f31f5a313b00f8faec1dcc30"
+  data: "0x078fba2a0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000178000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014cccccccccccccccccccccccccccccccccccccccc000000000000000000000000"
+  from: "0x9fe54e0b8e7b15f0e098f30e65e9b37f1eb36700"
+  is: "0x"
+  says: "the owner can install a committee"
+  for: [justification, action]
+- id: "setup-other"
+  call: "0x26dbad29188d5127f31f5a313b00f8faec1dcc30"
+  data: "0x078fba2a0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000178000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014cccccccccccccccccccccccccccccccccccccccc000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "another account cannot"
+  for: [justification, notes]
+- id: "verify-empty"
+  call: "0x26dbad29188d5127f31f5a313b00f8faec1dcc30"
+  data: "0xc7a823e0121212121212121212121212121212121212121212121212121212121212121200000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  is: "0x"
+  says: "a hash with no signature passes, so nobody waits for one"
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -112,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySignatures needs committee members; none is set, none required and the hash is of an empty list: dormant until the live owner sets one"
   claims: "4989acc4ae0035c6e6637b8caf69d2ae25894ffd8d47d3d12e17e0186d0f99ce"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds under the three conditions: no member and 0 required (members, required), only the owner can set one (setup-owner, setup-other), and verify-empty shows nobody waits."
+  claims: "e83d6bbc5cd6d312ae82ed06ff7024e697f96bda973a70d14e8ceb34e59e498f"
 related:
 - cdkdatacommittee-26dbad29-rotate-signer-before-migrating
 ---
@@ -129,7 +156,7 @@ This committee contract confirms that a network's data is available when enough 
 
 ### Mechanism
 
-The address is a transparent proxy for CDKDataCommittee. verifySignatures (lines 1308-1354) checks that the trailing address list hashes to the stored committeeHash, then recovers each of requiredAmountOfSignatures signatures with OpenZeppelin ECDSA.recover (ecrecover, line 574) and requires each recovered address to appear, in order, in that list. setupCommittee (lines 1259-1295, onlyOwner) replaces the members, the hash and the required count. At the block the owner is 0x9fe54e0b8e7b15f0e098f30e65e9b37f1eb36700, an account without code and with nonce 40; the committee has 0 members, requires 0 signatures, and committeeHash is the hash of empty bytes, so no member key is in use today. The owner can install a committee at any time. Rated LOW (exposure rubric): there is no key to forge at the block. The path is dormant at the block: with no member and no signature required there is no key to forge, until the owner, a live key account, installs a committee.
+The address is a transparent proxy for CDKDataCommittee. verifySignatures (lines 1308-1354) checks that the trailing address list hashes to the stored committeeHash, then recovers each of requiredAmountOfSignatures signatures with OpenZeppelin ECDSA.recover (ecrecover, line 574) and requires each recovered address to appear, in order, in that list. setupCommittee (lines 1259-1295, onlyOwner) replaces the members, the hash and the required count. At the block the owner is 0x9fe54e0b8e7b15f0e098f30e65e9b37f1eb36700, an account without code and with nonce 40; the committee has 0 members, requires 0 signatures, and committeeHash is the hash of empty bytes, so no member key is in use today. The owner can install a committee at any time. Rated LOW (exposure rubric; the three conditions for a closed path, the census on #5908): no member is set, only the owner can set one, and nobody is locked out, since a call with no signature passes. The path is dormant at the block: with no member and no signature required there is no key to forge, until the owner, a live key account, installs a committee.
 
 ### Checks
 
@@ -147,3 +174,4 @@ The address is a transparent proxy for CDKDataCommittee. verifySignatures (lines
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
 - 2026-12-24: confirmed by a second reader: the committee, its hash and the owner read at the block; LOW kept (exposure rubric, step 3: no key to forge at the block).
+- 2026-12-28: LOW kept under the three conditions for a closed path (the census on #5908): the reason now names the guard, who can lift it, and why nobody waits behind it.

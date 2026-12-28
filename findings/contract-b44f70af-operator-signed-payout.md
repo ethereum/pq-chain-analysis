@@ -2,7 +2,7 @@
 id: contract-b44f70af-operator-signed-payout
 format: 2
 title: One ECDSA operator key signs payouts from this USDT escrow
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: A forged operator key could sign payouts of the escrow's USDT; the fix is an upgrade its owner can make.
 category: quantum-exposure
@@ -228,13 +228,11 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-27
+- who: "parithosh:01a257b2-46d3"
+  date: 2026-12-26
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The operator signature alone releases the pool USDT (refused/accepted pair); the owner, a plain account, upgraded it on a fork and the forged order then failed; a new ECDSA signer does not help: one administrator: MEDIUM."
-  claims: "1cc8ade3114038e16f53c3dde46ec7f1400dfde36931ca4efc820f8cc1ed8796"
+  verdict: reported
+reviews: []
 related:
 - contract-f21c573e-rotate-signer-before-migrating
 - contract-eb0b1068-quote-signer
@@ -270,3 +268,4 @@ An EIP-1967 proxy (UUPS) whose implementation reads its config from slot 0. Entr
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000, from the lead #5641 left (#5737).
 - 2026-12-27: judgment written from disassembly, a trace on a fork and eth_call runs on the node; rated MEDIUM (exposure rubric, step 3: the fix is an upgrade by the config's owner). The same deployer's earlier escrow is contract-f21c573e (PQ-17, in fixed/) and its fee contract contract-eb0b1068 (PQ-4).
 - 2026-12-27: read again and confirmed for #5773, with the owner's upgrade run on a fork.
+- 2026-12-28: stamp removed (#5918).

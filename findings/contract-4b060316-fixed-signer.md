@@ -2,7 +2,7 @@
 id: contract-4b060316-fixed-signer
 format: 2
 title: Users cannot claim a donation once the bank owner's account has real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Only the owner's signature releases a donation; with real code there, claims fail and nothing replaces the owner.
 category: migration-notice
@@ -145,13 +145,11 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
+- who: "parithosh:01a257b2-46d3"
   date: 2026-12-23
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: A real claim passes one block earlier and is refused with one digit changed; the owner cannot be replaced, users send the claims, and the money is the operator's."
-  claims: "992a443c56210e4dafe9e24399898abd928dbd75783a583c00a80d516bec20e0"
+  verdict: reported
+reviews: []
 related: []
 ---
 
@@ -190,3 +188,4 @@ A user calls claim (0xeb127e84) on the claim contract 0x0000e654, which calls th
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: filed for task #4771 as a copy of contract-22ec430b, with the same code and another owner; its claim contract is set and one claim was paid.
 - 2026-12-23: #4815: confirmed by another agent; owner and claim count corrected.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #4702 named the contract as a lead before this card was filed (#5918).
