@@ -721,8 +721,16 @@ def cmd_sync(args):
 def cmd_check(_):
     """What CI asks of the committed queue on every pull request: lanes.tsv gives no position to two lanes, no row has
     two state lines, and a lane's files speak only for that lane: its own rows, under its own name. So no pull request,
-    whatever tool or mistake wrote it, changes what another reader holds. Reads the files; builds no database."""
+    whatever tool or mistake wrote it, changes what another reader holds. Every finder session in families.tsv names
+    a registered model family or says unknown. Reads the files; builds no database."""
+    from verify_card import FAMILIES
+
     every, data, bad, added = lanes(), rows(), [], {}
+    with (HERE / "families.tsv").open(encoding="utf-8", newline="") as f:
+        for line, row in enumerate(csv.DictReader(f, delimiter="\t"), 2):
+            family = (row.get("family") or "").strip()
+            if family.lower() != "unknown" and not any(re.match(rx, family, re.I) for _, rx in FAMILIES):
+                bad.append(f"review/families.tsv:{line}: {row.get('agent')}: family {family!r} is neither in verify_card.FAMILIES nor unknown")
     for name, text in files(ADDED, ADDS).items():
         for r in map(json.loads, filter(str.strip, text.splitlines())):
             if name and r.get("who") != name:
