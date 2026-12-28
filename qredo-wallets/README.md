@@ -1,6 +1,7 @@
 # Who holds a Qredo wallet's key
 
-Read on 2026-12-28 for #6123, from [Qredo's developer documentation](https://developers.qredo.com/concepts/protocol-key-concepts):
+Read on 2026-12-28 for #6123, from Qredo's developer documentation, as the Internet Archive
+kept it on [2024-11-05](https://web.archive.org/web/20241105035122/https://developers.qredo.com/concepts/protocol-key-concepts):
 
 > Multi-Party Computation (MPC) nodes are distributed across the Qredo network, working together to manage the
 > generation, storage, and usage of keys.
