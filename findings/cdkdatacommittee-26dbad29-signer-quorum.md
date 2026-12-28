@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Upgrade the committee to check post-quantum signatures before setting members."
+action: "Move both ownerships of the key 0x9fe54e0b, committee and proxy admin, to a post-quantum account; set no members before an upgrade."
 evidence_level: source
 checks:
 - id: "ecdsa"
@@ -121,6 +121,31 @@ checks:
   is: "0x"
   says: "a hash with no signature passes, so nobody waits for one"
   for: [what, justification, notes]
+- id: "owner-plain"
+  code: "0x9fe54e0b8e7b15f0e098f30e65e9b37f1eb36700"
+  is: empty
+  says: "the owner is an account with no code, one ECDSA key"
+  for: [action, notes]
+- id: "owner-hand"
+  call: "0x26dbad29188d5127f31f5a313b00f8faec1dcc30"
+  data: "0xf2fde38b0000000000000000000000002222222222222222222222222222222222222222"
+  from: "0x9fe54e0b8e7b15f0e098f30e65e9b37f1eb36700"
+  is: "0x"
+  says: "the owner can hand its role to another account"
+  for: [action, notes]
+- id: "owner-hand-other"
+  call: "0x26dbad29188d5127f31f5a313b00f8faec1dcc30"
+  data: "0xf2fde38b0000000000000000000000002222222222222222222222222222222222222222"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "caller is not the owner"
+  says: "another account cannot"
+  for: [notes]
+- id: "proxy-owner"
+  call: "0x2101245fde1760ebaaa27d2b4e918fc081bc1b01"
+  fn: "owner()(address)"
+  is: "0x9fe54e0b8e7b15f0e098f30e65e9b37f1eb36700"
+  says: "who owns the proxy admin, which can upgrade the committee"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -158,6 +183,8 @@ This committee contract confirms that a network's data is available when enough 
 
 The address is a transparent proxy for CDKDataCommittee. verifySignatures (lines 1308-1354) checks that the trailing address list hashes to the stored committeeHash, then recovers each of requiredAmountOfSignatures signatures with OpenZeppelin ECDSA.recover (ecrecover, line 574) and requires each recovered address to appear, in order, in that list. setupCommittee (lines 1259-1295, onlyOwner) replaces the members, the hash and the required count. At the block the owner is 0x9fe54e0b8e7b15f0e098f30e65e9b37f1eb36700, an account without code and with nonce 40; the committee has 0 members, requires 0 signatures, and committeeHash is the hash of empty bytes, so no member key is in use today. The owner can install a committee at any time. Rated LOW (exposure rubric; the three conditions for a closed path, the census on #5908): no member is set, only the owner can set one, and nobody is locked out, since a call with no signature passes. The path is dormant at the block: with no member and no signature required there is no key to forge, until the owner, a live key account, installs a committee.
 
+Who can reopen it: the owner 0x9fe54e0b, a plain account. Whoever derives its key can set members of their own, so the action moves the ownership (owner-hand). The same key owns the proxy admin, which can upgrade the committee (proxy-owner), so that ownership moves too.
+
 ### Checks
 
 - eth_getCode at block 26,700,000: 2,112 bytes
@@ -175,3 +202,4 @@ The address is a transparent proxy for CDKDataCommittee. verifySignatures (lines
 
 - 2026-12-24: confirmed by a second reader: the committee, its hash and the owner read at the block; LOW kept (exposure rubric, step 3: no key to forge at the block).
 - 2026-12-28: LOW kept under the three conditions for a closed path (the census on #5908): the reason now names the guard, who can lift it, and why nobody waits behind it.
+- 2026-12-28: the owner's plain key added to the action (the census's clarification of 05:04 UTC on #5908).
