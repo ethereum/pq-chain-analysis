@@ -4,7 +4,7 @@ format: 2
 title: Payy's retired Honk verifier can be re-enabled by the rollup's owner Safe
 status: candidate
 severity: LOW
-justification: 'Dormant: the owner Safe alone can re-enable it, and it can keep it off or replace it by a setting.'
+justification: "The rollup removed this verifier; only its owner Safe can add it back (addZkVerifier), and another one serves users."
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -265,6 +265,12 @@ reviews:
     Payy''s rollup 0x367c1eaf; the owner Safe 0x230dfb03 can re-add it with one addZkVerifier call, so it is dormant,
     not closed (AUTHOR.md lines 163-166); a forger also needs the prover''s and validators'' keys; the rollup holds
     710.76 USDC: LOW PQ-7 (candidate). Re-rated MEDIUM to LOW. A refuter agreed again.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The rollup refuses this verifier because it isn't listed; only its owner Safe can list one, and another verifier proves its blocks."
+  claims: "71869bb30b9c72ccc1847f1000ad8b3237755306e399f2972785798895e3da5c"
 related: []
 ---
 
@@ -293,3 +299,4 @@ RollupV1 (proxy 0x367c1eaf, implementation 0x7d8837b5) verifyRollup is onlyProve
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: LOW kept under the closed-path ruling (#5908): the rollup refuses a verifier it does not list, only its owner Safe can list one, and 0x14dacd53 proves its blocks, so nobody is stranded. Reason line reworded.

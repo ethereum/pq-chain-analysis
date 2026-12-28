@@ -4,8 +4,7 @@ format: 2
 title: Myria StarkEx data committee accepts ECDSA attestations quantum attackers forge
 status: confirmed
 severity: LOW
-justification: Forged attestations could hide batch data, but the exchange is frozen; Myria's governor must swap
-  verifiers first
+justification: "The exchange is frozen and refuses state updates; only Myria's governor can unfreeze it, and users exit by escape."
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
@@ -65,6 +64,46 @@ checks:
   for:
   - action
   - justification
+- id: verifier-of
+  call: "0x3071be11f9e92a9eb28f305e1fa033cd102714e7"
+  fn: "getRegisteredAvailabilityVerifiers()(address[])"
+  is: ["0x1e601435e181423e7a8430813d7500012a6169cb"]
+  says: "Myria's exchange takes its data attestations from this committee"
+  for: [what, notes]
+- id: frozen
+  call: "0x3071be11f9e92a9eb28f305e1fa033cd102714e7"
+  fn: "isFrozen()(bool)"
+  is: true
+  says: "the exchange is frozen"
+  for: [what, justification, notes]
+- id: no-update
+  call: "0x3071be11f9e92a9eb28f305e1fa033cd102714e7"
+  fn: "updateState(uint256[],uint256[])()"
+  args: [[], []]
+  reverts_with: "STATE_IS_FROZEN"
+  says: "a frozen exchange refuses every state update"
+  for: [justification, what, notes]
+- id: unfreeze-gov
+  call: "0x3071be11f9e92a9eb28f305e1fa033cd102714e7"
+  data: "0x7cf12b90"
+  from: "0xc49ec6bb817e17a9ca5b738ca330db403cc74245"
+  reverts_with: "UNFREEZE_NOT_ALLOWED_YET"
+  says: "the governor passes the caller check of unFreeze; the exchange's own delay still runs"
+  for: [justification, action, notes]
+- id: unfreeze-stranger
+  call: "0x3071be11f9e92a9eb28f305e1fa033cd102714e7"
+  data: "0x7cf12b90"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "ONLY_GOVERNANCE"
+  says: "another account cannot"
+  for: [justification, notes]
+- id: escape
+  call: "0x3071be11f9e92a9eb28f305e1fa033cd102714e7"
+  fn: "escape(uint256,uint256,uint256,uint256)()"
+  args: ["1", "1", "1", "1"]
+  reverts_with: "ESCAPE_LACKS_PROOF"
+  says: "while frozen, users can leave with a proof of their balance: escape refuses this call only for lack of one"
+  for: [justification, notes]
 sources:
 - study: top-callers-classification
   who: Review10 (source and on-chain review)
@@ -72,13 +111,19 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Myria's exchange is frozen and refuses state updates; only its governor can unfreeze it; users leave with escape, which needs no committee."
+  claims: "174fee34420650dcd0bc7fa9d5f0be62566181a818ce79ccb480878976781ffb"
 related: []
 ---
 
 ## What happens
 
-This committee registers a data availability fact for a claim hash once enough member ECDSA signatures recover to committee members. A quantum attacker who derives member keys could attest to data that is withheld, with the operator key also needed to use it.
+This committee registers a data availability fact for a claim hash once enough member ECDSA signatures recover to committee members. A quantum attacker who derives member keys could attest to data that is withheld, with the operator key also needed to use it. The exchange is frozen today.
 
 ## Evidence
 
@@ -90,7 +135,7 @@ This committee registers a data availability fact for a claim hash once enough m
 
 ### Mechanism
 
-verifyAvailabilityProof (lines 60-84) requires signaturesRequired 65-byte (r,s,v) entries (line 65). For each, ecrecover(claimHash, v, r, s) at line 76 must be a member (line 79) and addresses must be strictly increasing (line 80); then registerFact(claimHash) at line 83. Members and threshold are set only in the constructor (lines 31-41); there are no admin functions. StarkExchange updateState consumes this fact alongside a STARK fact, so forged attestations (plus the operator key) only enable withholding data, locking users out of the escape hatch. The exchange is currently frozen.
+verifyAvailabilityProof (lines 60-84) requires signaturesRequired 65-byte (r,s,v) entries (line 65). For each, ecrecover(claimHash, v, r, s) at line 76 must be a member (line 79) and addresses must be strictly increasing (line 80); then registerFact(claimHash) at line 83. Members and threshold are set only in the constructor (lines 31-41); there are no admin functions. StarkExchange updateState consumes this fact alongside a STARK fact, so forged attestations (plus the operator key) only enable withholding data, locking users out of the escape hatch. The exchange is frozen, and updateState reverts (frozen, no-update).
 
 ### Checks
 
@@ -102,3 +147,4 @@ verifyAvailabilityProof (lines 60-84) requires signaturesRequired 65-byte (r,s,v
 
 - 2026-11-17: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: LOW kept under the closed-path ruling (#5908): the exchange is frozen, only Myria's governor can call unFreeze, and users leave with escape, which needs no committee. The exchange was not checked on the card before.

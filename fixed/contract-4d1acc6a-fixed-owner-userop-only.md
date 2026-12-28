@@ -2,7 +2,7 @@
 id: contract-4d1acc6a-fixed-owner-userop-only
 format: 2
 title: A smart account locks once its fixed ECDSA owner's account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'Breaks only if the owner''s account takes real code; the owner can bundle its own operation, so its wallet vouches first.'
 category: migration-notice
@@ -38,24 +38,17 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-23
+- who: "parithosh:01a25f3a-cd7a"
+  date: 2026-12-19
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The owner cannot call execute; its real user operation fails when either signature is changed, so the owner's ECDSA signature is always needed, in validation; no function writes the owner again."
-  claims: "faf5c2c188b6929fa0497be0ad4000cc75e596688bb0c67a445db71ebab9504f"
+  verdict: reported
+  pattern: PQ-17
+reviews:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the owner signs the operation and can send EntryPoint v0.6 handleOps itself, so its own wallet runs first and vouches."
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-24
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The stored owner is the only signer and can send handleOps itself on EntryPoint v0.6, which takes a caller with code, so its wallet vouches first: covered."
-  claims: "3cf496c3587c576e69df8e5f1ac4727a5ece91873cd05d6ac19b03b39846646f"
 related: []
 checks:
 - id: owner
@@ -250,3 +243,4 @@ The address is an ERC1967Proxy (verified) whose implementation (unverified, 4,31
   is checked only in user-operation validation, and the owner cannot call the account directly.
 - 2026-12-23: #4797: confirmed by another agent; the open question is answered by the two changed-signature calls.
 - 2026-12-24: #5006: re-judged by the owner's self-bundling ruling of 2026-12-23 and moved to fixed/: the owner signs the operation and can send EntryPoint v0.6 handleOps itself, so its own wallet runs first and vouches.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #3706 named the contract as a lead before this card was filed (#5918).

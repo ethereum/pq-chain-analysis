@@ -3,8 +3,8 @@ id: contract-6815d23f-ed25519-certified-relay
 format: 2
 title: A cross-chain fact store trusts a committee of ECDSA keys
 status: confirmed
-severity: LOW
-justification: The check guards only a fact store no contract acts on, an auxiliary feature through which nothing can be taken.
+severity: MEDIUM
+justification: "Forged committee keys write false facts for any reader; the code can't change, so the fix is a new fact store."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last: 2026-12-07
-impact: liveness
-action: Move the committee to post-quantum signatures before any contract acts on these facts.
+impact: funds-loss
+action: "Deploy a fact store whose committee signs with a post-quantum scheme, and have every reader of these facts move to it."
 evidence_level: bytecode
 checks:
 - id: ed25519-lib
@@ -73,10 +73,7 @@ checks:
   bytecode: "0x6815d23f12d3fa2ddc0fccb95e0acbacab8ac6f2"
   has: 5369676e65722061646472657373206d69736d617463682e
   says: 'the contract compares each recovered signer with a bound address ("Signer address mismatch.")'
-  for:
-  - what
-  - evidence-1
-  - justification
+  for: [what, evidence-1, justification, action]
 - id: bindings
   tx: "0x653125ab119f51fbcf46bcbe7dc3b981f4b9afdf2fc1dd26bce4338680092b1f"
   ok: true
@@ -98,9 +95,7 @@ checks:
   code: "0x7d67a4613a9823858017c269b5ec1d096761b73f"
   is: empty
   says: the contract a certified fact names as its target has no code
-  for:
-  - notes
-  - justification
+  for: [notes]
 - id: lyquor-tag
   bytecode: "0x6815d23f12d3fa2ddc0fccb95e0acbacab8ac6f2"
   has: 6c7971756f725f72656d6f74655f65766d5f7631
@@ -114,6 +109,18 @@ checks:
   says: the same team set up its sibling contract 0x034e1443 with this address and sixteen Ed25519 identities
   for:
   - notes
+- id: no-upgrade
+  selector: "0x6815d23f12d3fa2ddc0fccb95e0acbacab8ac6f2"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the code has no upgrade function"
+  for: [justification, action, notes]
+- id: no-proxy
+  storage: "0x6815d23f12d3fa2ddc0fccb95e0acbacab8ac6f2"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "and it is no EIP-1967 proxy"
+  for: [justification, action, notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-09
@@ -132,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signer-check, bindings and facts-call show a secp256k1 committee check; it moves no value and target-empty shows no consumer, so LOW holds"
   claims: "7b7a5595f9611382f6d1ff00ae99d13b3137f13cad6a2636a1b74c5fd19938c2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Forged committee keys write false facts; the code has no upgrade path, so readers must move to a new store: MEDIUM. Impact funds-loss fits a false fact."
+  claims: "7cf4da8722f771241c307341c23b29c7360d7e252bdc1a47f1099a96a74e2e43"
 related: []
 ---
 
@@ -153,14 +166,15 @@ Unverified; read from heimdall 0.9.2 output and disassembly. 0xa7be2024 binds an
 ### Checks
 
 - Header facts at block 26,590,000: 13,618 bytes; not a proxy (no DELEGATECALL, no upgrade selector); `registerSource` is gated to 0x82144e00; unverified on Sourcify and Blockscout; holds no ETH and no priced token.
-- Readers: XATU traces from its creation (26,469,849) to 26,600,105 show only the 16 bindings (Multicall3), 5 `registerSource` calls, 1,563 `facts` calls from the relayer 0xf28f8a9a and 135 self-staticcalls; no contract calls or staticcalls it, and no contract created in that range embeds its address. The sampled fact names a target with no code.
-- Why it stays in scope: the team's sibling 0x034e1443 (string lyquor_sequence_backend) was set up with this address (tx 0x800fabde, block 26,469,854), and a committee-signed epoch payload sent to that sibling (tx 0x76aa9089, block 26,470,633) names it twice; the sibling executes committee-certified calls itself. Nothing on Ethereum acts on this store's facts today, so a forged quorum takes nothing through it: LOW, the row for a check that guards only an auxiliary feature.
+- Readers: traces from its creation to block 26,600,105 show only the 16 bindings (Multicall3), 5 `registerSource` calls, 1,563 `facts` calls from the relayer 0xf28f8a9a and 135 self-staticcalls; no contract calls or staticcalls it, and no contract created in that range embeds its address. The sampled fact names a target with no code.
+- Why it stays in scope: the team's sibling 0x034e1443 (string lyquor_sequence_backend) was set up with this address (tx 0x800fabde, block 26,469,854), and a committee-signed epoch payload sent to that sibling (tx 0x76aa9089, block 26,470,633) names it twice; the sibling executes committee-certified calls itself. No contract on Ethereum was found to act on its facts, which decides nothing: the store exists to be read. Rated MEDIUM (exposure rubric, step 3) like the light client teloslightclient-d6716330: its readers must move to a new store.
 - A removal as not affected was refused by a refuter (#1217): whether anything calls an address decides neither whether it has a finding nor its rating.
 - The vote threshold is not established.
 - Other addresses of the same registrar (0x06555306, 0x45cc82ca, 0x034e1443) are in use and are not filed.
 
 ### History
 
+- 2026-12-28: LOW to MEDIUM at step 3 (#5908): LOW had rested on no contract reading its facts. Impact is funds-loss: a forged fact is false, not missing.
 - 2026-12-10: checked by casparschwa (#1217): no Ethereum contract acts on its facts; rated LOW (step 3: the check guards only an auxiliary feature through which nothing can be taken). Confirmed.
 - 2026-12-10: checked by casparschwa (#1048): facts are signed by a committee of secp256k1 keys (Ed25519 only binds identities), so PQ-4 became PQ-5 and the text was corrected; no consumer was found. Stayed a candidate.
 - 2026-12-09: reported by CPerezz:01a257fe. Created at block 26,469,849, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.

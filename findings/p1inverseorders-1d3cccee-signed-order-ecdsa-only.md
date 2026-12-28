@@ -4,7 +4,7 @@ format: 2
 title: Retired dYdX perpetual's order filler accepts ECDSA-only maker signatures
 status: confirmed
 severity: LOW
-justification: A forged order could trade a maker's margin, but final settlement blocks all trades; only an upgrade reopens them.
+justification: "Final settlement blocks all trades; only the admin multisig can reopen them, by an upgrade, and users withdraw freely."
 category: quantum-exposure
 pattern: PQ-1
 study:
@@ -143,9 +143,7 @@ checks:
   line: 1525
   has: 'function withdrawFinalSettlement()'
   says: in final settlement each account withdraws its value by its own call, with no signature
-  for:
-  - what
-  - notes
+  for: [what, justification, notes]
 - id: setter
   source: '0xe883b3efdae637fc599b467478a23199778f2ccf'
   file: PerpetualV1.sol
@@ -199,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: An open order counts by ecrecover alone, but the perpetual is in final settlement: trade() reverts at the block and only an upgrade reopens it. LOW. Every check re-ran."
   claims: "41440e1dfd4b9f61efde64e8b2f73481c0d4f61db3a202c1e4fdda257ea8291a"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Final settlement refuses every trade, only the 2-signature admin can upgrade the perpetual, and users withdraw by their own call."
+  claims: "4acdbc213a1fde4b70b9eb8125b3d9b5483fad8deaad24c01ffd6a7fdd8c5410"
 related:
 - p1orders-3ea6f88e-signed-order-ecdsa-only
 - p1orders-ac14b70a-signed-order-ecdsa-only
@@ -234,3 +238,4 @@ Rating: (1) at the block nothing can be taken through the check; reopened, one m
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26650000.
 - 2026-12-17: filed for #3368; proposed LOW (dormant; one known operator).
 - 2026-12-27: second reading: every check re-ran, a refused trade added, and the settlement flag read again at block 26,718,316, still set; confirmed.
+- 2026-12-28: LOW kept under the closed-path ruling (#5908): final settlement refuses trades, only the proxy admin's multisig can upgrade the perpetual, and users withdraw by their own call. Reason line reworded.

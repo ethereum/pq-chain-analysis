@@ -3,8 +3,8 @@ id: contract-3762a79b-unidentified-1c6ad754-signer-key
 format: 2
 title: Paused LiquidityBank trusts one ECDSA verifying signer its owner can replace
 status: candidate
-severity: LOW
-justification: 'LOW: the live owner keeps it paused and can replace the verifying signer by one call.'
+severity: MEDIUM
+justification: "Paused, but nobody has shown that this strands no one; a new signer is one more ECDSA key, so the fix is an upgrade."
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -111,6 +111,28 @@ checks:
   says: the contract holds no ETH
   for:
   - what
+- id: usdc-out
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3762a79b34dfb6774cfd45dbf5fd9a2780873783"]
+  is: 0
+  says: "it holds no USDC at the block"
+  for: [justification, notes]
+- id: usdt-out
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3762a79b34dfb6774cfd45dbf5fd9a2780873783"]
+  is: 0
+  says: "it holds no USDT at the block"
+  for: [justification, notes]
+- id: usdc-in
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3762a79b34dfb6774cfd45dbf5fd9a2780873783"]
+  is: 20000000
+  at: 26153952
+  says: "while already paused it still held 20 USDC, which was then withdrawn, so the pause does not stop withdrawals"
+  for: [justification, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -157,6 +179,12 @@ reviews:
     signer after not-processed, reentrancy and not-paused gates; the contract is paused, and the live owner can
     replace the signer with setVerifyingSigner (owner-only, checked) and controls unpause: LOW. Re-rated MEDIUM
     to LOW (candidate: what a signed order releases rests on unverified code). Refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Paused, but its question whether that strands someone is open, so it counts as open; a new signer is one more ECDSA key and the fix is an upgrade: MEDIUM."
+  claims: "640c835b236d388a3346d9f5c1382344894d4660386496efe2d1dd3e6fda85e1"
 related: []
 ---
 
@@ -182,9 +210,12 @@ The proxy delegates to unverified implementation 0xab8a2cfc. The decompiled code
 
 ### Questions
 
+- Does the pause strand a user, for example one owed tokens or with an order open? Until that is answered the card is rated as if open: MEDIUM. If nobody is stranded, the pause makes it LOW.
 - Which selector performs the recovery and what exactly a signed order releases: the implementation is unverified.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: read under the closed-path ruling (#5908): the pause and its owner are checked, and no USDC or USDT is left inside; whether anybody is owed something is a question, so it stays a candidate.
+- 2026-12-28: LOW to MEDIUM (#5908), step 3: rated as if open while its question about the pause is unanswered.

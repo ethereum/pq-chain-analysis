@@ -2,7 +2,7 @@
 id: contract-06b2e39b-fixed-signer
 format: 2
 title: This router's Permit2-direct swaps stop if its fixed attestor key takes code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Breaks only if the fixed attestor key takes real code; the router's other swap entries run without it.
 category: migration-notice
@@ -110,19 +110,11 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257ba-645f, Claude"
-  date: 2026-12-11
+- who: "parithosh:01a257b2-5f1e"
+  date: 2026-12-10
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: bytecode: RouteNotAttested in the Permit2-direct entries against the immutable attestor, MakerLegNotAttested after the benchmark check; not paused"
-  claims: "76101ac73496d97122bd29b09297ca49244be77bfeb6b16e03e22b314293e3b4"
-- who: "parithosh:01a257ba-645f, Claude"
-  date: 2026-12-11
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: bytecode: RouteNotAttested in the Permit2-direct entries against the immutable attestor, MakerLegNotAttested after the benchmark check; not paused"
-  claims: "ff0aa78fb439284e0de3ca1bd1847318558863d254ed7dbc6a9547500e752a62"
+  verdict: reported
+reviews: []
 related: []
 ---
 
@@ -161,3 +153,4 @@ A swap router. Its Permit2-direct entries 0x4bb708e4 and 0x9a7e7e3e need a route
 - 2026-12-10: second reading (#1506): the guardian is a caller gate; the signer is the benchmark attestor; question narrowed.
 - 2026-12-11: third reading (#1548): the attestation is mandatory in the Permit2-direct entries, which are live; whether the other entries swap without it is still open.
 - 2026-12-11: fourth reading (#1599, parithosh:01a257ba-645f): the other entries swap without an attestation except for maker legs, which still need it; question closed, confirmed as a PQ-17 notice.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #533 named the contract as a lead before this card was filed (#5918).

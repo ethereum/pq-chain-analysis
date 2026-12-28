@@ -3,9 +3,8 @@ id: blockverifier-6150343e-groth16-verifier
 format: 2
 title: Loopring BlockVerifier checks Groth16 proofs that a quantum attacker could forge
 status: confirmed
-severity: LOW
-justification: 'Low: Loopring''s exchange no longer calls this verifier, so a forged proof releases nothing; no
-  action needed.'
+severity: MEDIUM
+justification: "Loopring shut the exchange, and nothing shows that everybody was repaid; opening it safely needs another verifier."
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -26,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+action: "Repay every account the payout left out, and check proofs with a post-quantum verifier if the exchange reopens."
 evidence_level: source
 checks:
 - id: c1
@@ -105,6 +105,52 @@ checks:
   says: Claimable transferOwnership is onlyOwner
   for:
   - evidence-3
+- id: exchange-impl
+  call: "0x0baba1ad5be3a5c0a66e7ac838a129bf948f1ea4"
+  fn: "implementation()(address)"
+  is: "0xb2de2bff671b03612a0fa3340e0e0ee7e1c0a388"
+  says: "the exchange proxy runs ProxyAdminExecutor 0xb2de2bff"
+  for: [what, justification, action, notes]
+- id: owner-only
+  source: "0xb2de2bff671b03612a0fa3340e0e0ee7e1c0a388"
+  file: "src/ProxyAdminExecutor.sol"
+  lines: [117, 125]
+  has: "if (msg.sender != owner) {"
+  says: "that contract runs only calls of the proxy's owner and has no block or proof function"
+  for: [justification, notes]
+- id: exchange-owner
+  call: "0x0baba1ad5be3a5c0a66e7ac838a129bf948f1ea4"
+  fn: "proxyOwner()(address)"
+  is: "0xdd2a08a1c1a28c1a571e098914ca10f2877d9c97"
+  says: "the proxy's owner, who alone can upgrade it, is the Safe 0xdd2a08a1"
+  for: [justification, action, notes]
+- id: owner-safe
+  call: "0xdd2a08a1c1a28c1a571e098914ca10f2877d9c97"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "that Safe needs 2 signatures"
+  for: [notes]
+- id: deposit-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x674bdf20a0f284d710bc40872100128e2d66bd3f"]
+  is: "0"
+  says: "no ETH is left in the exchange's deposit contract"
+  for: [justification, action, notes]
+- id: deposit-lrc
+  call: "0xbbbbca6a901c926f240b89eacb641d8aec7aeafd"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x674bdf20a0f284d710bc40872100128e2d66bd3f"]
+  is: 0
+  says: "no LRC is left there"
+  for: [justification, action, notes]
+- id: deposit-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x674bdf20a0f284d710bc40872100128e2d66bd3f"]
+  is: 0
+  says: "no USDC is left there"
+  for: [justification, action, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -118,13 +164,19 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Loopring's empty deposit contract doesn't show that everybody was repaid, so the closed path counts as open; reopening safely needs another verifier: MEDIUM."
+  claims: "d9ff0e7addfc7cac08f0a84ec159f34a18680a87ad89be2e117d6313029e5aac"
 related: []
 ---
 
 ## What happens
 
-BlockVerifier accepts a Loopring block proof when Groth16 pairing checks on BN254 pass. A quantum attacker who recovers the setup trapdoor could make a false proof pass these checks.
+BlockVerifier accepts a Loopring block proof when Groth16 pairing checks on BN254 pass. A quantum attacker who recovers the setup trapdoor could make a false proof pass these checks. Loopring's exchange no longer uses it.
 
 ## Evidence
 
@@ -136,16 +188,17 @@ BlockVerifier accepts a Loopring block proof when Groth16 pairing checks on BN25
 
 ### Mechanism
 
-verifyProofs (BlockVerifier.sol lines 1220-1252) loads the owner-registered Groth16 verification key for (blockType, blockSize, blockVersion) and calls Verify (ethsnarks, pairing precompile 8 near line 656) or BatchVerify (matter-labs). BatchVerify uses accumulate (ECMUL at lines 338 and 360, ECADD at line 368) and prepareBatches (line 400), with the pairing near line 516. The pairing equation is documented at lines 581-587. Soundness rests on BN254 discrete log and the trusted-setup trapdoor. The consumer was ExchangeV3 behind proxy 0x0baba1ad, which now points at the owner-only ProxyAdminExecutor and does not call verifyProofs.
+verifyProofs (BlockVerifier.sol lines 1220-1252) loads the owner-registered Groth16 verification key for (blockType, blockSize, blockVersion) and calls Verify (ethsnarks, pairing precompile 8 near line 656) or BatchVerify (matter-labs). BatchVerify uses accumulate (ECMUL at lines 338 and 360, ECADD at line 368) and prepareBatches (line 400), with the pairing near line 516. The pairing equation is documented at lines 581-587. Soundness rests on BN254 discrete log and the trusted-setup trapdoor. The consumer was ExchangeV3 behind proxy 0x0baba1ad, which now runs the owner-only ProxyAdminExecutor (exchange-impl, owner-only).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: Verifier holds no funds
 - Ruled out: Exchange proxy no longer submits blocks through this verifier
-- Ruled out: Funds left in the deposit contract depend on the Safe owners' keys, not this verifier
+- Rated MEDIUM (exposure rubric, step 3) as if open: the empty deposit contract (deposit-eth, deposit-lrc, deposit-usdc) shows only that the money left. Loopring's own notice (https://x.com/loopringorg/status/2072987477405835340, a reading) says it left out 8,122 smart-wallet positions, about $947,000, and balances under $10. lcpclient-21fd9803 is the same case.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: LOW kept under the closed-path ruling (#5908): the exchange no longer checks proofs, only Loopring's Safe can upgrade it, and its deposit contract holds no ETH, LRC or USDC, so keeping it shut strands nobody. Exchange and Safe are now checked.
+- 2026-12-28: LOW to MEDIUM (#5908), step 3: nothing shows that the closed exchange owes nobody, so it is rated as if open. An empty deposit contract does not show that, as the earlier line of this day said.
