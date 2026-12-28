@@ -242,6 +242,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validateOrder needs 4 registry validators; the registry refuses this unapproved endpoint, so orders revert until the owner multisig approves it"
   claims: "926f56f5e342036ca23cf85a1ee515ef9f8fcc41dc228e3b1ec9f07253d48165"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: '3-of-6' now backed: numConfirmationsRequired 3, six signer-role members read, execute gated by source; guard checks pass; LOW holds; only 'none waiting' is a skipped record"
+  claims: "26564c0ceec8d0237f5f730571f33c5daabbd0bba5d60d46fcb39675ecf0d971"
 related:
 - bridgeendpointwithswap-2df927f8-rotate-signer-before-migrating
 ---

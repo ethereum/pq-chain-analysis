@@ -240,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _validateOrder recovers each proof with ECDSA (328-332) and needs 4 validators; the registry refuses this endpoint (setOrderSent reverts ALX#400) and the 3-of-6 owner has not approved it"
   claims: "ad435e054892814a78fdeee65a735ab43253eaf2151f6e2b36fe994272dade1b"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: '3-of-6' now backed: numConfirmationsRequired 3, six signer-role members read, execute gated by source; the closed-path guard checks pass; LOW holds; only 'none waiting' is a skipped record"
+  claims: "0c287a9848071673d074c85c327c110e555d8265b6de292bd93fcd64b9cba631"
 related:
 - bridgeendpoint-84254da3-rotate-signer-before-migrating
 ---
