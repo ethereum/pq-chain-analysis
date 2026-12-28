@@ -76,6 +76,22 @@ checks:
   - what
   - justification
   - notes
+- id: pays-owner
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 26480267
+  to: 26480267
+  topics: ["0x000000000000000000000000bf2986970c77924cbdbd8699432ccbd55a307d68", "0x0000000000000000000000000ba6fdcd222c85bc45bbb0443f6c82780a47b9dc"]
+  count: 1
+  says: "the taker's USDC went straight to the owner's Safe in the signed call"
+  for: [notes]
+- id: holds-none
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe88fc588ea54cc568d263b2fb6934a20138346f3"]
+  is: 0
+  says: "the contract holds no USDC"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -129,14 +145,12 @@ Unverified code, read from the disassembly. The quote path hashes the quote, app
 - Ruled out: a setter for the signer: the address is a code constant (immutable), returned by 0xf413bdb3; no storage slot holds it.
 - Ruled out: an ERC-1271 path: the only comparison of the recovered address found is the EQ with the constant at 0x141e; no isValidSignature selector (0x1626ba7e) appears in the selector list.
 - Ruled out: a fixed gas amount to the precompile: the call passes GAS (all remaining gas).
-
-### Questions
-
-- Whether an owner-only function can settle a sale without a quote was not read from the bytecode; the unverified code keeps this a candidate.
-- Who holds the quote signer key and whose money the settlements move are not shown on chain.
+- Whose money: a signed quote moves the taker's own USDC straight to the owner's Safe in the taker's call (transaction 0x166cec9b…71de), and the contract keeps nothing. So a refused quote takes no payment and locks none.
+- Whether an owner-only function can settle a sale without a quote is not read. It would not change this finding, where a refusal costs only the quote.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: the open questions are answered from a settled quote (#6055).
