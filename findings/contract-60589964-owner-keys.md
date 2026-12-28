@@ -2,7 +2,7 @@
 id: contract-60589964-owner-keys
 format: 2
 title: "Three forged owner keys control the admin of a multisig wallet"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys upgrade the wallet it administers; its own owners are fixed, but it can hand that role to a new admin."
 category: quantum-exposure
@@ -162,7 +162,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 21 checks pass; the signed permit path (ecrecover, sender plus two, any destination) reaches the proxy's upgradeTo, and changeAdmin hands it on: a 3-of-4 fix, so MEDIUM holds."
+  claims: "da52289f110f1a28e72e718b30d4a6e78061e11eb20d31f64745d5f3cc9e3cec"
 related: []
 ---
 

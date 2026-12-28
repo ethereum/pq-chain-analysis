@@ -2,7 +2,7 @@
 id: multisigv1-26a59bae-owner-keys
 format: 2
 title: "A quantum attacker with three owner keys controls this multisig wallet"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move whatever it holds; the owners can replace themselves and hand over the proxy admin."
 category: quantum-exposure
@@ -164,7 +164,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Executes by ecrecover (not a msg.sender-only multisig); 3-of-4 owners with no code; replaceOwner and changeAdmin checked; MEDIUM fits; all 21 checks ok; value $0 sets nothing"
+  claims: "ca2aac26bea7a6dbce4e80640d59c9ded3ab57437154dca5dddce609d598c2c0"
 related: []
 ---
 
