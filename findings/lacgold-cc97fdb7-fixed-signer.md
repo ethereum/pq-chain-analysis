@@ -76,6 +76,7 @@ checks:
   for:
   - justification
   - what
+  - action
 - id: signer
   call: '0xcc97fdb74ba52351c893e301c9df207417721345'
   fn: presaleSigner()(address)
@@ -125,6 +126,7 @@ checks:
   says: setLaunchAt carries the onlyOwner modifier
   for:
   - what
+  - action
 - id: minter
   source: '0xcc97fdb74ba52351c893e301c9df207417721345'
   file: contracts/LACGold.sol
@@ -176,8 +178,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
-  claims: "7b9cbb0ce55469f1833e88a519fbb3b96656c4b16337f33b4bf3e6e1a408a760"
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code"
+  claims: "90228e9f21425bd771d7b122d2aa7047122f81e61519422c43ee720151d2f0ff"
 related: []
 ---
 

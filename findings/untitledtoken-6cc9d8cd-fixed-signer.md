@@ -40,6 +40,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - action
 - id: verify
   source: '0x6cc9d8cd5faab62a3249efab3e2f2d7c3147da24'
   file: UntitledToken.sol
@@ -70,6 +71,7 @@ checks:
   says: the owner switches the presale on or off
   for:
   - what
+  - action
 - id: premint-off
   call: '0x6cc9d8cd5faab62a3249efab3e2f2d7c3147da24'
   fn: premintEnabled()(bool)
@@ -84,6 +86,7 @@ checks:
   says: the public mint is open at the block
   for:
   - what
+  - action
 - id: owner
   call: '0x6cc9d8cd5faab62a3249efab3e2f2d7c3147da24'
   fn: owner()(address)
@@ -151,8 +154,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
-  claims: "167ddb2581d74e11e896a955d60260b58e3b0e7857a79616aed3bef88ba84cf8"
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code"
+  claims: "006d55227d6b800082bf354898152f2e3dd9f20b1815e4f5ae668821c486afa4"
 related: []
 ---
 

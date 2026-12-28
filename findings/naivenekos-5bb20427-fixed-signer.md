@@ -52,6 +52,7 @@ checks:
   has: _verifier = verifier;
   for:
   - what
+  - action
 - id: recover
   source: '0x5bb20427928dbd6f1235e656e136a50cf235bb65'
   file: contracts/NaiveNekos.sol
@@ -145,6 +146,7 @@ checks:
   has: function startPresale(uint256 price) external onlyOwner {
   for:
   - what
+  - action
 - id: startguard
   source: '0x5bb20427928dbd6f1235e656e136a50cf235bb65'
   file: contracts/NaiveNekos.sol
@@ -209,8 +211,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
-  claims: "6a9b0bbb52570b08adaaa81f91d5389e535c658e3c7221e25116fd45ca9a2f7b"
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code"
+  claims: "5b580756be659ba1f9d802dd0ca2d5fbd5596336d9de19d891a74b64e04c6d27"
 related: []
 ---
 

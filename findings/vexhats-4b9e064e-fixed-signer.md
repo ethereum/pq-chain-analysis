@@ -46,6 +46,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - action
 - id: recover
   source: '0x4b9e064ede895436f629c663038bb7fa5dc3f2f4'
   file: contracts/vex.sol
@@ -107,6 +108,7 @@ checks:
   says: setMaxSupply carries the onlyOwner modifier
   for:
   - what
+  - action
 - id: mintdef
   source: '0x4b9e064ede895436f629c663038bb7fa5dc3f2f4'
   file: contracts/vex.sol
@@ -156,8 +158,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
-  claims: "1062941cb8f741e4eedeaeb765becd20a146a531386f98e3aa4cbb2f786b6c85"
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code"
+  claims: "33e40712036da3be1dd96fea379eabab440b8c76bb47c148104013bd402028b9"
 related: []
 ---
 

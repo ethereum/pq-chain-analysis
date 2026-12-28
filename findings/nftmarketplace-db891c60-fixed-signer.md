@@ -66,6 +66,7 @@ checks:
   says: the constructor stores the signer
   for:
   - what
+  - action
 - id: signer
   call: '0xdb891c608eeb12c1a0842cb2a96bc58e65e5d971'
   fn: _admin()(address)
@@ -155,8 +156,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
-  claims: "3a3e2e14fbb367b0cbe689a55f1d0c6319b2e81d1e871c87e78650031bbfb5fd"
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code"
+  claims: "33d94ee0d424319240a4f0d6217628f9ce7c7bcd9f801bb6922b0bbe79a36cea"
 related: []
 ---
 

@@ -85,6 +85,7 @@ checks:
   - evidence-2
   - justification
   - what
+  - action
 - id: owner
   call: '0x5761b7b3e47bc3634c96889cc25cdceeccbeae0e'
   fn: owner()(address)
@@ -154,8 +155,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
-  claims: "6698a9a5351e47700283a3aaca10f12bc972d2dab59b3edd88955c026e6218b0"
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code"
+  claims: "1ab915760f8221f850bf701ed0043d91bbda43a753c82aa13a531c32656dfef4"
 related: []
 ---
 

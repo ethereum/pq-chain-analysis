@@ -45,6 +45,7 @@ checks:
   for:
   - justification
   - what
+  - action
 - id: mdecl
   source: '0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63'
   file: contracts/vouchers/Vouchers.sol
@@ -53,6 +54,14 @@ checks:
   says: the mint function's declaration
   for:
   - what
+- id: directmint
+  source: '0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63'
+  file: contracts/vouchers/Vouchers.sol
+  line: 166
+  has: ) public ownerOrMinter {
+  says: mint, which takes no signature, is open to the owner or a minter
+  for:
+  - action
 - id: rdecl
   source: '0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63'
   file: contracts/vouchers/Vouchers.sol
@@ -168,8 +177,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
-  claims: "5fa6e57aa606144e9e63cc43eb7e68b44098e1db70c4be21bb656803090d9c0f"
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code and the owner-or-minter mint"
+  claims: "9384043e7d8f67235c0a2fed0d9ac95a2fffd4c0aa24e1ce0c8ac7d5f4a957c9"
 related: []
 ---
 

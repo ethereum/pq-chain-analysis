@@ -78,6 +78,7 @@ checks:
   for:
   - justification
   - what
+  - action
 - id: signer-slot
   storage: '0xdde38ec15dc7d6f56c03c48b59b81fb53b89c4d3'
   slot: '0x1'
@@ -155,8 +156,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
-  claims: "390297c7f8058c66fc36ce7dc209bdff1f23d5ed1123e39f4e741821e948d6f7"
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code"
+  claims: "1a1f6f6fd51fca387383320fb80b83d1f997ced31a04f3042f76bdac3d28853f"
 related: []
 ---
 

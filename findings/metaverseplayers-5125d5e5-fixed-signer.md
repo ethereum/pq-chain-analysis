@@ -89,6 +89,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - action
 - id: signer-read
   call: '0x5125d5e55ff1f1e378c7d83db305b86719114b3d'
   fn: ALLOWLIST_SIGNER()(address)
@@ -125,6 +126,7 @@ checks:
   says: the signed mint requires salePaused to be false
   for:
   - what
+  - action
 - id: paused-read
   call: '0x5125d5e55ff1f1e378c7d83db305b86719114b3d'
   fn: salePaused()(bool)
@@ -191,8 +193,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
-  claims: "3b45057a04050253a0ecc38eff3df5619c764899458b63672df2a7b513d583fd"
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code"
+  claims: "ba96b6db9c9a986c1334fe4f8fdcc8ba34fb9a888c1af50525dd19a73b43d1a9"
 related: []
 ---
 

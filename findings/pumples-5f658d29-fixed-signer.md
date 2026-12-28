@@ -95,6 +95,7 @@ checks:
   for:
   - justification
   - what
+  - action
 - id: ctor-pub
   source: '0x5f658d29a3b03cf70f04cdd8e44bd0b168885cfe'
   file: Pumples.sol
@@ -104,6 +105,7 @@ checks:
   for:
   - justification
   - what
+  - action
 - id: enum
   source: '0x5f658d29a3b03cf70f04cdd8e44bd0b168885cfe'
   file: Pumples.sol
@@ -273,8 +275,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
-  claims: "9582aa5df6be2e8fee47aa1bdbe68de872084c089ea1dd809b0b0d8756846acf"
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code"
+  claims: "a9535490e17c85ae678cb7f63fb17fb704ace79feb132bb82d930a7300dde920"
 related: []
 ---
 

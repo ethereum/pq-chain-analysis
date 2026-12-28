@@ -57,6 +57,7 @@ checks:
   for:
   - justification
   - what
+  - action
 - id: mintfn
   source: '0x54bb8f434abfab88726abb60aa928151c7517ca9'
   file: contracts/MasterchefMasatoshiJuniorX.sol
@@ -115,6 +116,7 @@ checks:
   says: changeMintStatus is guarded by onlyOwner
   for:
   - what
+  - action
 - id: "who-sends"
   source: "0x54bb8f434abfab88726abb60aa928151c7517ca9"
   file: "contracts/MasterchefMasatoshiJuniorX.sol"
@@ -161,8 +163,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
-  claims: "3e482abbd647ce44ff319b6eea2895e113474a8e9f175d3d43ec395183407018"
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code"
+  claims: "bd272552b100a07f9153306d16141e4b89a726707d1f8de3cc24a2e194c37cb4"
 related: []
 ---
 
