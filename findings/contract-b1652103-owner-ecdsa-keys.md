@@ -2,9 +2,9 @@
 id: contract-b1652103-owner-ecdsa-keys
 format: 2
 title: "One forgeable signer key can cancel changes to a timelock"
-status: candidate
+status: confirmed
 severity: LOW
-justification: "Nothing can be taken: one forged key only cancels scheduled calls, and the role can go to a new multisig."
+justification: "Nothing can be taken: one forged key only cancels scheduled calls, and the timelock's bypasser moves the role at once."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Give the canceller role to a multisig that checks post-quantum signatures, then revoke this one."
+action: "Have the timelock's bypasser give the canceller role to a multisig that checks post-quantum signatures, and revoke this one."
 evidence_level: executed
 checks:
 - id: same-code
@@ -143,6 +143,27 @@ checks:
   is: 1
   says: "how many accounts hold the admin role"
   for: [notes]
+- id: bypasser-live
+  call: "0x401460d5298e12aa5e45ed753eaa98264304b066"
+  fn: getRoleMember(bytes32,uint256)(address)
+  args: ["0xa1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d", 0]
+  is: "0x38ffb921c565bbab07cabaa0d6184b7ae8eb9828"
+  says: "the timelock's bypasser is the multisig 0x38ffb921c565bbab07cabaa0d6184b7ae8eb9828"
+  for: [justification, action, notes]
+- id: bypass-revokes
+  call: "0x401460d5298e12aa5e45ed753eaa98264304b066"
+  data: "0x0db866b1000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000401460d5298e12aa5e45ed753eaa98264304b066000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000044d547741ffd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783000000000000000000000000b1652103c9462769cf9ec2a3f9d05983cc97cf1a00000000000000000000000000000000000000000000000000000000"
+  from: "0x38ffb921c565bbab07cabaa0d6184b7ae8eb9828"
+  is: "0x"
+  says: "the bypasser revokes this multisig's canceller role in one call, with nothing scheduled for a canceller to cancel"
+  for: [justification, action, notes]
+- id: bypass-stranger
+  call: "0x401460d5298e12aa5e45ed753eaa98264304b066"
+  data: "0x0db866b1000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000401460d5298e12aa5e45ed753eaa98264304b066000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000044d547741ffd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783000000000000000000000000b1652103c9462769cf9ec2a3f9d05983cc97cf1a00000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "the same call from another account is refused"
+  for: [justification, action]
 - id: owner
   call: "0xb1652103c9462769cf9ec2a3f9d05983cc97cf1a"
   fn: owner()(address)
@@ -160,7 +181,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setRoot recovers with ECDSA (ManyChainMultiSig.sol:220); the wallet is only canceller (acts cancels one op); its live bypasser revokes it in one call, a stranger's call reverts"
+  claims: "6e307085207588819d9ada7f49876214f9eb435bc36832d7c860c23129a79aa7"
 related: []
 ---
 
@@ -178,7 +205,7 @@ This multisig can cancel the calls a timelock has scheduled, and nothing else. O
 
 ### Mechanism
 
-setRoot (ManyChainMultiSig.sol 195) checks the signers' ECDSA signatures over a Merkle root of calls that any account may submit; execute (340) runs them. Quorums: group 0 needs 1; group 1 needs 1 (parent 0). The least that passes is 1 signature, in group 1. At timelock 0x401460d5298e12aa5e45ed753eaa98264304b066 the multisig is canceller. Its least delay is 1800 seconds. cancel removes a scheduled operation; it starts none. Rated LOW (exposure rubric) as one wallet: nothing can be taken through it.
+setRoot (ManyChainMultiSig.sol 195) checks the signers' ECDSA signatures over a Merkle root of calls that any account may submit; execute (340) runs them. Quorums: group 0 needs 1; group 1 needs 1 (parent 0). The least that passes is 1 signature, in group 1. At timelock 0x401460d5298e12aa5e45ed753eaa98264304b066 the multisig is canceller. Its least delay is 1800 seconds. cancel removes a scheduled operation; it starts none. Its bypasser is the multisig 0x38ffb921c565bbab07cabaa0d6184b7ae8eb9828; a bypass runs its batch in the same call, with nothing scheduled, so this canceller cannot stop a handover of its role. Rated LOW (exposure rubric) as one wallet: nothing can be taken through it.
 
 ### Checks
 
@@ -198,3 +225,4 @@ setRoot (ManyChainMultiSig.sol 195) checks the signers' ECDSA signatures over a 
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: judgment and checks written for #5795 from this wallet's own state.
+- 2026-12-28: confirmed by CPerezz:lead-01a252b1 (#5875). The justification and action now name the bypasser: handing this role on through the schedule is a call this canceller could cancel, and a bypass is not (the census test, 2026-12-28).
