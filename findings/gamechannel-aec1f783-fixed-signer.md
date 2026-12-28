@@ -291,6 +291,15 @@ checks:
   - what
   - justification
   - notes
+- id: "exit"
+  source: "0xaec1f783b29aab2727d7c374aa55483fe299fefa"
+  file: "GameChannel.sol"
+  line: 985
+  has: "require(game.status == GameStatus.USER_INITIATED_END, \"inv status\");"
+  says: "after the timeout the player closes its game by its own call, with no signature: userForceGameEnd"
+  for:
+  - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -330,6 +339,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Players bring the key's signature and lose new games and their signed exit; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
   claims: "6300de864d0d9de76eaf837cfcf4edef2c1d00e24f742392c910b111bd9a6dde"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Players lose new games and the signed exit; they can still end a game by their own calls after the timeout, shown by the exit check"
+  claims: "7321c427d7cd688c824ef26cee897cc1e2ef64513fc106f151e763d898277671"
 related: []
 ---
 
@@ -364,3 +379,4 @@ verify (lines 677-688) splits the signature, calls ecrecover and requires the re
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: added the check that shows the way out that needs no signature (#6011).

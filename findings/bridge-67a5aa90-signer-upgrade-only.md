@@ -182,6 +182,15 @@ checks:
   - what
   - justification
   - notes
+- id: "exit"
+  source: "0x684d162a0ff24d13dd1a014dc7609d56fdd84160"
+  file: "contracts/Bridge.sol"
+  line: 404
+  has: ") external onlyOwner {"
+  says: "fundsOut, the payout to a user, is the owner's direct call and checks no signature"
+  for:
+  - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -224,6 +233,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bridge users bring the key's signature and lose the deposit; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
   claims: "24a8cd8c628237a6004bad8d54ca0bd9893ae69c57181269e803c97a2ca55c1e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bridge users lose the signed deposit; payouts are the owner's direct call with no signature, shown by the exit check"
+  claims: "db067f851a09ec1139740349d3c6b33c8ff96380922d1725ee9a3cc04f82f819"
 related: []
 ---
 
@@ -256,3 +271,4 @@ fundsIn and fundsInBurn call _fundsInCommonOperations, which calls _checkBridgeI
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: added the check that shows the way out that needs no signature (#6011).

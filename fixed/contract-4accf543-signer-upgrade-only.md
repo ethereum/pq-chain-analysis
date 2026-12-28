@@ -4,7 +4,8 @@ format: 2
 title: Token claims stop if the claim signer's account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; only an upgrade replaces it.'
+justification: Works until the claim signer's account takes real code; then only a proxy upgrade can replace that
+  key.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,7 +26,6 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-unfixed: third-party
 action: Upgrade the proxy to a new claim signer before the current signer's account takes real code.
 evidence_level: bytecode
 checks:
@@ -174,15 +174,6 @@ checks:
   says: in the cited claim's block the proxy transferred 2,300,000 TUNE to the claimer
   for:
   - what
-- id: "who-sends"
-  tx: "0x924615760cc083af1a37a5943c55839ed97786ed67382134c85d9f09460d5ee5"
-  to: "0x4accf5437b02acacfa738f1eca8db7c684f8082d"
-  ok: true
-  says: "an account other than the key sent this signed call, and it succeeded"
-  for:
-  - what
-  - justification
-  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -214,18 +205,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claim recovers via precompile 1 and reverts \"Invalid sign\" unless it matches slot-2 signer; bytecode writes slot 2 only in the initializer (other SSTOREs: slots 3, 4, 7, maps); ProxyAdmin can upgrade"
   claims: "686c0ff39f78f4d37ff21cbcb2121f81deee15029934e66d2d2b75d1b5f2bdff"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the claim; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
-  claims: "2503296c47ade29b276ec2e2d8a4ae80f0adf47198bbd818062b4416b38d92cb"
 related: []
 ---
 
 ## What happens
 
-This contract pays out claims that carry an ECDSA signature from one signer, set when the proxy was initialized. If that signer's account takes real code, claims revert until the proxy is upgraded. Claimants cannot make it vouch; an EIP-7702 delegation keeps working.
+This contract pays out claims that carry an ECDSA signature from one signer, set when the proxy was initialized. If that signer's account takes real code, claims revert until the proxy is upgraded; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -237,7 +222,7 @@ This contract pays out claims that carry an ECDSA signature from one signer, set
 
 ### Mechanism
 
-Unverified implementation 0x4ca1…7e6b behind an EIP-1967 transparent proxy. The claim function (selector 0xa4b5f564) reads the signer from slot 2 shifted by 16 bits (offset 0x996), calls the helper at 0x0da8 (also exposed as isValidSign(bytes,bytes32,address), 0xb90e450b), which hashes the claim, calls the ecrecover precompile with all remaining gas (offset 0x16e8 to 0x16fe) and compares the result; a mismatch reverts with "Invalid sign" (0x9cd). The claim then checks claim id and hash not used, the deadline, the contract's token and ETH balances and the pause flag (slot 7), and pays out. signerAddress() returns the same slot-2 value. The only SSTOREs to slot 2 are in the initializer (0x6a3 to 0x72b, guarded by "Initializable: contract is already initialized"); the other setters write slot 3 (setDepositAddress), slot 4 (setCommitToken) and slot 7 (setPause). Slot 2 holds the signer with the initialized flag set. AccessControl roles (grantRole, revokeRole) gate the admin setters and withdrawals only; they do not change the signer. The ProxyAdmin 0xcc9f…dd8b (upgrade, upgradeAndCall) is owned by 0x87ff…a6aa, an account without code at nonce 19, which also holds DEFAULT_ADMIN_ROLE. Amended text: claimants need the key's signature and lose the claim when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+Unverified implementation 0x4ca1…7e6b behind an EIP-1967 transparent proxy. The claim function (selector 0xa4b5f564) reads the signer from slot 2 shifted by 16 bits (offset 0x996), calls the helper at 0x0da8 (also exposed as isValidSign(bytes,bytes32,address), 0xb90e450b), which hashes the claim, calls the ecrecover precompile with all remaining gas (offset 0x16e8 to 0x16fe) and compares the result; a mismatch reverts with "Invalid sign" (0x9cd). The claim then checks claim id and hash not used, the deadline, the contract's token and ETH balances and the pause flag (slot 7), and pays out. signerAddress() returns the same slot-2 value. The only SSTOREs to slot 2 are in the initializer (0x6a3 to 0x72b, guarded by "Initializable: contract is already initialized"); the other setters write slot 3 (setDepositAddress), slot 4 (setCommitToken) and slot 7 (setPause). Slot 2 holds the signer with the initialized flag set. AccessControl roles (grantRole, revokeRole) gate the admin setters and withdrawals only; they do not change the signer. The ProxyAdmin 0xcc9f…dd8b (upgrade, upgradeAndCall) is owned by 0x87ff…a6aa, an account without code at nonce 19, which also holds DEFAULT_ADMIN_ROLE.
 
 ### Checks
 
@@ -253,4 +238,3 @@ Unverified implementation 0x4ca1…7e6b behind an EIP-1967 transparent proxy. Th
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).

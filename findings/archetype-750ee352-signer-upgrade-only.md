@@ -301,6 +301,15 @@ checks:
   - what
   - justification
   - notes
+- id: "exit"
+  source: "0x6aad73c8ca98b8e34f314f74875f88f9bdbee339"
+  file: "contracts/ArchetypeLogic.sol"
+  line: 358
+  has: "wad = _affiliateBalance[msgSender][tokenAddress];"
+  says: "a referrer withdraws its own balance by its own call, with no signature"
+  for:
+  - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -330,6 +339,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the referral mint; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
   claims: "7cc11e5950fc99697c62a4ed69906bef69a8a4cd89e2ab13d0951af155afb0b1"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers lose the referral mint; owner, platform and referrers withdraw their balances with no signature, shown by the exit check"
+  claims: "fbddde0c15a0c5dc7de1d3ca68f196d19105a1f9b3d96fb23fc17bc9c757420b"
 related: []
 ---
 
@@ -347,7 +362,7 @@ Mondo Megabits, an NFT collection, accepts a mint that names a referrer only if 
 
 ### Mechanism
 
-The proxy (EIP-1967, admin 0xcaf4…c0cd) runs Archetype 0x6aad…f339, which calls the linked library ArchetypeLogic 0x3651…32f0. mint/mintTo call validateMint; when the affiliate argument is non-zero, validateMint calls validateAffiliate(affiliate, signature, config.affiliateSigner), which recovers the signer of the eth-signed hash of the affiliate address with solady ECDSA.recover (all remaining gas to the precompile) and reverts InvalidSignature unless it equals config.affiliateSigner. initialize (initializer, already run: slot 0 is 1) is the only writer of config.affiliateSigner and requires it non-zero, so an empty recovery never matches. No setter writes it; only an upgrade by the ProxyAdmin (owner EOA 0x8e94…e86b, nonce 68) can change it. At the block the affiliate signer 0x1f28…9383 is an EOA with nonce 1; public invite key 0 is open (0.15 ETH, start 2023-10-09, no end, list supply 414 of 1,836; total supply 1,361 of 3,000). With a referrer, the buyer gets a 10% discount and the referrer 20% of the price, credited to its balance. The contract holds owner and platform balances (1.275 ETH) plus affiliate credits. Owner is the platform constant 0x86b8…847b. Amended text: buyers need the key's signature and lose the referral mint when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+The proxy (EIP-1967, admin 0xcaf4…c0cd) runs Archetype 0x6aad…f339, which calls the linked library ArchetypeLogic 0x3651…32f0. mint/mintTo call validateMint; when the affiliate argument is non-zero, validateMint calls validateAffiliate(affiliate, signature, config.affiliateSigner), which recovers the signer of the eth-signed hash of the affiliate address with solady ECDSA.recover (all remaining gas to the precompile) and reverts InvalidSignature unless it equals config.affiliateSigner. initialize (initializer, already run: slot 0 is 1) is the only writer of config.affiliateSigner and requires it non-zero, so an empty recovery never matches. No setter writes it; only an upgrade by the ProxyAdmin (owner EOA 0x8e94…e86b, nonce 68) can change it. At the block the affiliate signer 0x1f28…9383 is an EOA with nonce 1; public invite key 0 is open (0.15 ETH, start 2023-10-09, no end, list supply 414 of 1,836; total supply 1,361 of 3,000). With a referrer, the buyer gets a 10% discount and the referrer 20% of the price, credited to its balance. The contract holds owner and platform balances (1.275 ETH) plus affiliate credits; each withdraws its own with withdrawTokens, with no signature. Owner is the platform constant 0x86b8…847b. Amended text: buyers need the key's signature and lose the referral mint when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -358,10 +373,10 @@ The proxy (EIP-1967, admin 0xcaf4…c0cd) runs Archetype 0x6aad…f339, which ca
 - Ruled out: a fixed gas amount: solady ECDSA.recover passes gas() to the precompile.
 - Ruled out: a direct path to credit a referrer without the signature: any non-zero affiliate goes through validateAffiliate; a mint without a referrer still works, so only the referral feature stops.
 - Ruled out: a rechecked signature that someone relied on for funds: a referral signature only grants a discount and a commission on future mints; nothing already paid depends on it.
-- Ruled out: key unset or already code: config() returns 0x1f28…9383 and its code is empty at the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: added the check that shows the way out that needs no signature (#6011).

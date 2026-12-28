@@ -4,7 +4,8 @@ format: 2
 title: Backtest oracle's fixed Atlas signer must not move to real code
 status: confirmed
 severity: INFORMATIONAL
-justification: 'If the key takes real code, strategy owners lose the signed price and can''t make it vouch; nothing replaces it.'
+justification: Works until the Atlas signer moves to real code; the signer is a constant, so only a new deployment
+  replaces it.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,7 +25,6 @@ value:
 activity:
   txs_90d: 36
 impact: liveness
-unfixed: third-party
 action: Deploy a version that reads the Atlas signer from storage before that signer moves its account to real code.
 evidence_level: source
 checks:
@@ -94,16 +94,6 @@ checks:
   says: the signer is an account with no code
   for:
   - what
-- id: "who-sends"
-  source: "0xed3309a515ca607c4687f096d6e60e639e03d793"
-  file: "contracts/VerifiableBacktestOracleV2.sol"
-  line: 158
-  has: "require(agentIdentity.getAgentByAddress(msg.sender) != 0, \"Must register agent before committing\");"
-  says: "commitStrategy acts for its sender: strategy owners send it with the signature"
-  for:
-  - what
-  - justification
-  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -129,18 +119,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ATLAS_SIGNER is a constant (VerifiableBacktestOracleV2.sol:23,124); commit/attest always authenticate via raw ecrecover that reverts on empty result; no setter or ERC-1271 path."
   claims: "b2b4ca94f42271a8b917a55360390189f79d35452bc274a6fb36e03bd556594c"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Strategy owners bring the key's signature and lose the signed price; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "dad1d189711f60ed1baab36bbef6d7a82174394ad185aa4d3144d02bdfefcb28"
 related: []
 ---
 
 ## What happens
 
-The oracle needs an Atlas-signed price payload to commit a strategy or attest a result. It accepts one signer, written into the code. If that account takes real code, both calls revert. Strategy owners cannot make it vouch; an EIP-7702 delegation keeps working.
+The oracle needs an Atlas-signed price payload to commit a strategy or attest a result. It accepts one signer, written into the code. If that account takes real code, both calls revert; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -151,7 +135,7 @@ The oracle needs an Atlas-signed price payload to commit a strategy or attest a 
 
 ### Mechanism
 
-commitStrategy and revealAndAttest both call _getVerifiedFeedDataLenient, which unpacks the trailing payload (reverts without the magic marker), recovers the signer with ecrecover and reverts unless it equals the constant ATLAS_SIGNER. 'Lenient' covers only a missing feed id. Under EIP-8151 ecrecover returns nothing for an account with real code, so both calls revert. No setter exists for the signer; the owner can only add attestors. slashExpired still pays pending bonds to the owner after the grace period. Amended text: strategy owners need the key's signature and lose the signed price when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+commitStrategy and revealAndAttest both call _getVerifiedFeedDataLenient, which unpacks the trailing payload (reverts without the magic marker), recovers the signer with ecrecover and reverts unless it equals the constant ATLAS_SIGNER. 'Lenient' covers only a missing feed id. Under EIP-8151 ecrecover returns nothing for an account with real code, so both calls revert. No setter exists for the signer; the owner can only add attestors. slashExpired still pays pending bonds to the owner after the grace period.
 
 ### Checks
 
@@ -164,4 +148,3 @@ commitStrategy and revealAndAttest both call _getVerifiedFeedDataLenient, which 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).

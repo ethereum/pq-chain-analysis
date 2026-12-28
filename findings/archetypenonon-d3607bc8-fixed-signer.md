@@ -166,6 +166,15 @@ checks:
   - what
   - justification
   - notes
+- id: "exit"
+  source: "0xd3607bc8c7927b348bac50dc224c28e3ce933ca6"
+  file: "contracts/Nonon/ArchetypeNononLogic.sol"
+  line: 354
+  has: "wad = _affiliateBalance[msgSender][tokenAddress];"
+  says: "a referrer withdraws its own balance by its own call, with no signature"
+  for:
+  - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -201,6 +210,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the referral mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
   claims: "7705edf93727f224a2006a4b9e213d94fec595cc9343bab40e40f29d2926a06e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers lose the referral mint; owner, platform and referrers withdraw their balances with no signature, shown by the exit check"
+  claims: "7064fe13626c19bd9902789eb8c829d3e46b1ee815d351ae8f3613a23a674231"
 related: []
 ---
 
@@ -234,3 +249,4 @@ mint and mintTo call ArchetypeNononLogic.validateMint (a linked library run with
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: added the check that shows the way out that needs no signature (#6011).
