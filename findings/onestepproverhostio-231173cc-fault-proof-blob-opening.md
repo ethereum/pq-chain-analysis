@@ -2,7 +2,7 @@
 id: onestepproverhostio-231173cc-fault-proof-blob-opening
 format: 2
 title: Arbitrum-stack chain disputes can be won on a forged blob opening
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "A forged blob also needs a batch poster's key; only the owner's upgrade makes the inbox refuse blobs."
 category: classical-exposure
@@ -180,19 +180,11 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
+- who: "parithosh:01a25796"
   date: 2026-12-25
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Walk, 1,127 calldata batches, poster and validator keys, the pause and the 23.5966 ETH release re-read and re-run. A poster key can add a blob; only an owner upgrade refuses blobs: MEDIUM."
-  claims: "5aeba81e7f9340c7e66af4f2a8c8b2cc4185c95895d3be12f8c92534e91c39b2"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the poster can be removed, but the rollup is paused, so nothing settles; the release and the poster key check re-run."
-  claims: "8d0d1473bd7d2b1f2499d81573b6bfc80f4bb6efb94cbae949ba7b1b0a667829"
+  verdict: reported
+reviews: []
 related: []
 ---
 
@@ -231,3 +223,4 @@ What a win releases (simulated): with one false send root in the outbox, one wit
 - 2026-12-25: #5428: confirmed by a second reader: every chain walked again and its batches recounted. Valued as escrow (was 0, held), the release simulated, the poster and the pause named as guards; LOW to MEDIUM: a blob path that only an upgrade closes.
 - 2026-12-25: #5428: checked against the lead's test for stopped chains (#209, 21:04): MEDIUM stands, the rollup is paused. Guards corrected.
 - 2026-12-26: MEDIUM confirmed (the owner, 2026-12-26): calldata is no fix.
+- 2026-12-28: a candidate again, our stamp removed (#5918).

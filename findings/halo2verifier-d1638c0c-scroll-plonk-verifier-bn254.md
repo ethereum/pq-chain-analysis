@@ -4,7 +4,7 @@ format: 2
 title: Retired Scroll BN254 verifier the Scroll Safe could route batches to again
 status: candidate
 severity: LOW
-justification: 'Dormant: one Scroll Safe, via a zero-delay timelock, can route batches here again or pause.'
+justification: "No live batch version routes proofs here; only the Scroll Safe can, with updateVerifier through its timelock."
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -431,6 +431,12 @@ reviews:
     the Safe 0xcca54b09''s zero-delay timelock, could register its wrapper again with one updateVerifier call, so
     it is dormant (AUTHOR.md lines 163-166): LOW (candidate). Re-rated MEDIUM to LOW. Refuter agreed on the facts
     before the refresh.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: No live batch version is routed to this verifier; only the Scroll Safe can route one here, and other verifiers finalize batches, so nobody waits for it."
+  claims: "bef40ec13b2e7bdfaaae3c5d69cd8057ee09b4cfa65e6b815ad035bdc297f5d5"
 related: []
 ---
 
@@ -461,3 +467,4 @@ ScrollChain (proxy 0xa13baf47, implementation 0x0a207038) checks bundle proofs t
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: LOW kept under the closed-path ruling (#5908): the router sends live versions elsewhere, only the Scroll Safe can change that (updateVerifier), and other verifiers finalize every batch, so nobody is stranded. Reason line reworded.
