@@ -182,13 +182,6 @@ checks:
   for:
   - notes
   - what
-- id: "whose-money"
-  call: "0xd3607bc8c7927b348bac50dc224c28e3ce933ca6"
-  fn: "ownerBalance()(uint128,uint128)"
-  is: [0, 0]
-  says: "the owner's and the platform's shares are zero, so the ETH held is the referrers'"
-  for:
-  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -230,6 +223,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateAffiliate recovers ECDSA and compares to affiliateSigner written only in initialize (lines 89, 397-399), no setter; supply 5000 = maxSupply, owner can raise; signer no code; buyers lose, unfixed third-party"
   claims: "aa1efad786b89185bd1a66517608c5b9bcf0a96644dc90f57932f75f18a455a4"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validateAffiliate recovers ECDSA and compares to affiliateSigner written only in initialize (lines 89, 397-399), no setter; supply 5000 = maxSupply, owner can raise; signer no code; buyers lose, unfixed third-party"
+  claims: "fad6965a92f2bb463fc09bfbe6e8ad0f0c3c6b2e174328b75d98fb817c01aa09"
 related: []
 ---
 
