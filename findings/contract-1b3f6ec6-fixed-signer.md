@@ -179,6 +179,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Name and code now match the tool. The named search found no reader: the module is absent from routes.tsv (95092dd); its one past recipient 0xb8fb4e85 now uses the Mailbox default (ISM 0). Checks ok."
+  claims: "e329c7022c87b31a2e245457ca6bfc8456537d99dab19fab0a655d066f8258a1"
 ---
 
 ## What happens
