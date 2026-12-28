@@ -355,3 +355,4 @@ The proxy delegates to unverified code at 0xb4d61d73. Function 0x0f823581 builds
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for #6132; other-signers question needs a wide log scan, left open. Holds.

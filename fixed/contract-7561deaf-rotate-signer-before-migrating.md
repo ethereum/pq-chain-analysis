@@ -203,3 +203,5 @@ stake (0x2518b8b3) requires the staking flag (slot 7, low byte), then reads the 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: gating confirmed sound; which partners are active needs a wide log scan,
+  left open. Holds.

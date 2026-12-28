@@ -255,3 +255,7 @@ Unverified code, read from bytecode and a decompilation. Function 0x68a30874(id,
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: the signed-close gating itself is sound (ecrecover vs exposureManager,
+  replaceable by the live market owner). Tried to settle the KYC question: the KYC contract delegates to an
+  unverified rbac() contract with no plaintext role string in its own bytecode and no enumeration function; could
+  not settle without a wide log scan. Question stays open. Holds.
