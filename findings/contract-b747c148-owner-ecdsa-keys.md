@@ -3,8 +3,8 @@ id: contract-b747c148-owner-ecdsa-keys
 format: 2
 title: "One forgeable signer key can cancel changes to a timelock"
 status: confirmed
-severity: LOW
-justification: "Nothing can be taken: one forged key only cancels scheduled calls, and the timelock's bypasser moves the role at once."
+severity: MEDIUM
+justification: "One forged key runs a multisig the timelock can grant any role; the fix is a new multisig given its role."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -188,12 +188,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setRoot recovers with ECDSA (ManyChainMultiSig.sol:220); the wallet is only canceller (acts cancels one op); its live bypasser revokes it in one call, a stranger's call reverts"
   claims: "3b10e6951f5c4f1130d492cf85588c5c03af4737c2256a70f36535f6594b1d58"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: canceller today (canceller, acts), but it runs general MCMS code (same-code) the self-administering timelock can grant more; its bypasser moves the role in one call: MEDIUM"
+  claims: "b8559ac91d630e9d046eb643461fa73283270f4f111f63d1eb322ee3142101d6"
 related: [manychainmultisig-b747c148-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-This multisig can cancel the calls a timelock has scheduled, and nothing else. One of its 4 signers approves a call with ECDSA. A quantum attacker with one key can keep cancelling the timelock's changes, but can't start one.
+This multisig holds a timelock's canceller role, so it can cancel the calls the timelock has scheduled. One of its 4 signers approves a call with ECDSA. A quantum attacker with one key can keep cancelling the timelock's changes, and could do more if the timelock widens the grant.
 
 ## Evidence
 
@@ -205,7 +211,7 @@ This multisig can cancel the calls a timelock has scheduled, and nothing else. O
 
 ### Mechanism
 
-setRoot (ManyChainMultiSig.sol 195) checks the signers' ECDSA signatures over a Merkle root of calls that any account may submit; execute (340) runs them. Quorums: group 0 needs 1. The least that passes is 1 signature, in group 0. At timelock 0x266990f0f49d42ef854db7319c1b5ebb9b347178 the multisig is canceller. Its least delay is 0 seconds. cancel removes a scheduled operation; it starts none. Its bypasser is the multisig 0x75fdce0c6fabcaaa2b392010ce1c711dcf8afadd; a bypass runs its batch in the same call, with nothing scheduled, so this canceller cannot stop a handover of its role. Rated LOW (exposure rubric) as one wallet: nothing can be taken through it.
+setRoot (ManyChainMultiSig.sol 195) checks the signers' ECDSA signatures over a Merkle root of calls that any account may submit; execute (340) runs them. Quorums: group 0 needs 1. The least that passes is 1 signature, in group 0. At timelock 0x266990f0f49d42ef854db7319c1b5ebb9b347178 the multisig is canceller. Its least delay is 0 seconds. cancel removes a scheduled operation; it starts none. Its bypasser is the multisig 0x75fdce0c6fabcaaa2b392010ce1c711dcf8afadd; a bypass runs its batch in the same call, with nothing scheduled, so this canceller cannot stop a handover of its role. Rated MEDIUM (exposure rubric) as one wallet, by design: it runs the general ManyChainMultiSig code, so its canceller role is a grant the timelock can widen, and anyone can send it value; the fix is a new multisig given the role.
 
 ### Checks
 
@@ -225,3 +231,4 @@ setRoot (ManyChainMultiSig.sol 195) checks the signers' ECDSA signatures over a 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: judgment and checks written for #5795 from this wallet's own state.
 - 2026-12-28: confirmed by CPerezz:lead-01a252b1 (#5875). The justification and action now name the bypasser: handing this role on through the schedule is a call this canceller could cancel, and a bypass is not (the census test, 2026-12-28).
+- 2026-12-28: re-rated LOW to MEDIUM by the census reading on #5917 (step 3: the fix is a new deployment plus a setting). The canceller role is the timelock's grant today, which it can widen; LOW by design is only for code that can do nothing but cancel.
