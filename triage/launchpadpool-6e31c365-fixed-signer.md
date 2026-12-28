@@ -1,10 +1,10 @@
 ---
 id: launchpadpool-6e31c365-fixed-signer
 format: 2
-title: 'LaunchPadPool: its signer cannot be replaced and must not take real code'
+title: "Launch pool buyers can't claim or get refunds once its fixed key takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, depositors lose the claim and can''t make it vouch; nothing replaces it.'
+severity: CRITICAL
+justification: "Buyers who paid in could get neither their tokens nor a refund: both need the key, and nothing replaces it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,9 +24,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Keep the signer's account free of real code, or deploy a replacement with a new signer first.
+action: "Pay out or refund every open deposit, and open no new sale here, before the signing key takes real code."
 evidence_level: source
 checks:
 - id: recover
@@ -104,6 +104,34 @@ checks:
   for:
   - what
   - notes
+- id: pays-in
+  source: "0x6e31c365de962bfc7a5848511cd5212b67b05a96"
+  file: "LaunchPadPool.sol"
+  line: 2050
+  has: "TransferHelper.safeTransferFrom( address(pool.payToken), msg.sender, address(this), _amount);"
+  says: "a buyer's deposit goes into the pool before any claim"
+  for: [what, justification, notes]
+- id: refund
+  source: "0x6e31c365de962bfc7a5848511cd5212b67b05a96"
+  file: "LaunchPadPool.sol"
+  lines: [2106, 2108]
+  has: "TransferHelper.safeTransfer( address(pool.payToken), msg.sender , _refundAmount );"
+  says: "a refund is paid in the signed claim, after the signature check"
+  for: [what, justification, notes]
+- id: next-sale
+  source: "0x6e31c365de962bfc7a5848511cd5212b67b05a96"
+  file: "LaunchPadPool.sol"
+  lines: [1976, 1981]
+  has: "public onlyGovernor {"
+  says: "a governor can add a new sale at any time"
+  for: [what, notes]
+- id: sale2
+  call: "0x6e31c365de962bfc7a5848511cd5212b67b05a96"
+  fn: "launchPadInfo(uint256)(uint8,address,address,uint256,uint256)"
+  args: ["1"]
+  is: [1, "0xdac17f958d2ee523a2206206994597c13d831ec7", "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", 1648626480, 1648712880]
+  says: "the last of its two sales ended on 31 March 2022"
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -117,7 +145,7 @@ related: []
 
 ## What happens
 
-This launch pool takes buyers' deposits and gives tokens and refunds back by a claim, signed with ECDSA by one key that nothing replaces. If its account takes real code, claims stop and depositors can't make it vouch. The owner can still move the money out and pay them. Its sales ended in 2022.
+Buyers pay into this launch pool and get tokens and refunds back only by a claim that one fixed key signed with ECDSA. If its account takes real code, every claim reverts, nothing replaces the key, and buyers have no other way to their money. Its past sales ended in 2022; a governor can add another.
 
 ## Evidence
 
@@ -129,7 +157,7 @@ This launch pool takes buyers' deposits and gives tokens and refunds back by a c
 
 ### Mechanism
 
-claim (LaunchPadPool.sol, line 2061) recovers a signer on line 2088 and tests it on line 2088 against a signer fixed at deployment (cSigner() returns 0xb4b1fdd45cecdaf07ee6f485c105bb9da6d439fa). Neither isValidSignature selector is in the code, so that account is never asked. cSigner is written on line 1972 of LaunchPadPool.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Amended text: depositors need the key's signature and lose the claim when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Their way out needs no signature of it: the owner's withdrawEmergency, which sends a token's whole balance to an address it names, from where buyers can be paid.
+claim (LaunchPadPool.sol, line 2061) recovers a signer on line 2088 and tests it on line 2088 against a signer fixed at deployment (cSigner() returns 0xb4b1fdd45cecdaf07ee6f485c105bb9da6d439fa). Neither isValidSignature selector is in the code, so that account is never asked. cSigner is written on line 1972 of LaunchPadPool.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Amended text: depositors need the key's signature and lose the claim when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Money behind the signature: a buyer pays with deposit, and claim, the only function that gives a buyer tokens or a refund, needs the key. claimReward only releases what a signed claim granted before. The owner's withdrawEmergency sends a token's whole balance where the owner chooses, which buyers can't count on. No setter, no proxy: CRITICAL.
 
 ### Checks
 
@@ -143,3 +171,4 @@ claim (LaunchPadPool.sol, line 2061) recovers a signer on line 2088 and tests it
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: INFORMATIONAL to CRITICAL: buyers pay before they get the signature, nothing replaces the key, and an owner who may sweep the money is no way out for them (the census on #6055).

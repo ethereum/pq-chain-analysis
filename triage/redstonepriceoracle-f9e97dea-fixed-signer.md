@@ -1,10 +1,10 @@
 ---
 id: redstonepriceoracle-f9e97dea-fixed-signer
 format: 2
-title: Price oracle loses RedStone signers whose accounts take real code
+title: "Aqua suppliers can't withdraw once three price oracle signers take real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, readers of the oracle lose the fresh price and can''t make it vouch; nothing replaces it.'
+severity: HIGH
+justification: "Suppliers' deposits would stay locked: a withdrawal needs a price under a minute old, and only the owner can lift that."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,12 +23,91 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Deploy a new oracle with RedStone's current signers before three of these five signer keys move to real
-  code.
+action: "Point Aqua to an oracle with replaceable signers before three of these five keys move to real code."
 evidence_level: source
 checks:
+- id: comptroller
+  call: "0x3ba16ac2a67d126bf1dba0a81e6c75073efd95d9"
+  fn: "oracle()(address)"
+  is: "0xf9e97dea52d98c80042644497e6370f9b444cc60"
+  says: "Aqua's vault, the comptroller of its lending markets, takes its prices from this oracle"
+  for: [what, evidence-2, action, justification]
+- id: cash
+  call: "0xc41d25382889b1e484e28c4f9bbdbd6b6117e6b2"
+  fn: "getCash()(uint256)"
+  is: 771991310211191498
+  says: "Aqua's WETH market holds 0.772 WETH of its suppliers"
+  for: [what, justification, notes]
+- id: locked
+  call: "0xc41d25382889b1e484e28c4f9bbdbd6b6117e6b2"
+  fn: "redeem(uint256)"
+  args: ["9986488624543885"]
+  from: "0x1e95a46320ee2ba45777f1ed9f72179199979a0f"
+  reverts_with: "81927929"
+  says: "a supplier with no debt can't withdraw its own deposit without a fresh price (StalePrice)"
+  for: [what, evidence-3, justification]
+- id: no-debt
+  call: "0xc41d25382889b1e484e28c4f9bbdbd6b6117e6b2"
+  fn: "borrowBalanceStored(address)(uint256)"
+  args: ["0x1e95a46320ee2ba45777f1ed9f72179199979a0f"]
+  is: 0
+  says: "that supplier owes the market nothing"
+  for: [evidence-3, notes]
+- id: no-exit
+  call: "0x3ba16ac2a67d126bf1dba0a81e6c75073efd95d9"
+  fn: "exitMarket(address)"
+  args: ["0xc41d25382889b1e484e28c4f9bbdbd6b6117e6b2"]
+  from: "0x1e95a46320ee2ba45777f1ed9f72179199979a0f"
+  reverts_with: "81927929"
+  says: "leaving the market as collateral needs a fresh price too"
+  for: [notes, justification]
+- id: expiry-frees
+  call: "0xc41d25382889b1e484e28c4f9bbdbd6b6117e6b2"
+  data: "0xdb006a7500000000000000000000000000000000000000000000000000237aa89304f88d"
+  from: "0x1e95a46320ee2ba45777f1ed9f72179199979a0f"
+  override:
+    "0xf9e97dea52d98c80042644497e6370f9b444cc60":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000002": "0x000000000000000000000000000000000000000000000000000000e8d4a51000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "with the expiry time raised, the same withdrawal passes on the old price"
+  for: [notes, justification]
+- id: expiry-now
+  call: "0xf9e97dea52d98c80042644497e6370f9b444cc60"
+  fn: "priceExpiryTime()(uint256)"
+  is: 60
+  says: "a price counts for 60 seconds"
+  for: [what, justification]
+- id: stale-line
+  source: "0xf9e97dea52d98c80042644497e6370f9b444cc60"
+  file: "RedStonePriceOracle.sol"
+  lines: [76, 81]
+  has: "revert StalePrice(address(cToken));"
+  says: "getUnderlyingPrice reverts once the stored price is older than the expiry time"
+  for: [what, justification, notes]
+- id: owner-sets
+  call: "0xf9e97dea52d98c80042644497e6370f9b444cc60"
+  data: "0x61436e07000000000000000000000000000000000000000000000000000000e8d4a51000"
+  from: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
+  is: "0x"
+  says: "the owner, a Safe, can raise the expiry time"
+  for: [justification, notes]
+- id: admin-sets
+  call: "0x3ba16ac2a67d126bf1dba0a81e6c75073efd95d9"
+  fn: "_setPriceOracle(address)(uint256)"
+  args: ["0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11"]
+  from: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
+  is: 0
+  says: "the same Safe can give Aqua's vault another oracle (0 means done)"
+  for: [action, notes]
+- id: safe-live
+  call: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
+  fn: "nonce()(uint256)"
+  is: 214
+  says: "the Safe has executed 214 transactions"
+  for: [notes]
 - id: ecrecover
   source: '0xf9e97dea52d98c80042644497e6370f9b444cc60'
   file: node_modules/@redstone-finance/evm-connector/contracts/libs/SignatureLib.sol
@@ -141,17 +220,21 @@ related: []
 
 ## What happens
 
-This oracle stores a price only when 3 of 5 RedStone signer keys, fixed in its code, sign it with ECDSA. A key whose account takes real code no longer recovers, so its reports make an update fail. Readers of the oracle cannot make it vouch. Its USDT price was last stored on 2025-07-14.
+Aqua's lending markets take prices from this oracle. A price counts for 60 seconds, and storing a new one needs three of five RedStone keys fixed in the code. Once three of them take real code, no price can be stored, and suppliers whose deposit is collateral can't withdraw it, even with no debt.
 
 ## Evidence
 
 - [getAuthorisedSignerIndex](https://sourcify.dev/#/lookup/0xf9e97dea52d98c80042644497e6370f9b444cc60) accepts five constant signer addresses, needs three of them, and reverts for any other address.
+- [Aqua's vault](https://etherscan.io/address/0x3ba16ac2a67d126bf1dba0a81e6c75073efd95d9) names this contract as its price oracle.
+- A supplier with no debt can't withdraw from the [WETH market](https://etherscan.io/address/0xc41d25382889b1e484e28c4f9bbdbd6b6117e6b2) without a fresh price: the call reverts at the block.
 
 ## Reviewer notes
 
 ### Mechanism
 
-updatePrices (RedStonePriceOracle, lines 37-60) is open to anyone; it calls extractPrice on the contract itself with the RedStone payload appended (line 50). For each data package, RedstoneConsumerBase recovers the signer with ecrecover (SignatureLib line 25, RedstoneConsumerBase lines 220-224) and maps it through getAuthorisedSignerIndex, an if/else chain of five constant addresses that reverts with SignerNotAuthorised for any other (PrimaryProdDataServiceConsumerBase lines 19-30). Each feed needs 3 unique signers (line 13, RedstoneConsumerBase lines 299-303). Under EIP-8151 a signer whose account has real code recovers to nothing, so a payload with its package reverts; with two such keys a payload can still omit them, with three the quorum cannot be met. The owner (a Safe) can only set price ids and the expiry time; the contract is not a proxy, so the signer list changes only with a new deployment. Amended text: readers of the oracle need the key's signature and lose the fresh price when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+updatePrices (RedStonePriceOracle, lines 37-60) is open to anyone; it calls extractPrice on the contract itself with the RedStone payload appended (line 50). For each data package, RedstoneConsumerBase recovers the signer with ecrecover (SignatureLib line 25, RedstoneConsumerBase lines 220-224) and maps it through getAuthorisedSignerIndex, an if/else chain of five constant addresses that reverts with SignerNotAuthorised for any other (PrimaryProdDataServiceConsumerBase lines 19-30). Each feed needs 3 unique signers (line 13, RedstoneConsumerBase lines 299-303). Under EIP-8151 a signer whose account has real code recovers to nothing, so a payload with its package reverts; with two such keys a payload can still omit them, with three the quorum cannot be met. The owner (a Safe) can only set price ids and the expiry time; the contract is not a proxy, so the signer list changes only with a new deployment. Amended text: suppliers send the withdrawal and need the keys' signatures; the keys' holders don't lose by it, and no call replaces a key: unfixed third-party (patterns.md PQ-17).
+
+Money behind the signatures: Aqua's comptroller 0x3ba1…95d9 checks a supplier's liquidity with getUnderlyingPrice when the market is its collateral, and exitMarket makes the same check. So without fresh signatures that deposit stays in. A supplier outside the collateral set withdraws freely. Two settings free the others, both by the Safe 0x83fc…906b (3 signatures): a longer priceExpiryTime here, or another oracle in the comptroller. A live admin's setting: HIGH.
 
 ### Checks
 
@@ -161,13 +244,11 @@ updatePrices (RedStonePriceOracle, lines 37-60) is open to anyone; it calls extr
 - Ruled out: a fixed gas amount: ecrecover is called from Solidity, which forwards all gas.
 - Ruled out: signers already with code: all five signer addresses have no code and nonce 0 at the block.
 - Ruled out: a closed path: updatePrices has no access control and no pause, so the path stays open even though the stored prices read are old.
-
-### Questions
-
-- Which Comptroller, if any, uses this address as its price oracle at block 26,438,999, and what do its markets hold? That needs the Comptroller's NewPriceOracle logs.
+- The comptroller was found from its NewPriceOracle event at block 19,980,847. Other users of the oracle: none found in its internal calls since block 19,400,000.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: INFORMATIONAL to HIGH: the open question (which comptroller uses it) is answered, and suppliers' deposits sit behind the signatures (#6011).

@@ -1,10 +1,10 @@
 ---
 id: renovapresale-a99d2bd9-fixed-signer
 format: 2
-title: 'RenovaPresale: its signer cannot be replaced and must not take real code'
+title: "Renova presale buyers can't claim tokens once its fixed key takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
+severity: CRITICAL
+justification: "Buyers who paid ETH would never get their tokens: a claim needs the key, and nothing replaces it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,9 +23,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Keep the signer's account free of real code, or deploy a replacement with a new signer first.
+action: "Send the tokens to every buyer who hasn't claimed before the signing key takes real code."
 evidence_level: source
 checks:
 - id: recover
@@ -139,6 +139,20 @@ checks:
   for:
   - what
   - notes
+- id: pays-in
+  source: "0xa99d2bd932a6c7a1ed1abe4be55191d799c969ae"
+  file: "RenovaPresale.sol"
+  lines: [4103, 4122]
+  has: "rawAmount: msg.value,"
+  says: "a buyer's ETH stays in the contract, which only records the purchase"
+  for: [what, justification, notes]
+- id: only-claim
+  source: "0xa99d2bd932a6c7a1ed1abe4be55191d799c969ae"
+  file: "RenovaPresale.sol"
+  line: 4182
+  has: "rvaToken.safeTransfer(msg.sender, amount);"
+  says: "the tokens go out in the signed claim, after the signature check"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -158,7 +172,7 @@ related: []
 
 ## What happens
 
-RenovaPresale's claimWithSig checks the ECDSA signature of a signer fixed at deployment and is shut at the block: isClaimEnabled is off. If the owner reopens it, a signer with real code breaks it; Claimants cannot make it vouch; an EIP-7702 delegation keeps working.
+Buyers pay ETH into this presale and get their tokens only by a claim that one fixed key signed with ECDSA. If its account takes real code, every claim reverts, nothing replaces the key, and buyers have no refund. Claims are off at the block; the owner can turn them on.
 
 ## Evidence
 
@@ -170,7 +184,7 @@ RenovaPresale's claimWithSig checks the ECDSA signature of a signer fixed at dep
 
 ### Mechanism
 
-claimWithSig (RenovaPresale.sol, line 4153) recovers a signer on line 4175 and tests it on line 4176 against a signer fixed at deployment (voucherSigner() returns 0xa6f2ad1e2dea8bfb7755496e7039740a18cfab42). Neither isValidSignature selector is in the code, so that account is never asked. voucherSigner is written on line 4031 of RenovaPresale.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Amended text: claimants need the key's signature and lose the claim when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Their way out needs no signature of it: the owner's rescueERC20 can pay a buyer.
+claimWithSig (RenovaPresale.sol, line 4153) recovers a signer on line 4175 and tests it on line 4176 against a signer fixed at deployment (voucherSigner() returns 0xa6f2ad1e2dea8bfb7755496e7039740a18cfab42). Neither isValidSignature selector is in the code, so that account is never asked. voucherSigner is written on line 4031 of RenovaPresale.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Amended text: claimants need the key's signature and lose the claim when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Money behind the signature: buyWithNative takes the buyer's ETH, and claimWithSig is the only function that sends a buyer tokens. The owner's rescueERC20 and rescueNative send any amount where the owner chooses, which buyers can't count on. No setter for voucherSigner, no proxy: CRITICAL.
 
 ### Checks
 
@@ -185,3 +199,4 @@ claimWithSig (RenovaPresale.sol, line 4153) recovers a signer on line 4175 and t
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: INFORMATIONAL to CRITICAL: buyers pay before they get the signature, nothing replaces the key, and an owner who may sweep the money is no way out for them (the census on #6055).

@@ -1,10 +1,10 @@
 ---
 id: launchpadpool-b621505e-fixed-signer
 format: 2
-title: LaunchPadPool claims stop once its fixed signer key takes real code
+title: "Launch pool buyers can't claim or get refunds once its fixed key takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, depositors lose the claim and can''t make it vouch; nothing replaces it.'
+severity: CRITICAL
+justification: "Buyers who paid in could get neither their tokens nor a refund: both need the key, and nothing replaces it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,9 +25,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Keep cSigner a plain account while sales await claims, or redeploy with a new signer first.
+action: "Pay out or refund every open deposit, and open no new sale here, before the signing key takes real code."
 evidence_level: source
 checks:
 - id: immutable
@@ -220,7 +220,7 @@ related: []
 
 ## What happens
 
-This launch pool takes buyers' deposits and gives tokens and refunds back by a claim, signed with ECDSA by one key that nothing replaces. If its account takes real code, claims stop and depositors can't make it vouch. The owner can still move the money out and pay them. Its sales ended in 2022.
+Buyers pay into this launch pool and get tokens and refunds back only by a claim that one fixed key signed with ECDSA. If its account takes real code, every claim reverts, nothing replaces the key, and buyers have no other way to their money. Its past sales ended in 2022; a governor can add another.
 
 ## Evidence
 
@@ -230,7 +230,7 @@ This launch pool takes buyers' deposits and gives tokens and refunds back by a c
 
 ### Mechanism
 
-deposit (LaunchPadPool.sol lines 1754-1768) pulls the pay token from the buyer and adds it to userInfo and the pool total. claim (lines 1772-1820), after the sale end, builds an EIP-712 digest of the caller, pool, reward and refund, wraps it as an Ethereum signed message and requires ecrecover to equal the immutable cSigner (line 1797), set only by the constructor (lines 1686-1691). withdrawEmergency (line 1843) lets the owner move any token balance. A governor can add a new sale with add (line 1697). Amended text: depositors need the key's signature and lose the claim when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Their way out needs no signature of it: the owner's withdrawEmergency, which sends a token's whole balance to an address it names, from where buyers can be paid.
+deposit (LaunchPadPool.sol lines 1754-1768) pulls the pay token from the buyer and adds it to userInfo and the pool total. claim (lines 1772-1820), after the sale end, builds an EIP-712 digest of the caller, pool, reward and refund, wraps it as an Ethereum signed message and requires ecrecover to equal the immutable cSigner (line 1797), set only by the constructor (lines 1686-1691). withdrawEmergency (line 1843) lets the owner move any token balance. A governor can add a new sale with add (line 1697). Amended text: depositors need the key's signature and lose the claim when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Money behind the signature: a buyer pays with deposit, and claim, the only function that gives a buyer tokens or a refund, needs the key. claimReward only releases what a signed claim granted before. The owner's withdrawEmergency sends a token's whole balance where the owner chooses, which buyers can't count on. No setter, no proxy: CRITICAL.
 
 ### Checks
 
@@ -244,3 +244,4 @@ deposit (LaunchPadPool.sol lines 1754-1768) pulls the pay token from the buyer a
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: INFORMATIONAL to CRITICAL: buyers pay before they get the signature, nothing replaces the key, and an owner who may sweep the money is no way out for them (the census on #6055).
