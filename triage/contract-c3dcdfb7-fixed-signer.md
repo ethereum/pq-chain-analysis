@@ -1,10 +1,10 @@
 ---
 id: contract-c3dcdfb7-fixed-signer
 format: 2
-title: eNAT Wrapped stops wrapping if its fixed operator's account takes real code
+title: "eNAT deposits can't be wrapped once the operator's fixed key takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, holders lose the wrap and can''t make it vouch; nothing replaces it.'
+severity: CRITICAL
+justification: "Users who already paid in would lose the items due to them: the key is fixed, and nothing here replaces it or pays them."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -21,10 +21,9 @@ value:
   basis: held
 activity:
   txs_90d: 297
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Before operator 0x342b...0a21 moves to real code, deploy a new wrapper with another operator key; this one
-  cannot change it.
+action: "Send back or settle every open eNAT deposit and deploy a replacement with another key before 0x342b…0a21 takes real code."
 evidence_level: bytecode
 checks:
 - id: const
@@ -110,14 +109,24 @@ checks:
   - what
   - justification
   - notes
-- id: "deposit"
-  tx: "0xb6961411cabce7adf3eb6c5b027e1724bf5eeaa6ce2edbbf41a9263735d8b7cd"
+- id: deposit
+  tx: "0xf2b52efbe01432418e645e2a7baef7550b9792d2f08ec494c1eab65c97f04093"
   to: "0x342bf88482af5e58c8e2868cd8366d4e571c0a21"
   ok: true
-  says: "a claimer's deposit went to the operator's own account, not to this contract"
+  says: "a user's eNAT deposit to the operator, before the replayed wrap, which names this transaction's hash"
   for:
-  - notes
   - what
+  - justification
+  - evidence-3
+  - notes
+- id: payout
+  tx: "0xc25d38926103f2688df4095f99af84652fa8aa298a422af1f4e43f679ffee7cc"
+  to: "0x342bf88482af5e58c8e2868cd8366d4e571c0a21"
+  ok: true
+  says: "the operator moves eNAT only by a transaction of its own that carries the transfer as data"
+  for:
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -144,18 +153,19 @@ related: []
 
 ## What happens
 
-Its wrap functions accept an item only with a signature recovered to the operator 0x342b...0a21, a constant in the code, and revert otherwise. If that account takes real code, every wrap reverts until a new deployment; there is no ERC-1271 route. Holders cannot make it vouch.
+Users send eNAT to the operator's account, then wrap it here with the operator's signature, checked against one key fixed in the code. If that account takes real code, every wrap reverts, nothing replaces the key, and no function gives the deposits back. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
 - The [runtime code](https://etherscan.io/address/0xc3dcdfb76ee8575e923bef9240cf58a9a7a222e0#code) compares the recovered address with PUSH32 0x342b...0a21 and reverts 0x2e53e0ff on a mismatch.
 - A replay of [a wrap](https://etherscan.io/tx/0x6955fbde6878643c528cdbbe371d230f91e28aeaffcf84b1db7f819e74cca5f5) sent to this contract fails with real code at the operator and passes with a delegation.
+- A user's [eNAT deposit](https://etherscan.io/tx/0xf2b52efbe01432418e645e2a7baef7550b9792d2f08ec494c1eab65c97f04093) goes to the operator's own account first; the replayed wrap names its hash.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified code, read from the disassembly and the decompiler. wrap(uint256,bytes32,bytes) (0xdf176317) checks that the signed item names the caller, the token and an unexpired deadline, hashes it under EIP-712 ('eNAT Wrapped'), recovers the signer with an all-gas staticcall to address 1, and at 0x1289 compares it with the PUSH32 constant 0x342bf88482af5e58c8e2868cd8366d4e571c0a21; a match jumps to 0x12da, a mismatch reverts with 0x2e53e0ff. The batch entry 0xca93aae9 runs the same check (every recovery in the traced window, 411 in 49 transactions, returned 0x342b...0a21). The constant has no setter and the code is not a proxy. The contract holds no ETH or tokens at the block. Amended text: holders need the key's signature and lose the wrap when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). A claimer first sends the eNAT to the operator's own account, which can send it back by a plain transfer, with or without code: a refused claim leaves the deposit with the operator, not locked here.
+Unverified code, read from the disassembly and the decompiler. wrap(uint256,bytes32,bytes) (0xdf176317) checks that the signed item names the caller, the token and an unexpired deadline, hashes it under EIP-712 ('eNAT Wrapped'), recovers the signer with an all-gas staticcall to address 1, and at 0x1289 compares it with the PUSH32 constant 0x342bf88482af5e58c8e2868cd8366d4e571c0a21; a match jumps to 0x12da, a mismatch reverts with 0x2e53e0ff. The batch entry 0xca93aae9 runs the same check (every recovery in the traced window, 411 in 49 transactions, returned 0x342b...0a21). The constant has no setter and the code is not a proxy. The contract holds no ETH or tokens at the block. Amended text: holders need the key's signature and lose the wrap when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Money behind the signature: a user first sends eNAT to the operator's account, by a transaction that carries the transfer as data, and the operator then signs. The replayed wrap names the hash of its deposit, 0xf2b5…4093. So a refused signature leaves a deposit with the operator that no function here pays out or returns. The operator can send eNAT back only by a transaction of its own, which nobody can count on and an account with real code can't start today. No setter, admin or upgrade exists: CRITICAL.
 
 ### Checks
 
@@ -171,3 +181,4 @@ Unverified code, read from the disassembly and the decompiler. wrap(uint256,byte
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
 - 2026-12-28: said where a claimer's deposit sits when the claim is refused (#6011).
+- 2026-12-28: #6037: INFORMATIONAL to CRITICAL after the census reading: users pay in before they get the signature, and nothing replaces the key. The deposit check now names one from before the block, and "with or without code" was wrong and is gone.

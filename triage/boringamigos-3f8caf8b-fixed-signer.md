@@ -85,6 +85,15 @@ checks:
   - evidence-3
   - justification
   - what
+- id: signer-const
+  bytecode: '0x3f8caf8b4b10cb5d6b047d00157cd652c495faab'
+  has: 000000000000000000000000ac2c8d1c733109fc2de90809cc6e97d7e9864488
+  says: the signer fixed at deployment, held in the code itself, is 0xac2c…4488
+  for:
+  - what
+  - evidence-2
+  - evidence-3
+  - justification
 - id: guard-condition
   source: '0x3f8caf8b4b10cb5d6b047d00157cd652c495faab'
   file: 'contracts/BoringAmigos.sol'
@@ -168,7 +177,7 @@ BoringAmigos checks the signer's ECDSA signature for holder claims, but the hold
 
 - [_isVerifiedHolder](https://etherscan.io/address/0x3f8caf8b4b10cb5d6b047d00157cd652c495faab#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
 - The signer is written [at deployment](https://etherscan.io/address/0x3f8caf8b4b10cb5d6b047d00157cd652c495faab#code) and nothing rewrites it; the holder stage is over, and the owner can set it back with setStage.
-- The address recovered in its latest signature check on record is [0xac2c…4488](https://etherscan.io/address/0xac2c8d1c733109fc2de90809cc6e97d7e9864488), an account without code.
+- The signer held in the code is [0xac2c…4488](https://etherscan.io/address/0xac2c8d1c733109fc2de90809cc6e97d7e9864488), an account without code.
 
 ## Reviewer notes
 
@@ -190,3 +199,4 @@ _isVerifiedHolder (contracts/BoringAmigos.sol, line 136) recovers a signer on li
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
 - 2026-12-28: recorded whose money the contract holds (#6011).
+- 2026-12-28: #6036: a check now ties the signer to the contract: its address is in the code.

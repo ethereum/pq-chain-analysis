@@ -157,6 +157,20 @@ checks:
   says: an owner-only setter writes slots 0xff and 0xfe (the presale cap and end), so the owner can reopen the presale
   for:
   - notes
+- id: second-claimant
+  tx: "0x657e6bec5ec77e220aa5af709e93a0c787330f3fbd500d97c60abb190f9b3e7b"
+  to: "0x95a65f9610b2d3b52097c9ea9c4931549e67574e"
+  ok: true
+  says: "a second account, also not the key, sent a signed claim that succeeded"
+  for:
+  - notes
+- id: not-paused
+  call: "0x95a65f9610b2d3b52097c9ea9c4931549e67574e"
+  fn: "paused()(bool)"
+  is: false
+  says: "the contract is not paused, so claims can go on"
+  for:
+  - notes
 - id: "who-sends"
   tx: "0x132163dbb72580007d0c60b7f4d6ed40f679b42a33dd6fe84510771c8969b25d"
   to: "0x95a65f9610b2d3b52097c9ea9c4931549e67574e"
@@ -225,13 +239,12 @@ The proxy (TransparentUpgradeableProxy) runs unverified implementation 0x630e603
 - Ruled out: an unset key: slot 0x100 holds 0x5cc216e0, an account with no code.
 - Ruled out: a direct path without a signature: mint (0x40c10f19) is owner-only per the decompiler; it is not a path for users, so it does not replace the signed claim.
 - Ruled out: the implementation 0x630e6034 itself: its row was removed as not in use; this proxy is the copy in use.
-
-### Questions
-
-- Who holds the signer key 0x5cc216e0, and is the signed claim still in use? The dossier has no activity data for this address.
+- Who holds the signer key 0x5cc216e0 is not read, and the finding doesn't rest on it: claim hashes its own caller, and accounts other than the key sent the four claims on record (blocks 16,077,251 to 16,090,797).
+- Last use: no call to this address after block 16,090,858 was found. The contract is not paused, so claims can go on.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: #6037: the open question is answered from the claims on record.

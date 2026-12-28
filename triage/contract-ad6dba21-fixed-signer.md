@@ -126,6 +126,21 @@ checks:
   says: the signed function refuses a token already transferred ('Cannot recover after tra...')
   for:
   - what
+- id: id2-unset
+  storage: '0xad6dba21064022657813661ebe3308efc2813a3e'
+  slot: '0xc3a24b0501bd2c13a7e57f2db4369ec4c223447539fc0724a9d55ac4a06ebd4d'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: id 2 has no owner in storage, so the signed function can still hand it out
+  for:
+  - what
+  - notes
+- id: id68-set
+  storage: '0xad6dba21064022657813661ebe3308efc2813a3e'
+  slot: '0xd5310f85f4460a57771b0ba7c922e1273458411836157e863377c3ceba09ccc5'
+  is: '0x000000000000000000000000f94e873b60282f3962f05b962dea651ed25eb865'
+  says: id 68, which has a Transfer event after its mint, has its owner in the same mapping
+  for:
+  - notes
 - id: mirror-supply
   call: '0x38ca49b6dfa820bca917a60995cc07b88db7dc4d'
   fn: totalSupply()(uint256)
@@ -200,13 +215,11 @@ Decompiled: function 0x4eec5024(uint256 id, bytes sig) recovers a signer with Op
 - Ruled out: funds locked: release(address) for each payee succeeds in a simulated call from a plain address.
 - Ruled out: an ERC-1271 route for a signer with code: the decompiled claim compares an ecrecover result with the constant only.
 - Ruled out: claims closed for good: no check shows all 4,012 ids are assigned; the path stays open.
-
-### Questions
-
-- How many of the 4,012 ids are still unclaimed (Transfer logs of 0xad6dba21... from address zero)? If none, the signed path is closed for good and the row is not affected.
+- Ruled out: a closed path because all 4,012 ids are minted. Their mint events, all by block 14,226,946, set no owner in storage. The signed function needs an id whose owner slot is still zero: id 2's is, and only 89 ids have a later Transfer event.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: #6037: the open question is answered: the path is open, since a mint event leaves the owner slot at zero.

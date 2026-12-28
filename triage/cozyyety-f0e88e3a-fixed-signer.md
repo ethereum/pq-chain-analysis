@@ -25,6 +25,7 @@ activity:
   txs_90d: 2
 impact: liveness
 unfixed: third-party
+action: Keep the presale off, or sell only through the public sale, once the presale signer's account takes real code.
 evidence_level: source
 checks:
 - id: signer-src
@@ -178,3 +179,4 @@ presaleBuy (line 1706) requires matchAddresSigner(signature, word, presale_signe
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: #6037: the action was empty; filled.
