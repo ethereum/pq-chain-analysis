@@ -2,7 +2,7 @@
 id: channelmastercopy-675e4813-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -246,6 +246,7 @@ The address is a 45-byte minimal clone that delegates to ChannelMastercopy 0x840
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 
 ### History
+- 2026-12-28: back to candidate: its parent `channelmastercopy-f83e14ab` is a candidate, and a copy card never claims more than its parent (COPIES-FOLLOW-PARENT).
 
 - 2026-12-24: Written by script from the reviewed card of the same code (channelmastercopy-f83e14ab-signature-rechecked), by tools/copies.py; no reader has read this address.
 - 2026-12-28: read at this address after a reader's objection (#6034, batch 3): the past dispute, its expiry, the balance and the missing exits are now checks of their own.
