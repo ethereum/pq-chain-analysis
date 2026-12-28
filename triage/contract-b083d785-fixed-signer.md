@@ -1,11 +1,10 @@
 ---
 id: contract-b083d785-fixed-signer
 format: 2
-title: Payment channel stops settling if a party's account moves to real code
+title: "A channel user's ETH is lost if the operator's account takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: Breaks only if a channel party moves its account to real code; the owner can already take the ETH
-  out.
+severity: CRITICAL
+justification: "The user gets its ETH back only on states the operator signed; the operator's own exits pay only the operator."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,8 +22,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
-action: Close the open channel with its user before either party's account moves to real code.
+impact: funds-locked
+unfixed: third-party
+action: "Close the open channel and pay its user out before the operator's account moves to real code."
 evidence_level: bytecode
 checks:
 - id: ecrec
@@ -166,6 +166,18 @@ checks:
   says: 'the same withdraw with one signature byte changed reverts: the signatures are checked'
   for:
   - whose
+- id: no-cancel
+  call: "0xb083d78510bb7ef6c5c3ef68561783208a05e50b"
+  fn: "cancel(uint256)()"
+  args:
+  - 5
+  from: "0x169f2b1ccae9fee18f3f01472980648f16e8bca9"
+  reverts_with: "You can't cancel provided channel"
+  says: "the user can't cancel the open channel"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -201,7 +213,7 @@ related: []
 
 ## What happens
 
-This channel contract accepts a channel state only when one state is ECDSA-signed by each of the channel's two recorded parties. One channel, between the owner and a user, has no close block. A party whose account takes real code stops counting; an EIP-7702 delegation keeps working.
+In this payment channel a user withdraws only with states signed by both sides. The user of the open channel can take out 0.08 ETH today. If the operator's account takes real code, that stops for good, and the user can't make it vouch. The operator can still take all the ETH itself.
 
 ## Evidence
 
@@ -214,20 +226,19 @@ This channel contract accepts a channel state only when one state is ECDSA-signe
 
 Unverified code, read from the disassembly. The OpenZeppelin-style recover at 0x4e48 checks length 65, s and v, then calls precompile 1 with all gas (0x4f11) and returns 0 on a bad signature. isSignedBy at 0x49ee compares recover(state) with an address. The state-pair check at 0x3e1e loads the channel struct (array at slot 7, 8 words per channel): word 3 (initiator) through 0x40be and word 4 (responder) through 0x40f3, picks which party signs which state by the nonce parity, calls the state validator stored at slot 10 (cd24f56d), then requires one state signed by each party (0x3ff8-0x4024). The channel library 0xa86f1fabe8c35bf6647fd8f6dc52ac4c93fe2981 writes word 4 when a channel is accepted and clears words 3 and 4 when it is removed; no write that replaces a party of an open channel was found. Channel 5: initiator 0x169f2b1ccae9fee18f3f01472980648f16e8bca9, responder 0x89b450201b826dac69e12b97ca21538d7637c30d (the owner), word 6 (close block) zero, while closed channels 3 and 4 hold one. kill() selfdestructs to slot 1 and pull(amount) transfers to slot 1, both only for the address in slot 1, which is the owner at the block. The example transaction 0xa225401f939dc36ddf6e43c1173ec4ed5ebd46ccbc9f004bdf4e82464cf14853 is the owner submitting two signed states through 0x769d9e44.
 
+Amended text: the user loses the withdrawal and can't make the operator vouch; nothing replaces a party: unfixed third-party (patterns.md PQ-17). Rated CRITICAL: no update path, and the operator's sweep (kill, pull) is its own choice, not a way out for the user (census on #6055).
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: the old claim that the signer is the owner, replaceable with transferOwnership: transferOwnership writes slot 0 only; the check reads the channel's stored parties, and slot 1 (kill, pull) has no write in the runtime code.
-- Ruled out: a signature checked on chain that another party relies on: the responder (the owner, also the slot-1 address) can take all ETH with kill() without a signature, so a party migrating takes nothing the other could keep.
 - Ruled out: an ERC-1271 path for a party with code: the recover at 0x4e48 calls only precompile 1 and the comparison at 0x49ee is a plain equality.
 - Ruled out: a fixed gas amount: the precompile call forwards all gas (GAS before STATICCALL at 0x4f10).
-
-### Questions
-
-- Can the user of channel 5 take its balance out by a direct call without the owner's signature (a cancel or timeout path in the channel or challenge library)? Not read.
-- Is channel state value 2 (word 7 of channel 5) the open state? The card relies on the empty close block instead.
+- The user's own way out: cancel() is refused once the channel is open, and its withdraw (0xc9111bd7) needs one state signed by each party.
+- Pattern: the operator can already empty the contract with kill(), so migrating is not its only way to void the user's states: PQ-17, not PQ-15 (patterns.md, Choosing between patterns, step 2).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL under the census's rule on #6055.
