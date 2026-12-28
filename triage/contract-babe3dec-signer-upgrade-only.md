@@ -30,6 +30,13 @@ unfixed: third-party
 action: Replace the signer in an upgrade before its account takes real code, if the allowlist mint is ever reopened.
 evidence_level: bytecode
 checks:
+- id: whose-money
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xbabe3dec32fa870b4125b9cad1cea498dcb116c9"]
+  is: "633900000000007700"
+  says: "the collection holds 0.63 ETH: what minters paid it"
+  for: [whose]
 - id: name
   call: '0xbabe3dec32fa870b4125b9cad1cea498dcb116c9'
   fn: name()(string)
