@@ -2,7 +2,7 @@
 id: crossl2proverv2-95cceae7-fixed-signer
 format: 2
 title: 'CrossL2ProverV2: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, message receivers lose the proof and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -28,6 +28,88 @@ unfixed: third-party
 action: Keep the signer's account free of real code, or deploy a replacement with a new signer first.
 evidence_level: source
 checks:
+- id: reader-oif
+  bytecode: "0x008c3800f3ad9b3b662d002e90cc00000000ee17"
+  has: "95cceae71605c5d97a0ac0ea13013b058729d075"
+  says: "the proof reader of the Open Intents escrow holds this prover in its code"
+  for:
+  - notes
+- id: exit-oif
+  source: "0x00fc00edbe7c003b006f870068c548940000223e"
+  file: "src/input/escrow/InputSettlerEscrow.sol"
+  line: 443
+  has: "_validateTimestampHasPassed(order.expires);"
+  says: "in that escrow anyone can refund an order to its user once it expires, with no proof"
+  for:
+  - notes
+- id: reader-eco
+  call: "0xec0ded087ee6c55991bb4d4567ca1134c5353ed6"
+  fn: "CROSS_L2_PROVER_V2()(address)"
+  is: "0x95cceae71605c5d97a0ac0ea13013b058729d075"
+  says: "the proof reader of the Eco portal names this prover"
+  for:
+  - notes
+- id: exit-eco
+  source: "0xec000769a73b70e16f361a442292500b3bcf4a85"
+  file: "contracts/IntentSource.sol"
+  lines:
+  - 892
+  - 893
+  has: "if (block.timestamp < reward.deadline) {"
+  says: "in that portal an unproven intent is refunded to its creator once its deadline has passed"
+  for:
+  - notes
+- id: reader-controllers
+  call: "0xe3e234465757d0dfb294e8c3d61eaabd13c61332"
+  fn: "PROVER()(address)"
+  is: "0x95cceae71605c5d97a0ac0ea13013b058729d075"
+  says: "the message adapter of four token controllers names this prover"
+  for:
+  - notes
+- id: exit-controllers
+  source: "0x3b55a4c0691d4d62719d0bfaa435010fbf2f135f"
+  file: "contracts/modules/chain-abstraction/AssetController.sol"
+  line: 324
+  has: "function resendTransfer(bytes32 transferId, address adapter, bytes memory options) public payable"
+  says: "any account can send a stuck transfer again through another adapter"
+  for:
+  - notes
+- id: other-adapter-1
+  call: "0xe356197f27282699f2c1d464aef8da18488c610d"
+  fn: "mintingMaxLimitOf(address)(uint256)"
+  args:
+  - "0x5ef37628d45c80740fb6db7ed9c0a753b4f85263"
+  is: "100000000000000000000000000"
+  says: "this controller also takes transfers from its LayerZero adapter"
+  for:
+  - notes
+- id: other-adapter-2
+  call: "0x3b55a4c0691d4d62719d0bfaa435010fbf2f135f"
+  fn: "mintingMaxLimitOf(address)(uint256)"
+  args:
+  - "0x5ef37628d45c80740fb6db7ed9c0a753b4f85263"
+  is: "200000000000"
+  says: "this controller also takes transfers from its LayerZero adapter"
+  for:
+  - notes
+- id: other-adapter-3
+  call: "0x4f65f6e8b436289513b5f3ce96b2d2f032fc207c"
+  fn: "mintingMaxLimitOf(address)(uint256)"
+  args:
+  - "0x5ef37628d45c80740fb6db7ed9c0a753b4f85263"
+  is: "200000000000"
+  says: "this controller also takes transfers from its LayerZero adapter"
+  for:
+  - notes
+- id: other-adapter-4
+  call: "0x3c3dc44fabc3a516e6a329734aee36da49f3ba21"
+  fn: "mintingMaxLimitOf(address)(uint256)"
+  args:
+  - "0x5ef37628d45c80740fb6db7ed9c0a753b4f85263"
+  is: "200000000000"
+  says: "this controller also takes transfers from its LayerZero adapter"
+  for:
+  - notes
 - id: recover
   source: '0x95cceae71605c5d97a0ac0ea13013b058729d075'
   file: CrossL2ProverV2.sol
@@ -143,14 +225,21 @@ CrossL2ProverV2 checks an ECDSA signature in _verifySequencerSignature and accep
 
 _verifySequencerSignature (CrossL2ProverV2.sol, line 1233) recovers a signer on line 1238 and tests it on line 1241 against a signer fixed at deployment (SEQUENCER() returns 0x4632e987c6f31d6351e39324dec6f1404af56209). Neither isValidSignature selector is in the code, so that account is never asked. SEQUENCER is written on line 1226 of CrossL2ProverV2.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Under the amended EIP-8151 only the key's own code could vouch for its signature. Message receivers lose here and the contract never calls the key's account, so nobody who loses can make it vouch: third-party.
 
+Who reads it. Search: every contract's code and storage changes to block 26,700,000, and the calls it received. 45 contracts hold this address; six asked it for proofs since block 25,000,000. Two read proofs for the Open Intents escrow 0x00fc00ed, three for Eco's portals (0xec000769, 0xec000064), one for the token controllers 0xe356197f, 0x3b55a4c0, 0x4f65f6e8 and 0x3c3dc44f. In each the users have their own exit: an order or intent goes back to its user after its deadline, and anyone can send a controller's transfer again through LayerZero. Everclear's gateway 0x712ebe2d names the prover too, but takes its messages from Hyperlane. So no reader locks funds for good (the census on #6070).
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
 - Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-18, recovering 0x4632…6209; 18,802 transactions called the address in the 90 days before the block.
 
+### Questions
+
+- A solver that has paid a user and can't prove it before the deadline loses what it paid, while the user is refunded as well. Does that count as a reader's loss? No owner can switch the prover in these proof readers.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: #6070: its readers were searched and named; each gives its users their own exit.

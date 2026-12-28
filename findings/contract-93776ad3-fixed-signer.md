@@ -28,6 +28,27 @@ action: Deploy a new feed with new signer keys, and move its readers to it, befo
   code.
 evidence_level: bytecode
 checks:
+- id: market-no-launch
+  bytecode: "0xbe81dfb3c8c7be4464cec6aafba34839bd816262"
+  has: "02317ed9"
+  absent: true
+  says: "the launched market's code never asks the registry for launch prices"
+  for:
+  - notes
+- id: market-no-economics
+  bytecode: "0xbe81dfb3c8c7be4464cec6aafba34839bd816262"
+  has: "69ce342d"
+  absent: true
+  says: "nor for its other price function"
+  for:
+  - notes
+- id: market-no-read
+  bytecode: "0xbe81dfb3c8c7be4464cec6aafba34839bd816262"
+  has: "a087a87e"
+  absent: true
+  says: "nor any feed's read function"
+  for:
+  - notes
 - id: sig-a
   bytecode: '0x93776ad37af2c9eb25f42024963563caf8846169'
   has: 7f000000000000000000000000d477e0762f8821388280fb353bef4150d7174beb
@@ -158,12 +179,14 @@ This WETH/USD feed takes a new price only with signatures from two keys fixed in
 
 Unverified. Selector 0xb9b00d50 (no CALLER opcode anywhere in the runtime) checks chain id, deadline, observation time, sequence, price bounds and deviation, then recovers signatures with a STATICCALL to 0x01 forwarding all gas (offset 4081) and compares the results with PUSH32 constants 0xd477e076... (offsets 931, 2510) and 0x7b3d934d... (offsets 1261, 2703); on success it writes price, time and sequence (SSTOREs at 994-1061). The only SSTOREs are on that path, so no function changes the signers; there is no owner, proxy slot or upgrade. read(address) returns the price, its time and a stale flag (older than one day) for WETH only. Amended text: readers of the feed send the key's signature and lose the fresh price when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
+Who reads it. Search: every contract's code and storage changes to block 26,700,000, and the calls it received. No contract holds this address in its code or in a storage slot of its own. Four calls of read(address) are on record, none in a trade: two by the launch registry 0x3ad48113, one by its successor 0x3bf9ef11, one by the token factory 0x2dc4f507 at its one launch (block 26,627,778). A launch fixes the opening price once; the market it creates never asks for the price again. A stale feed stops new launches and locks no funds (the census on #6070).
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 87 addresses run this code.
 - Ruled out: an ERC-1271 path: the code has no 0x1626ba7e selector and compares the recovered addresses only with the two constants.
 - Ruled out: a pause or owner setter: the runtime has no CALLER check and no owner() function.
-- Ruled out: locked funds: the feed holds no ETH or tokens; what readers of the price lose when it goes stale was not traced (87 copies of this code exist).
+- Ruled out: locked funds: the feed holds no ETH or tokens; 87 copies of this code exist.
 - Ruled out: replay 0x98dc8746 as evidence: it is a batch that updates several copies checking the same two signers, so its revert with code at a signer does not isolate this address.
 
 ### History
@@ -172,3 +195,4 @@ Unverified. Selector 0xb9b00d50 (no CALLER opcode anywhere in the runtime) check
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
 - 2026-12-24: justification corrected: the feed needs two keys, and either one stops it.
+- 2026-12-28: #6070: its readers were searched and named; only token launches read it, and no funds wait on it.

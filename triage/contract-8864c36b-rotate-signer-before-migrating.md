@@ -1,11 +1,10 @@
 ---
 id: contract-8864c36b-rotate-signer-before-migrating
 format: 2
-title: Header signers must rotate their keys before their accounts take real code
+title: "Bridged tokens lock if too many of the header signers take real code"
 status: candidate
-severity: INFORMATIONAL
-justification: A signer's seal reverts once its account takes real code; the current signers can replace it by signed
-  header.
+severity: HIGH
+justification: "If a third of the signing power takes real code, bridged tokens lock unless the live owner adds another verifier."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -21,12 +20,97 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Rotate any signer's key out of the set through a header the current signers approve, before that account
-  takes real code.
+action: "Add a route with another verifier to the message endpoint, or rotate signers out, before their accounts take real code."
 evidence_level: bytecode
 checks:
+- id: verifier-reads
+  call: "0x88cdf4baaea346fc6d05e7b3cfbefc95d826b1b0"
+  fn: "lightClient()(address)"
+  is: "0x8864c36bf0b39788c23a692b148f3a29f719903a"
+  says: "the bridge's verifier for that chain reads this contract"
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: route-verifier
+  call: "0xcd0729ab77adb282e1e962a61986aa496166eb3c"
+  data: "0x44af87f600000000000000000000000000000000000000000000000000007030addddcf20000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x00000000000000000000000088cdf4baaea346fc6d05e7b3cfbefc95d826b1b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000780000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006aff80b3000000000000000000000000000000000000000000000000000000006aff830b"
+  says: "the message endpoint has that verifier on its live route for the chain; the route before it was retired"
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: bridge-router
+  storage: "0xc89fb2281de5845c3806022f7579ce0a3b364096"
+  slot: 0
+  is: "0x6834000de9bc4a058cd12832127784d7dc2bf30c"
+  says: "the bridge takes messages from this router, which takes them from the endpoint"
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: bridge-shib
+  call: "0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce"
+  fn: "balanceOf(address)(uint256)"
+  args:
+  - "0xc89fb2281de5845c3806022f7579ce0a3b364096"
+  is: "1816669357759809191726406"
+  says: "the bridge holds 1,816,669 SHIB"
+  for:
+  - evidence-3
+  - notes
+- id: bridge-uni
+  call: "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984"
+  fn: "balanceOf(address)(uint256)"
+  args:
+  - "0xc89fb2281de5845c3806022f7579ce0a3b364096"
+  is: "1389828593579945383"
+  says: "and 1.39 UNI, among other tokens"
+  for:
+  - evidence-3
+  - notes
+- id: endpoint-owner
+  call: "0xcd0729ab77adb282e1e962a61986aa496166eb3c"
+  fn: "owner()(address)"
+  is: "0x2ecd442b8e6e70b3628b55f342fd0b4162f0b1ed"
+  says: "the endpoint has an owner"
+  for:
+  - what
+  - justification
+  - action
+  - notes
+- id: owner-adds
+  call: "0xcd0729ab77adb282e1e962a61986aa496166eb3c"
+  data: "0x2588f62b00000000000000000000000000000000000000000000000000007030addddcf200000000000000000000000088cdf4baaea346fc6d05e7b3cfbefc95d826b1b00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000780000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x2ecd442b8e6e70b3628b55f342fd0b4162f0b1ed"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000002"
+  says: "that owner can add a route with a verifier of its choice in one call"
+  for:
+  - what
+  - justification
+  - action
+  - notes
+- id: other-refused
+  call: "0xcd0729ab77adb282e1e962a61986aa496166eb3c"
+  data: "0x2588f62b00000000000000000000000000000000000000000000000000007030addddcf200000000000000000000000088cdf4baaea346fc6d05e7b3cfbefc95d826b1b00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000780000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "0x30cd7471"
+  says: "another account is refused"
+  for:
+  - justification
+  - action
+  - notes
+- id: owner-live
+  nonce: "0x2ecd442b8e6e70b3628b55f342fd0b4162f0b1ed"
+  min: 69
+  says: "the owner has sent 69 transactions"
+  for:
+  - justification
+  - notes
 - id: ecrecover
   bytecode: '0x8864c36bf0b39788c23a692b148f3a29f719903a'
   has: 60019060a0016020604051602081039080840390855afa
@@ -199,69 +283,37 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-8864c36b-3, the row's refuter
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-179, the reader who settled the row
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'moved: Filed at block 26,671,451 per the #3803 ruling (the pinned block 26,438,999 has no code; code first
-    appears at 26,452,304; the census saw 1,062 recoveries through 26,608,675). Unverified 9,704-byte header store
-    (not a proxy, no upgrade): selector 0x2a940fa0 decodes an RLP header and its seals, requires the number not
-    already stored and >= epochStart, the validator list and powers to hash to the commitment in slot 2, recovers
-    each seal with ecrecover (all gas), reverts InvalidSignature on a zero recovery, requires strictly ascending
-    known signers, and checks the summed power x*3 > y*2; an accepted tip header with a different set overwrites
-    slot 2 (27 recorded changes, last header 1,099,499; tip 1,100,178). A signer whose account takes real code makes
-    its seal revert and the relayer submitting the seals cannot make it vouch (unfixed: third-party); the current
-    signers replace the set by signed header. No ERC-1271 selector, no owner, no upgrade path. A real submission
-    succeeded at block 26,608,675. Moved from signer-upgrade-only to rotate-signer-before-migrating, PQ-17 INFORMATIONAL,
-    impact liveness, candidate (bytecode evidence). First refuter agreed with the removal at the pinned block; second
-    refuter disagreed per #3803; row reopened for a redo at 26,671,451, fresh author wrote the card and a fresh
-    refuter agreed with no objection. Card checked and accepted.'
-- who: "reader-179"
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,671,451: the code recovers seals with ecrecover, requires a weighted quorum against slot 2, and rewrites the set only from an accepted signed header (27 changes)."
-  claims: "c71c0595b777872e597bf0f7a6425ef54dc4269da96e2b94d28f976d54b5fb0e"
 related: []
 ---
 
 ## What happens
 
-It stores block headers on ECDSA seals meeting a stored weighted set's quorum. A signer with real code makes its seal revert (an EIP-7702 delegation still works); a submission carrying it fails. A relayer cannot make a signer vouch; the current signers replace the set by signed header (27 changes).
+This contract stores another chain's headers once signers with over two thirds of the power seal them. A bridge releases users' tokens on them. If signers with a third of the power take real code, no header passes and tokens bridged there lock, unless the bridge's owner adds another verifier.
 
 ## Evidence
 
 - The [deployed code](https://etherscan.io/address/0x8864c36bf0b39788c23a692b148f3a29f719903a#code) recovers each seal with ECDSA, rejects a zero recovery and unknown signers, and requires a weighted quorum.
 - A [header submission](https://etherscan.io/tx/0x982e268b55028d07625c2751c200c3b7a49c7914ed3a52b7a8a762fd1306fcef) succeeded in block 26,608,675; with the stored record of header 1,100,178 cleared, its header and seals pass again.
-- The [contract](https://etherscan.io/address/0x8864c36bf0b39788c23a692b148f3a29f719903a#code) has no ERC-1271 or owner function, and its storage holds the set commitment and 27 recorded set changes.
+- The [bridge](https://etherscan.io/address/0xc89fb2281de5845c3806022f7579ce0a3b364096) holds users' tokens and takes messages only from an endpoint whose [verifier](https://etherscan.io/address/0x88cdf4baaea346fc6d05e7b3cfbefc95d826b1b0#code) for that chain reads this contract.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified; read from the disassembly. Selector 0x2a940fa0 (submitHeader(bytes,bytes[])) decodes an RLP header and its seals. It requires the number not stored in mapping slot 4 (AlreadyAnchored), number >= epochStart (slot 1), the type field to be 3 from block 1,010,000 (2 before), and keccak256(abi.encode(validators, addresses, powers)) equal to the slot 2 commitment (SetMismatch, 0x38e-0x3c6). It hashes the header for the seal digest (0x3c7-0x415). Each 65-byte seal is recovered via precompile 0x01 with all remaining gas (0x189c); a zero result reverts InvalidSignature, signers must be strictly ascending (DuplicateSigner), in the validator list (UnknownSigner), and their summed power must pass x*3 > y*2 (0xd03-0xd1c). The accepted header stores its parent hash, receipts root and state root in mapping slots 4, 5 and 6. If number > slot 0 (tip), slot 0 becomes number; if its new set hash differs from slot 2, slot 2 is overwritten (0x46c), slot 1 becomes number+1 and the number is pushed to slot 3's array (0x43b-0x4bb). Slot 2 is written at no other instruction. At the block: slot 0 = 1,100,178, slot 1 = 1,099,500, slot 2 = 0x80629e31..., slot 3 length 27, last entry 1,099,499. No CALLER or ORIGIN opcode appears; no ERC-1271 or owner selector. The relayer sends the transaction; the signer's account cannot vouch.
+Unverified; read from the disassembly. Selector 0x2a940fa0 (submitHeader(bytes,bytes[])) decodes an RLP header and its seals. It requires the number not stored in mapping slot 4 (AlreadyAnchored), number >= epochStart (slot 1), the type field to be 3 from block 1,010,000 (2 before), and keccak256(abi.encode(validators, addresses, powers)) equal to the slot 2 commitment (SetMismatch, 0x38e-0x3c6). It hashes the header for the seal digest (0x3c7-0x415). Each 65-byte seal is recovered via precompile 0x01 with all remaining gas (0x189c); a zero result reverts InvalidSignature, signers must be strictly ascending (DuplicateSigner), in the validator list (UnknownSigner), and their summed power must pass x*3 > y*2 (0xd03-0xd1c). The accepted header stores its parent hash, receipts root and state root in mapping slots 4, 5 and 6. A new set hash in the header replaces slot 2 (0x46c). Slot 2 is written at no other instruction. At the block: slot 0 = 1,100,178, slot 1 = 1,099,500, slot 2 = 0x80629e31..., slot 3 length 27, last entry 1,099,499. No CALLER or ORIGIN opcode appears; no ERC-1271 or owner selector. The relayer sends the transaction; the signer's account cannot vouch.
+
+Who reads it. Search: every contract's code and storage changes to block 26,700,000, and the calls it received. One: verifier 0x88cdf4ba, which endpoint 0xcd0729ab uses for chain 123354377739506. Behind the endpoint and its router 0x6834000d, bridges 0xc89fb228 and 0x9554f54e lock users' tokens here and release them on a message from that chain. The endpoint's owner 0x2ecd442b (no code) can add a verifier. Rated HIGH by its reader (the census on #6070): the tokens lock unless that owner acts.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,671,451.
 - Ruled out: an ERC-1271 path: the only STATICCALL is the ecrecover at 0x189c and selector 0x1626ba7e is absent.
-- Ruled out: a fixed gas amount (PQ-14): the precompile call forwards GAS at 0x189b.
 - Ruled out: an owner or admin that can replace the set: owner() and upgradeTo(address) are absent, the tool reads no proxy and upgradeable no, and slot 2 is written only at 0x46c inside the signed-header path.
-- Ruled out: a signature checked later after others relied on it (PQ-15): the seals are checked in the call that stores the header and advances the tip.
-- Ruled out: a zero recovery accepted as a match: a zero result reverts InvalidSignature.
 - Ruled out: a fixed signer set (the row's old issue signer-upgrade-only): slot 2 is replaced by an accepted signed header and slot 3 records 27 changes, the last at header 1,099,499.
-- Ruled out: this address being an unused implementation: the tool reads it as the contract itself, not a proxy, with headers stored (tip 1,100,178, receipts and state roots present).
-- Ruled out: a separate sender-gas-limit issue: no replay is in the dossier and the code forwards all gas; the one real submission in the evidence used 544,047 of 549,532 gas.
 - Ruled out: the amended text covering it: the relayer submits the seals and cannot make the signer's account vouch, and the set is replaced only by signatures of the keys it replaces, so it stays with unfixed third-party.
 
 ### History
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: #6070: re-rated from INFORMATIONAL to HIGH by the bridge that reads it, and moved back to triage/ as a candidate, without its old reviews.
