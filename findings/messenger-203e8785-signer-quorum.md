@@ -206,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: receiveTokens carries whenCanSwap and canSwap is 0 at the block, so nothing is released; only the owner restarts swaps. LOW per step 1."
   claims: "d0b9d628d70a4e3c842cbeadc52596e0ed1c640d05ba045491c04e0e5bfaf528"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at 26,700,000; guard (canSwap 0) and owner-only startSwap are read, nobody-waits is not shown (record leaves unrecorded transfers unread), so MEDIUM as if open."
+  claims: "003bc93eb6bc4a2521ea59f06b0b449967ce7e0c3463e943cebc4dfea3884d2b"
 related:
 - messenger-203e8785-rotate-signer-before-migrating
 ---
