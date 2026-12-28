@@ -116,6 +116,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: paid-out shows three Withdraw logs each leaving nothing; the source pays a share of the packet and no packet has funds left."
   claims: "f919f99790f5821560e9f567c70531f9dbfcaeb6b64572196bcf8f44a8c860e7"
+- who: "skylenet:T-01a2bcc5-a7da-72ae-b313-1e44bd3df342, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: RedPacket.sol/Verifier.sol show open checks a Groth16 proof via BN254 pairing, create is public, and the five-function code has no owner, upgrade or refund."
+  claims: "5931737f339b9641bd82c9165f19ebf904bb1bbfff3ae578499dc94dd8c40737"
 related: []
 ---
 
