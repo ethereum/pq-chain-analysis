@@ -114,6 +114,27 @@ checks:
   - what
   - justification
   - notes
+- id: guards
+  source: "0xecedc5e05f9bff567f7ad976bd0b35c5be6d348c"
+  file: src/adapters/SignedPriceAdapter.sol
+  lines: [64, 67]
+  has: "if (timestamp <= lastTimestamp) revert StaleReport();"
+  says: "before the signature, post tests only the token, a price above zero and the time; it has no pause, end or cap"
+  for: [what, justification, notes]
+- id: last-post
+  call: "0xecedc5e05f9bff567f7ad976bd0b35c5be6d348c"
+  fn: "lastTimestamp()(uint256)"
+  is: 1794967595
+  says: "the last price is dated 31 minutes before the block"
+  for: [notes]
+- id: open
+  call: "0xecedc5e05f9bff567f7ad976bd0b35c5be6d348c"
+  data: "0x81741ca700000000000000000000000068749665ff8d2d112fa859aa293f07a622782f38000000000000000000000000000000000000000000000000000000582c476b00000000000000000000000000000000000000000000000000000000006afd082b000000000000000000000000000000000000000000000000000000000000001cc53974afe7ef4db58a2f69040261eaee5cc5f31b3b072e78487125b0bc1bd97467dd896c9bf7f1ab241f963ca4d399a480f29b51557afd90aa07d8ba40603ba7"
+  from: "0x000000000000000000000000000000000000dead"
+  is: "0x"
+  at: 26438844
+  says: "a real post, 154 blocks before the card's, passes from an unrelated account one block before it was mined"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -152,7 +173,7 @@ post (src/adapters/SignedPriceAdapter.sol, line 61) recovers a signer on line 76
 - Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): vault factories and price adapters of the time-limited trading vaults (MultiVault, MultiVaultTV); a vault pays out by sweep once its term ends, without this price. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 90 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-18, recovering 0x2f30…a35f; 286 transactions called the address in the 90 days before the block.
+- Path: live at the block. post tests only the token, a price above zero, a time later than the last one and at most 60 seconds ahead, then the signature (`guards`); nothing can pause or end it. The last price is dated 31 minutes before the block (`last-post`), and a real post passes from an unrelated account (`open`).
 
 ### History
 
@@ -160,3 +181,4 @@ post (src/adapters/SignedPriceAdapter.sol, line 61) recovers a signer on line 76
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
 - 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: the state of post read at the block, in place of "not read" (#6194).
