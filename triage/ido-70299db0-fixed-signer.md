@@ -25,6 +25,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
+action: "Keep the operator's account free of real code while the private sale can reopen, or deploy a new sale with another operator."
 evidence_level: source
 checks:
 - id: name
@@ -233,3 +234,4 @@ Checks recover and compare show privateBuy recovering a signer and requiring it 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

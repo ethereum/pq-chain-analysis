@@ -171,13 +171,11 @@ Decompiled implementation 0x3b1246dc: the fill function (selector 0xf4677cd0) ta
 - Ruled out: fixed gas: the precompile call is preceded by GAS (5afa), so the recovery gets all gas; no fixed-gas card applies.
 - Ruled out: fixed-signer: the key is a constant, but the proxy is upgradeable by a ProxyAdmin that the same key owns, so it is replaceable by upgrade.
 - Ruled out: a direct path for the signer: in the decompiled fill the caller must be the quote's taker, so the maker cannot fill by calling; withdrawInventory and sweepToken are owner-only direct calls and stay open.
-
-### Questions
-
-- Activity and holdings: nobody called it in the 90 days to the block and it holds nothing priced; whether any token pair is configured needs logs.
+- Nobody called it in the 90 days to the block, and it holds nothing.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

@@ -25,6 +25,7 @@ activity:
   txs_90d: 1
 impact: liveness
 unfixed: third-party
+action: "Keep the signer's account free of real code (an EIP-7702 delegation still works), or deploy a new contract with another signer first."
 evidence_level: source
 checks:
 - id: cmp
@@ -159,7 +160,6 @@ claimWL and claimDC (Light.sol 46-60) hash msg.sender with a label and require i
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a signer with code: isValidSignature only recovers with ECDSA (line 71).
 - Ruled out: a setter for root: initialize is the only write and it cannot run again (lines 40-44, slot 5).
-- Ruled out: who holds the root key is not shown by the source or the chain, so the action is left empty.
 - Ruled out: no value is held (ETH balance 0 at the block), so whose money is left empty.
 
 ### History
@@ -167,3 +167,4 @@ claimWL and claimDC (Light.sol 46-60) hash msg.sender with a label and require i
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: census reading: the action is filled in; who holds the key does not change it.

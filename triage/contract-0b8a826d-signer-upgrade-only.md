@@ -20,6 +20,7 @@ contract:
   admin: '0x9675e17451feb900280fc84d2ee44d114f629c96'
 value:
   usd: 83
+  whose: operator
   basis: held
 activity:
   txs_90d: 1
@@ -200,6 +201,13 @@ checks:
   - what
   - justification
   - notes
+- id: funding
+  tx: "0xf418362f5d0f5e515bcf529dd0b76cea17f36cec50041924986f7841a0d45ea1"
+  ok: true
+  says: "the only claim so far: the deployer's own test"
+  for:
+  - whose
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -257,9 +265,11 @@ Unverified UUPS implementation 0xc52dd586 behind this EIP-1967 proxy. claim(addr
 - Ruled out: the signer already having code: the claim signer is a plain account with nonce 0 at the block.
 - Ruled out: funds locked by a migration: the owner withdraws the PAXG with emergencyWithdraw without a signature (an eth_call from the owner for the full balance succeeds; from anyone else it reverts Unauthorized).
 - Ruled out: the implementation itself: 0xc52dd586 is uninitialized and was settled as not affected; this proxy is the address in use.
+- Whose money: the four PAXG payments in came from exchange wallets and the deployer, within minutes of deployment, and the one claim paid the deployer. No user has put anything in.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: whose filled in: the operator funded it, no user deposits.

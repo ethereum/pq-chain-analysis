@@ -25,7 +25,7 @@ contract:
   admin: '0x9bdce45a073e42b157b808e9b5a97f0e467889fb'
 value:
   usd: 7
-  whose: null
+  whose: operator
   basis: held
 activity:
   txs_90d: null
@@ -53,6 +53,7 @@ checks:
   has: msg.sender != project.receivers[0] &&
   says: only the payees can call it
   for:
+  - whose
   - what
   - evidence-1
 - id: pay
@@ -62,6 +63,7 @@ checks:
   has: project.receivers[i].transfer(payment);
   says: the shares go out by transfer in the same call
   for:
+  - whose
   - what
   - evidence-1
   - justification

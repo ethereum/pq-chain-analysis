@@ -162,13 +162,11 @@ recover and require show stake's signature check against admin; ctor shows the a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 branch: not claimed; the recover check shows the ecrecover line only.
-
-### Questions
-
-- Does any function other than the constructor write admin? The source search found none; no check here proves the absence over the whole source.
+- Ways out need no signature: claimReward (line 408) and withdrawDevice (571) check only that the caller staked the token. A search of the verified source finds no other write of admin.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

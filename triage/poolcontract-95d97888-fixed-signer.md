@@ -3,8 +3,8 @@ id: poolcontract-95d97888-fixed-signer
 format: 2
 title: Pool withdrawals stop if its fixed signing key moves to real code
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, pool users lose the signed withdrawal and can''t make it vouch; nothing replaces it.'
+severity: HIGH
+justification: "Users take their deposits back only with this key's signature; only the owner's choice to pay them prevents a loss."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,10 +24,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Keep the signing key free of real code, or move the pool's funds to a new contract first; an EIP-7702 delegation
-  keeps working.
+action: "Pay every user back with dealRedemption before the signing key takes real code; the USDT held can't be paid by this code."
 evidence_level: source
 checks:
 - id: key
@@ -171,7 +170,7 @@ related: []
 
 ## What happens
 
-This pool pays redemptions only on a message signed by one key fixed in the code. If its account takes real code, they stop and users can't make it vouch; the owner can still pay them. The 5,000 USDT it holds is stuck already: its transfer call rejects USDT. A 7702 delegation still works.
+Users get deposits and income from this pool only with a message signed by one key fixed in the code. If its account takes real code, these payouts stop and users can't make it vouch. The owner may pay them, but doesn't have to. The 5,000 USDT held is stuck already: the pool can't send USDT.
 
 ## Evidence
 
@@ -181,7 +180,7 @@ This pool pays redemptions only on a message signed by one key fixed in the code
 
 ### Mechanism
 
-redemption (lines 1045-1056) and withdraw (1058-1065) build a message from the pool, a random value, the caller's nonce, token, amount and caller, recover it with OpenZeppelin ECDSA (ecrecover, all gas) and require it to equal _key, a constant (line 966). No setter exists; only a new deployment changes it. The owner can pay any recipient through dealRedemption and dealWithdrawIncome (lines 1019-1031) so what it can pay is not locked by the key. The 5,000 USDT held can't leave by any path, today or later: every payout calls IERC20.transfer and expects a returned value, which USDT doesn't give. The key's move changes nothing for it. Amended text: pool users need the key's signature and lose the signed withdrawal when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+redemption (lines 1045-1056) and withdraw (1058-1065) build a message from the pool, a random value, the caller's nonce, token, amount and caller, recover it with OpenZeppelin ECDSA (ecrecover, all gas) and require it to equal _key, a constant (line 966). No setter exists; only a new deployment changes it. The owner can pay any recipient through dealRedemption and dealWithdrawIncome (lines 1019-1031) so what it can pay is not locked by the key. The 5,000 USDT held can't leave by any path, today or later: every payout calls IERC20.transfer and expects a returned value, which USDT doesn't give. The key's move changes nothing for it. Amended text: pool users lose the signed payout and can't make the key vouch; no function replaces the key: unfixed third-party (patterns.md PQ-17). Rated HIGH: deposits are behind the signature, and only an act of the live owner, which users can't force, gets them out.
 
 ### Checks
 
@@ -198,3 +197,4 @@ redemption (lines 1045-1056) and withdraw (1058-1065) build a message from the p
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
 - 2026-12-28: ran the owner's payout: it works in TUSD and reverts in USDT, so the USDT was stuck before any key moves (#6011).
 - 2026-12-28: recorded whose money the contract holds (#6011).
+- 2026-12-28: re-rated from INFORMATIONAL to HIGH: the owner's choice to pay is no way out for users (census on #6039).

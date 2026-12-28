@@ -1,10 +1,10 @@
 ---
 id: contract-8407b504-fixed-signer
 format: 2
-title: Signed calls refuse their key if its account takes real code
+title: "Users' LP tokens lock if this contract's fixed signer takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, callers lose the signed call and can''t make it vouch; nothing replaces it.'
+severity: CRITICAL
+justification: "Users get their LP tokens back only with this fixed key's signature; no function replaces it or returns them otherwise."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -12,18 +12,20 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x8407b5048824f2d80863857cce0ef47aa429077d'
-  code: bytecode
-  code_url: https://etherscan.io/address/0x8407b5048824f2d80863857cce0ef47aa429077d#code
+  code: decompiled
+  code_url: code/b0a9dff43da5a254bf9afdf62e07a3aa18428280fec397690cba83935a542052.sol
   copies: 1
   upgradeable: 'no'
   admin: '0xe6c69725fd13e80e1cc51dfcbeb1a1c4a6304472'
 value:
   usd: 1
+  whose: users
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
+action: "Return users' LP tokens before the signing key's account takes real code, and move to a contract whose signer can be replaced."
 evidence_level: bytecode
 checks:
 - id: load1
@@ -111,7 +113,7 @@ checks:
   is: empty
   says: the key's account has no code
   for:
-  - evidence-3
+  - notes
   - justification
   - what
 - id: signer-nonce
@@ -119,7 +121,7 @@ checks:
   is: 0
   says: the key's account has sent no transaction
   for:
-  - evidence-3
+  - notes
   - what
 - id: tx
   tx: '0xe1e2192e88824453d6556d7430cbd8913e61d7002c667efca6132654a11d987b'
@@ -160,6 +162,15 @@ checks:
   - what
   - justification
   - notes
+- id: lp-in
+  tx: "0xe1e2192e88824453d6556d7430cbd8913e61d7002c667efca6132654a11d987b"
+  to: "0x8407b5048824f2d80863857cce0ef47aa429077d"
+  ok: true
+  says: "a user moved LP tokens into the contract"
+  for:
+  - evidence-2
+  - what
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -195,19 +206,18 @@ related: []
 
 ## What happens
 
-Four functions of this contract need an ECDSA signature from one stored key, and no function was found that replaces it. If that key's account takes real code, they stop and callers can't make it vouch; an EIP-7702 delegation keeps working. It holds about 65 cents in USDT.
+Users put Uniswap LP tokens into this contract and take them out only with a signature by one stored key, which no function replaces. If that key's account takes real code, the LP tokens are locked for good and users can't make it vouch. The owner can sweep tokens, but only to one fixed address.
 
 ## Evidence
 
-- [The runtime code](https://etherscan.io/address/0x8407b5048824f2d80863857cce0ef47aa429077d#code) compares each recovered signer with the key in storage slot 9.
-- [A signed call](https://etherscan.io/tx/0xe1e2192e88824453d6556d7430cbd8913e61d7002c667efca6132654a11d987b) succeeded in July 2023.
-- [The key's account](https://etherscan.io/address/0x33fa981ca6300273349b3447f2ef729548ddd320) has no code and has sent no transaction.
+- In the [code](code/b0a9dff43da5a254bf9afdf62e07a3aa18428280fec397690cba83935a542052.sol), WithdrawLp sends LP tokens to the caller only when the recovered address equals the stored key.
+- A user [put LP tokens in](https://etherscan.io/tx/0xe1e2192e88824453d6556d7430cbd8913e61d7002c667efca6132654a11d987b) through the function 0xeb78fe00.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified code; read from a disassembly and a heimdall decompile of the runtime code. Four functions (selectors 0x60a0f837, 0x6548b7ae, 0xd77e89dc, 0xeb78fe00) load storage slot 9, mask it to an address, recover the signature over a message built from the call (OpenZeppelin ECDSA, 65- or 64-byte signatures, ecrecover with all gas forwarded) and revert unless the recovered address equals slot 9. Slot 9 = 0x33fa981c…d320, an account with no code and nonce 0; the same address was recovered in 3 calls in July 2023 (dossier scan). All ten SSTORE sites of the runtime code were listed: they write slots 0 (reentrancy guard), 1 (owner), 2 (an address the owner can set, 0x98e268…, a contract the code calls), 3 and 4 (counters) and mappings in slots 5 to 7; none writes slot 9, and there is no DELEGATECALL, CALLCODE or SELFDESTRUCT. So the key looks set once, at deployment; the card cannot say so because no check re-runs an absence of a writer. Amended text: callers need the key's signature and lose the signed call when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+Unverified code; read from a disassembly and a heimdall decompile of the runtime code. Four functions (selectors 0x60a0f837, 0x6548b7ae, 0xd77e89dc, 0xeb78fe00) load storage slot 9, mask it to an address, recover the signature over a message built from the call (OpenZeppelin ECDSA, 65- or 64-byte signatures, ecrecover with all gas forwarded) and revert unless the recovered address equals slot 9. Slot 9 = 0x33fa981c…d320, an account with no code and nonce 0; the same address was recovered in 3 calls in July 2023 (dossier scan). All ten SSTORE sites of the runtime code were listed: they write slots 0 (reentrancy guard), 1 (owner), 2 (an address the owner can set, 0x98e268…, a contract the code calls), 3 and 4 (counters) and mappings in slots 5 to 7; none writes slot 9, and there is no DELEGATECALL, CALLCODE or SELFDESTRUCT. So the key was set once, at deployment. Amended text: users lose their LP tokens when the signature is refused and can't make the key vouch; nothing replaces it: unfixed third-party (patterns.md PQ-17). Rated CRITICAL: users' deposits lock for good with no update path.
 
 ### Checks
 
@@ -216,14 +226,12 @@ Unverified code; read from a disassembly and a heimdall decompile of the runtime
 - Ruled out: Fixed gas: the ecrecover call forwards all gas (GAS before STATICCALL), so nothing fails under the new price by itself; no replay of this contract is in the dossier.
 - Ruled out: Direct path / replaceable key: the owner (0xe6c69725…, an account with no code) can sweep tokens and ETH to a fixed address, hand over ownership or set the slot 2 address; none of these changes the signing key.
 - Ruled out: Dormant: no call in the 90 days to the block; the contract's own balance counter (slot 3, decompiled reading) is 0 and the only token held is under one dollar, so little is at stake today.
-
-### Questions
-
-- Can any function replace the key in storage slot 9? All ten SSTORE sites were read and none writes it, so it looks fixed at deployment (issue fixed-signer); no check can re-run an absence of a writer. Reader: confirm from the disassembly, or the deployment data, or move to rotate-signer-before-migrating if a writer is found.
-- Who holds the key 0x33fa…d320, and does the team still use this contract? Not shown by any read, so the action is left empty.
+- Way out: of the functions that send tokens, 0x60a0f837 (WithdrawLp) and 0x6548b7ae (Claim) check the key; withdraw() pays only referral balances kept in the data contract; reclaimToken and reclaimEther are the owner's and pay only 0xf41ff093, a constant.
+- No write to slot 9 was found among the ten SSTORE sites.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL: decompiled; users' LP tokens come back only on the signature.

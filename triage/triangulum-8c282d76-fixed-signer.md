@@ -25,6 +25,7 @@ activity:
   txs_90d: 1
 impact: liveness
 unfixed: third-party
+action: "Keep the signer's account free of real code (an EIP-7702 delegation still works), or deploy a new contract with another signer first."
 evidence_level: source
 checks:
 - id: ecdsa
@@ -150,10 +151,10 @@ mintNFTs (Triangulum.sol 70-85) calls verify for sale types ALLOWLIST and FARMOO
 - Ruled out: an ERC-1271 path for signers with code: verify has none (lines 148-161).
 - Ruled out: a function that replaces the signer: setSaleConfig writes only _config (lines 130-134); the rest of the file never writes _addresses.
 - Ruled out: a signature-free path: public mints need none (lines 74-76), so the sale as a whole keeps running; only the allowlist (0.02 ETH) and free (0) mints depend on the signer.
-- Ruled out: who holds the signer key: not shown by the source or the chain, so the action is left empty.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: census reading: the action is filled in; who holds the key does not change it.

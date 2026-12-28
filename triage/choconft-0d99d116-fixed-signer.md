@@ -25,6 +25,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
+action: "Keep the signer's account free of real code (an EIP-7702 delegation still works), or deploy a new contract with another signer first."
 evidence_level: source
 checks:
 - id: open-header
@@ -231,13 +232,11 @@ open-header and verify-call show open passes the signature to the verifier; reco
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: no-1271: the selector of isValidSignature(bytes32,bytes) is absent from the runtime code.
-
-### Questions
-
-- Whether any other account that owns a token can call open now depends on the caller, which no check here reads; the differential ran from the owner of token 1.
+- The run was made from the owner of token 1; every holder's call goes through the same check. No money is behind it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

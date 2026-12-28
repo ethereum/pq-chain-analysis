@@ -132,13 +132,11 @@ Unverified code (solc 0.8.1). Selectors: purchase(uint256,address,uint256,bytes3
 - Ruled out: a fixed gas amount for the recovery: the STATICCALL to the precompile is given GAS (all remaining), so the 6,100-gas cost does not break it.
 - Ruled out: a signer setter: the signer is a PUSH20 constant in the code; the only storage writes are the owner slot (transferOwnership) and the used-id mapping.
 - Ruled out: an ERC-1271 path: no isValidSignature selector or call besides the precompile STATICCALL and the two value CALLs.
-
-### Questions
-
-- Whether anyone still uses purchase: the contract holds 0 ETH and the dossier has no transaction leads; reading the logs it emits on purchase (topic 0x9c0269bf01d106ece63c0152072b7ecd603c35ac499eb4400ce663e686dc4d8e) would show the last use.
+- When it was last used is not read; it holds nothing.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

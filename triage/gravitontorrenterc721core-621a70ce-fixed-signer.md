@@ -25,6 +25,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
+action: "Keep the signer's account free of real code (an EIP-7702 delegation still works), or deploy a new contract with another signer first."
 evidence_level: source
 checks:
 - id: name
@@ -179,13 +180,11 @@ recover and cmp show the check against the stored signer; ctor shows where it is
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 branch: recover covers the whole _verifyString function.
-
-### Questions
-
-- Whether the signer can be replaced is not read here.
+- The signer cannot be replaced: _tnftSigner is written once, in the constructor (GravitonTorrentERC721.sol 54); a search of the verified source finds no other write.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.
