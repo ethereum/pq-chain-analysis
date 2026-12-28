@@ -257,6 +257,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setNav (MpcStrategyAdapter.sol 156-186) needs the reporter role and, above 2%, a GUARDIAN_ROLE signer; value set, codeless guardian, admin Safes"
   claims: "88d61f997d43472de29763838364351efb44060e8458d596581c9a771ad61963"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: one account holds guardian and reporter roles (one-key-*), but the vault books values only via roles it lacks (vault-harvest, vault-setnav); the admin Safe regrants in one call"
+  claims: "9d6aae6971571b79b2bfdad0368df1dd000d7311ed7fcbe1b9b50a685b295e40"
 related:
 - contract-05d91153-rotate-signer-before-migrating
 ---
