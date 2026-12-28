@@ -2,7 +2,7 @@
 id: contract-09c6b377-signer-upgrade-only
 format: 2
 title: Dormant USDT pool trusts one approval key that only an upgrade can replace
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, depositors lose the deposit and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -261,6 +261,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deposit compares the recovered signer with slot 11, no ERC-1271 (cmp, recover, no1271); only the initializer writes it and only a factory-ordered upgrade replaces it (init-signer, factory-upgrade)"
   claims: "079d190025c216fd384e26e853fc5db1cdc4fb4963e820526d5a0df0924cc319"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 28 checks re-ran ok; deposits need the stored signer's approval, the window is closed and the pool holds nothing; its factory owner can upgrade it, so only a refused act is lost."
+  claims: "397f7d16d9934a4b7e90975913b6bef5133653c6bd6f4741f7e34a27fac66f53"
 related: []
 ---
 

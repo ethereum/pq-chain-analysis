@@ -2,7 +2,7 @@
 id: contract-41ddcc04-fixed-signer
 format: 2
 title: NFT pool refuses deposits and buys if its price key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, depositors and buyers lose the deposit or purchase and can''t make it vouch.'
 category: migration-notice
@@ -150,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: deposit and buy require a price message from constant oracle 0x32da57e7; no setter; holds nothing"
   claims: "ba79f7e30c6e9eac167abaf26de23c2b4d3ec7a89ec20b4798729f676101d6e3"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Oracle key is a code constant; deposits and buys are refused atomically. The contract holds 0 ETH and no .eth names (checked), and the key holds a 7702 delegation."
+  claims: "4a1f95aad6a543af83d89f32b1d3a320b490b6dd156d01f7d3ffdfa218714cf9"
 related: []
 ---
 

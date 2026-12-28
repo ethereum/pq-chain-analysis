@@ -2,7 +2,7 @@
 id: contract-15224f02-fixed-signer
 format: 2
 title: NFT mint stops if its fixed signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: secureMint requires recovery to the constant 0xa986..1d2a; no setter, proxy or unsigned mint; holds 0 ETH"
   claims: "2dd195b4b1bf36a384461efe627836e5c35d9c7600f504db62326cc7d945a868"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only a signed mint is lost; nothing minted, 0 ETH held, minting not locked; signer is a code constant (unverified source), so unfixed third-party holds."
+  claims: "5b33c5989c87f61a6dd4ed9a805245491b095e0c1f95575f17609ab684fbe846"
 related: []
 ---
 
