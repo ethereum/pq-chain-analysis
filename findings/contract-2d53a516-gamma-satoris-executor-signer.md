@@ -133,8 +133,7 @@ checks:
 - id: module-signer
   bytecode: '0x9192f4d538d35e3d258e3289382fa99211bbc4d3'
   has: 60045490915073ffffffffffffffffffffffffffffffffffffffff80831691161461042e575f5ffd5b600160075f828254
-  says: the flash-loan module reverts unless the recovered address equals storage slot 4 (the executor's owner under
-    delegatecall), then raises the nonce in slot 7
+  says: the module, run by delegatecall, requires the recovered address to equal slot 4, the executor's owner
   for:
   - what
   - evidence-3
