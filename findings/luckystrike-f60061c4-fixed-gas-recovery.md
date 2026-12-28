@@ -1,8 +1,8 @@
 ---
-id: luckystrike-940ef0a2-fixed-gas-recovery
+id: luckystrike-f60061c4-fixed-gas-recovery
 format: 2
 title: LuckyStrike players wait on Oraclize warming its proof signers
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The proof check has 3,000 gas; only Oraclize sends the callback, so players cannot warm the proof
   signers.
@@ -12,10 +12,10 @@ study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
 contract:
-  address: '0x940ef0a2a51042faaad919eec3c1dbb725771afa'
+  address: '0xf60061c4b73e82bc7237735e3f17f3fad05ad0c9'
   name: LuckyStrike
   code: verified
-  code_url: https://etherscan.io/address/0x940ef0a2a51042faaad919eec3c1dbb725771afa#code
+  code_url: https://etherscan.io/address/0xf60061c4b73e82bc7237735e3f17f3fad05ad0c9#code
   copies: 7
   family: 2827ac7bf319221dc45217f819e703bb
   upgradeable: 'no'
@@ -34,9 +34,9 @@ action: Tell players not to bet; a draw pays only if Oraclize answers again and 
 evidence_level: source
 checks:
 - id: gas
-  source: '0x940ef0a2a51042faaad919eec3c1dbb725771afa'
+  source: '0xf60061c4b73e82bc7237735e3f17f3fad05ad0c9'
   file: LuckyStrike.sol
-  line: 1328
+  line: 1329
   has: ret := call(3000, 1, 0, size, 128, size, 32)
   says: the precompile gets a fixed 3,000 gas
   for:
@@ -44,25 +44,25 @@ checks:
   - justification
   - what
 - id: ver
-  source: '0x940ef0a2a51042faaad919eec3c1dbb725771afa'
+  source: '0xf60061c4b73e82bc7237735e3f17f3fad05ad0c9'
   file: LuckyStrike.sol
-  line: 1162
+  line: 1163
   has: if (address(sha3(pubkey)) == signer) return true;
   says: a proof signature counts only when the recovery returns the expected key
   for:
   - what
 - id: cb
-  source: '0x940ef0a2a51042faaad919eec3c1dbb725771afa'
+  source: '0xf60061c4b73e82bc7237735e3f17f3fad05ad0c9'
   file: LuckyStrike.sol
-  line: 2019
+  line: 2020
   has: function __callback(bytes32 _queryId, string _result, bytes _proof) public {
   says: the oracle callback is the only path to a jackpot draw
   for:
   - what
 - id: cb-sender
-  source: '0x940ef0a2a51042faaad919eec3c1dbb725771afa'
+  source: '0xf60061c4b73e82bc7237735e3f17f3fad05ad0c9'
   file: LuckyStrike.sol
-  line: 2021
+  line: 2022
   has: require(msg.sender == oraclize_cbAddress());
   says: only Oraclize's callback address may deliver the jackpot draw
   for:
@@ -78,35 +78,35 @@ checks:
   - justification
   - what
 - id: revert
-  source: '0x940ef0a2a51042faaad919eec3c1dbb725771afa'
+  source: '0xf60061c4b73e82bc7237735e3f17f3fad05ad0c9'
   file: LuckyStrike.sol
   lines:
-  - 2023
-  - 2025
+  - 2026
+  - 2028
   has: revert();
   says: a failed proof reverts the whole callback
   for:
   - evidence-2
   - what
 - id: pay
-  source: '0x940ef0a2a51042faaad919eec3c1dbb725771afa'
+  source: '0xf60061c4b73e82bc7237735e3f17f3fad05ad0c9'
   file: LuckyStrike.sol
-  line: 2053
+  line: 2054
   has: winner.transfer(sum[jackpotType]);
   says: only the success branch pays a jackpot pool to its winner
   for:
   - evidence-2
   - what
 - id: nootherpay
-  source: '0x940ef0a2a51042faaad919eec3c1dbb725771afa'
+  source: '0xf60061c4b73e82bc7237735e3f17f3fad05ad0c9'
   file: LuckyStrike.sol
-  line: 2072
+  line: 2073
   has: sum[jackpotType] = 0;
   says: the pool is cleared only in that same success branch
   for:
   - what
 - id: no-proxy
-  storage: '0x940ef0a2a51042faaad919eec3c1dbb725771afa'
+  storage: '0xf60061c4b73e82bc7237735e3f17f3fad05ad0c9'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
   is: 0
   says: the EIP-1967 implementation slot is empty
@@ -194,7 +194,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bd51-1456-749d-95db-52eea9b75d1c, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed 3,000-gas proof ecrecover; callback sender only Oraclize, failed proof reverts, only success branch pays, senders silent."
+  claims: "fb255f2b9190626c41015d48a02c9d0bf8c27408ca5950f484c098ca1de7a68a"
 related:
 - luckystrike-56c66952-fixed-gas-recovery
 ---
@@ -205,8 +211,8 @@ LuckyStrike pays its jackpot pools only through an Oraclize callback whose proof
 
 ## Evidence
 
-- [safer_ecrecover](https://etherscan.io/address/0x940ef0a2a51042faaad919eec3c1dbb725771afa#code) calls the precompile with a fixed 3,000 gas.
-- [__callback](https://etherscan.io/address/0x940ef0a2a51042faaad919eec3c1dbb725771afa#code) reverts on a failed proof; only Oraclize's callback address may call it, and only the success branch pays a jackpot pool to its winner.
+- [safer_ecrecover](https://etherscan.io/address/0xf60061c4b73e82bc7237735e3f17f3fad05ad0c9#code) calls the precompile with a fixed 3,000 gas.
+- [__callback](https://etherscan.io/address/0xf60061c4b73e82bc7237735e3f17f3fad05ad0c9#code) reverts on a failed proof; only Oraclize's callback address may call it, and only the success branch pays a jackpot pool to its winner.
 
 ## Reviewer notes
 
