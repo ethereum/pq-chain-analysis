@@ -25,6 +25,12 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: bytecode
 checks:
+- id: actor
+  code: '0xd91389a4f36e9476bf696b0aa5c8bbef550598b0'
+  is: empty
+  at: 26700000
+  says: "the account that can make this change is a plain key"
+  for: [justification, action, notes]
 - id: path-route-ism
   call: "0x54db829cb6ef7e996fd67ad5fdd2ac28add069b9"
   data: "0xde523cf3"

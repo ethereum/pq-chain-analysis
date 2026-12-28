@@ -34,6 +34,13 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: actor
+  code: '0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba'
+  is: delegation
+  target: '0x63c0c19a282a1b52b07dd5a65b58948a07dae32b'
+  at: 26700000
+  says: "the account that can make this change is a key with an EIP-7702 delegation, so it still sends transactions itself"
+  for: [justification, action, notes]
 - id: routing-owner
   call: "0x95606143065a1c8fb68040961926a1fd744a3ec1"
   fn: owner()(address)

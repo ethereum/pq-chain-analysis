@@ -28,6 +28,27 @@ unfixed: third-party
 action: "Point Aqua to an oracle with replaceable signers before three of these five keys move to real code."
 evidence_level: source
 checks:
+- id: actor-1
+  code: '0x1e95a46320ee2ba45777f1ed9f72179199979a0f'
+  is: delegation
+  target: '0x63c0c19a282a1b52b07dd5a65b58948a07dae32b'
+  at: 26438999
+  says: "the account that can make this change is a key with an EIP-7702 delegation, so it still sends transactions itself"
+  for: [justification, action, notes]
+- id: actor-2-threshold
+  call: '0x83fc28e6962e41e38f7854308eff827e3f6b906b'
+  fn: getThreshold()(uint256)
+  is: '3'
+  at: 26438999
+  says: "the account that can make this change is a Safe that acts on 3 of its owners' approvals"
+  for: [justification, action, notes]
+- id: actor-2-owners
+  call: '0x83fc28e6962e41e38f7854308eff827e3f6b906b'
+  fn: getOwners()(address[])
+  is: ["0x3f1dc467a002504030c0402e1b544a447be9d1e1", "0x6044eef7179034319e2c8636ea885b37cbfa9aba", "0xb3e1859e64a0001f7812017652f7ca0087398621", "0x861c373ea4e04b1736e2aeadf68cd42fc0af28ee", "0x011c99220db1b61d535e4615710cacf158f9911f"]
+  at: 26438999
+  says: "the Safe has 5 owners"
+  for: [justification, action, notes]
 - id: comptroller
   call: "0x3ba16ac2a67d126bf1dba0a81e6c75073efd95d9"
   fn: "oracle()(address)"

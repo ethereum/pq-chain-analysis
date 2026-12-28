@@ -34,6 +34,43 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: actor-proposer
+  call: '0xa72f2eac9e63fa5789dd46871dcce70459e63a9c'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1', '0xd9f45537829d8475893fc71ce7a95e63fc98cc7b']
+  is: 'true'
+  at: 26700000
+  says: "a Safe may schedule the change in the timelock that owns the route"
+  for: [justification, action, notes]
+- id: actor-executor
+  call: '0xa72f2eac9e63fa5789dd46871dcce70459e63a9c'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63', '0x0000000000000000000000000000000000000000']
+  is: 'true'
+  at: 26700000
+  says: "anyone may execute it after the delay"
+  for: [justification, action, notes]
+- id: actor-delay
+  call: '0xa72f2eac9e63fa5789dd46871dcce70459e63a9c'
+  fn: getMinDelay()(uint256)
+  is: '86400'
+  at: 26700000
+  says: "the timelock's delay, 24 hours"
+  for: [justification, action, notes]
+- id: actor-safe-threshold
+  call: '0xd9f45537829d8475893fc71ce7a95e63fc98cc7b'
+  fn: getThreshold()(uint256)
+  is: '2'
+  at: 26700000
+  says: "the proposer is a Safe that acts on 2 of its owners' approvals"
+  for: [justification, action, notes]
+- id: actor-safe-owners
+  call: '0xd9f45537829d8475893fc71ce7a95e63fc98cc7b'
+  fn: getOwners()(address[])
+  is: ["0x6c3c260e03f12cf3996f511cdc6f6871c429c613", "0xe8ee742a454a5ea53c19b3e68790ee602be2e17b", "0xe94af0a0c085d40a2a2e7e928ebdd5600181495c"]
+  at: 26700000
+  says: "the Safe has 3 owners"
+  for: [justification, action, notes]
 - id: path-route-ism
   call: "0x25c147bd61bdab6ce5a1ae4939d2765092e0e2f8"
   data: "0xde523cf3"

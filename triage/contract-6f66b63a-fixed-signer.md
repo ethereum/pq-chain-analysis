@@ -34,6 +34,43 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: actor-proposer
+  call: '0x23ca665c8a73292fc7ac2cc4493d2ce883bba468'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1', '0xb7a9b5f301ef3bad36c2b4964e82931dd7fb989c']
+  is: 'true'
+  at: 26700000
+  says: "a Safe may schedule the change in the timelock that owns the route"
+  for: [justification, action, notes]
+- id: actor-executor
+  call: '0x23ca665c8a73292fc7ac2cc4493d2ce883bba468'
+  fn: hasRole(bytes32,address)(bool)
+  args: ['0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63', '0xf2f1acbe0ba726fee8d75f3e32900526874740bb']
+  is: 'true'
+  at: 26700000
+  says: "a plain account may execute it after the delay"
+  for: [justification, action, notes]
+- id: actor-delay
+  call: '0x23ca665c8a73292fc7ac2cc4493d2ce883bba468'
+  fn: getMinDelay()(uint256)
+  is: '259200'
+  at: 26700000
+  says: "the timelock's delay, 72 hours"
+  for: [justification, action, notes]
+- id: actor-safe-threshold
+  call: '0xb7a9b5f301ef3bad36c2b4964e82931dd7fb989c'
+  fn: getThreshold()(uint256)
+  is: '3'
+  at: 26700000
+  says: "the proposer is a Safe that acts on 3 of its owners' approvals"
+  for: [justification, action, notes]
+- id: actor-safe-owners
+  call: '0xb7a9b5f301ef3bad36c2b4964e82931dd7fb989c'
+  fn: getOwners()(address[])
+  is: ["0x0e9b9509c0e6e6f816f31d23140db8fe6b9a22f0", "0x9c60f4847d1181855bfeeec2d58ad04425975543", "0xe5fec89a4b9d7901d5a911692f72ad616e439a8a", "0x9ced0724b8b93c2c7ce6c6c314d21cbf88d93687", "0xf11ca45830fd412e1e150754a14b5596a217e414", "0x028aecb628506ceb931792c89a90d45dec690a67", "0xcf4d90c0ce49e0db337b3bd8042916145d5387be", "0x8c9b09eb2312311bcabc4069ea2329c734e770cd", "0xa10f81bcaa44135fd15f15446b4e7531b753e698", "0x578ceb2aa7d6a02469450e4121eb4aec827f31cc"]
+  at: 26700000
+  says: "the Safe has 10 owners"
+  for: [justification, action, notes]
 - id: path-route-ism
   call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
   data: "0xde523cf3"
