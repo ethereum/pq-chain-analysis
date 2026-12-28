@@ -186,6 +186,20 @@ checks:
   at: 26726400
   says: "any other account is refused"
   for: [notes]
+- id: switch-threshold
+  call: "0x4e59e778a0fb77fbb305637435c62faed9aed40f"
+  fn: "getThreshold()(uint256)"
+  is: 6
+  at: 26726400
+  says: "that multisig acts on this many signatures"
+  for: [justification, evidence-3, notes]
+- id: switch-owners
+  call: "0x4e59e778a0fb77fbb305637435c62faed9aed40f"
+  fn: "getOwners()(address[])"
+  is: ["0xc77e153e3c7ab09e9216a21bd3fa2e1f4c24118d", "0xf73546da2f971bd0ed1b3c5f9c01092180db5089", "0xa081e53597173e4e405ef907c630585c22ef089b", "0x50dcf0b40e593301aa75dcb54f36f379607595ce", "0xa3c8f55be8af7402d5192b343e8bfe4bb9795c2f", "0xdc3644e172813adbf6d130262e2416975ac48af3", "0x4a42577bf6e51127c490f3639f5c8b90ec53f5b1", "0x4b6cfeca60f8bdf8abcee10f033f17cb2a928498", "0xe6a04e34d329f912aca478df7fdbe378e30eb0e5", "0xf5b16239f88b54894e03e0293d3d7fddeb9f9070", "0xe75d7324d6bc4e70a200c5e268160332f43b2d2b", "0x3000be80ad204d327990eb403654acd1eaa8eceb", "0xc4143711aa5bd6d37f1b0a690120aa5859e32a93", "0x63a7e8abd9a3771af5ac0bfdef04769c2f9e2916"]
+  at: 26726400
+  says: "the owners of that multisig"
+  for: [justification, evidence-3, notes]
 - id: all-required
   source: "0xc02ab410f0734efa3f14628780e6e695156024c2"
   file: "ReceiveUlnBase.sol"
@@ -236,20 +250,20 @@ Applications on LayerZero that require this verifier get a message, or tokens se
 
 - [verifySignatures and execute](https://etherscan.io/address/0x96a2894042dfec802a23b1ad02f0314ac24b6010#code) recover each signature with ECDSA; setSigner runs only through execute.
 - LayerZero's [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#code) takes a message as verified only when every required verifier has attested.
-- [MNT](https://etherscan.io/address/0x60af2681bcc4886935f428a1386a4a68973f7c4f) is one application that requires it; its delegate can name another verifier.
+- [MNT](https://etherscan.io/address/0x60af2681bcc4886935f428a1386a4a68973f7c4f) is one application that requires it; its delegate, a [6-of-14 multisig](https://etherscan.io/address/0x4e59e778a0fb77fbb305637435c62faed9aed40f), can name another verifier.
 
 ## Reviewer notes
 
 ### Mechanism
 
-execute (admin role) hashes each call and checks verifySignatures: exactly quorum (2) 65-byte signatures, each recovered with ECDSA.tryRecover, ascending, and in the signer set (2 signers at the block). setSigner and setQuorum are onlySelf, so a key change needs a signed execute. quorumChangeAdmin grants the admin role on quorum signatures alone, so the signers do not depend on a live admin. Once 1 signer(s) have real code no quorum can sign, rotation included, and only a new deployment helps. The DVN is not paused and holds no ETH; the money at stake sits in the OApps that require it. Signers at the block: 0x0b10...9b2a, 0x8366...00a9, none with code.
+execute (admin role) hashes each call and checks verifySignatures: exactly quorum (2) 65-byte signatures, each recovered with ECDSA.tryRecover, ascending, and in the signer set (2 signers at the block). setSigner and setQuorum are onlySelf, so a key change needs a signed execute. quorumChangeAdmin grants the admin role on quorum signatures alone, so the signers do not depend on a live admin. Once 1 signer(s) have real code no quorum can sign, rotation included, and only a new deployment helps. The DVN is not paused and holds no ETH (its tokens were not read); the money at stake sits in the OApps that require it. Signers at the block: 0x0b10...9b2a, 0x8366...00a9, none with code.
 
 ### Checks
 
 - Readers (check `readers`): at block 26,726,400, 2 applications need this verifier on an open route. 2 have an owner or delegate, not zero, who can name another. Rated by them: HIGH (the census on #6053).
+- Who can switch: for the application in the Evidence, its delegate, a 6-of-14 Safe (0x4e59e778). A call from it passes; a stranger's is refused.
 - Header facts: this address alone, at block 26,438,999. Etherscan shows the source only as a Similar Match, so `code` is bytecode.
 - Ruled out: An ERC-1271 path for a signer with code: verifySignatures only recovers with ECDSA.
-- Ruled out: Funds locked here: the DVN holds no ETH at the block.
 
 ### History
 
@@ -257,3 +271,4 @@ execute (admin role) hashes each call and checks verifySignatures: exactly quoru
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, which their owners can switch (#6053).
+- 2026-12-28: names who can switch the example application.

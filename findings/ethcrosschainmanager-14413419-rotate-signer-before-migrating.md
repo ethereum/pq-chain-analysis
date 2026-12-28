@@ -2,7 +2,7 @@
 id: ethcrosschainmanager-14413419-rotate-signer-before-migrating
 format: 2
 title: "Cross-chain transfers stay locked if two of four keepers take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If two keepers take real code, transfers lock; only the owner's move to a new manager frees them."
 category: migration-notice
@@ -248,6 +248,12 @@ reviews:
   note: 'kept: EthCrossChainManager (verified): accepts a cross-chain message only with 3 of the 4 stored keepers''
     ECDSA signatures, no ERC-1271; changeBookKeeper lets the quorum replace keepers, and the owner proxy (2-of-3
     Safe) can move the data contract with upgradeToNew. PQ-17, INFORMATIONAL, confirmed. Refuter agrees.'
+- who: "skylenet:T-01a2bde8-f984-75f4-bfa1-181262737cc4, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySig recovers keepers from 4 stored with 3-of-4 quorum; changeBookKeeper needs same quorum; owner proxy's Safe can move data to new manager."
+  claims: "b0edd0011e9bee75e7d14be47a688ad32107aa4437f434402f3cf80174bf6e86"
 related: []
 ---
 

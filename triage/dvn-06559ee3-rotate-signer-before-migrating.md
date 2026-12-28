@@ -166,6 +166,20 @@ checks:
   at: 26726400
   says: "any other account is refused"
   for: [notes]
+- id: switch-threshold
+  call: "0xd7e22951de7af453aac5400d6e072e3b63beb7e2"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  at: 26726400
+  says: "that multisig acts on this many signatures"
+  for: [justification, evidence-3, notes]
+- id: switch-owners
+  call: "0xd7e22951de7af453aac5400d6e072e3b63beb7e2"
+  fn: "getOwners()(address[])"
+  is: ["0xfdee343d9fa0d1c6fee0e763e59d628bfb656fa8", "0x82153abfc66883acf303534b34f5e27e0ff0db72", "0x1da2ed7e5828352bf0e188179cd9d0e15f84006b", "0x8bc3c3e914ace9a0e73a3e39a669148435de8bbf", "0x944907f1fb2afa7abea02b929df496d09567c640", "0x9467cdcaafe8502b1e805a7844fac465d08ec5b3", "0x450ba32bf877280403d556a4a40aa03be9349a4d"]
+  at: 26726400
+  says: "the owners of that multisig"
+  for: [justification, evidence-3, notes]
 - id: all-required
   source: "0xc02ab410f0734efa3f14628780e6e695156024c2"
   file: "ReceiveUlnBase.sol"
@@ -206,17 +220,18 @@ Applications on LayerZero that require this verifier get a message, or tokens se
 
 - [verifySignatures](https://etherscan.io/address/0x06559ee34d85a88317bf0bfe307444116c631b67#code) recovers each signature with ECDSA and requires one address from the stored set.
 - LayerZero's [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#code) takes a message as verified only when every required verifier has attested.
-- [WETH](https://etherscan.io/address/0x06e01cb086fea9c644a2c105a9f20cfc21a526e8) is one application that requires it; its delegate can name another verifier.
+- [WETH](https://etherscan.io/address/0x06e01cb086fea9c644a2c105a9f20cfc21a526e8) is one application that requires it; its delegate, a [3-of-7 multisig](https://etherscan.io/address/0xd7e22951de7af453aac5400d6e072e3b63beb7e2), can name another verifier.
 
 ## Reviewer notes
 
 ### Mechanism
 
-MultiSig.verifySignatures (line 81) requires quorum*65 bytes (line 82), recovers each signature with ECDSA.tryRecover (line 91, ecrecover) and requires ascending addresses in the signer set (line 95). At the block quorum is 1 of 1 signers. DVN.execute (line 171, ADMIN_ROLE) checks these signatures on each instruction before calling its target; setSigner and setQuorum are onlySelf (line 87), so they run only through execute with quorum signatures. quorumChangeAdmin (line 132) lets the quorum appoint an admin without one. Once 1 signer(s) have real code, no quorum can sign: verification and every signer change stop, and the contract is not upgradeable. The DVN holds no ETH; the money at stake sits in the OApps that require it.
+MultiSig.verifySignatures (line 81) requires quorum*65 bytes (line 82), recovers each signature with ECDSA.tryRecover (line 91, ecrecover) and requires ascending addresses in the signer set (line 95). At the block quorum is 1 of 1 signers. DVN.execute (line 171, ADMIN_ROLE) checks these signatures on each instruction before calling its target; setSigner and setQuorum are onlySelf (line 87), so they run only through execute with quorum signatures. quorumChangeAdmin (line 132) lets the quorum appoint an admin without one. Once 1 signer(s) have real code, no quorum can sign: verification and every signer change stop, and the contract is not upgradeable. The DVN holds no ETH (its tokens were not read); the money at stake sits in the OApps that require it.
 
 ### Checks
 
 - Readers (check `readers`): at block 26,726,400, 113 applications need this verifier on an open route. 104 have an owner or delegate, not zero, who can name another. For 9 nobody was found who can; the record lists them (check `reader-list`). 93 more name it only as an optional verifier that others cover. Rated by most of them: HIGH (the census on #6053).
+- Who can switch: for the application in the Evidence, its delegate, a 3-of-7 Safe (0xd7e22951). A call from it passes; a stranger's is refused.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for signers with code: verifySignatures only calls tryRecover.
 - Ruled out: an upgrade path: the DVN is not a proxy.
@@ -228,3 +243,4 @@ MultiSig.verifySignatures (line 81) requires quorum*65 bytes (line 82), recovers
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, most of which their owners can switch (#6053).
+- 2026-12-28: names who can switch the example application.

@@ -2,7 +2,7 @@
 id: verifiablebacktestoraclev2-ed3309a5-fixed-signer
 format: 2
 title: 'Strategy bonds are lost if the oracle''s fixed price signer takes real code'
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'If the price signer takes real code, no result can be attested and bonds go to the owner; nothing replaces the key.'
 category: migration-notice
@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ATLAS_SIGNER is a constant (VerifiableBacktestOracleV2.sol:23,124); commit/attest always authenticate via raw ecrecover that reverts on empty result; no setter or ERC-1271 path."
   claims: "b2b4ca94f42271a8b917a55360390189f79d35452bc274a6fb36e03bd556594c"
+- who: "skylenet:T-01a2bdbf-3570-7270-af83-b1cc2c0808c3, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ATLAS_SIGNER is a constant; an empty ecrecover reverts; revealAndAttest returns the bond, and slashExpired sends it to the owner after 30 days; 0.007 ETH held."
+  claims: "9eb1ec0b0c57222b08090a6c3b203e81a5e749650e658707384c7cf42b821168"
 related: []
 ---
 

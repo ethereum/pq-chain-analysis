@@ -166,6 +166,43 @@ checks:
   at: 26726400
   says: "any other account is refused"
   for: [notes]
+- id: switch-proposer
+  call: "0xe8dc0fab349ea169283c48ccfd09d797e6db7c94"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862"]
+  is: true
+  at: 26726400
+  says: "a multisig may propose in the delegate, a timelock"
+  for: [justification, evidence-3, notes]
+- id: switch-executor
+  call: "0xe8dc0fab349ea169283c48ccfd09d797e6db7c94"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862"]
+  is: true
+  at: 26726400
+  says: "the same multisig may execute there"
+  for: [justification, evidence-3, notes]
+- id: switch-delay
+  call: "0xe8dc0fab349ea169283c48ccfd09d797e6db7c94"
+  fn: "getMinDelay()(uint256)"
+  is: 86400
+  at: 26726400
+  says: "the timelock waits one day"
+  for: [justification, evidence-3, notes]
+- id: switch-threshold
+  call: "0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862"
+  fn: "getThreshold()(uint256)"
+  is: 5
+  at: 26726400
+  says: "that multisig acts on this many signatures"
+  for: [justification, evidence-3, notes]
+- id: switch-owners
+  call: "0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862"
+  fn: "getOwners()(address[])"
+  is: ["0x66096e581863ec2682e4e317da41b80510a274f6", "0x18d32b1ab042b5e9a3430e77fde8b4783a019234", "0xb93c042c688f1cf038bab03c4f832f2630bb7d8f", "0x66892c66711b2640360c3123e6c23c0cfa50550f", "0xe3f95f2e1adec092337fb5d93c1fe87558658b11", "0x99682f56f4cccf61bd7e449924f2f62d395e1e45", "0x980742edea6b0df3566c19ff4945c57e95449a13", "0x54d0d64f7326b128959bf37ed7b5f2510656a471", "0xe987e14b2e204fdf5827a3cfca7d476e8df6a99e", "0xe5ca87da3a209ad85fdcbb515e1bd92644e9e1a6"]
+  at: 26726400
+  says: "the owners of that multisig"
+  for: [justification, evidence-3, notes]
 - id: all-required
   source: "0xc02ab410f0734efa3f14628780e6e695156024c2"
   file: "ReceiveUlnBase.sol"
@@ -207,17 +244,18 @@ Applications on LayerZero that require this verifier get a message, or tokens se
 
 - [verifySignatures](https://etherscan.io/address/0x589dedbd617e0cbcb916a9223f4d1300c294236b#code) recovers each signature with ECDSA and requires two distinct addresses from the stored set.
 - LayerZero's [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#code) takes a message as verified only when every required verifier has attested.
-- [ENA](https://etherscan.io/address/0x58538e6a46e07434d7e7375bc268d3cb839c0133) is one application that requires it; its delegate can name another verifier.
+- [ENA](https://etherscan.io/address/0x58538e6a46e07434d7e7375bc268d3cb839c0133) is one application that requires it; its delegate, a one-day timelock run by a [5-of-10 multisig](https://etherscan.io/address/0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862), can name another verifier.
 
 ## Reviewer notes
 
 ### Mechanism
 
-MultiSig.verifySignatures (line 81) requires quorum*65 bytes (line 82), recovers each signature with ECDSA.tryRecover (line 91, ecrecover) and requires ascending addresses in the signer set (line 95). At the block quorum is 2 of 3 signers. DVN.execute (line 171, ADMIN_ROLE) checks these signatures on each instruction before calling its target; setSigner and setQuorum are onlySelf (line 87), so they run only through execute with quorum signatures. quorumChangeAdmin (line 132) lets the quorum appoint an admin without one. Once 2 signer(s) have real code, no quorum can sign: verification and every signer change stop, and the contract is not upgradeable. The DVN holds no ETH; the money at stake sits in the OApps that require it.
+MultiSig.verifySignatures (line 81) requires quorum*65 bytes (line 82), recovers each signature with ECDSA.tryRecover (line 91, ecrecover) and requires ascending addresses in the signer set (line 95). At the block quorum is 2 of 3 signers. DVN.execute (line 171, ADMIN_ROLE) checks these signatures on each instruction before calling its target; setSigner and setQuorum are onlySelf (line 87), so they run only through execute with quorum signatures. quorumChangeAdmin (line 132) lets the quorum appoint an admin without one. Once 2 signer(s) have real code, no quorum can sign: verification and every signer change stop, and the contract is not upgradeable. The DVN holds no ETH (its tokens were not read); the money at stake sits in the OApps that require it.
 
 ### Checks
 
 - Readers (check `readers`): at block 26,726,400, 2,253 applications need this verifier on an open route. 2,091 have an owner or delegate, not zero, who can name another. For 162 nobody was found who can; the record lists them (check `reader-list`). 1,049 more name it only as an optional verifier that others cover. Rated by most of them: HIGH (the census on #6053).
+- Who can switch: for the application in the Evidence, its delegate, a one-day timelock (0xe8dc0fab); the 5-of-10 Safe 0x3b0aaf6e proposes and executes there. A call from it passes; a stranger's is refused.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for signers with code: verifySignatures only calls tryRecover.
 - Ruled out: an upgrade path: the DVN is not a proxy.
@@ -229,3 +267,4 @@ MultiSig.verifySignatures (line 81) requires quorum*65 bytes (line 82), recovers
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, most of which their owners can switch (#6053).
+- 2026-12-28: names who can switch the example application.

@@ -2,7 +2,7 @@
 id: channelmastercopy-675e4813-signature-rechecked
 format: 2
 title: Channel participant loses its balance if the other's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'No update path: once one participant''s account takes real code, the other, who relied on its signature,
   loses.'
@@ -213,7 +213,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bdbf-3570-7270-af83-b1cc2c0808c3, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: disputeChannel and withdraw need both ECDSA signatures; the July 2024 dispute is past both windows with nothing to exit; the 45-byte clone holds 5 wei."
+  claims: "8c24c55cefcaac1bf0fbe4dad72baaf5d14434c3cf134d4c2daf74d0bdb0b79c"
 related:
 - channelmastercopy-f83e14ab-signature-rechecked
 ---
