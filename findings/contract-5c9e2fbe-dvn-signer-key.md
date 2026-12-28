@@ -204,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: forge and forge-refused show one signer's signature accepted and refused without it; five tokens require this verifier alone and mint on delivery."
   claims: "b4f25c16717f15468df00c60fa82e441bf19ce44ec62ee242198a6ccb8a67dd2"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: forge and forge-refused show one stored signer's ecrecover approves a message; five tokens require this verifier alone and their controller only writes it; owner-set-signers run at f4c38d4b shows the owner's handover to a contract that sets a fresh signer per message, forgeries refused: MEDIUM by the one-time-signer route, which the card names."
+  claims: "f2e6fbace002b6dace820647b4bc950ef0b9b8962c43c8c3db8f67c6821d4b22"
 related: []
 ---
 

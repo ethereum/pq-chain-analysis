@@ -228,6 +228,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: forge and forge-refused show either listed signer accepted; 25 tokens require it alone; owner or keeper can remove both; VLAD's owner can setDelegate."
   claims: "6d8522d29ba9d17863406707b2774c98b52942b9475d4bfa7fb5e9ed3838484e"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: forge and forge-refused show either listed signer approves; 25 tokens require it alone; owner and keeper can remove both signers, owner replaces the keeper; owner-set-signers run at f4c38d4b removes both and takes the keeper role before one MOOLS message: MEDIUM by the one-time-signer route, named on the card."
+  claims: "c4fc824306aa4c72ede49d6c41bb09e01f44e70b5b9f13118f8eb2c1f7db52ba"
 related: [contract-82931035-rotate-signer-before-migrating]
 ---
 
