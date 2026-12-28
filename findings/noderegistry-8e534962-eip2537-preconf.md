@@ -2,7 +2,7 @@
 id: noderegistry-8e534962-eip2537-preconf
 format: 2
 title: Nillion's Covenants node registry checks key proofs on a pairing curve's G1
-status: confirmed
+status: candidate
 severity: LOW
 justification: 'Node master keys are proven by a Schnorr check on BLS12-381 G1; nothing is registered yet, so nothing can be taken.'
 category: classical-exposure
@@ -79,13 +79,11 @@ sources:
   date: 2026-12-16
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
-  date: 2026-12-16
+- who: "parithosh:01a25a43-beea"
+  date: 2026-12-09
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every claim holds"
-  claims: "84e9fffdb1329b5ff98391f3c838300f76cb23b95c4c285b32f0ee945d01b24b"
+  verdict: reported
+reviews: []
 related: []
 ---
 
@@ -115,3 +113,4 @@ Nillion's Covenants registers nodes here: each proves possession of a BLS12-381 
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26438999; filed as a candidate, LOW (no registrations at the block).
 - 2026-12-16: confirmed (parithosh:01a25f3a-cd7a, Zhipu (GLM)): every check re-run at block 26438999; pattern (PQ-31, second shape: a key proof over a pairing-curve group with no pairing) and LOW rating re-judged against the classical-exposure rubric. The two questions closed as outside the card's claims: this card claims the registration path (the PoP binds the key and pulls the stake) and rests on no registrations at the block, and any client-side decryption or share-forgery impact of a recovered master key would be a finding of its own once real deployments register.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our card noderegistry-9a2667ec-bls-key-proof claims this issue on the same code, before this card was filed (#5918).
