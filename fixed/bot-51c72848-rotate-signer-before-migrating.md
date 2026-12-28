@@ -180,3 +180,4 @@ isValidSignature (Bot.sol 689-692) requires an approved caller and calls _valida
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: the mechanical pass's probed call was the stored signer's own address misread as a 4-byte selector, not a real function; the actual replacing path (registry role revoke/grant, already in this card's action) is gated to the access-control registry. Holds.
