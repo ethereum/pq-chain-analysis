@@ -2,7 +2,7 @@
 id: polarbearnftcontract-70c8eb24-rotate-signer-before-migrating
 format: 2
 title: 'PolarBearNFTContract: replace a signer before its account moves to real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
 category: migration-notice
@@ -110,3 +110,8 @@ _verify (contracts/PolarBearNFTContract.sol, line 106) recovers a signer on line
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: grantRole is gated by definition, but this card names no admin candidate and the frontmatter's `admin` field (0x513dd56a) does not hold DEFAULT_ADMIN_ROLE (checked directly against the node); getRoleMemberCount is absent (not enumerable) and a wider log scan is out of reach here, so who can actually call grantRole is unread. Moved from fixed/ to triage/, still a candidate, pending that answer.
+
+### Questions
+
+- Who holds DEFAULT_ADMIN_ROLE on this contract (the role that administers VERIFY_ROLE), and is that account live? Not read.
