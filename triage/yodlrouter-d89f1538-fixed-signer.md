@@ -175,14 +175,12 @@ yodlWithToken (YodlTransferRouter.sol line 82), yodlWithCurve and yodlWithUniswa
 - Ruled out: a rate signer that already has code: the address has no code and nonce 0 at the block.
 - Ruled out: a rated issue: a signed rate is used in the same transaction it is submitted in, so no party holds a signature it already acted on; nothing is locked, since sweep sends any balance to the fee treasury without a signature.
 - Ruled out: a fixed gas amount: the recovery is a Solidity ecrecover call, which forwards all gas.
-
-### Questions
-
-- Who holds the RATE_VERIFIER key (0xc71f6e1e4665d319610afa526be529202ca13bb7)? It has never sent a transaction, and nothing on chain names its holder.
-- Is this router still in use? No Yodl payment event was seen in blocks 26,433,000 to 26,438,999, and its activity over 90 days was not read.
+- Last use: one call since block 15,000,000, at block 20,711,381. It has no pause or end, so it can still be used.
+- Who holds the key 0xc71f…3bb7 is not read, and the finding doesn't rest on it: a payer sends the payment and needs its signature.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).

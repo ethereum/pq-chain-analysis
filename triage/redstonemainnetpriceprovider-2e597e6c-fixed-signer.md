@@ -358,13 +358,11 @@ updatePrice (RedstonePriceProvider.sol line 48) has no access check and passes t
 - Ruled out: an ERC-1271 or second path for signers with code: getAuthorisedSignerIndex reverts for any address but the five constants, and updatePrice is the only function that writes the price cache.
 - Ruled out: a governor fix: updateFeed only rewrites the token list of a feed id; no function sets signers or code.
 - Ruled out: closed for good: the five signer accounts have no code and updatePrice is public, so the path can be used again.
-
-### Questions
-
-- Which contracts, if any, read prices from this provider directly (its callers are not known)?
+- Readers: searched, none found. No transaction or internal call to this address since block 19,400,000.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).

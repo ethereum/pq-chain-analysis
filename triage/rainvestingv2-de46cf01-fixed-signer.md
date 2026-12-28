@@ -185,13 +185,11 @@ addBeneficiary (lines 64-99) builds an EIP-712 digest of (beneficiary, amount) a
 - Ruled out: a way to replace the signer: cSigner is immutable (line 26) and set only in the constructor (line 56); the contract has no proxy slots or DELEGATECALL (tool facts).
 - Ruled out: locked funds: claims need no signature (lines 101-114) and the owner, an account without code, can withdraw every token (lines 156-166).
 - Ruled out: an ERC-1271 path for a signer with code: addBeneficiary compares only the ecrecover result (lines 84-87).
-
-### Questions
-
-- Whether any allocation is still waiting to be registered: that needs the team or the contract's transaction history; with vesting fully elapsed, registrations may have ended.
+- Whether an allocation still waits to be registered can't be read here: only the signer's signed messages say so. The last call to the contract was at block 22,703,701, and registering has no end date in the code.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).

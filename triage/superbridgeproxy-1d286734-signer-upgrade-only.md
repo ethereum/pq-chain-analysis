@@ -238,13 +238,11 @@ The address is an OpenZeppelin TransparentUpgradeableProxy whose EIP-1967 implem
 - Ruled out: breaks by itself: the recovery goes through OpenZeppelin ECDSA with all gas forwarded; no fixed gas amount.
 - Ruled out: a key already with code: the signer address has no code and no delegation at the block.
 - Ruled out: funds locked: the owner withdraws any ETH or tokens by direct call (withdrawEther, withdrawToken); the tool values the holdings at $0.
-
-### Questions
-
-- Is the signed path dormant? The dossier has no activity leads, and the gateway allows logs over 2,000 blocks only: when did this proxy last emit SuperbridgeSend2 (topic 0x3fc237908c33fe15c69ac1a1cf1827c3a8bc1902f2905674f842dce90f4e2a28), or last receive a callErc20 or callEth, before block 26,438,999?
+- Last use: 467 transactions called it directly between blocks 22,282,613 and 22,896,990, none later up to the block. It is idle and not closed.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).

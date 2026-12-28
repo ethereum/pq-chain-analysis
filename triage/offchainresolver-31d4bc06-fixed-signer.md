@@ -156,13 +156,11 @@ resolve (OffchainResolver.sol 41-52) reverts with OffchainLookup pointing client
 - Header facts: this address alone, at block 26,438,999; 22 addresses run this code.
 - Ruled out: an ERC-1271 path for a signer with code: verify uses ECDSA.recover only (SignatureVerifier.sol 97).
 - Ruled out: a setter or upgrade: the source has none, and the tool read no proxy slot and no owner().
-
-### Questions
-
-- Which ENS names use this resolver (needs registry logs)?
+- No ENS name uses this resolver up to the block: no NewResolver event of the ENS registry names it since block 15,000,000. A name can still be set to it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).

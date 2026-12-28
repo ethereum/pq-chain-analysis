@@ -25,6 +25,7 @@ value:
 activity: {}
 impact: liveness
 unfixed: third-party
+action: "Keep the mint signer's account plain, or don't reopen the allow-list mint once it takes real code."
 evidence_level: source
 checks:
 - id: name
@@ -177,13 +178,11 @@ recover shows the check against the stored signer; ctor shows where it is set; s
 
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: an ERC-1271 branch: recover covers the whole verifyAddressSigner function.
-
-### Questions
-
-- Whether the signer can be replaced is not read here.
+- The signer is written once, in the constructor (line 64); a search of the verified source finds no other write.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).

@@ -25,6 +25,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
+action: "Keep the order signer's account plain, or deploy a new marketplace with a replaceable signer first."
 evidence_level: source
 checks:
 - id: name
@@ -171,13 +172,11 @@ cmp: executeOrder compares the recovered address with the stored signer. recover
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: No ERC-1271 call appears in the lines of the recover and cmp checks.
-
-### Questions
-
-- Whether any order exists is not read: orders are keyed by NFT address, asset id and seller, and no key is known here.
+- Last use: 18 executeOrder calls, the last at block 15,230,780. Open orders can't be listed without their keys; createOrder is open to any seller, so orders can come.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).

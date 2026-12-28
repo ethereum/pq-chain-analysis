@@ -266,10 +266,7 @@ updateDataFeedsValues (RedstoneAdapterBase.sol line 66) is public and reads RedS
 - Ruled out: the updater list: it compares msg.sender for timing only, so an updater with real code still sends.
 - Ruled out: closed for good: the five signer accounts have no code and the update function is public, so the path can reopen.
 - Team: the five signers fixed in PriceFeedsAdapterAngleEth.sol (lines 37-41) are the production signers in RedStone's own repository (redstone-finance/redstone-oracles-monorepo, packages/stellar-connector/stellar/contracts/redstone-adapter/src/config/config_prod.rs lines 12-16 at 6109c58b).
-
-### Questions
-
-- Which protocols still read this adapter (whose service depends on it)? Needs its callers.
+- Readers: searched, none found. The only internal callers since block 19,400,000 are the relayer 0x5bee…88f1, which posts prices and last called at block 21,443,598, and one deployment call.
 
 ### History
 
@@ -277,3 +274,4 @@ updateDataFeedsValues (RedstoneAdapterBase.sol line 66) is public and reads RedS
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: team name checked for #582.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).

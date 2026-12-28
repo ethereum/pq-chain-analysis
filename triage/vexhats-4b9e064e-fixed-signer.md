@@ -25,6 +25,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
+action: "Keep the mint signer's account plain, or don't raise the maximum supply once it takes real code."
 evidence_level: source
 checks:
 - id: name
@@ -178,3 +179,4 @@ decl: sender is assigned at its declaration. recover: verifySignature compares i
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the action was empty; filled (#6011).

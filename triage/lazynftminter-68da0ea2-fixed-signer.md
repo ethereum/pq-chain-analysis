@@ -24,6 +24,7 @@ value:
 activity: {}
 impact: liveness
 unfixed: third-party
+action: "Keep the voucher signer's account plain while vouchers are open, or deploy a new minter with a replaceable signer first."
 evidence_level: source
 checks:
 - id: name
@@ -153,13 +154,11 @@ redeem (check redeem) calls the voucher check (check valid), which compares the 
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: a signer holding real code: the admin address has no code (admin-code) and has sent no transaction (admin-nonce).
-
-### Questions
-
-- Whether the NFT contract's minted count has reached its supply limit is not read here (the count is a private variable), so whether a redeem can mint now is open.
+- Last use: 360 redeem calls, the last at block 21,894,777. The NFT contract's minted count is a private variable, so whether its limit is reached is not read; nothing here ends redeem.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).

@@ -214,13 +214,11 @@ ctor writes the stored signer; cmp compares it with the address recovered by rec
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 branch: no-1271 and no-1271-legacy find neither selector in the code.
-
-### Questions
-
-- Does any function replace the stored signer? The source shows one write (ctor); a check cannot show an absence over the whole contract.
+- The signer is written once, in the constructor (line 106); a search of every line of the verified Trade.sol finds no other write.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).

@@ -170,14 +170,12 @@ callErc20 and callEth (SuperbridgeProxy.sol, lines 1783-1839) call _validateSign
 - Ruled out: rechecked signature: the quote signature is checked in the same call that uses it, so this is a notice, not a rated finding.
 - Ruled out: replaceable key: no setter for the signer, no upgradeTo selector and an empty EIP-1967 slot.
 - Ruled out: locked funds: the contract holds 0 ETH at the block, and the owner sweep functions need no signature.
-
-### Questions
-
-- Is this address still in use? The 90-day call count and the last SuperbridgeSend4 log (topic 0x43777feaca569bc131ab13a19a53f828e5d89977a0beda56bf599e3e44272959) need a log read; if it is dormant the card should say so.
-- Which team runs this contract and holds the signing key 0xD410…ca3d? Only the contract name says Superbridge; no team source names this address.
+- In use: about 25,900 transactions reached it through 0x7678…1455 from block 22,000,000 on, the last at block 26,296,625.
+- Who runs it and holds the key 0xD410…ca3d is not named by any verified source; the finding doesn't rest on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).

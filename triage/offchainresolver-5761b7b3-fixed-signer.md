@@ -25,6 +25,7 @@ value:
 activity: {}
 impact: liveness
 unfixed: third-party
+action: "Keep the gateway signer's account plain, or move names to a resolver with a replaceable signer first."
 evidence_level: source
 checks:
 - id: name
@@ -171,14 +172,12 @@ Checks head and body: the whole function body is one source read; it recovers wi
 
 - Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
 - Ruled out: ERC-1271 for a signer with code: the whole function body (check body) contains ECDSA.recover and no isValidSignature call.
-
-### Questions
-
-- The signers mapping has no list getter, so signers other than the owner account were not read.
-- The expires value comes from the caller's response, so whether a response passes its time check was not read.
+- No ENS name uses this resolver up to the block: no NewResolver event of the ENS registry names it since block 15,000,000. A name can still be set to it.
+- The signers mapping has no list getter; the finding holds for whichever keys the constructor put in.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).

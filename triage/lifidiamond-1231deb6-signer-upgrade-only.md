@@ -476,10 +476,7 @@ The diamond's fallback delegatecalls the facet that facetAddress names for the s
 - Ruled out: the key unset or already code: the key is non-zero (constructor rejects zero) and its account is empty at the block.
 - Ruled out: the existing card on this diamond is the quantum-exposure of the same quotes (forgery), a separate root issue.
 - Team: LI.FI's own repository lists this address as LiFiDiamond (lifinance/contracts, deployments/mainnet.json line 7 at 37580be6).
-
-### Questions
-
-- Which accounts hold PROPOSER_ROLE and EXECUTOR_ROLE on the timelock 0x55117ecc at the block (needs RoleGranted logs)?
+- The timelock 0x5511…faee (its RoleGranted logs, from block 22,729,872): the 3-signature Safe 0xe3c8…f357 holds PROPOSER_ROLE, and EXECUTOR_ROLE is open to anyone. So the upgrade path has a live holder.
 
 ### History
 
@@ -487,3 +484,4 @@ The diamond's fallback delegatecalls the facet that facetAddress names for the s
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: team name checked for #582.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).

@@ -25,6 +25,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
+action: "Keep the presale signer's account plain, or deploy a new sale with a replaceable signer, before any new presale opens."
 evidence_level: source
 checks:
 - id: name
@@ -198,3 +199,4 @@ hdr, use and recov: presaleMint passes presaleSigner to _validMint, which recove
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the action was empty; filled (#6011).

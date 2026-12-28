@@ -25,6 +25,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
+action: "Keep the claim signer's account plain until all twins are claimed, or deploy a new claim contract first."
 evidence_level: source
 checks:
 - id: name
@@ -161,13 +162,11 @@ clamTwin (check claim) requires verifyAddressSigner (recover) and then mints to 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-
-### Questions
-
-- Whether any function other than the declaration writes signerAddress: no check covers the whole file.
+- signerAddress is written once, at its declaration (line 2359); a search of the verified source finds no other write.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).

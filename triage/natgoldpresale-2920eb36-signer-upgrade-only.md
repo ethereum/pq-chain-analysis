@@ -28,6 +28,7 @@ value:
 activity: {}
 impact: liveness
 unfixed: third-party
+action: "Have the owner Safe upgrade to a replaceable KYC key before purchases reopen or the key's account takes real code."
 evidence_level: source
 checks:
 - id: ecdsa
@@ -295,13 +296,11 @@ purchase (lines 151-177) requires phase == Purchase and calls requireKyc (lines 
 - Ruled out: a direct purchase without the signature: purchase always calls requireKyc (line 160); no admin function records a purchase.
 - Ruled out: a failure with nobody migrating: the recovery is OpenZeppelin ECDSA.recover through a staticcall that forwards all gas, so no fixed gas amount applies; the dossier lists no replays.
 - Ruled out: the KYC key already holding real code: its code is empty at the block.
-
-### Questions
-
-- Who holds the KYC signer key 0x45d7d402d80b108c0ca2b6581a1c092678dab58a (the NatGold team or a KYC provider)? Neither the source nor the chain says, so the action is left empty.
+- Who holds the KYC key 0x45d7…b58a is not named by the source or the chain. The finding doesn't rest on it: a buyer sends the purchase and needs its signature.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).

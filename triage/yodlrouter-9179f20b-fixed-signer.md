@@ -175,13 +175,11 @@ yodlWithToken, yodlWithUniswap and yodlWithCurve call exchangeRate when a price 
 - Ruled out: the key already holding code: RATE_VERIFIER has no code and nonce 0 at the block, so it is an off-chain signing key presumed live.
 - Ruled out: a failure with nobody migrating: the recovery is Solidity's ecrecover, which forwards all gas, so the higher recovery price breaks nothing here.
 - Ruled out: a signature checked later: the rate is checked in the same call that uses it, so it is not a rechecked signature.
-
-### Questions
-
-- Is this router still in use? It holds nothing at the block, and the registry records no call in the 90 days before it; it may be a retired Yodl version (version string vSam).
+- Last use: no transaction or internal call to this address was found from block 15,000,000 to the block. It has no pause or end, so it can still be used.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).

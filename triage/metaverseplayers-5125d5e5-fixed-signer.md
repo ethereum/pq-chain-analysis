@@ -25,6 +25,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
+action: "Keep the allowlist signer's account plain, or don't reopen the allowlist sale once it takes real code."
 evidence_level: source
 checks:
 - id: name
@@ -207,13 +208,11 @@ hdr-mint and calls-check: the signed mint requires isAllowlisted. hdr-isallow, c
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: no setter for the signer was claimed: decl shows only that it is declared as a constant.
-
-### Questions
-
-- Whether a signature a caller passes is valid is a caller input and is not read here.
+- Which accounts hold a signature is not on chain; the finding holds for any buyer who brings one.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).

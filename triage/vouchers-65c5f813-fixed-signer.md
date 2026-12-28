@@ -25,6 +25,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
+action: "Keep the voucher signer's account plain, or have the owner or a minter mint directly once it takes real code."
 evidence_level: source
 checks:
 - id: name
@@ -183,13 +184,12 @@ mrec and rrec show the comparison in each signed function; ctor shows where sign
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-
-### Questions
-
-- Whether the signer can be replaced is not read here.
+- signer is written once, in the constructor (line 33); a search of the verified Vouchers.sol finds no other write.
+- Money behind the signature: a signed redemption only burns the holder's voucher and pays nothing (line 154), and a signed mint pays the seller in the same call. So a refusal locks no money here.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).
