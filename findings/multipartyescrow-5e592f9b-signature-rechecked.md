@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x5e592f9b1d303183d963635f895f0f0c48284f4e#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 3
+  family: "0xffba75e1ba243972aab8457a16b84ceba1f10b673390c277848e3ce1e59f9f9d"
   upgradeable: "no"
   admin:
 value:
@@ -513,6 +513,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: channelClaim lines 924-925 accept only an ecrecover of the signer or sender, refund waits for expiry (990), and 27 live channels at 26,672,000 hold 125.71 AGIX for code-less signers"
   claims: "94298a348595dd372cfbedd000bf43989668b54d50b632d1cc057019585995ba"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 63 checks pass; the rating holds: no upgrade or admin, only the recipient claims, the sender refunds only after expiry (earliest 33.5M), so CRITICAL under the voucher row."
+  claims: "81f6a830bc52b47f257d8a8aa1e34448d1889764578edaa32f3378e1add2ffe3"
 related: []
 ---
 

@@ -3,7 +3,7 @@ id: contract-67586010-voucher-voided-by-migration
 format: 2
 title: Rent channel vouchers stop paying a payee after the payer takes code
 status: confirmed
-severity: LOW
+severity: HIGH
 justification: A payee holding a voucher loses it if the payer's account takes real code; the admin's key can announce an upgrade.
 category: voided-by-migration
 pattern: PQ-15
@@ -307,7 +307,7 @@ checks:
   for:
   - what
 sources:
-- who: "skylenet:T-01a26175-b6fd-7519-8dd3-1d0c1687ffc0"
+- who: "skylenet:T-01a26175-b6fd-7519-8dd3-1d0c1687ffc0, DeepSeek"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -330,6 +330,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: settle-pays, bad-signer and recover (ecrecover, all gas) show the payee relies on the payer's voucher; refund-early and no-shorten bar an early exit; eip-amended: only the payer vouches"
   claims: "4df6302d6b3b5398379b6181e106c56315d30bd8e1f4d3ef0a2087c1671be62c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R4: until expiry the payee's only claim is the payer's voucher (settle-pays, refund-early), which a migrated payer voids; only an upgrade the admin's live key can announce prevents it. Every check re-ran at the block."
+  claims: "51d51f3e98e75b0c512f55ad38bc819d175debe6e50bb854f86d49145c489a10"
 related: []
 ---
 
@@ -348,13 +354,14 @@ Rent's channels let a payee settle on the payer's voucher, checked by ecrecover.
 
 The proxy 0x67586010's EIP-1967 slot names 0x294af683, whose code holds the text DineRent and dispatches settle (0x1c8cbdc9), close (0x579f5b62), voucherDigest (0x820cf183) and refund (0x5e30b8a6). It calls ecrecover with all gas after an s bound check, and holds no ERC-1271 selector, as a literal or built by a shift. On one funded channel stubbed into storage: the payee's settle and close with the payer's voucher succeed; settle with a voucher signed by another key reverts "Rent: bad voucher"; close called by the payer reverts "Rent: not open"; fund (0x0af6ce85) from the payer with an earlier expiry reverts "Rent: bad expiry"; refund reverts "Rent: not expired" for the payer and for anyone. With the stubbed expiry before the block time, settle reverts "Rent: expired" and refund from anyone succeeds. So the payee relies on the voucher until expiry. The proxy's EIP-1967 admin slot names 0x4841eb2b, whose key() is 0x594aa03b (no code); announce (0xecec5a55) of an upgrade of this proxy from the key returns an id; DELAY() is 43,200 s; ended() is false; its code holds 0x278f7943, upgradeToAndCall's selector shifted right by one bit.
 
+Rated HIGH (R4, the owner, 2026-12-25): the payee loses the voucher without the update.
+
 ### Checks
 
 - Header facts at block 26,590,000.
 - Channel paths: run as calls at the block with one funded channel stubbed into storage.
 - Upgrade path: announce from the key returns an id; from 0xdead it reverts with NotKey() (0x1e629b72).
-- State: the channels' token() is DINE 0x7277e204, which has no supply and no minter; a mint reverts "DineToken: setup not ended". Its setup() is the contract 0x14f63914, whose owner() 0xcf1959eb (no code, nonce 325) can have it call the token's setMinter, which 0xdead cannot ("DineSetup: not owner"); forwarding endSetup reverts "DineSetup: only lock() ends setup", and lock() reverts "DineSetup: first hour started"; GENESIS() is 1,796,637,600. The token's and the setup's EIP-1967 admin slots name 0x4841eb2b.
-- Rating: PQ-15; an upgrade the admin's key can announce makes it LOW (AGENTS.md, protocol-change rubric); a key is presumed live unless shown otherwise.
+- Rating: PQ-15; an upgrade the admin's key can announce, but the payee loses the voucher without it, so HIGH under R4; a key is presumed live unless shown otherwise.
 
 ### History
 
@@ -363,3 +370,5 @@ The proxy 0x67586010's EIP-1967 slot names 0x294af683, whose code holds the text
 - 2026-12-11: checked by parithosh:01a25a43-beea (task #1856): refund only after expiry and close by the payee settled with stubbed calls, so PQ-15 and LOW stand; the DINE setup holder and why minting cannot open without an upgrade added; voucher digest fields corrected.
 - 2026-12-11: parithosh:01a25a43-beea (task #1856): after-expiry stubs moved to 1796000000, before the block time.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the payee loses the voucher without the update.
+

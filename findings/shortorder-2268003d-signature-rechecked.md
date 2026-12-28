@@ -3,7 +3,7 @@ id: shortorder-2268003d-signature-rechecked
 format: 2
 title: A maker's move to real code blocks longs from exiting this order book
 status: confirmed
-severity: HIGH
+severity: CRITICAL
 justification: A long cannot exit and the admin cannot claim once the maker's account takes real code; the contract
   has no update path.
 category: voided-by-migration
@@ -834,6 +834,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ShortOrder's exits and admin claim recheck the maker's signature, so real code locks the 0.01326 ETH; no update path, HIGH funds-locked fits."
   claims: "585e67d67b0df7923ded1ad0806be011cc763f114f987820d21a629f0bf8c121"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "8286fed9f22da08f2f764dce73952555a1268dad64a5644a40bcbb8998a7a3d2"
 related: []
 ---
 
@@ -853,6 +859,8 @@ A maker signs an order; a long places ETH; the contract recovers the maker's sig
 
 ShortOrder stores admin in slot 0 and orders in orderRecord[tokenUser[1]][keccak256(tokenUser[0],tokenUser[1],minMaxDMWCPNonce[0..7])]. depositCoupon (132-152) requires ecrecover(ethSigned(orderHash)) == msg.sender and records msg.value as the maker's coupon. placeLong (154-176) requires the same signature == tokenUser[1] and adds msg.value to longBalance[msg.sender] and the order's balance. exerciseLong (197-237) requires that signature again, the block window and balance >= min, then pays the long its coupon share and longBalance (or tokens). nonActivationWithdrawal (287-310) requires the signature again and pays longBalance when balance < min. claimDonations (239-262, onlyAdmin) requires the maker's signature and block.number > the window, then sends coupon + balance to admin. nonActivationShortWithdrawal (264-285) pays the maker's coupon on the maker's own signature. Every recovery is ecrecover with no ERC-1271; the bytecode forwards gas minus 0x646e. At the block: 0.01326 ETH = three orders with 0.0039 longBalance + 0.00039 coupon (A, B, E) and one order with a 0.00039 coupon (C); all exit windows ended by block 4,813,500; the makers' 0.00156 ETH coupons are still withdrawable and the admin can claim all four orders with the makers' signatures. A maker's migration also reverts exerciseLong, nonActivationWithdrawal and claimDonations, so the 0.01326 ETH stays.
 
+Rated CRITICAL (R3, the owner, 2026-12-25): nothing gets the funds out and no update path exists.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -860,7 +868,6 @@ ShortOrder stores admin in slot 0 and orders in orderRecord[tokenUser[1]][keccak
 - Ruled out: A fixed-gas recovery: the ecrecover calls forward gas minus 0x646e (bytecode 61646e5a03f1), so the amended price is not the fault; the return value is.
 - Ruled out: The signer taking the long's funds back without migrating: no function lets the maker withdraw a long's balance; claimDonations pays the admin and needs the maker's signature.
 - Ruled out: Not a proxy: it runs its own 10,515-byte code, the EIP-1967 slot is empty, no upgradeTo or upgradeToAndCall selector; it holds 0.01326 ETH and stored order records are non-zero.
-- Ruled out: Existing orders' exit windows passed: order A's returnBalance returns 0.0039 ETH with the same signature; nonActivationWithdrawal and exerciseLong revert at the block (window ended 4,809,150); B, E, C likewise.
 - Ruled out: A path closed for good: depositCoupon and placeLong are external and unguarded (132-152, 154-176); a holder of a maker's signature can open a new order.
 - Ruled out: Amended EIP-8151: only the signer's own code can vouch; the maker decides, the long cannot, and warming only lowers the price.
 - Ruled out: The admin's claim at the block: claimDonations from admin succeeds for all four orders; their balances and coupons sum to 0.01326 ETH; admin (slot 0) has no code.
@@ -869,3 +876,5 @@ ShortOrder stores admin in slot 0 and orders in orderRecord[tokenUser[1]][keccak
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-rated HIGH to CRITICAL (R3, the owner, 2026-12-25): nothing gets the funds out and no update path exists.
+

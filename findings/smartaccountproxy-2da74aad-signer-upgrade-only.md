@@ -211,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp compares the ECDSA recovery with the owner set at creation, and execute answers only the entry point. That entry point takes bundles only from listed bundlers while unrestrictedBundler is false, as at the block, and an empty bundle sent by the owner reverts with 'called by illegal bundler'. So the owner can't bundle its own operation and its wallet can't vouch first: no-vouch holds. The only way to change the logic is the wallet itself, through the same validation. All 22 checks re-ran ok."
   claims: "fde67aaeb481b8cae5a110277d2e5460431cbd2fbc4180358e4ca00f29f5dd0d"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "fde67aaeb481b8cae5a110277d2e5460431cbd2fbc4180358e4ca00f29f5dd0d"
 related: []
 ---
 
@@ -244,3 +250,5 @@ The proxy delegates every call to the singleton in storage slot 0 (SmartAccount 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: #5003: still `no-vouch`: only a listed bundler can send its operations, and the owner is not listed.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

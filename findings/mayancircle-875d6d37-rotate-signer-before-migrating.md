@@ -3,7 +3,7 @@ id: mayancircle-875d6d37-rotate-signer-before-migrating
 format: 2
 title: Mayan Circle strands CCTP transfers if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
+severity: HIGH
 justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the Wormhole verifier is immutable.
 category: migration-notice
 pattern: PQ-17
@@ -33,7 +33,7 @@ impact: funds-locked
 action: Rescue users' USDC through the guardian before any Wormhole guardian moves to real code; the verifier is immutable.
 evidence_level: source
 sources:
-- who: skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: redeemWithFee has no caller check and needs a VAA from the immutable core (MayanCircle.sol:386-397); the locked-fee path rejects this recipient; pause guards sit elsewhere"
   claims: "f9f35c69f0b768702b6732278e47b0a507f02a1c00c7805f4d2057d3aec35bd2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH holds: guardian 0x933e3922 is live (1,087 transactions) and its rescueToken call for all 22.56 USDC passes at the block, refused from others; without it relayed redemptions lock."
+  claims: "9c5e4a4fdaccad78f563778afd1778939cb66b7856d77cf0919bceb163a52f86"
 related: []
 unfixed: third-party
 checks:
@@ -193,3 +199,4 @@ redeemWithFee calls the immutable Wormhole core's parseAndVerifyVM, requires the
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-25: INFORMATIONAL to HIGH by R3/R4 (the owner, 2026-12-25), not CRITICAL: its own guardian role can rescue the USDC it holds with rescueToken, so only that act prevents the lock.

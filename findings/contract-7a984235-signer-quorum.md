@@ -3,8 +3,8 @@ id: contract-7a984235-signer-quorum
 format: 2
 title: "NEAR head relay accepts block producers' quantum-forgeable signatures"
 status: confirmed
-severity: LOW
-justification: "Forged producer signatures pass a false NEAR head; nothing is shown to read it, and there is no upgrade."
+severity: MEDIUM
+justification: "Forged producer keys pass a false NEAR head, and the code can't change; the fix is a new client its readers move to."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x7a984235ee85d776eafaa1b0a09ce760748dd4a6#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: 98f05b387a3caac1555165638fcfa61e
   upgradeable: "no"
   admin:
 value:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-loss
 action: "Point any contract that reads these heads to a light client that checks post-quantum signatures."
 evidence_level: bytecode
 checks:
@@ -252,6 +252,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all checks pass at block 26700000; test-key signature passes checkBlockProducerSignatureInHead and defeats challenge; LOW kept (no consumer shown, relayer bond only); whose set to operator"
   claims: "53449cf7c592486ea693d20d19f59956d2c9cd5e9379123f838b6298820f3719"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM by design, as the census rated light clients on #5908: its code can't change, so the fix is a new client its readers move to."
+  claims: "f3f0ad76f0e73568446afb63c833800810f216f21f7a87db7df73e0a4fa871e9"
 related:
 - contract-7a984235-rotate-signer-before-migrating
 ---
@@ -269,7 +275,7 @@ This contract records block heads of the NEAR chain that a relayer submits again
 
 ### Mechanism
 
-From the decompiled code and the bytecode. addLightClientBlock records a new head and its approvals without checking any signature; it requires approvals from more than two thirds of the stake. challenge(address,uint256) checks one stored signature while the window is open: an ed25519 one through the verifier in slot 4, a secp256k1 one with ecrecover. It takes the relayer's lock only when the check fails. Forged signatures of either kind survive it. No relayer has submitted a head since January 2021. Rated LOW (exposure rubric): nothing shows that a contract in use reads its heads, and it holds only a relayer's own lock.
+From the decompiled code and the bytecode. addLightClientBlock records a new head and its approvals without checking any signature; it requires approvals from more than two thirds of the stake. challenge(address,uint256) checks one stored signature while the window is open: an ed25519 one through the verifier in slot 4, a secp256k1 one with ecrecover. It takes the relayer's lock only when the check fails. Forged signatures of either kind survive it. No relayer has submitted a head since January 2021. Rated MEDIUM (exposure rubric, step 3) by design, as teloslightclient-d6716330 (the census on #5908): a light client exists to be read, so that nothing in use is shown to read it is use, and its code can't change. The fix is a new client that readers move to.
 
 ### Checks
 
@@ -288,3 +294,4 @@ From the decompiled code and the bytecode. addLightClientBlock records a new hea
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed; whose set to operator (the 3 ETH is a relayer bond); the approval count is slot 25, not slot 8.
+- 2026-12-28: LOW to MEDIUM for #5908 (the census on #5908): LOW had rested on nothing being shown to read it.

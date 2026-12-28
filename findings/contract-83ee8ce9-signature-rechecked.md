@@ -3,7 +3,7 @@ id: contract-83ee8ce9-signature-rechecked
 format: 2
 title: Escrowed NFT sale locks if the seller takes real code before settlement
 status: candidate
-severity: LOW
+severity: HIGH
 justification: Settlement re-checks the seller's signature; a seller taking real code locks the escrow; a live admin
   can upgrade.
 category: voided-by-migration
@@ -521,6 +521,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: lock, settle and refund recover the seller's ECDSA signature with no ERC-1271 path, the escrow holds two NFTs and 0.164 ETH, and the admin role holder can upgrade."
   claims: "9dafb8bdf40e70cd5449276da75694aa2fdb2b61b68edf8d406ab5a7f2d1c63a"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "26118953a222aed371d5f73a3fa055eac19ae8d19fd3987b88c77d8b62abbafe"
 related: []
 ---
 
@@ -540,6 +546,8 @@ A buyer pays ETH; the seller's signed order moves the NFT into escrow. An operat
 
 Proxy 0x83ee8ce9 delegates to implementation 0xc8c89a3d (unverified). Three functions take one tuple: 0xaa709b4e (buyer calls; checks the cosigner's role, expiries and msg.value >= sell price; calls 0x1497; moves the NFT seller -> proxy); 0x44b21ae4 and 0x6b84ac16 (supervisor calls; both call 0x1497; 0x44b21ae4 moves the NFT to the buyer and pays the seller; 0x6b84ac16 returns it to the seller and refunds the buyer). 0x1497 hashes the sell order with EIP-191, recovers it with checkSig (0x542 -> ECDSA.recover -> ecrecover 0x01 with GAS) against the seller at 0x80, and re-checks the cosigner's signature over both order hashes at 0x280. ECDSA.recover reverts 'ECDSA: invalid signature' when ecrecover returns nothing. Under EIP-8151 ecrecover returns nothing for real code (a 7702 delegation still recovers), so a seller taking real code after a buyer locked the order makes 0x44b21ae4 and 0x6b84ac16 revert 'Invalid sell order signature'; the escrow stays. At the block it owns two escrowed NFTs and 0.164 ETH; sellers are an EOA and a 7702 delegation. upgradeTo/upgradeToAndCall are onlyAdmin; 0x1b1e97a1 (EOA, nonce 6) holds DEFAULT_ADMIN_ROLE and its upgradeTo succeeds; another caller reverts 'Restricted to admins.'.
 
+Rated HIGH (R4, the owner, 2026-12-25): the NFT and payment lock without the update.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -549,7 +557,6 @@ Proxy 0x83ee8ce9 delegates to implementation 0xc8c89a3d (unverified). Three func
 - Ruled out: Taken back without migrating: the seller cannot cancel or withdraw the escrowed NFT; 0x6b84ac16 is operator-only and re-checks the same signature, so it also fails after the seller takes real code.
 - Ruled out: A notice only (PQ-21): the buyer locks the NFT and ETH on the signature, and settlement and refund check it again.
 - Ruled out: An unused implementation: this is the proxy in use; it holds 0.164 ETH and two NFTs, and two real transactions called it.
-- Ruled out: Not upgradeable or admin dead: the EIP-1967 slot points to the implementation with upgradeTo/upgradeToAndCall; 0x1b1e97a1 is an EOA with nonce 6 holding DEFAULT_ADMIN_ROLE, and upgradeTo succeeds from it (upgrade-ok) but not from another address (upgrade-denied).
 - Ruled out: The escrowed funds belong to the operator: the lock call takes the buyer's ETH, the refund returns it to the buyer and the settle call pays the seller; the escrowed NFTs are users'.
 - Ruled out: Copies: the dossier lists one address; no other address runs this code.
 
@@ -557,3 +564,5 @@ Proxy 0x83ee8ce9 delegates to implementation 0xc8c89a3d (unverified). Three func
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the NFT and payment lock without the update.
+

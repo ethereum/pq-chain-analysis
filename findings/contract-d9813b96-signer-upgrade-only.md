@@ -238,6 +238,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: owner stored, no direct call: execute and upgrade refuse the owner; v0.9 refuses a caller with code; a signed delegation reaches no adapter (0xf6269b1b), transferToken included."
   claims: "b165677edc0327301ce7063f404836718b3abfc92ce45011f7f8cda3fded935d"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "b165677edc0327301ce7063f404836718b3abfc92ce45011f7f8cda3fded935d"
 related: []
 ---
 
@@ -275,3 +281,5 @@ An ERC-1967 proxy of unverified 0x5c115e6d266d8fea57aabad5d945f395eca38f0d, whic
 
 - 2026-12-24: found in the list of accounts on EntryPoint v0.9 (#5022).
 - 2026-12-24: confirmed (#5054). Pattern PQ-19 to PQ-17: the owner has no direct call, and only an upgrade it signs replaces the key. Copies 1 to 9. The three questions closed by the checks above.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

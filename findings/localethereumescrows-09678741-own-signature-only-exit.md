@@ -218,6 +218,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the arbitrator (0xa38f) sends resolveDispute; collected fees go to the owner (0x73d5), not the arbitrator, so the arbitrator is a set party that earns nothing and no-vouch stays"
   claims: "2ad7b18ce0297361ea1368e6a867b959f6607eb6f4e11a6519f70feb38a4eb6b"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "2ad7b18ce0297361ea1368e6a867b959f6607eb6f4e11a6519f70feb38a4eb6b"
 related: []
 ---
 
@@ -254,3 +260,5 @@ resolveDispute (lines 239-269) is onlyArbitrator (lines 50, 253). It recovers a 
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
 - 2026-12-20: #3673: kept in findings/ with unfixed: no-vouch under the lead's ruling: only the arbitrator sends resolveDispute, so the signing party cannot vouch.
 - 2026-12-23: #4936: re-judged under the owner's sender ruling: the arbitrator sends and earns nothing; stays no-vouch.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

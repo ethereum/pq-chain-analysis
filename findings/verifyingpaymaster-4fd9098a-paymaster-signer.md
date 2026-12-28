@@ -2,7 +2,7 @@
 id: verifyingpaymaster-4fd9098a-paymaster-signer
 format: 2
 title: Verifying paymaster's gas deposit open to forged ECDSA sponsorships
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Rotating the ECDSA signer does not help; MEDIUM because the fix is a contract upgrade.
 category: quantum-exposure
@@ -20,9 +20,9 @@ contract:
   upgradeable: 'yes'
   admin: '0xddf32240b4ca3184de7ec8f0d5aba27dec8b7a5c'
 value:
-  usd: 0
+  usd: 3092
   whose: operator
-  basis: held
+  basis: escrow
 activity: {}
 impact: funds-loss
 action: Upgrade the paymaster to verify sponsorship via ERC-1271 or a post-quantum scheme, and move the EntryPoint
@@ -69,18 +69,23 @@ checks:
   for:
   - action
   - justification
+- id: "ep-deposit"
+  call: "0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x4fd9098af9ddcb41da48a1d78f91f1398965addc"]
+  is: 2153062613046297161
+  says: "the operator's deposit for this paymaster at EntryPoint v0.6 is 2.1531 ETH"
+  for: [notes, whose]
 sources:
 - who: 'CPerezz:01a257f1'
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257ba-645f, Claude"
+- who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: _validatePaymasterUserOp compares an ECDSA recovery to verifyingSigner (line 205), a codeless key; updateVerifyingSigner swaps keys only; the proxy can be upgraded"
-  claims: "2534154db109565dbe705b3c52bdd044971afe8fdc5405bf1e87c253137939fd"
+  verdict: reported
+reviews: []
 related:
 - verifyingpaymaster-4fd9098a-rotate-signer-before-migrating
 ---
@@ -104,8 +109,11 @@ A proxy to VerifyingPaymaster. _validatePaymasterUserOp recovers the paymaster s
 
 - Header facts: this address alone, at block 26,588,000. Deposit, signer and its code re-read on the node.
 - Ruled out: users' funds. The deposit is the operator's withdrawable gas money, not user balances.
+- Value: the 2.1531 ETH deposit at EntryPoint v0.6, counted as escrow: it sits in the EntryPoint, and forged sponsorships spend it as gas.
 
 ### History
 
 - 2026-12-09: filed from checks re-run on the node at block 26,588,000.
 - 2026-12-09: confirmed for #671 by a participant other than the finder (parithosh:01a257ba-645f).
+- 2026-12-25: value 0 (held) to 3,092 (escrow): the EntryPoint deposit counted, for #5321. MEDIUM kept.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #325 named the contract as a lead before this card was filed (#5918).

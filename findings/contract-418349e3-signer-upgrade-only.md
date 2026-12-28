@@ -197,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block. validateUserOp recovers the owner's ECDSA signature and compares it with the stored owner; no ERC-1271 path, execute is EntryPoint-only and upgradeTo self-only, so no direct path avoids the check. The recovery runs with the EntryPoint as caller and the signer is not the transaction sender, so the signer's code cannot run first and no vouch can be set: unfixed no-vouch holds."
   claims: "b1473e9c9a2d1d92e165efd6180a64c862d185d93a63c11f228a399079297359"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "b1473e9c9a2d1d92e165efd6180a64c862d185d93a63c11f228a399079297359"
 related: []
 ---
 
@@ -227,3 +233,5 @@ The address is an EIP-1967 proxy to unverified wallet code built like the ERC-43
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

@@ -3,7 +3,7 @@ id: contract-e3c27466-rotate-signer-before-migrating
 format: 2
 title: Vault releases stop for users once both validators' accounts take real code
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Users submit the validators' signatures and cannot make them vouch; only the validators' own signatures
   replace the set.
 category: migration-notice
@@ -213,6 +213,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: release and setValidators accept only validator signatures (release-sig, setval-sig, tag-setval) with threshold 1 of 2 (validators, threshold); the release of block 25,883,101 passes from an unrelated sender (anyone-submits), so users submit and cannot make validators vouch, and the set changes only by validator signatures: unfixed third-party; both validators migrating locks the vault. Every check re-ran ok."
   claims: "ff33ee7a21b473e1ba1643af8a1fdc15bdf771461505721a156e0cbd72df8377"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 20 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (setValidators), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "c5cc3d6f06ba0b05b13e008488776e75831c3f81a5375a13f51d130921704085"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 20 checks and the header facts re-ran ok at the card's block (ref checks are written records). Only the signers' own signatures replace the set (setValidators); the checks show no owner, admin, upgrade or trusting contract that can change the verification without them. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "470abd3c0e28a2a02fba454e43c79a6807175e3556ba744e0fa27e723c6d707b"
 related: []
 ---
 
@@ -253,5 +265,7 @@ Unverified code; its revert strings name it CreditChainVault. Deposits come in t
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: rewritten from re-run checks.
 - 2026-12-21: #3445: kept with unfixed: third-party; anyone submits a release (check anyone-submits).
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading): a quorum needing no single key replaces keys (setValidators).
+- 2026-12-26: HIGH to CRITICAL by the owner's answer on R4.

@@ -3,8 +3,8 @@ id: axelarcarbongateway-4ab44c7e-rotate-signer-before-migrating
 format: 2
 title: AxelarCarbonGateway withdrawals stop if Axelar's operators take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers send the operators' signatures, so operators with code cannot vouch; only an upgrade avoids their proof.
+severity: HIGH
+justification: "If Axelar's operators' accounts take real code, users' assets stay locked unless the admin Safe upgrades the gateway."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -34,7 +34,7 @@ unfixed: third-party
 action: Have the admin Safe upgrade the gateway to release what is still locked, before any Axelar operator account takes real code.
 evidence_level: source
 sources:
-- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43"
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43, DeepSeek"
   date: 2026-12-21
   by: ai-assisted
   verdict: reported
@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Each sentence rests on a check that re-ran: users' withdrawals need Axelar operators' signatures that relayers send; only the admin Safe's upgrade avoids them."
   claims: "a6eaa5ca3b95345a47d11e84362d430c9da03709c7af4a0a5134e28511463501"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; only the admin Safe's upgrade of this gateway prevents it. The checks were re-read at the card's block."
+  claims: "ccb7c4c618a9de5f9ec335ddbc706c391cb8c03d5cd61b60df63e80503413dbc"
 related: []
 checks:
 - id: gateway
@@ -247,3 +253,4 @@ A new operator set needs the current operators' proof (AxelarGateway line 725). 
 - 2026-12-22: checked by casparschwa: nothing on the Carbon gateway replaces the gateway it trusts (set only in initialize), and it has no admin withdrawal; stays a candidate on who holds its admin role.
 - 2026-12-22: casparschwa corrected the upgrade path: only Axelar's governance upgrades the gateway; the proxy has no admin upgrade.
 - 2026-12-22: #4544: the admin is the Safe 0x69cfa6d0; Axelar's governance is no way around the operators, since its decisions come through the same gateway; justification, action and evidence corrected, and confirmed.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; only the admin Safe's upgrade of this gateway prevents it.

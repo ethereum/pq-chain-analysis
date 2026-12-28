@@ -3,7 +3,7 @@ id: shortorder-ac355d24-signature-rechecked
 format: 2
 title: Long holder deposits lock if an order creator takes real code
 status: confirmed
-severity: HIGH
+severity: CRITICAL
 justification: Exit rechecks the creator's signature; if it takes real code, deposits lock and the code cannot change.
 category: voided-by-migration
 pattern: PQ-15
@@ -295,6 +295,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show ShortOrder rechecks the creator's signature at exerciseLong and nonActivationWithdrawal; real code locks long deposits and no update path exists, HIGH fits."
   claims: "65d592b54a46f0b3f6cc771528cca7d492a0ef8980508348722cdf69345c63bf"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "ae6a2d79548789c774d0042881b3846e3977435adddbbff8523410ad35cc3641"
 related: []
 ---
 
@@ -314,11 +320,12 @@ Long holders deposit ETH in placeLong on an order the creator signed; exerciseLo
 
 ShortOrder keeps per-order state under orderRecord[tokenUser[1]][orderHash], where orderHash is keccak256 of tokenUser[0], tokenUser[1] and minMaxDMWCPNonce[0..7]. In placeLong (lines 154-176) a long holder sends ETH; the contract requires ecrecover(keccak256("\x19Ethereum Signed Message:\n32", orderHash), v, rs[0], rs[1]) == tokenUser[1] and credits msg.value to longBalance[msg.sender] and balance. Later exerciseLong (lines 197-235) and nonActivationWithdrawal (lines 285-308) recompute the same orderHash and require the same ecrecover result == tokenUser[1] before msg.sender.transfer(longBalance[msg.sender] plus coupon). Under EIP-8151 ecrecover returns no address once tokenUser[1] has real code, so both exits revert and the deposited ETH stays in the contract. changeAdmin (lines 101-103) is the only admin-only function besides claimDonations (lines 237-260), which also requires ecrecover == tokenUser[1]; there is no upgrade and no ERC-1271 path.
 
+Rated CRITICAL (R3, the owner, 2026-12-25): nothing gets the funds out and no update path exists.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: no ERC-1271 path: every signed function calls ecrecover directly and the runtime code has no ERC-1271 selector (erc1271).
-- Ruled out: not a notice where the signer can already take back what the long holder relies on: no function lets a creator cancel an order or withdraw another holder's longBalance; both exits pay only msg.sender's own longBalance and recheck the creator's signature; claimDonations is admin-only, runs after nonce[4], and still needs the creator's signature.
 - Ruled out: buyLong (lines 178-195) lets a holder sell its long position for ETH paid by the buyer, but the position stays in the contract and still needs the creator's signature to exercise.
 - Ruled out: other signed functions compare the recovery with msg.sender in the same call: tokenFulfillmentDeposit (line 119), depositCoupon (line 146) and nonActivationShortWithdrawal (line 276); they are self-signature paths, separate from this issue.
 - Ruled out: no fixed gas amount on the way to ecrecover: each function calls the precompile directly with all remaining gas, so this is not a fixed-gas issue.
@@ -330,3 +337,5 @@ ShortOrder keeps per-order state under orderRecord[tokenUser[1]][orderHash], whe
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-rated HIGH to CRITICAL (R3, the owner, 2026-12-25): nothing gets the funds out and no update path exists.
+

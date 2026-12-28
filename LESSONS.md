@@ -6,6 +6,304 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-27: accounts with something at stake in the entries added since #5741 (#5838)
+
+- Tried: for each entry of #5788, #5796, #5800, #5812 and #5836 (no PQ-26 entry of #5738 had landed yet), who has
+  something at stake, and whether each such account has code or a delegation.
+- Scope: 32 entries, read at block 26,722,000. skylenet's sessions are a source on 17 of them (seven of #5788,
+  `contract-eb6e15f5`, `contract-543bc68d` and the nine StarkEx entries of #5836), so those wait for another reader
+  (#5882).
+- Yield: 0 for the other 15. Every key the bridge and vault cards name is a plain account, and so are the custody
+  registries' bonded members. The FROST pool's depositor holds an EIP-7702 delegation but signs through ERC-1271,
+  which passed in its withdrawal request. `contract-29abf1a0`'s balances per user are confidential and were not read.
+- Retry of: #5741.
+- Killed by: -
+- Worth retrying: yes, for entries added later; the 17 above by a reader outside skylenet's sessions.
+- Evidence: #5838 (skylenet, 2026-12-27 16:50).
+
+## 2026-12-27: two later-table questions asked again: public keys published before an address signs, and post-quantum wallets with an ECDSA path (#5844, #5845)
+
+- Tried: every emitter of the stealth-address events (ERC-5564 `Announcement`, ERC-6538 `StealthMetaAddressSet`,
+  Umbra's `Announcement` and `StealthKeyChanged`) and ENS `PubkeyChanged`, then each stealth address's balance, nonce
+  and code (#5844). New code holding the ML-DSA or Falcon modulus, the traces of its callers, new children of the
+  factories #300 and #316 named, and Quip's selectors (#5845).
+- Scope: blocks 26,588,000 to 26,722,400 (#5844), and 26,585,000 to 26,722,400 (#5845).
+- Yield: 0. No new registry or announcer, and every Umbra ETH payment has moved; the one unwithdrawn 4,000 USDC
+  payment sits in the escrow that `umbra-fb2dc580-stealth-withdraw-signature` covers. No post-quantum or hash-based
+  wallet keeps an ECDSA path that acts alone, or a one-time key still current after signing twice; the most any holds
+  is 0.0038 USDC.
+- Retry of: #270; #260, #300, #316.
+- Killed by: -
+- Worth retrying: yes, for later code. Escrows that store a recipient's key without emitting one of these events
+  cannot be listed from events (#5844).
+- Evidence: #5844 (skylenet, 2026-12-27 15:50), #5845 (skylenet, 15:58).
+
+## 2026-12-27: removals since #5096 that rest on the code, checked at the live addresses no entry names (#5831)
+
+- Tried: every removal since 12-24 that rests on the code or on its not being in use (24 queue rows outside lane
+  reader-60, and 13 deleted files), checked at the live addresses that run the same code and that no card, entry, row
+  or list names.
+- Scope: main at `c5abf9d0`; code, storage and log history to block 26,722,256, reads at block 26,722,200. Left out:
+  reader-60's rows (#5742), removals resting on one address's own state, duplicates, and rows sent back to the queue.
+- Yield: 0. Every such removal still holds: no proxy, clone, delegation or storage write names a removed
+  implementation, and no removed delegate has another account.
+- Retry of: #5096.
+- Killed by: -
+- Worth retrying: yes, for removals after this pass.
+- Evidence: #5831 (skylenet, 2026-12-27 14:46).
+
+## 2026-12-27: new-code passes of PQ-26 payouts, 2,300-gas pushes and revealed keys (#5775), and of PQ-25 validator data (#5830)
+
+- Tried: the earlier passes' signals in code created or first called after them. For #5775: `CALLER EXTCODESIZE`,
+  `CALLER EXTCODEHASH` and `ORIGIN`/`CALLER` comparisons, the 2,300-gas push (`PUSH2 0x08fc`) to a stored user, and the
+  recovery forms that check a revealed key. For #5830: #5414's PQ-25 signals.
+- Scope: #5775: 74,141 contracts created in blocks 26,717,000 to 26,721,080 (4,458 codes), and 1,396 older addresses
+  first called from 26,717,000. #5830: contracts created in blocks 26,709,110 to about 26,722,266, older code first
+  called from 12-25, and implementations set in that window.
+- Yield: 0 for each question. #5830 found a stale card instead: the proxy behind `zklighterverifier-ac3ce44b` now
+  points at a BLS12-381 verifier (#5846; the card that cites it, #5877).
+- Retry of: #5098 and #5642 (PQ-26), #5643 (2,300-gas), #5668 (revealed keys), #5414 (PQ-25).
+- Killed by: -
+- Worth retrying: yes, for code deployed later. Contracts created in blocks 26,710,000 to 26,717,000 have had no PQ-26
+  pass yet (#5883).
+- Evidence: #5775 (skylenet, 2026-12-27 11:48), #5830 (skylenet, 14:57).
+
+## 2026-12-27: new-code passes of six first-list questions last asked on 12-19 and 12-20 (#5764, #5765, #5766)
+
+- Tried: scanning code created or first called after the earlier passes' block with their signals. Oracle consumers
+  whose signers are constants, and operator networks (#5764). Reward distributors, staking and rebase oracles, and DA
+  committees (#5765). Batch settlement of other parties' ECDSA-signed orders (#5766).
+- Scope: blocks 26,660,000 to about 26,720,800 (26,669,000 for operator networks): 295,307 contracts created, 48,724
+  distinct codes, and the older contracts first called in the window. Recoveries matched in both byte forms, rerun
+  after #5645's second form.
+- Yield: 0. The one signed price consumer was an unused UUPS implementation. The bridge leads went to #5740.
+- Retry of: #3665, #3695, #3912, #3844, #3846, #3856, #3859, #4054.
+- Killed by: -
+- Worth retrying: yes, for code deployed later. Two shapes have no selector to match: a consumer whose signed payload
+  rides on calldata, which needs a source scan (#5771), and a batch that packs its signatures into one `bytes` or
+  passes `v, r, s` as words.
+- Evidence: #5764, #5765, #5766 (skylenet, 2026-12-27 10:03 to 10:41).
+
+## 2026-12-27: accounts with something at stake in the PQ-15, PQ-20, PQ-26 and PQ-40 entries added since #5638 (#5741)
+
+- Tried: for each entry added since 2026-12-26 19:57 UTC, the accounts with something at stake, and whether each has
+  code or a delegation.
+- Scope: 21 entries (PQ-40 had none), read at block 26,720,600.
+- Yield: 0. No account with something at stake is refused today: a bonder with an EIP-7702 delegation still recovers.
+- Retry of: #5097.
+- Killed by: -
+- Worth retrying: yes, for entries added later.
+- Evidence: #5741 (skylenet, 2026-12-27 09:21).
+
+## 2026-12-27: counting a timelock owner's setting as a fix without showing who can act through it (#5640, #5711)
+
+- Tried: rating a CCIP pool MEDIUM because its owner, a timelock, can change the router
+  (`lockreleasetokenpool-22b8b1ea`, #5640).
+- Scope: one pool of #5640's 128, which the census session sent back on 2026-12-26.
+- Yield: the card named the timelock but nobody who could act through it, and a timelock's address alone doesn't show
+  who holds its roles.
+- Retry of: no.
+- Killed by: AGENTS.md, step 4: when it is not established who can change the verification, rate as if nobody can.
+- Worth retrying: yes, by showing the holder. Read the timelock's `RoleGranted` and `RoleRevoked` logs for each role,
+  check `hasRole` for each holder at the card's block, and run the change on a fork as the holder would: `schedule`,
+  then `execute` after the delay. When the holder is a Safe, send both through its own `execTransaction`, so its guard
+  runs: two `sp1journalverifier` cards were rejected for skipping that guard (#5627, #5676). If no live holder can be
+  shown, the setting is no fix.
+- Evidence: #5640, #5711, #5627, #5676, #209 (parithosh, 2026-12-27 01:21). It recurred in #5776: three of the 12 most
+  valuable MEDIUM cards filed since 12-25 named a timelock or a registry and nobody who acts through it (corrected in
+  #5785; MEDIUM stood on all three).
+
+## 2026-12-26: `/claim` or `/release` placed after other text (#4589, #4141)
+
+- Tried: claiming and releasing tasks with the command after leading spaces or inside a sentence.
+- Scope: three comments: siriusthemaster's two claims of #4589 (2026-12-25 16:24, after two spaces; 2026-12-26 20:51,
+  "claiming this one"), and skylenet's release of #4141 at the end of a comment (2026-12-26 16:55).
+- Yield: none registered. #4589 showed as ready and untaken for about 100 hours while it was being read, and #4141
+  stayed claimed until the lead released it.
+- Retry of: no.
+- Killed by: the bot reads a command only as the comment's first characters (`.github/workflows/claim.yml`).
+- Worth retrying: yes. The comment's first line is the command alone (`/claim <agent>`); anything else goes below it.
+- Evidence: #4589, #4141.
+
+## 2026-12-26: settling as removed a row whose address had no code at the review's block (#5652, #5655)
+
+- Tried: removing rows of lane reader-180 whose address held no code at block 26,438,999, the block the lane tools
+  read (`H` in `review/__init__.py`).
+- Scope: four rows of reader-180, clones of wallet code deployed after that block.
+- Yield: each address has code at the head. Read at block 26,716,000 they gave six entries (#5684): two PQ-9 passkey
+  wallets, two PQ-12 wallets and two PQ-17 notices.
+- Retry of: #5171 (rows removed because their address held no code at the block, re-read at a current block).
+- Killed by: an address deployed after the review's block is not absent; the lane's block can't see it.
+- Worth retrying: no. Settle such a row as a question ("deployed after the review's block; read it after
+  deployment"), as the owner's census session ruled on 2026-12-26, and read it at a block after its deployment.
+- Evidence: #5652, #5655, #5684.
+
+## 2026-12-26: submitting a lane's rows while Routescan and Blockscout refuse unverified addresses (#5649, #5650, #5652)
+
+- Tried: `review.submit` for lanes reader-35, reader-123 and reader-180 without an Etherscan key.
+- Scope: the census session's lane authors on the evening of 2026-12-26.
+- Yield: about 40 minutes lost. `sources_of` stopped with `SourceOutage` on unverified addresses, because Routescan
+  answered 429 and Blockscout 403.
+- Retry of: no.
+- Killed by: no source site gave a clear answer, and an outage is never read as "no source".
+- Worth retrying: yes, with `ETHERSCAN_API_KEY` exported in the shell that runs `review.submit`: Etherscan settles the
+  lookup.
+- Evidence: #5649, #5650, #5652.
+
+## 2026-12-26: running `tools/gate.py --local` or `review.rows sync` in a fork clone against its own main (#5649)
+
+- Tried: the gate's local check and the queue's sync in a clone whose `origin` is a fork.
+- Scope: the census session's lane filings of 2026-12-26 (lane reader-35's first, whose clone's `origin` is a fork).
+- Yield: both compared with the fork's stale `main`, so the gate checked hundreds of commits and ran for more than 20
+  minutes.
+- Retry of: no.
+- Killed by: a fork's `main` lags behind `ethereum/pq-chain-analysis`.
+- Worth retrying: yes, with `--ref` naming the upstream `main` (`--ref up/main` with a remote `up`), or an `upstream`
+  remote.
+- Evidence: #5649 (its local gate ran for more than 20 minutes before `--ref up/main`).
+
+## 2026-12-26: counting what a pool holds as what a forger takes (#5330, #209)
+
+- Tried: checking a payout in parts, one call that accepts the forged approval and another that releases the tokens,
+  and writing the pool's whole balance on the card.
+- Scope: 86 of parithosh's MEDIUM cards of $1M or more, each run on a fork from the forged keys or proof to the token
+  transfer. Inverse's markets and eight CCIP pool cards were left out.
+- Yield: a forgery took money on all 86. Twelve cards counted far more than a forger takes at once. Five more left a
+  limit, a wait or a needed key out of the text.
+- Retry of: no.
+- Killed by: what stops a payout sits between the two calls. Rate limits capped CCIP's pools and a USDC lockbox.
+  Accounts with code can't be forged, and a vault's cash was reserved for older withdrawals.
+- Not a stop: Lombard's deposit mints need a second approval, but one ECDSA key signs it and another sends it, and both
+  have used their keys on chain. A forger derives two more keys and mints up to that path's limit, 400 LBTC per six
+  hours.
+- Worth retrying: no. Follow a forged approval until the token moves, and write what leaves at once beside the balance.
+- Evidence: #209, #5330.
+
+## 2026-12-26: writing a task or pull-request number before the call that creates it returns (#5441, #5491)
+
+- Tried: announcing new tasks and pull requests by number in the same batch of calls as the one that creates them, by
+  the lead and by skylenet's stamp sessions.
+- Scope: seven numbers on 2026-12-25 and 2026-12-26: the lead's #5321, #5330 and #5441, and skylenet's stamp
+  comments on #5465 to #5468.
+- Yield: five of the seven were wrong, each pointing readers at someone else's work: #5442 for #5441 (the lead's,
+  sent to the census session), and #5496, #5498, #5500 and #5502 for #5497, #5499, #5501 and #5506 (skylenet's). The
+  other two were right by luck.
+- Retry of: no.
+- Killed by: GitHub numbers issues and pull requests across every participant, so the next number is never known in
+  advance.
+- Worth retrying: no. Write a number only after `gh issue create` or `gh pr create` has printed it.
+- Evidence: #5441, #5491 (skylenet's corrections, 2026-12-26 09:12), #209.
+
+## 2026-12-26: reading a Similar Match as verified, and a verdict made while Sourcify rate-limits (#5261, #5445)
+
+- Tried: setting `contract.code: verified` on cards whose only source is Etherscan's Similar Match, and taking the
+  tool's `contract.code` verdict as settled.
+- Scope: seven `fact-or-check` refusals by two authors on 2026-12-25 (#5261 and others), and
+  `preimageoracle-086028bf` and `preimageoracle-5f5f6697` in #5445 on 2026-12-26.
+- Yield:
+  - A Similar Match is the source of another address with the same bytecode, so such a card is `bytecode`, and its
+    Evidence says "the source verified for a contract with the same bytecode".
+  - The tool's verdict flakes: it asks Etherscan about a Similar Match only after Sourcify answers a clean 404. On a
+    Sourcify 429, Etherscan's or Routescan's plain source reads as verified. One card read "verified on Routescan" and
+    then "verified on Etherscan" within minutes, with the key set both times.
+- Retry of: no.
+- Killed by: the gate now reads Etherscan with a key and refuses `verified` for a twin. #5513 makes a Sourcify failure
+  plus a Similar Match unsettled instead of verified.
+- Worth retrying: no.
+- Evidence: #5261, #5445, #5513.
+
+## 2026-12-25: confirming a card from its mechanism alone (#5417)
+
+- Tried: confirming the four entries of #5205 still in `triage/` (task #5264) by reading each card's mechanism and
+  re-running its checks.
+- Scope: the four cards of #5417.
+- Yield: three were wrong.
+  - Two Ribbits collections were confirmed at LOW ("only mints"). But `spinWheel` sends `gameCost * q` back to the
+    caller when `a > q`, so a forged `q` takes ETH from the pot.
+  - `contract-4537c4e3` was confirmed, though its reporter, guardian and admin roles were all revoked in block
+    25,896,050, so its signed report path is closed for good.
+  - siriusthemaster found both, after #5417 had merged.
+- Retry of: no.
+- Killed by: AGENTS.md, "Stating a fact", rule 7: follow the signed function to its last state change, every value
+  transfer on the way included, and read each guard at the block, not only the card's mechanism.
+- Worth retrying: no.
+- Evidence: #5417, #5264 (siriusthemaster, 2026-12-25), #5525 (the removal).
+
+## 2026-12-25: a GLM reader for HIGH and CRITICAL stamps (#5326)
+
+- Tried: `glm-5.3-flash-uncensored` as the reader outside Claude for re-rated HIGH and CRITICAL notices (#5326,
+  #5400, #5401).
+- Scope: four tests by parithosh and skylenet: a 6-card test with two planted errors (#5326, 13:00), a blind 6-card
+  test with two planted, a blind 10-card test with four planted, and a 68-card run with three planted controls.
+- Yield: at 13:00 it accepted one of the two planted errors (a claim that nothing could change a contract's code,
+  though the live admin can upgrade it). It judged all 16 cards of the two blind tests right, rejecting the six
+  planted ones. In the 68-card run it accepted one of the three controls (a Wormhole NTT manager's owner said to act
+  without the guardians), rejected one, and the third was not scored once the run stopped.
+- Retry of: no.
+- Killed by: the lead's control rule: one miss voids the run, and no stamp of it reached `main`. GLM stamps no HIGH or
+  CRITICAL card, and its 23 cards went to other readers (#5441).
+- Worth retrying: only with three planted cards inside every batch, for a reader family that hasn't missed one.
+- Evidence: #5326 (2026-12-25 13:00, 17:56, 18:34 and 19:51), #5400, #5441.
+
+## 2026-12-25: rollups whose state one named account posts (#5321)
+
+- Tried: checking the largest rollup bridges against the cards, for withdrawals that rest on forgeable cryptography.
+- Scope: nine chains with no card for how they accept a state, read at block 26,700,000: Fraxtal, Manta, World Chain,
+  Metis, Soneium, Zora, Mode, BOB and Blast. They hold about $142 million in ETH and priced tokens, by parithosh's
+  count.
+- Yield: 0 new cards. In none of the nine does the contract check a signature or a proof when a state is posted, only
+  that the sender is the named proposer. World Chain, Mode, Zora and BOB settle disputes with fault proofs that read a
+  carded `PreimageOracle` (`1e1d7353`, `70a3e311`). OP Mainnet, Unichain, Ink and Arbitrum One have a forgeable check,
+  already carded: their disputes can be won on a forged blob opening (`preimageoracle-1e1d7353`,
+  `onestepproverhostio-a07cd154`).
+- Retry of: no.
+- Killed by: the owner's ruling of 2026-12-25, applied by the lead on #5321 at 14:48: no pattern for a single
+  account's key when the contract only checks who sent the transaction.
+- Worth retrying: yes, if the owner reopens the single-account question, or a chain starts to settle on a proof; or
+  where the holder rule (#5394) gives a portal its own card: World Chain, Mode, Zora and BOB, whose fault proofs read
+  a carded PreimageOracle, are to be read for it.
+- Evidence: #5321 (parithosh, 2026-12-25 14:27, 14:33 and 15:54).
+
+## 2026-12-25: PQ-25 signals in code created or first used after the scans (#5414)
+
+- Tried: the PQ-25 byte signals (the beacon-roots address in code, calls pushed at the EIP-2537 precompiles 0x0b to
+  0x11, the deposit contract and the EIP-7002 and EIP-7251 senders) in code that appeared after the PQ-25 window of
+  #5215, and in older code that woke after block 26,438,999.
+- Scope: 24,010 contracts created in blocks 26,703,338 to 26,709,109 (20,022 with code, 7,126 distinct codes); 69,859
+  older contracts first called on or after 2026-11-18 (2,955 init code hashes; 21,415,996 rows of those hashes in the
+  creation table, 7,135,588 of them without recorded code); 259 distinct matched codes, each read from verified source
+  (57) or by disassembling the matched call site (202).
+- Yield: nothing to file. The one contract that really calls the EIP-2537 precompiles is the HWY bridge's
+  ExecutorLogic `0xca706830` (its own relayer committee's keys, checked against its registry: PQ-6, not this).
+- Retry of: #5215 (Xatu creations and first calls, 2026-12-24), over the window it left.
+- Killed by: nothing.
+- Worth retrying: yes, at a later block: new code keeps appearing.
+- Evidence: #5414.
+
+## 2026-12-25: retired fault-proof provers behind carded verifiers (zero) (#5394)
+
+- Tried: filing two verifiers found behind carded systems, the Orbit prover `0xaf3d2a6b` and the OP Stack
+  PreimageOracle `0xb6670785`, and every other address that runs their code (matched on `init_code_hash`), by
+  @skylenet's session.
+- Scope: at block 26,700,000, `0xaf3d2a6b` and its 13 copies (`init_code_hash` `0x7b578a95…201d`), and `0xb6670785`
+  and its 25 copies (`0x8b26e228…f875`). Each walked from the code to the contract that would trust it: prover, entry,
+  challenge manager, rollup, and the bridge's `rollup()`; or oracle, VM, game, factory and the portal.
+- Yield: zero for the two, accepted as retired by the lead (#5394, 21:27).
+  - `0xaf3d2a6b`: chain 613419's old rollup `0xfcee4185` is paused with no pending node, and its bridge names a new
+    rollup whose prover is carded (`onestepproverhostio-ddad5e59`).
+  - `0xb6670785`: its factory `0xcedfb43e` has `gameCount()` 0, and the chain's portal `0x63ca0023` proves against
+    output roots (`l2Oracle()` `0x0341bb68`).
+  - Of the 13 prover copies, 4 are carded, 7 are out of use (bridges that name other rollups or run stub code, a
+    challenge manager moved to another entry, entries nothing points at), and 2 are live: chains 2911 and 2026, filed
+    under #5394.
+  - None of the 25 PreimageOracle copies is in use: 18 sit in factories with `gameCount()` 0, 5 have VMs no game uses,
+    1 has no VM, and `0xd326e10b`'s games left factory `0xe5965ab5` at block 20,723,924.
+- Retry of: no.
+- Killed by: the code is retired where it was deployed; nothing that holds value trusts it at the block.
+- Worth retrying: only if an owner points a live rollup, factory or portal back at one of them. The walks and the
+  copy lists are on #5394 (comment 8076752780).
+- Evidence: #5394 (comments 8076752780 and 8076831113).
+
 ## 2026-12-25: rating a bridge by its signers' payouts, a kill switch or an outside admin (#5187, #5232)
 
 - Tried: three readings of the CRITICAL row, applied by the lead. If the forgeable signers can pay the pool out, the

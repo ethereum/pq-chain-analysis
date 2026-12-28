@@ -2,7 +2,7 @@
 id: contract-c81a5b6c-rotate-signer-before-migrating
 format: 2
 title: "Account accepts only its stored owner's signature"
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'The owner''s wallet cannot vouch: EntryPoint v0.9 refuses an operation sent by an account with code.'
 category: migration-notice
@@ -118,19 +118,11 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
+- who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-19
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: 0x19822f7c dispatches to 0xd3; recovery STATICCALL to address 1 at 0x53d; key stored; rotateOwner runs only from self/EntryPoint (corrected); owner's execute reverts"
-  claims: "d5636dacde137de1f00de97c7a306dd50c07c8f85923c8b0859876de3b22fc5c"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-24
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The account trusts EntryPoint v0.9, whose handleOps refuses a caller with code (handleops-refused), so the owner's wallet cannot bundle and vouch: no-vouch stays."
-  claims: "45711f0783f9e04e3fbf532b5d73ca2794d697aec4a8b9aa2b27095f9bd11994"
+  verdict: reported
+reviews: []
 related: []
 ---
 
@@ -163,3 +155,5 @@ The decompiled validateUserOp at selector 0x19822f7c reaches the ecrecover preco
 - 2026-12-19: confirmed by a second reader (#3777); named the dispatch and recovery offsets; added that the owner cannot call execute directly; corrected the notes: rotateOwner needs a validated operation, so the owner must rotate before migrating.
 - 2026-12-19: set whose to users, backed by the account's ETH balance (#3777).
 - 2026-12-24: #5006: re-judged by the owner's self-bundling ruling of 2026-12-23: EntryPoint v0.9 refuses a caller with code, so it stays no-vouch.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #3706 named the contract as a lead before this card was filed (#5918).

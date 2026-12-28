@@ -307,6 +307,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: trigger is onlyOwner and needs the signature of the user; feeValues is 0 at the block and the call pays the owner nothing, so the sender is a set party with no loss: no-vouch"
   claims: "0dc0523d5f4611cf61b332726cd58e53f1e620b5b04ed4c32ce8feba8f0bbec2"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "0dc0523d5f4611cf61b332726cd58e53f1e620b5b04ed4c32ce8feba8f0bbec2"
 related: []
 ---
 
@@ -343,3 +349,5 @@ The proxy 0x4fc253b3 delegates (OwnedUpgradeabilityProxy.sol 176) to implementat
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4936: re-judged under the owner's sender ruling: the owner sends trigger and earns nothing; stays no-vouch.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

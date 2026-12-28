@@ -101,6 +101,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The vault consumes the custody DAO's FROST-approved operations (claim transaction and event) and has no owner, upgrade or proxy slot to repoint; the rating follows the rubric."
   claims: "f64147a5c7d69c07e0adfd853ab8c94d26c26b053227d4aceab96ad667e94437"
+- who: "skylenet:T-01a2af0a-3cab-714c-83e1-be8b29d84128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The vault calls the fixed custody DAO's claim and has no owner, upgrade or proxy slot; BTCY supply and ETH balance are 0."
+  claims: "f64147a5c7d69c07e0adfd853ab8c94d26c26b053227d4aceab96ad667e94437"
 related:
 - contract-4e677e6d-frost-approved-withdrawal
 ---

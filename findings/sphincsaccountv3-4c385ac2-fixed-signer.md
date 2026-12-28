@@ -211,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _isValidHybrid requires ECDSA to recover the owner (SphincsAccountV3.sol); owner set only by initialize, beacon owner zero; execute only from v0.9, which refuses a caller with code."
   claims: "a17abe306239a8924e0da733133d8a7100b1996ada0d95474a24199dda795a03"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "a17abe306239a8924e0da733133d8a7100b1996ada0d95474a24199dda795a03"
 related: []
 ---
 
@@ -247,3 +253,5 @@ A 291-byte beacon proxy runs SphincsAccountV3 (0xc982e8f0d5160a8d7f6c1b43731e31e
 
 - 2026-12-24: found in the list of accounts on EntryPoint v0.9 (#5022).
 - 2026-12-24: confirmed (#5054); copies 1 to 4; the team question closed.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

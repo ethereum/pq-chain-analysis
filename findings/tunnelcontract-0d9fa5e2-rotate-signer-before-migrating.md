@@ -3,9 +3,8 @@ id: tunnelcontract-0d9fa5e2-rotate-signer-before-migrating
 format: 2
 title: Bridge unlocks stop if its executors move their accounts to real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only if executors move to real code; three of the four current executors can replace the set
-  first.
+severity: HIGH
+justification: "If the signers' accounts take real code, users' money stays locked unless a new set or an upgrade comes first."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -212,6 +211,24 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: upgrade-admin
+  source: '0x6a65ef9d38fa1f85135883bb3c0cdf06b4ad2554'
+  file: contracts/Tunnel/TunnelContract.sol
+  line: 29
+  has: function upgradeTunnel(uint64 version) public onlyProxy onlyAdmin {
+  says: the admin can upgrade the code by a direct call
+  for:
+  - justification
+  - what
+  - notes
+- id: admin-live
+  nonce: '0x0014eb4ac6dd1473b258d088e6ef214b2bcdc53c'
+  min: 882
+  says: the admin has sent 882 transactions, so its key is in use
+  for:
+  - justification
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -246,6 +263,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeUnlock (LockContract.sol:158) takes any caller and needs 3 of 4 executors; only updateExecutors signed by them or an admin upgrade replaces the set; 20 USDC and 20 USDT are locked deposits"
   claims: "51da14c287ada1bf5e86499f67189b79b5400a857a52b7fea92c16f877f23307"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users lose; the live admin's upgrade, or a new signer set signed in time, prevents it. The checks were re-read at the card's block."
+  claims: "4c1b04af77a69ee8403406ad692f50b5f0dc0ed720ae6adc7c55355448d93f28"
+- who: "skylenet:T-01a2ace1-0dbb-7185-9723-f2b4acb3c35a, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users' USDC and USDT lock; 3 of 4 executors can install a new set before migrating; checks re-ran at the block."
+  claims: "4c1b04af77a69ee8403406ad692f50b5f0dc0ed720ae6adc7c55355448d93f28"
+- who: "skylenet:T-01a2ae8f-308b-7764-ae7c-b03047272fe1, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users' USDC and USDT lock if signers migrate; 3 of 4 executors can install a new set and the live admin can upgrade; checks re-ran at the block."
+  claims: "bc3b0b92f716f588e884ca7dd1d0526a7f8c1c5328ef69b638a525efc3ed271a"
 related: []
 ---
 
@@ -278,3 +313,5 @@ The proxy runs TunnelContract (lock mode). executeLock and executeUnlock (LockCo
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; the live admin's upgrade, or a new signer set signed in time, prevents it.
+- 2026-12-25: #5326: a check added for the admin's upgrade and one for the admin's address, after the DeepSeek reader's note.

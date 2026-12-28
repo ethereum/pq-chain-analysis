@@ -3,7 +3,7 @@ id: ethertipgateway-ac1b45f9-fixed-signer
 format: 2
 title: Ethertip users cannot withdraw tips if the validator key takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Works until the validator account takes real code; users lose the payouts, and no function replaces the key.
 category: migration-notice
 pattern: PQ-17
@@ -294,7 +294,7 @@ checks:
   - whose
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -335,6 +335,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Users submit the fixed validator's vouchers and lose the payout; only the constructor writes the key. Checks re-ran ok."
   claims: "a1e51f8af2afb432b0735d223a2e42a50b474884e8bb5200985d7f5a344e9c23"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 28 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "bf01d04ed4e543c66e14311994855f5db6d2b2cf4e4e0b27e01694bed6bc3743"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 28 checks and header facts re-ran ok, no other card covers this issue; users lose the payouts, and the validator taking its own balance is the signer acting, not a fix: CRITICAL by R3/R4."
+  claims: "bf01d04ed4e543c66e14311994855f5db6d2b2cf4e4e0b27e01694bed6bc3743"
 related: []
 ---
 
@@ -368,5 +380,6 @@ withdraw (lines 21-33) hashes validator, _id and _value, prefixes the hash, reco
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
-- 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-22: rewritten from re-run checks.
 - 2026-12-22: sorted for #4522: unfixed third-party added (it was read as covered); users lose the payouts, the key's holder does not.
+- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).

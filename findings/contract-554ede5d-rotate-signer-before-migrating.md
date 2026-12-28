@@ -4,7 +4,7 @@ format: 2
 title: USDT gateway messages stop if Wormhole guardians take real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the verifier is fixed in the code.
+justification: "It stops if seven guardians' accounts take real code, but the Safe's owner can still make every payment directly."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -29,11 +29,11 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-locked
-action: Deploy a successor before any Wormhole guardian account takes real code; this contract cannot change its verifier.
+impact: liveness
+action: "Make open payments from the Safe directly, and deploy a successor before seven guardians' accounts take real code."
 evidence_level: bytecode
 sources:
-- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -44,9 +44,33 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the decompiled path verifies its messages through Wormhole core, whose 13-of-19 guardian ECDSA quorum anyone submits; no direct setter replaces that verifier, so users cannot make migrated guardians vouch (third-party); seven migrations stop the path; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
   claims: "414606fb37ae5e085a0c4d823f00834c9cee1dd2ba72319bb2df72b5d4c03c12"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL on reading: a message moves no money that only it can move; it sits in a Safe that one owner moves directly (safe-owner, safe-threshold). Impact corrected to liveness. Checks re-ran."
+  claims: "628ba84baae3c287e0e53f77033cdf0473c9c4ad2cb1740511ec049f92a119d8"
 related: []
 unfixed: third-party
 checks:
+- id: rotate
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  line: 79
+  has: function submitNewGuardianSet(bytes memory _vm) public {
+  says: the Wormhole core installs a new guardian set from a governance message
+  for:
+  - notes
+- id: current-only
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  lines:
+  - 197
+  - 199
+  has: if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {
+  says: a governance message must be signed by the current guardian set
+  for:
+  - notes
 - id: core
   call: '0x554ede5dd9f584112dc386e28eba08844991d4ed'
   fn: wormholeCore()(address)
@@ -118,11 +142,37 @@ checks:
   for:
   - what
   - notes
+- id: safe
+  call: '0x554ede5dd9f584112dc386e28eba08844991d4ed'
+  fn: 'wallet()(address)'
+  is: '0x7d2359b0d95516083bca894b4fa4262f4d4b8618'
+  says: "the contract works for this Safe"
+  for: [what, justification, notes]
+- id: safe-owner
+  call: '0x7d2359b0d95516083bca894b4fa4262f4d4b8618'
+  fn: 'isOwner(address)(bool)'
+  args: ['0xd1c8a7e703e83ecfabe24b0171c4b2aac48d6b71']
+  is: 'true'
+  says: "one account owns the Safe"
+  for: [what, justification, action, notes]
+- id: safe-threshold
+  call: '0x7d2359b0d95516083bca894b4fa4262f4d4b8618'
+  fn: 'getThreshold()(uint256)'
+  is: '1'
+  says: "one signature moves the money in the Safe"
+  for: [what, justification, action, notes]
+- id: safe-module
+  call: '0x7d2359b0d95516083bca894b4fa4262f4d4b8618'
+  fn: 'isModuleEnabled(address)(bool)'
+  args: ['0x554ede5dd9f584112dc386e28eba08844991d4ed']
+  is: 'true'
+  says: "the Safe lets this contract move its money"
+  for: [what, notes]
 ---
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. The Wormhole verifier is fixed in the code.
+This module pays out of a Safe when a Wormhole message from another chain asks for it. Once seven of the 19 guardians' accounts take real code, no message passes and these payments stop. Nothing locks: the Safe's one owner can still pay directly. The verifier is fixed.
 
 ## Evidence
 
@@ -134,7 +184,9 @@ This contract verifies Wormhole messages before it acts. Relayers submit the gua
 
 ### Mechanism
 
-The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The Wormhole verifier is fixed in the code. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
+The Safe holds the money and has this contract as a module. Its owner needs no module to pay.
+
+The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The Wormhole verifier is fixed in the code. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum. The update is a guardian-set upgrade in the Wormhole core (submitNewGuardianSet), signed by the current set's 13-of-19 quorum: one guardian migrating leaves 18 of 19, enough for 13.
 
 ### Checks
 
@@ -146,3 +198,5 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed from the decompiled path; corrected the face to the 13-of-19 quorum (seven migrated guardians stop it).
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.
+- 2026-12-25: #5360 (second reader): HIGH back to INFORMATIONAL, impact liveness (was funds-locked): the money sits in a Safe whose one owner can make the same payment without this module.

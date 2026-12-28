@@ -3,8 +3,8 @@ id: erctoken314-08275503-fee-transfer-blocks-sales
 format: 2
 title: "Holders can't sell if the fee wallet takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: "Users lose their way out when the operator's wallet takes code; no function names another."
+severity: CRITICAL
+justification: "Users lose their way out when the operator's wallet takes code; no setter or upgrade can change it."
 category: migration-notice
 pattern: PQ-41
 study:
@@ -183,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: sell sends 4.5% to feeReceiver by transfer (line 245); a sale succeeds with it plain and reverts with code; feeReceiver set once in constructor, owner is zero"
   claims: "bb781a4b42d97eeaeedbb5266af5991dece466079949e57c592cbca9ce157a8e"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "f4738d8854bb79abf0908f94fe03021e232b75dca4654d121a2b877942ecfd57"
 related: []
 ---
 
@@ -204,6 +210,8 @@ transfer to the contract itself calls sell (line 228), which sends sellFee (450 
 
 At the block: 1.11 ETH; fee wallet 0x00f639ea67d2d57e8a188e8f1caac26289e5435d, without code. The ETH pays holders who sell; the liquidity provider can take what is left after block 46,308,234. The operator acts first here, so nothing fails until it moves the wallet to real code. A user who warms the wallet with an access list gets through when its receive then fits the stipend; code that refuses the transfer even warm stops everyone.
 
+Rated CRITICAL (R3, the owner, 2026-12-25): users lose their way out and no setter or upgrade exists.
+
 ### Checks
 
 - eth_getCode at block 26,690,000: 6,660 bytes
@@ -221,3 +229,5 @@ At the block: 1.11 ETH; fee wallet 0x00f639ea67d2d57e8a188e8f1caac26289e5435d, w
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
 - 2026-12-24: #4981: confirmed after reading the source and re-running the checks at block 26,690,000.
+- 2026-12-25: re-rated INFORMATIONAL to CRITICAL (R3, the owner, 2026-12-25): users lose their way out when the operator's wallet takes code, and no update path exists.
+

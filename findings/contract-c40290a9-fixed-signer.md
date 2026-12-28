@@ -4,7 +4,7 @@ format: 2
 title: Signature validator stops accepting userOps if its fixed solver takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Validation requires the fixed solver's signature; if that account takes real code, validation fails.
+justification: 'The fixed solver signs for someone else''s operation and does not send it, so its wallet cannot vouch in the validation.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -113,6 +113,12 @@ checks:
   says: the validator holds no ETH at the block
   for:
   - evidence-2
+- id: signer-embedded
+  bytecode: '0xc40290a9eb9bc8d34c3d5dcc4016960e4fb58050'
+  has: f70da97812cb96acdf810712aa562db8dfa3dbef
+  says: the signer key is written into the runtime code, so no storage write replaces it
+  for:
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -143,12 +149,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks confirm fixed solver 0xf70da978, selector 0xd511b682 with ecrecover, no owner/setter/upgrade/ERC-1271; PQ-17 no-vouch fits."
   claims: "d95df820383c501d22978ab558f67440ab150f63e43baa4027848f207298c051"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass. The fixed solver key signs for operations that others send, like a paymaster's verifier, so it is not the sender and has no turn to vouch: no-vouch stays."
+  claims: "c245c21b862490bfaaf759c1562b15c666068df232ad0083346aae0cfc854b62"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Solver 0xf70da978 is embedded in the runtime code (signer-embedded ok; authorizedSolver() unchanged with storage emptied), no owner or setter, so unfixed no-vouch stands."
+  claims: "fb976b4ee1de700ed8e92b44ef2f11f56ef85a5c33e1c811feeafcc06cdcb5c8"
 related: []
 ---
 
 ## What happens
 
-This signature-validator contract accepts a validation only when ecrecover returns the fixed solver 0xf70da978, embedded in its code. If that solver takes real code, ecrecover returns nothing and validation fails; the solver is not the transaction's sender and cannot vouch during validation.
+This signature-validator contract accepts a validation only when ecrecover returns the fixed solver 0xf70da978, embedded in its code. The solver signs for operations that others send, so if it takes real code it cannot vouch during their validation, which then fails.
 
 ## Evidence
 
@@ -159,7 +177,7 @@ This signature-validator contract accepts a validation only when ecrecover retur
 
 ### Mechanism
 
-The 6,098-byte validator has only view selectors: 0x071a035d, 0x2408b1bd (authorizedSolver), 0x2515980b, 0x7af4a61e, 0xd511b682(uint256,bytes) and 0xde6bad56(uint256). Its runtime code embeds 0xf70da97812cb96acdf810712aa562db8dfa3dbef and calls the ecrecover precompile; authorizedSolver() returns that address. No owner, setSigner, upgradeTo or ERC-1271 selector exists. The solver is an EOA with nonce 5,045,845 and no code; the contract holds 0 ETH. A caller runs this validation in its userOp validation, where the solver is not the sender and its code cannot run first.
+The 6,098-byte validator has only view selectors: 0x071a035d, 0x2408b1bd (authorizedSolver), 0x2515980b, 0x7af4a61e, 0xd511b682(uint256,bytes) and 0xde6bad56(uint256). Its runtime code embeds 0xf70da97812cb96acdf810712aa562db8dfa3dbef and calls the ecrecover precompile; authorizedSolver() returns that address. No owner, setSigner, upgradeTo or ERC-1271 selector exists. The solver is an EOA with nonce 5,045,845 and no code; the contract holds 0 ETH. A caller runs this check while its own operation is validated. The solver signs for that operation and does not send it, like a paymaster's verifier, so the signer's wallet has no turn to vouch: `unfixed: no-vouch`.
 
 ### Checks
 
@@ -173,3 +191,5 @@ The 6,098-byte validator has only view selectors: 0x071a035d, 0x2408b1bd (author
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-24: #5008: re-judged by the owner's sender ruling of 2026-12-23: the holder of the operation sends the call and is not the solver whose key signs, so it stays no-vouch.
+- 2026-12-27: sorted under the #5704 ruling (AGENTS.md 2026-12-23, ruling 1): the key is fixed in code and no direct call replaces it, so unfixed no-vouch stands.

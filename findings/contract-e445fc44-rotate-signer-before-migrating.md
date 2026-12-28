@@ -3,7 +3,7 @@ id: contract-e445fc44-rotate-signer-before-migrating
 format: 2
 title: Swap users' refunds lock if every validator key moves to real code
 status: candidate
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Users submit validator signatures; a validator is replaced only with validators' signatures, and only
   they vouch.
 category: migration-notice
@@ -442,6 +442,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: zero-recover, rotate-ok/rotate-refused and refund-sig/refund-open settle it: users submit validator signatures and only validators' signatures replace one; XSwapper has no other refund exit"
   claims: "aa2f5a7cf085892e0d307dfa50593644e7c49e13e26d3a0156bf5bdd39590eb1"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 43 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (setValidator), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "1aa29de008accb6dde85b9128ab5facb127eec8007895712322bb382d43fd68d"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 43 checks and the header facts re-ran ok at the card's block (ref checks are written records). Only the signers' own signatures replace the set (setValidator); the checks show no owner, admin, upgrade or trusting contract that can change the verification without them. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "4f3b297451b8dbce19a0c82d6b22503388e6849e4480d3839cb7e971f39edad4"
 related: []
 ---
 
@@ -476,3 +488,5 @@ The code is unverified. The swapper 0x2ebe00750bf83fc33c9a3e7cbd7cdd5af9fb9c04 n
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: #3445: kept with unfixed: third-party: users submit validator signatures, and only validators' signatures replace a validator.
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: a quorum that needs no single key replaces keys (setValidator).
+- 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).

@@ -3,8 +3,8 @@ id: contract-0cea5a94-dvn-signer-key
 format: 2
 title: "LayerZero message verifier rests on one key an attacker could forge"
 status: confirmed
-severity: LOW
-justification: "The key forges one of five approvals the SYLV token needs; its owner can drop this verifier with one call."
+severity: MEDIUM
+justification: 'The key forges one of five approvals SYLV needs; its owner can switch only once a post-quantum verifier exists.'
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x0cea5a94f8cd3330c4f84944bf4500f8dacd440c#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 68
+  family: '0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b'
   upgradeable: "no"
   admin:
 value:
@@ -168,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: same code hash as the cited verified verifier, quorum 1, the forge pair, SYLV's five required verifiers, payout-d95e, and the owner's setConfig settle every claim"
   claims: "26a8e3f7c7b419cdf9c37e9153f9905818a0e2f23701b9c047e23fffa218d16c"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One-signer verifier (quorum 1, forge simulated); SYLV's owner can drop it by setConfig (checked); the other verifiers SYLV can name are ECDSA too, so MEDIUM follows under the DVN-kind ruling."
+  claims: "fff9618aac36f35af22a1bdb15ae0384637630f66a57825887d7ad53bb90890d"
 related: []
 ---
 
@@ -189,7 +195,7 @@ LayerZero's own registry calls this verifier Nodit. An administrator submits app
 
 SYLV is an OFT that mints on delivery; a message for 1,000,000 SYLV passes. For endpoint 30102 it requires this verifier, Ondo (0x241c66a9), LayerZero Labs (0x589dedbd), Chainlink CCIP (0x771d10d0) and Canary (0xa4fe5a5b). No other application on Ethereum lists this verifier.
 
-Rated LOW (exposure rubric, step 3; #5229): one owner can drop this verifier from the only application that lists it by a setter call. The other verifiers it can name today check ECDSA too, so dropping this one removes one key, not the scheme.
+Rated MEDIUM (exposure rubric, step 3): one owner can drop this verifier from the only application that lists it by a setter call. The other verifiers it can name today check ECDSA too, so one that checks a post-quantum signature has to be built first.
 
 ### Checks
 
@@ -207,3 +213,4 @@ Rated LOW (exposure rubric, step 3; #5229): one owner can drop this verifier fro
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for issue #5267.
 - 2026-12-25: confirmed for #5282: the applications rebuilt from every receive setting that names this verifier and re-read at the block; each payout or mint run with balance or supply reads around it. Rating unchanged.
+- 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet (the owner, #209).

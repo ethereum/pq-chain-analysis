@@ -2,7 +2,7 @@
 id: spkoftadapter-aff2e841-dvn-escrow
 format: 2
 title: Token lockbox adapter releases its escrow on forgeable DVN signatures
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Forged DVN signatures release the escrow; the delegate can switch DVNs once post-quantum ones exist.
 category: quantum-exposure
@@ -239,13 +239,11 @@ sources:
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-13
+- who: "parithosh:01a257b2-5f1e"
+  date: 2026-12-09
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: getConfig for eid 30102 needs 4 required DVNs (0 optional), each recovering signers via ECDSA.tryRecover; _credit pays from the 161.8M SPK escrow; 10 OFTReceived logs show it live"
-  claims: "06b75c46f33cd503ffb95f9c5f6dfa2a2e19a8cc63119971e313578e7679cf14"
+  verdict: reported
+reviews: []
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -289,3 +287,4 @@ An OFT adapter locks on send and pays out of its balance in _credit, called from
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment written for issue #2291; proposed MEDIUM.
 - 2026-12-13: read again for #2331 by another participant: peers, PeerSet and OFTReceived logs, receive library, ULN config, delegate, owner Safe, fee balance and holdings re-read at the block; the path is live; MEDIUM kept.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #404 named the contract as a lead before this card was filed (#5918).

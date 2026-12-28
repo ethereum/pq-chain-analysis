@@ -3,9 +3,8 @@ id: contract-6bc9b0b0-rotate-signer-before-migrating
 format: 2
 title: Two-owner wallet stops if an owner's account takes real code unrotated
 status: confirmed
-severity: INFORMATIONAL
-justification: Nothing breaks unless an owner's account takes real code, and the owners can have that key replaced
-  first.
+severity: HIGH
+justification: "One owner's real code locks the other owner's funds; an upgrade or guardian added first prevents it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -238,12 +237,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block. Both owners' keys are recovered only inside validateUserOp (no ERC-1271 selector in the code) and every direct path (execute, guardian functions, upgrade) takes only the EntryPoint or the factory as caller, so the keys are never recovered where their code could have run first: with the bundler as sender nobody can set a vouch, so unfixed no-vouch holds. Recovery replaces owners without new signatures but needs a guardian, none set at the block; it is a fix to take before a migration, not an owner exit."
   claims: "0b247f356de1a8b7d7ec98f4a5451bc95bd3b67c687211ca03cced071efd53ee"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "2b6c080b7aeac4f21898cc86bf2154567c00bd30e91a9f6a372c2a5917f5d162"
 related: []
 ---
 
 ## What happens
 
-This wallet runs an operation only when both stored owner keys sign it with ECDSA; guardians can replace owners after 15 days. If either owner's account takes real code, no operation passes; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
+This wallet runs an operation only when both owners sign it with ECDSA; guardians can replace owners after 15 days. If either owner's account takes real code, no operation passes and the other owner's funds lock; validateUserOp runs where the owner's code cannot run first, so no vouch can be set.
 
 ## Evidence
 
@@ -255,6 +260,8 @@ This wallet runs an operation only when both stored owner keys sign it with ECDS
 ### Mechanism
 
 ERC-1967 proxy to unverified UUPS code for EntryPoint v0.6. validateUserOp signs the operation hash as an eth_sign message, decodes the signature as bytes[] and, for i below owners.length (slot 1, two at the block), compares ECDSA.recover(hash, sigs[i]) with owners[i]; any mismatch fails validation, so all owners sign every operation. The recovery forwards all gas and reverts on a zero result. Owners are written only by initialize and by recovery 0x147d3ad9: a guardian (slot 4 holds hashes of guardian addresses) calls it in recovery mode (slot 3), after the time in slot 7 (start + 1,296,000 s, set by 0x57bb2670), with at least threshold() votes (slot 2, 1); it copies the new owner list into slot 1. Guardians are added (0xf2737ab7) or removed (0xacab039d), the threshold changed and the code upgraded only by the EntryPoint or the wallet factory, outside recovery mode. Recovery mode is off at the block; both owners have no code.
+
+Rated HIGH (R3/R4, the owner, 2026-12-25): the other owner loses its funds, and an upgrade or a guardian added before the migration prevents it.
 
 ### Checks
 
@@ -272,3 +279,5 @@ ERC-1967 proxy to unverified UUPS code for EntryPoint v0.6. validateUserOp signs
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-rated INFORMATIONAL to HIGH (R3/R4, the owner, 2026-12-25): one owner's real code locks the other owner's funds; only an upgrade or guardian added first prevents it.
+

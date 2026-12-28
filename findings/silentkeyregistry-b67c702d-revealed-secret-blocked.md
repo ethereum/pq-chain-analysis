@@ -125,6 +125,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
   claims: "638b0787c23bd1d9d715045ca7849b0a62fda2bc2644ffbd231e47922854643f"
+- who: "skylenet:T-01a2af0a-3cab-714c-83e1-be8b29d84128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deliver checks the revealed key with ecrecover, reportLate slashes after the 3-day window, and the registry has no admin or upgrade path with $0 held."
+  claims: "638b0787c23bd1d9d715045ca7849b0a62fda2bc2644ffbd231e47922854643f"
 related: []
 ---
 

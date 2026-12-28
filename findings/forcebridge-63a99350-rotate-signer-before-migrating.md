@@ -3,7 +3,7 @@ id: forcebridge-63a99350-rotate-signer-before-migrating
 format: 2
 title: Force Bridge users' tokens lock once 2 validators take real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Users lose; unlocks and the key setter both need validator signatures, and only validators can vouch.
 category: migration-notice
 pattern: PQ-17
@@ -266,6 +266,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unlock (ForceBridge.sol:261-296) and changeValidators (130-185) both need 3 of 4 stored validators via ecrecover (237-253); unlock has no caller check, so users who lose cannot make validators vouch"
   claims: "12e3c84769734c8c1215c4d9665f7c36a5f731c9bcc286fe7c324ea31c0973ec"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (changeValidators), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "a91ebc9c571f7c87aea9e5cda1d22a309e200ebb243d6fcbbcc101023fed8146"
+- who: "skylenet:T-01a2ad80-33b5-737f-96df-24a706b43c64, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks and header facts re-ran ok: ecrecover-only three-of-four validator quorum for unlock and changeValidators, no owner or upgrade, about $212 held; no other card covers it."
+  claims: "a91ebc9c571f7c87aea9e5cda1d22a309e200ebb243d6fcbbcc101023fed8146"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks and the header facts re-ran ok at the card's block (ref checks are written records). Only the signers' own signatures replace the set (changeValidators); the checks show no owner, admin, upgrade or trusting contract that can change the verification without them. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "2c4d64a32fed5cfd808fead704211fb2b42eb2a1b1f0f08bfbc7f0a656d3761c"
 related: []
 ---
 
@@ -297,3 +315,5 @@ unlock (lines 261-296) checks the unlock nonce, builds an EIP-712 hash of the re
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: #3439: kept with unfixed: third-party: users depend on validator signatures and the key setter needs the same signatures; users cannot make validators vouch.
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: a quorum that needs no single key replaces keys (changeValidators).
+- 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).

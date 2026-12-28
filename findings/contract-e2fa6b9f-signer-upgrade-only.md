@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block. validateUserOp (EntryPoint-only) recovers the owner's ECDSA signature and compares it with the stored owner at slot 1; no ERC-1271 or code-size branch, execute takes only the EntryPoint and upgradeTo only the account itself (owner direct calls revert at the block), and no setter writes the owner, so the key is never recovered where the owner's code could have run first and no vouch can be set: unfixed no-vouch holds."
   claims: "b806d05acdd237114f8f95d7fc17907a017b299fa2964ea19a88dbed411300f4"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "b806d05acdd237114f8f95d7fc17907a017b299fa2964ea19a88dbed411300f4"
 related: []
 ---
 
@@ -203,3 +209,5 @@ The address is an ERC-1967 proxy to an unverified ERC-4337 account (EntryPoint v
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

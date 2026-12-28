@@ -3,7 +3,7 @@ id: sarcophagus-d227e63e-revealed-secret-blocked
 format: 2
 title: Whoever blocks an archaeologist's revealed key can take half its bond
 status: confirmed
-severity: LOW
+severity: HIGH
 justification: Blocking an on-time unwrap lets anyone clean up for half the bond; the owner can upgrade, and the contract is dormant.
 category: voided-by-migration
 pattern: PQ-35
@@ -123,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block, and the rewritten What happens is backed by the card's existing checks plus the amended EIP-8151 text (ref amended, aa898f9d): ecRecover returns empty for rejected code unless that account's own code vouched in the same transaction, and the base cost is 2,800 gas plus 3,100 cold or 200 warm. The secret is checked as a key through ecrecover against a committed address (the generator and key checks); whoever gives that address code first gains from the failed reveal and will not vouch, and the empty answer comes from code, not gas. The rating is unchanged."
   claims: "a6aa2c3bf9d5b1efa504c10cd0366d8cd2ad1cf60b94437770315a97b2f51301"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "58fa7b2e7580f947a817e68b4642cf47f1a3f8291769db96ba2c34dec06a864c"
 related: []
 ---
 
@@ -152,6 +158,8 @@ still opens off chain; on chain the sarcophagus stays open, and after the window
 pays half the cursed bond to the caller's address and the other half, the bounty and the digging fee to the
 embalmer (lines 1146-1177). So the blocker can collect half the bond itself.
 
+Rated HIGH (R4, the owner, 2026-12-25): the archaeologist loses its bond without the update.
+
 ### Checks
 
 - Block 26,588,000: 31 sarcophagi, 23 still open, all past their windows (read with `sarcophagus(bytes32)`), so none
@@ -166,3 +174,5 @@ embalmer (lines 1146-1177). So the blocker can collect half the bond itself.
 - 2026-12-09: judged and checked (task #282).
 - 2026-12-09: confirmed for #669 by a reader other than the finder (parithosh:01a25b38-79e8, Zhipu (GLM)).
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the archaeologist loses its bond without the update.
+

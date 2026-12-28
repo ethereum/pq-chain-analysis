@@ -77,6 +77,27 @@ checks:
   absent: true
   says: "nor the owner-only signer setter 0x05b1737e of the stored-signer paymasters"
   for: [notes]
+- id: no-set-verifying-signer
+  selector: '0xcbac92a70fb50ab97990774566d50949ada0bb3d'
+  fn: setVerifyingSigner(address)
+  absent: true
+  says: no setVerifyingSigner function in the code
+  for:
+  - notes
+- id: no-set-signer
+  selector: '0xcbac92a70fb50ab97990774566d50949ada0bb3d'
+  fn: setSigner(address)
+  absent: true
+  says: no setSigner function in the code
+  for:
+  - notes
+- id: owner-now
+  call: '0xcbac92a70fb50ab97990774566d50949ada0bb3d'
+  fn: owner()(address)
+  is: '0x5b419e1a55e24e91d7016d4313bc5b284382faf6'
+  says: the owner at the block, who manages only deposit and stake
+  for:
+  - notes
 sources:
 - who: "skylenet:T-01a28e8b-9749-741e-a307-dfc71993ec3a"
   date: 2026-12-19
@@ -89,6 +110,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 0x52b7512c dispatches to 0x9f3; recovery STATICCALL to address 1 at 0x145b; key fixed in code, no setter among owner functions; paymaster signer is not the sender: no-vouch"
   claims: "a544d851bd56c1149932037b998b8434a91762b6499981c51440cf4b50c1d982"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signer embedded in runtime code, no setter: no-set-verifying-signer and no-set-signer absent, owner-now ok; only a new deployment replaces it; validation runs in the bundler, so no-vouch holds"
+  claims: "fd79d2ca483cf67deac9697570be9129ec3af1a8f01260efdf40e6fdf20059c3"
 related: []
 ---
 
@@ -119,3 +146,4 @@ The decompiled validatePaymasterUserOp at selector 0x52b7512c reaches the ecreco
 - 2026-12-18: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed from the bytecode-only ERC-4337 family scan.
 - 2026-12-19: confirmed by a second reader (#3777); named the dispatch and recovery offsets; added that no function sets the signer.
+- 2026-12-27: stays no-vouch under the census ruling of #5704: key fixed in code, no direct-call setter behind an owner check.

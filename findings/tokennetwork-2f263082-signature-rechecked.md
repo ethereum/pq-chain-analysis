@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The payee closes with the partner's proof (868-880, plain ecrecover 39-42); only the partner's code could vouch; no channel opened and switch off are checked."
   claims: "47991d7a0a9873e1d5b6b905c5516860f6157b1c32c92d415a43d99853d90af8"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "ef4c3162691b92709f19352cecf00a88b92f64b6640154b439c73128a747c785"
 related: []
 ---
 
@@ -213,6 +219,8 @@ This Raiden token network for DAI holds no DAI. At close it checks again the par
 
 Participants open a channel (openChannel, 506-550, isSafe) and pay each other off chain with signed balance proofs. closeChannel (823-891) requires the closer's counter-signature (852-862) and, when the nonce is above zero, recovers the partner's balance-proof signature and requires it to equal the partner (868-880). updateNonClosingBalanceProof (910-972) recovers the closer's balance-proof signature (950-957). ECVerify.ecverify (10-45) calls ecrecover and requires a non-zero result. With no stored proof for a side, settle accepts only a zero transferred amount for it (1709-1715), so payments the proof covered return to the payer. Under EIP-8151 a payer whose account has real code voids its proofs; an EIP-7702 delegation still recovers. State at block 26,438,999: channel_counter 0, safety_deprecation_switch false, token DAI, DAI balance 0. The controller (an EOA, nonce 9) can call deprecate (495-497), which turns on isSafe for openChannel, openChannelWithDeposit and setTotalDeposit (434-436); with no channel ever opened, that leaves no balance proof to recheck.
 
+Read under R4 (the owner, 2026-12-25): stays LOW; no channel exists and the controller can deprecate with one setting.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
@@ -228,3 +236,5 @@ Participants open a channel (openChannel, 506-550, isSafe) and pay each other of
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
+- 2026-12-25: re-read under R4, the owner, 2026-12-25: stays LOW; no channel exists and the controller can deprecate with one setting.
+

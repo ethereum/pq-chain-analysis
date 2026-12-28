@@ -206,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All claims settled: a real claim paid the claimant from its vault after ecrecover(0,27,Gx,s*Gx) matched the commitment, the key's address is empty, the refund returns the deposit, no upgrade path."
   claims: "aa04f11baabb81e057a069184ba524fadb64da40651a3a452c9a4fb4c1bf35d3"
+- who: "siriusthemaster:reader-5441, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: the runnable checks pass; the claim checks the revealed secret by ecrecover, so code at that address blocks the claim."
+  claims: "aa04f11baabb81e057a069184ba524fadb64da40651a3a452c9a4fb4c1bf35d3"
 related: []
 ---
 

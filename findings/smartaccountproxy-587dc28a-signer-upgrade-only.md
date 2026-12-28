@@ -186,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp (SmartAccountV2.sol 70-79) requires tx.origin on the allow-list, which refuses the owner and is not unrestricted; this is AGENTS.md's no-vouch case of a bundler validating a non-sender"
   claims: "11c07d7f9827fde1bc9567f3e69ab8a42adc40f0461f941ba658c7f7c86f9b51"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "11c07d7f9827fde1bc9567f3e69ab8a42adc40f0461f941ba658c7f7c86f9b51"
 related: []
 ---
 
@@ -216,3 +222,5 @@ The proxy (SmartAccountProxy) stores its singleton in slot 0 and delegatecalls e
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-21: sorted for the amended EIP-8151 (#3439): unfixed no-vouch.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

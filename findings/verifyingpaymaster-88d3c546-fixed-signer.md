@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Key fixed (immutable set only in the constructor); checks re-run at the block show the signature decides validation, and it runs only in ERC-4337 validation, so no-vouch holds."
   claims: "5877cbbb5a154560a1373662de84571de07fcc588235f346a9c913569cea2413"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: no-vouch holds: verifyingSigner is an immutable checked in validation, and the new checks show no setVerifyingSigner, setVerifier or setSigner selector; the owner's direct call to a setter reverts"
+  claims: "b37a915c60527b628a3fa20adbbeb0c67aee9105a0c2688ce43a2c1db00ba089"
 related: []
 unfixed: no-vouch
 checks:
@@ -169,6 +175,35 @@ checks:
   for:
   - what
   - justification
+- id: no-setter-verifying-signer
+  selector: '0x88d3c546a3a07ef23307e220f997df906ab96295'
+  fn: setVerifyingSigner(address)
+  absent: true
+  says: the runtime code has no setVerifyingSigner selector
+  for:
+  - notes
+- id: no-setter-verifier
+  selector: '0x88d3c546a3a07ef23307e220f997df906ab96295'
+  fn: setVerifier(address)
+  absent: true
+  says: the runtime code has no setVerifier selector
+  for:
+  - notes
+- id: no-setter-signer
+  selector: '0x88d3c546a3a07ef23307e220f997df906ab96295'
+  fn: setSigner(address)
+  absent: true
+  says: the runtime code has no setSigner selector
+  for:
+  - notes
+- id: signer-setter-refused
+  call: '0x88d3c546a3a07ef23307e220f997df906ab96295'
+  data: '0xf5cba98c000000000000000000000000000000000000000000000000000000000000dead'
+  from: '0x5b419e1a55e24e91d7016d4313bc5b284382faf6'
+  reverts: true
+  says: even the owner's direct call to a signer setter reverts, no such function
+  for:
+  - notes
 ---
 
 ## What happens
@@ -205,3 +240,4 @@ validatePaymasterUserOp (0xf465c77e) takes calls only from EntryPoint v0.6 (0x5f
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-23: read for #4919: the source, and calls at the block. Filed as no-vouch, the label the lead chose on #4919.
 - 2026-12-24: confirmed for #4991 by a reader outside the finder's sessions: facts and checks re-read at the block, the decompiled or verified code read for any function that writes the key, and the path read as ERC-4337 validation only.
+- 2026-12-27: #5744: stays unfixed: no-vouch under the 2026-12-27 ruling (#5704): the signer is immutable and no direct call replaces it; replaced only by a new deployment.

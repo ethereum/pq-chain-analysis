@@ -414,6 +414,60 @@ checks:
   for:
   - what
   - notes
+- id: "owner-vault"
+  call: "0x052b82b3a096a592f3f28d4736c4796445bb98ef"
+  fn: "owner()(address)"
+  is: "0xb0bbff6311b7f245761a7846d3ce7b1b100c1836"
+  says: "the vault's owner is 0xb0bbff63"
+  for: [notes]
+- id: "owner-hook"
+  call: "0x835531a17d01df9ece37fd197e6b232fcda981b3"
+  fn: "owner()(address)"
+  is: "0xb0bbff6311b7f245761a7846d3ce7b1b100c1836"
+  says: "the hook's owner is 0xb0bbff63"
+  for: [notes]
+- id: "owner-conn"
+  call: "0x4e83292d5cacf05b85bed2c3d4a6056f42ee1738"
+  fn: "owner()(address)"
+  is: "0xb0bbff6311b7f245761a7846d3ce7b1b100c1836"
+  says: "the connector's owner is 0xb0bbff63"
+  for: [notes]
+- id: "updater-role"
+  call: "0x835531a17d01df9ece37fd197e6b232fcda981b3"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x129109734c476f17817fbe7bcf461de566dcce58e4c0cb61b62d1b9af26fe47f", "0xb0bbff6311b7f245761a7846d3ce7b1b100c1836"]
+  is: true
+  says: "the hook's owner holds LIMIT_UPDATER_ROLE"
+  for: [what, justification, action, notes]
+- id: "limit-guard"
+  source: "0x835531a17d01df9ece37fd197e6b232fcda981b3"
+  file: "LimitPlugin.sol"
+  line: 47
+  has: "external onlyRole(LIMIT_UPDATER_ROLE)"
+  says: "only a LIMIT_UPDATER_ROLE holder can change the limit"
+  for: [what, justification, action, notes]
+- id: "limit-grant"
+  source: "0x835531a17d01df9ece37fd197e6b232fcda981b3"
+  file: "LimitHook.sol"
+  line: 22
+  has: "_grantRole(LIMIT_UPDATER_ROLE, owner_);"
+  says: "the hook gives its owner the limit updater role"
+  for: [notes]
+- id: "limit-params"
+  call: "0x835531a17d01df9ece37fd197e6b232fcda981b3"
+  fn: "getReceivingLimitParams(address)((uint256,uint256,uint256,uint256))"
+  args: ["0x4e83292d5cacf05b85bed2c3d4a6056f42ee1738"]
+  is: [1797945887, 0, 0, 340282366920938463463374607431768211455]
+  says: "the receiving limit has maxLimit 0 and ratePerSecond 0"
+  for: [what, justification, notes]
+- id: "limit-log"
+  logs: "0x835531a17d01df9ece37fd197e6b232fcda981b3"
+  topic: "0x19863caed14ed012a54f927e56250018b7ac3c04fd197e0edf23369f75a6ccd4"
+  from: 26686221
+  to: 26686221
+  has: "4e83292d5cacf05b85bed2c3d4a6056f42ee173800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: "the owner set this connector's receiving limit to 0 at block 26,686,221"
+  for: [what, justification, notes]
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-13
@@ -432,6 +486,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-read at block 26,700,000: the owner set the connector's receiving limit to 0 and the vault is empty, so no message pays today. The owner can reopen it, and Socket still recovers its relayers with ECDSA: MEDIUM kept."
   claims: "b59d934073b7770bc5856a24838fc6a189fe5f7cef50e514d3a2765b0d28ef55"
+- who: "skylenet:T-01a2ad6d-ec13-72af-80fc-7222585049c7, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Second reading: all checks re-run at block 26,700,000. The vault is empty with receiving limit 0, the owner holds LIMIT_UPDATER_ROLE, and the MEDIUM rating holds."
+  claims: "2c66a8838ec1ec37e2a3156e310428a9ec4c4a8cd350d55bed416b8d9d911ded"
 related:
 - vault-dff78a94-dl-signature-verifier
 - signatureverifier-f1abf110-dl-signature-verifier
@@ -453,14 +513,15 @@ Socket messages, which its relayers sign with ECDSA, release the wstETH in this 
 
 receiveInbound runs only for a valid connector; connector 0x4e83292d passes on what Socket 0x943ac277 delivers from chain 1324967486. Socket stores a packet root a transmitter signed, then runs a message an executor signed once FastSwitchboard 0xd5a83a40 allows the packet: two watchers attest, or two hours pass. Fewest keys: transmitter 0xfbc5ea25 and executor 0x42639d8f, two keys with no code, since the timeout needs no watcher; any one watcher can still trip a forged proposal within the two hours (tripProposal), which only an un-trip role holder can reverse. Guards read at the block: connector valid, path and switchboard not tripped, the limit hook keeps no pool; the transmitter proposed packets from this chain in the 1,000 blocks to block 26,600,000. The owner 0xb0bbff63, a single key, turns connectors on and off and owns the connector and hook. Fix: Socket governance replaces the managers and the owner reconnects; several parties act, so MEDIUM.
 
-At block 26,700,000 the vault is closed and empty: the owner set the hook's receiving limits to 0 at blocks 26,686,176 to 26,686,221, after the balance had left. The owner can raise them again with one call, so the card stays.
+At block 26,700,000 the vault is closed and empty: the owner set the hook's receiving limit to 0 at block 26,686,221, after the balance had left. The owner can raise them again with one call, so the card stays.
 
 ### Checks
 
 - eth_getCode at block 26,700,000: 13,282 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,700,000: 0xb0bbff6311b7f245761a7846d3ce7b1b100c1836
+- owner() of the vault, hook and connector at block 26,700,000: 0xb0bbff6311b7f245761a7846d3ce7b1b100c1836
+- the hook's LIMIT_UPDATER_ROLE is held by that owner; the receiving limit has maxLimit 0 and ratePerSecond 0
 - Sourcify/Blockscout/Routescan for 0x052b82b3a096a592f3f28d4736c4796445bb98ef: verified, name Vault
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Role holders read with hasRole at the block; a RoleGranted log scan missed the transmitter's grant, so it is not used as a full list of holders.
@@ -471,3 +532,4 @@ At block 26,700,000 the vault is closed and empty: the owner set the hook's rece
 - 2026-12-13: judgment written for #2353; proposed MEDIUM.
 - 2026-12-13: second reading for #2371 (casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73): path re-traced in source; any watcher can trip a forged proposal, so the two-hour claim is narrowed; balance and deposit checks added; liveness window narrowed to 1,000 blocks, whose backed by the balance and the deposit line.
 - 2026-12-25: #5329: re-read at block 26,700,000. The value was $15,709 at block 26,600,000; messages delivered through Socket moved it to Reya's Safe 0x0f575355 between blocks 26,657,023 and 26,685,962. The limit is 0 since. MEDIUM kept: reopening it needs the same fix.
+- 2026-12-25: second reading (#5348): checks added for the owners of the vault, hook and connector, the hook's LIMIT_UPDATER_ROLE and the limit update; MEDIUM kept.

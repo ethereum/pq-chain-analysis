@@ -3,7 +3,7 @@ id: bridge-31341687-rotate-signer-before-migrating
 format: 2
 title: 'HASHI bridge users are locked out if a peer''s key account takes code'
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: 'Users submit the peers'' signatures; a peer with code cannot vouch there, and only all peers'' signatures change peers.'
 category: migration-notice
 pattern: PQ-17
@@ -300,6 +300,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block. The operator's key is fixed, or its setter recovers the same keys it replaces, and the payout is sent by users: the entry point takes any caller or pays the caller (the added open-call or pay-caller check). Under the amended text that is the third-party case: the users who lose send the transaction, and the operator's key accounts run no code there to vouch. It stays a migration notice at INFORMATIONAL, since nothing breaks unless a key holder takes real code."
   claims: "c2f2211c5aba791523bffea8868ecc1c0e68ea7e322bb1ed0d535f9d2e28c1d9"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "7b0a97cb5bc77175bd0ba665752acf72fd05476199d88c8d76b6ef017af2dd42"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks and header facts re-ran ok, no other card covers this issue; all three peers must sign any peer change, so a migrated peer cannot be replaced: CRITICAL by R3/R4."
+  claims: "7b0a97cb5bc77175bd0ba665752acf72fd05476199d88c8d76b6ef017af2dd42"
 related: []
 ---
 
@@ -326,10 +338,11 @@ checkSignatures (Bridge.sol 598-642) requires peersCount >= 1, computes needSigs
 - Ruled out: rotating after a peer migrates, as the old card said (it also named an owner): with three peers both peer changes need all three signatures, so a migrated peer cannot be removed.
 - Ruled out: a signature another party already relies on (PQ-15): a user's withdrawal signatures are checked in the same call that pays; used[txHash] is set only on success, so the peers can sign it again after a rotation.
 - Ruled out: breaking by itself: the replay of withdrawal 0xeef3d0efaff0dae679b64c91b0af6dde03bf9cba6ef81469ef860ee215ddeff7 fails under EIP-8151 alone, on its sender's gas limit; that is this address's separate sender-gas-limits row, not folded here.
-- Ruled out: the old LOW rating: a peer must move its own account to code before anything breaks, so this is a migration notice (INFORMATIONAL).
+- Ruled out: the old LOW rating: a peer must move its own account to code before anything breaks, so this is a migration notice.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.
+- 2026-12-25: INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25).

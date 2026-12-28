@@ -234,6 +234,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card holds: release is seller-only and pays the buyer by a 2,300-gas transfer; the seller keeps the escrow if it fails and can cancel it back, so unfixed: no-signature fits."
   claims: "65921b7151cb937d4658281ed95a2cf051cf7af7f2923fc9715fcf1c974aeacb"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "65921b7151cb937d4658281ed95a2cf051cf7af7f2923fc9715fcf1c974aeacb"
 related: []
 ---
 
@@ -269,3 +275,5 @@ batchRelay (lines 307-337) calls relay for each instruction. relay (lines 432-47
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: read again under the owner's #3455 ruling: the buyer's release payout is a 2,300-gas transfer the seller sends and does not lose by; kept in findings/ with unfixed: no-signature.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

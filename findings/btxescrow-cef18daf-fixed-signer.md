@@ -3,7 +3,7 @@ id: btxescrow-cef18daf-fixed-signer
 format: 2
 title: "BTX escrow locks deposits if its fixed funding or oracle keys take real code"
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: "Nothing breaks until a funding or oracle key takes real code; no function can replace those keys."
 category: migration-notice
 pattern: PQ-17
@@ -292,7 +292,7 @@ checks:
   - what
   - justification
 sources:
-- who: "skylenet:T-01a298e2-bad3-7189-8dca-79bfd13b40cd"
+- who: "skylenet:T-01a298e2-bad3-7189-8dca-79bfd13b40cd, DeepSeek"
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
@@ -303,6 +303,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check and header fact re-ran ok; the key is fixed after deployment or its one-time setting, users submit its signatures, so PQ-17 and third-party hold."
   claims: "9ee58bfdcf2f9c97cd037c64e07e291768a2b5d9969ba2111a5190fd13977faa"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: R3/R4 holds: a buyer's USDC at a deposit address moves only on the immutable funding key's signature, for finalize and refund alike; no setter or upgrade, and the admin only pauses."
+  claims: "5b3fab5c8f6c980c5cdf8aaf734fad1662d06f5f9ae39f1a2b1f6756b6b33d8e"
 related: []
 ---
 
@@ -336,3 +342,4 @@ A buyer whose wallet cannot call the contract sends USDC to a CREATE2 address de
 - 2026-12-22: reported for #4355 after reader-200 left the BtxEscrow row as a question on #4298; scaffolded at block 26438999.
 - 2026-12-22: #4393: re-patterned from PQ-15 (HIGH) to PQ-17, and the oracle keys added, like btxescrow-516198f6.
 - 2026-12-22: #4393: confirmed by a session other than its finder.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.

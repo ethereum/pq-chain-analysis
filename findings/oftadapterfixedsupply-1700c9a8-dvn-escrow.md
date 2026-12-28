@@ -12,10 +12,10 @@ as_of: 2026-12-08
 block: 26588000
 contract:
   address: "0x1700c9a8b7761da105966efc6b02900b6a62bb33"
-  name: "OFTAdapterFixedSupply"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x1700c9a8b7761da105966efc6b02900b6a62bb33#code
   proxy_of:
   copies: 1
@@ -108,6 +108,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: node: Base ULN requires 589dedbd + 1 of optional 864b42dd/d56e4eab, all ECDSA MultiSig; adapter holds 5.39M PORTAL"
   claims: "ac0d9f0b86f6ab38209df90271e6da3b0b4348b589fe34910b11899f05decd5f"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "312ff262143091094a6ff11eeff568d91bcc43e829f748f3e7e7239cd7077f00"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-864b42dd-dvn-ecdsa-signers
@@ -135,7 +141,7 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,588,000: 0x057f2a872fccd5e28873bdecd293ae82062ae355
-- Sourcify/Blockscout for 0x1700c9a8b7761da105966efc6b02900b6a62bb33: verified, name OFTAdapterFixedSupply
+- Etherscan shows source for 0x1700c9a8b7761da105966efc6b02900b6a62bb33 only as a Similar Match of 0x061b5a2a74fead15ffc45ecb8a18f6fd6b7d0a04 (OFTAdapterFixedSupply), so this address has no verified source of its own.
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Config read for eid 30184 only; owner() is 0x057f2a872fccd5e28873bdecd293ae82062ae355.
 
@@ -144,3 +150,4 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #377; proposed MEDIUM.
 - 2026-12-09: checked the named inbound pathway, its peer and every configured DVN's source and quorum; other pathways are outside this claim.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

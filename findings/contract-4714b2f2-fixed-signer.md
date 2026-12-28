@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 12 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
   claims: "c975aa5058d12fa2d18dd37d1bf6638b7176f79fdc97f262968888895eb168d5"
+- who: "siriusthemaster:reader-5441, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: all 12 checks pass; escrow payouts compare the recovered address with a fixed signer, and no setter changes that signer."
+  claims: "c975aa5058d12fa2d18dd37d1bf6638b7176f79fdc97f262968888895eb168d5"
 related: []
 ---
 

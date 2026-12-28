@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0xac758eaf83906d0677254fd8fbf6ca19ce5b7e7c'
   name: VerifyingPaymaster
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xac758eaf83906d0677254fd8fbf6ca19ce5b7e7c#code
   copies: 27
   family: c24b5a05c34850eed31fc7c31f4a893f
@@ -28,10 +28,10 @@ impact: liveness
 unfixed: no-vouch
 action: Deploy a paymaster with a new signer and move the deposit with withdrawTo before the signer's account takes
   real code.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: recover
-  source: '0xac758eaf83906d0677254fd8fbf6ca19ce5b7e7c'
+  source: '0xff313783839be6717ca9bc2e8cbda05f2aaf1386'
   file: VerifyingPaymaster.sol
   line: 93
   has: if (verifyingSigner != ECDSA.recover(hash, signature)) {
@@ -41,7 +41,7 @@ checks:
   - justification
   - what
 - id: fail
-  source: '0xac758eaf83906d0677254fd8fbf6ca19ce5b7e7c'
+  source: '0xff313783839be6717ca9bc2e8cbda05f2aaf1386'
   file: VerifyingPaymaster.sol
   line: 94
   has: return ("", _packValidationData(true, validUntil, validAfter));
@@ -49,7 +49,7 @@ checks:
   for:
   - what
 - id: immut
-  source: '0xac758eaf83906d0677254fd8fbf6ca19ce5b7e7c'
+  source: '0xff313783839be6717ca9bc2e8cbda05f2aaf1386'
   file: VerifyingPaymaster.sol
   line: 25
   has: address public immutable verifyingSigner;
@@ -59,7 +59,7 @@ checks:
   - justification
   - what
 - id: ctor
-  source: '0xac758eaf83906d0677254fd8fbf6ca19ce5b7e7c'
+  source: '0xff313783839be6717ca9bc2e8cbda05f2aaf1386'
   file: VerifyingPaymaster.sol
   lines:
   - 31
@@ -70,7 +70,7 @@ checks:
   - evidence-1
   - what
 - id: withdraw
-  source: '0xac758eaf83906d0677254fd8fbf6ca19ce5b7e7c'
+  source: '0xff313783839be6717ca9bc2e8cbda05f2aaf1386'
   file: BasePaymaster.sol
   lines:
   - 105
@@ -157,6 +157,31 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: name
+  source: "0xff313783839be6717ca9bc2e8cbda05f2aaf1386"
+  file: VerifyingPaymaster.sol
+  line: 22
+  has: "contract VerifyingPaymaster is "
+  says: "the source verified for a contract with the same code declares VerifyingPaymaster"
+  for: [name]
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000ac758eaf83906d0677254fd8fbf6ca19ce5b7e7c"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x6000353f60005260206000f3"
+  is: "0x8fbf5c68fadbc99bd9f56fcf45fd396ea05b26c3df0a2f8927cec2eee2a3a016"
+  says: "this paymaster's code hash"
+  for: [name, what, evidence-1, notes]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000ff313783839be6717ca9bc2e8cbda05f2aaf1386"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x6000353f60005260206000f3"
+  is: "0x8fbf5c68fadbc99bd9f56fcf45fd396ea05b26c3df0a2f8927cec2eee2a3a016"
+  says: "the verified contract's code hash is the same, so its source is this paymaster's too"
+  for: [name, what, evidence-1, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -197,6 +222,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card's claims hold as it stands: the immutable verifyingSigner is compared with the OpenZeppelin ECDSA recovery in _validatePaymasterUserOp on EntryPoint v0.7, with no ERC-1271 or code-size branch and no way to change the signer but a new deployment; family c24b5a05 with copies 27 matches its list. It stays a candidate: whose the 0.0028 ETH and 1 USDC it holds itself is not established (its open question)."
   claims: "c22b5a5c05e42cf0920288a71cfdc90d0120e9dcf352b91ed106aed0856278db"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-read at the block: the signer is fixed in the code, so no-vouch stays under the ruling on #5704; same code as the verified contract the lines are read at"
+  claims: "10a28b438443aa89705bac3511e8e3e73c1bcf45b5c1e032a89f565bfc6f060e"
 related: []
 ---
 
@@ -206,7 +237,7 @@ This paymaster pays for operations only when they carry an ECDSA signature from 
 
 ## Evidence
 
-- The [verified source](https://etherscan.io/address/0xac758eaf83906d0677254fd8fbf6ca19ce5b7e7c#code) compares the recovered address with an immutable signer set in the constructor.
+- The [source verified for a contract with the same code](https://etherscan.io/address/0xff313783839be6717ca9bc2e8cbda05f2aaf1386#code) compares the recovered address with an immutable signer set in the constructor.
 - The [signer](https://etherscan.io/address/0xecbc06bd5e6ecebed60196e469b7559ffc584479) is a plain account and is also the owner, who withdraws the deposit by a direct call.
 - The [copy at 0xff31…1386](https://etherscan.io/address/0xff313783839be6717ca9bc2e8cbda05f2aaf1386) trusts the same signer with a 0.897 ETH deposit; this address has 0.041 ETH.
 
@@ -214,11 +245,11 @@ This paymaster pays for operations only when they carry an ECDSA signature from 
 
 ### Mechanism
 
-EntryPoint v0.7 calls validatePaymasterUserOp (BasePaymaster, only from the EntryPoint), which runs _validatePaymasterUserOp: it hashes the operation with validUntil/validAfter, recovers the signature in paymasterAndData with OpenZeppelin ECDSA.recover and compares it with verifyingSigner. On mismatch it returns SIG_VALIDATION_FAILED, so the EntryPoint rejects the operation. verifyingSigner is immutable, set in the constructor; the contract is not a proxy, so only a new deployment changes it. There is no ERC-1271 or code-size branch. The owner (the same EOA as the signer at the block) withdraws the EntryPoint deposit with withdrawTo, onlyOwner, a msg.sender check that keeps working after the owner's account takes code. At the block: signer 0xecbc…4479 has no code and nonce 7; deposit 0.041 ETH here; the copy 0xff31…1386 has the same signer and owner and a 0.897 ETH deposit, and is the copy that sponsored the study's replayed transaction.
+EntryPoint v0.7 calls validatePaymasterUserOp (BasePaymaster, only from the EntryPoint), which runs _validatePaymasterUserOp: it hashes the operation with validUntil/validAfter, recovers the signature in paymasterAndData with OpenZeppelin ECDSA.recover and compares it with verifyingSigner. On mismatch it returns SIG_VALIDATION_FAILED, so the EntryPoint rejects the operation. verifyingSigner is immutable, set in the constructor; the contract is not a proxy, so only a new deployment changes it. There is no ERC-1271 or code-size branch. The owner (the same EOA as the signer at the block) withdraws the EntryPoint deposit with withdrawTo, onlyOwner, a msg.sender check that keeps working after the owner's account takes code. The copy 0xff31…1386 has the same signer and owner and a 0.897 ETH deposit, and is the copy that sponsored the study's replayed transaction.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 27 addresses run this code.
+- Header facts: this address alone, at block 26,438,999. Etherscan shows its source only as a Similar Match, so the source lines are read at 0xff31…1386, verified and with the same code (`same-code`, `same-code-twin`); 27 addresses run this code.
 - Ruled out: ERC-1271 or a second path for a signer with code: _validatePaymasterUserOp compares only with ECDSA.recover (VerifyingPaymaster.sol line 93).
 - Ruled out: a setter for the signer: verifyingSigner is immutable (line 25), assigned only in the constructor (line 32); the address is not a proxy.
 - Ruled out: key state: the signer is an EOA with no code and nonce 7 at the block, and is the key the code checks (verifyingSigner()).
@@ -226,6 +257,7 @@ EntryPoint v0.7 calls validatePaymasterUserOp (BasePaymaster, only from the Entr
 - Ruled out: replay as evidence: the replay with code at the signer reverts, but the operation's sender is a separate EIP-7702 account (0xc25f…5872) whose own validation I could not read in full, so the card does not cite that revert; evidence stays at source.
 - Ruled out: value: the $6 the address holds itself (0.0028 ETH and 1 USDC) has no withdraw function and is not what the signer gates; whose it is was not established. The EntryPoint deposit belongs to the paymaster and the owner withdraws it.
 - Ruled out: copies: only this address and 0xff31…1386 were read; the other 25 copies' signers and deposits were not read.
+- Stays `no-vouch`: the signer is fixed in the code (`immut`), so the owner cannot replace it.
 
 ### Questions
 
@@ -236,3 +268,4 @@ EntryPoint v0.7 calls validatePaymasterUserOp (BasePaymaster, only from the Entr
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
+- 2026-12-27: read again under the ruling on #5704; `no-vouch` stays.

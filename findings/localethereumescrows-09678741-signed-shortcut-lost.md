@@ -268,6 +268,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card holds: release is seller-only and pays the buyer by a 2,300-gas transfer; the seller keeps the escrow if it fails and can cancel it back, so unfixed: no-signature fits."
   claims: "49340f525893b2ae91bc404f4cd23b3b17877c55c080765a627f85fdd456d17e"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "92c42d77c5c4be1d8c9da69b82ceaab3f71382c0e71acb701feca1cbb9bf58b5"
 related: []
 ---
 
@@ -294,7 +300,6 @@ relayRelease, relayBuyerCancel, relaySellerCancel, relaySellerCannotCancel and r
 - Ruled out: a direct path missing for a relayed act: all five relayed actions have direct functions gated on msg.sender (lines 271-290).
 - The 2,300-gas lock: the seller sends release (direct-release, lines 271-274) and keeps the ETH if it fails (seller-cancel-pays, lines 204-208); the buyer has no call that pays itself (direct-buyer-cancel, direct-disable).
 - Ruled out: a vouch or warm signer: release checks no signature and the buyer does not send its transaction.
-- Ruled out: the dispute path is a separate issue: resolveDispute (lines 239-269) is callable only by the arbitrator and needs a dispute signature of the buyer or the seller (lines 254-255), with no direct alternative; a party with real code cannot supply it. That belongs to its own notice, not this card.
 - Ruled out: the relayer key in createEscrow (line 111) is replaceable with setRelayer (lines 403-409); a separate notice.
 - Ruled out: the other copy is not described here; this card covers this address only.
 
@@ -303,3 +308,5 @@ relayRelease, relayBuyerCancel, relaySellerCancel, relaySellerCannotCancel and r
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: read again under the owner's #3455 ruling: the buyer's release payout is a 2,300-gas transfer the seller sends and does not lose by; kept in findings/ with unfixed: no-signature.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

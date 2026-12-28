@@ -3,8 +3,8 @@ id: greedvsfear-c41f8899-fee-transfer-blocks-sales
 format: 2
 title: "Holders can't sell if the operator's fee wallet takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: "Users lose their way out when the operator's wallet takes code; no function names another."
+severity: CRITICAL
+justification: "Users lose their way out when the operator's wallet takes code; no setter or upgrade can change it."
 category: migration-notice
 pattern: PQ-41
 study:
@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: 'no'
   admin:
 value:
   usd: 3353
@@ -156,6 +156,42 @@ checks:
   - evidence-3
   - whose
   - notes
+- id: impl-slot
+  storage: '0xc41f889947be4c71bf97d383ec15f83d8cceec75'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1967 implementation slot is empty
+  for:
+  - upgradeable
+- id: admin-slot
+  storage: '0xc41f889947be4c71bf97d383ec15f83d8cceec75'
+  slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1967 admin slot is empty
+  for:
+  - upgradeable
+- id: beacon-slot
+  storage: '0xc41f889947be4c71bf97d383ec15f83d8cceec75'
+  slot: '0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: the EIP-1967 beacon slot is empty
+  for:
+  - upgradeable
+- id: no-upgrade
+  selector: '0xc41f889947be4c71bf97d383ec15f83d8cceec75'
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: the code has no upgradeToAndCall selector
+  for:
+  - upgradeable
+- id: no-upgrade2
+  selector: '0xc41f889947be4c71bf97d383ec15f83d8cceec75'
+  fn: upgradeTo(address)
+  absent: true
+  says: the code has no upgradeTo selector
+  for:
+  - upgradeable
+
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -168,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: sell sends 5% to devGreed by transfer (line 309); a sale succeeds with it plain and reverts with code; devGreed is constant, no function names another wallet"
   claims: "72f3e43dc1460d9076864abd4a2e57d2516e18e8270a554f8adbb2845c502c3e"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "b81d3a160abeb11d52b88437f40c0d039daa1c6f78b067d51682c828d5f51bad"
 related: []
 ---
 
@@ -189,6 +231,8 @@ sell (line 293) computes a 5% fee and sends it with devGreed.transfer (line 309)
 
 At the block: 2.21 ETH; fee wallet 0x90f1a46816d26db43397729f50c6622e795f9957, without code. The ETH backs the holders' tokens and dividends; about 0.48 ETH of it is a jackpot share the contract still owes its jackpot address. The operator acts first here, so nothing fails until it moves the wallet to real code. A user who warms the wallet with an access list gets through when its receive then fits the stipend; code that refuses the transfer even warm stops everyone.
 
+Rated CRITICAL (R3, the owner, 2026-12-25): users lose their way out and no setter or upgrade exists.
+
 ### Checks
 
 - eth_getCode at block 26,690,000: 7,304 bytes
@@ -206,3 +250,5 @@ At the block: 2.21 ETH; fee wallet 0x90f1a46816d26db43397729f50c6622e795f9957, w
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: #4338: filed as a candidate, from the contracts that showed the pattern when it was proposed.
 - 2026-12-24: #4981: confirmed after reading the source and re-running the checks at block 26,690,000.
+- 2026-12-25: re-rated INFORMATIONAL to CRITICAL (R3, the owner, 2026-12-25): users lose their way out when the operator's wallet takes code, and no update path exists.
+

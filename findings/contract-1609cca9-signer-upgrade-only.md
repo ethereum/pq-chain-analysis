@@ -235,6 +235,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp runs in a listed bundler's transaction and the allow-list refuses the owner, so the owner's code cannot vouch; no setter replaces the key."
   claims: "e0fe84f52b525ff846f9e28dc7f0f8efef5e0f691b7a6a18fa40262f23ce297a"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "70ed0388b2a8c7fa1aafe3f8b15a6db993e8469ff02e5e3940c0216c3d49a302"
 related: []
 ---
 
@@ -257,7 +263,6 @@ This smart account runs a user operation only when it recovers the stored owner'
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 1,515 addresses run this code.
-- Ruled out: an owner-setting function: transferOwnership(address), setOwner(address) and changeOwner(address) are all absent from the implementation's selectors; the dispatcher has 30 functions and the only place storage slot 2 is written is the one-time setup, which the proxy itself blocks from running twice.
 - Ruled out: an external admin upgrade: the proxy has no admin and no upgrade function of its own; only the implementation's self-gated path (CALLER==ADDRESS) can repoint it, which needs the current owner's own signed call.
 - Ruled out: breaks by itself: the recovery is a call to the precompile forwarding remaining gas, not a fixed amount.
 - Ruled out: the owner already with code: the stored owner is an empty account with no code at the block.
@@ -271,3 +276,5 @@ This smart account runs a user operation only when it recovers the stored owner'
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
 - 2026-12-22: sorted for the amended EIP-8151 (#4385): unfixed no-vouch.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

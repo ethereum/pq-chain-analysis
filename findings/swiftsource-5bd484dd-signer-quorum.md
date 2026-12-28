@@ -3,8 +3,8 @@ id: swiftsource-5bd484dd-signer-quorum
 format: 2
 title: "Swap source contract refunds orders on forgeable Wormhole guardian signatures"
 status: confirmed
-severity: MEDIUM
-justification: "Forged guardian keys release locked orders; Wormhole's core can change its check, or a new contract replace it."
+severity: CRITICAL
+justification: "Forged guardian signatures release every open deposit; Mayan can pause new orders, but can't change the check."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Deploy a source contract that checks a post-quantum attestation for releases."
+action: "Pause new orders, close the open ones, and move to a contract that checks post-quantum signatures."
 evidence_level: source
 checks:
 - id: "core"
@@ -128,7 +128,6 @@ checks:
   for:
   - notes
   - justification
-
 - id: "lock-in"
   source: "0x5bd484dde8db2f79782edbc76f0c3c405d1ff350"
   file: "src/swift/SwiftSource.sol"
@@ -176,6 +175,34 @@ checks:
   says: "the refund verifier can be replaced on a Wormhole message; the unlock verifier cannot"
   for:
   - notes
+- id: "fixed-core"
+  source: "0x5bd484dde8db2f79782edbc76f0c3c405d1ff350"
+  file: "SwiftSource.sol"
+  line: 30
+  has: "IWormhole public immutable wormhole;"
+  says: "the core bridge address is fixed at construction"
+  for: [evidence-3, justification, notes]
+- id: "pause-orders"
+  source: "0x5bd484dde8db2f79782edbc76f0c3c405d1ff350"
+  file: "SwiftSource.sol"
+  line: 79
+  has: "if (paused) {"
+  says: "a pause is checked when an order is created"
+  for: [evidence-3, notes, justification]
+- id: "refund-message"
+  source: "0x5bd484dde8db2f79782edbc76f0c3c405d1ff350"
+  file: "SwiftSource.sol"
+  line: 259
+  has: "wormhole.parseAndVerifyVM(encodedVm);"
+  says: "a refund needs a verified message too"
+  for: [evidence-3, notes]
+- id: "rescue-message"
+  source: "0x5bd484dde8db2f79782edbc76f0c3c405d1ff350"
+  file: "SwiftSource.sol"
+  line: 386
+  has: "IWormhole(wormhole).parseAndVerifyVM(encodedVm);"
+  says: "the guardian account's rescue needs a verified message too"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -188,6 +215,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unlock paths verify through the immutable Wormhole core (13 of 19 ecrecover'd guardians) and pay CREATED orders to the named receiver; pause gates only new orders"
   claims: "97a2a5fd4aa63398159e4040ba71f42c09ae6cccc6b5d2e64973a353e8923a18"
+- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified source fixes the Wormhole core, pauses only new orders, and requires a verified message to unlock, refund or rescue, so a forged quorum takes open deposits and users cannot exit."
+  claims: "9dbaec4d543fe7198adc72bc505db245da447bd2d7823986733dff24aef6198f"
 related:
 - swiftsource-5bd484dd-rotate-signer-before-migrating
 ---
@@ -200,13 +233,13 @@ This contract locks the tokens of users' cross-chain swap orders. It releases or
 
 - [The contract](https://etherscan.io/address/0x5bd484dde8db2f79782edbc76f0c3c405d1ff350#code) acts on a message only after the Wormhole core verifies it.
 - [The core](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers each guardian signature with ecrecover; 13 of 19 are enough.
-- The core's address is [fixed](https://etherscan.io/address/0x5bd484dde8db2f79782edbc76f0c3c405d1ff350#code) in the code, and there is no setter.
+- [Mayan's guardian account](https://etherscan.io/address/0x5bd484dde8db2f79782edbc76f0c3c405d1ff350#code) can pause new orders, but no function changes the verifier of unlocks, and the contract is not a proxy.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Each release path calls parseAndVerifyVM on the immutable core and checks the emitter, then pays the locked tokens. The core is a proxy its guardians can upgrade. Rated MEDIUM (exposure rubric, step 3): the guardians acting together, or a new deployment that orders move to.
+Each release path calls parseAndVerifyVM on the immutable core and checks the emitter, then pays the locked tokens.
 
 ### Checks
 
@@ -220,8 +253,10 @@ Each release path calls parseAndVerifyVM on the immutable core and checks the em
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
 - Guards at the block: unlockSingle and unlockCompressedBatch check no pause flag (paused is false and gates only new orders) and pay only orders in CREATED status. Fast refunds use refundVerifier, the same core today; the guardian role can replace it on a Wormhole message, never the unlock verifier.
 - whose: orders lock their traders' tokens and fees leave on unlock, so what stays is users' locked orders.
+- Who can fix it: Mayan's guardian account can pause, but a pause stops new orders only. An open order is released or refunded only on a guardian-signed message, which is an ordinary payout, so users can't leave without the forgeable keys. Its rescue needs such a message as well. The refund verifier can be replaced, but not the one that unlocks ask. Wormhole's guardians can change their keys and upgrade the core bridge by messages they sign, which would end the forgery (see the core bridge's card). They're outside this contract's administration, so under R1/R2 (the owner, 2026-12-25) that doesn't lower the rating.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading: guards, refund verifier and whose checked; MEDIUM kept (step 3: the Wormhole guardians' upgrade of the core, or a new deployment).
+- 2026-12-25: #5330: MEDIUM to CRITICAL under R1/R2 (the owner, 2026-12-25): nothing on this contract's own side can change the check, and the Wormhole guardians' keys are no longer counted as its fix.

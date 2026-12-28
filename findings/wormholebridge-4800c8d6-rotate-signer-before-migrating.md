@@ -3,8 +3,8 @@ id: wormholebridge-4800c8d6-rotate-signer-before-migrating
 format: 2
 title: WormholeBridge releases stop if guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade can replace the verifier.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' transfers here are stuck unless the live admin upgrades it."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -33,7 +33,7 @@ impact: funds-locked
 action: Upgrade the implementation to a replaceable verifier before any Wormhole guardian account takes real code.
 evidence_level: source
 sources:
-- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the contract verifies its messages through the fixed Wormhole core, whose 13-of-19 guardian ECDSA quorum anyone submits; no direct setter replaces that verifier, so users cannot make migrated guardians vouch (third-party); seven migrations stop the path; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
   claims: "87dec32adc1b8432ec6ab7551306a449efb71cb57471426b7edbd843b22faff6"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH under R3/R4: users whose transfer is on its way lose; only the live admin's upgrade prevents it. The checks were re-read at the card's block."
+  claims: "fb387ca36fc2dec59a5c2e51f96a838c04944f4e6f426a5f6ae4b23ae646990d"
 related: []
 unfixed: third-party
 checks:
@@ -161,3 +167,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed; corrected the face to the 13-of-19 quorum (seven migrated guardians stop the path, one does not).
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users whose transfer is on its way lose; only the live admin's upgrade prevents it.

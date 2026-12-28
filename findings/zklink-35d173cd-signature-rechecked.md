@@ -3,7 +3,7 @@ id: zklink-35d173cd-signature-rechecked
 format: 2
 title: zkLink block commits fail if a ChangePubKey owner takes real code
 status: candidate
-severity: LOW
+severity: HIGH
 justification: An applied key change blocks commits if its owner takes real code; an upgrade fixes it, but only
   before exodus.
 category: voided-by-migration
@@ -415,6 +415,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: A ChangePubKey witness must recover to the owner via plain ecrecover (Utils 45, ZkLink 386-387); the validator who commits cannot make the owner's code vouch; gatekeeper and Safe checked."
   claims: "599c350de8277a4ef5de3e1885ca958638c6f810ff4bf743113a8625a47b8a05"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "f0db95c02169e4da0525b584b67a6054c10e322c7eacbc70fbff81ce53c8b676"
 related: []
 ---
 
@@ -434,10 +440,11 @@ zkLink's validators commit rollup blocks here. If a ChangePubKey's L1 owner take
 
 commitCompressedBlocks (ZkLink.sol 133-155, onlyValidator) must extend the last stored block (139) and walks the validator's list of on-chain operations. For a ChangePubKey (230-239) an ECRECOVER witness (382-388) must recover (Utils.sol 45, all gas forwarded) to op.owner, else "k0" reverts the commit. An empty witness needs authFacts[owner][nonce], written only by the owner's own setAuthPubkeyHash call (periphery 77-94). The commit carries the block's new L2 state hash and pubdata into the sync hash (170, 214) sent to master chain 9; execution needs the block committed (415-418) and confirmed (266). So the L2 has applied the key change on the signature before this contract checks it; an owner whose account took real code in between stops this chain's commits at that block. Admin: gatekeeper 0xfbd68679, Safe 0xf9f8794a; isReadyForUpgrade true. Validator 0x48184910 (no code) sent commit 0xbf9457ed at block 26,438,638.
 
+Rated HIGH (R4, the owner, 2026-12-25): commits fail and funds lock without the update.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code; the dossier names no copy.
-- Ruled out: A signed-shortcut notice: setAuthPubkeyHash is the owner's direct path, but once the L2 applied the change on the ECDSA witness, the stored fact helps only if the owner's new code sets the same hash and nonce. The owner cannot take the signature back without migrating.
 - Ruled out: ERC-1271: neither implementation nor periphery holds 0x1626ba7e or 0x20c13b0b.
 - Ruled out: CREATE2 witness: no signature; nonce 0 only.
 - Ruled out: Path closed: exodusMode false; 38,719 blocks committed.
@@ -448,10 +455,12 @@ commitCompressedBlocks (ZkLink.sol 133-155, onlyValidator) must extend the last 
 ### Questions
 
 - Does the operator ever route a ChangePubKey to this chain (op type 6 in commitCompressedBlocks input to 0x35d173cd, witness type 0)? None in the 37 commits above (BlockCommit topic 0x81a92942…).
-- Can a validator commit the block without listing the ChangePubKey in onchainOperations, and would master chain 9 still confirm that sync hash? Then the validator alone gets past it (still LOW).
+- Can a validator commit the block without listing the ChangePubKey in onchainOperations, and would master chain 9 still confirm that sync hash? Then the validator alone gets past it (still HIGH).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): commits fail and funds lock without the update.
+

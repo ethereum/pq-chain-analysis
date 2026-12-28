@@ -3,8 +3,8 @@ id: nttmanager-495fe6c2-rotate-signer-before-migrating
 format: 2
 title: WUD NTT manager locks its tokens if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the dead owner cannot change the transceiver.
+severity: CRITICAL
+justification: "If seven guardians' accounts take real code, users' tokens lock for good; only guardians can change keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -20,7 +20,7 @@ contract:
   proxy_of: '0xe043af0b17893676f1fa1cb2e039695303c1876d'
   copies: 1
   family: null
-  upgradeable: 'yes'
+  upgradeable: "no"
   admin: '0x000000000000000000000000000000000000dead'
 value:
   usd: 0
@@ -30,10 +30,10 @@ activity:
   txs_90d: null
   last: null
 impact: funds-locked
-action: Move the locked tokens out before any Wormhole guardian's account takes real code; the dead owner cannot replace the transceiver.
+action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
 evidence_level: source
 sources:
-- who: skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -44,6 +44,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the transceivers' receiveMessage is open and gates the unlock (threshold 2); the owner is 0xdead with no code, so no transceiver or upgrade change is possible"
   claims: "7d7ed03a5e314cacbd1aa47f034d96890f6febef5afb2e447681bf2c8a5b4c3e"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH, on the reading that signers replacing their own keys count: 13 of 19 guardians install a new set with no single key needed (replace-set, replace-current); the owner is dead (dead-code). Checks re-ran."
+  claims: "b7c278247d15c778353dc24312c23180ccace2498f900b98923328942860ea3c"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 17 checks and the header facts re-ran ok at the card's block (ref checks are written records). The contract's Wormhole verifier is fixed (no setter or upgrade, or an owner that is dead, zero or cannot replace it, as its checks show), so only the guardians' own guardian-set upgrade could prevent the loss. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "c1a8bf3bbb77c1cad737598c00d16e71816a3bd46ea2ad844a4414d51f07ad46"
 related: []
 unfixed: third-party
 checks:
@@ -153,6 +165,7 @@ checks:
   - evidence-3
   - justification
   - admin
+  - upgradeable
 - id: dead-code
   code: '0x000000000000000000000000000000000000dead'
   is: empty
@@ -181,6 +194,26 @@ checks:
   - what
   - justification
   - evidence-1
+- id: replace-set
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: contracts/Governance.sol
+  line: 79
+  has: function submitNewGuardianSet(bytes memory _vm) public {
+  says: the guardians install a new set in the Wormhole core with a signed message
+  for:
+  - justification
+  - action
+  - notes
+- id: replace-current
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: contracts/Governance.sol
+  line: 198
+  has: if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {
+  says: the current guardian set signs that message, with the usual 13 of 19 signatures
+  for:
+  - justification
+  - action
+  - notes
 ---
 
 ## What happens
@@ -210,3 +243,5 @@ The manager's transceiver calls the Wormhole core's parseAndVerifyVM; ManagerBas
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
+- 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25) and the lead's reading of 13:05 UTC on #5325, which the owner has not confirmed: the guardians replace their set with submitNewGuardianSet, a 13-of-19 vote that needs no single key. The manager's own owner is the dead address.
+- 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).

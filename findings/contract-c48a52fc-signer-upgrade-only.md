@@ -229,6 +229,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateUserOp checks the ECDSA signer against owner slot 2; the custom entry point's handleOps reverts for a coded caller and the owner is not whitelisted, so no vouch can be set."
   claims: "10002fb485366d8a11ae70d73490a9725657860fee7117158cbeb37e6c29ead9"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "10002fb485366d8a11ae70d73490a9725657860fee7117158cbeb37e6c29ead9"
 related: []
 ---
 
@@ -262,3 +268,5 @@ The address is a Safe-style minimal proxy: it delegates every call to the single
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: #5003: re-judged under the owner's self-bundling ruling: its custom entry point 0xb800ba07 admits only whitelisted bundlers (unrestricted flag off, owner not listed), so the holder cannot send handleOps itself; stays no-vouch. Copies recounted at the block: 8 addresses run this proxy code.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

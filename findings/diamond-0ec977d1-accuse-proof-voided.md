@@ -3,7 +3,7 @@ id: diamond-0ec977d1-accuse-proof-voided
 format: 2
 title: An archaeologist can void an accusation of a leaked key by giving it code
 status: confirmed
-severity: LOW
+severity: HIGH
 justification: A leaked key's address with code voids the accusation; the owner can replace the facet.
 category: voided-by-migration
 pattern: PQ-15
@@ -170,7 +170,7 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for: [what]
 sources:
-- who: "parithosh:01a25f3a-cd7a"
+- who: "parithosh:01a25f3a-cd7a, GLM"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -181,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: accuse recovers the leaked key with ecrecover and slashes its bond; an ECDSA-disabled delegation makes recovery return empty, and the live owner can replace the facet, so PQ-15 LOW holds. PQ-35 and PQ-36 are different issues."
   claims: "a9b4caeb2908e01f196182dceabd7f23d0f3b5a58729b1d9615b0fec16adcd55"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "535826f6c9ffb777b45872e4d25c35c91700284a2864f6e889b3b6a856b3b0c3"
 related: [diamond-0ec977d1-revealed-secret-blocked, diamond-0ec977d1-key-reward]
 ---
 
@@ -212,6 +218,8 @@ archaeologists that were never accused and never published (line 140); `rewrapSa
 move a non-accused holder's bond back to free (EmbalmerFacet 413-426, 511-513); and publishing frees the holder's own
 bond (ArchaeologistFacet 291).
 
+Rated HIGH (R4, the owner, 2026-12-25): the accuser loses the half-bond reward without the update.
+
 ### Checks
 
 - Block 26,670,874: `facetAddress` gives the ThirdPartyFacet for `accuse` and a cut facet for `diamondCut`; `owner()`
@@ -227,5 +235,7 @@ bond (ArchaeologistFacet 291).
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670874.
 - 2026-12-20: judged and checked (task #3961).
 - 2026-12-20: confirmed in #3996: every fact and check re-run at the block, the severity checked against the
-  voided-by-migration rubric (a live owner can replace the facet: LOW), and no duplicate of the diamond's PQ-35 and
+  voided-by-migration rubric (a live owner can replace the facet: HIGH under R4), and no duplicate of the diamond's PQ-35 and
   PQ-36 cards.
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the accuser loses the half-bond reward without the update.
+

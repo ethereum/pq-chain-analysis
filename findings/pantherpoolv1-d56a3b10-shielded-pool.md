@@ -12,10 +12,10 @@ as_of: 2026-12-08
 block: 26588000
 contract:
   address: "0xd56a3b1073eaceb7947a5061d9e03554bd5e9b75"
-  name: "PantherPoolV1"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xd56a3b1073eaceb7947a5061d9e03554bd5e9b75#code
   proxy_of:
   copies: 1
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: "Have the owner Safe cut in a ForestTree facet whose onboarding circuit checks a post-quantum proof."
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: onboard
   source: "0x22a50adf1974515a048430d9ae48b964e805d4ba"
@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: onboardBusQueue caches a forest root after a BN254 Groth16 check (BusTree.sol 205); pool 0x5335839b inserts only on cached roots (ForestTree.sol 68-77) and spends via main; 2-of-5 Safe owns both"
   claims: "4f994c6865bca2fe728bc0bb0d93bc602796554579ff8b5aa7e454efd465c81f"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "bbf0eafadfd378556f943542be3b787961f63129c39bc21ff199cdbe3fa32b0f"
 related: [pantherpoolv1-5335839b-groth16-bn254]
 ---
 
@@ -170,7 +176,8 @@ activity, not withdrawals.
 
 ### Checks
 
-- Block 26,588,000: the source lines and calls above; the scaffold's header facts; the facet enumeration above.
+- Etherscan shows source for 0xd56a3b10 only as a Similar Match of 0x5335839b: the same code (`same-code`), so the source lines are read there.
+- Block 26,588,000: the source lines and calls above; the facet enumeration above.
 - Each of the 7 verified facets' function names (Blockscout ABI): none is a deposit/withdraw/spend function.
 - heimdall 0.9.2 decompile of both unverified facets' runtime code at the block (checks above).
 - Sourcify's canonical constructor arguments for the ForestTree facet (not Blockscout's auto-decode).
@@ -185,3 +192,4 @@ activity, not withdrawals.
   sets the forest root that the sibling vault pool 0x5335839b trusts via onlyPantherPool-gated insertion and
   checkPantherTreesRoots; re-rated LOW to MEDIUM (funds-loss through that pool; same owner Safe can cut a facet).
   Added `related: [pantherpoolv1-5335839b-groth16-bn254]` (a different check, not a duplicate).
+- 2026-12-27: source facts corrected (#5760).

@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The relayer's real release passes one block before it was sent and fails with one digit changed; the seller's release pays by 2,300-gas transfer and the buyer cannot pull its ETH."
   claims: "7c431100fb0cab1f4370110c7c73808d108e3ecb68b6a33f40fb41cc02cac12b"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "7c431100fb0cab1f4370110c7c73808d108e3ecb68b6a33f40fb41cc02cac12b"
 related: []
 unfixed: no-signature
 checks:
@@ -190,3 +196,5 @@ The address is an upgradeable proxy to 0x1cf734dd924b6ba1933421cec5a5f1f0eca5fed
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read for #4709: the decompiled code, every branch of the signed functions, and calls at the block. Filed like localethereumescrows-09678741.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

@@ -3,7 +3,7 @@ id: clearinghouse-3077175e-signature-rechecked
 format: 2
 title: Creditors lose a defaulting debtor's collateral if its account takes real code
 status: confirmed
-severity: LOW
+severity: HIGH
 justification: A debtor's signature fails once its account takes real code, costing creditors collateral; a live
   admin can upgrade.
 category: voided-by-migration
@@ -503,7 +503,7 @@ checks:
   - what
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
@@ -531,6 +531,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks confirm settleDefaultsFromCollateralBatch re-checks the debtor's checkpoint and tail signatures with ECDSA only, skips on failure, and a live role-6 Safe can upgrade; PQ-15 fits, no duplicate."
   claims: "b0340258b570e97c40c56fd324c9a0e2a028562e460203c8d6f27b78a4a513fc"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "8ae20ca8d3750b2242156f6f5672a00f09c21749c8e3e7df3713c121d058cdc0"
 related: []
 ---
 
@@ -548,7 +554,9 @@ A keeper re-checks a defaulting debtor's signed checkpoints to seize collateral 
 
 ### Mechanism
 
-Proxy 0x3077175e (ERC-1967) delegates to ClearingHouse 0x9a074d2b; authority() is AccessManager 0xA6148BFb (initialize 146-150). settleDefaultsFromCollateralBatch (ClearingHouse.sol 471-524, selector 0xe923646b, restricted) needs a cycle in PaymentWindowOpen or Defaulted status past its finality deadline (478-481, 729-735). Per entry it checks the Merkle proof (490-495) and _authorizedGross (808-852): the checkpoint (814-824) and tail authorizations (830-850) must recover entry.debtor. _signedBy (854-857) calls ECDSA.tryRecoverCalldata only; an empty ecrecover gives InvalidSignature (ECDSA.sol 189-192), so the entry is skipped (497-500), treasury.seizeUpTo (510) is not called, and the collateral is not added to totalDefaultCovered (515-517), which funds the cycle (752-755). After finality plus 7 days (134) abandonUnresolvedDebits (611-626) sets Shortfall and creditors are paid pro rata (765-779). The debtor signed off chain and gains by migrating. Upgrade: _authorizeUpgrade is restricted (152); upgradeToAndCall is role 6, held by the 2-of-3 Safe 0xdcdb53f7 with a 30-day delay (canCall false, 2,592,000), target not closed; role 0 (admin) is held by that Safe; settle/commit are role 4, held by 0x1b6ee747. Accepting ERC-1271 is a simple upgrade: LOW.
+Proxy 0x3077175e (ERC-1967) delegates to ClearingHouse 0x9a074d2b; authority() is AccessManager 0xA6148BFb (initialize 146-150). settleDefaultsFromCollateralBatch (ClearingHouse.sol 471-524, selector 0xe923646b, restricted) needs a cycle in PaymentWindowOpen or Defaulted status past its finality deadline (478-481, 729-735). Per entry it checks the Merkle proof (490-495) and _authorizedGross (808-852): the checkpoint (814-824) and tail authorizations (830-850) must recover entry.debtor. _signedBy (854-857) calls ECDSA.tryRecoverCalldata only; an empty ecrecover gives InvalidSignature (ECDSA.sol 189-192), so the entry is skipped (497-500), treasury.seizeUpTo (510) is not called, and the collateral is not added to totalDefaultCovered (515-517), which funds the cycle (752-755). After finality plus 7 days (134) abandonUnresolvedDebits (611-626) sets Shortfall and creditors are paid pro rata (765-779). The debtor signed off chain and gains by migrating. Upgrade: _authorizeUpgrade is restricted (152); upgradeToAndCall is role 6, held by the 2-of-3 Safe 0xdcdb53f7 with a 30-day delay (canCall false, 2,592,000), target not closed; role 0 (admin) is held by that Safe; settle/commit are role 4, held by 0x1b6ee747. Accepting ERC-1271 is a simple upgrade, but creditors lose collateral without it: HIGH under R4.
+
+Rated HIGH (R4, the owner, 2026-12-25): creditors lose collateral without the update.
 
 ### Checks
 
@@ -557,7 +565,6 @@ Proxy 0x3077175e (ERC-1967) delegates to ClearingHouse 0x9a074d2b; authority() i
 - Ruled out: unused implementation: this is the ERC-1967 proxy in use; the slot holds 0x9a074d2b, authority() is set, and initialize has run.
 - Ruled out: key state: the signer is entry.debtor, named in the entry and compared with the recovery (814-824, 844-846).
 - Ruled out: setter / taken-back: no function cancels a debtor's checkpoint or authorization; paying netDebit before the submission deadline (357-362) funds the creditors instead.
-- Ruled out: path-closed: no. It is restricted to role 4, held by the EOA 0x1b6ee747 (nonce 18) at the block; role 4's admin is role 0, held by the 2-of-3 Safe; commitCycle is role 4 too; the target is not closed; the Treasury is not paused.
 - Ruled out: breaks with nobody migrating: no fixed gas; ECDSA.tryRecoverCalldata reaches Solidity's ecrecover with all remaining gas (ECDSA.sol 189); no replay in the dossier.
 - Ruled out: value: Multicall3 getEthBalance returns 0 ETH; the tool reads no priced tokens (value.usd 0); other tokens it may have held were not listed.
 - Ruled out: no copies or dependents are listed; whether any cycle exists is recorded only in events and was not read; the card does not claim one.
@@ -567,3 +574,5 @@ Proxy 0x3077175e (ERC-1967) delegates to ClearingHouse 0x9a074d2b; authority() i
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): creditors lose collateral without the update.
+

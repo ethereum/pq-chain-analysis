@@ -4,7 +4,7 @@ format: 2
 title: "TokenBridge pays withdrawals on any one listed signer's ECDSA key"
 status: confirmed
 severity: MEDIUM
-justification: "Either listed key, once forged, withdraws the tokens held; signers add signers and the code cannot change."
+justification: "One forged key takes the tokens held; both listed signers can hand the list to a contract with a post-quantum check."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Move to a bridge that checks a post-quantum signature, and empty this one first."
+action: "Have both signers hand the list to a contract that checks a post-quantum signature and the one-time key's code per payout."
 evidence_level: source
 checks:
 - id: "recover"
@@ -119,6 +119,28 @@ checks:
   for:
   - what
   - notes
+- id: "owner-eth"
+  source: "0x884edd7637165c24149aeb91aabb71e25d2a1edf"
+  file: "contracts/TokenBridge.sol"
+  lines: [56, 57]
+  has: "payable(msg.sender).transfer(address(this).balance);"
+  says: "the owner's one function sends out ETH, not tokens"
+  for: [what, evidence-3, justification, notes]
+- id: "only-payout"
+  source: "0x884edd7637165c24149aeb91aabb71e25d2a1edf"
+  file: "contracts/TokenBridge.sol"
+  lines: [46, 47]
+  has: "IERC20(token).safeTransfer(msg.sender, amount);"
+  says: "tokens leave only here, right after the signature check"
+  for: [what, evidence-3, justification, notes]
+- id: route-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/8ae11e676f178e34766380c8be089b355617ace6/README.md"
+  says: "the record of the fork run, with the contract that takes over, its script and its output"
+  for: [justification, action, evidence-3, notes]
+- id: code-check-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f5aadfad5476addceb362704622b84c794d8abc0/delegation-swap/README.md"
+  says: "the record of the second run: swapped code keeps the one-time key listed and loses the rest, unless the new contract checks it"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -137,24 +159,37 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw pays on one listed ECDSA signer with no pause; signers add signers and the contract cannot be upgraded, so the fix is a new deployment: MEDIUM fits. Test-key and holding checks pass."
   claims: "1b3a17123e723948a1fc35ed107e838c98e31f104ee09539da3f1ceae60e7e9a"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw (46-47) pays on one listed signer's ecrecover; addSigner onlySigner, renounce removes caller only; owner has only withdrawETH; two signers' handover route is the fix"
+  claims: "f8b8143728c480e8842726a849e01b3a95b7225cf27ddf36c8b77dc6586ab5bc"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover and test-signer show one listed signer's ecrecover pays a withdrawal; add-gate and owner-eth show only signers change the list and the owner moves no token; runs at 8ae11e67 and f5aadfad show both signers' handover paying out all MINTYS and the one-time key's code check refusing a swapped account: MEDIUM, and the action names that check."
+  claims: "83d8b18355b3739bb0d0680a43893e90fe9cd1860d8215af3dd7dc4a95dcb1c4"
 related:
 - tokenbridge-884edd76-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This bridge pays a withdrawal when one of the two keys on its signer list has signed it with ECDSA. A quantum attacker who derives one of those keys can withdraw the tokens the bridge holds.
+This bridge pays a withdrawal when one of the two keys on its signer list has signed it with ECDSA. A quantum attacker who derives one of those keys can take the tokens the bridge holds. The code can't change, but both signers together can hand the list to a contract with another check.
 
 ## Evidence
 
 - [withdraw](https://etherscan.io/address/0x884edd7637165c24149aeb91aabb71e25d2a1edf#code) recovers the signature with ECDSA and accepts only an address in the signer set it keeps.
 - [addSigner](https://etherscan.io/address/0x884edd7637165c24149aeb91aabb71e25d2a1edf#code) lets a signer add another; a signer can only remove itself, and the owner has no say.
+- In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/8ae11e676f178e34766380c8be089b355617ace6/README.md) both [signers](https://etherscan.io/address/0x884edd7637165c24149aeb91aabb71e25d2a1edf#code) handed the list to a contract that needs a hash-based signature for each payout, and it withdrew all the MINTYS. The owner can't start this.
 
 ## Reviewer notes
 
 ### Mechanism
 
-withdraw (TokenBridge.sol lines 43-50) hashes the bridge, caller, token, amount, chains and source transaction, refuses a hash already paid, and requires isSigner(ecrecover(...)) (line 46), then transfers the token to the caller. No pause guards it. addSigner (SignerRole.sol line 61) is onlySigner; renounceSigner removes only the caller. The owner can only take the contract's ETH (withdrawETH). The signers are the deployer, a key with nonce 1, and a key that has sent no transaction. Rated MEDIUM (exposure rubric, step 3): the code can't be upgraded, so the fix is only a new deployment that users move to.
+withdraw (TokenBridge.sol lines 43-50) hashes the bridge, caller, token, amount, chains and source transaction, refuses a hash already paid, and requires isSigner(ecrecover(...)) (line 46), then transfers the token to the caller. No pause guards it. addSigner (SignerRole.sol line 61) is onlySigner; renounceSigner removes only the caller. The owner can only take the contract's ETH (withdrawETH). The signers are the deployer, a key with nonce 1, and a key that has sent no transaction. Rated MEDIUM (exposure rubric, R1; the one-time-signer route, the owner, 2026-12-26; the lead's ruling on #5479). A withdrawal of everything that a signer signs is an ordinary payout and not a fix. Handing over the list is one: one signer adds the new contract, then both remove themselves. The contract then lists a throwaway key, withdraws, and calls that key's account, whose delegated code (EIP-7702) takes it off the list, all in one transaction. The contract must first compare that account's code hash with the approved delegation: without this, a forger who recovers the throwaway key while the transaction is pending can swap the code, keep the key on the list and take what is left. Both signers must act, before their own ECDSA keys can be derived.
 
 ### Checks
 
@@ -166,8 +201,12 @@ withdraw (TokenBridge.sol lines 43-50) hashes the bridge, caller, token, amount,
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: a way to pass the check without the key: each path above compares the recovered address.
 - Re-checked at block 26,700,000: a test key written into the signer mapping (slot 1) withdraws 1 MINTYS, and the real set refuses it. The bridge holds 1,340 MINTYS and 4.75 CRYB, both unpriced; its last token transfer was at block 14,967,530.
+- Run on a fork at block 26,700,000: the owner's and the signers' functions moved no token; a user without a listed signature was refused; with a test key on the list, one withdrawal took all 1,340 MINTYS.
+- The handover was run at the same block: two batches took all the MINTYS out, a changed receiver was refused, and no throwaway key stayed on the list. The token charges a transfer fee, so the receiver got less than was withdrawn.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed at MEDIUM; corrected who adds signers (the signers, not the owner), rewrote the mechanism and added the test-key, signer and holding checks.
+- 2026-12-26: read for #5330: MEDIUM kept, because the signers can hand their list to a contract with another check (the lead, #5479).
+- 2026-12-27: names the check on the one-time key's code, after a second fork run (#5330). MEDIUM unchanged.

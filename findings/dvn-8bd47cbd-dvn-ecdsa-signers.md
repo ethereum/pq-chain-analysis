@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x8bd47cbd47980cc6f3f8451fa7586548014b10db#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 68
+  family: '0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b'
   upgradeable: "no"
   admin:
 value:
@@ -238,6 +238,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the applications that require it hold $2,501,823,542, read at the block, and a delivered message pays out. The settings and the switch by the owner re-ran at block 26,700,000."
+  claims: "a2a8c94408dcfcca5a7952cab395f99e9839e2f7ea1e71ddfa24514eb274f00a"
+- who: "skylenet:T-01a2b168-a48b-774a-a381-82dbcd0fb5b5, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block: one signer and quorum 1 recover with ecrecover, and Ethena's two adapters require this verifier, with balances and payout calls matching the card."
   claims: "a2a8c94408dcfcca5a7952cab395f99e9839e2f7ea1e71ddfa24514eb274f00a"
 related: []
 ---

@@ -208,26 +208,49 @@ def etherscan_key() -> str:
     return os.environ.get("ETHERSCAN_API_KEY") or ""
 
 
+ETHERSCAN_PACE = 0.4  # seconds between two calls: a free key allows 3 a second
+ETHERSCAN_PAUSES = (1, 2, 4)  # seconds before asking again after a rate limit: other sessions may share the key
+_ETHERSCAN_LAST = 0.0  # when this process last asked
+
+
+def etherscan_get(query: str, key: str) -> tuple[int, object, str]:
+    """One Etherscan request, paced, and asked again on a rate limit: (status, body, refusal). A refusal is Etherscan's
+    own words when it answers NOTOK ("Max rate limit reached", "Invalid API Key"), without the key, else ""."""
+    global _ETHERSCAN_LAST
+    for pause in (0, *ETHERSCAN_PAUSES):
+        time.sleep(max(pause, _ETHERSCAN_LAST + ETHERSCAN_PACE - time.monotonic(), 0))
+        _ETHERSCAN_LAST = time.monotonic()
+        status, body = http_get(f"{ETHERSCAN}{query}&apikey={key}")
+        refusal = "HTTP 429, a rate limit" if status == 429 else ""
+        if isinstance(body, dict) and str(body.get("status")) == "0":
+            refusal = str(body.get("result") or body.get("message") or "NOTOK").replace(key, "...")[:80]
+        if "rate limit" not in refusal.lower() or "daily" in refusal.lower():  # the day's limit outlasts any pause
+            break
+    return status, body, refusal
+
+
 def etherscan_twin(address: str) -> tuple[bool | None, str]:
     """(True, name) when Etherscan has the source verified at this address, (False, twin) when only as a Similar Match
-    of `twin`, (None, "") without a key or a usable answer. The URL carries the key: no error text is kept."""
+    of `twin`, (None, "") without a key or when it has no source, (None, "no answer"), with its refusal if it
+    gave one, when it gave no usable answer. The URL carries the key: no error text is kept."""
     key = etherscan_key()
     if not key:
         return None, ""
     try:
-        status, body = http_get(f"{ETHERSCAN}module=contract&action=getsourcecode&address={address}&apikey={key}")
+        status, body, refusal = etherscan_get(f"module=contract&action=getsourcecode&address={address}", key)
     except Exception:  # noqa: BLE001 - a network error: no answer
-        return None, ""
+        return None, "no answer"
     if status == 200 and isinstance(body, dict) and str(body.get("status")) == "1" \
-            and isinstance(body.get("result"), list) and body["result"] and isinstance(body["result"][0], dict):
+            and isinstance(body.get("result"), list) and body["result"] and isinstance(body["result"][0], dict) \
+            and isinstance(body["result"][0].get("SourceCode"), str):  # a record without that field says nothing
         item = body["result"][0]
-        if not item.get("SourceCode"):
+        if not item["SourceCode"]:
             return None, ""
         twin = str(item.get("SimilarMatch") or "")
         if twin and twin.lower() != address.lower():
             return False, twin.lower()
         return True, item.get("ContractName") or ""
-    return None, ""
+    return None, "no answer" + (f" ({refusal})" if refusal else "")
 
 
 def blockscout_v1(address: str) -> tuple[bool | None, str]:
@@ -247,29 +270,65 @@ def blockscout_v1(address: str) -> tuple[bool | None, str]:
 
 def second_sources(address: str) -> tuple[dict[str, str] | None, str, str, str]:
     """(files, name, site, why): Etherscan when ETHERSCAN_API_KEY is set, then Routescan. An empty answer is kept
-    aside and the next site asked; empty is returned only when no site has source, naming the first site that gave it."""
-    whys, empty = [], ""
+    aside and the next site asked; empty is returned only when no site has source, naming the first site that gave it.
+    An Etherscan that was asked and gave no answer leaves an empty Routescan unsettled: it may hold the source (#5829)."""
+    whys, empty, silent = [], "", False
     for site in (("Etherscan",) if os.environ.get("ETHERSCAN_API_KEY") else ()) + ("Routescan",):
         files, name, why = routescan_sources(address, site)
         if files:
             return files, name, site, ""
         if files == {}:
             empty = empty or site
+        elif site == "Etherscan":
+            silent = True
+            whys.append(f"no answer from Etherscan ({why.removeprefix('Etherscan').lstrip(': ')})")
         else:
             whys.append(why)
-    if empty:
+    if empty and not silent:
         return {}, "", empty, ""
     return None, "", "", "; ".join(whys)
+
+
+def routescan_own(address: str, args: str) -> tuple[bool | None, str]:
+    """Whether Routescan's source with constructor arguments ARGS was recorded for ADDRESS: (True, "") when an account
+    created it directly and that transaction's input ends with them, (False, why) when such an input ends otherwise,
+    (None, why) when the creation record is incomplete or the creation went through another contract. Routescan marks
+    no Similar Match: it serves a twin's record whole, constructor arguments included, as this address's (#5784)."""
+    args = args.lower().removeprefix("0x")
+    base = f"{ROUTESCAN}?module="
+    try:
+        status, body = http_get(f"{base}contract&action=getcontractcreation&contractaddresses={address}")
+        rows = body.get("result") if status == 200 and isinstance(body, dict) else None
+        row = rows[0] if isinstance(rows, list) and len(rows) == 1 and isinstance(rows[0], dict) else {}
+        tx = str(row.get("txHash") or "")
+        if str(row.get("contractAddress") or "").lower() != address.lower() or not re.fullmatch(r"0x[0-9a-fA-F]{64}", tx):
+            return None, f"Routescan HTTP {status}, no creation record to tell its source from a twin's"
+        status, body = http_get(f"{base}proxy&action=eth_getTransactionByHash&txhash={tx}")
+        result = body.get("result") if status == 200 and isinstance(body, dict) else None
+        data = str(result.get("input") or "").lower() if isinstance(result, dict) else ""
+        if not data or "to" not in result or "contractFactory" not in row:
+            return None, f"Routescan HTTP {status}, no complete creation record to tell its source from a twin's"
+    except Exception as e:  # noqa: BLE001 - a network error: no answer
+        return None, f"Routescan {type(e).__name__} on the creation record: {str(e)[:60]}"
+    if result["to"] is not None or row["contractFactory"]:
+        return None, "created through another contract, whose input does not show its constructor arguments: unsettled"
+    if data.endswith(args):  # a plain deployment's input is the creation code, its constructor arguments last
+        return True, ""
+    return False, "Routescan's source names constructor arguments this address was not created with (a twin's)"
 
 
 def routescan_sources(address: str, site: str = "Routescan") -> tuple[dict[str, str] | None, str, str]:
     """(files, name, why) from an Etherscan-style getsourcecode (Routescan, or Etherscan with its key). Empty files
     mean explicitly unverified; None means no usable answer. Preserve source paths and contents, including
-    Etherscan's extra-braced standard JSON input."""
+    Etherscan's extra-braced standard JSON input. Routescan's source with constructor arguments counts only when they
+    are this address's own (routescan_own): a twin's is empty, a creation it cannot read leaves no answer (#5784)."""
     query = f"module=contract&action=getsourcecode&address={address}"
-    url = f"{ETHERSCAN}{query}&apikey={os.environ.get('ETHERSCAN_API_KEY', '')}" if site == "Etherscan" else f"{ROUTESCAN}?{query}"
+    refusal = ""
     try:
-        status, body = http_get(url)
+        if site == "Etherscan":
+            status, body, refusal = etherscan_get(query, os.environ.get("ETHERSCAN_API_KEY", ""))
+        else:
+            status, body = http_get(f"{ROUTESCAN}?{query}")
     except Exception as e:  # noqa: BLE001 - a network error: the site gave no answer
         return None, "", f"{site} {type(e).__name__}: {str(e)[:60]}"
     if status == 200 and isinstance(body, dict) and str(body.get("status")) == "1" \
@@ -280,6 +339,13 @@ def routescan_sources(address: str, site: str = "Routescan") -> tuple[dict[str, 
         if isinstance(name, str) and isinstance(source, str):
             if not name and not source and "ContractName" in item:
                 return {}, "", ""
+            args = item.get("ConstructorArguments")
+            if site == "Routescan" and source.strip() and isinstance(args, str) and args.strip().removeprefix("0x"):
+                own, why = routescan_own(address, args.strip())
+                if own is False:
+                    return {}, "", ""
+                if own is None:
+                    return None, "", why
             if source.strip():
                 if source.lstrip().startswith("{"):
                     try:
@@ -296,6 +362,8 @@ def routescan_sources(address: str, site: str = "Routescan") -> tuple[dict[str, 
                 else:
                     return {item.get("FileName") or f"{name or 'contract'}.sol": source}, name, ""
         return None, "", f"{site} has missing or malformed source"
+    if refusal:
+        return None, "", f"{site}: {refusal}"
     return None, "", f"{site} HTTP {status}" + (", not a getsourcecode answer" if status == 200 else "")
 
 
@@ -306,7 +374,9 @@ def verification(address: str) -> tuple[bool, str]:
     negative, including when Blockscout answers not verified. Unsettled reads retry, then raise: an outage or malformed
     source is never evidence of unverified code. ANSWERED records which sites settled it.
     Source verified only at another address (Etherscan's Similar Match) is not verified here, unless Sourcify has this
-    address (#2688); the twin goes into TWINS."""
+    address (#2688); the twin goes into TWINS. While Sourcify gives no answer (a rate limit), a Similar Match, or an
+    Etherscan that is down too, leaves the read unsettled: the other sites serve a twin's source unmarked (#5513). An
+    Etherscan that is silent alone is asked again, and its source never counts without that answer (#5784)."""
     why, key = "", address.lower()
     was = key in SECOND_ONLY  # an outage settles nothing: it leaves the mark as it was (#4056)
     SECOND_ONLY.discard(key)
@@ -323,15 +393,19 @@ def verification(address: str) -> tuple[bool, str]:
                 failed.append(f"Sourcify HTTP {status}" + (", no match" if status == 200 else ""))
         except Exception as e:  # noqa: BLE001 - a network error: the site gave no answer
             failed.append(f"Sourcify {type(e).__name__}: {str(e)[:60]}")
-        if not failed:  # Sourcify has no match: Etherscan tells this address's own source from a twin's
-            here, name = etherscan_twin(address)
-            if here is True:
-                ANSWERED[key] = "Etherscan"
-                return True, name
-            if here is False:
-                TWINS[key] = name
-                ANSWERED[key] = "Sourcify and Etherscan (a Similar Match only)"
-                return False, ""
+        here, name = etherscan_twin(address)  # tells this address's own source from a twin's
+        if here is True:
+            ANSWERED[key] = "Etherscan"
+            return True, name
+        if here is False and not failed:  # Sourcify has no match
+            TWINS[key] = name
+            ANSWERED[key] = "Sourcify and Etherscan (a Similar Match only)"
+            return False, ""
+        # a twin while Sourcify is unread, or no answer from Etherscan: ask again; the last try goes on to the other sites
+        if here is False or name and (failed or pause != VERIFICATION_PAUSES[-1]):
+            failed.append(f"Etherscan shows only a Similar Match of {name}" if here is False else f"Etherscan gave {name}")
+            why = "; ".join(failed)
+            continue
         try:
             status, body = http_get(f"https://eth.blockscout.com/api/v2/smart-contracts/{address}")
             if status == 200 and body and body.get("is_verified"):
@@ -348,7 +422,11 @@ def verification(address: str) -> tuple[bool, str]:
                 ANSWERED[key] = "Blockscout's v1 API"
                 return True, v1_name
             blockscout_failed = v1 is None
+        silent = bool(name)  # Etherscan never said whether its source is a twin's
         files, name, site, second_why = second_sources(address)
+        if files and silent and site == "Etherscan":
+            why = "; ".join([*failed, "Etherscan has source, but did not say whether it is a Similar Match"])
+            continue
         if files:
             ANSWERED[key] = site
             return True, name
@@ -797,6 +875,8 @@ def selftest_second_sources() -> list[str]:
     answer = lambda name, code: (200, {"status": "1", "result": [{"ContractName": name, "SourceCode": code,
                                                                    "FileName": "Coin.sol"}]})
     empty = answer("", "")
+    refused = lambda says: (200, {"status": "0", "message": "NOTOK", "result": says})
+    limited, invalid = refused("Max calls per sec rate limit reached (3/sec)"), refused("Invalid API Key (#err2)|test-key")
     old_http, old_sleep, old_key = http_get, time.sleep, os.environ.get("ETHERSCAN_API_KEY")
     wrong = []
     try:
@@ -808,9 +888,20 @@ def selftest_second_sources() -> list[str]:
             ("all sites empty", empty, empty, ({}, "", "Etherscan", "")),
             ("Etherscan with source, Routescan empty", answer("Coin", "contract Coin {}\n"), empty,
              (source, "Coin", "Etherscan", "")),
+            # a refusal is no answer: a rate limit is asked again, and neither lets Routescan's empty answer settle (#5829)
+            ("Etherscan rate-limited once, then with source", [limited, answer("Coin", "contract Coin {}\n")], empty,
+             (source, "Coin", "Etherscan", "")),
+            ("Etherscan rate-limited, Routescan empty", limited, empty,
+             (None, "", "", "no answer from Etherscan (Max calls per sec rate limit reached (3/sec))")),
+            ("Etherscan refuses the key, Routescan empty", [invalid], empty,
+             (None, "", "", "no answer from Etherscan (Invalid API Key (#err2)|...)")),
+            ("Etherscan rate-limited, Routescan with source", limited, answer("Coin", "contract Coin {}\n"),
+             (source, "Coin", "Routescan", "")),
         ):
             def get(url, etherscan=etherscan, routescan=routescan):
-                return etherscan if "etherscan.io" in url else routescan
+                if "etherscan.io" in url:  # a list: one answer for each call it may get
+                    return etherscan.pop(0) if isinstance(etherscan, list) else etherscan
+                return routescan
             http_get = get
             got = second_sources(address)
             if got != expected:

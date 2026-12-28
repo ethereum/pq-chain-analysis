@@ -3,8 +3,8 @@ id: contract-52e26495-rotate-signer-before-migrating
 format: 2
 title: CCTP bridge messages stop if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the verifier is fixed in the code.
+severity: CRITICAL
+justification: "If seven guardians' accounts take real code, the USDC held here locks; only guardians can change keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -30,10 +30,10 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: Deploy a successor before any Wormhole guardian account takes real code; this contract cannot change its verifier.
+action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
 evidence_level: bytecode
 sources:
-- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -44,9 +44,37 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the decompiled path verifies its messages through Wormhole core, whose 13-of-19 guardian ECDSA quorum anyone submits; no direct setter replaces that verifier, so users cannot make migrated guardians vouch (third-party); seven migrations stop the path; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
   claims: "4a6dfc0357ce858849c7c42e4f08c3f7b63cf6400575c4e62fa683ecea7d1397"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH on reading: another party loses, nothing but the guardians' 13-of-19 vote (rotate, current-only) prevents it, and no single key is needed (19 keys at the block). Card corrected to say who loses. Checks re-ran."
+  claims: "8a0a0613da2931024062946ae608e3d084ec7e5b784f3477bd50dae399f526f5"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 17 checks and the header facts re-ran ok at the card's block (ref checks are written records). The contract's Wormhole verifier is fixed (no setter or upgrade, or an owner that is dead, zero or cannot replace it, as its checks show), so only the guardians' own guardian-set upgrade could prevent the loss. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "735c03ae3315136fba357d3212829d7fc6e7a8b3c895b7942b87daac4a2b9ed9"
 related: []
 unfixed: third-party
 checks:
+- id: rotate
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  line: 79
+  has: function submitNewGuardianSet(bytes memory _vm) public {
+  says: the Wormhole core installs a new guardian set from a governance message
+  for: [justification, action, notes]
+- id: current-only
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  lines:
+  - 197
+  - 199
+  has: if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {
+  says: a governance message must be signed by the current guardian set
+  for: [justification, action, notes]
 - id: core
   call: '0x52e26495c71d1ba2802c7bc5912ab650630028ac'
   fn: wormhole()(address)
@@ -128,11 +156,46 @@ checks:
   for:
   - notes
   - whose
+- id: "calls-core"
+  bytecode: "0x52e26495c71d1ba2802c7bc5912ab650630028ac"
+  has: "0x607ec5ef"
+  says: "the code calls the core bridge's parseAndVerifyVM"
+  for: [what, notes]
+- id: "receiveencodedmsg-fn"
+  selector: "0x52e26495c71d1ba2802c7bc5912ab650630028ac"
+  fn: "receiveEncodedMsg(bytes)"
+  says: "anyone may submit a message"
+  for: [notes]
+- id: "real-tx"
+  tx: "0x13655a42a964751ae4b53151d6b9bbc77b3941a6210123a5e270f7df6efeb629"
+  to: "0x52e26495c71d1ba2802c7bc5912ab650630028ac"
+  ok: true
+  says: "a real guardian-signed withdrawal passed"
+  for: [what, notes]
+- id: "real-pay"
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000052e26495c71d1ba2802c7bc5912ab650630028ac"]
+  from: 19692146
+  to: 19692146
+  min: 1
+  says: "that withdrawal paid USDC out of the contract"
+  for: [what, notes]
+- id: "admin-sender"
+  selector: "0x52e26495c71d1ba2802c7bc5912ab650630028ac"
+  fn: "setRegisteredSender(uint16,bytes32)"
+  says: "an admin can register a sender on another chain"
+  for: [notes]
+- id: "admin-domain"
+  selector: "0x52e26495c71d1ba2802c7bc5912ab650630028ac"
+  fn: "setCCTPDomain(uint16,uint32)"
+  says: "an admin can set a Circle domain"
+  for: [notes]
 ---
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. The Wormhole verifier is fixed in the code.
+This contract pays USDC it holds when a Wormhole message from its other chains asks for a withdrawal. Whoever submits it can't make a guardian vouch, so once seven of the 19 guardians' accounts take real code, no message passes and the USDC stays locked.
 
 ## Evidence
 
@@ -144,7 +207,9 @@ This contract verifies Wormhole messages before it acts. Relayers submit the gua
 
 ### Mechanism
 
-The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The Wormhole verifier is fixed in the code. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
+Users whose withdrawal comes from another chain lose. An admin can register senders and domains, but no function moves the USDC another way or replaces the verifier.
+
+The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The Wormhole verifier is fixed in the code. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum. The update is a guardian-set upgrade in the Wormhole core (submitNewGuardianSet), signed by the current set's 13-of-19 quorum: one guardian migrating leaves 18 of 19, enough for 13.
 
 ### Checks
 
@@ -156,3 +221,6 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed from the decompiled path; corrected the face to the 13-of-19 quorum (seven migrated guardians stop it).
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.
+- 2026-12-25: #5360 (second reader): HIGH rests on the lead's reading (#5325, 13:05 UTC), not yet confirmed by the owner. The card now says who loses and why nothing else prevents it.
+- 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).

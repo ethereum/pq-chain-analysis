@@ -3,8 +3,8 @@ id: contract-fb77baf6-own-signature-only-exit
 format: 2
 title: ETH here cannot be paid out once the named user's account has real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Only the user's signature releases the ETH and only one relayer can send it, so the user cannot vouch.
+severity: CRITICAL
+justification: "The user's signature releases ETH to it and a fixed address; real code locks both, and no update exists."
 category: migration-notice
 pattern: PQ-16
 study: ecrecover-caller-census
@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The relayer's real call with the user's signature passes the check one block before it was sent and fails with one digit changed; only the relayer can send and no other way pays the ETH out."
   claims: "95c33c4be3cc9adf368a5825bd3a25f67ebfcdb71605ac00f6cdc8fd35e62eee"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "11823367c3bb1c3cd40372c23b86162464cf47e3408bcfe4c55ce4c9bfe500c0"
 related: []
 unfixed: no-vouch
 checks:
@@ -129,7 +135,7 @@ checks:
 
 ## What happens
 
-This contract pays ETH it holds to a user, and what is left to a fixed address, on the user's signature, which one relayer can submit. If the user's account takes real code, the signature is refused, the user cannot vouch in the relayer's call, and no other way pays the ETH out. The path is open.
+This contract pays ETH to a user, and what is left to a fixed address, on the user's signature, which one relayer can submit. If the user's account takes real code, the signature is refused, the user cannot vouch in the relayer's call, and the ETH locks, so the user and the fixed address lose it.
 
 ## Evidence
 
@@ -141,6 +147,8 @@ This contract pays ETH it holds to a user, and what is left to a fixed address, 
 ### Mechanism
 
 0x4b8a04b6 `(address,uint256,uint256,bytes)` wants the constant relayer 0xb64a53def402e93b7faa484f0a65d0a40a8be2b4 ("only relayer") and a deadline, recovers an EIP-712 signature over the user, the amount, the user's nonce and the deadline, compares the signer with the user ("bad sig"), sends the amount to the user ("pull failed" when it cannot) and the whole remaining balance to 0xee2c679b92e685e0b407acd2df7a80da08b3bc33. The contract takes ETH by a plain transfer and has no withdrawal.
+
+Rated CRITICAL (R3/R4, the owner, 2026-12-25): the fixed address loses its remainder too, and the code has no update path.
 
 ### Checks
 
@@ -160,3 +168,5 @@ This contract pays ETH it holds to a user, and what is left to a fixed address, 
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read for #4709: the decompiled code, every branch of the signed functions, and calls at the block. Filed: the user signs and loses, only the relayer can send.
+- 2026-12-25: re-rated INFORMATIONAL to CRITICAL (R3/R4, the owner, 2026-12-25): the user's real code locks the fixed address's remainder too; no update path exists.
+

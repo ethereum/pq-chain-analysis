@@ -3,7 +3,7 @@ id: derivativeslogic-dfbfe895-signature-rechecked
 format: 2
 title: 'Gluon derivatives app: users'' exits fail if its fixed operator takes real code'
 status: confirmed
-severity: HIGH
+severity: CRITICAL
 justification: exitOnHalt pays only on entries the fixed operator signed, checked later; the halted app cannot be upgraded.
 category: voided-by-migration
 pattern: PQ-15
@@ -170,6 +170,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: off, app-state, halt, op, rec and fixed show exitOnHalt pays users only on entries the constructor-fixed operator signed, recovered by plain ecrecover; only its code could vouch"
   claims: "4b992c9ff4a392345139fe567ca178c5c370d4e625b25193e34a8eafe6d1c21a"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "597ca71560c6d68eae469f7b961f1959c8238b3bc714586076b122fab3a17e79"
 related: []
 ---
 
@@ -187,6 +193,8 @@ This halted Gluon app pays users through exitOnHalt only on balance entries its 
 
 exitOnHalt (lines 1500-1510, whenOff) calls parseAndValidateEntry (1565-1570): parseEntry recovers the entry's signer with ecrecover (1072, 1168) and it must equal operator, written only in the constructor (1353). upgrade (1361) and retire_ need the app on, so the halted app cannot move to a new version. Gluon holds 4,922.25 DAI for app 3.
 
+Rated CRITICAL (R3, the owner, 2026-12-25): nothing gets the funds out and no update path exists.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -198,3 +206,5 @@ exitOnHalt (lines 1500-1510, whenOff) calls parseAndValidateEntry (1565-1570): p
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: #3537: added the amended-text sentence.
+- 2026-12-25: re-rated HIGH to CRITICAL (R3, the owner, 2026-12-25): nothing gets the funds out and no update path exists.
+

@@ -3,8 +3,8 @@ id: bridge-2d26d310-rotate-signer-before-migrating
 format: 2
 title: Bridge stops withdrawals if its validators move to real code unrotated
 status: confirmed
-severity: INFORMATIONAL
-justification: Nothing breaks unless validators move to real code, and the current set can replace their keys first.
+severity: CRITICAL
+justification: If validators move to real code, users' withdrawals stop; only the validators' own signatures replace their keys.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -242,6 +242,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: batchedRequestWithdrawals takes any caller (Bridge.sol:413-416); only hot-signed updateValidatorSet or cold-signed emergencyUnlock replace the set; deposits leave only by withdrawal (463)"
   claims: "466e186354bf27c2c387041adb13a032d74923d2a3de7328aaf61d5bfd276fa7"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 20 checks and the header facts re-ran ok, no other card covers it; a quorum that needs no single key replaces keys (updateValidatorSet), so HIGH by R4 (the lead's reading, 2026-12-25)."
+  claims: "924a6cbbddd75cdc0cf03e57b932847dc22db0963b018264e61f15c8a8c0eff0"
+- who: "skylenet:T-01a2ad80-33b5-737f-96df-24a706b43c64, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 20 checks and header facts re-ran ok: ecrecover-only signatures, over two thirds power quorum, updateValidatorSet and emergencyUnlock rotate keys, 684.87 USDT held; no other card covers it."
+  claims: "924a6cbbddd75cdc0cf03e57b932847dc22db0963b018264e61f15c8a8c0eff0"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 20 checks and the header facts re-ran ok at the card's block (ref checks are written records). Only the signers' own signatures replace the set (updateValidatorSet); the checks show no owner, admin, upgrade or trusting contract that can change the verification without them. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
+  claims: "a40009700df6ad0babeecb5f6524586adf673335646045afdd906fa96a2349cc"
 related: []
 ---
 
@@ -274,3 +292,5 @@ batchedRequestWithdrawals -> requestWithdrawal calls checkValidatorSignatures ag
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: a quorum that needs no single key replaces keys (updateValidatorSet).
+- 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the signers' own key change is no update by a live admin or owner (R4).

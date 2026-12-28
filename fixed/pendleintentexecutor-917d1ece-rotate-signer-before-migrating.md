@@ -2,7 +2,7 @@
 id: pendleintentexecutor-917d1ece-rotate-signer-before-migrating
 format: 2
 title: Intent executor's checker-signed fills wait for a checker the owner sets
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: No checker or executor is set at the block, so no fill runs; once set, the checker key must stay a plain key.
 category: migration-notice
@@ -100,13 +100,11 @@ sources:
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25f3a-cd7a, Zhipu (GLM)"
+- who: "parithosh:01a25fd0-9680"
   date: 2026-12-11
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every part of the card reads true at block 26,590,000 and against the verified source. The proxy's EIP-1967 slot names the implementation, whose multicall requires the caller to be the stored executor, refuses an executor or checker with any code (an EIP-7702 delegation included) and verifies the fill against the stored checker's signature; setChecker and setExecutor are owner-only, and at the block both roles read zero, so no fill can run. The owner is a live plain key. Informational is right for a migration notice: nothing breaks while the checker stays a plain key, and the owner can re-key before any account takes code. The severity rubric is the migration-notice one and the category is PQ-17's."
-  claims: "502a621d5efa0ff86a9d3eaf0e80b6e231416e7cdf21a5580a44f7640c8fd3e7"
+  verdict: reported
+reviews: []
 related: []
 ---
 
@@ -137,3 +135,4 @@ The address is a proxy of PendleIntentExecutor 0xf274134c, whose own entry (an u
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000, moved from the implementation entry pendleintentexecutor-f274134c (#1554, #1635; the address in use found by the #1565 search).
 - 2026-12-11: confirmed and moved to findings/ by parithosh:01a25f3a-cd7a, Zhipu (GLM), another family than the finder's Claude reader (#1833); added the balance check, the simulation note and this history.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #1635 named the contract as a lead before this card was filed (#5918).

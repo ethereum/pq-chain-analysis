@@ -3,7 +3,7 @@ id: groupchallenge-dac8193f-fixed-signer
 format: 2
 title: Runners can lose their stakes if the fixed attestor's account takes real code
 status: confirmed
-severity: INFORMATIONAL
+severity: CRITICAL
 justification: Breaks only if the attestor takes real code; runners who submit its signature cannot make it vouch
   or replace it.
 category: migration-notice
@@ -267,7 +267,7 @@ checks:
   - what
 sources:
 - study: ecrecover-caller-census
-  who: census-01a28342
+  who: "census-01a28342, Claude"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -291,6 +291,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Refuter disagreed on the title only (stakes are lost only when another runner proved); corrected"
   claims: "9c29611d183b4e93fae8344e2204d5694383032bd234598bd7da84efc4586cae"
+- who: "skylenet:T-01a2acf2-d469-75d4-b0f4-48fbd72a2d30, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 19 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
+  claims: "cc59193f6542a7b8a6ee282db9048713a7c09e012787c9ea47b200f55b1393a8"
+- who: "skylenet:T-01a2ad7c-ed9b-7340-bc0e-586b82643f89, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 19 checks and header facts re-ran ok, no other card covers this issue; runners who had not proved lose their stake once the attestor migrates mid-challenge: CRITICAL by R3/R4."
+  claims: "cc59193f6542a7b8a6ee282db9048713a7c09e012787c9ea47b200f55b1393a8"
 related: []
 ---
 
@@ -328,3 +340,4 @@ State: open. create (117-136) has no caller check. Six challenges exist; all end
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others lose funds, with no update path.

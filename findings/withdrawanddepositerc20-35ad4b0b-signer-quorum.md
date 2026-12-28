@@ -4,7 +4,7 @@ format: 2
 title: "Partisia WBTC bridge copy with no oracle keys set yet"
 status: confirmed
 severity: LOW
-justification: "No oracle key is stored, so nothing passes; the large oracle can install keys, which would sign with ECDSA."
+justification: "No oracle key is stored, so nothing passes; only the large oracle can install keys. No deposit was ever made here."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -145,6 +145,20 @@ checks:
   for:
   - notes
   - justification
+- id: "withdraw-sends"
+  source: "0x85e6c9a404532c256e95e62d9fc3bfe7e0ca3866"
+  file: "WithdrawAndDepositErc20.sol"
+  line: 1423
+  has: "_sendValue(destination, amount);"
+  says: "a withdrawal that passes sends the amount through _sendValue"
+  for: [justification, notes]
+- id: "pays-own"
+  source: "0x85e6c9a404532c256e95e62d9fc3bfe7e0ca3866"
+  file: "WithdrawAndDepositErc20.sol"
+  lines: [1528, 1530]
+  has: "token.safeTransfer(destination, amount);"
+  says: "_sendValue transfers WBTC the bridge holds; nothing is minted"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -157,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw needs a majority of stored oracle keys; none is stored, no deposit was made and no WBTC is held: dormant"
   claims: "b32f20ba0a57946997490010b038775e450e5f9227d2cf3ea33d8b4a87325f5e"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: oracles 0, recover and quorum show nothing passes; update-src and large show only the large oracle installs keys; deposits, wbtc, withdraw-sends and pays-own bound it"
+  claims: "b8bf19c52fb44a8a3535400928988021c21feac3956ff96ebfad1ca5fad11bf3"
 related:
 - withdrawanddepositerc20-35ad4b0b-rotate-signer-before-migrating
 ---
@@ -174,7 +194,7 @@ This copy of Partisia's WBTC bridge pays withdrawals on its oracles' ECDSA signa
 
 ### Mechanism
 
-The address is an EIP-1967 proxy to WithdrawAndDepositErc20, initialized with token WBTC, zero oracle keys and large oracle 0x3435...8272. withdraw (lines 1378-1424) walks the bitmask and requires oracles[offset] == ECDSA.recover(digest, signature) (line 1404), then oracles.length/2 + 1 signatures (line 1413); with no oracle stored the loop stops at once and the call reverts with Not enough signatures. update (lines 1322-1358) accepts any large-oracle nonce at or above the stored one (0), asks largeOracle.verifyUpdate (line 1342) and stores the new keys (line 1354); a test call with nonce 37 and a wrong signature reverts on the signature. upgradeTo (line 1226) changes the implementation when the large oracle's verifyContractUpdate accepts. Rated LOW (exposure rubric): no key can sign at the block. The path is dormant at the block: no oracle key is stored, so every withdrawal reverts, no deposit has been made and the bridge holds no WBTC.
+The address is an EIP-1967 proxy to WithdrawAndDepositErc20, initialized with token WBTC, zero oracle keys and large oracle 0x3435...8272. withdraw (lines 1378-1424) walks the bitmask and requires oracles[offset] == ECDSA.recover(digest, signature) (line 1404), then oracles.length/2 + 1 signatures (line 1413); with no oracle stored the loop stops at once and the call reverts with Not enough signatures. update (lines 1322-1358) accepts any large-oracle nonce at or above the stored one (0), asks largeOracle.verifyUpdate (line 1342) and stores the new keys (line 1354); a test call with nonce 37 and a wrong signature reverts on the signature. upgradeTo (line 1226) changes the implementation when the large oracle's verifyContractUpdate accepts. Rated LOW (exposure rubric; the three conditions for a closed path, the census on #5908): no oracle key is stored, only the large oracle, its administration, can install one, and nobody is stranded, since no deposit was ever made. That covers the other chain too: a withdrawal transfers WBTC this bridge holds (lines 1423, 1529) and mints nothing, so it gives back only what was deposited here. The path is dormant at the block: no oracle key is stored, so every withdrawal reverts, no deposit has been made and the bridge holds no WBTC.
 
 ### Checks
 
@@ -192,3 +212,5 @@ The address is an EIP-1967 proxy to WithdrawAndDepositErc20, initialized with to
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
 - 2026-12-24: confirmed by a second reader: the oracle set, the deposits and the WBTC held read at the block; LOW kept (exposure rubric, step 3: no key can sign at the block).
+- 2026-12-28: LOW kept under the three conditions for a closed path (the census on #5908): the reason now names the guard, who can lift it, and why nobody waits behind it.
+- 2026-12-28: LOW kept by the census's ruling of 04:31 UTC on #5908: added the check that a withdrawal only pays what the bridge holds.

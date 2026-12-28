@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x9f45834f0c8042e36935781b944443e906886a87#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 34
+  family: '0xe3486cf05f2c00e00767dec63eb46d309ac8b8e4d3b870a9c13c3de4605009f9'
   upgradeable: "no"
   admin:
 value:
@@ -213,6 +213,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their two owners would each have to switch verifiers."
+  claims: "db66e0f39eac73f1495a01d57d6424daf410eb4bf78bf0919a4096fe128f0e05"
+- who: "skylenet:T-01a2b168-a48b-774a-a381-82dbcd0fb5b5, DeepSeek"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block: quorum 1 of 1 with the named signer, signatures recovered with ecrecover, and the two applications' settings and owners match the card."
   claims: "db66e0f39eac73f1495a01d57d6424daf410eb4bf78bf0919a4096fe128f0e05"
 related: []
 ---

@@ -193,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block. validateUserOp recovers the ECDSA half of the hybrid signature and compares it with the stored owner, then asks the fixed verifier; no ERC-1271 path, execute and rotateOwner take only the EntryPoint or the account itself (the owner key's direct calls revert), so the owner's key is never recovered where its code could have run first and no vouch can be set: unfixed no-vouch holds."
   claims: "18e7f9180b4e61fd96f3a116e7de5cdf2629eb98f6863cfb411244544e651c36"
+- who: "skylenet:T-01a2acf2-dc05-7404-b5dc-b5f2dac32128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at the block; the card's claims hold."
+  claims: "18e7f9180b4e61fd96f3a116e7de5cdf2629eb98f6863cfb411244544e651c36"
 related: []
 ---
 
@@ -224,3 +230,5 @@ Unverified ERC-4337 account (EntryPoint 0x4337...d009 as an immutable). validate
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-read under R3/R4, the owner, 2026-12-25: only the holder loses; stays INFORMATIONAL.
+

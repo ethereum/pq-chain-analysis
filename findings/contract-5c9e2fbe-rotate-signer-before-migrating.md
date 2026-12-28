@@ -3,8 +3,8 @@ id: contract-5c9e2fbe-rotate-signer-before-migrating
 format: 2
 title: LayerZero verifier's signer must rotate before its account takes real code
 status: candidate
-severity: INFORMATIONAL
-justification: A transfer whose delivery is pending does not complete until the owner or keeper sets a new signer.
+severity: HIGH
+justification: A pending delivery does not complete until the owner or keeper sets a new signer; the sender loses without it.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -264,6 +264,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the stored signer, the owner's and keeper's replace call and the tokens' sole-verifier configs re-read at the block; the check runs in the keeper's delivery transaction, where the signer's code cannot run first"
   claims: "4dc28a647eb0fae23a372f7b546b3300267b1bff084b8d983e6ea604ca9013c1"
+- who: "skylenet:T-01a2ad7c-f654-72bb-9dea-84f2dfbda86e, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran at block 26,438,999: the stored signer's ECDSA signature gates END and MONEYBUTT deliveries and the owner or keeper replaces it in one call; the keeper sends verify, so no-vouch fits. HIGH under R3 holds."
+  claims: "18b01f5c6cab36cae8e8ba223767dd3465f0d966c733380b21f7dba4b30c909f"
 related: []
 ---
 
@@ -281,7 +287,7 @@ This LayerZero verifier approves END and MONEYBUTT messages on one signature of 
 
 ### Mechanism
 
-Unverified code (3,169 bytes), read from bytecode and calls. verify (0xe4641b24) hashes header, payload hash and chain id as an eth_sign message, recovers one signature with OpenZeppelin ECDSA (all remaining gas), compares it with dvnSigner (slot 1) and reverts 'DVN: invalid signature' otherwise; then it marks the message used and calls ReceiveUln302 (0xc02ab410, a constant). The forge check shows a plain account can submit; the keeper 0x624f273b sends the real ones (tx 0x475b035e, then delivery 0xe1d22f1d minting END). setDvnSigner (0x4aec8975) and setKeeper pass for the owner or the keeper and revert OwnableUnauthorizedAccount otherwise. END and MONEYBUTT name this verifier as their only required one with no optional ones for endpoint 30416 at the block. Under EIP-8151 a signer with real code no longer recovers; OZ ECDSA then reverts, so the message is not verified and delivery waits. A message not yet verified can be verified after the owner's or keeper's setDvnSigner restores it. The owner's rule of 2026-12-25 (R3) rates this HIGH: a pending delivery stays uncredited unless that setting, by a live admin or owner, revives it. Filed at INFORMATIONAL, the only rating the format rules in force give a notice, until #5305 merges; unfixed no-vouch: the check runs in the keeper's verify transaction, where the signer's code cannot have run first, and nobody other than the sender can warm the signer.
+Unverified code (3,169 bytes), read from bytecode and calls. verify (0xe4641b24) hashes header, payload hash and chain id as an eth_sign message, recovers one signature with OpenZeppelin ECDSA (all remaining gas), compares it with dvnSigner (slot 1) and reverts 'DVN: invalid signature' otherwise; then it marks the message used and calls ReceiveUln302 (0xc02ab410, a constant). The forge check shows a plain account can submit; the keeper 0x624f273b sends the real ones (tx 0x475b035e, then delivery 0xe1d22f1d minting END). setDvnSigner (0x4aec8975) and setKeeper pass for the owner or the keeper and revert OwnableUnauthorizedAccount otherwise. END and MONEYBUTT name this verifier as their only required one with no optional ones for endpoint 30416 at the block. Under EIP-8151 a signer with real code no longer recovers; OZ ECDSA then reverts, so the message is not verified and delivery waits. Rated HIGH (R3, the owner, 2026-12-25): a pending delivery stays uncredited unless that setting, by a live admin or owner, revives it; the sender loses without the update. Unfixed no-vouch: the check runs in the keeper's verify transaction, where the signer's code cannot have run first, and nobody other than the sender can warm the signer.
 
 ### Checks
 
@@ -302,3 +308,4 @@ Unverified code (3,169 bytes), read from bytecode and calls. verify (0xe4641b24)
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-25: reviewed again and rewritten from checks that were re-run.
+- 2026-12-25: re-rated INFORMATIONAL to HIGH (R3, the owner, 2026-12-25): the sender loses its pending delivery without the update.

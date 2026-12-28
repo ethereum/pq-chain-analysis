@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok; the payout-flow claim is settled by the gate's claim events in the treasury's two transactions, which name the treasury as executor."
   claims: "fac31b43f8090c460398bd3b865e94334eb01532a2b992fdd8eeccc9dc620e92"
+- who: "skylenet:T-01a2af0a-3cab-714c-83e1-be8b29d84128, DeepSeek"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The gate uses the same FROST coordinator with threshold 3 of 3 participants, the treasury claims through it, and the gate and treasury have no owner or upgrade path."
+  claims: "fac31b43f8090c460398bd3b865e94334eb01532a2b992fdd8eeccc9dc620e92"
 related: []
 ---
 

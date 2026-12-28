@@ -3,8 +3,8 @@ id: contract-17e410df-rotate-signer-before-migrating
 format: 2
 title: Dola receiver deliveries stop if Wormhole guardians take real code
 status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the verifier is fixed in the code.
+severity: HIGH
+justification: "If seven guardians' accounts take real code, withdrawals lock for good, unless Dola registers a new spender first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -30,10 +30,10 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: Deploy a successor before any Wormhole guardian account takes real code; this contract cannot change its verifier.
+action: "Dola: register a spender that needs no guardian on the pool, by governance message, before seven guardians' accounts take real code."
 evidence_level: bytecode
 sources:
-- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
@@ -44,9 +44,31 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the decompiled path verifies its messages through Wormhole core, whose 13-of-19 guardian ECDSA quorum anyone submits; no direct setter replaces that verifier, so users cannot make migrated guardians vouch (third-party); seven migrations stop the path; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
   claims: "9f306e42e8b5ba889cea2f96521847546eb93a8f263754ba07d1130fda1be63f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-25
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH on reading: pool users lose unless Dola registers another spender by a guardian-signed message first (gov-register, pool-register, spender-only). Card corrected. Checks re-ran."
+  claims: "10422371279fa6bb232863adca8ae7daf911f14ee384bba381c300d25ed166f8"
 related: []
 unfixed: third-party
 checks:
+- id: rotate
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  line: 79
+  has: function submitNewGuardianSet(bytes memory _vm) public {
+  says: the Wormhole core installs a new guardian set from a governance message
+  for: [notes]
+- id: current-only
+  source: '0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0'
+  file: /contracts/Governance.sol
+  lines:
+  - 197
+  - 199
+  has: if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {
+  says: a governance message must be signed by the current guardian set
+  for: [notes]
 - id: core
   call: '0x17e410df2f4c54785d05b18bb58a312047620bf9'
   fn: wormhole()(address)
@@ -118,11 +140,45 @@ checks:
   for:
   - what
   - notes
+- id: "calls-core"
+  bytecode: "0x17e410df2f4c54785d05b18bb58a312047620bf9"
+  has: "0xc0fd8bde"
+  says: "the code calls the core bridge's parseAndVerifyVM"
+  for: [what, notes]
+- id: "gov-register"
+  selector: "0x17e410df2f4c54785d05b18bb58a312047620bf9"
+  fn: "registerSpender(bytes)"
+  says: "a governance message can add a spender to the pool"
+  for: [what, justification, action, notes]
+- id: "gov-delete"
+  selector: "0x17e410df2f4c54785d05b18bb58a312047620bf9"
+  fn: "deleteSpender(bytes)"
+  says: "a governance message can delete a spender"
+  for: [notes]
+- id: "pool-register"
+  selector: "0xaa8b23b45cb51ce8f49d7757ff27ba397d05b6fc"
+  fn: "registerSpender(address)"
+  says: "the pool lets a spender register another one"
+  for: [what, justification, action, notes]
+- id: "spender-now"
+  call: "0xaa8b23b45cb51ce8f49d7757ff27ba397d05b6fc"
+  fn: "allSpenders(uint256)(address)"
+  args: ["0"]
+  is: "0x17e410df2f4c54785d05b18bb58a312047620bf9"
+  says: "this adapter is the pool's first spender"
+  for: [what, justification, notes]
+- id: "spender-only"
+  call: "0xaa8b23b45cb51ce8f49d7757ff27ba397d05b6fc"
+  fn: "allSpenders(uint256)(address)"
+  args: ["1"]
+  reverts: true
+  says: "the pool has no second spender"
+  for: [justification, notes]
 ---
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. The Wormhole verifier is fixed in the code.
+This adapter pays withdrawals from Dola's pool when a Wormhole message asks for them. The relayer can't make a guardian vouch, so once seven of the 19 guardians' accounts take real code, no message passes, not even one that admits a new adapter. Users' money in the pool then locks.
 
 ## Evidence
 
@@ -134,7 +190,9 @@ This contract verifies Wormhole messages before it acts. Relayers submit the gua
 
 ### Mechanism
 
-The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The Wormhole verifier is fixed in the code. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
+Users of the pool lose. registerSpender passes a governance message on to the pool, whose only spender is this adapter. That message needs the guardians' signatures too, so it works only before seven of them migrate.
+
+The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The Wormhole verifier is fixed in the code. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum. The update is a guardian-set upgrade in the Wormhole core (submitNewGuardianSet), signed by the current set's 13-of-19 quorum: one guardian migrating leaves 18 of 19, enough for 13.
 
 ### Checks
 
@@ -146,3 +204,5 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed from the decompiled path; corrected the face to the 13-of-19 quorum (seven migrated guardians stop it).
+- 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: the guardians replace their keys by a 13-of-19 guardian-set upgrade.
+- 2026-12-25: #5360 (second reader): The card now says who loses. HIGH stands without the guardians' own vote: Dola's own registerSpender message prevents it, if made in time.
