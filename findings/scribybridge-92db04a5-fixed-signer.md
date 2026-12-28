@@ -2,7 +2,7 @@
 id: scribybridge-92db04a5-fixed-signer
 format: 2
 title: Bridge deposits lock for good once one fixed cosigner's account takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Refunds need a cosigner fixed in the code; users can't make it vouch, and nobody can replace it."
 category: migration-notice
@@ -95,7 +95,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bd51-1456-749d-95db-52eea9b75d1c, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: refund/markSent require immutable cosigner ECDSA; release only attester+verifier from outstanding; no admin path pays pending; no requests yet."
+  claims: "a518cc32a4a2a737e235c2ebe03e8d1c4b1c755de16bc8a1a3d4b0b45f3d8bcc"
 related: []
 ---
 

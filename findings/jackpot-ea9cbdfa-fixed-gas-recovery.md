@@ -2,7 +2,7 @@
 id: jackpot-ea9cbdfa-fixed-gas-recovery
 format: 2
 title: Jackpot players wait on Oraclize warming its proof signers
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The proof check has 3,000 gas; only Oraclize sends the callback, so players cannot warm the proof
   signers.
@@ -188,7 +188,13 @@ sources:
   verdict: reported
   rating: MEDIUM
   pattern: PQ-14
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bd51-1456-749d-95db-52eea9b75d1c, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed 3,000-gas proof ecrecover; callback sender only Oraclize, failed proof reverts, only success branch pays, senders silent."
+  claims: "d04db2c62265d0adb66d44db6140e642f417a15934a98ad6475cfc1e33d8c22d"
 related:
 - jackpot-06583160-fixed-gas-recovery
 ---
