@@ -2,7 +2,7 @@
 id: hqstaking-07044291-signer-upgrade-only
 format: 2
 title: 'Staked tokens lock if HQStaking''s signer takes real code'
-status: candidate
+status: confirmed
 severity: HIGH
 justification: 'If the signer takes real code, users can''t unstake their tokens or make it vouch; only the live admin''s upgrade helps.'
 category: migration-notice
@@ -355,6 +355,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, codex: HQStaking source and pinned checks confirm an ECDSA-only stored signer, no signer setter, and a live admin upgrade path; no duplicate is filed."
   claims: "ab1c655b9022195290e98982fd89ff3098ab6488fa94bcc55ab045aa7386e75d"
+- who: "skylenet:T-01a2bde8-f984-75f4-bfa1-181262737cc4, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: stake/unstake recover stored signer 0xa46e\u20263a19 with no setter/ERC-1271; admin 0xa9ea\u20264e84 can upgrade, adminWithdraw pays only itself."
+  claims: "c804512c8625457937e97a7679ee4da117e1c1eefe9e386c790cf67d8fd03db7"
 related: []
 ---
 
