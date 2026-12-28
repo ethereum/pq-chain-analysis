@@ -1,10 +1,10 @@
 ---
 id: contract-a3d4d7df-rotate-signer-before-migrating
 format: 2
-title: Option chains cannot expire if their stored signer takes real code
+title: "Option traders' margin locks for good if the settling key takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: The option chain's stored signer must rotate before its account takes real code; no function replaces it.
+severity: CRITICAL
+justification: "Only one stored key's signature settles an option and frees traders' margin, and nothing can replace it."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -29,9 +29,9 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Replace the option chain before its stored signer's account takes real code; no function changes the stored address.
+action: "Tell traders to close their positions, and move new options to a contract whose settling key can be replaced."
 evidence_level: source
 sources:
 - who: "skylenet:T-01a29634-496c-75e5-a034-31ba47e729d3, DeepSeek"
@@ -64,7 +64,6 @@ checks:
   fn: orderMatch(uint256,uint256,uint256,int256,uint256,uint256,address,uint8,bytes32,bytes32,int256)
   says: the code has orderMatch
   for:
-  - evidence-2
   - notes
 - id: expire-recover
   bytecode: '0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26'
@@ -79,7 +78,6 @@ checks:
   has: '600160a060020a038a169360019360808181019492939183900301908290866161da5a03f11561000257505060405151600160a060020a031614'
   says: orderMatch recovers the signer with ecrecover and compares it with the address named in the call
   for:
-  - evidence-2
   - notes
 - id: chain0-signer
   storage: '0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26'
@@ -88,12 +86,11 @@ checks:
   says: option chain 0 stores 0x6fde387a as its signer
   for:
   - what
-  - evidence-3
-- id: chain0-id
+- id: chain0-options
   storage: '0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26'
   slot: '0xad3228b676f7d3cd4284a5443f17f1962b36e491b30a40b2405849e597ba5fbc'
   is: '0x000000000000000000000000000000000000000000000000000000000000000a'
-  says: option chain 0 has id 10
+  says: option chain 0 has ten options
   for:
   - notes
 - id: chain0-expired
@@ -117,7 +114,6 @@ checks:
   says: option chain 0's stored signer has no code
   for:
   - what
-  - evidence-3
 - id: signer-nonce
   nonce: '0x6fde387af081c37d9ffa762b49d340e6ae213395'
   is: 0
@@ -151,7 +147,6 @@ checks:
   is: 23
   says: the order signer in the sample transaction is a registered account
   for:
-  - evidence-2
   - notes
 - id: order-tx
   tx: '0x4f7a1641fffa2b969d9c1f467d720544c82128bb0d1f4a40a6b2b2fa1af7d009'
@@ -159,7 +154,6 @@ checks:
   ok: true
   says: an orderMatch call succeeded and recovered the order signer
   for:
-  - evidence-2
   - what
 - id: no-upgrade
   selector: '0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26'
@@ -197,6 +191,31 @@ checks:
   says: a user can withdraw only the funds its open positions can't lose
   for:
   - notes
+- id: withdraw-src
+  source: '0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26'
+  file: Etheropt.sol
+  line: 68
+  has: "if (int(amount)<=getFunds(msg.sender, true) && int(amount)>0) {"
+  says: a withdrawal pays only the funds that open positions can't lose
+  for: [what, evidence-2, justification]
+- id: no-overwrite
+  source: '0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26'
+  file: Etheropt.sol
+  line: 216
+  has: "if (optionChains[i].expired==true || optionChains[i].numPositions==0 || optionChains[i].numOptions==0) {"
+  says: a new chain takes a slot only from a chain that is settled or has no positions or options
+  for: [what, evidence-3, justification, action]
+- id: margin-eth
+  source: '0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26'
+  file: Etheropt.sol
+  line: 57
+  has: "accounts[accountIDs[msg.sender]].capital += int(msg.value);"
+  says: margin is ETH sent to addFunds
+  for: [what]
+- id: margin-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/f78538d296d0acbc2a90ee9254adb9b41c46430a/etheropt-margin/README.md'
+  says: "a run at the block: only the stored key's signature or a trade another user signs frees the margin"
+  for: [what, justification, notes]
 - id: impl-slot
   storage: '0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
@@ -209,34 +228,36 @@ checks:
 
 ## What happens
 
-An options market. expire checks a signature against the address stored in the option chain; if that signer's account takes real code, the signature stops recovering and the chain cannot be expired. The contract is not upgradeable and no function changes an existing chain's stored address.
+Traders deposit ETH here as margin for options. Only a signature from the key stored with an option chain settles their positions and frees that margin. If the key's account takes real code, it locks for good, unless the other side agrees to a closing trade. Nothing can replace the key.
 
 ## Evidence
 
-- [Contract](https://etherscan.io/address/0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26#code) recovers the signer with ecrecover in expire and requires it to equal the option chain's stored address.
-- [Transaction](https://etherscan.io/tx/0x4f7a1641fffa2b969d9c1f467d720544c82128bb0d1f4a40a6b2b2fa1af7d009) called orderMatch directly and recovered the order signer named in the call.
-- [Option chain](https://etherscan.io/address/0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26#code) stores its ETH/USD signer and is not yet expired.
+- [expire](https://etherscan.io/address/0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26#code) (line 160) settles positions only when ECDSA recovers the chain's stored address; anyone can send it.
+- [withdrawFunds](https://etherscan.io/address/0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26#code) (line 68) pays out only what open positions can't lose, so their margin stays until they are settled.
+- [addOptionChain](https://etherscan.io/address/0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26#code) (line 216) can't overwrite a chain with open positions; no other function writes the stored address.
 
 ## Reviewer notes
 
 ### Mechanism
 
-This contract is an options market (2018, 9,015 bytes; first read from bytecode, now verified as Etheropt). expire(uint256,uint256,uint8,bytes32,bytes32,bytes32) (selector 0x03cf4fd6) reads optionChains[arg1] (mapping at slot 0, key keccak256(arg1, 0)): it requires field8 & 0xff == 0 (not expired) and field7 == arg0, then builds a digest over field4 and arg5, recovers the signer with ecrecover and requires it to equal field5 (the stored address), then marks the chain expired. The ETH/USD chain (id 0) stores 0x6fde387a in field 5, field7 = 10 and field8 = 0; chain 1 stores the market maker 0xa2b1875b in field 5 and field8 = 0. addOptionChain (0x7d380265) is the only function that writes field 5, when it adds a new chain; no function changes field 5 of an existing chain, and the contract has no DELEGATECALL or upgrade selector. Under EIP-8151 the recovery returns no address for an account with real code, so the stored signer's expire signature stops recovering and the chain cannot be expired; the stored signer can vouch in the transaction that calls expire (the amended text), and the holder can avoid migrating first. The contract also checks an order signature in orderMatch (selector 0x6b1cb549) against the address named in the call (arg6): the sample transaction is such a call, and changing arg6 makes the call a no-op (no state change). That is a separate signed path (PQ-16);
+An options market, verified as Etheropt; not upgradeable. addFunds (55-64) credits ETH, the only margin it takes; there is no token path. orderMatch (247-264) opens positions between the caller and the signer of an order. getFunds (75-85) lowers a user's available funds by the most its unsettled positions can lose, and withdrawFunds (66-73) pays only what is available. expire (158-184) credits each account's result and marks its position settled, but only when ecrecover returns ethAddr, the address stored with the chain. addOptionChain (210-238) is the only function that writes ethAddr, and it reuses a slot only when that chain is settled, empty or without positions. No owner, admin, deadline or refund exists.
+
+Under EIP-8151 a key whose account has real code recovers nothing, so expire does nothing. Anyone sends expire with the key's signature; traders can't make that key vouch: unfixed third-party (patterns.md PQ-17). The one other way out is an opposite trade, which needs another user's consent, so it can't be counted on.
+
+Run at the block with two test users who deposit 10 ETH each and trade one option of chain 0: 6 ETH stay available. An expire signed by another key changes nothing, and a withdrawal of 10 pays nothing. Signed by the stored key (a test key in its slot), it frees the margin less the loss. An opposite trade frees it too.
+
+CRITICAL: users' margin locks with no update path (AGENTS.md, the protocol-change table). What the contract holds doesn't change the rating: 34 wei at the block.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 9,015 bytes; not a proxy; no DELEGATECALL and no upgrade selector; verified since the first reading.
 - Ruled out: a proxy or upgrade path: the EIP-1967 implementation slot is empty, and no upgradeTo or upgradeToAndCall selector is present.
 - Ruled out: a setter for an existing chain's stored signer: addOptionChain writes field 5 only when it adds a new chain; no other function writes it.
-- Live path: the ETH/USD chain is not expired (field8 = 0), its field7 is 10, and its stored signer 0x6fde387a is an EOA with no code and nonce 0; chain 1's stored signer 0xa2b1875b is also an EOA.
-- The sample orderMatch transaction changed storage at the pre-transaction state; changing the signer address named in the call to another address makes the call change nothing (the signature check fails and the function returns without reverting).
-
-### Questions
-
-- Should this be rated for money deposited later? A user's margin behind an open position is freed only when expire settles the chain (withdrawFunds pays out only what open positions can't lose), and anyone can send expire. The contract holds no ETH at the block.
+- Live path: chain 0 is not settled (its flag is 0), and its stored signer 0x6fde387a and chain 1's 0xa2b1875b are accounts without code.
+- Ruled out: another exit for the trader alone: withdrawFunds is the only function that sends ETH, and no function settles a position without the signature.
 
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-21: action named in no-upgrade and no-upgrade2: with no upgrade path, replacing the chain is the only way to change the stored address.
-- 2026-12-28: re-read for #6132: no function changes the signer of a listed option chain, and nothing upgrades the code. Moved from `fixed/` to `triage/`.
+- 2026-12-28: re-read for #6132: no function changes the signer of a listed option chain, and nothing upgrades the code. Moved from `fixed/` to `triage/`, INFORMATIONAL to CRITICAL: traders' margin locks with no update path (the protocol-change table).
