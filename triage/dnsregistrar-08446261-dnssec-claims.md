@@ -13,10 +13,10 @@ as_of: 2026-12-27
 block: 26722000
 contract:
   address: "0x084462610a20efbdb686b30fe587eca0e234d2ef"
-  name: "DNSRegistrar"
+  name:
   project: ens
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x084462610a20efbdb686b30fe587eca0e234d2ef#code
   proxy_of:
   copies: 1
@@ -33,7 +33,7 @@ activity:
 impact: funds-loss
 action: Prepare a vote to switch off the RSA and P-256 verifiers, and move DNS claims to an oracle that can take
   post-quantum keys.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: com-node
   call: '0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e'
@@ -73,7 +73,7 @@ checks:
   - what
   - evidence-1
 - id: oracle-immutable
-  source: '0x084462610a20efbdb686b30fe587eca0e234d2ef'
+  source: '0x941de2288fa17886fd5e0dce9341954612c90aef'
   file: contracts/dnsregistrar/DNSRegistrar.sol
   line: 32
   has: DNSSEC public immutable oracle;
@@ -81,7 +81,7 @@ checks:
   for:
   - notes
 - id: verify-call
-  source: '0x084462610a20efbdb686b30fe587eca0e234d2ef'
+  source: '0x941de2288fa17886fd5e0dce9341954612c90aef'
   file: contracts/dnsregistrar/DNSRegistrar.sol
   line: 156
   has: RRUtils.SignedSet[] memory sss = oracle.verifyRRSetNow(input);
@@ -90,7 +90,7 @@ checks:
   - what
   - evidence-1
 - id: set-owner
-  source: '0x084462610a20efbdb686b30fe587eca0e234d2ef'
+  source: '0x941de2288fa17886fd5e0dce9341954612c90aef'
   file: contracts/dnsregistrar/DNSRegistrar.sol
   line: 89
   has: ens.setSubnodeOwner(rootNode, labelHash, addr);
@@ -99,7 +99,7 @@ checks:
   - what
   - evidence-1
 - id: public-suffix
-  source: '0x084462610a20efbdb686b30fe587eca0e234d2ef'
+  source: '0x941de2288fa17886fd5e0dce9341954612c90aef'
   file: contracts/dnsregistrar/DNSRegistrar.sol
   line: 218
   has: if (!suffixes.isPublicSuffix(domain)) {
@@ -108,7 +108,7 @@ checks:
   - what
   - notes
 - id: owner-record
-  source: '0x084462610a20efbdb686b30fe587eca0e234d2ef'
+  source: '0x941de2288fa17886fd5e0dce9341954612c90aef'
   file: contracts/dnsregistrar/DNSClaimChecker.sol
   line: 87
   has: if (str.readUint32(idx) != 0x613d3078) return (address(0x0), false);
@@ -254,12 +254,22 @@ checks:
   for:
   - justification
 - id: team-line
-  source: '0x084462610a20efbdb686b30fe587eca0e234d2ef'
+  source: '0x941de2288fa17886fd5e0dce9341954612c90aef'
   file: contracts/dnsregistrar/DNSRegistrar.sol
   line: 17
   has: /// @dev An ENS registrar that allows the owner of a DNS name to claim the
   says: the verified source calls it an ENS registrar
   for: [project]
+- id: same-meta
+  bytecode: '0x084462610a20efbdb686b30fe587eca0e234d2ef'
+  has: 'a264697066735822122040ad41767b36f92e4f981ebaccbbd79247feb321d9f04e88c01ee862f00d897864736f6c634300081a0033'
+  says: this address's code ends in the compiler metadata hash of the verified twin's source
+  for: [what, evidence-1, notes]
+- id: twin-meta
+  bytecode: '0x941de2288fa17886fd5e0dce9341954612c90aef'
+  has: 'a264697066735822122040ad41767b36f92e4f981ebaccbbd79247feb321d9f04e88c01ee862f00d897864736f6c634300081a0033'
+  says: the verified twin 0x941de228 carries the same metadata hash, so both compile from one source
+  for: [what, evidence-1, notes]
 sources:
 - who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
   date: 2026-12-27
@@ -277,7 +287,7 @@ This registrar, which now holds ENS's DNS top-level nodes such as com, sets the 
 
 ## Evidence
 
-- [proveAndClaim](https://etherscan.io/address/0x084462610a20efbdb686b30fe587eca0e234d2ef#code) has the oracle verify the DNSSEC chain, then sets the name's ENS owner to the address in its TXT record.
+- [proveAndClaim](https://etherscan.io/address/0x941de2288fa17886fd5e0dce9341954612c90aef#code), in the verified source of the same code, has the oracle verify the DNSSEC chain, then sets the name's ENS owner to the address in its TXT record.
 - The [oracle](https://etherscan.io/address/0x668ad4467129d49ecbe6274d95197797c0e262aa#readContract) verifies RSA (SHA-1 and SHA-256) and P-256 signatures and SHA-1 digests; it has no post-quantum algorithm.
 - The [ENS registry](https://etherscan.io/address/0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e#readContract) gives this registrar the com node, and the ENS Root lets it take top-level nodes.
 
@@ -294,16 +304,17 @@ proveAndClaim (line 81) calls _claim, which has the oracle verify the RRset chai
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,722,000: no answer
-- Routescan for 0x084462610a20efbdb686b30fe587eca0e234d2ef: verified, name DNSRegistrar
+- Source: Etherscan holds this address only as a Similar Match of 0x941de2288fa17886fd5e0dce9341954612c90aef, and Sourcify has nothing, so the code is bytecode and the source checks cite the twin. Both codes end in the same compiler metadata hash (same-meta, twin-meta); they differ in addresses set at deployment, such as the resolver.
 - value at block 26,722,000: 0.00 ETH + 0 priced tokens = $0
 - The registry gave this registrar more than 100 top-level nodes at blocks 26,591,096 and 26,591,112 (its NewOwner logs under the root node), after the earlier registrar's entry was pinned; the earlier registrar is no longer a Root controller.
 - The oracle has algorithms 5, 7, 8 and 13 and digests 1 (SHA-1) and 2 (SHA-256) at the block; its trust anchors are the root DS records of key tags 20326 and 38696, and its owner can replace them, unlike the earlier oracle's.
 - Who can act through the timelock: the ENS governor holds its proposer role and address 0 its executor role. Run on a fork of block 26,722,000: the governor schedules setAlgorithm(8, 0) on the oracle, two days pass, an ordinary account executes it, and algorithms(8) then reads 0. A switch-off is a DAO vote.
 - The RSA verifiers set no minimum modulus size beyond the PKCS#1 padding, as on the earlier oracle (same verifier contracts).
 - 11 Claim logs from block 26,591,096 to the block, for 10 owners.
-- Project: the verified source is ENS's dnsregistrar code, and the ENS registry assigns this contract the top-level nodes.
+- Project: the verified source of the same code is ENS's dnsregistrar code, and the ENS registry assigns this contract the top-level nodes.
 
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26722000.
 - 2026-12-27: judgment written for issue #5839. MEDIUM proposed (steps 2-3: the oracle's owner is the DAO timelock, and a passed vote reaches it, as the fork run shows).
+- 2026-12-28: name left empty and code set to bytecode, since only a Similar Match holds the source; source checks moved to the twin 0x941de228 (#5848).
