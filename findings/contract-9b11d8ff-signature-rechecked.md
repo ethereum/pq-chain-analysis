@@ -2,7 +2,7 @@
 id: contract-9b11d8ff-signature-rechecked
 format: 2
 title: 'Channel user cannot get its DAI out if the hub''s account takes real code'
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: 'No update path: the user relies on the hub''s signatures for the DAI it paid in, and the hub can void them by migrating.'
 category: voided-by-migration
@@ -210,19 +210,12 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2a34b-9375-727a-83da-89f3f105e675, Amazon Ergo"
+- who: "skylenet:T-01a2a245-62ad-7596-b9cc-9ec9b434cab8"
   date: 2026-12-23
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The user's returned 0.5831 DAI can only leave through execTransaction with both owners' signatures; the dispute path pays through it too, and neither the owners nor the proxy can change."
-  claims: "10ebb88c1cda210e4dcaca59d48ce7854a147bdf3c0bc2578139c67623e48fb5"
-- who: "skylenet:T-01a2a34b-9375-727a-83da-89f3f105e675, Amazon Ergo"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The user's returned 0.5831 DAI can only leave through execTransaction with both owners' signatures; the dispute path pays through it too, and neither the owners nor the proxy can change."
-  claims: "4f8056fa828e76754ca292cb0f299e5c0f07630891a24284f4fd1971ca6ecd04"
+  verdict: reported
+  pattern: PQ-15
+reviews: []
 related:
 - contract-635f7d62-signature-rechecked
 ---
