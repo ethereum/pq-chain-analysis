@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (46-47) pays on one listed signer's ecrecover; addSigner onlySigner, renounce removes caller only; owner has only withdrawETH; two signers' handover route is the fix"
   claims: "f8b8143728c480e8842726a849e01b3a95b7225cf27ddf36c8b77dc6586ab5bc"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover and test-signer show one listed signer's ecrecover pays a withdrawal; add-gate and owner-eth show only signers change the list and the owner moves no token; runs at 8ae11e67 and f5aadfad show both signers' handover paying out all MINTYS and the one-time key's code check refusing a swapped account: MEDIUM, and the action names that check."
+  claims: "83d8b18355b3739bb0d0680a43893e90fe9cd1860d8215af3dd7dc4a95dcb1c4"
 related:
 - tokenbridge-884edd76-rotate-signer-before-migrating
 ---
