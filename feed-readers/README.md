@@ -27,7 +27,7 @@ A reader that calls a feed only through `eth_call` and gets its address some oth
 | `mergedadapterwithoutroundssfrxethethv1-8183e211` | None found. It has never stored a price, so nothing can rely on one. |
 | `mergedadapterwithroundsethplusethv1-9cf19d28` | None found. It has never stored a price, so nothing can rely on one. |
 | `mergedadapterwithroundspufethethv1-76a495b0` | Two Morpho oracles (0x7a5628d0, 0x0bc6fae2), Venus's price oracle 0x0fc8001b and 18 other price contracts; borrowers can repay and leave, and lenders can withdraw, without this price. |
-| `noerrakmsrecoveryverifier-23a8425c` | Noerra agent accounts, seven in all, such as 0xf9cfffb4; an account's owner takes the money out by its own timed withdrawal (executeOwnerWithdrawal), without this verifier. |
+| `noerrakmsrecoveryverifier-23a8425c` | Seven contracts hold its address: five Noerra agent accounts, such as 0xf9cfffb4, their registry 0xc661429b and 0xcc60427b. Each of the five has the owner's own timed withdrawal in its code (executeOwnerWithdrawal), without this verifier; the other two hold no USDC. |
 | `noerrakmsrecoveryverifier-bc228567` | Noerra agent accounts, nine in all, such as 0x8a00591b; an account's owner takes the money out by its own timed withdrawal (executeOwnerWithdrawal), without this verifier. |
 | `posalightclient-f46349a3` | DarwiniaMessageVerifier 0x16328222, for the lane 0x4e210866; the token bridge behind that lane has moved to a newer one. |
 | `pricefeedsadapterangleethv2-5beefefe` | The price feed 0xe8482324. The feed keeps its last price, and its updates had already stopped, so a key's move changes nothing for a reader. |
