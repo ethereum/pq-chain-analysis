@@ -313,4 +313,4 @@ Rated HIGH: people who did nothing would have funds locked for good, and a live 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ and re-rated from INFORMATIONAL to HIGH: the sender isn't the signers' operator and the vault's holders lose (#5973).
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: the sender isn't the signers' operator and the vault's holders lose (#5973).
