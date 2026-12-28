@@ -4,7 +4,7 @@ format: 2
 title: Celestia root bridge trusts validator signatures a quantum computer could forge
 status: confirmed
 severity: LOW
-justification: Forged Ed25519 votes give an honest proof of false Celestia roots; the guardian can freeze the dormant contract.
+justification: "Only approved relayers bring headers in, and the guardian can name a post-quantum account as one (setRelayerApproval)."
 category: quantum-exposure
 pattern: PQ-27
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Freeze the contract, since it no longer receives updates and its signers' keys cannot be made post-quantum here.
+action: "Approve a post-quantum account as the only relayer with setRelayerApproval, and keep the relayer check switched on."
 evidence_level: source
 checks:
 - id: program-key
@@ -56,20 +56,14 @@ checks:
   line: 118
   has: 'function updateProgramVkey(bytes32 _programVkey) external onlyGuardian {'
   says: the guardian can replace the program key
-  for:
-  - action
-  - justification
-  - evidence-3
+  for: [notes]
 - id: guardian-freeze
   source: '0x46ebfc399d3913bb9b99e73675722417f9c5d416'
   file: src/SP1Blobstream.sol
   line: 102
   has: 'function updateFreeze(bool _freeze) external onlyGuardian {'
   says: the guardian can freeze the contract, which stops new header ranges
-  for:
-  - evidence-3
-  - action
-  - justification
+  for: [notes]
 - id: guardian
   call: '0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae'
   fn: hasRole(bytes32,address)(bool)
@@ -78,9 +72,7 @@ checks:
   - '0x8bf34d8df1ef0a8a7f27fc587202848e528018e6'
   is: true
   says: the Safe 0x8bf34d8d holds the guardian role
-  for:
-  - admin
-  - justification
+  for: [admin, justification, evidence-3, action, notes]
 - id: timelock
   call: '0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae'
   fn: hasRole(bytes32,address)(bool)
@@ -123,16 +115,14 @@ checks:
   fn: frozen()(bool)
   is: false
   says: the contract is not frozen, so a new proof is still accepted
-  for:
-  - notes
-  - what
+  for: [notes]
 - id: stopped
   call: '0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae'
   fn: latestBlock()(uint64)
   at: 25921711
   is: 13814400
   says: the last recorded Celestia block was already 13,814,400 right after the last header commit, at block 25,921,711
-  for: [what, notes]
+  for: [notes]
 - id: only-forward
   source: '0x46ebfc399d3913bb9b99e73675722417f9c5d416'
   file: src/SP1Blobstream.sol
@@ -140,6 +130,107 @@ checks:
   has: 'if (po.targetBlock <= latestBlock || po.targetBlock - latestBlock > DATA_COMMITMENT_MAX) {'
   says: a header commit must move latestBlock forward, so an unchanged value means no commit since
   for: [what, notes]
+- id: gate-on
+  call: "0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae"
+  fn: "checkRelayer()(bool)"
+  is: true
+  says: "the contract takes headers only from approved relayers: the relayer check is on"
+  for: [what, evidence-3, justification, action, notes]
+- id: gate-refuses
+  call: "0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae"
+  data: "0x8455a3cf0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "0x33eb1cdb"
+  says: "commitHeaderRange from an account that is not approved is refused with RelayerNotApproved()"
+  for: [what, justification, notes]
+- id: gate-source
+  source: "0x46ebfc399d3913bb9b99e73675722417f9c5d416"
+  file: "src/SP1Blobstream.sol"
+  lines: [75, 80]
+  has: "if (checkRelayer && !approvedRelayers[msg.sender]) {"
+  says: "the modifier refuses every other caller while the check is on"
+  for: [notes]
+- id: relayer
+  call: "0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae"
+  fn: "approvedRelayers(address)(bool)"
+  args: ["0x9c0b0dbbae8a976ceea8c2a96f6d00c53839afdc"]
+  is: true
+  says: "this account is an approved relayer"
+  for: [what, evidence-3, notes]
+- id: relayer-plain
+  code: "0x9c0b0dbbae8a976ceea8c2a96f6d00c53839afdc"
+  is: "empty"
+  says: "it has no code"
+  for: [what, notes]
+- id: relayer-key
+  nonce: "0x9c0b0dbbae8a976ceea8c2a96f6d00c53839afdc"
+  min: 14527
+  says: "it has sent transactions, so its public key is known"
+  for: [what, notes]
+- id: approve
+  call: "0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae"
+  data: "0xf62ac70f00000000000000000000000022222222222222222222222222222222222222220000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x8bf34d8df1ef0a8a7f27fc587202848e528018e6"
+  is: "0x"
+  says: "the guardian can approve another account as relayer"
+  for: [what, evidence-3, justification, action, notes]
+- id: remove
+  call: "0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae"
+  data: "0xf62ac70f0000000000000000000000009c0b0dbbae8a976ceea8c2a96f6d00c53839afdc0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x8bf34d8df1ef0a8a7f27fc587202848e528018e6"
+  is: "0x"
+  says: "and take the present one out"
+  for: [action, notes]
+- id: approve-stranger
+  call: "0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae"
+  data: "0xf62ac70f00000000000000000000000022222222222222222222222222222222222222220000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "0xea79172d"
+  says: "another account cannot approve a relayer"
+  for: [justification, notes]
+- id: gate-off-stranger
+  call: "0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae"
+  data: "0x20986ce60000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "0xea79172d"
+  says: "nor switch the relayer check off"
+  for: [justification, notes]
+- id: guardian-grants
+  logs: "0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae"
+  topic: "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d"
+  topics: ["0x55435dd261a4b9b3364963f7738a7a662ad9c84396d64be3365284bb7f0a5041"]
+  from: 20027685
+  to: 20027685
+  count: 1
+  says: "the guardian role was granted once, to that Safe, when the contract was set up"
+  for: [notes]
+- id: guardian-safe
+  call: "0x8bf34d8df1ef0a8a7f27fc587202848e528018e6"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "the guardian is a Safe that needs 4 signatures"
+  for: [evidence-3, notes]
+- id: entry-commit
+  source: "0x46ebfc399d3913bb9b99e73675722417f9c5d416"
+  file: "src/SP1Blobstream.sol"
+  lines: [136, 139]
+  has: "onlyApprovedRelayer"
+  says: "commitHeaderRange, the one function that takes a proof, carries that modifier"
+  for: [justification, notes]
+- id: entry-genesis
+  source: "0x46ebfc399d3913bb9b99e73675722417f9c5d416"
+  file: "src/SP1Blobstream.sol"
+  line: 107
+  has: "function updateGenesisState(uint32 _height, bytes32 _header) external onlyGuardian {"
+  says: "the only other function that stores a header is the guardian's"
+  for: [justification, notes]
+- id: gate-setter
+  source: "0x46ebfc399d3913bb9b99e73675722417f9c5d416"
+  file: "src/SP1Blobstream.sol"
+  line: 128
+  has: "function setCheckRelayer(bool _checkRelayer) external onlyGuardian {"
+  says: "the relayer check is the guardian's to switch"
+  for: [justification, notes]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -158,19 +249,21 @@ related:
 
 ## What happens
 
-This contract records Celestia data roots when an SP1 proof shows that Celestia's validators signed the headers. Their signatures are Ed25519, checked inside the proof; a quantum attacker who forges them gets a valid proof of false roots. Updates stopped, but it is not frozen.
+This contract records Celestia data roots when an SP1 proof shows that Celestia's validators signed the headers. A quantum attacker who recovers those Ed25519 keys and an approved relayer's key gets false roots recorded. The guardian can let in a post-quantum relayer only.
 
 ## Evidence
 
 - [commitHeaderRange](https://etherscan.io/address/0x46ebfc399d3913bb9b99e73675722417f9c5d416#code) records a header range when a proof of the pinned program verifies.
 - The [program](https://github.com/succinctlabs/sp1-blobstream/blob/32bfa21071cd20675f90472745ea2ae982ca3fb1/primitives/src/lib.rs#L11-L20) checks validator votes with tendermint's verifier, which uses [Ed25519](https://github.com/cometbft/tendermint-rs/blob/c7025490235ccfae3757a543607baf2d1109123a/tendermint/src/crypto/default/signature.rs#L8-L20).
-- The [guardian](https://etherscan.io/address/0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae#readProxyContract) can replace the program key or the verifier, or freeze it; the signers are Celestia's validators.
+- The [guardian](https://etherscan.io/address/0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae#readProxyContract) is a Safe that names the relayers. The relayer check is on, and the approved relayer is a plain account.
 
 ## Reviewer notes
 
 ### Mechanism
 
-commitHeaderRange (line 160) verifies an SP1 proof against blobstreamProgramVkey and stores a data commitment for the range. The program's get_header_update_verdict runs tendermint-light-client-verifier's ProdVerifier, whose voting-power check verifies every vote with ed25519_consensus. Celestia validators' Ed25519 keys are public. With their private keys a forger signs headers of its choosing and the proof of them is honest. A post-quantum proof system would not stop it. The guardian Safe 0x8bf34d8d can replace the program key or the verifier, or freeze the contract (updateFreeze), and also holds the timelock role that upgrades the proxy.
+commitHeaderRange (line 160) verifies an SP1 proof against blobstreamProgramVkey and stores a data commitment for the range. The program's get_header_update_verdict runs tendermint-light-client-verifier's ProdVerifier, whose voting-power check verifies every vote with ed25519_consensus. Celestia validators' Ed25519 keys are public. With their private keys a forger signs headers of its choosing and the proof of them is honest. A post-quantum proof system would not stop it. But only an approved relayer can submit it: the relayer check is on (gate-on, gate-refuses), and the approved relayer 0x9c0b0dbb is a plain account whose key can be forged too.
+
+Rated LOW (exposure rubric, step 3; census on #5908, 2026-12-28, and the rule on #209 that a setting can name an account). The guardian Safe 0x8bf34d8d can approve a post-quantum account and remove the present relayer (approve, remove). Forged votes then have no way in, and honest headers still arrive. No other function records a header without the guardian (entry-commit, entry-genesis), and only the guardian can switch the check off (gate-setter, gate-off-stranger). The same Safe holds the timelock role, which upgrades the proxy. Freezing the contract is no fix: it closes it for its readers.
 
 ### Checks
 
@@ -188,3 +281,4 @@ commitHeaderRange (line 160) verifies an SP1 proof against blobstreamProgramVkey
 - 2026-12-10: read for #1040 by skylenet: what still trusts these roots. Blockscout lists no contract call into this address at all, only the relayer's header commits, the last at block 25,921,710; latestBlock was 13,814,400 then and at the block, and a commit must raise it, so no root was added since. The rating follows the fix: the guardian Safe can freeze it with one setting, so LOW, whatever reads it. Confirmed at LOW; the team is left empty.
 - 2026-12-08: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #266.
+- 2026-12-28: LOW kept for another reason (#5908): the relayer check, which the guardian can put behind a post-quantum account. The old reason was the freeze.
