@@ -9,7 +9,11 @@
 | Neither: nobody found who can change it | 26 |
 | No code any more | 5 |
 
-This doesn't show whether an owner's own functions can name another relayer, or how much each receiver holds.
+**Most of the 113 receivers with code can be changed.** 57 of the 60 proxies have a live upgrader at block 26,726,400: a ProxyAdmin whose owner isn't zero, or an `owner()` of the proxy that isn't zero. For the other three (`0xc4efd93a2c2ee7fe0b0cd0e426d556566e14603f`, `0x4665137f0138a639bc5b4dd3d88947b2b0cd66ab`, `0xf50375fa707c12e044f95fc91064678bbf1db7f5`) neither read gives one.
+
+**An owner alone isn't enough.** We searched the source of the 27 owned receivers for a function that names another relayer. One has it (Elysium `0xcbb056ec78ee74c66bb4ace92c98f5c6fbab3891`, `setWormholeRelayer`). Nine hold the relayer as an immutable, and six have no published source. The other eleven show neither pattern in a text search and weren't read further. The rating doesn't rest on these 27: 57 is more than half of 113.
+
+This doesn't show how much each receiver holds.
 
 ## Neither: nobody found who can change it (26)
 
