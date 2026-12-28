@@ -2,7 +2,7 @@
 id: depositaddress-11b3f026-fixed-signer
 format: 2
 title: 'DepositAddress refunds lock if its fixed refund signer takes real code'
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'If the refund signer takes real code, a payer''s stuck deposit can''t be returned; it can''t be replaced or made to vouch.'
 category: migration-notice
@@ -225,6 +225,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the paying wallet loses; it (or anyone) sends refundTo (src/DepositAddress.sol:75, open to any caller), calling the refund signer's wallet first so it vouches; the signer is the payer's own key (lines 28-31), and the payout sends all gas (line 105), so nothing else locks."
+- who: "skylenet:T-01a2bd51-1456-749d-95db-52eea9b75d1c, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: refundTo is ECDSA-only against the immutable refund signer; refund reverts (zero refund address), flush pays only burn/fee/referral, no ERC-1271."
+  claims: "ef82121f8d31a0437e0e086e0ba8098f52badcb0f2fb6284a9ff490d254ec8b5"
 related: []
 ---
 

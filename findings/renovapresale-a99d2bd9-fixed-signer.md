@@ -2,7 +2,7 @@
 id: renovapresale-a99d2bd9-fixed-signer
 format: 2
 title: "Renova presale buyers can't claim tokens once its fixed key takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Buyers who paid ETH would never get their tokens: a claim needs the key, and nothing replaces it."
 category: migration-notice
@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimWithSig is shut at the block (isClaimEnabled() read; RenovaPresale.sol:4161); the owner can reopen it with enableClaim (line 4047); recovery against the signer, no 1271 selector."
   claims: "1c33bc312d851808e420d85de83da41aed553eb7b5e622c507b4f0117e4ec3ce"
+- who: "skylenet:T-01a2bd51-1456-749d-95db-52eea9b75d1c, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimWithSig ECDSA == voucherSigner set at deployment; no ERC-1271; isClaimEnabled false but owner can enableClaim; buyers' ETH stays."
+  claims: "95b2bbca3c6865e293ac649bb72de4732ad025f6261503cfff41e934cf99ef63"
 related: []
 ---
 
