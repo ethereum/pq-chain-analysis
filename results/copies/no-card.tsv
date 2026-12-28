@@ -206,6 +206,8 @@ family	address	why
 0x45e1fa5635d63cb3d7561223f30390e1dd022c9cf29551b561c5f5579fb02c9d	0xf992dd7245056e88427922b0b8525ff0dbbf07a8	check registry gives FAIL: 0xf077771c2a09ab77678e3945b07db8586d205340 here, and the card's what rest on it
 0x46304659cfd01342249b886ff7d86e54c91775cef3c93d832ea4875376ab3e33	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x46c14d554c18ae267f60979127d8b9944ed871cc2f7f31ce925de6cf6471f8c6	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x4790c8e11cc7e446dcf6c471d8d94d5185dd2c5017a49e8e8b58528e372d3563	0xc6c3c39fb71b7fa105aca56862a6d236f0817422	check held gives FAIL: 100000000000000 here, and the card's what rest on it
+0x4790c8e11cc7e446dcf6c471d8d94d5185dd2c5017a49e8e8b58528e372d3563	0xd58e8c1c83d598ad76b5f0e26b4a25cdb885d190	check held gives FAIL: 999961932 here, and the card's what rest on it
 0x47c548d0056c49e530cdbc355f43568a03f093f760a51d357489c1f4dc129fc5	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x4911f8ad82e68f2128c61e80a75dd0571481f13caa87998589efb8db27ef7283	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x4a539eb7ef141af1713e1a9d03db5d224809fbc20295a4b083031637356c4bb5	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -251,6 +253,7 @@ family	address	why
 0x5f51f1d8b4909e3ad3d99ce25801f7f8f535112ea0f0a396981c1969b6ac21c9	0xb622425ac05ee5b05ab8fd9a4fecb70ff8d9bd40	check registry gives FAIL: 0x7f8189a226093f76aec663c9c5bf8eea9ad0cb71 here, and the card's what rest on it
 0x5f71d5fd38eb0ee82546d72c266dfdc2aa97d88db987fb014ba0de814f5bf07c	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x5f8ebb2bd0da0572a2f9bb1b71096518bf0ef5017b7aa8db825a77af16bad076	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x60442aebf9a42be2caac83c13fa68befbb418993c3aa89e67295c4049a10d547	0xcf9873d4e711c2a0445e7b116c7f0d4f1abbc0e5	check allowed-outbox gives FAIL: False here, and the card's what rest on it
 0x60d01af859971c4d02a30d848fa3af9d836ea6427008186bc0bcd6da9d9b68dc	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x61a771c1f55cd5182e2b41a3f8492452c051534a744093e2d97235aca93b0411	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x61af4e664549bbad92c0335f8ada1c71370870c2f879f86956390b25fd531286	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -338,6 +341,15 @@ family	address	why
 0x8030962c58e9577d2918c7260bf05a72cbd056fc0ced46bbf5164a930e2be041	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x821f4bfb41e50e89e85d5fadeb285ed9ce65f9ade8f2a014561b6238f54925dd	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x828386f9d6efdb334c4ee0549b123edf00e03d0579dc1a06f5d90ecb1bb27e6a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0x54ee6b884b1f7b0ef2ae3bb4805ab3dc6667aabb	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0x6c520bcbc9f40019c09eeef6051065ce1595d692	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0x74115db99cf34f2f746bd6d8ce8d68870e8e1e96	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0x84db318e59f5611c49ff37b9504673642ee61410	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0x994cb89c62b154265419233dd6afc85eacdc1e49	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0xba9938c0b96a70e6479661b915e7e481fe435ab2	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0xeb06ffa16011b5628bab98e29776361c83741dd3	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0xfc0920cc516c85a9fed9326244fd9f7a3743b97b	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0xfc1d560eb01443e31b0eb56620703e80e42a7e4e	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
 0x83b1dda1da5e683041745f53f8198918297b2a9dd1defe53759c0779be679646	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x84738e7be124dde6f9cf2400eb19a2e659e4e19a9d5fa4561916063b03e03ea2	0x93b54b7c0e0f98fd976e4827f5f29538b21278d1	check registry gives FAIL: 0x72a0203b731edece2ddaa506a048c0378c44366a here, and the card's what rest on it
@@ -481,6 +493,8 @@ family	address	why
 0xb6f489ff9a7eea74c2775e89c4cb7bec204d73d3a0361a5961a8a6303c96e327	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0xb85c9f14978fd950458a0a2eaf9d7eec582a317bf6e766e9868a25689fe3ea1a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xb9c850641d166559480b4251d6dad648fdc793fa90c7ba915d2f6ff9e5f20fc3	0x2dc29c87162354289cc2a1c585bb20eada0b382d	check last gives FAIL: 5 here, and the card's what rest on it
+0xb9c850641d166559480b4251d6dad648fdc793fa90c7ba915d2f6ff9e5f20fc3	0x7dbfdc0a2d18f690d35f38e66dfab795c0175dac	check last gives FAIL: 34 here, and the card's what rest on it
 0xb9e7abae940cf4a9a4ba890477d4e16272c6adf7a308cb7c04884bf5cb7de2c1	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xba9225fdb45d0a7ea8285a861cdf0320b48d9c214e30043dd958bc861b53c936	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xbb334e8a5b1222c0242f2fea01a00a232643e0b6a48625f710a3dd6dba085d84	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -626,9 +640,18 @@ family	address	why
 0xe4562775ec429326d96706e082ab1cdafe5962eea0ca6944e2d09d39f3aacf24	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe4de7a1d45fce6898b029f6640254b0bbe8c60fbce9f0003570ed51cae108501	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe4f7253226d2967d487ffd3241218d826ab30fc5a6b66207a92b4c6170b896d0	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x000000036c471650c3e09c928932004a63b397a0	check members gives FAIL: ('0xdb1b4f78bcaeba07e1c81b226a2071dbb1f8f43e', '0x58bc here, and the card's what rest on it
+0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x00000004a103d62111f1224b0ad012f7e5e7d7a0	check members gives FAIL: ('0xaa0a22a57d932a2b0f80e31d812942dbb135d637', '0x0933 here, and the card's what rest on it
+0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x0000000631e3d9cd5fb2232b3b240d22715257a0	check members gives FAIL: ('0xab321f52de8cba70882d2e556a6688f136e2b4e4', '0xd4b3 here, and the card's what rest on it
+0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x000000063b3cdb07b951ae87f8caefb9770f17a0	check members gives FAIL: ('0x24a0cf46e93a8957aabfad89ab01a66c0e76df51', '0xcb36 here, and the card's what rest on it
+0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x0000000769caf90a25712ded5d320fe62e1017a0	check members gives FAIL: ('0x9f4e60606c6b3aee752666a287de4fd3d3bc6647', '0x7009 here, and the card's what rest on it
+0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x00000008199415b94ffa764ee031dddaa4da07a0	check members gives FAIL: ('0xb67b8bc64d8df735cf6ca649a1f05652d67a7307', '0xe8bb here, and the card's what rest on it
+0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x0000000b75def754901e892592a04e6cd89627a0	check members gives FAIL: ('0xcc7b54ee26649b44a8cf1f75c69d5edb3bc26c21', '0xd930 here, and the card's what rest on it
+0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x0000000e6da6579130f64e2416a6d9bec39567a0	check members gives FAIL: ('0xd2308c2dd7ddcf27b3316844b1867c8dbe72fee2', '0x79e0 here, and the card's what rest on it
 0xe5897fd78dedd0c51af61edb9e0f0483139d59d0240a5d93abd299d78692c239	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe621751c734c1f7592a98400d98b54f60d521af35301e609ec0bff6542d7b42a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0xe6381554eb02cdb8fa2814920f1af952ed1580d43877f357045910fbad0ea20f	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0xe655fcf34c126db0d140dd37ce7c959d06342576fde47609ffd7a81ee28bd481	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe6c2f7bdab3fe081828110c3370d8875ff49771efccc6ac143d8cc19c9c8ad63	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe6e1738aeeb555b7b1391ab4b69909c2d5af773034a934ef057fce419bccbcdf	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -674,6 +697,19 @@ family	address	why
 0xf85efe98ae27c84c8ac0b3dfa306a530bb2480cb932863169cd1d81f8baf82f5	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xf89ccc4b2b6bc4d66571744cd67461578dee4f6ae421048188a291827a2e835a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xf8ce7caa731ce6c59a351313c4091ff0b53ee0d09bdc991c4b4553398758579a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x0280eb8c305e414d56bf2e396859c27415ba54fc	check eth-held gives FAIL: 134651149664397499073 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x0665f74e013b7fccfda6daf8951baf3c982a3864	check respected gives FAIL: 5 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x14ea6add7fa61001bd2e38100bfdf2cd710e44d9	check eth-held gives FAIL: 520944602613350170822 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x1a0ad011913a150f69f6a19df447a0cfd9551054	check eth-held gives FAIL: 1917611877988164413158 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x2527fe62421da1e8dc16c919e0ab55225286f7bb	check respected gives FAIL: 5 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x3f37abde2c6b5b2ed6f8045787df1ed1e3753956	check eth-held gives FAIL: 98766519966577027464 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x52759c07a759c81baab28ae1be5a19e6450959bd	check eth-held gives FAIL: 15205049388615218221 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x652cd53ecf9466e5fb00d0e11d6cbf6469a56d77	check eth-held gives FAIL: 0 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x8b34b14c7c7123459cf3076b8cb929be097d0c07	check eth-held gives FAIL: 1522747164872839957280 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x91493a61ab83b62943e6dcaa5475dd330704cc84	check eth-held gives FAIL: 112892618297524755815 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x96b124841eff4ab1b3c1f654d60402a1405ff51a	check eth-held gives FAIL: 1622731714002323037 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0xd5f5be40a3ebc78240a74ab8060af86649d99cb5	check respected gives FAIL: 5 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0xf573a6da7a5b5de9fbadfc26cffc595ad04dc7d4	check eth-held gives FAIL: 622400546400000000 here, and the card's what rest on it
 0xfa91b68b182bacf73d99f0f18d477c53af90de54d275e70b6d7e6092a618119b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0x0063909b6f053ad90535147686db3bbd1696b3b0	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
 0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0x08ce5f33d97ea73fbbc706ccb9a5c3b7e48253a8	check push-plain gives FAIL: reverted (eth_call: {'message': 'execution reverted',  here, and the card's what, justification rest on it

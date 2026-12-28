@@ -76,6 +76,13 @@ checks:
   - what
   - justification
   - notes
+- id: cancel
+  call: "0x657772bca06fce84295531a33ed9dc761b2b8f63"
+  data: "0x1b7e747c"
+  from: "0x00000000000000000000000000000000000a11ce"
+  is: "0x"
+  says: "any account can call 0x1b7e747c, with no argument and no signature"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -126,13 +133,12 @@ Unverified code. The signed function calls the ecrecover precompile with all gas
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a fixed gas amount: the recovery forwards all remaining gas (GAS before STATICCALL), so no fixed-gas issue.
 - Ruled out: an ERC-1271 path for a signer with code: the recovered address is compared with the constant directly, and no isValidSignature selector (0x1626ba7e) is in the code.
-
-### Questions
-
-- What the signed function does with an accepted quote (the old note called it a presale deposit and claim via the distributor 0xa3c7bcf2…feb2); the two unnamed signed selectors 0x33f600a4 and 0x1b7e747c were not decoded.
+- The two other selectors: 0x1b7e747c raises its caller's own nonce, which cancels that caller's quotes, and uses no signature. 0x33f600a4 is the signed quote itself, settled in its taker's own call. The decompiler and the disassembly show no function that takes a deposit first.
+- Never used: no transaction and no internal call to this address up to the block. So nobody has paid in and waits for a signature.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: the open question is answered: both selectors read, and the contract was never called (#6055).
