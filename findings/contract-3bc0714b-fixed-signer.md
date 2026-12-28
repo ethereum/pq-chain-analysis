@@ -2,7 +2,7 @@
 id: contract-3bc0714b-fixed-signer
 format: 2
 title: BXHBridge deposits stop if its fixed signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, users lose the lock and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -193,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Unverified BXHBridge: lock accepts deposits only with a signature recovered (one ecrecover, all gas, result slot cleared first) to a signer fixed in the code 0x6132...d860 (no code, nonce 0); not p..."
   claims: "098a1b56f26f8ccbb146ac98704d36b875da7835dce3249d96883cfbc8c08bcc"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer constant tied by cSigner(), codeless, never sent; a failed lock only stops new deposits; locked tokens leave by the owner or governor with no signature (checked); no Questions"
+  claims: "9562af0b0e730328eedfb25f31be7b17886528cf414a9640b759b6822ddf0ba1"
 related: []
 ---
 

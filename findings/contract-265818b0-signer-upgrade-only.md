@@ -2,7 +2,7 @@
 id: contract-265818b0-signer-upgrade-only
 format: 2
 title: The game's stored operator key can be replaced only by a code upgrade
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, players lose the signed step and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -226,6 +226,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds for this contract: the proxy's implementation slot names the 13,228-byte implementation whose code the checks read (re-read), operatorSigner() returns the address stored at slot 3 above a zero flag byte, the compare block loads slot 3, shifts out the flag byte and compares with the recovered address (bytecode pattern re-read), the precompile call is fed the whole remaining gas (not PQ-14), pause and unpause are the only stores to slot 3 and both keep the address bytes, and no other store writes that slot - so no function replaces the key, exactly the upgrade-only shape. The ERC-1271 selector is absent, and the second signed function verifies against an address the call names (a player's key), correctly named as a different pattern in ruled_out. The owner (an EOA with 104 transactions) has upgraded the proxy at least three times, most recently to this implementation, so the upgrade path is live and the action is actionable. The two open questions (what the operator-signed function does in the game, and who holds the operator key - the account never sent a transaction) keep the card a candidate honestly. INFORMATIONAL fits; nothing is locked. No other card covers this address."
   claims: "5ae453b5973249bd9eb579fb7dbeebe1afbcc16bf97e1beb7f7a9ae691cfabd7"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: stakes sit in the player's balance and leave by withdraw (a real withdrawFor ran), prizes by Merkle proof; the signer has no setter, so only the owner's upgrade replaces it."
+  claims: "6c979bc4a2c4961561d4763d31104919c7ea6d2142828078917ea1f061f82ba0"
 related: []
 ---
 

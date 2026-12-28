@@ -2,7 +2,7 @@
 id: avalancheprodexample-16a892d9-fixed-signer
 format: 2
 title: RedStone example price reader fails once any node key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, readers of the feed lose the fresh price and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -197,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: RedStone AvalancheProdExample: price reads need all five node signatures, each recovered and matched against five addresses fixed in the code; no setter, no proxy, view functions only, 0 ETH. Re-ra..."
   claims: "05960d8821364ed4c4ccdaa0e1ed404b7f0d6df24237ba3874e8c5348857c2d8"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: View-only RedStone example, five constant node keys, no proxy, holds 0 ETH. Reader search is named: none found by call traces and code/storage search. All 16 checks ok."
+  claims: "1e8925b57df7ca32373abc7c8300df8f11c35971a9148ca1bbb182375cee60d1"
 related: []
 ---
 

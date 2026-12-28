@@ -2,7 +2,7 @@
 id: contract-65cc4909-fixed-signer
 format: 2
 title: OnChain Alpha trait updates stop if its signing key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, token holders lose the change to their token and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: sig+recover settle it: recovery must equal the code-fixed 0x923a\u2026ba30 else InvalidSignature; erc1271 absent; owner==signer, codeless \u2014 PQ-17 fixed key"
   claims: "15fae173fd735c2cf61a447f4c44c9528d84722af264c2e1117d3237aaa90ef5"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed trait updates compare the ecrecover result with the code-fixed signer 0x923a\u2026ba30 (also owner); no setter, no ERC-1271; owner-only setLinkedTraits does not replace a token's signed change."
+  claims: "89a7f3d3f927c217c3b7a41a9ffa0c492eaf437cc7f533355846f7a83b0a2248"
 related: []
 ---
 

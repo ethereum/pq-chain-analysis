@@ -2,7 +2,7 @@
 id: avalanchedemoexample-ac455974-fixed-signer
 format: 2
 title: Demo price reader fails if either of its two fixed signers takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, readers of the feed lose the fresh price and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: RedStone AvalancheDemoExample (verified): a price is returned only when both signer keys fixed in the code sign (threshold 2), recovered with all gas, no setter, no ERC-1271; view functions only, 0..."
   claims: "67ceee9cc5d962fb93783ab7bf50bc31e7aee3392ef4d5de0ac1151e5a1a2c1d"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: a view-only price reader, 0 ETH; the reader search is named (traces 24.0M to the block, plus every code and storage change) and found none; two constant signers, so third-party."
+  claims: "ae60b525336661ab8254f21fca64299e240769532644481c932db4e0e7159ead"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: arbitrumprodexample-9eb4a2be-fixed-signer
 format: 2
 title: RedStone demo price reader fails if one of its five signers takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, readers of the feed lose the fresh price and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -211,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: five constant signers with threshold 5; all view functions; holds 0 ETH; no owner or ERC-1271"
   claims: "968a9a6b375c99986b0b55f9bd8332249b3b249dfe816ecf5b6cb9ae2dd2dbc5"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five constant signers (all must sign), codeless, nonce 0, read-only, no funds; reader search named (none found); every part has a check; no Questions"
+  claims: "694bd7252a0929f19d3fb13afa42ae1e37ecda9bbdba237448c975886159c5e1"
 related: []
 ---
 

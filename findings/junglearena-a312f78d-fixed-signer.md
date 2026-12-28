@@ -2,7 +2,7 @@
 id: junglearena-a312f78d-fixed-signer
 format: 2
 title: Whitelist minting stops for good if its signer account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the whitelist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -278,6 +278,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signerAddressWL is written only by the constructor (line 2384), the setter call reverts, and WLMint (2407-2424) is dormant at step 0, reopenable by the owner's setStep, as stated"
   claims: "13239ba05f5f63b4d8bb8d6eaed7888e81b9aa5698a52b33c9c1b1ce0cf81ffd"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: WLMint (JungleArena.sol:2407-2424) needs ECDSA recover == the constructor-set signer (slot 16, no setter, no upgrade); dormant at step 0; the owner's public sale is a capped path on other terms."
+  claims: "569a698cb492b5f2982978adc74c01a4db7b1d0784502c726020a9f3c22f0932"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contract-277f308d-fixed-signer
 format: 2
 title: RENGA NFT pool stops if its fixed price key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, traders lose the listing or purchase and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: sig-cmp, msg-typehash and price-check show both list and buy need the constant key 0x32da\u20262726 by ecrecover; no-upgrade and no-proxy show it cannot be replaced"
   claims: "8e7ef79752cb8675ad44fd628758a42ccdeefcceaf987d6105ea32d847a96ef7"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Price key is a code constant (no upgrade, empty proxy slot); the pool holds no NFTs or ETH, so only refused listings and buys are lost. Every part has a check in for; usd 0."
+  claims: "e4ae5b7d60f4952ca2e099999f0157b06d834ecdc4bf93498fa252e1a3e39ccb"
 related: []
 ---
 

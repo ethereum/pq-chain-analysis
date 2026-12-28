@@ -2,7 +2,7 @@
 id: ethereummultifeedadapterwithoutroundsv3-4c66bcda-fixed-signer
 format: 2
 title: Unused RedStone feed stops updating once three node keys take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, readers of the feed lose the fresh price and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -200,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: an update needs three of five constant nodes' signatures; the verified source carries the Redstone Oracles team as author, which backs the project"
   claims: "e2bb660e7667433862c7429f653f37776b378b77905a1b96714c9c04499e931a"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: RedStone adapter with five constant node keys, not a proxy; it never stored a price (logs, price check) and the reader search found none. All 16 checks ok; nothing locks."
+  claims: "c71586056e6d467d8fe03ca26ebbb5cd734694168f0ed484c8b013e5f4da9f69"
 related: []
 ---
 
