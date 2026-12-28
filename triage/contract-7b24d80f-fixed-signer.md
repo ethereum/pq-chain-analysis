@@ -57,7 +57,7 @@ checks:
   says: "the route 0x20e2ae0f holds 6,331,642.03 wVTRS"
   for: [what, justification, notes]
 - id: routes-list
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a67f8e7e9fe4d2137fdafcc2107bef9df7baf31f/hyperlane-routes/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
   says: "the contracts that reach this module, what they pay out, and who can switch each"
   for: [what, justification, notes]
 - id: route-switch
@@ -249,7 +249,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes messages from chain 1943 only when three of its five fixed validators sign. One contract holding or paying out users' tokens relies on it. If three take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
+This Hyperlane module passes messages from chain 1943 only when three of its five fixed validators sign. One token route relies on it alone. If three take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
@@ -263,14 +263,12 @@ This Hyperlane module passes messages from chain 1943 only when three of its fiv
 
 The 342-byte code is a Hyperlane meta-proxy: a 54-byte prefix delegatecalls 0x75dce5ce with the code tail, abi.encode(address[] validators, uint8 threshold), appended. validatorsAndThreshold returns 5 validators and threshold 3; moduleType() is 4 (merkle-root multisig). The implementation verifies the message id's merkle proof, then recovers threshold signatures with ecrecover in validator order (!threshold on failure). It has no SSTORE or SLOAD, so nothing at this address can replace the set. It is the ISM of warp route 0x20e2ae0f and the default ISM of Mailbox 0x2a100bf6; relayers call process, not the validators. A validator whose account takes real code recovers to nothing; only its own code could vouch, which a relayer cannot run first: unfixed third-party. The route owner 0x88999248 can point the route at another ISM, which moves the remedy elsewhere and keeps the rating at INFORMATIONAL: delivery stops, nothing is lost for good.
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. One of them holds or pays out tokens and can't pass a message once these validators are gone. It can change its module (by a setting of the owner's). Rated HIGH by most of them (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. 1 is a token route that can't pass a message once these validators are gone, counted by design, empty or not. It can get another module: 1 by a setting of the owner's. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
 
 ### Checks
 
 
 - owner() and admin() at block 26,680,000: no answer
-- Sourcify and Routescan for 0x7b24d80f1a610e2549d196263166915230206575: not verified
-- value at block 26,680,000: 0.00 ETH + 0 priced tokens = $0
 - The route's collateral is wVTRS, unpriced: not in value.usd. Bridgers from domain 1943 wait on this ISM.
 - Ruled out: a set that can change: the code tail is part of the runtime and the implementation writes no storage.
 - Ruled out: ERC-1271 or another path for a validator with code: none in the implementation.
@@ -282,3 +280,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-23: filed for task #4674 on the lead's ruling for fixed validator sets: it is the family member the census sample ran through.
 - 2026-12-23: confirmed for task #4736 (parithosh:01a25a43-beea): the set is part of the clone's code and the implementation reads no storage, so nothing at the verifier or in a registry it reads replaces it (the 03:35 UTC ruling on #4674). A real message was replayed with a validator signature changed and refused. The Mailbox and the route have used this ISM since blocks 25,422,898 and 25,422,897.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).

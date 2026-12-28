@@ -49,7 +49,7 @@ checks:
   says: "the route 0x01f80bb8 holds 4,849,452,690.43 LCAI"
   for: [what, justification, notes]
 - id: routes-list
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a67f8e7e9fe4d2137fdafcc2107bef9df7baf31f/hyperlane-routes/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
   says: "the contracts that reach this module, what they pay out, and who can switch each"
   for: [what, justification, notes]
 - id: route-switch
@@ -284,7 +284,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes messages from chain 9200 only when two of its three fixed validators sign. One contract holding or paying out users' tokens relies on it. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
+This Hyperlane module passes messages from chain 9200 only when two of its three fixed validators sign. One token route relies on it alone. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
@@ -298,11 +298,10 @@ This Hyperlane module passes messages from chain 9200 only when two of its three
 
 The 278 bytes at this address are Hyperlane's MetaProxy: 54 bytes that copy the calldata and then the code tail into one buffer and delegatecall a fixed implementation, and a 224-byte tail that is abi.encode(address[] validators, uint8 threshold) followed by its own length. The tail is the set: three validators and threshold 2, appended to every call. The implementation, 0xbf25d8d83dfc1fdd094c58b177e8d3ff37cb833b (3,804 bytes, StaticMessageIdMultisigIsm), reports module type 5, the message-id multisig type. Its verify(metadata, message) builds the checkpoint digest from the metadata (merkle tree hook, root, index) and the message id, then for each of the threshold signatures calls ECDSA.recover(digest, signatureAt(metadata, i)) and walks the validator list until the recovered address matches, reverting with !threshold otherwise. validatorsAndThreshold is pure: it decodes MetaProxy.metadata(), the calldata tail, so the set is in code, not storage, and no function writes it. The implementation holds only moduleType, PACKAGE_VERSION, verify, signatureCount and validatorsAndThreshold, all pure or view. ECDSA.recover reverts with ECDSA: invalid signature when ecrecover answers nothing, which EIP-8151 makes it do for a signer with real code. A replacement needs a new MetaProxy (a different tail is a different Create2 address) and a repoint by whoever uses this one. Amended text: any account can deliver a message through the Mailbox (Mailbox.sol line 13115), and a relayer does. The recipient loses the message, not the validator, and neither can run the validator's own code to vouch; no function replaces a validator: unfixed third-party (patterns.md PQ-17).
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. One of them holds or pays out tokens and can't pass a message once these validators are gone. It can change its module (by a setting of the owner's). Rated HIGH by most of them (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. 1 is a token route that can't pass a message once these validators are gone, counted by design, empty or not. It can get another module: 1 by a setting of the owner's. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
 
 ### Checks
 
-- Ruled out: the set unset, empty or already a contract: threshold 2 with three validators, and each of the three has no code at the block.
 
 ### History
 
@@ -310,3 +309,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: moved back from fixed/ with unfixed third-party: the recipient of a message cannot make a validator vouch, and no direct call replaces one (#4920).
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
