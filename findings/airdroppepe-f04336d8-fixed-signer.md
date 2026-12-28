@@ -92,6 +92,13 @@ checks:
   - what
   - justification
   - notes
+- id: signer-bytes
+  bytecode: "0xf04336d85ac722fe5c8e619651ba014fc67f0602"
+  has: "e1cf960437d2fa4f4d857493249de23635a1a51e"
+  says: "the signer 0xe1cf...a51e is a constant in the code"
+  for:
+  - what
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -130,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimAirdrop requires recover == constant SIGNER (AirdropPepe.sol:99), no setter or ERC-1271, owner renounced; pool empty but refillable (line 42); signer has no code; claimants lose, unfixed third-party"
   claims: "b6e56c1a3afb8b451d15ffc8dfb2c6c2b3653f1f38d90424628f0e7deeb30fba"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimAirdrop requires recover == constant SIGNER (AirdropPepe.sol:99), no setter or ERC-1271, owner renounced; pool empty but refillable (line 42); signer constant and no code; claimants lose, unfixed third-party"
+  claims: "c3c2fc472789384194992ab925a8a7a1b6753bb29ab2ee498572b369f3abd072"
 related: []
 ---
 
@@ -158,3 +171,4 @@ claimAirdrop (lines 96-109) recovers an ECDSA signature over chain id, token, se
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: a check ties the signer to the contract.

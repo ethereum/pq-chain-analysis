@@ -171,14 +171,12 @@ Unverified code, read from the bytecode and a decompiler. Five functions (select
 - Ruled out: a fixed gas amount: the recovery STATICCALL passes GAS, all remaining gas, so nothing fails with nobody migrating.
 - Ruled out: an ERC-1271 path for a signer with code: neither 0x1626ba7e nor 0x20c13b0b appears in the code.
 - Ruled out: an upgrade or key setter: the signer is a PUSH32 immutable, there is no SELFDESTRUCT, and the decompiler reads the only DELEGATECALL as a multicall into the contract itself.
-
-### Questions
-
-- The owner-only function 0xb4568066 writes per-token storage according to the decompiler: does it let the owner set the same traits directly, without a signature? If so the card should name that direct path.
-- The code has no ownerOf or balanceOf: which contract records who holds these tokens, and who relies on the trait updates?
+- Ruled out: not affected because the owner is the signer: the owner-only 0xb4568066 is setLinkedTraits((uint256[],uint256[])[]) in the public signature list. It links trait numbers for the whole collection; it takes no token's nonce and emits none of the token-change events. So it is no substitute for a signed change, and holders depend on the signature.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.
+- 2026-12-28: census reading: the owner-only 0xb4568066 was read; it does not replace the signed change (#6059).

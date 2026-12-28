@@ -203,6 +203,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 0x6919dbfa recovers ecrecover and compares to stored signer 0x57493f66 (base+3), initializer closed; owner can upgradeToAndCall; signer no code, no deposits; buyers lose, unfixed third-party"
   claims: "cbc1044bd8da785989d0badf107a1fc027c01a483eb4a83d2cf4e7dcc09cb3e6"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 0x6919dbfa recovers ecrecover and compares to stored signer 0x57493f66 (base+3), initializer closed; owner can upgradeToAndCall; signer no code, no deposits; buyers lose, unfixed third-party"
+  claims: "94e481a848d45f94287b8cc4292b4dadb8586fe345172564a55e7c57476dc01d"
 related: []
 ---
 
@@ -231,9 +237,11 @@ The proxy runs an unverified UUPS implementation. Its function that pulls the ca
 - Ruled out: A direct, unsigned way to create the order: the only function that writes a new order (status 1) is the signed one.
 - Ruled out: Sender-gas notice: no gas amount is fixed anywhere on the path, so no separate rated issue.
 - Ruled out: Unused address: the proxy holds no ETH at the block (eth) and emitted no deposit event since deployment (deposits), so no token was taken in; its only call in the last 90 days is its own deployment on 2026-11-15 (dossier: use.calls_in_90_days 1; the deployment's Initialized log is checked).
+- Who holds the signer key 0x5749...f01b is not shown on chain; the action does not depend on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

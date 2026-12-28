@@ -134,6 +134,15 @@ checks:
   - what
   - justification
   - notes
+- id: signer-slot
+  storage: "0x6250b989ecf7cb82c7892e1cea604ed813423635"
+  slot: "0x9"
+  is: "0x0000000000000000000000004557d4e0ac9536dbd0125ef25c20d8ae6e16f9a1"
+  says: "the stored signer (_authority) is 0x4557...f9a1"
+  for:
+  - what
+  - evidence-3
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -180,3 +189,4 @@ verify (contracts/Authorized.sol, line 32) recovers a signer on line 38 and test
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: census reading: a check of slot 9 ties the signer to the contract.

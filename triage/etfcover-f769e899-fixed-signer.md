@@ -1,10 +1,10 @@
 ---
 id: etfcover-f769e899-fixed-signer
 format: 2
-title: ETFCover claims stop if its fixed signer's account takes real code
+title: "Cover payouts lock if ETFCover's one signer takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, claimants lose the payout and can''t make it vouch; nothing replaces it.'
+severity: CRITICAL
+justification: "ETH that cover buyers pay in leaves only on this fixed key's signature; no owner path or update exists."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,7 +23,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
 action: Keep the claim signer's account free of real code while claims are wanted, or deploy a new contract with
   a replaceable signer.
@@ -132,6 +132,21 @@ checks:
   - what
   - justification
   - notes
+- id: paid-out
+  tx: "0xc3d83570471236f62bcf9920c2a4dab72d5bc91d4c01617aab7ba2c2b98fc3f5"
+  to: "0xf769e8993f10be2fc0032863f2c63336cc21478c"
+  ok: true
+  says: "one signed claim emptied it: 14.437 ETH"
+  for:
+  - what
+  - notes
+- id: paid-in
+  tx: "0x12c8ffec0aa0d687c3ef449bc627d75b0b8aa54cbac7fb85c56be69c1e63a214"
+  ok: true
+  says: "a buyer's payment to the sale contract sent ETH on to ETFCover"
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -166,7 +181,7 @@ related: []
 
 ## What happens
 
-ETFCover pays ETH to a caller who shows an ECDSA signature from one signer address fixed in its code. If that account takes real code, no claim passes and claimants can't make it vouch; an EIP-7702 delegation keeps working. It holds no ETH.
+ETFCover collects ETH from cover sales and pays it out only to a caller with a signature by one address fixed in its code. If that account takes real code, no payout can be made again: claimants can't make it vouch, and the owner has no way to take the ETH out. It holds no ETH at the block.
 
 ## Evidence
 
@@ -178,7 +193,7 @@ ETFCover pays ETH to a caller who shows an ECDSA signature from one signer addre
 
 ### Mechanism
 
-claim (lines 183-194) checks that the hash is the signed-message hash of the caller and amount, recovers the signer with ecrecover (lines 120-164, 65-byte signatures only, low s) and requires it to equal generateCheckCover (lines 170-181), an internal pure function that returns address(0x32EBEF3F2DD7DE04F3DD2029023C6159499AD), i.e. 0x00032ebef3f2dd7de04f3dd2029023c6159499ad. Its loop does not run: k & s is 0xf692646201a0000 at entry, above 0x4e9b. The amount paid is the signed total minus what the caller claimed before, capped at the contract's balance (lines 187-193). The contract accepts ETH from anyone (fallback and receive, lines 165-166). The owner (an EOA with nonce 33) has only transferOwnership; no function sets the signer or withdraws ETH. Who holds the signer's key is not established; its account has never sent a transaction, so it is presumed live. At the block the contract holds 0 ETH, so the signed path is dormant until someone sends it ETH. Amended text: claimants need the key's signature and lose the payout when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+claim (lines 183-194) checks that the hash is the signed-message hash of the caller and amount, recovers the signer with ecrecover (lines 120-164, 65-byte signatures only, low s) and requires it to equal generateCheckCover (lines 170-181), an internal pure function that returns address(0x32EBEF3F2DD7DE04F3DD2029023C6159499AD), i.e. 0x00032ebef3f2dd7de04f3dd2029023c6159499ad. Its loop does not run: k & s is 0xf692646201a0000 at entry, above 0x4e9b. The amount paid is the signed total minus what the caller claimed before, capped at the contract's balance (lines 187-193). The contract accepts ETH from anyone (lines 165-166); buyers' payments arrived through the sale contract 0x72e662fb, and one signed claim paid 14.437 ETH. The owner (an EOA with nonce 33) has only transferOwnership; no function sets the signer or withdraws ETH. Who holds the signer's key is not established; its account has never sent a transaction, so it is presumed live. At the block the contract holds 0 ETH, so the signed path is dormant until someone sends it ETH. Amended text: claimants can't make the key vouch, and nothing replaces it: unfixed third-party (patterns.md PQ-17). Rated CRITICAL: no other function sends ETH, so whatever is paid in locks for good. What an address holds today never decides the rating.
 
 ### Checks
 
@@ -193,3 +208,4 @@ claim (lines 183-194) checks that the hash is the signed-message hash of the cal
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL: buyers' ETH leaves only on the signature.

@@ -24,7 +24,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
-action: Keep the signer's account free of real code, or deploy a new pool with a new signer before it moves.
+action: "Keep the co-signing key's account free of real code (an EIP-7702 delegation still works), or finish the admin calls it must sign first."
 evidence_level: bytecode
 checks:
 - id: recover
@@ -202,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: library isSigned recovers ecrecover and compares slot-19 key (bytecode), no 1271; factory is the only setter and sets the same key; stage 3, 3 ETH exits via unsigned 0xfffe58a2; key no code; admins lose, unfixed third-party"
   claims: "fabcbd18bd229db871c59f30ad900cef2576ba17775fc116f472268a001e2c96"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: library isSigned recovers ecrecover and compares slot-19 key (bytecode), no 1271; factory is the only setter and sets the same key; stage 3, 3 ETH exits via unsigned 0xfffe58a2; key no code; admins lose, unfixed third-party"
+  claims: "440a062ea4522eb125d54f767a1fa610af58a96a3f063ee6d2234522d72938c8"
 related: []
 ---
 
@@ -233,3 +239,4 @@ The pool is a thin wrapper that delegate-calls a constant library (0xa1867e74...
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

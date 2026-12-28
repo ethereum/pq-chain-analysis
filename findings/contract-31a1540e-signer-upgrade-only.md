@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: impl pushes constant signer 0x651ed4cc and reverts bad sig (bytecode); proxy admin owned by that key has upgradeAndCall; pair on, no WETH; signer EOA no code; takers lose, unfixed third-party"
   claims: "d5587773832d75b02c76e1d8b0b4a5536b518c1727fb8ca310a3d7b03cb71fa3"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: impl pushes constant signer 0x651ed4cc and reverts bad sig (bytecode); proxy admin owned by that key has upgradeAndCall; pair on, no WETH; signer EOA no code; takers lose, unfixed third-party"
+  claims: "29455d44c469e7bfec19f535410076356506651355ab3d8454c9c051c3d181c8"
 related: []
 ---
 
@@ -178,9 +184,11 @@ Decompiled implementation 0x3b1246dc: the fill function (selector 0xf4677cd0) ta
 - Ruled out: fixed-signer: the key is a constant, but the proxy is upgradeable by a ProxyAdmin that the same key owns, so it is replaceable by upgrade.
 - Ruled out: a direct path for the signer: in the decompiled fill the caller must be the quote's taker, so the maker cannot fill by calling; withdrawInventory and sweepToken are owner-only direct calls and stay open.
 - Ruled out: no pair configured: pair-set shows one USDC/WETH pair configured and enabled, and the contract holds no WETH.
+- Nobody called it in the 90 days to the block, and it holds nothing.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim recovers ecrecover and requires constant 0x24d270f1 (bytecode 0x414), no writer; owner-only withdraw exists; holds 500M HELLO; signer no code; claimants lose, unfixed third-party"
   claims: "85b25583f57d9c740f72c05a2bbde5d4a522a528c7d7ec4978f950643e02e36a"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim recovers ecrecover and requires constant 0x24d270f1 (bytecode 0x414), no writer; owner-only withdraw exists; holds 500M HELLO; signer no code; claimants lose, unfixed third-party"
+  claims: "12a3d2227452a0b04231ece9e767923540a506a48cc0c38e753c03bcb79fcd3e"
 related: []
 ---
 
@@ -177,9 +183,11 @@ Unverified bytecode. claim(address,uint256,bytes32,bytes32,uint8) builds an Ethe
 - Ruled out: fixed gas: the recovery STATICCALL forwards GAS.
 - Ruled out: an ERC-1271 path: no isValidSignature selector in the code.
 - Ruled out: a locked token stock: the owner sends the HELLO out by a direct call (exit) and any other caller is refused (exit-other).
+- Whose tokens: the 500 million HELLO came in one payment from a team account and no claim was ever made, so nobody has put money in. Claimants lose a hand-out, not a deposit; the owner's withdraw is not counted as their way out.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the owner's withdraw was run; the tokens are the team's hand-out.
