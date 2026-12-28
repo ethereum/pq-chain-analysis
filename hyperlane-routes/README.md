@@ -5,10 +5,11 @@ module: 2,512 lines for 95 of the 104 modules and 585 contracts. No contract was
 
 | Column | What it says |
 |---|---|
+| `token route` | `yes` when users' tokens cross through it by design (collateral, burn and mint, or a vault), also when it is empty |
 | `chains it is stuck for` | Origin chains (Hyperlane domains) from which the contract gets no message once every validator of the module is gone |
 | `chains with another way` | Origin chains for which other validators can still pass a message |
 | `releases_usd`, `unpriced` | What one message can pay out: priced tokens in dollars, and tokens without a price. `not read` marks a contract not read for tokens |
-| `who can switch`, `account` | How the contract can get another module (its own setting, an upgrade, another call) and by whom; `nobody` when no way was found |
+| `who can switch`, `account` | How the contract can get another module and by whom: its own setting, an upgrade, another call, or Hyperlane's Safe where the message passes through that Safe's default routing. `nobody` when every way was read and none exists |
 
 ## How the contracts were found
 
@@ -20,6 +21,21 @@ module: 2,512 lines for 95 of the 104 modules and 585 contracts. No contract was
 Each contract's module was read with `interchainSecurityModule()`, or the Mailbox's default when it names none, and
 followed through routing and aggregation modules for each chain in `domains()`, for a small and a large amount. The
 second search added 186 contracts that reach one of the 104 modules; 18 of them hold or pay out tokens.
+
+## Who can switch: corrected on 2026-12-28
+
+An earlier version of `routes.tsv` said `nobody` for every contract without tokens. That was a default, not a reading.
+All 585 contracts have been read since, whatever they hold: 1,122 of those lines have an account that can switch.
+`nobody` now stands on 29 lines, for three groups and a test contract:
+
+- **Eleven coins of one launchpad** on `0xb6f86563` (below).
+- **15 Pangea coins** on `0x1227e98d`. Each coin's module is its adapter `0xc66d2474` (`HyperlaneAdapterV4`, verified),
+  fixed in the coin's code. The adapter's owner `0xb791cb08` can add or replace a second set of validators, but
+  `replaceIsm` keeps the project's own one-validator module in every choice (lines 204-217), and that module is
+  `0x1227e98d`. The newer adapter `0x0dc0deb0` has the same rule.
+- **The vault `0xf993dba1`** on `0x0f23d32c` (unverified code, read from its bytecode). Function `0x3bf23140` is the only
+  one that writes its module, and it wants signatures of the module's present validators; its governance can't do it.
+- `0xe0e96a39` on `0xee3a7cbf` only records an event for a message it gets. It is no token route.
 
 ## Coins that can't switch their own module
 
