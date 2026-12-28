@@ -118,12 +118,14 @@ candidate may leave fields empty and keep open questions: judge what it states.
    timelock, Safe, registry or governance body to the actors who can make the change: a timelock's proposer and
    executor (role holders checked with hasRole or role logs), a Safe's threshold and owners, governance's executor.
    A call from a body's address alone does not show who can act through it or whether its own execution path allows
-   the change. For a Safe, check its guard and modules too. A real execTransaction with approvals supplied by state
-   override counts as an actor check, because it runs the Safe's own path and guard. Check delays and other
-   conditions on the path, and liveness where the card relies on it. A key presumed live under AGENTS.md stays
-   presumed live; executing multi-day governance is not required. Reject as `unproven` when the card names only
-   the body, shows only a call from its address, or lacks a check that the named actor can make the change. This
-   judges the actor claim, never the rating itself.
+   the change. For a Safe, read its owners and threshold; presume liveness unless shown otherwise. These suffice
+   without guard or module reads or an execution run. A guard or module matters only when evidence shows it is set
+   and blocks the change or changes who can act. A real execTransaction with approvals supplied by state override
+   also counts as an actor check, because it runs the Safe's own path and guard. Check delays and other conditions
+   on the path. Under AGENTS.md, presume an admin can act unless shown unable: a zero or dead address, renounced,
+   or a contract with no way to call. A key presumed live stays presumed live; executing multi-day governance is
+   not required. Reject as `unproven` when the card names only the body, shows only a call from its address, or
+   lacks a check that the named actor can make the change. This judges the actor claim, never the rating itself.
 Stop at the first false or unproven claim. To accept, every claim must be settled.
 
 ## Answer
