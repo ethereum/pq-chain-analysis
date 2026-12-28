@@ -2,7 +2,7 @@
 id: amazingpandaverse-9515dc15-fixed-signer
 format: 2
 title: Pandaverse presale key cannot be replaced; keep its account free of real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, presale buyers lose the presale mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -183,6 +183,12 @@ reviews:
     now; the owner can switch it on. Keep the whitelist signer''s account free of real code while the presale may
     reopen; adminMint needs no signature. INFORMATIONAL PQ-17 (confirmed), moved from the old entry. Refuter agree.
     Reader (overnight rule): whose set to null (no check shows whose money it is).'
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Presale mint only; presale off, owner reopens (setSaleInfo); no setter for the key; adminMint needs no signature; no funds behind it; checks ok"
+  claims: "abe617f7daae9ce208a66ef847a5764eece6de9d349353721ada203fbb4ef05c"
 related: []
 ---
 

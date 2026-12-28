@@ -2,7 +2,7 @@
 id: a0k1credits-e4462eb5-fixed-signer
 format: 2
 title: A0K1 Credits sale stops if its fixed signing key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the purchase or claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -202,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: purchase and claim require recovery == _signingAddress (CollectionBase.sol:85-86, 109-110), written only once in the constructor's initializer (54, guard 45); inactive, admin can reactivate."
   claims: "b96cc3d7e5c6482ea1205904c7d56a8094ef8d3ae6aab9478321d2f5ce9096ab"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer read from slot 4 and codeless; written only in the constructor initializer; mint/claim send by buyers; nothing held for users (owner withdraws sales): INFORMATIONAL holds; 21 checks ok"
+  claims: "9bdabda9a9b14f48810e72d5e8dd5e562bd9cd4a8000d324fae87e4dd1717f61"
 related: []
 ---
 

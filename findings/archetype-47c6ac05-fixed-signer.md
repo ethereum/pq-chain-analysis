@@ -2,7 +2,7 @@
 id: archetype-47c6ac05-fixed-signer
 format: 2
 title: AFFIRMATIONAL POSTERS referral mints stop if its signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the referral mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -263,6 +263,12 @@ reviews:
     and four referrers (mixed). LOW -> INFORMATIONAL PQ-17, liveness. Refuter objected to the action, the justification
     and the upgradeable fact; the reader applied the fixes (action addressed to the signer''s holder) and resubmitted
     ACCEPTED.'
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only the referral mint stops (public mint needs no signature); referrers and owner withdraw by their own calls; key fixed, no setter, so third-party."
+  claims: "7f2a1def1a0c239e8a14e3202bf3d305a46fde28e59e129cf30bd0b0008daf70"
 related: []
 ---
 

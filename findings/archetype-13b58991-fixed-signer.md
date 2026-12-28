@@ -2,7 +2,7 @@
 id: archetype-13b58991-fixed-signer
 format: 2
 title: 'Kawamii Teens, sold out: referral mints stop if its signer takes real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the referral mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -399,6 +399,12 @@ reviews:
     withdrawn without signatures (users). LOW -> INFORMATIONAL PQ-17, liveness. Refuter objected to dormancy dating,
     action, justification and the upgradeable fact; the reader applied the fixes with the refuter''s checks and
     resubmitted ACCEPTED.'
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; referral mint needs the signer, referrers' 2.17 ETH is withdrawn by their own call, so no funds sit behind the signature; unfixed third-party holds (buyer sends, signer is another key)."
+  claims: "faca784ff2c8f735b2f7b045fd56d76c533288328645aabab51ea5db454c1d7b"
 related: []
 ---
 

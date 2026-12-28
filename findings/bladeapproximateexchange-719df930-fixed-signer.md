@@ -2,7 +2,7 @@
 id: bladeapproximateexchange-719df930-fixed-signer
 format: 2
 title: Blade pool stops trading if its fixed quote signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, traders lose the swap, deposit or one-asset exit and can''t make it vouch.'
 category: migration-notice
@@ -263,6 +263,12 @@ reviews:
     a migration notice, liveness, users. The PQ-19 triage entry on this address is a separate issue (the LP token''s
     permit). Re-rated MEDIUM to INFORMATIONAL, PQ-17. The first refuter''s objection (whose) was applied; a second
     round agreed.'
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 23 checks re-ran ok; swaps, deposits and one-asset exits stop, but burnToWithdraw and unlockDeposit pay with no signature, so the pool's funds stay reachable; signer is immutable."
+  claims: "6c6a9a4ccd534b5b98f5ae0f03075520a41b7955a5968fa6cbd62041d52fda17"
 related: []
 ---
 

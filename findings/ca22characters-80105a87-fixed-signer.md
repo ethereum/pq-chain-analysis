@@ -2,7 +2,7 @@
 id: ca22characters-80105a87-fixed-signer
 format: 2
 title: CA22 signed mints stop for good if their fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the presale or free mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -223,6 +223,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presale and free mint compare ecrecover with verifyAddress set only at line 17; owner (nonce 12, no code) can reopen via setPublicSaleTimestamp; locks false"
   claims: "4bc4965c70c940a104845d18527849eb50a1a14eb36c87905207b58cb2f9d078"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; presale and free mint are dormant, the owner can reopen them, and the 1.36 ETH is the owner's own with a signature-free withdraw; buyers cannot make the signer vouch."
+  claims: "9eab7c33f0b08bb21b305059189ca79cc6f3d8711f3e80afe74e4d274365ecf1"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: archetypeerc721a-9743fa6f-fixed-signer
 format: 2
 title: girlonline referral mints stop if its fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the referral mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -275,6 +275,12 @@ reviews:
     at initialize, plain solady ECDSA, no setter or upgrade; public mint open (1,043 of 1,414); plain mints and
     withdrawals need no signature; 1.953 ETH owner/platform plus 0.0035 owed to one referrer (mixed). LOW -> INFORMATIONAL
     PQ-17, liveness; matches archetype-47c6ac05. Refuter agreed with no objection.'
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; owner, platform and referrer ETH leave by their own calls with no signature, so nothing sits behind the signer; buyers send, a separate key signs: third-party holds."
+  claims: "7e548a173ceb13f4d19190785483ddbdbd9326ea0cc2becebfc9c55c7d297021"
 related: []
 ---
 

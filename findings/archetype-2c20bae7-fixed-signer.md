@@ -2,7 +2,7 @@
 id: archetype-2c20bae7-fixed-signer
 format: 2
 title: Lil Skribblers referral mints stop if its fixed affiliate signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the referral mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -239,6 +239,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateAffiliate requires ECDSA.recover == config.affiliateSigner (ArchetypeLogic.sol:447-451); config written only in initialize (Archetype.sol:88); clone with fixed target, no upgrade"
   claims: "66602391b49604a230f0895bd672fed4814c371338656830480c6889af6f3b44"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Affiliate signer read from config(), codeless; clone, no upgrade; only affiliate mints stop; the 0.76 ETH is owner/platform balances, not behind the signature; INFORMATIONAL holds"
+  claims: "fe96a75ec3794e5c0121bd5ddbeb6b134fb2f686359088b503134d8ede8bf558"
 related: []
 ---
 

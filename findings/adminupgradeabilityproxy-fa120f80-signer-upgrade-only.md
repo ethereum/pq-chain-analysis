@@ -2,7 +2,7 @@
 id: adminupgradeabilityproxy-fa120f80-signer-upgrade-only
 format: 2
 title: Subscription tickets stop if the ticket signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, subscribers lose the new or changed plan and can''t make it vouch.'
 category: migration-notice
@@ -190,6 +190,12 @@ reviews:
   note: 're-rated: Subscription proxy: new subscriptions, plan changes and extensions need a ticket signed by the
     ticket signer set once at setup; unsubscribe and withdraw need none. That signer is also the proxy admin and
     can upgrade before migrating. Re-rated HIGH to INFORMATIONAL, PQ-17, liveness. Refuter agreed with no objection.'
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only new subscriptions, plan changes and extensions stop; unsubscribe and withdraw need no ticket; third-party holds (upgrade-only, subscribers send the ticket)."
+  claims: "292bdbc573161c06f44c3f4af98111818b1ba7b45a80f70635527a7116405e61"
 related: []
 ---
 

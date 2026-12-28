@@ -2,7 +2,7 @@
 id: clipperapproximatecaravelexchange-655edce4-fixed-signer
 format: 2
 title: Clipper Caravel pool stops trading if its fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, traders lose the swap, deposit or one-asset exit and can''t make it vouch.'
 category: migration-notice
@@ -165,6 +165,12 @@ reviews:
     still pays LPs with no signature. Before moving the quote signer''s account to real code, deploy a new pool
     with another signer; this pool''s INFORMATIONAL PQ-17 (confirmed), re-rated from the old unrated entry. Refuter
     agreed.'
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Swaps, deposits, one-asset exits need an immutable signer's quote; burnToWithdraw pays LPs with no signature (burn-works ok), so nobody is stranded"
+  claims: "a2860cde0063a447a3ac4ac3351b4722a0c2d3e855a54c9518c1a0f1ce88885f"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: bridge-67a5aa90-signer-upgrade-only
 format: 2
 title: Tricorn bridge deposits stop once the signer account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, bridge users lose the deposit and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -227,6 +227,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All deposit paths require the initialized signer via ECDSA.recover; pinned reads establish the code-free signer and its owner-controlled proxy upgrade path, with no duplicate listed."
   claims: "daf22bb0123742d433d9d4534613a247dc809babde482bd092fbf3364c4c6fb8"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only new deposits stop; payouts (fundsOut) are the owner's direct call with no signature; signer set once, only an upgrade replaces it, so third-party."
+  claims: "db067f851a09ec1139740349d3c6b33c8ff96380922d1725ee9a3cc04f82f819"
 related: []
 ---
 
