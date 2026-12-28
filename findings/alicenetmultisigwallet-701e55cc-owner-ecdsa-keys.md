@@ -2,7 +2,7 @@
 id: alicenetmultisigwallet-701e55cc-owner-ecdsa-keys
 format: 2
 title: "Two of five forged owner keys control AliceNet's timelock and take its funds"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys take its funds and its timelock; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -205,7 +205,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Safe 1.4.1 verifies owners by ecrecover (PQ-12 applies); all 26 checks ok incl. forged, forged-short, forged-real; MEDIUM matches Safe swapOwner precedent; value held/operator fits."
+  claims: "65c79f3b049f662be83e6b095604e28399369e19e6344226c6dd55dc0a6cbf4e"
 related: []
 ---
 
