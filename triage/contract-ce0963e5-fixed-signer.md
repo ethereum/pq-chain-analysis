@@ -26,6 +26,22 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/6beb819cd450e54b23c6e3532ff151d4e80eae27/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
+- id: actor-1
+  code: '0xa3e3d28b681142ab28c1fbf3419387f53d26af3e'
+  is: empty
+  at: 26700000
+  says: "the account that can make this change is a plain key"
+  for: [justification, action, notes]
+- id: actor-2
+  code: '0x742d35cc6634c0532925a3b844bc454e4438f44e'
+  is: empty
+  at: 26438999
+  says: "the account that can make this change is a plain key"
+  for: [justification, action, notes]
 - id: path-route-ism
   call: "0x81c2813aa88f66bca1e55838045aaceb72febfc1"
   data: "0xde523cf3"
@@ -327,7 +343,7 @@ This Hyperlane module passes messages from chain 626 only when two of its three 
 
 The 278-byte code at 0xce0963e5759b37750e6b0af5dfce6384b73e1d01 is a Hyperlane MetaProxy: a 54-byte prefix pushes implementation 0x3904bcf13fcba7c8d0849cf344d453fc0f53cb02 and delegatecalls it with the call's calldata and the code tail appended. The tail is abi.encode(address[] validators, uint8 threshold) plus its own length; validatorsAndThreshold returns 3 validators and threshold 2, and moduleType() is 4. The implementation (4002 bytes) carries verify(bytes,bytes) 0xf7e83aee, the ecrecover pattern, and the !threshold revert string; it has no owner, setValidators, upgradeTo or ERC-1271 selector. The validators have no code at the block; the clone holds 0 ETH.
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 17 reach this module. 17 are token routes that can't pass a message once these validators are gone, counted by design, empty or not. Each can get another module: 17 by a setting of the owner's. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 17 reach this module. 17 are token routes that can't pass a message once these validators are gone, counted by design, empty or not. Each can get another module: 17 by a setting of the owner's. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds no ETH and was never sent a token.
 
 ### Checks
 

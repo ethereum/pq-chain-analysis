@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Don't set signers here; use a bridge that checks post-quantum signatures."
+action: "Move ownership from the key 0xd2d63724 to a post-quantum account, and set no signers here; use a bridge that checks such signatures."
 evidence_level: source
 checks:
 - id: "sig1"
@@ -156,6 +156,30 @@ checks:
   absent: true
   says: "the code calls no mint function, so it cannot issue HELLO for the other chain"
   for: [justification, notes]
+- id: "owner-plain"
+  code: "0xd2d63724c69cd40d16ef6503a00a79702b3e2df0"
+  is: empty
+  says: "the owner is an account with no code, one ECDSA key"
+  for: [action, notes]
+- id: "owner-key"
+  nonce: "0xd2d63724c69cd40d16ef6503a00a79702b3e2df0"
+  min: 106
+  says: "it has sent transactions, so its public key is known"
+  for: [action, notes]
+- id: "owner-hand"
+  call: "0x0eeb3852f67e6391454df07c7ebda9b30da444e3"
+  data: "0xf2fde38b0000000000000000000000002222222222222222222222222222222222222222"
+  from: "0xd2d63724c69cd40d16ef6503a00a79702b3e2df0"
+  is: "0x"
+  says: "the owner can hand its role to another account"
+  for: [action, notes]
+- id: "owner-hand-other"
+  call: "0x0eeb3852f67e6391454df07c7ebda9b30da444e3"
+  data: "0xf2fde38b0000000000000000000000002222222222222222222222222222222222222222"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "0x118cdaa7"
+  says: "another account cannot"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -174,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: sig1/sig2 empty and set*-other refused show only the owner can open it; never-zero and signer-never-zero show it never had a signer; pays-by-transfer and no-mint bound the payout"
   claims: "b8f063a9f644ca76c8f7655e50c3fd817d8a9a54defd44e0fdcf107c5fa83239"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds: no signer is set (slots 1, 2 and the store unset), nobody waits on it; only the owner, a plain key with 106 txs, can set one, and the action names that key and its hand-over."
+  claims: "a35d95f900533681a06b4171bbf3ea3601999bff500cb9885e98c3ea677fbe6d"
 related:
 - hellobridge-0eeb3852-rotate-signer-before-migrating
 ---
@@ -190,7 +220,9 @@ This bridge pays HELLO claims on the ECDSA signatures of two stored signers. Nei
 
 ### Mechanism
 
-Verified source, HelloBridge.sol. claimFromChain (selector 0xebc6ff9d, four arguments: two numbers and two signatures) checks a pause flag in slot 5, calls the store address in slot 3, hashes the caller, the arguments, the chain id and this address, recovers the first signature with the ecrecover precompile (PUSH1 1, GAS, STATICCALL at 0x1630) and reverts unless it equals the address in slot 1 (0x12cf-0x12f3), then does the same for the second signature against slot 2 (0x1305-0x1320), then calls the store (0x97b6cb91) and transfers a token to the caller. The setters 0x7ccbfe7c and 0xa717640b overwrite slots 1 and 2 (SSTORE at 0x0e3a and 0x0f76) and 0x1a82bd59 sets slot 3; each is guarded by the Ownable check (OwnableUnauthorizedAccount 0x118cdaa7 for any other caller). At the block only the constructor state is set: owner in slot 0, 0xdead in slot 7, 200 in slot 8. Rated LOW (exposure rubric; the three conditions for a closed path, the census on #5908): both signer slots are empty, only the owner can fill them, and nobody is stranded, since the contract that would keep its records was never set and Etherscan lists no transaction but the deployment. The other chain's side can't wait on this copy either: a claim is signed for one bridge's address, and this one never had a signer or a record store that could accept it. And a claim pays only HELLO the bridge holds, by a transfer; the code has no mint call. Its own state proves the rest: the setters refuse zero, so what is unset was never set.
+Verified source, HelloBridge.sol. claimFromChain (selector 0xebc6ff9d, four arguments: two numbers and two signatures) checks a pause flag in slot 5, calls the store address in slot 3, hashes the caller, the arguments, the chain id and this address, recovers the first signature with the ecrecover precompile and reverts unless it equals the address in slot 1 (0x12cf-0x12f3), then does the same for the second signature against slot 2 (0x1305-0x1320), then calls the store (0x97b6cb91) and transfers a token to the caller. The setters 0x7ccbfe7c and 0xa717640b overwrite slots 1 and 2 (SSTORE at 0x0e3a and 0x0f76) and 0x1a82bd59 sets slot 3; only the owner may call them. Rated LOW (exposure rubric; the three conditions for a closed path, the census on #5908): both signer slots are empty, only the owner can fill them, and nobody is stranded, since the contract that would keep its records was never set and Etherscan lists no transaction but the deployment. The other chain's side can't wait on this copy either: a claim is signed for one bridge's address, and this one never had a signer or a record store that could accept it. And a claim pays only HELLO the bridge holds, by a transfer; the code has no mint call. Its own state proves the rest: the setters refuse zero, so what is unset was never set.
+
+Who can reopen it: the owner 0xd2d63724, a plain account. Whoever derives its key can set signers of their own, so the action moves the ownership (owner-hand).
 
 ### Checks
 
@@ -209,3 +241,4 @@ Verified source, HelloBridge.sol. claimFromChain (selector 0xebc6ff9d, four argu
 - 2026-12-25: confirmed by the lead (#5272), as a reader of the finder's family while no reader of another family was free (the owners, 2026-12-09); the rating holds under R1/R2 (the owner, 2026-12-25).
 - 2026-12-28: LOW kept under the three conditions for a closed path (the census on #5908): the reason now names the guard, who can lift it, and why nobody waits behind it.
 - 2026-12-28: LOW kept by the census's ruling of 04:31 UTC on #5908: added the check that a claim only pays what the bridge holds.
+- 2026-12-28: the owner's plain key added to the action (the census's clarification of 05:04 UTC on #5908).

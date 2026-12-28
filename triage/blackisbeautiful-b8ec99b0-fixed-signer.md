@@ -29,6 +29,17 @@ unfixed: third-party
 action: 'Keep the allowlist signer''s account a plain key: a constant signer cannot be replaced.'
 evidence_level: source
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xb8ec99b004b8b7701df6db4f2dc7899505af9d09']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/118ace45042b21fd0e748db4dd0ded719c92117c/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
 - id: signer-const
   source: '0xb8ec99b004b8b7701df6db4f2dc7899505af9d09'
   file: BlackIsBeautiful.sol
@@ -160,6 +171,7 @@ isAllowlisted (BlackIsBeautiful.sol 119-123) recovers the signature with raw ecr
 
 ### Checks
 
+- Holds at the block: no ETH; no token was ever sent to it.
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: No fixed gas for ecrecover: the call is a plain Solidity ecrecover.
 - Ruled out: Holds no ETH and the owner can reach every non-signature path, so nothing is locked.
@@ -169,3 +181,4 @@ isAllowlisted (BlackIsBeautiful.sol 119-123) recovers the signature with raw ecr
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: #6034: a check reads what it holds.

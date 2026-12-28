@@ -214,3 +214,4 @@ mint (lines 216-244, onlyRole(MINTER_ROLE)) and redeem (lines 251-276, onlyRole(
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: setDelegatedSigner is self-scoped, each caller only writes its own delegatedSigner[_][msg.sender] entry; no authorization bypass. Holds.

@@ -28,6 +28,11 @@ unfixed: third-party
 action: "Upgrade the contract to trust another signer before the signer key's account, also the owner, moves to real code."
 evidence_level: bytecode
 checks:
+- id: actor
+  code: '0x117972bce574ec4df255075affb837dcfa5a7600'
+  is: empty
+  says: "the owner that can upgrade is a plain key"
+  for: [justification, action, notes]
 - id: ecdsa
   bytecode: '0xdd6cdad79d610132d6e1a138017651e127719f9d'
   has: 19457468657265756d205369676e6564204d6573736167653a0a3332

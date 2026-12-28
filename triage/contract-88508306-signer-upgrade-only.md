@@ -34,6 +34,12 @@ unfixed: third-party
 action: "Upgrade the vault and its strategy to a price check whose signers the owner can replace, before the signers' keys migrate."
 evidence_level: executed
 checks:
+- id: actor
+  code: '0xd6cfdea600e260ab9a3d1ca72ed35f13c87ecc59'
+  is: empty
+  at: 22535359
+  says: "the account that can make this change is a plain key"
+  for: [justification, action, notes]
 - id: "withdrawal"
   tx: "0x5fe19218669bd732f7d88b62334f2f9c8fe6503c02052414370f3216b2c13f46"
   to: "0x88508306e43fce43f7f2c1e7d73c88cf6a523f6c"

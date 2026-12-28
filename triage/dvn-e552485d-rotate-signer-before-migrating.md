@@ -152,6 +152,20 @@ checks:
   at: 26726400
   says: "any other account is refused"
   for: [notes]
+- id: switch-threshold
+  call: "0x135ad32942147315ab3bcf8d85f4eeec24529133"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  at: 26726400
+  says: "that multisig acts on this many signatures"
+  for: [justification, evidence-3, notes]
+- id: switch-owners
+  call: "0x135ad32942147315ab3bcf8d85f4eeec24529133"
+  fn: "getOwners()(address[])"
+  is: ["0xce0ae67b0f13f592f32dacfed0eff5222cb61924", "0x86c5c22a777eb75a1b4e2f7d69449c38fb60973e", "0x20acd4283e9d47f4522a5595ec3c01cea8de0ba2"]
+  at: 26726400
+  says: "the owners of that multisig"
+  for: [justification, evidence-3, notes]
 - id: all-required
   source: "0xc02ab410f0734efa3f14628780e6e695156024c2"
   file: "ReceiveUlnBase.sol"
@@ -193,20 +207,20 @@ Applications on LayerZero that require this verifier get a message, or tokens se
 
 - [verifySignatures and execute](https://etherscan.io/address/0xe552485d02edd3067fe7fcbd4dd56bb1d3a998d2#code) recover each signature with ECDSA; setSigner runs only through execute.
 - LayerZero's [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#code) takes a message as verified only when every required verifier has attested.
-- [wstETH](https://etherscan.io/address/0xa2d339411624cfb6243f909b064e07320919ee3f) is one application that requires it; its delegate can name another verifier.
+- [wstETH](https://etherscan.io/address/0xa2d339411624cfb6243f909b064e07320919ee3f) is one application that requires it; its delegate, a [2-of-3 multisig](https://etherscan.io/address/0x135ad32942147315ab3bcf8d85f4eeec24529133), can name another verifier.
 
 ## Reviewer notes
 
 ### Mechanism
 
-execute (admin role) hashes each call and checks verifySignatures: exactly quorum (1) 65-byte signatures, each recovered with ECDSA.tryRecover, ascending, and in the signer set (1 signers at the block). setSigner and setQuorum are onlySelf, so a key change needs a signed execute. quorumChangeAdmin grants the admin role on quorum signatures alone, so the signers do not depend on a live admin. Once 1 signer(s) have real code no quorum can sign, rotation included, and only a new deployment helps. The DVN is not paused and holds no ETH; the money at stake sits in the OApps that require it.
+execute (admin role) hashes each call and checks verifySignatures: exactly quorum (1) 65-byte signatures, each recovered with ECDSA.tryRecover, ascending, and in the signer set (1 signers at the block). setSigner and setQuorum are onlySelf, so a key change needs a signed execute. quorumChangeAdmin grants the admin role on quorum signatures alone, so the signers do not depend on a live admin. Once 1 signer(s) have real code no quorum can sign, rotation included, and only a new deployment helps. The DVN is not paused and holds no ETH (its tokens were not read); the money at stake sits in the OApps that require it.
 
 ### Checks
 
 - Readers (check `readers`): at block 26,726,400, 6 applications need this verifier on an open route. 6 have an owner or delegate, not zero, who can name another. 7 more name it only as an optional verifier that others cover. Rated by them: HIGH (the census on #6053).
+- Who can switch: for the application in the Evidence, its delegate, a 2-of-3 Safe (0x135ad329). A call from it passes; a stranger's is refused.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path for a signer with code: verifySignatures only recovers with ECDSA.
-- Ruled out: Funds locked here: the DVN holds no ETH at the block.
 
 ### History
 
@@ -214,3 +228,4 @@ execute (admin role) hashes each call and checks verifySignatures: exactly quoru
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, which their owners can switch (#6053).
+- 2026-12-28: names who can switch the example application.

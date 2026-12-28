@@ -180,6 +180,18 @@ checks:
   at: 26726400
   says: "any other account is refused"
   for: [notes]
+- id: switch-key
+  code: "0x85dc5c3109c9d9402c68ba0b338052fa973a44c4"
+  is: empty
+  at: 26726400
+  says: "the delegate is a plain account, held by a key"
+  for: [justification, evidence-3, notes]
+- id: switch-key-live
+  nonce: "0x85dc5c3109c9d9402c68ba0b338052fa973a44c4"
+  min: 16
+  at: 26726400
+  says: "that account has sent transactions"
+  for: [justification, evidence-3, notes]
 - id: all-required
   source: "0xc02ab410f0734efa3f14628780e6e695156024c2"
   file: "ReceiveUlnBase.sol"
@@ -220,17 +232,18 @@ Applications on LayerZero that require this verifier get a message, or tokens se
 
 - [verifySignatures](https://etherscan.io/address/0x241c66a979125f230c239e79d103e0c2128c6618#code) recovers each signature with ECDSA and requires one address from the stored set.
 - LayerZero's [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#code) takes a message as verified only when every required verifier has attested.
-- [SYLV](https://etherscan.io/address/0xd95e68b16299887c15bd647b4007acd17e5d71d6) is one application that requires it; its delegate can name another verifier.
+- [SYLV](https://etherscan.io/address/0xd95e68b16299887c15bd647b4007acd17e5d71d6) is one application that requires it; its delegate, [a plain account](https://etherscan.io/address/0x85dc5c3109c9d9402c68ba0b338052fa973a44c4), can name another verifier.
 
 ## Reviewer notes
 
 ### Mechanism
 
-MultiSig.verifySignatures (line 93) requires quorum*65 bytes (line 94), recovers each signature with ECDSA.tryRecover (line 104, ecrecover) and requires ascending addresses in the signer set (line 108). At the block quorum is 1 of 1 signers, all accounts without code. DVN.execute (line 176, ADMIN_ROLE) checks these signatures on each instruction before calling its target; setSigner and setQuorum are onlySelf (line 92), so they run only through execute with quorum signatures. quorumChangeAdmin (line 137) lets the quorum appoint an admin without one. Once 1 signer(s) have real code, no quorum can sign: verification and every signer change stop, and the contract is not upgradeable. The DVN holds no ETH; the money at stake sits in the OApps that require it.
+MultiSig.verifySignatures (line 93) requires quorum*65 bytes (line 94), recovers each signature with ECDSA.tryRecover (line 104, ecrecover) and requires ascending addresses in the signer set (line 108). At the block quorum is 1 of 1 signers, all accounts without code. DVN.execute (line 176, ADMIN_ROLE) checks these signatures on each instruction before calling its target; setSigner and setQuorum are onlySelf (line 92), so they run only through execute with quorum signatures. quorumChangeAdmin (line 137) lets the quorum appoint an admin without one. Once 1 signer(s) have real code, no quorum can sign: verification and every signer change stop, and the contract is not upgradeable. The DVN holds no ETH (its tokens were not read); the money at stake sits in the OApps that require it.
 
 ### Checks
 
 - Readers (check `readers`): at block 26,726,400, 4 applications need this verifier on an open route. 4 have an owner or delegate, not zero, who can name another. 2 more name it only as an optional verifier that others cover. Rated by them: HIGH (the census on #6053).
+- Who can switch: for the application in the Evidence, its delegate, a plain account (0x85dc5c31) that has sent transactions. A call from it passes; a stranger's is refused.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for signers with code: verifySignatures only calls tryRecover.
 - Ruled out: an upgrade path: the DVN is not a proxy.
@@ -242,3 +255,4 @@ MultiSig.verifySignatures (line 93) requires quorum*65 bytes (line 94), recovers
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, which their owners can switch (#6053).
+- 2026-12-28: names who can switch the example application.

@@ -284,3 +284,4 @@ The proxy runs Settler (implementation 0x4773878c). execute (onlySolver) calls _
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: the mechanical pass probed setSafeguardWithSignature, a user-safeguard function this card already rules out as unrelated to its validator/proposal-signer finding; the actual replacing calls, the controller's setAllowedValidators and setAllowedProposalSigners, are onlyOwner. Holds.
