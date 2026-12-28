@@ -137,7 +137,7 @@ checks:
   for:
   - notes
 - id: network-key
-  ref: https://github.com/ethereum/pq-chain-analysis/blob/5a23898ae7636e34c9addbaaf8cbc25313f030de/qredo-wallets/README.md
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/9f5c8c4c88d4911a9d3d1bef83825e594ed87901/qredo-wallets/README.md
   says: Qredo's network generates, stores and uses each wallet's key; a client approves with a BLS key, which is another kind of key
   for:
   - evidence-3
@@ -170,7 +170,7 @@ This wallet holds 1 ETH for a client of Qredo, a custody service. It pays out on
 
 - [invoke](https://etherscan.io/address/0x5825c125a20d233cf83d464b2047f8e81b5ac711#code) recovers one ECDSA signature, requires the stored owner and reverts on an empty recovery.
 - [A relayed invoke](https://etherscan.io/tx/0xbe35bc6a00e9f5e2505b19842ccb58f49401a7ea0ba41e1f290533ce021c3baf) succeeded; the owner has never sent a transaction and holds no code.
-- [Qredo's documentation](https://developers.qredo.com/concepts/protocol-key-concepts) says its network generates, stores and uses the wallet's key; the client approves with a key of another kind.
+- [Qredo's documentation](https://web.archive.org/web/20241105035122/https://developers.qredo.com/concepts/protocol-key-concepts) says its network generates, stores and uses the wallet's key; the client approves with a key of another kind.
 
 ## Reviewer notes
 

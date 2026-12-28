@@ -28,7 +28,7 @@ action: "Before the keys' accounts take real code, move the money to a wallet wh
 evidence_level: bytecode
 checks:
 - id: customers
-  ref: https://github.com/ethereum/pq-chain-analysis/blob/8f13c81b2381f5232b0ad235c7b5b64edfc9b56e/custody-wallets/README.md
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/9f5c8c4c88d4911a9d3d1bef83825e594ed87901/custody-wallets/README.md
   says: "the wallet's money comes from or goes to an account that takes many customers' deposits and pays them back"
   for: [evidence-3, what, justification, whose, notes]
 - id: flow-out
@@ -37,6 +37,54 @@ checks:
   ok: true
   says: "the wallet sent the custodian's payout account 100 ETH"
   for: [evidence-3, what, justification, whose, notes]
+- id: customer-in
+  tx: "0x8f0693f1cb46ae256e78203c76074053213d63ccfac1b4c2e98769304318a272"
+  to: "0x18e24850fdeceee577da1e08c63b260cff69b962"
+  ok: true
+  says: "a customer, 0xa79252dd, paid 255 ETH in to the payout account"
+  for: [whose, what, justification, notes]
+- id: customer-back
+  tx: "0xd6d7d1806eaa5fe21ae1d1738377b63ed8bfcc92a247d54f7ab755b59b81f75c"
+  to: "0xa79252dd18f218fb0ca9c646e2504da0e405d017"
+  ok: true
+  says: "the payout account later paid that customer 262 ETH"
+  for: [whose, what, justification, notes]
+- id: customer-in-2
+  tx: "0xa5fc40f2e9271e4b5b04c8207a80d636d034939dce137757c698428ad4b80351"
+  to: "0x18e24850fdeceee577da1e08c63b260cff69b962"
+  ok: true
+  says: "a second customer, 0x5d6196a8, paid 92 ETH in"
+  for: [whose, what, justification, notes]
+- id: customer-back-2
+  tx: "0xd0bd6a019fac8a6a07ef6fc25ff1008ed045987f190368bef5078678c891548c"
+  to: "0x5d6196a8df072082e3fdb0de80e4f2aab3e7023b"
+  ok: true
+  says: "and was later paid 100 ETH"
+  for: [whose, what, justification, notes]
+- id: deposit-1
+  tx: "0xef567c3d26c12908bd7abe696b754c16fefe53f1b61a344426e1b2f942a8ec4c"
+  to: "0x039e4b541bc94d3748a2863a67c629f736fb25ef"
+  ok: true
+  says: "0x039e4b54 paid 650 ETH into the wallet"
+  for: [whose, what, justification, notes]
+- id: depositor-in
+  tx: "0xce927bb709baafe2522e3cc6f3496bf5c03cd975c2c8229472b1a16279de368e"
+  to: "0x039e4b541bc94d3748a2863a67c629f736fb25ef"
+  ok: true
+  says: "that depositor had paid the payout account 2,500 ETH"
+  for: [whose, what, justification, notes]
+- id: depositor-back
+  tx: "0xfda1421724de7c1a9d17e08a84bae7a483b61fc79987d0196b345d3f7420606e"
+  to: "0x039e4b541bc94d3748a2863a67c629f736fb25ef"
+  ok: true
+  says: "and had been paid 3,500 ETH by it"
+  for: [whose, what, justification, notes]
+- id: flow-out-2
+  tx: "0xb32580cbba3d660e230d064238453f94e51427f4782dce958148ff4b4935b9ad"
+  to: "0xee9bca9bbd54b1b8446ab10ca2007a47f4466b3f"
+  ok: true
+  says: "the wallet also sent the payout account 70 ETH"
+  for: [whose, what, justification, notes]
 - id: payout-account
   nonce: "0x18e24850fdeceee577da1e08c63b260cff69b962"
   min: 11000
@@ -226,7 +274,7 @@ This custody wallet pays out only when three of its seven fixed signers sign wit
 
 execute needs exactly threshold (slot 1) signatures. For each it calls ecrecover with all remaining gas, requires the recovered address to be above the previous one and marked in the owner mapping (slot 2), else reverts. The only storage write in the code is nonce + 1. The dispatcher has eleven selectors, none of which writes owners or threshold; no delegatecall. Same code hash as the parent card's wallet (0xde6740cf...), but its own state: 3-of-7 owners, 480 ETH.
 
-Whose money (#6123): the custodian's customers'. The wallet paid 100 ETH to it: 0x18e24850, an account that got ETH from 1,239 accounts and paid 569, 220 of which had paid in before. One account, 0xb5177838, sends every call to this wallet and its sisters, so one party runs them. The census's rule (#6123): a wallet whose keys are all the custodian's, holding customers' money, is `unfixed: third-party`, and CRITICAL where only those same signatures could replace a key. Here no function replaces one and nothing upgrades the code.
+Whose money (#6123): the custodian's customers'. The wallet paid 100 ETH to it: 0x18e24850, an account that got ETH from 1,239 accounts and paid 569, 220 of which had paid in before. One account, 0xb5177838, sends every call to this wallet and its sisters, so one party runs them. Its ETH came from 0x039e4b54, a depositor that the payout account has paid back before. The census's rule (#6123): a wallet whose keys are all the custodian's, holding customers' money, is `unfixed: third-party`, and CRITICAL where only those same signatures could replace a key. Here no function replaces one and nothing upgrades the code.
 
 ### Checks
 

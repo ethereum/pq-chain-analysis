@@ -29,9 +29,27 @@ action: "Before the keys' accounts take real code, move the money to a wallet wh
 evidence_level: bytecode
 checks:
 - id: customers
-  ref: https://github.com/ethereum/pq-chain-analysis/blob/8f13c81b2381f5232b0ad235c7b5b64edfc9b56e/custody-wallets/README.md
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/9f5c8c4c88d4911a9d3d1bef83825e594ed87901/custody-wallets/README.md
   says: "the wallet's money comes from or goes to an account that takes many customers' deposits and pays them back"
   for: [evidence-3, what, justification, whose, notes]
+- id: "to-payout"
+  logs: "0x0892eca88e3967fe1148b982df1376a8c6367815"
+  topic: "0x6a8d791de51113f33daeab8c7fbbcbeca1cf9405d84e10cfd704204fe1133bb7"
+  topics: [null, "0x0000000000000000000000000b0f7ebf967146566799229394171fc47f1a765a"]
+  from: 26492217
+  to: 26492217
+  count: 3
+  says: "the wallet logged three payments, of ETH, UNI and LINK, to the account 0x0b0f7ebf"
+  for:
+  - whose
+  - notes
+- id: "payout-nonce"
+  nonce: "0x0b0f7ebf967146566799229394171fc47f1a765a"
+  min: 100000
+  says: "the account 0x0b0f7ebf has sent over 100,000 transactions"
+  for:
+  - whose
+  - notes
 - id: flow-in
   tx: "0xc4f1135436da3d159f9d89b8efb39cabd5b5b7ce0799c1802b2208a630b0b5d8"
   to: "0x0892eca88e3967fe1148b982df1376a8c6367815"
@@ -255,7 +273,6 @@ Whose money (#6123): the custodian's customers'. The wallet took its LINK from 0
 - Ruled out: path closed or unused: holds 20,100.0109 ETH; deposited 10,000+10,000+100 ETH in the 90 days before the block by 0x3262f13a39efaca789ae58390441c9ed76bc658a (txs 0xff50847b, 0x4e7d19ba, 0x2c01341e). blockNonce authority 0xde3ac2e250ce4a2b0c1f1b31d6ed9a69b1f8c1ba only burns single nonces.
 - Ruled out: rechecked-later: each signature is checked once, when the transfer executes; nobody relies on it before, so this is not a voided voucher.
 - Ruled out: key state: all eight signers have no code and nonce 0 at the block (keys used only off-chain), presumed live.
-- Ruled out: whose money: not shown; the deposits came from a multisig that is not identified, so whose is left empty.
 
 ### History
 

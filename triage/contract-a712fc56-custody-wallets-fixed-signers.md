@@ -28,7 +28,7 @@ action: "Before the keys' accounts take real code, move the money to a wallet wh
 evidence_level: bytecode
 checks:
 - id: customers
-  ref: https://github.com/ethereum/pq-chain-analysis/blob/8f13c81b2381f5232b0ad235c7b5b64edfc9b56e/custody-wallets/README.md
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/9f5c8c4c88d4911a9d3d1bef83825e594ed87901/custody-wallets/README.md
   says: "the wallet's money comes from or goes to an account that takes many customers' deposits and pays them back"
   for: [evidence-2, what, justification, whose, notes]
 - id: flow-out
@@ -37,6 +37,42 @@ checks:
   ok: true
   says: "the wallet sent the custodian's payout account 1,150 ETH"
   for: [evidence-2, what, justification, whose, notes]
+- id: customer-in
+  tx: "0x8f0693f1cb46ae256e78203c76074053213d63ccfac1b4c2e98769304318a272"
+  to: "0x18e24850fdeceee577da1e08c63b260cff69b962"
+  ok: true
+  says: "a customer, 0xa79252dd, paid 255 ETH in to the payout account"
+  for: [whose, what, justification, notes]
+- id: customer-back
+  tx: "0xd6d7d1806eaa5fe21ae1d1738377b63ed8bfcc92a247d54f7ab755b59b81f75c"
+  to: "0xa79252dd18f218fb0ca9c646e2504da0e405d017"
+  ok: true
+  says: "the payout account later paid that customer 262 ETH"
+  for: [whose, what, justification, notes]
+- id: customer-in-2
+  tx: "0xa5fc40f2e9271e4b5b04c8207a80d636d034939dce137757c698428ad4b80351"
+  to: "0x18e24850fdeceee577da1e08c63b260cff69b962"
+  ok: true
+  says: "a second customer, 0x5d6196a8, paid 92 ETH in"
+  for: [whose, what, justification, notes]
+- id: customer-back-2
+  tx: "0xd0bd6a019fac8a6a07ef6fc25ff1008ed045987f190368bef5078678c891548c"
+  to: "0x5d6196a8df072082e3fdb0de80e4f2aab3e7023b"
+  ok: true
+  says: "and was later paid 100 ETH"
+  for: [whose, what, justification, notes]
+- id: deposit-1
+  tx: "0x7d851c81b2b05b0a2012e07df7ec5d7858d4d93e3e455549606698a8e8101134"
+  to: "0xc2afa675de0e73cae3bfd95dd14d50fa6203cfc9"
+  ok: true
+  says: "an outside wallet, 0xc2afa675, paid 1,000 ETH into this one"
+  for: [whose, what, justification, notes]
+- id: deposit-2
+  tx: "0xde99482d9e660b1b86cacfbdaba7a734d71214b1a48c5a89a4d5cb5e724bf6d3"
+  to: "0xa712fc560cdb8f7055308c7f160d7450892c11c9"
+  ok: true
+  says: "another outside account, 0x6c55c336, paid 690 ETH into it"
+  for: [whose, what, justification, notes]
 - id: payout-account
   nonce: "0x18e24850fdeceee577da1e08c63b260cff69b962"
   min: 11000
@@ -262,7 +298,7 @@ This custody wallet pays out only when three of its seven fixed signers sign wit
 
 execute (selector 0xa0ab9653) loops threshold times, calls ecrecover and requires each recovered address to be a stored owner, then calls the signed destination with the signed value. No ERC-1271 selector is present, so a signer with real code is never asked. The eleven selectors are execute, getters and constants; none changes the owners. Seven owners with threshold three: once five owners hold real code, only two can still sign and the ETH is stuck. The quantum-exposure side of this address is its PQ-12 card.
 
-Whose money (#6123): the custodian's customers'. The wallet paid 1,150 ETH to it: 0x18e24850, an account that got ETH from 1,239 accounts and paid 569, 220 of which had paid in before. One account, 0xb5177838, sends every call to this wallet and its sisters, so one party runs them. The census's rule (#6123): a wallet whose keys are all the custodian's, holding customers' money, is `unfixed: third-party`, and CRITICAL where only those same signatures could replace a key. Here no function replaces one and nothing upgrades the code.
+Whose money (#6123): the custodian's customers'. The wallet paid 1,150 ETH to it: 0x18e24850, an account that got ETH from 1,239 accounts and paid 569, 220 of which had paid in before. One account, 0xb5177838, sends every call to this wallet and its sisters, so one party runs them. Its ETH came from two outside accounts, 0xc2afa675 (1,000) and 0x6c55c336 (690), that never dealt with the payout account. The census's rule (#6123): a wallet whose keys are all the custodian's, holding customers' money, is `unfixed: third-party`, and CRITICAL where only those same signatures could replace a key. Here no function replaces one and nothing upgrades the code.
 
 ### Checks
 

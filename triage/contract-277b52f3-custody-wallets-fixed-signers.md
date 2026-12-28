@@ -28,7 +28,7 @@ action: "Before the keys' accounts take real code, move the money to a wallet wh
 evidence_level: bytecode
 checks:
 - id: customers
-  ref: https://github.com/ethereum/pq-chain-analysis/blob/8f13c81b2381f5232b0ad235c7b5b64edfc9b56e/custody-wallets/README.md
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/9f5c8c4c88d4911a9d3d1bef83825e594ed87901/custody-wallets/README.md
   says: "the wallet's money comes from or goes to an account that takes many customers' deposits and pays them back"
   for: [evidence-3, what, justification, whose, notes]
 - id: flow-in
@@ -37,6 +37,30 @@ checks:
   ok: true
   says: "the custodian's payout account sent the wallet 10 ETH"
   for: [evidence-3, what, justification, whose, notes]
+- id: customer-in
+  tx: "0x8f0693f1cb46ae256e78203c76074053213d63ccfac1b4c2e98769304318a272"
+  to: "0x18e24850fdeceee577da1e08c63b260cff69b962"
+  ok: true
+  says: "a customer, 0xa79252dd, paid 255 ETH in to the payout account"
+  for: [whose, what, justification, notes]
+- id: customer-back
+  tx: "0xd6d7d1806eaa5fe21ae1d1738377b63ed8bfcc92a247d54f7ab755b59b81f75c"
+  to: "0xa79252dd18f218fb0ca9c646e2504da0e405d017"
+  ok: true
+  says: "the payout account later paid that customer 262 ETH"
+  for: [whose, what, justification, notes]
+- id: customer-in-2
+  tx: "0xa5fc40f2e9271e4b5b04c8207a80d636d034939dce137757c698428ad4b80351"
+  to: "0x18e24850fdeceee577da1e08c63b260cff69b962"
+  ok: true
+  says: "a second customer, 0x5d6196a8, paid 92 ETH in"
+  for: [whose, what, justification, notes]
+- id: customer-back-2
+  tx: "0xd0bd6a019fac8a6a07ef6fc25ff1008ed045987f190368bef5078678c891548c"
+  to: "0x5d6196a8df072082e3fdb0de80e4f2aab3e7023b"
+  ok: true
+  says: "and was later paid 100 ETH"
+  for: [whose, what, justification, notes]
 - id: payout-account
   nonce: "0x18e24850fdeceee577da1e08c63b260cff69b962"
   min: 11000

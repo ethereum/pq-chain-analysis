@@ -35,7 +35,7 @@ action: "Before the keys' accounts take real code, move the money to a wallet wh
 evidence_level: bytecode
 checks:
 - id: customers
-  ref: https://github.com/ethereum/pq-chain-analysis/blob/8f13c81b2381f5232b0ad235c7b5b64edfc9b56e/custody-wallets/README.md
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/9f5c8c4c88d4911a9d3d1bef83825e594ed87901/custody-wallets/README.md
   says: "the wallet's money comes from or goes to an account that takes many customers' deposits and pays them back"
   for: [what, justification, whose, notes]
 - id: "signers"
