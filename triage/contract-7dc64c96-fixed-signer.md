@@ -34,6 +34,20 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: routing-safe-threshold
+  call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  fn: getThreshold()(uint256)
+  is: '6'
+  at: 26700000
+  says: "Hyperlane's Safe acts on 6 of its owners' approvals"
+  for: [notes]
+- id: routing-safe-owners
+  call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  fn: getOwners()(address[])
+  is: ["0x67476b5f4f7a812b11d1b25d574376a24d3e9349", "0x3b548e88ba3259a6f45deea91449cdda5cf164b3", "0x861fc61a961f8afdf115b8de274101b9ecea2f26", "0x82950a6356316272df1928c72f5f0a44d9673c88", "0x8c9b09eb2312311bcabc4069ea2329c734e770cd", "0x29ff839f1e3322f8408a25ad29f5092d3a734779", "0x3247fc16763c340eefc1e60eda172ef9db7c96b6", "0x2f43ac3cd6a22e4ba20d3d18d116b1f9420ed84b", "0xc3e966e79ef1aa4751221f55fb8a36589c24c0ca", "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"]
+  at: 26700000
+  says: "that Safe has 10 owners"
+  for: [notes]
 - id: held-eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
