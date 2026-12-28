@@ -245,7 +245,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes messages from six chains only when three of its five fixed validators sign. Two token bridges rely on it alone. If three take real code, tokens sent through them are stuck, and users can't make one vouch. Only their live governance can switch modules.
+This Hyperlane module passes messages from other chains only when three of its five fixed validators sign. Two token bridges rely on it alone. If three take real code, tokens sent through them are stuck, and users can't make one vouch. Only their live governance can switch modules.
 
 ## Evidence
 
@@ -276,3 +276,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: confirmed; the routes that name it at block 26,690,000 are in Checks.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by who can switch the contracts that rely on it (the census on #6118), and moved to triage/ as a candidate, without its old reviews.
+- 2026-12-28: the number of origin chains, which no check read, is dropped (a reader's objection, batch 10, #6034).
