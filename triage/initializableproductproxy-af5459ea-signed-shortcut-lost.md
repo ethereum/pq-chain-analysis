@@ -12,7 +12,7 @@ as_of: 2026-12-28
 block: 26728200
 contract:
   address: "0xaf5459eaf976f02febd3837b156c49056b475f5a"
-  name: InitializableProductProxy
+  name: ""
   project:
   label:
   code: verified
