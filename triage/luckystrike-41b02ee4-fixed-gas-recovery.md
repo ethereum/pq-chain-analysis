@@ -269,5 +269,5 @@ The same code family as 0x56c66952a07e8463a9902a31a1ecf1fbd2253d2c (code hash 0x
 
 ### History
 
-- 2026-12-20: Written by script from the reviewed card of the same code (luckystrike-56c66952-fixed-gas-recovery), by tools/copies.py; no reader has read this address.
-- 2026-12-28: #6034: a check reads what it holds.
+- 2026-12-20: first written by tools/copies.py from luckystrike-56c66952-fixed-gas-recovery.
+- 2026-12-28: read at this address and kept as its own card; a check reads what it holds (#6034).
