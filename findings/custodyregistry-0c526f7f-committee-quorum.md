@@ -2,7 +2,7 @@
 id: custodyregistry-0c526f7f-committee-quorum
 format: 2
 title: A forged committee quorum installs its own cluster key in a bridge's registry
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "A forged quorum of committee keys binds the forger's own cluster key, and only the committee can replace itself."
 category: quantum-exposure
@@ -93,12 +93,30 @@ checks:
   has: "uint256 key = registry.authorityKey(slot);"
   says: "the token reads the key bound to a slot before it accepts a mint"
   for: [what, notes]
+- id: eth-balance
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0x0c526f7fe895391e7a509b71d560d73a5c724409"]
+  is: 0
+  says: "the registry holds no ETH at the block"
+  for: [notes]
+- id: nonce
+  nonce: "0x0c526f7fe895391e7a509b71d560d73a5c724409"
+  is: 1
+  says: "the registry has made no contract"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bc74-5667-7266-a3e9-738722da0418, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA recovery and _checkQuorum need 3 of 4 bonded members for a certificate and a step, the forged quorum binds the forger's slot key, the real committee refuses it, and zXMR mints on a bound key."
+  claims: "5599218ed4e4d054edbbc63868bf15a78cfc97d1944d83f3f2c1c1df640f918c"
 related:
 - custodyregistry-0c526f7f-rotate-signer-before-migrating
 - custodyregistry-655a6fe2-committee-quorum
@@ -131,8 +149,9 @@ applyUpdate carries steps from one committee to the next and certificates that b
 - Header facts are those the scaffold read for custodyregistry-0c526f7f-rotate-signer-before-migrating at the same block.
 - Forgery run: four test members, bonded in the staking contract's storage, take the place of the real committee; three of them sign a certificate for a test cluster key.
 - Rated CRITICAL: only the forgeable keys can change the committee.
-- It holds nothing at the block; an address that holds nothing is filed like any other.
+- It holds no ETH at the block and has made no contract; an address that holds nothing is filed like any other.
 
 ### History
 
 - 2026-12-27: filed for #5740, beside custodyregistry-0c526f7f-rotate-signer-before-migrating, which covers only what happens when a signer migrates.
+- 2026-12-28: confirmed for #5918.

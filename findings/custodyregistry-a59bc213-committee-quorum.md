@@ -2,7 +2,7 @@
 id: custodyregistry-a59bc213-committee-quorum
 format: 2
 title: A forged committee quorum installs its own minting key in a bridge's registry
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "A forged quorum of committee keys binds the forger's own cluster key, and only the committee can replace itself."
 category: quantum-exposure
@@ -117,7 +117,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bc74-5667-7266-a3e9-738722da0418, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover and _checkQuorum need 7 of 10 bonded members for birth and hop, the forged quorum binds the forger's slot key, the real committee refuses it, and zXMR mints on a bound key."
+  claims: "48a6c7541870b8220491dcbc98a7136652cbd985de3b9137128c4f6344d52ae3"
 related:
 - custodyregistry-a59bc213-rotate-signer-before-migrating
 - custodyregistry-655a6fe2-committee-quorum
@@ -155,3 +161,4 @@ birth binds a slot to a cluster key and hop installs the next committee; each ne
 ### History
 
 - 2026-12-27: filed for #5740, beside custodyregistry-a59bc213-rotate-signer-before-migrating, which covers only what happens when a signer migrates.
+- 2026-12-28: confirmed for #5918.
