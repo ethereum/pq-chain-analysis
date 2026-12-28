@@ -2,7 +2,7 @@
 id: wagies-56a4806b-signer-upgrade-only
 format: 2
 title: Wagies mints stop if its fixed signer key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the mint and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -212,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint (Wagies.sol:125-134) requires recovery to constant SIGNER (line 53, 258), changeable only via onlyOwner upgrade (line 325); owner is a 2-of-3 Safe, checks pass"
   claims: "530616b5558718a5f39d16d5246ddd538121b2529b0b0b95a89227dc2a3966d9"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only a reopened mint stops (remainingMints 0); the owner withdraws the ETH; SIGNER is a constant, only a 2-of-3 Safe upgrade replaces it, so third-party."
+  claims: "2785b17474db38ed37e1f3d09d4998a6a8a30ccfd7ea28d7e1a940993843442d"
 related: []
 ---
 

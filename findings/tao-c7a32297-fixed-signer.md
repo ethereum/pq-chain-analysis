@@ -2,7 +2,7 @@
 id: tao-c7a32297-fixed-signer
 format: 2
 title: Tao allowlist mint signer is fixed and must stay a plain account
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, presale buyers lose the presale mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -145,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: _isVerifiedIdentity recovers with ecrecover and returns signer == _Signer (lines 1733-1735), status is 2 (PreSaleMint) so the presale is open, and the stored signer 0x4f12f4c8 has no code and nonce 0. The signer cannot be replaced: _Signer is written only in the constructor (line 1669) and no setter exists (grep over the verified source)."
   claims: "52ce260ac04fbe432680b8c889103b751e32d72c4213cf61253099c281c069dd"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Stored signer read from slot 10, codeless, never sent; presale mint open; no funds behind the signature; INFORMATIONAL and unfixed third-party hold; all checks ok"
+  claims: "6ab6352cdb7adec334f2553d65cda7e592a6d486346787f27653161a36aeba13"
 related: []
 ---
 

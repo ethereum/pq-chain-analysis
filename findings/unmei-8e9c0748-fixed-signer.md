@@ -2,7 +2,7 @@
 id: unmei-8e9c0748-fixed-signer
 format: 2
 title: Unmei whitelist mints stop if the signer's account moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the whitelist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -159,6 +159,12 @@ reviews:
     sale is off. Open the public sale with setPublicStatus if the whitelist signer''s account takes real code; the
     key has INFORMATIONAL PQ-17 (confirmed), moved from the old entry. Refuter agree. Reader (overnight rule): whose
     set to null (no check shows whose money it is).'
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 13 checks re-ran ok; the whitelist mint is a refused act on a fixed signer (no setter); the owner can open the public sale, which needs no signature; nothing held."
+  claims: "1aec14330c43037e1ead9bff50242078ad3ded80a8d0a6e8addd36f7345bf09a"
 related: []
 ---
 

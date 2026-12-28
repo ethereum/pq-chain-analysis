@@ -2,7 +2,7 @@
 id: structerc721-89b207ea-fixed-signer
 format: 2
 title: Nakamotos III allowlist mint stops once its fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the private mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -180,6 +180,12 @@ reviews:
     that key takes code; the sale is public today and the owner can keep later sales public; releaseAll pays the
     payees with no signature. Re-rated MEDIUM to INFORMATIONAL, PQ-17 (the implementation''s verified source was
     added from Sourcify). Refuter agreed.'
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 13 checks re-ran ok; the private mint is a refused act on a signer set once in initialize; publicMint needs no signature; proceeds go to the splitter, not behind the signature."
+  claims: "8edf4ed84ff4d0d883dca4871e19c97030cf742710adf634a86c3df23cf68c62"
 related: []
 ---
 

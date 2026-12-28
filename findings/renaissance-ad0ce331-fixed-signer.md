@@ -2,7 +2,7 @@
 id: renaissance-ad0ce331-fixed-signer
 format: 2
 title: Renaissance whitelist mint stops if its fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the whitelist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -266,6 +266,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintWhitelist compares ecrecover with a signer written only at deployment (no setter selector, no proxy, no delegatecall); sale off and allocation used up but owner-only reopeners, 19 of 3,450 left"
   claims: "4aa033929680a4f22e5a5aa765adc50e10846113703a7dd4c68e1cdf0b2329f3"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Whitelist mint only; sale off and allocation used; signer written once, no setter; no funds behind it; 25 checks ok."
+  claims: "48ce2abbb736e5ef751885ca684b550d09b0220432129cbd12b8400249dd094f"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: unusualgs-089045a7-fixed-signer
 format: 2
 title: Unusual Gs allow-list mint fails if its owner's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the allow-list mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -174,6 +174,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: 'fixed: the money is the owner''s mint proceeds, and only the owner sends withdraw (Base_ERC721a.sol 50-53, caller check on CONTRACT_OWNER), which pushes the balance to the owner itself: its own transaction runs or warms its code, so the 2,300-gas push does not lock (the owner''s ruling on #3455); buyers'' allow-list mints only revert with a refund, and the public mint stays open.'
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; the allow-list mint pays in the same call, the 1.52 ETH is the owner's own and withdrawn by it unsigned; buyers have the public mint at a higher price; third-party holds."
+  claims: "088811a821b8f47075a43bdc65e0dc4be0f61e9f4a3762565c6ef487a3afea2e"
 related: []
 ---
 

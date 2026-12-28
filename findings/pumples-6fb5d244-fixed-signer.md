@@ -2,7 +2,7 @@
 id: pumples-6fb5d244-fixed-signer
 format: 2
 title: Pumples whitelist and public mints stop if a signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -332,6 +332,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: both mints require the recovery to equal a constructor-set signer, both signer accounts hold no code, and the sale is live (step 1, supply 5,360 of 10,000)."
   claims: "ea0ff165fa69e00fb427f458d68ccdf6f8223ffc067efa592ee5cc5d10455694"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both signers read from storage and codeless; assigned only in the constructor; mints only, no funds behind the signature; INFORMATIONAL and unfixed third-party hold; all checks ok"
+  claims: "19361b16c0578a8b77d87baa7aef05c76e03af2f664015bba2c87b59300f0538"
 related: []
 ---
 
