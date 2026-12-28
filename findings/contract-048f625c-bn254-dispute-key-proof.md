@@ -251,6 +251,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every stated sentence copies a check's says; dormancy read: orderCount 0 (orders) and open-today reverts 'Floor: not in a run'; open-wrong-secret reverts 'not E's secret'."
   claims: "bfc3eaec8f8916cf97d0bdb4150933067cfb9fbbba412d07cc394cb95210bd9e"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 33 checks pass. The admin's path is now shown: its key announces an upgrade, others get NotKey, and after the 12h wait anyone executes it. The path is open (no guard), so MEDIUM by the fix holds."
+  claims: "bf63f93d56f0dcfe73b6b4aa47a03a9d89738666d9569f4bb85e1c88ed049f18"
 related: [contract-048f625c-ecdsa-only-dispute-signature]
 ---
 

@@ -229,6 +229,12 @@ reviews:
     setOwner; holds no ETH; third-party approvals and the recovery call site (the trade functions do not decompile)
     stay open: candidate. LOW. Re-rated MEDIUM to LOW. The first refuter''s objections were applied; the second
     round was unsure only on the call site it could not check.'
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixes landed: module-registry slot ties the executor to module 0x9192f4d5, signed-ok/other-owner runs ok, setowner-runs ok; owner also signs, so a PQ owner can't sign: MEDIUM (new executor) holds"
+  claims: "20e8cea7b71bdc24d5ad7130f4fb0516d58b5246713d7800b1f47483326f070a"
 related: []
 ---
 

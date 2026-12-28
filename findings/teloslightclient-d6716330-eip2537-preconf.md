@@ -99,6 +99,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds"
   claims: "b50f1bb4cd25a52ecabdae5d0c98af28e3993192a4c0e32e0e6d2896b4c2fcb5"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both fixes landed: the action names a post-quantum client that readers move to, and the unchecked notes are gone. MEDIUM holds: an immutable public client (no-upgrade, no-proxy); readers must move."
+  claims: "163865de1779c47d4f262a085f0d8b004bba2e9283d1b6e15b07b718768622d0"
 related: []
 ---
 
