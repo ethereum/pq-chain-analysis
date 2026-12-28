@@ -344,7 +344,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes messages from 13 chains only when both its fixed validators sign. 54 token routes rely on it alone. If one takes real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
+This Hyperlane module passes messages from other chains only when both its fixed validators sign. 54 token routes rely on it alone. If one takes real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
@@ -363,11 +363,11 @@ Who relies on it, at block 26,700,000 (list: check routes-list). The search is d
 ### Checks
 
 
-- Route check: Routes naming it at the block: hyperc20collateral-e1de9910-multisig-ism-validators; hyperc20collateral-e78fa49b-multisig-ism-validators; HypERC20Collateral 0xc3f8b34587eb403fc30a161d6a35cb724a3b273e; and 18 more in the referenced record. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path. The teams behind the routes are not established here.
+- Route check: Routes naming it at the block: hyperc20collateral-e1de9910-multisig-ism-validators; hyperc20collateral-e78fa49b-multisig-ism-validators; HypERC20Collateral 0xc3f8b34587eb403fc30a161d6a35cb724a3b273e; and 18 more in the referenced record. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
-- 2026-12-24: second reading: routes named at block 26,690,000; confirmed.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
+- 2026-12-28: origin-chain count dropped: no check read it; a line on the routes' teams dropped (#6034).

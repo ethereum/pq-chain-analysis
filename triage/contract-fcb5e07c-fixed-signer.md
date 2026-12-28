@@ -265,7 +265,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes messages from six chains only when two of its three fixed validators sign. Five token routes rely on it alone. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
+This Hyperlane module passes messages from other chains only when two of its three fixed validators sign. Five token routes rely on it alone. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
@@ -286,7 +286,7 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - owner() and admin() at block 26,690,000: no answer
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,692,778.
 
-- Route check: Routes naming it at the block: HypERC4626OwnerCollateral 0xaccd04ac22bddc7e262d507d6f2ffca540dadd42; HypERC4626OwnerCollateral 0x7a1e026306164e22e0746d0097b92afcfcc45ba6; HypERC20Collateral 0x8918b0186136130fe8e02bfb221f23cbbbcdde07; and 1 more in the referenced record. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path. The teams behind the routes are not established here.
+- Route check: Routes naming it at the block: HypERC4626OwnerCollateral 0xaccd04ac22bddc7e262d507d6f2ffca540dadd42; HypERC4626OwnerCollateral 0x7a1e026306164e22e0746d0097b92afcfcc45ba6; HypERC20Collateral 0x8918b0186136130fe8e02bfb221f23cbbbcdde07; and 1 more in the referenced record. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path.
 
 ### History
 
@@ -294,3 +294,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-24: second reading: routes named at block 26,690,000; confirmed.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
+- 2026-12-28: origin-chain count dropped: no check read it; a line on the routes' teams dropped (#6034).
