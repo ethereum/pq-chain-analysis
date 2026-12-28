@@ -1,0 +1,755 @@
+### atomicmintcontract-17e1709c-rotate-signer-before-migrating checks=22 hits=9
+   TEXT checks | 167 | ly the initializer and updateExecutors write it ( ~ , lines 167, 201, 208); the admin's route to the check is an 
+   TEXT checks | 201 | e initializer and updateExecutors write it ( ~ , lines 167, 201, 208); the admin's route to the check is an upgra 
+   TEXT checks | 208 | tializer and updateExecutors write it ( ~ , lines 167, 201, 208); the admin's route to the check is an upgrade. - 
+   SAYS execs | 3 | three executors are stored with a threshold of two, act | holds [0, 1, 2, 4, 26438999]
+   SAYS rotate | 1.5 | et approved by the current executors' signatures, effective 1.5 to 5 days later | holds [2, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 26438999]
+   SAYS rotate | 5 | oved by the current executors' signatures, effective 1.5 to 5 days later | holds [2, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 26438999]
+   REF amended | 2,800 | unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 3,100 | unt's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 200 | vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+### atomicmintcontract-c9cf7250-rotate-signer-before-migrating checks=27 hits=10
+   TEXT evidence | 1.5 | stalls a new set signed by the current executors, effective 1.5 to 5 days later ([code]). ## Reviewer notes 
+   TEXT mechanism | 72 | a burn that waits here can be cancelled by its sender after 72 hours, but a mint pays for tokens the user alread 
+   ALL checks | 3 | 5-301). - Ruled out: executors already with code: all three have empty code at the block. - Ruled out: a gas 
+   SAYS delay | 5 | a new set takes effect between 36 hours and 5 days after the update | holds [2, 36, 187, 188, 26438999]
+   SAYS e1 | 1 | executor 1 has no code | holds [26438999]
+   SAYS e2 | 2 | executor 2 has no code | holds [26438999]
+   SAYS e3 | 3 | executor 3 has no code | holds [26438999]
+   REF amended | 2,800 | unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 3,100 | unt's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 200 | vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+### auction-1e96524f-fixed-signer checks=9 hits=3
+   TEXT what | 1 | el or claim, each only with an ECDSA signature of one key fixed in the code. If that key's account take 
+   TEXT mechanism | 59 | compares it with the constant hotwallet (line 18). makeBid (59), upBid (78), cancelBid (94) and claimBid (112) a 
+   TEXT mechanism | 78 | with the constant hotwallet (line 18). makeBid (59), upBid (78), cancelBid (94) and claimBid (112) all require i 
+### auction-48aad28c-fixed-signer checks=8 hits=2
+   TEXT what | 1 | el or claim, each only with an ECDSA signature of one key fixed in the code. If that key's account take 
+   TEXT mechanism | 79 | result equals hotwallet. makeBid (line 60) and upBid (line 79) need it to take ETH; cancelBid (line 96) and cla 
+### bootstrapballot-1be728c9-fixed-signer checks=14 hits=8
+   TEXT what | 1 | nly after this ballot admits it on a signature by one key fixed in the code. If that key's account take 
+   TEXT mechanism | 2024-06 | 1) can be called by anyone after ~ (1717568891, June 2024) and opens claims, which closes sign-up 
+   TEXT mechanism | 1717568891 | ALT. ~ (lines 126-131) can be called by anyone after ~ (1717568891, ) and opens claims, which closes sign-u 
+   SAYS ad2 | 2 | this ballot's Airdrop 2 contract | holds [26438999]
+   SAYS ballot | 2 | nitialDistribution names this address as the ballot Airdrop 2 accepts | holds [26438999]
+   SAYS onlyballot | 2 | Airdrop 2 accepts authorizeWallet only from the ballot | holds [48, 26438999]
+   SAYS notstarted | 2 | Airdrop 2 claiming has not started at the block | holds [0, 26438999]
+   SAYS held | 2 | Airdrop 2 holds 3,000,000 SALT | holds [26438999]
+### bridge-fc7f6bee-rotate-signer-before-migrating checks=17 hits=7
+   PAIR title | 2-of-4 | HASHI bridge users' tokens lock if two of its four peers take real code | pairs held: {'0xfc7f6b': ([], [0, 1, 4])}
+   PAIR what | 3-of-4 | this HASHI bridge, and it pays them out only when three of its four peers sign. If two peers' accounts take real code | pairs held: {'0xfc7f6b': ([], [0, 1, 4])}
+   PAIR mechanism | 2-of-4 | can be updated without the peers' quorum, so once two of the four are gone the payouts and the migration both stop | pairs held: {'0xfc7f6b': ([], [0, 1, 4])}
+   SAYS count | 3 | 4 peers at the block, so 3 signatures are needed | holds [4, 26438999]
+   REF amended | 2,800 | unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 3,100 | unt's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 200 | vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+### bridgecommittee-ee2d5247-signer-upgrade-only checks=57 hits=10
+   TEXT what | 7702 | nor can an upgrade pass. Users can't make a member vouch; a 7702 delegation still works. 
+   TEXT evidence | 26,375,407 | e, and [a signed transfer] went through the bridge at block 26,375,407. ## Reviewer notes 
+   TEXT mechanism | 17 | equires; the UPGRADE nonce is 0, so no upgrade has run. The 17 signers recovered offline from transfer ~ hold 
+   TEXT mechanism | 3,470 | un. The 17 signers recovered offline from transfer ~ hold 3,470 stake units, none blocklisted, all with empty cod 
+   TEXT checks | 2,771 | s is the committee the live bridge calls, initialized, with 2,771 recoveries in the two-week window up to block 26, 
+   TEXT checks | 26,435,793 | d, with 2,771 recoveries in the two-week window up to block 26,435,793. - Ruled out: A function that replaces members: n 
+   TEXT checks | 537,610 | everts under ~ alone, but it is sent to the bridge (limit 537,610, used 521,310 today, 529,860 under the change): a 
+   TEXT checks | 521,310 | ~ alone, but it is sent to the bridge (limit 537,610, used 521,310 today, 529,860 under the change): a sender gas-li 
+   TEXT checks | 529,860 | t is sent to the bridge (limit 537,610, used 521,310 today, 529,860 under the change): a sender gas-limit issue for t 
+   SAYS vault-usdt | 6,255,332 | the bridge's vault holds 6,255,332 USDT | holds [26438999, 6255332620926]
+### bridgecontract-1d4912b5-fixed-signer checks=21 hits=2
+   TEXT mechanism | 1 | ed text: the user sends the withdrawal and is the one who loses; only the hot wallet's own code could v 
+   TEXT checks | 41 | checked in the same call that uses it, and it expires (line 41). - Ruled out: a break with nobody migrating: ecr 
+### bridgecontract-74b41d55-fixed-signer checks=23 hits=5
+   TEXT mechanism | 3 | at or after the current block time, hashes CONTRACT_VERSION 3, the timestamp, msg.sender, the request ID and th 
+   TEXT mechanism | 129 | let to the caller through the ONFT contract ~ (lines 101, 129). The hotwallet is a constant; the address is not 
+   TEXT mechanism | 13,831,362 | census records 1 caller and 2 recoveries, the last at block 13,831,362 (2022); nothing pauses or closes the bridge. Ame 
+   TEXT mechanism | 2022 | ds 1 caller and 2 recoveries, the last at block 13,831,362 (2022); nothing pauses or closes the bridge. Amended t 
+   REF amended | 7702 | or an account with real code unless its own code vouches; a 7702 delegation still recovers | holds [8151, 26438999]
+### bridgecontract-c3cb298f-fixed-signer checks=41 hits=6
+   ALL what | 8 | for good and users can't make it vouch. It holds all 8. The holder may return them, but doesn't have to. 
+   ALL evidence | 8 | the block, owns the CHORD NFT contract and holds all 8 of its tokens. - [The bridge] holds no ETH or CHO 
+   ALL mechanism | 8 | wallet is an EOA (nonce 4), owns contr and holds all 8 CHORD NFTs; contr has approved the bridge for no 
+   TEXT mechanism | 6,995 | BridgeContract (verified ~ , 6,995 bytes, no proxy) fixes hotwallet ~ (line 15) an 
+   TEXT mechanism | 16 | no proxy) fixes hotwallet ~ (line 15) and contr ~ (line 16), the CHORD NFT contract. The isSigned modifier ( 
+   TEXT mechanism | 19 | lots are zero, and the signers mapping and isSigners (lines 19, 44-52) are unused. The hot wallet is an EOA (non 
+### bridgecontract-e2d8707a-fixed-signer checks=21 hits=2
+   TEXT checks | 43 | - Ruled out: Vouch: the bridge calls only the token (lines 43, 139, 147), so the hotwallet's code never runs in 
+   TEXT checks | 139 | uled out: Vouch: the bridge calls only the token (lines 43, 139, 147), so the hotwallet's code never runs in a wi 
+### bridgemintertimelock-830930c3-fixed-signer checks=28 hits=6
+   TEXT mechanism | 40 | another token is bridgemintertimelock- ~ -fixed-signer. All 40 bridge calls that succeeded came from one relayer 
+   TEXT mechanism | 10 | dge calls that succeeded came from one relayer account, for 10 recipients. Under the amended text the submitter 
+   TEXT checks | 6,882 | - eth_getCode at block 26,690,000: 6,882 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+   SAYS mint | 2 | when both signatures match it mints the bridged amount to t | holds [122, 26690000]
+   SAYS owner-safe | 1.3 | the owner answers with the Safe singleton's version 1.3.0 | holds [1, 26690000]
+   SAYS used | 26,343,710 | the last bridge call, in block 26,343,710, minted to a user | holds [26690000]
+### bridgemintertimelock-fde0ba8e-fixed-signer checks=35 hits=9
+   TEXT checks | 8 | bridge() is not stuck there. - Ruled out: the token's cap: 8. ~ of a ~ maximum is minted, and a mint from t 
+   SAYS mint | 2 | when both signatures match it mints the bridged amount to t | holds [122, 26438999]
+   SAYS owner-safe | 1.3 | the owner answers with the Safe singleton's version 1.3.0 | holds [1, 26438999]
+   SAYS supply | 8 | the token's total supply at the block is 8. ~ | holds [0, 3, 28, 113, 119, 126, 172, 179, 190, 213, 221, 244, 246, 26438999]
+   SAYS bridging-clear | 20 | slot 0 holds the owner in its low 20 bytes and a zero re-entrancy flag above it, so br | holds [0, 38, 51, 55, 57, 76, 85, 92, 110, 137, 144, 145, 161, 166, 186, 192, 213, 233, 244, 26438999]
+   SAYS used | 26,432,076 | a real call to this contract succeeded and minted at block 26,432,076 | holds [26438999]
+   REF amended | 2,800 | unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 3,100 | unt's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 200 | vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+### bridgeqanx-aaa4940a-fixed-signer checks=24 hits=12
+   TEXT justification | 584,440 | y takes real code, no QANX bridge user can be paid from the 584,440 held; no function replaces the key. 
+   TEXT mechanism | 75 | bridgeWithdraw ( ~ line 75) builds txid from msg.sender, depositChainId, blo 
+   TEXT mechanism | 27 | and calls verifySignature (line 81). verifySignature (line 27) splits r and vs, masks s, derives v and returns 
+   TEXT mechanism | 13 | d, v, r, s)] (line 44); signers is the slot-0 mapping (line 13). The constructor sets signers[msg.sender] to the 
+   TEXT mechanism | 17 | nstructor sets signers[msg.sender] to the maximum ~ (line 17). setSigner (line 21) requires signers[msg.sender 
+   TEXT mechanism | 21 | s[msg.sender] to the maximum ~ (line 17). setSigner (line 21) requires signers[msg.sender] == that maximum (li 
+   TEXT mechanism | 23 | maximum (line 22) and writes signers[signer] = limit (line 23). At block 26,438,999 signers[ ~ ] is 580,000 and 
+   TEXT mechanism | 3 | ] is 0. setSigner called from either reverts. The three setSigner transactions on record set ~ to ~ , 
+   SAYS tx-deploy | 13,521,516 | the contract's creation transaction succeeded at block 13,521,516 | holds [26438999]
+   SAYS tx-set-1 | 13,521,534 | a setSigner transaction to the contract succeeded at block 13,521,534 | holds [26438999]
+   SAYS tx-set-2 | 14,800,942 | a setSigner transaction to the contract succeeded at block 14,800,942 | holds [26438999]
+   SAYS tx-set-3 | 15,732,205 | a setSigner transaction to the contract succeeded at block 15,732,205 | holds [26438999]
+### channelmastercopy-675e4813-signature-rechecked checks=19 hits=3
+   TEXT mechanism | 45 | The address is a 45-byte minimal clone that delegates to ChannelMaste 
+   SAYS clone | 45 | the address holds the 45-byte clone code the tool reads as a clone of Chan | holds [26438999]
+   SAYS now | 2 | the block's timestamp is after both dispute expiries, so the defund phase is over | holds [26438999, 1794969479]
+### claim-23cb75ad-fixed-signer checks=15 hits=4
+   TEXT what | 1 | pays vested MOJO only on an allocation signed by one key fixed in its code. If that key's account take 
+   TEXT mechanism | 230 | tAllocation signature with OpenZeppelin ECDSA.recover (line 230) and reverts unless it equals __signer (line 243) 
+   TEXT mechanism | 83 | ne 243), an immutable written in the constructor (lines 68, 83); the runtime code holds ~ , an account with no 
+   TEXT checks | 230 | or a signer with code: claim calls only ECDSA.recover (line 230), with no code-size branch. - Ruled out: a closed 
+### claimxfatoken-151298e4-fixed-signer checks=17 hits=8
+   TEXT what | 865,000 | by one key fixed at deployment. Claims are open, and about 865,000 XFA is held. If that key's account takes real cod 
+   TEXT what | 1 | t the XFA they paid for only on a claim signed by one key fixed at deployment. Claims are open, and abo 
+   TEXT evidence | 2023-10 | CDSA recovers the fixed signer. - [This claim] of October 2023 paid a user on the signer's signature. 
+   TEXT mechanism | 2022-02-23 | are not locked. State: open. The listing date is 23 February 2022, so the whole bought balance is vested, 
+   TEXT mechanism | 2023-10 | tion, not real code. The latest claim found is of October 2023 (a lead from XATU). Amended text: thos 
+   SAYS date | 2022-02-23 | the listing date in the runtime code: 1645657200, 23 February 2022 | holds [26438999]
+   SAYS date | 1645657200 | the listing date in the runtime code: 1645657200, | holds [26438999]
+   SAYS used | 2023-10 | a claim of October 2023 went through | holds [26438999]
+### compass-evm-652bf77d-rotate-signer-before-migrating checks=23 hits=3
+   TEXT mechanism | 3 | new deployment is the only other replacement. The three are external with no caller gate (line 137: anyon 
+   SAYS threshold | 2 | the power threshold is 2,863,311,530, two thirds of 2^32 | holds [13, 26438999, 2863311530]
+   SAYS threshold | 32 | the power threshold is 2,863,311,530, two thirds of 2^32 | holds [13, 26438999, 2863311530]
+### compass-evm-b01cc20f-rotate-signer-before-migrating checks=27 hits=10
+   TEXT mechanism | 7702 | ecrecover returns nothing for an account with real code (a 7702 delegation still recovers), so a validator whose 
+   TEXT mechanism | 31 | t decoded from the update_valset tx at block 19,527,065 has 31 validators, none with real code; validator ~ ha 
+   TEXT checks | 2024-05-06 | call was a submit_logic_call at block 19,813,039 (2024-05-06). - Ruled out: a validator already with 
+   TEXT checks | 95 | setter: last_checkpoint is written only in the constructor (95) and update_valset (160), which needs the current 
+   TEXT checks | 31 | ). - Ruled out: a validator already with real code: the 31 validators decoded from the update_valset transac 
+   TEXT checks | 3 | . - Ruled out: a caller gate for the signers: the three signed functions read no msg.sender; the last sen 
+   SAYS threshold | 2 | the power threshold is 2,863,311,530, two thirds of 2^32 | holds [13, 26438999, 2863311530]
+   SAYS threshold | 32 | the power threshold is 2,863,311,530, two thirds of 2^32 | holds [13, 26438999, 2863311530]
+   SAYS logic-tx | 19,813,039 | the transaction at block 19,813,039 called this bridge and succeeded | holds [26438999]
+   SAYS logic-log | 613 | a LogicCallEvent with event id 613 was emitted at block 19,813,039 | holds [1, 265, 19813039, 26438999]
+### compass-evm-dcc2165b-rotate-signer-before-migrating checks=22 hits=8
+   TEXT evidence | 50 | ower. - [The set installed last] has three validators, with 50%, 33.3% and 16.7% of the power. - [update_valset] 
+   TEXT evidence | 33.3 | - [The set installed last] has three validators, with 50%, 33.3% and 16.7% of the power. - [update_valset] stores 
+   TEXT evidence | 16.7 | t installed last] has three validators, with 50%, 33.3% and 16.7% of the power. - [update_valset] stores a new set 
+   TEXT mechanism | 2024-03 | is 2: the set update and one logic call, both of March 2024. A deposit or a batch would have raised 
+   SAYS set | 50 | the set of three validators with 50%, 33.3% and 16.7% is the stored one; an unsigned | holds [0, 1, 2, 3, 15, 64, 96, 160, 224, 416, 608, 26438999, 715827882, 1431655765, 2147483648, 99999999999]
+   SAYS set | 33.3 | the set of three validators with 50%, 33.3% and 16.7% is the stored one; an unsigned batch s | holds [0, 1, 2, 3, 15, 64, 96, 160, 224, 416, 608, 26438999, 715827882, 1431655765, 2147483648, 99999999999]
+   SAYS set | 16.7 | the set of three validators with 50%, 33.3% and 16.7% is the stored one; an unsigned batch stops only | holds [0, 1, 2, 3, 15, 64, 96, 160, 224, 416, 608, 26438999, 715827882, 1431655765, 2147483648, 99999999999]
+   SAYS update | 15 | the transaction that installed set 15 | holds [26438999]
+### consortium-dad58dfa-rotate-signer-before-migrating checks=15 hits=20
+   PAIR title | 5-of-14 | Lombard users' transfers lock if five of 14 notary validators take real code | pairs held: {'0xdad58d': ([], [0, 3, 14, 22, 35, 41, 71])}
+   TEXT title | 14 | Lombard users' transfers lock if five of 14 notary validators take real code 
+   TEXT title | 5 | Lombard users' transfers lock if five of 14 notary validators take real code 
+   TEXT justification | 5 | If five validators take real code, Lombard's transfers in 
+   PAIR what | 10-of-14 | s only when this contract accepts signatures from 10 of its 14 validators. If five take real code, no proof pass | pairs held: {'0xdad58d': ([], [0, 3, 14, 22, 35, 41, 71])}
+   TEXT what | 14 | s only when this contract accepts signatures from 10 of its 14 validators. If five take real code, no proof pass 
+   TEXT what | 5 | cepts signatures from 10 of its 14 validators. If five take real code, no proof passes, not even one for 
+   TEXT mechanism | 64 | 5-242) reads the current epoch's validator set, decodes one 64-byte signature per validator, recovers it with EC 
+   TEXT mechanism | 28 | lidator, recovers it with ECDSA.tryRecover with v=27 then v=28, skips it when the recovered address is not the s 
+   TEXT mechanism | 14 | eshold (line 239). At block 26,438,999 the epoch is 22 with 14 validators of weight 1 and a threshold of 10, so 
+   TEXT mechanism | 26,420,000 | ~ ): the readers were found in the internal calls of blocks 26,420,000 to 26,438,999: Lombard's mailbox ~ (59 calls) a 
+   TEXT mechanism | 59 | of blocks 26,420,000 to 26,438,999: Lombard's mailbox ~ (59 calls) and the token adapters ~ (9) and ~ (2) 
+   TEXT mechanism | 9 | ombard's mailbox ~ (59 calls) and the token adapters ~ (9) and ~ (2), which mint or deliver only after ch 
+   TEXT mechanism | 5 | validators of weight 1 and a threshold of 10, so five validators that stop counting halt every proof. s 
+   SAYS reader-tx | 26,438,878 | a real delivery in block 26,438,878 asked this contract through the mailbox | holds [26438999]
+   SAYS valset | 14 | epoch 22 has 14 validators of weight 1 and a threshold of 10 | holds [1, 3, 10, 22, 26438999]
+   SAYS ownercode | 0 | the ProxyAdmin's owner is a contract, not a zero or dead address | holds [26438999]
+   REF amended | 2,800 | unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 3,100 | unt's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 200 | vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+### contract-01713ade-signer-upgrade-only checks=30 hits=2
+   SAYS stake-1 | 1 | ~ staked 1 ETH via stake() | holds [7, 26146730, 26438999]
+   SAYS stake-2 | 0.08 | ~ staked 0.08 ETH via stake() | holds [5, 26323970, 26324003, 26438999]
+### contract-09beeedf-rotate-signer-before-migrating checks=20 hits=24
+   TEXT title | 2 | Users' tokens stay locked if two of this bridge's validators take real code 
+   TEXT justification | 2 | locked for good: a payout and a new validator set both need the same validators to sign. 
+   PAIR what | 3-of-4 | of validators with two thirds of the power, about three of four. A new set needs the same signatures. If two take | pairs held: {'0x09beee': ([], [80]), '0xd7f771': ([3], [])}
+   TEXT what | 7702 | Safe can move the tokens, but nothing makes it pay users. A 7702 delegation keeps working. 
+   TEXT what | 2 | users only on ECDSA signatures of validators with two thirds of the power, about three of four. A new s 
+   TEXT what | 4 | tors with two thirds of the power, about three of four. A new set needs the same signatures. If two take 
+   TEXT what | 2 | of four. A new set needs the same signatures. If two take real code, both stop for good. The admin Saf 
+   TEXT what | 2 | needs the same signatures. If two take real code, both stop for good. The admin Safe can move the tokens 
+   PAIR mechanism | 3-of-5 | ken ( ~ ), both gated on the admin, a Safe 1.3.0 (3 of 5 owners); an eth_call of withdrawToken from the Sa | pairs held: {'0x09beee': ([], [80]), '0xd7f771': ([3], [])}
+   ALL mechanism | 4 | dators ( ~ , ~ , ~ , ~ ), three of which sign; all four accounts have no code at the block. Each holds ab 
+   TEXT mechanism | 2 | alidator, summing power until it exceeds ~ (two thirds of 2^32). updateValset stores the checkpoint of a new 
+   TEXT mechanism | 32 | idator, summing power until it exceeds ~ (two thirds of 2^32). updateValset stores the checkpoint of a new set 
+   TEXT mechanism | 1.3 | ss and withdrawToken ( ~ ), both gated on the admin, a Safe 1.3.0 (3 of 5 owners); an eth_call of withdrawToken f 
+   TEXT mechanism | 5 | rawToken ( ~ ), both gated on the admin, a Safe 1.3.0 (3 of 5 owners); an eth_call of withdrawToken from the Sa 
+   TEXT mechanism | 26,421,213 | ucceeds and from a validator reverts. In the batch of block 26,421,213 the sender ~ relays a set of four validators ( 
+   TEXT mechanism | 2 | ed validator, summing power until it exceeds ~ (two thirds of 2^32). updateValset stores the checkpoi 
+   TEXT mechanism | 2 | only updateAdminAddress and withdrawToken ( ~ ), both gated on the admin, a Safe 1.3.0 (3 of 5 owners); 
+   TEXT mechanism | 4 | f block 26,421,213 the sender ~ relays a set of four validators ( ~ , ~ , ~ , ~ ), three of which s 
+   TEXT mechanism | 4 | rs ( ~ , ~ , ~ , ~ ), three of which sign; all four accounts have no code at the block. Each holds ab 
+   TEXT mechanism | 2 | lock. Each holds about a quarter of the power, so two migrating validators would stop batches and set u 
+   TEXT checks | 101,091 | te rated issue beside this notice: the batch ~ (gas limit 101,091) succeeds today and runs out of gas under ~ alo 
+   SAYS threshold | 2 | the power threshold ~ , two thirds of 2^32, is pushed in the signature check | holds [63, 26438999]
+   SAYS threshold | 32 | the power threshold ~ , two thirds of 2^32, is pushed in the signature check | holds [63, 26438999]
+   SAYS tx | 26,421,213 | a signed batch payout succeeded at block 26,421,213 | holds [26438999]
+### contract-21031603-fixed-signer checks=19 hits=9
+   TEXT mechanism | 4 | equire the recovered address to have flag 1 in mapping slot 4 ('Invalid Signature!'), then transfer the token a 
+   TEXT mechanism | 3 | sfer the token at slot 0 and mark the order in mapping slot 3. The runtime has three SSTOREs: slot 0 (setMSVTok 
+   TEXT mechanism | 4 | n-only, ~ ) and the order mapping ( ~ , ~ ). Mapping slot 4 has no runtime writer; at the block ~ and ~ a 
+   TEXT mechanism | 987 | to an address). Who loses: users who sent MSV in, at least 987 accounts. assetTransfer, the admin's direct call, 
+   TEXT mechanism | 3 | mark the order in mapping slot 3. The runtime has three SSTOREs: slot 0 (setMSVToken, admin-only, ~ ) an 
+   SAYS disp | 5 | the dispatcher matches exactly five selectors and reverts on any other | holds [60, 26438999]
+   SAYS adm | 4 | ng the signature the code prepares a lookup in mapping slot 4 (the admin flags) and a call to precompile 1, ecr | holds [26438999, 60011515600460006001]
+   SAYS adm | 1 | n mapping slot 4 (the admin flags) and a call to precompile 1, ecrecover | holds [26438999, 60011515600460006001]
+   SAYS adminonly | 4 | ions check the caller's own flag in the admin mapping (slot 4) | holds [26438999, 600460003373]
+### contract-34699696-rotate-signer-before-migrating checks=22 hits=14
+   PAIR title | 2-of-5 | Bridge gateway users' ETH locks if two of its five signers take real code | pairs held: {'0x346996': ([4], [5])}
+   TEXT title | 2 | Bridge gateway users' ETH locks if two of its five signers take real code 
+   PAIR justification | 2-of-5 | If two of five signers take real code, users can't unwrap; only | pairs held: {'0x346996': ([4], [5])}
+   TEXT justification | 2 | If two of five signers take real code, users can't unwra 
+   TEXT what | 2 | y on signatures from four of its five signers. If two signers' accounts take real code, users can't get 
+   TEXT mechanism | 66 | terAsset and others) parses one message: a count byte, then 66-byte signatures (signer index, r, s, ~ ) in asce 
+   TEXT mechanism | 3 | fuses a hash already used, requires at least quorum(n) = 2n/3+1 signatures (4 of the 5 stored signers), adds th 
+   ALL checks | 5 | tialized. - Ruled out: the signers already moved: all five signer addresses have no code at the block. - The 
+   SAYS invalid | 4 | four valid ECDSA signatures from keys outside the stor | holds [32, 302, 26438999]
+   SAYS s1 | 1 | signer 1 has no code | holds [26438999]
+   SAYS s2 | 2 | signer 2 has no code | holds [26438999]
+   SAYS s3 | 3 | signer 3 has no code | holds [26438999]
+   SAYS s4 | 4 | signer 4 has no code | holds [26438999]
+   SAYS s5 | 5 | signer 5 has no code | holds [26438999]
+### contract-3bee1e2c-fixed-signer checks=10 hits=7
+   TEXT mechanism | 4 | MANAGER, VERSION() 1.0). Packets live in a mapping at slot 4 as a seven-field struct: creator (CALLER at creat 
+   TEXT mechanism | 4 | , signer (a calldata argument of the create function, field 4 low 20 bytes), a ~ count and a ~ expiry. Only 
+   TEXT mechanism | 20 | er (a calldata argument of the create function, field 4 low 20 bytes), a ~ count and a ~ expiry. Only the cr 
+   TEXT mechanism | 4 | aller to equal the packet's signer field (the copy of field 4 left on the stack is compared with CALLER at ~ , 
+   TEXT mechanism | 7 | () 1.0). Packets live in a mapping at slot 4 as a seven-field struct: creator (CALLER at creation), token 
+   TEXT mechanism | 2 | ield struct: creator (CALLER at creation), token, two amounts, signer (a calldata argument of the creat 
+   TEXT mechanism | 0 | terminated, the packet exists, its signer is non-zero (else InvalidRedPacketType), it has not expired, 
+### contract-47e367f9-forged-release checks=11 hits=5
+   TEXT what | 2 | idge locks tokens for Solana and releases them on two ECDSA signatures, both by one key fixed in its co 
+   TEXT what | 2 | Solana and releases them on two ECDSA signatures, both by one key fixed in its code. Someone with a quan 
+   TEXT mechanism | 7,089 | Unverified code, 7,089 bytes, read from the bytecode. ~ recovers two s 
+   TEXT mechanism | 2 | 7,089 bytes, read from the bytecode. ~ recovers two signatures, compares each with the constant, mark 
+   TEXT checks | 7,089 | - eth_getCode at block 26,720,000: 7,089 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+### contract-4accf543-signer-upgrade-only checks=24 hits=16
+   TEXT mechanism | 16 | tion (selector ~ ) reads the signer from slot 2 shifted by 16 bits (offset ~ ), calls the helper at ~ (also 
+   TEXT mechanism | 7 | contract's token and ETH balances and the pause flag (slot 7), and pays out. signerAddress() returns the same 
+   TEXT mechanism | 3 | ract is already initialized"); the other setters write slot 3 (setDepositAddress), slot 4 (setCommitToken) and 
+   TEXT mechanism | 4 | ); the other setters write slot 3 (setDepositAddress), slot 4 (setCommitToken) and slot 7 (setPause). Slot 2 ho 
+   TEXT mechanism | 7 | lot 3 (setDepositAddress), slot 4 (setCommitToken) and slot 7 (setPause). Slot 2 holds the signer with the init 
+   TEXT mechanism | 2 | T_ADMIN_ROLE. Who loses: users with TUNE locked. ~ locked 2 million TUNE at block 21,379,799 and claimed 2.3 million 
+   TEXT mechanism | 21,379,799 | users with TUNE locked. ~ locked 2 million TUNE at block 21,379,799 and claimed 2.3 million at 21,380,331; ~ locked 
+   TEXT mechanism | 2.3 | . ~ locked 2 million TUNE at block 21,379,799 and claimed 2.3 million at 21,380,331; ~ locked 100,000 and has not cla 
+   TEXT mechanism | 100,000 | 1,379,799 and claimed 2.3 million at 21,380,331; ~ locked 100,000 and has not claimed. safuToken, the admin's exit, 
+   TEXT checks | 22 | count without code at nonce 0, the address recovered in the 22 known claims (blocks 21,380,331 to 21,398,894). - 
+   TEXT checks | 21,398,894 | ress recovered in the 22 known claims (blocks 21,380,331 to 21,398,894). - Ruled out: a dormant or closed path: the cont 
+   TEXT checks | 90 | 01.41 million TUNE, so claims can still run; no call in the 90 days to the block. 
+   SAYS read | 2 | the claim reads the signer from slot 2 before checking the signature | holds [26438999, 28054906101000]
+   SAYS rec | 1 | the signature is recovered by a staticcall to precompile 1 with all remaining gas | holds [19060, 26438999]
+   SAYS init | 2 | the initializer writes the signer into slot 2 | holds [26438999, 546001600160]
+   SAYS paylog | 2,300,000 | in the cited claim's block the proxy transferred 2,300,000 TUNE to the claimer | holds [1, 2, 21380331, 26438999]
+### contract-568bd0c4-fixed-signer checks=37 hits=7
+   TEXT evidence | 936369 | name another. - A [route] names this module alone for chain 936369; the weETH and ezETH routes keep a second module 
+   PAIR mechanism | 1-of-2 | ~ reach it through aggregation modules that want one of two sub-modules, the second of each taking deliveries | pairs held: {'0xc462b9': ([], [0, 19, 26, 29, 39, 40, 63, 80, 83]), '0x568bd0': ([], [1, 2]), '0x45a34d': ([], [1, 2, 64]), '0x19579d': ([], [0, 1, 10, 13, 38, 44, 81, 86, 89, 99]), '0xcd5fe2': ([], [0]), '0x502664': ([], [1, 2, 64]), '0x067b45': ([], [0, 1, 10, 13, 38, 44, 81, 86, 89, 99]), '0xbf5495': ([], [0
+   TEXT mechanism | 4 | ailbox's address in its code or storage, or a proxy of one. 4 reach this module. Three are token routes ( ~ fo 
+   TEXT mechanism | 3 | storage, or a proxy of one. 4 reach this module. Three are token routes ( ~ for ezETH, ~ for weETH, 
+   SAYS step-1 | 936369 | f its two modules, ~ among them, for a message from chain 936369 | holds [1, 2, 32, 64, 141, 26438999]
+   SAYS step-2 | 936369 | for a message from chain 936369, ~ hands the check to this module | holds [0, 1, 10, 13, 32, 38, 44, 81, 86, 89, 99, 101, 138, 139, 140, 141, 151, 162, 182, 196, 208, 226, 26438999]
+   SAYS ez-path-1 | 936369 | for a message from chain 936369, ~ passes the check on to ~ | holds [1, 2, 32, 64, 141, 26438999]
+### contract-60f6fb66-fixed-signer checks=38 hits=5
+   TEXT what | 1397769044 | This Hyperlane module passes messages from chain 1397769044 only when two of its three fixed validators sign. 
+   TEXT evidence | 1397769044 | oken route that relies on it] accepts no message from chain 1397769044 that this module's validators have not signed; it 
+   TEXT mechanism | 1397769044 | ss does not match. Mailbox ~ (origin domain of the route: 1397769044) uses recipientIsm(route) = this ISM, and it is a 
+   TEXT mechanism | 1.4 | 25,968,415 minted wSPCTR (token ~ ) to its recipient. Safe 1.4.1 ~ (threshold 2 of 3 owners) owns both; it alo 
+   SAYS vt | 3 | the ISM answers with three validators and a threshold of 2 | holds [2, 26438999]
+### contract-70802c98-forged-release checks=10 hits=5
+   TEXT action | 1 | post-quantum scheme, and stop deposits into this one. 
+   TEXT mechanism | 6,682 | Unverified code, 6,682 bytes, read from the bytecode. release ( ~ ) reco 
+   TEXT checks | 6,682 | - eth_getCode at block 26,720,000: 6,682 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+   TEXT checks | 1 | two test keys put in place of the two constants; one call releases 995,694,170,083,323 units, all the 
+   TEXT checks | 1 | oin it created. - The coins are the bridge's own, one per Solana token; none has a price in tools/token 
+### contract-784e6df1-rotate-signer-before-migrating checks=29 hits=17
+   TEXT justification | 2 | locked for good: a withdrawal and a new validator both need the one validator's signature. 
+   TEXT what | 2021-05 | balance, but only to itself. No withdrawal since May 2021; an ~ delegation keeps working. 
+   TEXT what | 2 | can add another. If its account takes real code, both fail for good. The admin can sweep the balance, b 
+   TEXT evidence | 2019-07 | hdrawal] recovered that validator and paid out in July 2019. ## Reviewer notes 
+   TEXT mechanism | 3 | ), a validators mapping (slot 2), used withdrawal ids (slot 3), a quorum (slot 4) and a rotation nonce (slot 5) 
+   TEXT mechanism | 4 | ping (slot 2), used withdrawal ids (slot 3), a quorum (slot 4) and a rotation nonce (slot 5). withdrawEth, ~ 
+   TEXT mechanism | 5 | ids (slot 3), a quorum (slot 4) and a rotation nonce (slot 5). withdrawEth, ~ and ~ require the id unused, 
+   TEXT mechanism | 4 | nd increment the nonce; no other function writes slots 2 or 4. The deployment transaction set one validator, ~ 
+   TEXT mechanism | 21 | and that is false. Users brought the signature themselves: 21 accounts sent 6,004 withdrawals on record. They c 
+   TEXT mechanism | 6,004 | e. Users brought the signature themselves: 21 accounts sent 6,004 withdrawals on record. They can't make it vouch, 
+   TEXT checks | 3,000 | crecover precompile, so there is none. - Ruled out: A fixed 3,000-gas recovery: the helper forwards all remaining g 
+   TEXT checks | 2 | th withdrawEther and withdrawToken, no signature: both simulations succeed from the admin and revert fro 
+   SAYS deploy | 1 | structor's arguments: one validator address and a quorum of 1 | holds [26438999]
+   SAYS adminlive | 2,857 | the admin account is live: it has sent 2,857 transactions | holds [1, 26438999]
+   SAYS firsttx | 2019-07-16 | a real withdrawal of 16 July 2019 succeeded on the validator's signature | holds [26438999]
+   SAYS logslast | 2021-05-09 | the study's last recorded signed withdrawal (9 May 2021) is in the logs | holds [1, 12398363, 26438999]
+   SAYS logsquiet | 90 | no withdrawal was signed in the 90 days to the block | holds [0, 25845000, 26438999]
+### contract-966b2626-fixed-signer checks=29 hits=13
+   PAIR title | 2-of-3 | Hyperlane ISM delivery stops if two of its three fixed validators take real code | pairs held: {'0x966b26': ([], [2, 3, 4]), '0x6ce8c4': ([], [0, 1]), '0xca11bd': ([], [0])}
+   PAIR what | 2-of-3 | s a message only when ECDSA signatures recover to 2 of its 3 fixed validators. The validators and threshold ar | pairs held: {'0x966b26': ([], [2, 3, 4]), '0x6ce8c4': ([], [0, 1]), '0xca11bd': ([], [0])}
+   PAIR mechanism | 2-of-3 | fails when a required signer has real code; with 2 of 3, two migrations leave one and delivery stops. A v | pairs held: {'0x966b26': ([], [2, 3, 4]), '0x6ce8c4': ([], [0, 1]), '0xca11bd': ([], [0])}
+   ALL mechanism | 3 | ode, and the set cannot be replaced. At the block all 3 validators have no code and the clone holds 0 ETH 
+   TEXT mechanism | 10.1 | and threshold 2; moduleType() is 4 and PACKAGE_VERSION() is 10.1.5. The 4,494-byte implementation has only moduleT 
+   TEXT mechanism | 26,700,000 | code and the clone holds 0 ETH. Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every addres 
+   SAYS vt | 3 | validatorsAndThreshold returns the three fixed validators and threshold 2 | holds [2, 26438999]
+   SAYS version | 10.1 | PACKAGE_VERSION returns 10.1.5 | holds [26438999, 54083003166261]
+   SAYS verify-zero | 0 | a zero signature is rejected with ECDSA: invalid signatu | holds [26438999]
+   SAYS sigcount | 1,226 | signatureCount reads 2 signatures from the 1,226-byte metadata | holds [2, 26438999]
+   SAYS v1 | 1 | validator 1 has no code at the block | holds [26438999]
+   SAYS v2 | 2 | validator 2 has no code at the block | holds [26438999]
+   SAYS v3 | 3 | validator 3 has no code at the block | holds [26438999]
+### contract-9718a210-rotate-signer-before-migrating checks=20 hits=21
+   PAIR justification | 6-of-19 | Users can't make a guardian vouch; past six of 19, messages lock unless the router's managers set a | pairs held: {'0x9718a2': ([], [6]), '0x98f3c9': ([], [0, 7, 10, 19, 60, 63, 69, 88]), '0xd09cab': ([3], [])}
+   PAIR what | 13-of-19 | dge router, withdrawals to users among them, once 13 of 19 Wormhole guardians signed with ECDSA. If seven ta | pairs held: {'0x9718a2': ([], [6]), '0x98f3c9': ([], [0, 7, 10, 19, 60, 63, 69, 88]), '0xd09cab': ([3], [])}
+   TEXT what | 13 | s to a bridge router, withdrawals to users among them, once 13 of 19 Wormhole guardians signed with ECDSA. If se 
+   PAIR evidence | 13-of-19 | ication. - [Its governance] replaces the set when 13 of the 19 sign. ## Reviewer notes | pairs held: {'0x9718a2': ([], [6]), '0x98f3c9': ([], [0, 7, 10, 19, 60, 63, 69, 88]), '0xd09cab': ([3], [])}
+   TEXT evidence | 13 | - [ ~ ] passes a real 13-signature message to its sender check; with 12 si 
+   TEXT evidence | 12 | asses a real 13-signature message to its sender check; with 12 signatures it fails. - [The bridge] holds the set 
+   TEXT evidence | 13 | ails verification. - [Its governance] replaces the set when 13 of the 19 sign. ## Reviewer notes 
+   TEXT mechanism | 13 | olds 19 keys (slot ~ , first key ~ ). The helper requires 13 signatures, recovers each with STATICCALL to ~ 
+   TEXT checks | 13 | Not a dead path: chain 6 has an adapter registered, a real 13-signature message reaches the sender check at the 
+   TEXT checks | 12 | e check. - Ruled out: Not one key: set 7 holds 19 keys, and 12 signatures fail where 13 pass. - Ruled out: The s 
+   TEXT checks | 13 | one key: set 7 holds 19 keys, and 12 signatures fail where 13 pass. - Ruled out: The study's replay ~ is sent 
+   SAYS real13 | 13 | a real message with 13 guardian signatures passes the signature check an | holds [26438999, 2473494835]
+   SAYS twelve | 12-of-13 | the same message with 12 of its 13 signatures fails verification | holds [26438999, 1134346445]
+   SAYS twelve | 12 | the same message with 12 of its 13 signatures fails verification | holds [26438999, 1134346445]
+   SAYS twelve | 13 | the same message with 12 of its 13 signatures fails verification | holds [26438999, 1134346445]
+   SAYS set-size | 7 | guardian set 7 holds 19 keys in the bridge's storage | holds [19, 26438999]
+   SAYS first-key | 7 | the first key of guardian set 7 is ~ | holds [0, 10, 60, 63, 69, 88, 100, 108, 115, 133, 136, 147, 150, 167, 181, 189, 192, 204, 211, 215, 26438999]
+   SAYS quorum | 13-of-19 | ssage needs two thirds of the guardians plus one, 13 of 19 | holds [1, 2, 3, 175, 26438999]
+   SAYS quorum | 13 | a message needs two thirds of the guardians plus one, 13 of 19 | holds [1, 2, 3, 175, 26438999]
+   SAYS quorum | 19 | a message needs two thirds of the guardians plus one, 13 of 19 | holds [1, 2, 3, 175, 26438999]
+   SAYS in-use | 24,706,109 | this address sent a message of its own at block 24,706,109, so it is in use | holds [1, 24706000, 24707000, 26438999]
+### contract-a3ddefd9-fixed-signer checks=14 hits=7
+   TEXT mechanism | 6 | tinct addresses from the signer list in the mapping at slot 6. ~ settles a deposit with the same check. None 
+   TEXT mechanism | 6 | and passes on ownership; no path writes the mapping at slot 6. Amended text: those who lose can't make the sig 
+   TEXT mechanism | 3 | ettles a deposit with the same check. None of the three checks its caller. ~ and ~ , the acts on the d 
+   ALL checks | 6 | ock 26,660,000: 0.00 ETH + 0 priced tokens = $0 - All six calls so far were sent by ~ , for deposits of 1 
+   TEXT checks | 10,257 | - eth_getCode at block 26,660,000: 10,257 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+   TEXT checks | 6 | 26,660,000: 0.00 ETH + 0 priced tokens = $0 - All six calls so far were sent by ~ , for deposits of 1 
+   SAYS escrow-held | 3 | after three deposits and before their settlement the bridge h | holds [3000000, 26296800, 26660000]
+### contract-b083d785-fixed-signer checks=19 hits=21
+   TEXT what | 2 | annel a user withdraws only with states signed by both sides. The user of the open channel can take out 
+   TEXT mechanism | 7 | e-pair check at ~ loads the channel struct (array at slot 7, 8 words per channel): word 3 (initiator) through 
+   TEXT mechanism | 4 | words per channel): word 3 (initiator) through ~ and word 4 (responder) through ~ , picks which party signs 
+   TEXT mechanism | 4 | y each party ( ~ - ~ ). The channel library ~ writes word 4 when a channel is accepted and clears words 3 and 
+   TEXT mechanism | 4 | es word 4 when a channel is accepted and clears words 3 and 4 when it is removed; no write that replaces a part 
+   TEXT mechanism | 4 | er), word 6 (close block) zero, while closed channels 3 and 4 hold one. kill() selfdestructs to slot 1 and pull 
+   TEXT mechanism | 2 | s to slot 1 and pull(amount) transfers to slot 1, both only for the address in slot 1, which is the owne 
+   TEXT mechanism | 2 | e example transaction ~ is the owner submitting two signed states through ~ Amended text: the user 
+   TEXT checks | 2 | ~ , not ~ (patterns.md, Choosing between patterns, step 2). 
+   SAYS ecrec | 1 | the recover routine calls precompile 1 (ecrecover) with all remaining gas | holds [5, 26438999]
+   SAYS parties | 3 | the parties are read from word 3 and word 4 of the channel's 8-word record | holds [26438999]
+   SAYS parties | 4 | the parties are read from word 3 and word 4 of the channel's 8-word record | holds [26438999]
+   SAYS parties | 8 | he parties are read from word 3 and word 4 of the channel's 8-word record | holds [26438999]
+   SAYS c5-initiator | 5 | channel 5's initiator is ~ | holds [0, 1, 22, 28, 41, 43, 63, 71, 100, 128, 143, 159, 169, 188, 202, 225, 232, 233, 254, 26438999]
+   SAYS c5-responder | 5 | channel 5's responder is the owner ~ | holds [0, 13, 27, 32, 33, 43, 55, 80, 83, 105, 109, 118, 130, 137, 141, 151, 172, 180, 195, 202, 225, 26438999]
+   SAYS c5-closed | 5 | channel 5 has no close block | holds [0, 26438999]
+   SAYS c4-closed | 4 | channel 4, between the same parties, has a close block in t | holds [0, 79, 86, 154, 10114639, 26438999]
+   SAYS kill | 1 | kill() selfdestructs the contract to the address in slot 1, after requiring the caller to be that address | holds [5, 26438999]
+   SAYS pull | 1 | pull(amount) transfers ETH to the address in slot 1 | holds [5, 26438999]
+   SAYS example | 2 | the owner submitted two signed channel states to the contract | holds [26438999]
+   SAYS user-withdraw | 2 | er's withdraw of 0.08 ETH from channel 5 with its two signed states succeeds at the block when the user | holds [0, 5, 6, 10, 36, 65, 102, 103, 128, 1696, 1792, 1920, 2080, 26438999, 1590414882, 1590414883, 80000000000000000, 284454467976856485, 394000000000000000]
+### contract-ba418fa6-fixed-signer checks=13 hits=3
+   REF amended | 2,800 | unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 3,100 | unt's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 200 | vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+### contract-bd98667a-notary-quorum checks=9 hits=2
+   TEXT mechanism | 10,587 | Unverified code, 10,587 bytes: a later version of the verified BridgeEscr 
+   TEXT checks | 10,587 | - eth_getCode at block 26,726,400: 10,587 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+### contract-bd98667a-rotate-signer-before-migrating checks=16 hits=3
+   TEXT mechanism | 10,587 | Unverified code, 10,587 bytes. It equals the code of ~ (contract- ~ -ro 
+   TEXT mechanism | 32 | contract- ~ -rotate-signer-before-migrating) except for one 32-byte constant, the signing domain of each contrac 
+   TEXT checks | 10,587 | - eth_getCode at block 26,726,400: 10,587 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+### contract-bf52581e-hyperlane-single-key checks=19 hits=23
+   TEXT justification | 5 | Breaking one key takes five sixths of a coin's pool; the owner can't replace 
+   PAIR mechanism | 0-of-5 | coin's supply: the forged message took 5,000,000,000 of the 5,999,908,794 the pool held of one coin, and the po | pairs held: {'0xa566db': ([], [0, 64]), '0x777777': ([], [0, 68, 69, 99]), '0xca11bd': ([], [0]), '0xa0b869': ([], [0])}
+   PAIR mechanism | 0-of-2 | d of one coin, and the pool holds about 6,000,000,000 of two more test coins. No ledger per chain limits it. | pairs held: {'0xa566db': ([], [0, 64]), '0x777777': ([], [0, 68, 69, 99]), '0xca11bd': ([], [0]), '0xa0b869': ([], [0])}
+   ALL mechanism | 5 | A list per chain can add signers; it is empty for all five chains, so one signature is enough. The router th 
+   ALL mechanism | 4 | hrough but leave forged Hyperlane deliveries from all four chains tried working. 
+   TEXT mechanism | 5,000,000,000 | s five sixths of the coin's supply: the forged message took 5,000,000,000 of the 5,999,908,794 the pool held of one coin, a 
+   TEXT mechanism | 5,999,908,794 | coin's supply: the forged message took 5,000,000,000 of the 5,999,908,794 the pool held of one coin, and the pool holds abo 
+   TEXT mechanism | 6,000,000,000 | 908,794 the pool held of one coin, and the pool holds about 6,000,000,000 of two more test coins. No ledger per chain limit 
+   TEXT mechanism | 4663 | ecause each was set once. Setting Base, BNB Chain and chain 4663 to LayerZero only, and each pause the hub accepts 
+   TEXT mechanism | 5 | st per chain can add signers; it is empty for all five chains, so one signature is enough. The router th 
+   TEXT mechanism | 5 | the recipient and the amount. The hub's limit is five sixths of the coin's supply: the forged message t 
+   TEXT mechanism | 4 | gh but leave forged Hyperlane deliveries from all four chains tried working. 
+   TEXT checks | 12,202 | - eth_getCode at block 26,724,380: 12,202 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+   TEXT checks | 4663 | ier's code. Accepted for Elysium, Base, BNB Chain and chain 4663; a wrong sending router is refused ( ~ ). - Rated 
+   TEXT checks | 4663 | iled like any other. - The routes to Base, BNB Chain, chain 4663 and Solana also take LayerZero messages. That is 
+   TEXT checks | 3 | orging one key and nobody can change the check. - Three test coins ("Golive Smoke") and 0.0002 WETH stood 
+   SAYS forged | 5,000,000,000 | ce of the fixed key, one message it signed gives a stranger 5,000,000,000 of a coin (their balance afterwards) | holds [0, 1, 64, 68, 69, 99, 130, 133, 145, 186, 244, 256, 26724380, 5000000000000000000]
+   SAYS pool-before | 5,999,908,794 | the pool held 5,999,908,794 of that coin (9 decimals) | holds [26724380, 5999908794625927352]
+   SAYS pool-before | 9 | the pool held 5,999,908,794 of that coin (9 decimals) | holds [26724380, 5999908794625927352]
+   SAYS pool-coin-1 | 0-of-1 | the pool holds all 6,000,000,000 of one Golive Smoke test coin | holds [26724380, 6000000000000000000]
+   SAYS pool-coin-1 | 6 | the pool holds all 6,000,000,000 of one Golive Smoke test coin | holds [26724380, 6000000000000000000]
+   SAYS pool-coin-1 | 6,000,000,000 | the pool holds all 6,000,000,000 of one Golive Smoke test coin | holds [26724380, 6000000000000000000]
+   SAYS pool-coin-2 | 5,999,913,161 | the pool holds 5,999,913,161 of another Golive Smoke test coin | holds [26724380, 5999913161984671663]
+### contract-bf7fe109-fixed-signer checks=18 hits=1
+   SAYS deposit | 41 | a user's eNAT deposit to the operator, 41 blocks before the replayed claim, which names thi | holds [26438999]
+### contract-c3dcdfb7-fixed-signer checks=13 hits=3
+   TEXT what | 1 | re with the operator's signature, checked against one key fixed in the code. If that account takes real 
+   TEXT mechanism | 411 | runs the same check (every recovery in the traced window, 411 in 49 transactions, returned ~ ). The constant h 
+   TEXT mechanism | 49 | the same check (every recovery in the traced window, 411 in 49 transactions, returned ~ ). The constant has no 
+### contract-c86f080e-forged-claim checks=13 hits=4
+   TEXT checks | 9,293 | - eth_getCode at block 26,720,000: 9,293 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+   SAYS fixed | 0 | ey is a constant in the runtime code (its leading zero byte is left out) | holds [26720000]
+   SAYS held-usdt | 1 | the bridge holds no USDT at the block (the 1 USDT it received was released) | holds [0, 26720000]
+   SAYS forged | 2 | place, 20 USDC someone locked go to a stranger on two claims that key signed | holds [0, 1, 5, 36, 45, 49, 64, 68, 100, 160, 256, 288, 324, 448, 580, 1088, 1472, 20000000, 26720000]
+### contract-dc5172fc-fixed-signer checks=19 hits=27
+   PAIR title | 2-of-4 | Hyperlane module refuses messages if two of four fixed validators take real code | pairs held: {'0x1aea57': ([], [0, 34, 41, 50, 58, 66, 71, 81, 93, 99]), '0xdc5172': ([], [2, 4])}
+   TEXT title | 4 | Hyperlane module refuses messages if two of four fixed validators take real code 
+   TEXT justification | 4 | Its four validators are fixed in its code; if two take rea 
+   TEXT action | 1 | Move the routes that use this module to a new one before its validators' accounts take real code. 
+   PAIR what | 3-of-4 | module passes a message only with signatures from three of its four validators, fixed in its code. Once two of those | pairs held: {'0x1aea57': ([], [0, 34, 41, 50, 58, 66, 71, 81, 93, 99]), '0xdc5172': ([], [2, 4])}
+   TEXT what | 4 | a message only with signatures from three of its four validators, fixed in its code. Once two of those 
+   TEXT what | 1 | ch, and routes that rely on it must move to a new one. 
+   TEXT evidence | 4 | - [The module] returns four validators and a threshold of three, which it rea 
+   TEXT evidence | 1 | essage] passes its check again at the block; with one digit of one signature changed, it is refused. - 
+   TEXT evidence | 1 | s its check again at the block; with one digit of one signature changed, it is refused. - [The shared c 
+   TEXT evidence | 1 | he listed validators and refuses the message when one does not match. ## Reviewer notes 
+   PAIR mechanism | 1-of-2 | delegation still counts. Where a route asks for one of two modules, the other one may still pass the message | pairs held: {'0x1aea57': ([], [0, 34, 41, 50, 58, 66, 71, 81, 93, 99]), '0xdc5172': ([], [2, 4])}
+   TEXT mechanism | 70860602 | ient is who loses. The message re-run here came from domain 70860602 for recipient ~ Under the amended text a vouch 
+   TEXT mechanism | 1 | delegation still counts. Where a route asks for one of two modules, the other one may still pass the 
+   TEXT mechanism | 1 | re a route asks for one of two modules, the other one may still pass the message. Who relies on it, at 
+   TEXT mechanism | 1 | utes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every cont 
+   TEXT mechanism | 1 | x's address in its code or storage, or a proxy of one. 2 reach this module, and neither is a token rout 
+   TEXT checks | 310 | - eth_getCode at block 26,690,000: 310 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+   TEXT checks | 26,046,000 | an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,130,209. 
+   TEXT checks | 26,696,000 | XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,130,209. 
+   TEXT checks | 26,130,209 | use between blocks 26,046,000 and 26,696,000, last in block 26,130,209. 
+   SAYS vt | 4 | the module names 4 validators and a threshold of 3 | holds [2, 3, 26690000]
+   SAYS validator-1 | 1 | validator 1 has no code at the block | holds [26690000]
+   SAYS validator-2 | 2 | validator 2 has no code at the block | holds [26690000]
+   SAYS validator-3 | 3 | validator 3 has no code at the block | holds [26690000]
+   SAYS validator-4 | 4 | validator 4 has no code at the block | holds [26690000]
+   REF route-scan | 26,046, | the recipients of this module's verified messages in blocks 26,046,000-26,696,000 and which of their ISM trees name i | holds [8, 4983, 26690000]
+### contract-ec653ad1-fixed-signer checks=12 hits=6
+   TEXT mechanism | 10 | ship; the owner functions write only the owner and the fee (10 at the block), so no function replaces the signer 
+   TEXT mechanism | 3 | ALLVALUE to the bid's stored amount (pc ~ ). The three value CALLs forward all gas ( ~ , ~ to the call 
+   TEXT mechanism | 9 | sends the fee to the same constant address). The nine selectors are makeBid, upBid, cancelBid, claimBid 
+   TEXT mechanism | 2 | cancelBid and claimBid are the only ways out and both need the key; nothing can be updated. What it hol 
+   ALL checks | 3 | ault under ~ alone: the recovery STATICCALL and all three value CALLs pass GAS, so nothing fixes a gas amou 
+   TEXT checks | 3 | under ~ alone: the recovery STATICCALL and all three value CALLs pass GAS, so nothing fixes a gas amou 
+### contract-ec77b401-fixed-signer checks=23 hits=5
+   TEXT checks | 14,346 | - eth_getCode at block 26,690,000: 14,346 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+   TEXT checks | 26,623,465 | check. - Ruled out: an idle vault: it was deployed at block 26,623,465, took one deposit, and still holds it. - The team 
+   SAYS attestor-1 | 1 | attestor 1 has no code at the block | holds [26690000]
+   SAYS attestor-2 | 2 | attestor 2 has no code at the block | holds [26690000]
+   SAYS attestor-3 | 3 | attestor 3 has no code at the block | holds [26690000]
+### contract-f9e8568a-notary-quorum checks=17 hits=4
+   TEXT mechanism | 10,587 | Unverified code, 10,587 bytes: a later version of the verified BridgeEscr 
+   TEXT checks | 10,587 | - eth_getCode at block 26,724,300: 10,587 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+   TEXT checks | 26,723,579 | ny other. - The notaries replaced themselves once, at block 26,723,579 (tx ~ ), by rotate; one block earlier three othe 
+   SAYS rotated | 26,723,579 | the notaries were replaced by a call to rotate at block 26,723,579 | holds [26724300]
+### contract-f9e8568a-rotate-signer-before-migrating checks=16 hits=3
+   TEXT mechanism | 10,587 | Unverified code, 10,587 bytes. It equals the code of ~ (contract- ~ -ro 
+   TEXT mechanism | 32 | contract- ~ -rotate-signer-before-migrating) except for one 32-byte constant, the signing domain of each contrac 
+   TEXT checks | 10,587 | - eth_getCode at block 26,724,300: 10,587 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+### contract-fe531ad1-rotate-signer-before-migrating checks=15 hits=3
+   PAIR title | 4-of-8 | Users' deposits lock if four of eight validators take real code | pairs held: {'0xfe531a': ([5], [8])}
+   TEXT mechanism | 65 | One shared verifier (code ~ - ~ ) takes a list of 65-byte signatures. It reverts if there are fewer th 
+   TEXT mechanism | 0 | staticcalls precompile 1 with all gas, rejects a zero result, and then must be above the previous signe 
+### crosschainclaim2-bf5a8462-fixed-signer checks=22 hits=3
+   TEXT what | 1 | t their vested LEGION only on a voucher signed by one key fixed at deployment. Claims are open and 1,53 
+   TEXT checks | 2026-12-19 | t the signer migrating, and the owner's ruling of 2026-12-19 files claim vouchers under the trusted- 
+   SAYS balance | 18 | the contract holds 1,530,478 LEGION (18 decimals) | holds [26438999]
+### custodyregistry-0c526f7f-committee-quorum checks=9 hits=7
+   PAIR what | 3-of-4 | key. Someone with a quantum computer who recovers three of the four members' keys adds one of their own. Only the com | pairs held: {'0x777777': ([], [11, 19, 29, 30, 36, 37, 38, 45, 48, 62, 67, 83, 87]), '0xca11bd': ([], [0])}
+   TEXT what | 3 | key. Someone with a quantum computer who recovers three of the four members' keys adds one of their own. 
+   PAIR evidence | 3-of-4 | [recovered with ECDSA] and matched to a member. - Three of the four are enough to [bind a new cluster key]. - A [new | pairs held: {'0x777777': ([], [11, 19, 29, 30, 36, 37, 38, 45, 48, 62, 67, 83, 87]), '0xca11bd': ([], [0])}
+   TEXT evidence | 3 | [recovered with ECDSA] and matched to a member. - Three of the four are enough to [bind a new cluster key 
+   TEXT checks | 7,345 | - eth_getCode at block 26,720,000: 7,345 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+   TEXT checks | 3 | 's storage, take the place of the real committee; three of them sign a certificate for a test cluster key 
+   SAYS forged | 3 | with test keys as the committee, 3 signatures bind a new slot to the forger's cluste | holds [0, 2, 11, 19, 29, 30, 36, 37, 38, 45, 48, 62, 64, 67, 83, 87, 102, 103, 116, 121, 128, 131, 155, 160, 166, 167, 173, 178, 185, 215, 228, 245, 251, 252, 900, 10
+### custodyregistry-0c526f7f-rotate-signer-before-migrating checks=9 hits=6
+   TEXT what | 1 | wn signatures, checked with ECDSA, installs a new one. Once enough members' accounts take real code, th 
+   TEXT mechanism | 1 | applyUpdate carries steps from one roster to the next, each with signatures of the p 
+   TEXT mechanism | 1 | ryHold for a member of the present roster and for one who left too recently. There is no owner, no upgr 
+   TEXT checks | 7,345 | - eth_getCode at block 26,720,000: 7,345 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+   TEXT checks | 26,659,360 | all on this committee; nothing has been called since block 26,659,360. - The staking token has no price on chain, so no 
+   TEXT checks | 4 | e staking contract, whose registry is set once. - Four nodes staked, all on this committee; nothing has 
+### custodyregistry-a59bc213-committee-quorum checks=9 hits=8
+   PAIR what | 7-of-10 | key. Someone with a quantum computer who recovers seven of the ten members' keys adds one of their own and mints at | pairs held: {'0x777777': ([], [11, 19, 29, 30, 36, 37, 38, 45, 48, 62, 67, 83, 87])}
+   TEXT what | 1 | who recovers seven of the ten members' keys adds one of their own and mints at will. Only the committe 
+   PAIR evidence | 7-of-10 | overed with ecrecover] and matched to a member. - Seven of the ten are enough to [bind a new cluster key]. - A [new | pairs held: {'0x777777': ([], [11, 19, 29, 30, 36, 37, 38, 45, 48, 62, 67, 83, 87])}
+   TEXT evidence | 1 | - A [new committee] needs a quorum of the present one's signatures. ## Reviewer notes 
+   TEXT mechanism | 1 | sion of custodyregistry- ~ , whose token mints on one signature by a bound key. Its own token, zXMR at 
+   TEXT mechanism | 1 | a bound key. Its own token, zXMR at ~ , mints on one Schnorr signature by a bound key; its supply is z 
+   TEXT checks | 7,195 | - eth_getCode at block 26,720,000: 7,195 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+   SAYS forged | 7 | with test keys as the committee, 7 signatures bind a new slot to the forger's cluste | holds [0, 2, 5, 11, 19, 29, 30, 36, 37, 38, 45, 48, 62, 64, 67, 83, 87, 102, 103, 116, 121, 128, 131, 155, 160, 166, 167, 173, 178, 185, 215, 228, 245, 251, 252, 1764
+### custodyregistry-a59bc213-rotate-signer-before-migrating checks=11 hits=4
+   TEXT what | 1 | ignatures, checked with ecrecover, installs a new one. Once enough members' accounts take real code, th 
+   TEXT mechanism | 1 | hop takes the present roster, the next one and signatures over the change, and requires a qu 
+   TEXT mechanism | 1 | everts for a member of the present roster and for one who left too recently. There is no owner, no upgr 
+   TEXT checks | 7,195 | - eth_getCode at block 26,720,000: 7,195 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+### degens-88888888-fixed-signer checks=11 hits=1
+   TEXT checks | 176 | t: order makers: each order must recover to its maker (line 176) with no ~ ; a maker with real code loses only t 
+### degens-888888e8-fixed-signer checks=17 hits=3
+   TEXT mechanism | 491 | (355). processClaims pays positions by token transfer (369, 491, 427). If graders whose accounts took real code l 
+   TEXT checks | 170 | er requires each order's signature to recover to its maker (170) with no ~ ; a maker whose account takes real co 
+   TEXT checks | 534 | signed order and cannot fill its own order through trade() (534), a separate notice (entry by own signature). - R 
+### delegator-71518580-rotate-signer-before-migrating checks=32 hits=20
+   PAIR title | 6-of-13 | Verus bridge users' money locks if six of 13 active notaries take real code | pairs held: {'0x715185': ([], [0, 3, 15])}
+   TEXT title | 13 | Verus bridge users' money locks if six of 13 active notaries take real code 
+   PAIR what | 2-of-15 | tarization that eight notaries signed with ECDSA. Two of its 15 notaries are revoked, so 13 can sign. If six of t | pairs held: {'0x715185': ([], [0, 3, 15])}
+   TEXT what | 13 | s signed with ECDSA. Two of its 15 notaries are revoked, so 13 can sign. If six of them take real code, seven ar 
+   TEXT what | 8 | bridge pays users only after a notarization that eight notaries signed with ECDSA. Two of its 15 notarie 
+   TEXT what | 7 | d, so 13 can sign. If six of them take real code, seven are left, no notarization passes and users' trans 
+   PAIR mechanism | 2-of-15 | ry vouch: unfixed third-party (patterns.md, ~ ). Two of the 15 notaries, 10 and 13, are revoked, and a revoked n | pairs held: {'0x715185': ([], [0, 3, 15])}
+   TEXT mechanism | 13 | rd-party (patterns.md, ~ ). Two of the 15 notaries, 10 and 13, are revoked, and a revoked notary's signature is 
+   TEXT mechanism | 13 | d a revoked notary's signature is refused ( ~ 100-102), so 13 can sign and six migrations leave seven. An upgra 
+   TEXT mechanism | 25 | the bridge's logic contracts once a proposal has more than 25 of the last 50 votes (lines 65-76). Votes come on 
+   TEXT mechanism | 8 | ires that notary's stored main key (96) and needs eight signatures (106: notaries.length/2+1). It checks 
+   TEXT mechanism | 8 | ignature (128-133), and recoverWithMultiSig needs eight recovery-key signatures (164-169). Users can't ma 
+   TEXT mechanism | 7 | 100-102), so 13 can sign and six migrations leave seven. An upgrade exists: UpgradeManager.upgradeContrac 
+   TEXT mechanism | 8 | ns ( ~ 381-382), so the notaries must vote while eight can still sign: HIGH. 
+   ALL checks | 15 | r only (64). - Ruled out: keys already with code: all 15 notaries' main and recovery keys hold none. - Rul 
+   TEXT checks | 64 | er only ( ~ :96); NotaryTools recovers with ecrecover only (64). - Ruled out: keys already with code: all 15 not 
+   TEXT checks | 8 | recovery key's signature (128-133) and recoverWithMultiSig 8 (164-169); revoke only marks revoked (67-78). - R 
+   SAYS upgrade-votes | 25 | an upgrade needs more than 25 votes for the same proposal | holds [65, 26438999]
+   SAYS revoked10 | 10 | notary 10 is revoked at the block | holds [2, 3, 26438999]
+   SAYS revoked13 | 13 | notary 13 is revoked at the block | holds [2, 3, 26438999]
+### depositaddress-11b3f026-fixed-signer checks=17 hits=3
+   PAIR mechanism | 1-of-2 | s refund mode is the signer (lines 22-31: exactly one of the two is set). refundTo (lines 75-84) recovers a signat | pairs held: {'0xc544e6': ([], [0]), '0xca11bd': ([], [0])}
+   TEXT mechanism | 301 | The address is a 301-byte clone with immutable args that delegates eve 
+   TEXT mechanism | 1 | s refund mode is the signer (lines 22-31: exactly one of the two is set). refundTo (lines 75-84) recove 
+### enatburnwrapped20-56d06158-fixed-signer checks=12 hits=11
+   TEXT mechanism | 2026-12-28 | thing can be updated. The census ruled it on ~ (2026-12-28, 10:59), like ~ - ~ and contract- ~ . 
+   TEXT mechanism | 207 | _deposit (src/wrappers/ ~ .sol, line 207) recovers a signer on line 240 and tests it on li 
+   TEXT mechanism | 10 | ing can be updated. The census ruled it on ~ ( , 10:59), like ~ - ~ and contract- ~ . 
+   TEXT mechanism | 59 | can be updated. The census ruled it on ~ ( , 10:59), like ~ - ~ and contract- ~ . 
+   TEXT mechanism | 1 | arty (patterns.md ~ ). The 3 USDT held came from one plain transfer and have no exit whatever the sign 
+   TEXT checks | 2026-03 | the last 90 days, and a public table that ends in March 2026. 
+   TEXT checks | 90 | , end or cap; 26,340 transactions called the address in the 90 days before the block. - Ruled out: On record mea 
+   TEXT checks | 90 | traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in . 
+   TEXT checks | 2 | - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 
+   TEXT checks | 3 | n record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a pu 
+   SAYS stray | 3 | a plain transfer from a user brought the 3 USDT, which no function moves | holds [26438999]
+### etfcover-f769e899-fixed-signer checks=13 hits=7
+   TEXT title | 1 | Cover payouts lock if ETFCover's one signer takes real code 
+   TEXT what | 1 | pays it out only to a caller with a signature by one address fixed in its code. If that account takes 
+   TEXT mechanism | 65 | amount, recovers the signer with ecrecover (lines 120-164, 65-byte signatures only, low s) and requires it to e 
+   TEXT mechanism | 14.437 | ed through the sale contract ~ , and one signed claim paid 14.437 ETH. The owner (an EOA with nonce 33) has only tr 
+   TEXT mechanism | 33 | signed claim paid 14.437 ETH. The owner (an EOA with nonce 33) has only transferOwnership; no function sets the 
+   TEXT mechanism | 1 | yments arrived through the sale contract ~ , and one signed claim paid 14.437 ETH. The owner (an EOA w 
+   SAYS paid-out | 14.437 | one signed claim emptied it: 14.437 ETH | holds [26438999]
+### ethcrosschainmanager-14413419-rotate-signer-before-migrating checks=23 hits=11
+   PAIR title | 2-of-4 | Cross-chain transfers stay locked if two of four keepers take real code | pairs held: {'0xfd9da6': ([2], [])}
+   TEXT title | 4 | Cross-chain transfers stay locked if two of four keepers take real code 
+   PAIR what | 3-of-4 | chain message, such as a token release, only when 3 of its 4 keepers sign it with ECDSA. If two keepers' accou | pairs held: {'0xfd9da6': ([2], [])}
+   PAIR what | 2-of-3 | neither does a new keeper set. Only the owner, a 2-of-3 Safe, can move the data to a new manager. | pairs held: {'0xfd9da6': ([2], [])}
+   TEXT what | 4 | -chain message, such as a token release, only when 3 of its 4 keepers sign it with ECDSA. If two keepers' accou 
+   TEXT evidence | 4 | eper] stores a new keeper set signed by the current quorum; 4 keepers are stored. ## Reviewer notes 
+   PAIR mechanism | 3-of-4 | over, requiring n - (n - 1) / 3 distinct keepers (3 of the 4 stored at the block); only then is the whiteliste | pairs held: {'0xfd9da6': ([2], [])}
+   PAIR mechanism | 2-of-3 | the data to a new manager. The owner proxy ~ (a 2-of-3 Safe) hands the data to a new manager with upgrad | pairs held: {'0xfd9da6': ([2], [])}
+   TEXT mechanism | 4 | cover, requiring n - (n - 1) / 3 distinct keepers (3 of the 4 stored at the block); only then is the whiteliste 
+   TEXT checks | 4 | tes only while the stored set is empty (false at the block, 4 keepers); the data contract's putCurEpochConPubKe 
+   SAYS keepers | 4 | four keeper addresses are stored | holds [26438999]
+### facade-d56b5a63-trusted-forwarder-ecdsa-only checks=18 hits=17
+   TEXT mechanism | 20 | The Facade's _msgSender (lines 224-231) returns those last 20 bytes when the caller is _trustedForwarder. creat 
+   TEXT mechanism | 152 | to be at most acceptablePrice, also given in the call (line 152), and pulls it from the buyer with safeTransferFr 
+   TEXT checks | 7,044 | - Block 26,650,000: code 7,044 bytes; ~ , ~ , beacon and ZeppelinOS slots empt 
+   TEXT checks | 4,471 | . - _trustedForwarder() is the GSN forwarder ~ , which has 4,471 bytes of code. The verified source writes _truste 
+   TEXT checks | 212,230.94 | an take, per account, the smaller of allowance and balance: 212,230.94 USDC over 74 accounts and 0.005 WETH from one mor 
+   TEXT checks | 74 | the smaller of allowance and balance: 212,230.94 USDC over 74 accounts and 0.005 WETH from one more. By block 2 
+   TEXT checks | 26,718,418 | SDC over 74 accounts and 0.005 WETH from one more. By block 26,718,418 the USDC was down to 84,463.01. Read for USDC, US 
+   TEXT checks | 84,463.01 | ETH from one more. By block 26,718,418 the USDC was down to 84,463.01. Read for USDC, USDT, WETH, WBTC, rETH, AAVE and 
+   TEXT checks | 1,000 | AAVE and UNI. - Run on a fork with a stand-in user holding 1,000 USDC and the real forwarder: the forged request m 
+   TEXT checks | 3 | der with no admin, no proxy, no owner function): HIGH, step 3. 
+   TEXT checks | 1 | ,230.94 USDC over 74 accounts and 0.005 WETH from one more. By block 26,718,418 the USDC was down to 84 
+   SAYS msgsender | 20 | forwarder is treated as coming from the address in its last 20 bytes | holds [2, 226, 227, 228, 26650000]
+   REF fake-pool | 1 | user's key and naming the forger's own pool took all 1,000 USDC the user had approved | holds [26650000]
+   REF fake-pool | 1,000 | with a user's key and naming the forger's own pool took all 1,000 USDC the user had approved | holds [26650000]
+   REF approvals | 75 | 75 accounts could lose 212,230.94 USDC and 0.005 WET | holds [26650000]
+   REF approvals | 212,230.94 | 75 accounts could lose 212,230.94 USDC and 0.005 WETH to forged requests at the blo | holds [26650000]
+   REF approvals | 0.005 | 75 accounts could lose 212,230.94 USDC and 0.005 WETH to forged requests at the block | holds [26650000]
+### gateway-00004080-rotate-signer-before-migrating checks=16 hits=3
+   REF amended | 2,800 | unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 3,100 | unt's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 200 | vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+### groknft-5d01a5b5-fixed-signer checks=15 hits=2
+   TEXT title | 1 | GROK burned for an NFT is lost if the mint's one oracle takes real code 
+   TEXT mechanism | 107 | to equal oracle, an immutable set in the constructor (line 107). There is no other way to mint. The minter's GRO 
+### guessgame-c118ff47-fixed-gas-recovery checks=21 hits=9
+   TEXT what | 5,900 | saction. The proof check has 3,000 gas, enough warm but not 5,900 cold. A failed proof pays nothing, and the owner 
+   TEXT what | 2022 | It holds no ETH; known senders have been silent since early 2022. 
+   REF amended-cost | 3,000 | A recovery costs 3,000 gas when warm and 5,900 when cold. The sender war | holds [8151, 26438999]
+   REF amended-cost | 5,900 | A recovery costs 3,000 gas when warm and 5,900 when cold. The sender warms addresses in that tra | holds [8151, 26438999]
+   SAYS fixed-gas-bytecode | 1 | the deployed code calls address 1 with a constant 3,000 gas | holds [26438999, 60006001610]
+   SAYS fixed-gas-bytecode | 3,000 | the deployed code calls address 1 with a constant 3,000 gas | holds [26438999, 60006001610]
+   SAYS oraclize-b-13m | 2021-08 | second known Oraclize callback sender's count in August 2021 | holds [63418, 13000000, 26438999]
+   SAYS oraclize-b-14m | 2022-01 | its count in January 2022 | holds [63426, 14000000, 26438999]
+   SAYS oraclize-b | 2022-01 | he same count at the block: it sent nothing since January 2022 | holds [63426, 26438999]
+### hqstaking-07044291-signer-upgrade-only checks=33 hits=2
+   TEXT mechanism | 21,932,735 | with no code and nonce 155 that deployed the proxy in block 21,932,735, holds it, so an upgrade can install a new signer 
+   SAYS create | 21,932,735 | ~ deployed the proxy in block 21,932,735 | holds [26438999]
+### hub2-1c03d454-rotate-signer-before-migrating checks=12 hits=3
+   TEXT mechanism | 13,727,845 | the block and at block 14,000,000, and 1 just before block 13,727,845: one valset update, no batch or deposit since. A 
+   SAYS events-2022 | 2022-01 | the same count in January 2022 | holds [2, 14000000, 26438999]
+   SAYS events-before | 13,727,845 | no event before block 13,727,845, the valset update | holds [1, 13727844, 26438999]
+### hub2eth-897c27fa-rotate-signer-before-migrating checks=14 hits=4
+   TEXT checks | 52 | ever calls them. - Ruled out: the guardian (an account with 52 transactions, no code) as an alternative: panicHa 
+   SAYS valset-before | 229 | valset 229 was installed at block 25,904,431 | holds [228, 25904430, 26438999]
+   SAYS valset-before | 25,904,431 | valset 229 was installed at block 25,904,431 | holds [228, 25904430, 26438999]
+   SAYS threshold | 0 | d is below the single validator's power and above zero | holds [26438999, 2863311530]
+### hypersnapbridge-49b5a631-rotate-signer-before-migrating checks=13 hits=7
+   TEXT title | 1 | Bridged SNAP can't be claimed once the bridge's one key takes real code 
+   TEXT what | 7702 | es need its signature too. Claimants can't make it vouch; a 7702 delegation still works. 
+   TEXT what | 1 | on the Hypersnap chain is claimed here on a list one key signs with ECDSA. If that key's account takes 
+   TEXT mechanism | 1 | aims under the last accepted root still pass. The one who loses can't make the signer vouch, and no fun 
+   TEXT checks | 2026-11-17 | runs: it last recovered a signature on record on 2026-11-17, the day before the block, recovering 
+   TEXT checks | 90 | covering ~ ; 16,799 transactions called the address in the 90 days before the block. 3 different addresses were 
+   TEXT checks | 1 | ed on record (a wrong signature recovers a random one). 
+### jackpot-ea9cbdfa-fixed-gas-recovery checks=18 hits=7
+   TEXT what | 5,900 | its callback. The check has 3,000 gas, enough warm but not 5,900 cold, and only Oraclize's callback address sends 
+   SAYS gas-code | 3,000 | the deployed code calls address ~ with a constant 3,000 gas | holds [26438999, 60006001610]
+   REF amended | 2,800 | unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 3,100 | unt's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 200 | vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   SAYS oraclize-2b | 2022-01 | nonce at block 14,000,000 (January 2022) | holds [63426, 14000000, 26438999]
+   SAYS oraclize-2c | 2022-01 | unchanged at the block: nothing sent since January 2022 | holds [63426, 26438999]
+### launchpadpool-b621505e-fixed-signer checks=14 hits=2
+   TEXT what | 2022 | s have no other way to their money. Its past sales ended in 2022; a governor can add another. 
+   TEXT mechanism | 1697 | token balance. A governor can add a new sale with add (line 1697). Amended text: depositors need the key's signatu 
+### luckystrike-940ef0a2-fixed-gas-recovery checks=20 hits=8
+   TEXT what | 5,900 | callback whose proof check has 3,000 gas: enough warm, not 5,900 cold. Only Oraclize's callback address sends it, 
+   TEXT what | 2022 | of reverts. Provable's known senders are silent since early 2022. 
+   REF amended | 2,800 | unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 3,100 | unt's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 200 | vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   SAYS s2nonce13m | 2021-08-10 | the second sender's count at block 13,000,000 (2021-08-10) | holds [63418, 13000000, 26438999]
+   SAYS s2nonce14m | 2022-01-13 | unchanged since block 14,000,000 (2022-01-13): silent since early 2022 | holds [63426, 14000000, 26438999]
+   SAYS s2nonce14m | 2022 | ged since block 14,000,000 ( ): silent since early 2022 | holds [63426, 14000000, 26438999]
+### luckystrike-9682e68c-fixed-gas-recovery checks=20 hits=8
+   TEXT what | 5,900 | callback whose proof check has 3,000 gas: enough warm, not 5,900 cold. Only Oraclize's callback address sends it, 
+   TEXT what | 2022 | of reverts. Provable's known senders are silent since early 2022. 
+   REF amended | 2,800 | unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 3,100 | unt's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 200 | vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   SAYS s2nonce13m | 2021-08-10 | the second sender's count at block 13,000,000 (2021-08-10) | holds [63418, 13000000, 26438999]
+   SAYS s2nonce14m | 2022-01-13 | unchanged since block 14,000,000 (2022-01-13): silent since early 2022 | holds [63426, 14000000, 26438999]
+   SAYS s2nonce14m | 2022 | ged since block 14,000,000 ( ): silent since early 2022 | holds [63426, 14000000, 26438999]
+### luckystrike-9a23004c-fixed-gas-recovery checks=20 hits=8
+   TEXT what | 5,900 | callback whose proof check has 3,000 gas: enough warm, not 5,900 cold. Only Oraclize's callback address sends it, 
+   TEXT what | 2022 | of reverts. Provable's known senders are silent since early 2022. 
+   REF amended | 2,800 | unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 3,100 | unt's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 200 | vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   SAYS s2nonce13m | 2021-08-10 | the second sender's count at block 13,000,000 (2021-08-10) | holds [63418, 13000000, 26438999]
+   SAYS s2nonce14m | 2022-01-13 | unchanged since block 14,000,000 (2022-01-13): silent since early 2022 | holds [63426, 14000000, 26438999]
+   SAYS s2nonce14m | 2022 | ged since block 14,000,000 ( ): silent since early 2022 | holds [63426, 14000000, 26438999]
+### luckystrike-f60061c4-fixed-gas-recovery checks=20 hits=7
+   TEXT what | 5,900 | callback whose proof check has 3,000 gas: enough warm, not 5,900 cold. Only Oraclize's callback address sends it, 
+   REF amended | 2,800 | unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 3,100 | unt's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   REF amended | 200 | vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm | holds [8151, 26438999]
+   SAYS s2nonce13m | 2021-08-10 | the second sender's count at block 13,000,000 (2021-08-10) | holds [63418, 13000000, 26438999]
+   SAYS s2nonce14m | 2022-01-13 | unchanged since block 14,000,000 (2022-01-13): silent since early 2022 | holds [63426, 14000000, 26438999]
+   SAYS s2nonce14m | 2022 | ged since block 14,000,000 ( ): silent since early 2022 | holds [63426, 14000000, 26438999]
+### omniportal-5e9a8aa2-rotate-signer-before-migrating checks=28 hits=4
+   PAIR mechanism | 2-of-3 | set and returns true once the voted power exceeds 2/3 of the total. A new set comes only as a syscall ( | pairs held: {'0x5e9a8a': ([10], []), '0x36e66f': ([], [0])}
+   TEXT mechanism | 5.0 | erify ( ~ 21-48) recovers each signature with OpenZeppelin 5.0.0 ECDSA.recover, requires it to equal the validat 
+   TEXT mechanism | 1 | I at the block, which doesn't set the rating. The one who loses can't make the signer vouch, and no fun 
+   TEXT checks | 5.0 | sValidSig is ECDSA.recover only ( ~ line 52), OpenZeppelin 5.0.0 ECDSA, no SignatureChecker. - Ruled out: a dire 
+### ownedupgradeabilityproxy-c08edf13-rotate-signer-before-migrating checks=18 hits=10
+   PAIR justification | 1-of-3 | If one of three peers takes real code, payouts lock and so does r | pairs held: {'0xc08edf': ([], [3])}
+   ALL what | 3 | pays out ETH and tokens, and mints XOR, only when all three peers sign with ECDSA. If one peer's account take 
+   ALL evidence | 3 | unts only stored peers; with three peers it needs all three. - [upgradeTo] lets the proxy owner, a plain acco 
+   ALL mechanism | 3 | 1) / 3 signatures (line 266). peersCount is 3, so all three peers must sign. Under ~ a peer whose account h 
+   TEXT mechanism | 14 | one. The proxy owner ~ , an account with no code and nonce 14, can call upgradeTo to replace the code. The Mast 
+   TEXT mechanism | 4 | peers can add a fourth key (needSigs stays 3 with four peers) and remove the old one. The proxy owner ~ 
+   ALL checks | 7 | t at initialization (tx ~ ): isPeer is false for all seven at the block, so they are not the current peers. 
+   TEXT checks | 150 | es in Master: the only onlyOwner function is addToken (line 150); the proxy owner's upgradeTo is the remaining wa 
+   TEXT checks | 7 | radeTo is the remaining way out. - Ruled out: the seven peers set at initialization (tx ~ ): isPeer is f 
+   TEXT checks | 7 | initialization (tx ~ ): isPeer is false for all seven at the block, so they are not the current peers. 
+### ownedupgradeabilityproxy-d1eeb2f3-rotate-signer-before-migrating checks=26 hits=12
+   PAIR justification | 1-of-3 | If one of three peers takes real code, payouts lock and so does r | pairs held: {'0xd1eeb2': ([], [0, 1, 3])}
+   ALL what | 3 | 's VAL token and pays out ETH or tokens only when all three of its peers sign with ECDSA. If one peer's accou 
+   ALL evidence | 3 | and counts only peers; with three peers it needs all three. - [addPeerByPeer and removePeerByPeer] change th 
+   ALL mechanism | 3 | ersCount - 1) / 3 signatures; peersCount is 3, so all three peers. recoverAddress (line 292) calls ecrecover 
+   TEXT checks | 2026-12-19 | ge that users submit, which the owner's ruling of 2026-12-19 files as this notice with unfixed third 
+   SAYS peer-a | 1-of-3 | ~ is one of the three peers at the block | holds [26438999]
+   SAYS peer-a | 3 | ~ is one of the three peers at the block | holds [26438999]
+   SAYS peer-b | 1-of-3 | ~ is one of the three peers at the block | holds [26438999]
+   SAYS peer-b | 3 | ~ is one of the three peers at the block | holds [26438999]
+   SAYS peer-c | 1-of-3 | ~ is one of the three peers at the block | holds [26438999]
+   SAYS peer-c | 3 | ~ is one of the three peers at the block | holds [26438999]
+   SAYS enabled | 2 | initialized_ and enabled_ are both set: the payout functions are open | holds [0, 1, 257, 26438999]
+### peggy-f955c57f-rotate-signer-before-migrating checks=27 hits=6
+   TEXT evidence | 1 | idator sent a payout batch; [the ProxyAdmin] lets one Safe change the code. ## Reviewer notes 
+   PAIR mechanism | 3-of-5 | it. The ProxyAdmin ~ is owned by the Safe ~ , three of five plain accounts, ten transactions sent. The census | pairs held: {'0xf955c5': ([], [0]), '0x545a65': ([3], [10])}
+   TEXT mechanism | 2026-12-28 | s sent. The census confirmed this reading on ~ (2026-12-28). 
+   TEXT mechanism | 1436 | Proxy ~ runs Peggy at ~ submitBatch (line 1436) and updateValset (1349) take any sender, check t 
+   TEXT mechanism | 1 | ). A relayer passes v = 0 to skip a validator, so one with real code just stops counting. Once the rest 
+   TEXT mechanism | 5 | ProxyAdmin ~ is owned by the Safe ~ , three of five plain accounts, ten transactions sent. The census 
+### poolcontract-95d97888-fixed-signer checks=12 hits=1
+   TEXT checks | 163 | A.recover calls ecrecover as a normal precompile call (line 163) - Ruled out: a direct call by the key holder for 
+### redpacket-fe666798-groth16-passcode checks=11 hits=7
+   TEXT mechanism | 2026-12-28 | out), which never lowers a rating (census on ~ , 2026-12-28). 
+   TEXT mechanism | 5 | code (fixed-key). The path is open: the code has five functions and none pauses it (five-functions). R 
+   TEXT mechanism | 5 | : the code has five functions and none pauses it (five-functions). Rated CRITICAL (exposure rubric): a 
+   TEXT checks | 1 | - Block 26,588,000. The fork run changes one thing: the verifier's delta point is set to its g 
+   TEXT checks | 1 | check by itself. - Each of the three packets had one Withdraw that left nothing (paid-out). 
+   SAYS five-functions | 5 | the code answers five functions only: getRedPacket, isOpened, open, cre | holds [26588000, 60003560]
+   REF run | 1 | ork run at this block: a forged proof takes a new packet of 1 ETH, and the unchanged verifier refuses it | holds [9, 26588000]
+### registry-9cb36ecc-fixed-signer checks=19 hits=11
+   TEXT what | 7702 | d, the fee stays spent, and the user can't make it vouch. A 7702 delegation works. 
+   TEXT what | 1 | registry records the trait only when the oracle's one attester key signs it. Nothing replaces that key. 
+   TEXT mechanism | 1 | a new deployment. The root issue is the fixed-key one, not the upgrade one: there is no upgrade path at 
+   TEXT mechanism | 1 | root issue is the fixed-key one, not the upgrade one: there is no upgrade path at all ('upgrade( ~ [], 
+   TEXT checks | 114,000 | y, a 200,000-gas call from the Intake's address) used about 114,000 gas for trait 601, 94,000 for 701 and 144,000 for 
+   TEXT checks | 601 | from the Intake's address) used about 114,000 gas for trait 601, 94,000 for 701 and 144,000 for a community spec 
+   TEXT checks | 94,000 | the Intake's address) used about 114,000 gas for trait 601, 94,000 for 701 and 144,000 for a community spec with a c 
+   TEXT checks | 701 | s address) used about 114,000 gas for trait 601, 94,000 for 701 and 144,000 for a community spec with a card, so 
+   TEXT checks | 144,000 | s) used about 114,000 gas for trait 601, 94,000 for 701 and 144,000 for a community spec with a card, so 3,100 more f 
+   TEXT checks | 3,100 | 00 for 701 and 144,000 for a community spec with a card, so 3,100 more for the recovery fits. The shared-fact path 
+   TEXT checks | 1201 | so 3,100 more for the recovery fits. The shared-fact path (1201) was not simulated. - Ruled out: funds at stake h 
+### renovapresale-a99d2bd9-fixed-signer checks=15 hits=5
+   TEXT what | 1 | presale and get their tokens only by a claim that one fixed key signed with ECDSA. If its account takes 
+   TEXT mechanism | 4153 | claimWithSig ( ~ , line 4153) recovers a signer on line 4175 and tests it on l 
+   TEXT checks | 2026-03 | the last 90 days, and a public table that ends in March 2026. 
+   TEXT checks | 90 | traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in . 
+   TEXT checks | 3 | n record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a pu 
+### router-7cab80b6-rotate-signer-before-migrating checks=31 hits=4
+   TEXT what | 7702 | hat users bridged locks. Users can't make a member vouch; a 7702 delegation works. 
+   SAYS count | 2 | the member set has 3 members, so 2 signatures are needed | holds [3, 26438999]
+   SAYS fee | 2 | the service fee is 2^256-1 | holds [26438999]
+   SAYS x-usdc-held | 2023 | uter holds no USDC either; its last token transfers were in 2023 | holds [0, 26438999, 26700000]
+### scribybridge-92db04a5-fixed-signer checks=9 hits=2
+   TEXT title | 1 | Bridge deposits lock for good once one fixed cosigner's account takes real code 
+   TEXT checks | 14,253 | - eth_getCode at block 26,720,000: 14,253 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+### scribybridge-92db04a5-forged-cosigner checks=12 hits=1
+   TEXT checks | 14,253 | - eth_getCode at block 26,720,000: 14,253 bytes - ~ , ~ , beacon and ZeppelinOS slots emp 
+### spotfeed-77e16844-fixed-signer checks=14 hits=5
+   TEXT what | 1 | change the feed. The feed takes a value only when one key signs it with ECDSA. If that key's account ta 
+   TEXT mechanism | 262 | submitAttestation ( ~ , line 262) recovers a signer on line 273 and tests it on li 
+   TEXT mechanism | 22,000,000 | vouch: third-party. Readers, from internal calls in blocks 22,000,000 to 26,730,000 and a search of every contract's co 
+   TEXT mechanism | 26,730,000 | party. Readers, from internal calls in blocks 22,000,000 to 26,730,000 and a search of every contract's code: the imdUSD 
+   TEXT checks | 90 | recovering ~ ; 823 transactions called the address in the 90 days before the block. 
+### tokenvault-4463084c-fixed-signer checks=39 hits=4
+   TEXT mechanism | 7702 | ecrecover returns nothing for an account with real code (a 7702 delegation still recovers), so ECDSA.recover reve 
+   TEXT checks | 23,104,873 | aim succeeds) and the USDC balance is unchanged since block 23,104,873. 
+   SAYS dep-a | 22,630,430 | the deposit at block 22,630,430 succeeded | holds [26438999]
+   SAYS dep-b | 22,635,679 | the deposit at block 22,635,679 succeeded | holds [26438999]
+### verifiablebacktestoraclev2-ed3309a5-fixed-signer checks=14 hits=4
+   TEXT mechanism | 7 | . Who loses: strategy owners with a bond posted. Seven bonds of 0.001 ETH were pending at the block, the 
+   TEXT checks | 90 | nonce 0 at the block; the oracle is in use (36 calls in the 90 days to the block). 
+   SAYS pending | 0.001 | the contract holds 0.007 ETH, seven bonds of 0.001 ETH | holds [26438999, 7000000000000000]
+   SAYS pending | 7 | the contract holds 0.007 ETH, seven bonds of 0.001 ETH | holds [26438999, 7000000000000000]
+### vesting-d6443008-signer-upgrade-only checks=39 hits=2
+   ALL mechanism | 4 | the item has started, pays the first withdrawal. All 4 items store signer ~ , an account with no code a 
+   ALL checks | 4 | signatures (line 28). - Ruled out: a closed path: all 4 items exist with a non-zero amount and canceled r 
+### vesting-df0eb812-fixed-signer checks=19 hits=0
+### withdrawmev-dd299791-fixed-signer checks=19 hits=7
+   TEXT checks | 17,981,924 | ment: not paused, holds ETH; last known withdrawal at block 17,981,924 and none in the last 90 days, so it is stale but 
+   TEXT checks | 90 | t known withdrawal at block 17,981,924 and none in the last 90 days, so it is stale but never retired. - Whose E 
+   TEXT checks | 2.861 | ast 90 days, so it is stale but never retired. - Whose ETH: 2.861 ETH came in, in three payments from ~ , which re 
+   TEXT checks | 1.757 | ~ , which receives builders' payments for proposed blocks. 1.757 ETH went out, in six signed withdrawals to five p 
+   TEXT checks | 6 | ments for proposed blocks. 1.757 ETH went out, in six signed withdrawals to five payees. Nothing ever l 
+   TEXT checks | 5 | 1.757 ETH went out, in six signed withdrawals to five payees. Nothing ever left by the owner's path. So 
+   SAYS funding | 1.37 | 1.37 ETH came from ~ , an account that receives block | holds [26438999]
