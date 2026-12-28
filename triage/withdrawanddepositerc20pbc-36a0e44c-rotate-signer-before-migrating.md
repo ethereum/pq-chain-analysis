@@ -2,7 +2,7 @@
 id: withdrawanddepositerc20pbc-36a0e44c-rotate-signer-before-migrating
 format: 2
 title: Partisia wMPC bridge oracles must rotate keys before moving to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Works until two oracle keys move to real code; the large oracle can install a new oracle set first.
 category: migration-notice
@@ -274,7 +274,12 @@ The address is an EIP-1967 proxy to WithdrawAndDepositErc20Pbc, the wMPC token, 
 - Ruled out: a rated issue for held withdrawal signatures: a pending withdrawal can still be paid by Merkle proof after the next update, and one migrated oracle leaves two of three.
 - Ruled out: the large oracle contract 0x3435359df1d8c126ea1b68bb51e958fdf43f8272 verifies update and upgrade signatures with its own key; it is its own contract and not judged here.
 
+### Questions
+
+- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.

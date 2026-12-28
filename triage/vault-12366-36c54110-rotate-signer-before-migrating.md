@@ -2,7 +2,7 @@
 id: vault-12366-36c54110-rotate-signer-before-migrating
 format: 2
 title: Vault refuses its main or rescue key once that key's account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: The key check fails only once a key's account moves to real code, and the admin can replace either
   key first.
@@ -223,7 +223,12 @@ Every signed function goes through _commonAuthCheck (lines 236-265): it builds a
 - Ruled out: Two admin transactions (0x0b5e5735... adminCallExternal, 0xd7b7fc05... setRescueSigner) revert in the EIP-8151 replay with no key migrated, near their tight gas limits; the recovery forwards all gas, so this belongs to this address's sender-gas-limits row, not to this notice.
 - Ruled out: The family has 2 addresses; the other copy is not in the dossier and is not described here.
 
+### Questions
+
+- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
