@@ -3,8 +3,8 @@ id: contract-2d53a516-gamma-satoris-executor-signer
 format: 2
 title: gamma.satoris.eth executor accepts trade orders signed by its owner's key
 status: candidate
-severity: LOW
-justification: "One key both signs and sends orders; its owner can hand over to a post-quantum account by one setOwner call."
+severity: MEDIUM
+justification: "One key signs and sends the trades. No post-quantum account can sign this check, so the fix is a new executor."
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -21,7 +21,7 @@ value:
 activity:
   txs_90d: 11201
 impact: funds-loss
-action: Move ownership with setOwner to a post-quantum account, or retire this executor.
+action: Move trading to an executor that checks a post-quantum signature, and retire this one.
 evidence_level: bytecode
 checks:
 - id: owner
@@ -130,6 +130,39 @@ checks:
   says: the owner has not approved WETH to it
   for:
   - notes
+- id: module-signer
+  bytecode: '0x9192f4d538d35e3d258e3289382fa99211bbc4d3'
+  has: 60045490915073ffffffffffffffffffffffffffffffffffffffff80831691161461042e575f5ffd5b600160075f828254
+  says: the flash-loan module reverts unless the recovered address equals storage slot 4 (the executor's owner under
+    delegatecall), then raises the nonce in slot 7
+  for:
+  - what
+  - evidence-3
+  - justification
+  - action
+- id: module-recover
+  bytecode: '0x9192f4d538d35e3d258e3289382fa99211bbc4d3'
+  has: 7f7fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a0
+  says: the module recovers with ecrecover and refuses a high s value
+  for:
+  - what
+- id: module-no1271
+  bytecode: '0x9192f4d538d35e3d258e3289382fa99211bbc4d3'
+  has: 1626ba7e
+  absent: true
+  says: the module asks no contract signer (no ERC-1271)
+  for:
+  - what
+  - justification
+  - action
+- id: signed-trade
+  tx: '0x70388812784ffcdff193e984e380b6a789106e67d4a049ba69de79380ccb6830'
+  to: '0x2d53a516ead19f9ff340bf30428a5a7abac7fa49'
+  ok: true
+  says: a trade that ran the module and recovered the owner
+  for:
+  - what
+  - evidence-3
 - id: tx
   tx: '0xcd0dde1c5f129940cdb9d04e2a02d92a01297b7707a96fd793aae45a93a3ee74'
   to: '0x2d53a516ead19f9ff340bf30428a5a7abac7fa49'
@@ -167,24 +200,26 @@ related: []
 
 ## What happens
 
-Its trade function admits only allowlisted callers (the owner is one), then checks an ECDSA signature that recovers to the owner, an account without code. An attacker needs an allowlisted caller's key too; the owner's key suffices and can call setOwner. It holds no ETH or WETH.
+Its trades can run a flash-loan module that requires an ECDSA signature by the executor's owner, an account without code. A quantum attacker who recovers that key can send and sign trades as the owner. setOwner can name a post-quantum account, but such an account cannot produce this signature.
 
 ## Evidence
 
 - [A trade](https://etherscan.io/tx/0xcd0dde1c5f129940cdb9d04e2a02d92a01297b7707a96fd793aae45a93a3ee74) sent by the owner to the executor.
 - [setOwner](https://etherscan.io/address/0x2d53a516ead19f9ff340bf30428a5a7abac7fa49#code) is in the code and getOwner returns the owner.
+- [The flash-loan module](https://etherscan.io/address/0x9192f4d538d35e3d258e3289382fa99211bbc4d3#code) accepts only a signature that recovers to the owner.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified code. Trade entry 41290f43 first requires CALLER to be on the allowlist in the slot-8 mapping (the owner is on it), then runs the order. The study's traces show 9,134 recoveries to block 24,000,476, all of 0xef48…8819, which getOwner() returns and slot 4 stores; it is not a constant in the code. setOwner (0x13af4035) requires CALLER == slot 4 and rewrites slot 4. The recent trade selector e3a9b573 is owner-only. No ERC-1271 selector. The executor holds no ETH or WETH and the owner gives it no WETH allowance. Rated LOW: setOwner names any account, so a post-quantum one (the census rule on #209, 2026-12-26). Signed orders then stop, because a signature must recover to the owner; the owner-only entry stays. The allowlist is no second lock: the owner's key opens both.
+Unverified code. The executor's own code has no ecrecover. Trade entry 41290f43 admits an allowlisted caller (slot-8 mapping; the owner is on it), then delegatecalls the Morpho flash-loan module 0x9192f4d5. In the flash-loan callback the module recovers a signer and requires it to equal slot 4 of the executor, its owner, then raises the nonce in slot 7. setOwner (0x13af4035) requires CALLER == slot 4 and rewrites slot 4. The trade selector e3a9b573 is owner-only. Rated MEDIUM (census on #5908, 2026-12-28): one forged key opens both locks, and naming a post-quantum account closes the signed trades, since neither contract asks a contract signer. The executor holds no ETH or WETH.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: A fixed signer: the recovered address is not a constant in the runtime.
-- Ruled out: ERC-1271 path: selector 0x1626ba7e absent.
+- Ruled out: ERC-1271 path: selector 0x1626ba7e absent from the executor and the module.
+- Trade 0x70388812 replayed on a fork at its parent block: the one ecrecover runs in the module and returns the owner.
 
 ### Questions
 
@@ -194,4 +229,4 @@ Unverified code. Trade entry 41290f43 first requires CALLER to be on the allowli
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: reason line corrected (#5908): it had cited the balance. LOW kept: a setting that can name an account.
+- 2026-12-28: LOW to MEDIUM (#5908), step 3: setOwner can name an account, but the owner also signs. The recovery was located in the flash-loan module; the old text placed it in the executor.
