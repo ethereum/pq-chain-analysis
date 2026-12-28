@@ -3,8 +3,8 @@ id: stargatepool-cdafb1b2-dvn-escrow
 format: 2
 title: Stargate METIS pool pays out on forgeable signatures once its owner wires it
 status: confirmed
-severity: LOW
-justification: No asset id routes to it, so nothing is released today; its owner can register it, and forged DVN keys would then pay.
+severity: MEDIUM
+justification: "Without a route, METIS that Metis users are owed stays here; with one, forged keys take it until DVNs are replaced."
 category: quantum-exposure
 pattern: PQ-5
 study: null
@@ -54,9 +54,7 @@ checks:
   - '0xcdafb1b2db43f366e48e6f614b8dccbfeefeecd3'
   is: 0
   says: the messaging contract holds no asset id for this pool, so no delivery reaches it
-  for:
-  - what
-  - notes
+  for: [what, justification, notes]
 - id: asset-map
   source: '0x6d6620efa72948c5f68a3c8646d58c00d3f4a980'
   file: src/messaging/MessagingBase.sol
@@ -308,6 +306,19 @@ checks:
   says: the contract is Stargate's pool
   for:
   - project
+- id: redeem
+  source: "0xcdafb1b2db43f366e48e6f614b8dccbfeefeecd3"
+  file: "src/StargatePool.sol"
+  line: 77
+  has: "function redeem(uint256 _amountLD, address _receiver) external nonReentrantAndNotPaused"
+  says: "liquidity providers can still redeem their METIS by their own call while the pool has no route"
+  for: [justification, notes]
+- id: tvl
+  call: "0xcdafb1b2db43f366e48e6f614b8dccbfeefeecd3"
+  fn: "tvl()(uint256)"
+  is: 305525000000000000
+  says: "the pool owes its own providers 0.3055 METIS, 8.4025 less than it tracks"
+  for: [justification, what, notes]
 sources:
 - who: skylenet:T-01a272cc-49fd-74be-8a92-45e72cde7011
   date: 2026-12-14
@@ -320,6 +331,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: assetIds(pool) is 0 and setAssetId keeps both maps in step, so nothing routes to it today; the owner can register it, and four forged DVN keys would then pay: LOW."
   claims: "5a730d29a770a055b293282edb3d4d8ad29ab16383b45ed2b93aea8be7e07c66"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The pool tracks 8.7080 METIS and owes its own providers 0.3055; the rest is owed on Metis and has no way back, so the closed route counts as open: MEDIUM."
+  claims: "0c0fb8fa3486c8a41eb2297ebbbd1692c6bcef9ae63891dd19e73b28fb0e825a"
 related:
 - tokenmessaging-6d6620ef-dvn-escrow
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -329,7 +346,7 @@ related:
 
 ## What happens
 
-This pool holds liquidity providers' METIS, but the messaging contract has no asset id for it, so no delivery reaches it today. The owner can register it; a message three ECDSA-keyed DVNs attest would then pay out the balance the pool tracks.
+This pool holds liquidity providers' METIS, but the messaging contract has no asset id for it, so no delivery reaches it today. The owner can register it; a message three ECDSA-keyed DVNs attest would then pay out the tracked balance, most of which providers here are not owed.
 
 ## Evidence
 
@@ -344,9 +361,7 @@ This pool holds liquidity providers' METIS, but the messaging contract has no as
 LayerZero's endpoint delivers a packet only when the receive library has recorded it as verified: the executor's call
 reverts unless the payload hash is there (verified-payload), and the message must come from the pathway's peer
 (peer-check). TokenMessaging then hands each bus passenger to the pool its asset id maps to (receive-path).
-The messaging contract holds no asset id for this pool (asset-id), so no delivered message reaches it
-today; its owner can register it with TokenMessaging.setAssetId, which is owner-only, and the path
-below opens.
+It holds no asset id for this pool (asset-id), so no delivered message reaches it today; its owner can add one (setAssetId).
 The pool's receiveTokenBus accepts only its tokenMessaging (pay-only-messaging), transfers the amount the message
 names (payout) and lowers its tracked balance, reverting past it (cap).
 
@@ -358,22 +373,23 @@ verified it (dvn-quorum). Those three recover their signer quorums with ECDSA (e
 
 The pool's owner (owner) can repoint its tokenMessaging (set-config), and the same OneSig multisig is the endpoint
 delegate that sets the DVN config (delegate); it needs five signatures to act (owner-threshold). A switch to DVNs that
-verify post-quantum signatures needs those DVNs to exist first: LOW while no asset id routes to it.
+verify post-quantum signatures needs those DVNs to exist first: MEDIUM, as for Stargate's open pools.
+
+The missing route is no fix, because it strands people. The pool tracks 8.7080 METIS and owes its own providers
+0.3055 (pool-balance, tvl). The other 8.4025 is what Stargate's pool on Metis, 0xD9050e70, owes its providers while it
+holds none (a reading of 2026-12-28 on Metis, which no check here can repeat).
 
 ### Checks
 
 - eth_getCode at block 26,625,004: 22,709 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,625,004: 0xbe634b030feaab661300667eaf82510a3a025413
 - Sourcify/Blockscout/Routescan for 0xcdafb1b2db43f366e48e6f614b8dccbfeefeecd3: verified, name StargatePool
-- value at block 26,625,004: 0.00 ETH + 0 priced tokens = $0; the pool holds 8.7135 METIS and tracks 8.7080 METIS
 - the DVN config read here is the messaging contract's, not the pool's: the pool pays whoever TokenMessaging names
-- the pool's status is 1 at the block (status); TokenMessaging has no pause of its own
-- value.usd counts only the tokens tools/tokens.json prices, and none prices METIS
 
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26625004; judgment written for issue #2504.
 - 2026-12-14: second reading for #2533 (casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73): path, caps, DVN configs and owner re-read; 'at block' dropped from Evidence.
 - 2026-12-14: re-rated MEDIUM to LOW at rubric step 3 (nothing passes today; the owner can reopen it via setAssetId), as for dormant myoftadapter-801642b6 and oftlockboxbridge-e0d147f2.
+- 2026-12-28: LOW kept under the closed-path ruling (#5908): no route, only Stargate's multisig can add one, and providers redeem on this chain, which is now checked. Reason line reworded.
+- 2026-12-28: LOW to MEDIUM (#5908), step 3: the closed route strands METIS owed on Metis: rated as open.

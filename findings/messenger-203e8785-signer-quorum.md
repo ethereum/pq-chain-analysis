@@ -3,8 +3,8 @@ id: messenger-203e8785-signer-quorum
 format: 2
 title: "Allbridge messenger confirms messages on two ECDSA keys"
 status: confirmed
-severity: LOW
-justification: "Swaps are stopped, so a forged message releases nothing; the owner could start them, and two keys would then decide."
+severity: MEDIUM
+justification: "Two forged keys fake a message once swaps restart; nothing shows that no transfer waits behind the stop."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-loss
 action: "Point the bridge to a messenger that checks post-quantum signatures before restarting swaps."
 evidence_level: source
 checks:
@@ -180,9 +180,17 @@ checks:
   for:
   - what
   - notes
+- id: "waiting-read"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f0baaad0dbed19e4e348d6274daa06848970e996/closed-paths/README.md"
+  says: "the record of the count: every recorded message was paid out"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
+  by: ai-assisted
+  verdict: reported
+- who: "skylenet:T-01a261d8-b065-7686-84b2-a0cefe093544"
+  date: 2026-12-10
   by: ai-assisted
   verdict: reported
 reviews:
@@ -198,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: receiveTokens carries whenCanSwap and canSwap is 0 at the block, so nothing is released; only the owner restarts swaps. LOW per step 1."
   claims: "d0b9d628d70a4e3c842cbeadc52596e0ed1c640d05ba045491c04e0e5bfaf528"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at 26,700,000; guard (canSwap 0) and owner-only startSwap are read, nobody-waits is not shown (record leaves unrecorded transfers unread), so MEDIUM as if open."
+  claims: "003bc93eb6bc4a2521ea59f06b0b449967ce7e0c3463e943cebc4dfea3884d2b"
 related:
 - messenger-203e8785-rotate-signer-before-migrating
 ---
@@ -215,7 +229,7 @@ Allbridge's bridge pays out on messages that this contract marks as received. It
 
 ### Mechanism
 
-The bridge pays out only when this messenger has recorded the message, and only while swaps are on: receiveTokens carries whenCanSwap, and canSwap is 0 at the block, so the path is dormant. The owner, a live key account that also owns the bridge, can start swaps and replace the validators with other keys. receiveMessage has no pause; the primary validator is a key without code. Rated LOW (exposure rubric, step 1): while swaps are stopped nothing can be released, and only the owner can start them.
+The bridge pays out only when this messenger has recorded the message, and only while swaps are on: receiveTokens carries whenCanSwap, and canSwap is 0 at the block, so the path is dormant. The owner, a live key account that also owns the bridge, can start swaps and replace the validators with other keys. receiveMessage has no pause; the primary validator is a key without code. Rated MEDIUM (exposure rubric, step 3) as if it were open (the census on #5908): the stop also refuses the payout of a transfer already sent. All 262 messages recorded here from block 25,500,000 to the stop in July 2026 were paid out. Whether a transfer was sent on another chain and never recorded here is not known; none was found. A read of every other chain's transfers to Ethereum before the stop, each recorded here, would make it LOW. The owner can only name other ECDSA validators here; the fix is a new messenger that the bridge points to.
 
 ### Checks
 
@@ -233,3 +247,4 @@ The bridge pays out only when this messenger has recorded the message, and only 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
 - 2026-12-24: confirmed by a second reader: the swap flag, the receive guard, the primary validator and the owner read at the block; re-rated MEDIUM to LOW (exposure rubric, step 1): swaps are stopped, so a forged message releases nothing at the block; impact set to liveness.
+- 2026-12-28: LOW to MEDIUM for #5908 (the census ruling on closed paths, 2026-12-28): nothing shows that no transfer is waiting; none was found. skylenet's earlier lead (#1435) added as a source.
