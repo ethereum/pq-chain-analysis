@@ -227,6 +227,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signed entries require the relayer as caller and the slot-4 signer through tryRecover; codeless signer, delegated owner-relayer"
   claims: "c0c46c80429f95c68baf7c370ae9ced8e5423e53af7b561433b2aa4117c06a09"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows step 3: setRelayer and 0xdbf53ba7 refuse a new address (new-relayer-refused, new-signer-refused), so the fix is the one relayer-owner account migrating."
+  claims: "45b91995f02932089580da1ed1886d7e19dde88cf50da84c2603f9f2a56f6048"
 related:
 - contract-0ed81c2c-signed-shortcut-lost
 ---
