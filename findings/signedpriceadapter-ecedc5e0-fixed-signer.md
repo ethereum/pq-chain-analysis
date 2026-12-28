@@ -28,6 +28,10 @@ unfixed: third-party
 action: Keep the signer's account free of real code, or deploy a replacement with a new signer first.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: recover
   source: '0xecedc5e05f9bff567f7ad976bd0b35c5be6d348c'
   file: src/adapters/SignedPriceAdapter.sol
@@ -145,6 +149,7 @@ post (src/adapters/SignedPriceAdapter.sol, line 61) recovers a signer on line 76
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): vault factories and price adapters of the time-limited trading vaults (MultiVault, MultiVaultTV); a vault pays out by sweep once its term ends, without this price. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 90 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
 - Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-18, recovering 0x2f30…a35f; 286 transactions called the address in the 90 days before the block.
@@ -154,3 +159,4 @@ post (src/adapters/SignedPriceAdapter.sol, line 61) recovers a signer on line 76
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

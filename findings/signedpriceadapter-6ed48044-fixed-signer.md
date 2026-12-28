@@ -35,6 +35,10 @@ unfixed: third-party
 action: Keep the signer's account free of real code, or deploy a replacement with a new signer first.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: recover
   source: '0x6ed4804462eddbdb96222f527ae18c2117d9658b'
   file: src/adapters/SignedPriceAdapter.sol
@@ -170,6 +174,7 @@ The same verified SignedPriceAdapter as the card signedpriceadapter-ecedc5e0-fix
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): vault factories and price adapters of the time-limited trading vaults (MultiVault, MultiVaultTV); a vault pays out by sweep once its term ends, without this price. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - eth_getCode at block 26,690,000: 1,920 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -183,3 +188,4 @@ The same verified SignedPriceAdapter as the card signedpriceadapter-ecedc5e0-fix
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of signedpriceadapter-ecedc5e0-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: confirmed by a second reader (#5109), who read the code and the signer, and posted a price with a test key in the code at the block.
+- 2026-12-28: its readers named from a search; the rating stays (#6070).
