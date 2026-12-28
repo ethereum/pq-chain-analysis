@@ -124,7 +124,12 @@ The runtime code builds an EIP-712 digest (0x1901 prefix with the domain separat
 - Ruled out: a proxy or upgrade path: no DELEGATECALL, EIP-1967 slots empty; the signer is a runtime constant.
 - Ruled out: the signer already having code: it is an empty account with nonce 0 at the block (presumed live).
 
+### Questions
+
+- Who sends the signed call: the signer's own holder, who could vouch, or someone else, who couldn't? The code is unverified. Its shape is an escrow, so it may also hold others' money when in use.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: who sends the signed call, and so who loses when it is refused, isn't established (the census on #6011).
