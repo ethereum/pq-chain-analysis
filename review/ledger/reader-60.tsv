@@ -13196,3 +13196,14 @@ at	key	who	step	outcome	detail
 2026-12-28T04:10:26Z	signed-shortcut-lost|0xb1729b20dad1fa670f96e4cf4bffe21ac6a8f3b8	reader-60	file	removed	findings/b1729b20-signed-shortcut-lost.md
 2026-12-28T04:10:26Z	signed-shortcut-lost|0xf5fd7f6b16a9d7dd24c985d09e9e83ade4ec5c03	reader-60	file	removed	findings/f5fd7f6b-signed-shortcut-lost.md
 2026-12-28T04:10:26Z	signed-shortcut-lost|0xf6e0f4e530f77881f86542a48cd46284c154e3a0	reader-60	file	removed	findings/f6e0f4e5-signed-shortcut-lost.md
+2026-12-28T04:48:33Z	signed-shortcut-lost|0x790bfbc22588ca0323a486991f4506c9ed01c567	reader-60	take		
+2026-12-28T04:48:33Z	signed-shortcut-lost|0x8c1eff303029b48a5f6800284e9a9b721285497c	reader-60	take		
+2026-12-28T04:54:32Z	signed-shortcut-lost|0x790bfbc22588ca0323a486991f4506c9ed01c567	a-790bfbc2	author	finding	confirmed INFORMATIONAL PQ-19 as ape-790bfbc2-signed-shortcut-lost
+2026-12-28T04:55:20Z	signed-shortcut-lost|0x8c1eff303029b48a5f6800284e9a9b721285497c	a-8c1eff30	author	not-affected	not-affected
+2026-12-28T04:58:15Z	signed-shortcut-lost|0x8c1eff303029b48a5f6800284e9a9b721285497c	r-8c1eff30	refuter	agree	
+2026-12-28T04:58:17Z	signed-shortcut-lost|0x790bfbc22588ca0323a486991f4506c9ed01c567	r-790bfbc2	refuter	agree	
+2026-12-28T04:58:55Z	signed-shortcut-lost|0x790bfbc22588ca0323a486991f4506c9ed01c567	reader-60	reader	kept	APE, a leverage token of SIR's vault, a clone of 0x8e3a5ec5 with an ECDSA-only permit beside a direct approve. PQ-19, INFORMATIONAL. The vault mints no more, but holders have about 27.38 tokens. Added as the family's row: its sibling 0x169659a8 is removed for having no supply. The refuter agreed without objection.
+2026-12-28T05:03:23Z	signed-shortcut-lost|0x8c1eff303029b48a5f6800284e9a9b721285497c	r-8c1eff30-2	refuter	agree	
+2026-12-28T05:03:46Z	signed-shortcut-lost|0x8c1eff303029b48a5f6800284e9a9b721285497c	reader-60	reader	removed	Fluid USD Coin Public, a beacon proxy. The code it runs at the block, fTokenPublic 0x398b4afc, accepts no signature: permit and nonces always revert, and nothing in it recovers a signer. The disproof rests on the code. Added when the row of its earlier implementation 0x0b974987 was removed. Two refuters agreed.
+2026-12-28T05:03:56Z	signed-shortcut-lost|0x790bfbc22588ca0323a486991f4506c9ed01c567	reader-60	file	kept	findings/ape-790bfbc2-signed-shortcut-lost.md
+2026-12-28T05:03:56Z	signed-shortcut-lost|0x8c1eff303029b48a5f6800284e9a9b721285497c	reader-60	file	removed	
