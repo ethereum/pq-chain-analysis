@@ -84,6 +84,80 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0x8fada690acf90009f22cd32ab4ecbb2f3a80c817'
+  data: '0xcf0be2770000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010100000000000000000000000000000000000000000000000000000000000000'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  value: 77000000000000000
+  reverts_with: "FuDaoVerseDAN: Invalid signature!"
+  says: "a whitelist mint with a wrong signature passes the pause and the stage and stops at the signature"
+  for: [notes]
+- id: state-1
+  call: '0x8fada690acf90009f22cd32ab4ecbb2f3a80c817'
+  fn: paused()(bool)
+  is: false
+  says: "the pause is off"
+  for: [notes]
+- id: state-2
+  call: '0x8fada690acf90009f22cd32ab4ecbb2f3a80c817'
+  fn: stage()(uint8)
+  is: "2"
+  says: "the stage is 2, the private sale"
+  for: [notes]
+- id: state-3
+  call: '0x8fada690acf90009f22cd32ab4ecbb2f3a80c817'
+  fn: tokenSupply()(uint256)
+  is: "701"
+  says: "701 tokens minted"
+  for: [notes]
+- id: state-4
+  call: '0x8fada690acf90009f22cd32ab4ecbb2f3a80c817'
+  fn: presaleSupply()(uint256)
+  is: "6666"
+  says: "the presale cap, 6,666 tokens"
+  for: [notes]
+- id: state-5
+  call: '0x8fada690acf90009f22cd32ab4ecbb2f3a80c817'
+  fn: presaleMintMax()(uint256)
+  is: "10"
+  says: "10 presale tokens per account"
+  for: [notes]
+- id: guard-1
+  source: '0x8fada690acf90009f22cd32ab4ecbb2f3a80c817'
+  file: "contracts/FuDaoVerseDAN.sol"
+  line: 376
+  has: "function pause(bool _state) public onlyOwner {"
+  says: "the owner sets the pause"
+  for: [notes]
+- id: guard-2
+  source: '0x8fada690acf90009f22cd32ab4ecbb2f3a80c817'
+  file: "contracts/FuDaoVerseDAN.sol"
+  line: 337
+  has: "function setStage(uint8 _stage) public onlyOwner {"
+  says: "the owner sets the stage"
+  for: [notes]
+- id: guard-3
+  source: '0x8fada690acf90009f22cd32ab4ecbb2f3a80c817'
+  file: "contracts/FuDaoVerseDAN.sol"
+  line: 353
+  has: "function setPresaleMintMax(uint256 amount) public onlyOwner {"
+  says: "the owner sets the limit per account"
+  for: [notes]
+- id: owner-now
+  call: '0x8fada690acf90009f22cd32ab4ecbb2f3a80c817'
+  fn: owner()(address)
+  is: '0x0299e52d3bc9ed7a43339361be9e8480de618ecc'
+  says: "the owner at the block"
+  for: [notes]
+- id: owner-key
+  code: '0x0299e52d3bc9ed7a43339361be9e8480de618ecc'
+  is: empty
+  says: "the owner is a plain account"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -121,10 +195,12 @@ whitelistSigned (contracts/FuDaoVerseDAN.sol, line 280) recovers a signer on lin
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-26, recovering 0x3092…3c88; 2 transactions called the address in the 90 days before the block.
+- The signed function can still run: whitelistMint needs paused off and stage 2, as they are now. 701 tokens are minted of the presale cap of 6,666, and an account can mint 10. Only the owner, the plain account 0x0299e52d, can change that (pause, setStage, setPresaleMintMax). With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2022-03-26, recovering 0x3092…3c88; 2 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

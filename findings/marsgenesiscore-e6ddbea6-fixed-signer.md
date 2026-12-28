@@ -93,6 +93,51 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0xe6ddbea6749cc793ba12ac22bca03c3f1fcf3a80'
+  data: '0xef20adbe00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000024000000000000000000000000000000000000000000000000000000000000000010000000000000000000000007e57000000000000000000000000000000000abc00000000000000000000000000000000000000000000000000000000000000016100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000162000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001680000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000016d00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  value: 150000000000000000
+  reverts_with: "INVALID_SIGNATURE"
+  says: "a land mint with a wrong signature stops at the signature"
+  for: [notes]
+- id: state-1
+  call: '0xe6ddbea6749cc793ba12ac22bca03c3f1fcf3a80'
+  fn: paused()(bool)
+  is: false
+  says: "the pause is off"
+  for: [notes]
+- id: state-2
+  call: '0xe6ddbea6749cc793ba12ac22bca03c3f1fcf3a80'
+  fn: totalSupply()(uint256)
+  is: "2125"
+  says: "2,125 lands minted"
+  for: [notes]
+- id: state-3
+  call: '0xe6ddbea6749cc793ba12ac22bca03c3f1fcf3a80'
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x2408edc742858fdb0bbbffcec90c23269601a451"]
+  is: true
+  says: "0x2408edc7 holds the admin role"
+  for: [notes]
+- id: state-4
+  call: '0xe6ddbea6749cc793ba12ac22bca03c3f1fcf3a80'
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x9bfb5ca57a4fa2f863f22c8a77682e28e125f1c1"]
+  is: true
+  says: "0x9bfb5ca5 holds the admin role"
+  for: [notes]
+- id: guard-1
+  source: '0xe6ddbea6749cc793ba12ac22bca03c3f1fcf3a80'
+  file: "/Users/mario/Development/MarsGenesis/Contract/contracts/MarsGenesisCore.sol"
+  line: 17
+  has: "uint16 private constant MAX_LANDS = 10000;"
+  says: "the cap, 10,000 lands"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -130,10 +175,12 @@ mintLand (Users/mario/Development/MarsGenesis/Contract/contracts/MarsGenesisCore
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-10-06, recovering 0x9bfb…f1c1; 8 transactions called the address in the 90 days before the block. 4 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signed function can still run: mintLand needs the pause off, as it is now. 2,125 of 10,000 lands are minted; the cap is fixed in the code. Two plain accounts hold the admin role that can pause: 0x9bfb5ca5, which is the signer, and 0x2408edc7. With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2022-10-06, recovering 0x9bfb…f1c1; 8 transactions called the address in the 90 days before the block. 4 different addresses were recovered on record (a wrong signature recovers a random one).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

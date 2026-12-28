@@ -85,6 +85,36 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0x1bc2f28fb7e3be8b5905541a90e4312a9976ace1'
+  data: '0x80a1962f54178f9fb0b9b5b945f691c95d6922da779899599274d23224cdc2658a604fbb00000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000005000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000027a7a000000000000000000000000000000000000000000000000000000000000'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  reverts_with: "invalid signer"
+  says: "a mint with a wrong signature passes the nonce, the caps and the allowance and stops at the signature"
+  for: [notes]
+- id: state-1
+  call: '0x1bc2f28fb7e3be8b5905541a90e4312a9976ace1'
+  fn: publicMinted()(uint256)
+  is: "1008"
+  says: "1,008 public tokens minted"
+  for: [notes]
+- id: state-2
+  call: '0x1bc2f28fb7e3be8b5905541a90e4312a9976ace1'
+  fn: publicMax()(uint256)
+  is: "4000"
+  says: "the public cap, 4,000 tokens"
+  for: [notes]
+- id: guard-1
+  source: '0x1bc2f28fb7e3be8b5905541a90e4312a9976ace1'
+  file: "/contracts/GeneticChain721.sol"
+  line: 198
+  has: "require(_mints[msg.sender] + count <= allocation, \"exceed allocation\");"
+  says: "an account may mint what its signed allowance says"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -122,10 +152,12 @@ validateSigner (contracts/GeneticChain721.sol, line 136) recovers a signer on li
 
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-02-02, recovering 0xab7e…6090; 3 transactions called the address in the 90 days before the block.
+- The signed function can still run: secureMint has no flag, window or pause. 1,008 of 4,000 public tokens are minted, and no function changes that cap. The signature sets how many an account may mint, and each signed nonce works once. With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2022-02-02, recovering 0xab7e…6090; 3 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

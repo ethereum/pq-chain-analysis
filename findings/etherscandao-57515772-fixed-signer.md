@@ -93,6 +93,36 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0x575157729e5e9d6383be5278238be6161c44d2d9'
+  data: '0xabf2ebd81b00000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000000000000000000000011111111111111111111111111111111111111111111111111111111111111111'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  reverts_with: "Invalid signer"
+  says: "a claim with a wrong signature passes the cap and the counter and stops at the signature"
+  for: [notes]
+- id: state-1
+  call: '0x575157729e5e9d6383be5278238be6161c44d2d9'
+  fn: totalSupply()(uint256)
+  is: "50132256665457626491760220000000"
+  says: "50,132,256,665,457,626,491,760,220,000,000 units minted"
+  for: [notes]
+- id: state-2
+  call: '0x575157729e5e9d6383be5278238be6161c44d2d9'
+  fn: MAX_SUPPLY()(uint256)
+  is: "100000000000000000000000000000000"
+  says: "the cap, 100,000,000,000,000,000,000,000,000,000,000 units"
+  for: [notes]
+- id: guard-1
+  source: '0x575157729e5e9d6383be5278238be6161c44d2d9'
+  file: "EtherScanDAO.sol"
+  line: 47
+  has: "require(minted(msg.sender) == 0, \"EtherscanDAO: Claimed\");"
+  says: "one claim per account"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -130,10 +160,12 @@ claim (EtherScanDAO.sol, line 42) recovers a signer on line 52 and tests it on l
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2024-06-27, recovering 0x6b78…9384; 4 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signed function can still run: claim allows one claim per account, under a cap of 100 trillion tokens (18 decimals), of which 50.13 trillion are minted. Both are fixed in the code; there is no window, pause or owner. With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2024-06-27, recovering 0x6b78…9384; 4 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

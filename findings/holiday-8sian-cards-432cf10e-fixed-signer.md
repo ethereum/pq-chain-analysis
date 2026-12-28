@@ -84,6 +84,66 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0x432cf10ea2014443103e1690fdefc639f11b6762'
+  data: '0xfd3d3ad2000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  reverts_with: "DIRECT_MINT_DISALLOWED"
+  says: "a private mint with a wrong signature passes the flag and stops at the signature"
+  for: [notes]
+- id: state-1
+  call: '0x432cf10ea2014443103e1690fdefc639f11b6762'
+  fn: privateLive()(bool)
+  is: true
+  says: "the private mint flag is on"
+  for: [notes]
+- id: state-2
+  call: '0x432cf10ea2014443103e1690fdefc639f11b6762'
+  fn: totalSupply()(uint256)
+  is: "341"
+  says: "341 tokens minted"
+  for: [notes]
+- id: state-3
+  call: '0x432cf10ea2014443103e1690fdefc639f11b6762'
+  fn: H8C_MAX()(uint256)
+  is: "2664"
+  says: "the cap, 2,664 tokens"
+  for: [notes]
+- id: state-4
+  call: '0x432cf10ea2014443103e1690fdefc639f11b6762'
+  fn: H8C_PER_WALLET()(uint256)
+  is: "3"
+  says: "3 tokens per account"
+  for: [notes]
+- id: guard-1
+  source: '0x432cf10ea2014443103e1690fdefc639f11b6762'
+  file: "contract8.sol"
+  line: 1468
+  has: "function togglePrivateMintStatus() external onlyOwner {"
+  says: "the owner switches the private mint"
+  for: [notes]
+- id: guard-2
+  source: '0x432cf10ea2014443103e1690fdefc639f11b6762'
+  file: "contract8.sol"
+  line: 1484
+  has: "function setMax(uint256 count) external onlyOwner {"
+  says: "the owner sets the cap"
+  for: [notes]
+- id: owner-now
+  call: '0x432cf10ea2014443103e1690fdefc639f11b6762'
+  fn: owner()(address)
+  is: '0x99834733c91aae2f5bb0725105c9e843cb297a27'
+  says: "the owner at the block"
+  for: [notes]
+- id: owner-key
+  code: '0x99834733c91aae2f5bb0725105c9e843cb297a27'
+  is: empty
+  says: "the owner is a plain account"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -121,10 +181,12 @@ matchAddresSigner (contract8.sol, line 1407) recovers a signer on line 1412 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-03-09, recovering 0xc5fd…7ca3; 1 transactions called the address in the 90 days before the block.
+- The signed function can still run: privateMint needs privateLive on, as it is now. 341 of 2,664 tokens are minted, and an account can mint 3. Only the owner, the plain account 0x99834733, can change that (togglePrivateMintStatus, setMax). With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2022-03-09, recovering 0xc5fd…7ca3; 1 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

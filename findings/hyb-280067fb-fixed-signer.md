@@ -84,6 +84,56 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0x280067fbe9353dda81af538707ed42467f157beb'
+  data: '0xd3db15fe000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  value: 20000000000000000
+  reverts_with: "INVALID MINT SIGNATURE!"
+  says: "a mint with a wrong signature stops at the signature, the first test"
+  for: [notes]
+- id: state-1
+  call: '0x280067fbe9353dda81af538707ed42467f157beb'
+  fn: isSalePaused()(bool)
+  is: false
+  says: "the pause is off"
+  for: [notes]
+- id: state-2
+  call: '0x280067fbe9353dda81af538707ed42467f157beb'
+  fn: totalSupply(uint256)(uint256)
+  args: ["0"]
+  is: "2"
+  says: "2 of card 0 minted"
+  for: [notes]
+- id: guard-1
+  source: '0x280067fbe9353dda81af538707ed42467f157beb'
+  file: "contracts/HYB.sol"
+  line: 60
+  has: "function pause(bool _state) external onlyOwner {"
+  says: "the owner sets the pause"
+  for: [notes]
+- id: guard-2
+  source: '0x280067fbe9353dda81af538707ed42467f157beb'
+  file: "contracts/HYBCards.sol"
+  line: 62
+  has: "cards[_cardIndex].isCardForSale = _isCardForSale;"
+  says: "editCard sets whether a card is for sale"
+  for: [notes]
+- id: owner-now
+  call: '0x280067fbe9353dda81af538707ed42467f157beb'
+  fn: owner()(address)
+  is: '0x1ce0f3fd7e8a3527f13fe386c1615a5b6eaff865'
+  says: "the owner at the block"
+  for: [notes]
+- id: owner-key
+  code: '0x1ce0f3fd7e8a3527f13fe386c1615a5b6eaff865'
+  is: empty
+  says: "the owner is a plain account"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -121,10 +171,12 @@ mint (contracts/HYB.sol, line 31) recovers a signer on line 35 and tests it on l
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-07-16, recovering 0x9507…c243; 2 transactions called the address in the 90 days before the block.
+- The signed function can still run: mint needs isSalePaused off, as it is now, and cards for sale with room under their caps; card 0 is one. Only the owner, the plain account 0x1ce0f3fd, can change that (pause, addCard, editCard). With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2022-07-16, recovering 0x9507…c243; 2 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

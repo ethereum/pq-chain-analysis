@@ -84,6 +84,49 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0x86595e4950634c7f2a94a67d112cc11c3c1a2309'
+  data: '0x2801d2170000000000000000000000000000000000000000000000000000000000000020e3c047600cb6ed1729e348739b15b384e9f6bd195289dc13322183f50a2a5c1a00000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000f977814e90da44bfa03b6295a0616a897441acec00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001070707070707070707070707070707070000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  reverts_with: "Untrusted signature provided."
+  says: "a claim with a wrong signature passes the cap and stops at the signature"
+  for: [notes]
+- id: state-1
+  call: '0x86595e4950634c7f2a94a67d112cc11c3c1a2309'
+  fn: totalSupply(uint256)(uint256)
+  args: ["1"]
+  is: "33"
+  says: "33 of token 1 minted"
+  for: [notes]
+- id: state-2
+  call: '0x86595e4950634c7f2a94a67d112cc11c3c1a2309'
+  fn: maxSupply(uint256)(uint64)
+  args: ["1"]
+  is: "50"
+  says: "the cap of token 1, 50"
+  for: [notes]
+- id: guard-1
+  source: '0x86595e4950634c7f2a94a67d112cc11c3c1a2309'
+  file: "LPFStore.sol"
+  line: 92
+  has: "function setTokenData(uint256 tokenId, TokenData memory newTokenData)"
+  says: "the function that sets a token's cap, onlyOwner two lines below"
+  for: [notes]
+- id: owner-now
+  call: '0x86595e4950634c7f2a94a67d112cc11c3c1a2309'
+  fn: owner()(address)
+  is: '0xb7cf8fd37fb9670bd61e37843c747478a1d859be'
+  says: "the owner at the block"
+  for: [notes]
+- id: owner-key
+  code: '0xb7cf8fd37fb9670bd61e37843c747478a1d859be'
+  is: empty
+  says: "the owner is a plain account"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -121,10 +164,12 @@ _isTrustedSigner (LPFStore.sol, line 87) recovers a signer on line 88 and tests 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2024-09-22, recovering 0xc783…6273; 1 transactions called the address in the 90 days before the block.
+- The signed function can still run: claim needs a token with room under its cap, and token 1 stands at 33 of 50. Each signed order works once, until its own deadline; there is no pause. Only the owner, the plain account 0xb7cf8fd3, can change that (setTokenData). With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2024-09-22, recovering 0xc783…6273; 1 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).
