@@ -3,8 +3,8 @@ id: hanswalletfactory-bcb1c171-fixed-signer
 format: 2
 title: "HANS wallets lock if the service key's account takes code"
 status: candidate
-severity: INFORMATIONAL
-justification: "If the key takes code, every wallet stops; the user's two guardians can free it through Base, after seven days."
+severity: CRITICAL
+justification: "If the key takes code, every wallet stops, and nothing replaces the key; recovery fails if a guardian has code too."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-locked
 unfixed: third-party
 action: "Keep the service key's account free of code; before moving it, ship a factory with a new key and have users move to it."
 evidence_level: executed
@@ -94,8 +94,8 @@ checks:
   says: "its account has no code at the block"
   for: [action, notes]
 - id: runs
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f47973a7d8cc2fb29c32482d6b86730894623167/hans-wallets/README.md"
-  says: "fork runs: with code there each wallet call tried is refused; a handover from Base, after seven days, frees the money"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/43014c22daf867e7a36ab9a0a134536a3b1d7dd4/hans-wallets/README.md"
+  says: "fork runs: every wallet call is refused; the recovery through Base works after seven days, but not with a guardian that has code"
   for: [what, evidence-1, evidence-2, justification, notes]
 - id: exit
   source: "0x94c2e845c33a901cc169aeaf3cd4beb900b108cd"
@@ -157,12 +157,12 @@ related: []
 
 ## What happens
 
-HANS wallets are Safes with two owners: the user's passkey and one service key, fixed at deployment. Every transaction needs both, and none passes once that key's account has code. The wallet then locks until the user's two guardians hand it to new owners through Base, which takes seven days.
+HANS wallets are Safes with two owners: the user's passkey and one service key, fixed at deployment. Once that key's account has code, no transaction passes. Only the user's two guardians can free the wallet, through Base in seven days, and not if either guardian's own account has code.
 
 ## Evidence
 
-- [Each wallet's guard](https://etherscan.io/address/0xbcb1c171fd7dd9c76bf402db8a2faee0f4737f66#code) refuses every transaction once the service key's account has code. [Runs on forks](https://github.com/ethereum/pq-chain-analysis/blob/f47973a7d8cc2fb29c32482d6b86730894623167/hans-wallets/README.md) show payments, withdrawals and removing the guard refused.
-- [resumeExit](https://etherscan.io/address/0x94c2e845c33a901cc169aeaf3cd4beb900b108cd#code) replaces both owners and removes the guard, after a handover from Base. [The same runs](https://github.com/ethereum/pq-chain-analysis/blob/f47973a7d8cc2fb29c32482d6b86730894623167/hans-wallets/README.md) free all the money that way.
+- [Each wallet's guard](https://etherscan.io/address/0xbcb1c171fd7dd9c76bf402db8a2faee0f4737f66#code) refuses every transaction once the service key's account has code. [Runs on forks](https://github.com/ethereum/pq-chain-analysis/blob/43014c22daf867e7a36ab9a0a134536a3b1d7dd4/hans-wallets/README.md) show payments, withdrawals and removing the guard refused.
+- [resumeExit](https://etherscan.io/address/0x94c2e845c33a901cc169aeaf3cd4beb900b108cd#code) replaces both owners and removes the guard, after a handover from Base. [The same runs](https://github.com/ethereum/pq-chain-analysis/blob/43014c22daf867e7a36ab9a0a134536a3b1d7dd4/hans-wallets/README.md) free the money that way, but refuse a guardian with code.
 
 ## Reviewer notes
 
@@ -172,7 +172,9 @@ The factory opens each wallet as a Safe with its owners and threshold of two, in
 
 The way out is resumeExit. It needs no signature of hans, but a handover recorded by the exit channel, which comes from Base. There the two guardians ask for a recovery and finish it seven days later, also when hans has code on Base. Then the two new owners sign on Ethereum.
 
-INFORMATIONAL: no update path exists and the wallets stop, but nothing locks for good, because the guardians' recovery still moves the money. For a user whose guardians can't both sign, it would.
+The policy on Base checks the guardians by ECDSA signature: it refuses a guardian whose account has code (InvalidAccount), even one that approves by ERC-1271, and takes no direct call in place of a signature.
+
+CRITICAL: nothing replaces the service key, and the only recovery rests on the same kind of signature, so it doesn't survive a guardian's own migration (the census's test on #6072). While both guardians keep plain accounts, it still frees the money.
 
 ### Checks
 
@@ -189,3 +191,4 @@ INFORMATIONAL: no update path exists and the wallets stop, but nothing locks for
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726400.
 - 2026-12-28: filed for #5973.
 - 2026-12-28: corrected. A reader on #6013 found that the guard locks the wallets already open, not only new ones; fork runs show it, and that the recovery through Base still frees them, so the rating stays.
+- 2026-12-28: INFORMATIONAL to CRITICAL: new runs on Base show that the recovery needs both guardians' ECDSA signatures and refuses a guardian with code (#6072).
