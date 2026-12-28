@@ -2,7 +2,7 @@
 id: contract-bf7fe109-fixed-signer
 format: 2
 title: "eNAT deposits can't be claimed once the router's fixed key takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Users who already paid in would lose the tokens due to them: the key is fixed, and nothing here replaces it or pays."
 category: migration-notice
@@ -191,6 +191,12 @@ reviews:
     replaces it, so claims stop if that account takes code: a migration notice; the fix needs a new router and a
     new token together. Re-rated MEDIUM to INFORMATIONAL, PQ-17. The first refuter''s objections were applied; a
     second round agreed.'
+- who: "skylenet:T-01a2bcc5-a7da-72ae-b313-1e44bd3df342, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode/decompiled code show the router and eNAT Burn both recover the same fixed key 0x342b..., claim mints bENAT, and no setter, owner or upgrade exists."
+  claims: "610e5aaf963ee6d4a3a4565f5841d2697352dc7f06842de67374d55668c04039"
 related: []
 ---
 

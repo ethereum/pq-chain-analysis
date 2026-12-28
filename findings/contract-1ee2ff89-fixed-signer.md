@@ -2,7 +2,7 @@
 id: contract-1ee2ff89-fixed-signer
 format: 2
 title: Blade pool stops swaps if its fixed quote signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, traders lose the swap, deposit or one-asset exit and can''t make it vouch.'
 category: migration-notice
@@ -197,6 +197,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the signer is a code constant backed by the getter, the signer account is code-less, and the pool holds nothing (ETH, four tokens, zero supply) at the block"
   claims: "496c0c56c5f569afe997c196f4d9157bf84489ee9d3862ef366c480283d03f4b"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pool holds no ETH, WETH, USDC, USDT or fourth token and has zero pool-token supply, so nobody's funds sit behind the signature; signer is a bytecode constant; 16 checks ok."
+  claims: "fb8b93a77b3660c155ef64f471e58586cfd6286722139ff97c8a605af9dc09af"
 related: []
 ---
 

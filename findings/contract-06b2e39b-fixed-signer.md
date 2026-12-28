@@ -2,7 +2,7 @@
 id: contract-06b2e39b-fixed-signer
 format: 2
 title: This router's Permit2-direct swaps stop if its fixed attestor key takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, swappers lose the swap that needs an attestation and can''t make it vouch.'
 category: migration-notice
@@ -125,7 +125,13 @@ sources:
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed attestor key; swaps are atomic and the router holds nothing, so only a refused swap is lost. Unattested entries still run (fork reading), so no funds sit behind it."
+  claims: "f3cfcb7a28eabf19305a1b8df2fe8df92aca9e264f5e9be620fd23855932aac5"
 related: []
 ---
 
