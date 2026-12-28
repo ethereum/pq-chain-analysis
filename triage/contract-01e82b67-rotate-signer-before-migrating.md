@@ -206,6 +206,34 @@ checks:
   ok: true
   says: "a relayer that is no guardian redeemed a transfer with three guardians' signatures"
   for: [what, evidence-3, notes]
+- id: users-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x579a3bde631c3d8068cbfe3dc45b0f14ec18dd43"]
+  is: 14838826083
+  says: "the token bridge holds 14,838 USDC"
+  for: [notes]
+- id: users-weth
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x579a3bde631c3d8068cbfe3dc45b0f14ec18dd43"]
+  is: 4607083320000000000
+  says: "the token bridge holds 4.6 WETH"
+  for: [notes]
+- id: users-wbtc
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x579a3bde631c3d8068cbfe3dc45b0f14ec18dd43"]
+  is: 26635051
+  says: "the token bridge holds 0.27 WBTC"
+  for: [notes]
+- id: self-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x01e82b67367de9f805e55de730d5007a752912a8"]
+  is: 0
+  says: "this address holds no ETH"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -252,7 +280,7 @@ This contract checks messages for a token bridge that holds users' tokens, 160,0
 
 The address is an ERC-1967 proxy to Wormhole-style core code. parseAndVerifyVM and verifySignatures recover each guardian signature with ecrecover and compare it with the key at its index in guardian set 0; below quorum(4) = 3 the code reverts with 'no quorum'. The token bridge 0x579a3bde names this address as its wormhole() and asks it in completeTransfer. submitNewGuardianSet and submitContractUpgrade take only a message the current set signed, and the ERC-1967 admin slot is zero. So with two of four guardians on real code nothing passes again.
 
-Who loses: the bridge's users. At the block it held 160,088 USDT, 14,838 USDC, 4.6 WETH and 0.27 WBTC, read from their balances; this address holds nothing, so the card's value is 0. Relayers submit the messages, not the guardians, and no direct call replaces a guardian: unfixed third-party (patterns.md, PQ-17).
+Who loses: the bridge's users. At the block it held 160,088 USDT, 14,838 USDC, 4.6 WETH and 0.27 WBTC, read from their balances; this address holds no ETH. Relayers submit the messages, not the guardians, and no direct call replaces a guardian: unfixed third-party (patterns.md, PQ-17).
 
 Rated HIGH like bridgeimplementation-3ee18b22 (the owner, 2026-12-26, #5325): users' funds lock, and the only prevention is a change the guardians sign first.
 
@@ -268,3 +296,4 @@ Rated HIGH like bridgeimplementation-3ee18b22 (the owner, 2026-12-26, #5325): us
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: users lose and can't make a signer vouch (#6011).
+- 2026-12-28: the bridge's other balances are now read (#6034).

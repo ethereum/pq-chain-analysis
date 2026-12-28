@@ -157,6 +157,11 @@ checks:
   - what
   - justification
   - notes
+- id: owner-nonce
+  nonce: "0x117972bce574ec4df255075affb837dcfa5a7600"
+  is: 69
+  says: "the owner and signer key has sent 69 transactions"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -209,9 +214,9 @@ Rated HIGH: buyers pay before the signed claim, and the live owner can upgrade. 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: a fixed gas amount: the ECDSA recovery forwards all remaining gas to the precompile (bytecode 'gasall').
-- Ruled out: an ERC-1271 path for a signer with real code: the final ERC-1271 selector is absent from the implementation (check 'erc1271').
-- Ruled out: a setter for the signer: the slot is written only by the initializer, which has run; setSigner(address) is absent (check 'nosetter').
+- Ruled out: a fixed gas amount: the ECDSA recovery forwards all remaining gas to the precompile.
+- Ruled out: an ERC-1271 path for a signer with real code: the final ERC-1271 selector is absent from the implementation.
+- Ruled out: a setter for the signer: the slot is written only by the initializer, which has run; setSigner(address) is absent.
 - Ruled out: path closed for good: the owner key is a live EOA that can upgrade, so the claim can be revived; the card states the dormancy instead.
 - Ruled out: copies: the dossier lists none; the implementation 0xdd6c…f9d has its own row and is not judged here.
 
@@ -221,3 +226,4 @@ Rated HIGH: buyers pay before the signed claim, and the live owner can upgrade. 
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH: buyers pay before the signed claim; the owner's upgrade is the update path (the census on #6059).
+- 2026-12-28: the owner's nonce is now read (#6034).

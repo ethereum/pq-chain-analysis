@@ -335,10 +335,11 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,556,079.
 
-- Route check: Routes naming it at the block: 0x12481632d68d6cab9de4fb03b65a5fe2cf51e87a; xMorseCollateral 0xaff06a0cdcd30965160709f8e56e9b0eb54b177a. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path. The teams behind the routes are not established here.
+- Route check: Routes naming it at the block: 0x12481632d68d6cab9de4fb03b65a5fe2cf51e87a; xMorseCollateral 0xaff06a0cdcd30965160709f8e56e9b0eb54b177a. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: second reading: routes named at block 26,690,000; confirmed.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: a line on the routes' teams dropped (#6034).

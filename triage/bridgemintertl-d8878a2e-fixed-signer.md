@@ -160,6 +160,12 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: owner
+  call: "0xd8878a2ec434d1661940d4b2591b03cbef486ca8"
+  fn: "owner()(address)"
+  is: "0x90cf5721a285e71425752b86df434aafe7b259a5"
+  says: "the Safe owns this contract"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -198,3 +204,4 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
+- 2026-12-28: who owns this contract is now read (#6034).

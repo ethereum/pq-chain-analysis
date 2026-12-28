@@ -315,6 +315,12 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: owner-safe-owners
+  call: "0xa70da184374b736b6f1a2661ccea3c27e870114c"
+  fn: "getOwners()(address[])"
+  is: ["0x07f5c74b1d48e93761cb2a43319cc410a8fa59d0", "0xef13d3323f6dd59a5925de15e60f3da1bc8002f8"]
+  says: "the Safe has 2 owners"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -355,3 +361,4 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
+- 2026-12-28: the token owner's Safe owners are now read (#6034).

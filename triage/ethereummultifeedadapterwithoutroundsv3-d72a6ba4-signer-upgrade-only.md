@@ -241,6 +241,27 @@ checks:
   - what
   - evidence-1
   - justification
+- id: safe-owners
+  call: "0x6906f3a09bcc1b7cd3b0c8626724299618df4472"
+  fn: "getOwners()(address[])"
+  is: ["0xded99b7f82a3ddada95bc102f7d172e74d24a981", "0xecad2ed2847e2b5474e95a74e84d9532f7cf66b1", "0x52acd229e2550518400d3af420b80cfa843a5e6d"]
+  says: "the Safe's three owners"
+  for: [action, justification, notes]
+- id: safe-owner-1
+  code: "0xded99b7f82a3ddada95bc102f7d172e74d24a981"
+  is: "empty"
+  says: "this owner is a plain account with no code"
+  for: [action, justification, notes]
+- id: safe-owner-2
+  code: "0xecad2ed2847e2b5474e95a74e84d9532f7cf66b1"
+  is: "empty"
+  says: "this owner is a plain account with no code"
+  for: [action, justification, notes]
+- id: safe-owner-3
+  code: "0x52acd229e2550518400d3af420b80cfa843a5e6d"
+  is: "empty"
+  says: "this owner is a plain account with no code"
+  for: [action, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -290,6 +311,7 @@ updateDataFeedsValuesPartial parses data packages from calldata; SignatureLib.re
 - Ruled out: the updater whitelist: it compares msg.sender, so an updater with real code still sends.
 - Who relies on it: from block 26,380,000 to the block, 30 RedStone feeds read it (execution traces). Behind them are Morpho oracles and other lending contracts; one is checked here: FXRP against RLUSD, with 7.13 million RLUSD borrowed.
 - A Morpho market's oracle is fixed when the market is made, so its users can't switch to another.
+- Who can upgrade: the 2-of-3 Safe's owners are three accounts without code that have sent 71, 65 and 18 transactions.
 
 ### History
 
@@ -297,3 +319,4 @@ updateDataFeedsValuesPartial parses data packages from calldata; SignatureLib.re
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH: its readers were found, among them live Morpho markets.
+- 2026-12-28: the Safe's owners were read (#6034).
