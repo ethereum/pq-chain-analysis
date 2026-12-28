@@ -100,6 +100,12 @@ checks:
   says: the whole body of the function that takes a signed report
   for:
   - notes
+- id: deployer-owner
+  call: "0xe1b5faae40bfabe3af85f97e2bd9a6a172c5128c"
+  fn: "owner()(address)"
+  is: "0x03232abe800d1638b30432feef300581de323a4e"
+  says: "the owner is the WitnetDeployer contract"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -152,6 +158,7 @@ recover shows the recovery and the reporter requirement; setrep shows the setter
 
 ### Questions
 
+- Should this card be removed as not affected? The address is an implementation. The only caller found is the proxy 0x77703ae126b971c9946d562f41dd47071da00777, last in block 23,575,475 (execution traces). Its own owner, WitnetDeployer, has no function that can call setReporters.
 - Which accounts are reporters was not read: a log scan of 40 windows after creation found no ReportersSet event.
 - Whether anything else gates the signed path: read the whole push body (check push) before settling.
 - Whether the contract is upgradeable was not read.
@@ -160,3 +167,4 @@ recover shows the recovery and the reporter requirement; setrep shows the setter
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: from fixed/ to triage/: its owner can't call setReporters, and the address is an implementation (#6132).

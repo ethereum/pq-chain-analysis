@@ -2,7 +2,7 @@
 id: roboheronft-dbd0c453-rotate-signer-before-migrating
 format: 2
 title: 'RoboheroNFT: its signer is a contract, so no signature is accepted now'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Nothing can break while the signer is a contract; a key set later can be replaced before it moves
   to real code.
@@ -92,6 +92,12 @@ checks:
   - evidence-3
   - justification
   - what
+- id: bridge-owner
+  call: "0x645d18c6fca6389a45799a4a09bb7bf4be535393"
+  fn: "owner()(address)"
+  is: "0x1b7fa0eff7ced876479e6551666e3329c039c0ec"
+  says: "the owner is the RoboHero bridge contract, which another account owns"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -127,7 +133,12 @@ claimToken (contracts/RoboheroNFT.sol, line 33) recovers a signer on line 43 and
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
+### Questions
+
+- Should this card be removed as not affected? The owner is the bridge contract 0x645d18c6, which has no function that hands the NFT's ownership on, so no signature is accepted and no key is left to migrate. Only an upgrade could change that.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: from fixed/ to triage/: the setter named can't be called, because the owner is a bridge contract without a function for it (#6132).
