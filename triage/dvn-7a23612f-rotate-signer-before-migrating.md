@@ -1,11 +1,10 @@
 ---
 id: dvn-7a23612f-rotate-signer-before-migrating
 format: 2
-title: LayerZero DVN signers must be rotated before their accounts take real code
+title: "Tokens on their way to Ethereum lock if this LayerZero verifier's keys take code"
 status: candidate
-severity: INFORMATIONAL
-justification: Breaks only if its only signer moves to real code; a quorum of signers can swap a key with setSigner
-  first.
+severity: HIGH
+justification: "If its signer takes real code, messages to Ethereum lock until each application's owner switches verifier."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,8 +21,9 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
-action: Replace a signer key through execute with setSigner before that signer's account takes real code.
+impact: funds-locked
+unfixed: third-party
+action: "Swap each signer key through execute with setSigner before that signer's account takes real code."
 evidence_level: source
 checks:
 - id: ecdsa
@@ -120,6 +120,57 @@ checks:
   says: the DVN holds no ETH
   for:
   - notes
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/0386225466d49a06df836a839c42765f79e6575a/dvn-readers/README.md"
+  says: "the search for the applications that name this verifier, and what it found"
+  for: [notes, justification]
+- id: reader-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/0386225466d49a06df836a839c42765f79e6575a/dvn-readers/applications.tsv"
+  says: "each application, with its owner and delegate"
+  for: [notes]
+- id: app-config
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  fn: "getUlnConfig(address,uint32)((uint64,uint8,uint8,uint8,address[],address[]))"
+  args: ["0xd100f83d565f03c9e74f454a683201fc1a882d08", 30102]
+  is: [20, 2, 0, 0, ["0x380275805876ff19055ea900cdb2b46a94ecf20d", "0x7a23612f07d81f16b26cf0b5a4c3eca0e8668df2"], []]
+  at: 26726400
+  says: "application 0xd100…2d08 requires this verifier for messages from chain 30102"
+  for: [what, evidence-3, notes]
+- id: app-switch
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  data: "0x6dbd9f90000000000000000000000000d100f83d565f03c9e74f454a683201fc1a882d08000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d0000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a110000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1d568fc08a1d3978985bc3e896a22abd1222abcf"
+  is: "0x"
+  at: 26726400
+  says: "the application's delegate can name another verifier in its place"
+  for: [what, justification, evidence-3, notes]
+- id: app-switch-other
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  data: "0x6dbd9f90000000000000000000000000d100f83d565f03c9e74f454a683201fc1a882d08000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d0000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a110000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x7777777777777777777777777777777777777713"
+  reverts: true
+  at: 26726400
+  says: "any other account is refused"
+  for: [notes]
+- id: switch-key
+  code: "0x1d568fc08a1d3978985bc3e896a22abd1222abcf"
+  is: empty
+  at: 26726400
+  says: "the delegate is a plain account, held by a key"
+  for: [justification, evidence-3, notes]
+- id: switch-key-live
+  nonce: "0x1d568fc08a1d3978985bc3e896a22abd1222abcf"
+  min: 53
+  at: 26726400
+  says: "that account has sent transactions"
+  for: [justification, evidence-3, notes]
+- id: all-required
+  source: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  file: "ReceiveUlnBase.sol"
+  lines: [97, 101]
+  has: "if (!_verified(_config.requiredDVNs[i], _headerHash, _payloadHash, _config.confirmations)) {"
+  says: "a message counts as verified only when every required verifier has attested"
+  for: [what, justification, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -148,31 +199,31 @@ related: []
 
 ## What happens
 
-This LayerZero DVN runs a call only when an admin sends it with the signature of its one signer, recovered with ECDSA and matched to its signer set. It stops verifying once its only signer moves to real code (an EIP-7702 delegation keeps working); a quorum can swap a signer first.
+Applications on LayerZero that require this verifier get a message, or tokens sent to Ethereum, only after it attests. It attests only with ECDSA signatures from its one signer. If that signer takes real code, those tokens wait until the application's owner names another verifier.
 
 ## Evidence
 
 - [verifySignatures and execute](https://etherscan.io/address/0x7a23612f07d81f16b26cf0b5a4c3eca0e8668df2#code) recover each signature with ECDSA; setSigner runs only through execute.
+- LayerZero's [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#code) takes a message as verified only when every required verifier has attested.
+- [KILO](https://etherscan.io/address/0xd100f83d565f03c9e74f454a683201fc1a882d08) is one application that requires it; its delegate, [a plain account](https://etherscan.io/address/0x1d568fc08a1d3978985bc3e896a22abd1222abcf), can name another verifier.
 
 ## Reviewer notes
 
 ### Mechanism
 
-execute (admin role) hashes each call and checks verifySignatures: exactly quorum (1) 65-byte signatures, each recovered with ECDSA.tryRecover, ascending, and in the signer set (1 signers at the block). setSigner and setQuorum are onlySelf, so a key change needs a signed execute. quorumChangeAdmin grants the admin role on quorum signatures alone, so the signers do not depend on a live admin. Once 1 signer(s) have real code no quorum can sign, rotation included, and only a new deployment helps. The DVN is not paused and holds no ETH; the money at stake sits in the OApps that require it.
+execute (admin role) hashes each call and checks verifySignatures: exactly quorum (1) 65-byte signatures, each recovered with ECDSA.tryRecover, ascending, and in the signer set (1 signers at the block). setSigner and setQuorum are onlySelf, so a key change needs a signed execute. quorumChangeAdmin grants the admin role on quorum signatures alone, so the signers do not depend on a live admin. Once 1 signer(s) have real code no quorum can sign, rotation included, and only a new deployment helps. The DVN is not paused and holds no ETH (its tokens were not read); the money at stake sits in the OApps that require it.
 
 ### Checks
 
+- Readers (check `readers`): at block 26,726,400, 10 applications need this verifier on an open route. 10 have an owner or delegate, not zero, who can name another. 12 more name it only as an optional verifier that others cover. Rated by them: HIGH (the census on #6053).
+- Who can switch: for the application in the Evidence, its delegate, a plain account (0x1d568fc0) that has sent transactions. A call from it passes; a stranger's is refused.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path for a signer with code: verifySignatures only recovers with ECDSA.
-- Ruled out: Funds locked here: the DVN holds no ETH at the block.
-
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-- How many transactions called this DVN (execute) in the 90 days to block 26,438,999, and which addresses hold its ADMIN_ROLE (RoleGranted/RoleRevoked logs)?
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, which their owners can switch (#6053).
+- 2026-12-28: names who can switch the example application.
