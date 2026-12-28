@@ -2,7 +2,7 @@
 id: contract-3cfc1c8f-signer-upgrade-only
 format: 2
 title: Sandwich RFQ quotes stop if its quote key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, takers lose the quote and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -185,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: signer-eq/signer-const: quote signer is a code constant; no-1271: no ERC-1271 path; padmin-owner+upgrade-src: only an upgrade replaces it \u2014 PQ-17 holds"
   claims: "f379b5de43cd45e0d686c35788c0acf81b08505ec52cb1cd333ca27b4f0d7636"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Quotes need a code-constant key, so only an upgrade replaces it; takers lose a quote only; operator's reserve is its own (owner sweeps tokens)"
+  claims: "93cf17860d081483121c70618bf61b31867e6aa175277dcbad40e0ed72324ab4"
 related: []
 ---
 
