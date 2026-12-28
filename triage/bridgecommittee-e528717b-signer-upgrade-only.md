@@ -298,6 +298,6 @@ The address is an ERC-1967 proxy running BridgeCommittee 0xcac8…9d9. verifySig
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
-- 2026-12-28: title corrected: releases stop when all three members move, upgrades when two do (#6034).
+- 2026-12-11: reviewed again, checks re-run.
+- 2026-12-28: from fixed/, INFORMATIONAL to HIGH: users lose and can't make a member vouch (#6011).
+- 2026-12-28: title corrected: releases need all three to move (#6034).
