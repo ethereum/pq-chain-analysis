@@ -22,7 +22,7 @@ contract:
   admin: '0xf732628f2757a880a5d73b19fb98bc61c1950d81'
 value:
   usd: 45
-  whose: null
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -95,6 +95,7 @@ checks:
   has: winner.transfer(sum[jackpotType]);
   says: only the success branch pays a jackpot pool to its winner
   for:
+  - whose
   - evidence-2
   - what
 - id: nootherpay

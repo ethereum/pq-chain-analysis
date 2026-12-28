@@ -25,7 +25,7 @@ contract:
   admin: '0x32a44a0d796644840695dd4fd1cc37c56875984a'
 value:
   usd: 32
-  whose: null
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -42,6 +42,7 @@ checks:
   has: participants[idx].etherAddress = msg.sender;
   says: each entry of 1 ETH or more queues its sender
   for:
+  - whose
   - what
   - evidence-1
 - id: due

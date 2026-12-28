@@ -92,6 +92,10 @@ checks:
   at: 26700000
   says: "the route 0xaf4f3329 holds 720.8476 USDC"
   for: [what, justification, notes]
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [what, justification, notes]
 - id: route-switch
   call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
   data: "0x0e72cc0600000000000000000000000041d0b6d171daacd35b65e7cfd37153f500aa9fd6"
@@ -259,7 +263,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes messages from Ink only when three of its five fixed validators sign. Ten contracts holding or paying out users' tokens rely on it. If three take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
+This Hyperlane module passes messages from Ink only when three of its five fixed validators sign. 20 token routes rely on it alone. If three take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
@@ -273,15 +277,11 @@ This Hyperlane module passes messages from Ink only when three of its five fixed
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0xd4dacca08737d2a910b4ad401f805f83d0c170f3 (StaticMerkleRootMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by merkle root: it recovers three signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 57073 for recipient 0xd61f078592ced81449a7405d837ff1b963b830ea. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
 
-Who relies on it, read at block 26,700,000: every address that had used one of Ethereum's Hyperlane Mailboxes was read for its module on each chain it serves. 39 reach this module. 10 of them hold or pay out tokens and can't pass a message once these validators are gone; each can change its module (10 by a setting of the owner's). 5 more with tokens can still pass one through a module with other validators. The other 24 hold no tokens; 16 of them have no switch of their own. Rated HIGH (the census on #6011, reading 2 of #6055): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 46 reach this module. 20 are token routes that can't pass a message once these validators are gone, counted by design, empty or not. Each can get another module: 20 by a setting of the owner's. 20 more rely on it alone and are other kinds of contract, 15 of them provers that pay solvers back: 2 by a setting of the owner's, 18 only by Hyperlane's own Safe 0x562dfaac, which owns the default routing the message passes through. 6 can still pass a message through a module with other validators. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
 
 ### Checks
 
 - owner() and admin() at block 26,690,000: no answer
-- Sourcify and Routescan for 0x41d0b6d171daacd35b65e7cfd37153f500aa9fd6: not verified
-- value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
-- Ruled out: ERC-1271: verify only calls ecrecover.
-- Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,512,781.
 - Routes at block 26,690,000: 0xd61f078592ced81449a7405d837ff1b963b830ea name it for the origin of the re-run message (XATU's calls in blocks 26,046,000–26,690,000 show these recipients; each route's ISM at the block reaches the module for that origin).
 
@@ -290,3 +290,4 @@ Who relies on it, read at block 26,700,000: every address that had used one of E
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: confirmed; the routes that name it at block 26,690,000 are in Checks.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).

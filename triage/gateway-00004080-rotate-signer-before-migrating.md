@@ -29,6 +29,33 @@ unfixed: third-party
 action: "Rotate the vault to a new key with a vault-signed migration order before its address takes real code."
 evidence_level: source
 checks:
+- id: authority
+  call: "0x00004080d86e1077ce96e67c1b167ff105025307"
+  fn: "authority()(address)"
+  is: "0xacc31a6756b60304c03d6626fc98c062e4539cca"
+  says: "the gateway asks this AccessManager who may upgrade it"
+  for: [justification, notes]
+- id: upgrade-role
+  call: "0xacc31a6756b60304c03d6626fc98c062e4539cca"
+  fn: "getTargetFunctionRole(address,bytes4)(uint64)"
+  args: ["0x00004080d86e1077ce96e67c1b167ff105025307", "0x4f1ef286"]
+  is: 0
+  says: "upgradeToAndCall on the gateway belongs to role 0, the admin role"
+  for: [justification, notes]
+- id: upgrade-holder
+  call: "0xacc31a6756b60304c03d6626fc98c062e4539cca"
+  fn: "hasRole(uint64,address)(bool,uint32)"
+  args: ["0", "0xaaaaee7549a61282f2b4ca1766f46249d9e71aaa"]
+  is: [true, 0]
+  says: "0xaaaaee75 holds that role, with no delay"
+  for: [justification, notes]
+- id: upgrade-holder-2
+  call: "0xacc31a6756b60304c03d6626fc98c062e4539cca"
+  fn: "hasRole(uint64,address)(bool,uint32)"
+  args: ["0", "0x9987463102993e177b107e0ce97a0420428d1999"]
+  is: [true, 0]
+  says: "so does 0x99874631"
+  for: [notes]
 - id: ecdsa
   source: '0xaeefd74bc036f1b94ac8c05d0410968cd874e45c'
   file: contracts/Gateway.sol
@@ -176,7 +203,7 @@ This gateway pays a bridged transfer to its receiver only when the stored vault 
 
 ### Mechanism
 
-bridgeIn (Gateway.sol, lines 66-107) marks the order executed, decodes the item and calls _checkVaultSignature (lines 119-138): ECDSA.recover of the order hash must equal the address of the vault public key in the item, and that address must equal activeTssAddress (or retireTssAddress for sequences up to retireSequence). TRANSFER and REFUND orders then mint or pay out to the receiver. A MIGRATE order, signed the same way, calls _updateTSS (lines 109-117), which moves the active key to retired and installs the new public key. setTssAddress (restricted) works only while no key is set (line 33). Upgrades go through _authorizeUpgrade, restricted by the AccessManager authority. At block 26,438,999 the gateway is not paused, the active vault address 0xbd2f...b75d has no code. Amended text: bridgeIn takes any caller (open-submit); the vault's code never runs there to vouch, and only a vault-signed MIGRATE order (migrate, update) replaces the key, since setTssAddress works only while no key is set (setter); otherwise an AccessManager upgrade. An update exists, the upgrade its AccessManager allows, and only it prevents the lock: HIGH.
+bridgeIn (Gateway.sol, lines 66-107) marks the order executed, decodes the item and calls _checkVaultSignature (lines 119-138): ECDSA.recover of the order hash must equal the address of the vault public key in the item, and that address must equal activeTssAddress (or retireTssAddress for sequences up to retireSequence). TRANSFER and REFUND orders then mint or pay out to the receiver. A MIGRATE order, signed the same way, calls _updateTSS (lines 109-117), which moves the active key to retired and installs the new public key. setTssAddress (restricted) works only while no key is set (line 33). Upgrades go through _authorizeUpgrade, restricted by the AccessManager authority. At block 26,438,999 the gateway is not paused, the active vault address 0xbd2f...b75d has no code. Amended text: bridgeIn takes any caller (open-submit); the vault's code never runs there to vouch, and only a vault-signed MIGRATE order (migrate, update) replaces the key, since setTssAddress works only while no key is set (setter); otherwise an AccessManager upgrade. An update exists: _authorizeUpgrade is restricted by the AccessManager 0xacc31a67, which gives upgradeToAndCall on this gateway to role 0, its admin role. Two contracts hold that role at the block, 0xaaaaee75 and 0x99874631, with no delay. Only their upgrade prevents the lock: HIGH.
 
 ### Checks
 
@@ -192,3 +219,4 @@ bridgeIn (Gateway.sol, lines 66-107) marks the order executed, decodes the item 
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
 - 2026-12-28: INFORMATIONAL to HIGH: transfers on their way need the vault's signature, and only an upgrade frees them (the census's rule on #6055, #6070).
+- 2026-12-28: who can upgrade is shown: the AccessManager's admin role and two holders of it (the census on #6097).

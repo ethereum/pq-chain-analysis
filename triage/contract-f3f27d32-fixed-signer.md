@@ -19,6 +19,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 298
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -85,6 +86,7 @@ checks:
   is: "297889272"
   says: "the contract holds 297.889272 USDT"
   for:
+  - whose
   - notes
   - what
 - id: "no-admin"
