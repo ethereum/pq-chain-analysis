@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode read: bridgeIn refuses unlisted tokens before the signature check, the list is empty at the block, admin key can list one. LOW per step 1."
   claims: "d7b9b2c874ad4a4e56f12f77467a6c2b17a4d41beb828ba8dc45d6aa368b5a59"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: cmp/canister show one fixed ECDSA voucher key; count 0, list-other and no-bridge-out show the closed path only the admin reopens; pays-by-transfer and no-mint bound what it pays"
+  claims: "452a23bdb82fe58209b5f7d54da85af1812f5eb99ebaba6be2f4f6508db3e72d"
 related:
 - contract-04a8d6ae-fixed-signer
 ---
