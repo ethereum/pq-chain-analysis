@@ -343,7 +343,7 @@ Unverified code, read as bytecode and run. updateExchangePrice (0x3bfaa7e3) and 
 
 The signers are a set other teams use too: a verified RedStone feed at 0x993b33f7 names the first. So the sender isn't their operator and can't make them vouch: unfixed third-party (patterns.md, PQ-17).
 
-Rated HIGH: money of the pool's holders would be locked for good, and a live owner's upgrade prevents it. What the address holds doesn't set the rating. The census asked whether this is LOW because the upgrade is simple (#6005); LOW needs that nothing is locked without it.
+Rated HIGH: money of the pool's holders would be locked for good, and a live owner's upgrade prevents it. What the address holds doesn't set the rating. LOW needs that nothing is locked without the update; the census confirmed this reading on #6005 (2026-12-28).
 
 ### Checks
 
