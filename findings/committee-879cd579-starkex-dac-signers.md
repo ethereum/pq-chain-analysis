@@ -24,8 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Before resuming updates, register an availability verifier with post-quantum member signatures or move data
-  on-chain
+action: "Hand the roles of 0x3f48bb68 and 0x5918481f to post-quantum accounts; before resuming, use a post-quantum availability verifier."
 evidence_level: source
 checks:
 - id: c1
@@ -106,6 +105,81 @@ checks:
   reverts_with: "ESCAPE_LACKS_PROOF"
   says: "while frozen, users can leave with a proof of their balance: escape refuses this call only for lack of one"
   for: [justification, notes]
+- id: governor-main
+  call: "0xf5c9f957705bea56a7e806943f98f7777b995826"
+  fn: "mainIsGovernor(address)(bool)"
+  args: ["0x3f48bb68d7dd30f907dfba8804613bb466a4b31e"]
+  is: true
+  says: "0x3f48bb68 holds the main governor role"
+  for: [action, notes]
+- id: governor-plain
+  code: "0x3f48bb68d7dd30f907dfba8804613bb466a4b31e"
+  is: "empty"
+  says: "that governor is an account without code"
+  for: [action, notes]
+- id: governor-key
+  nonce: "0x3f48bb68d7dd30f907dfba8804613bb466a4b31e"
+  min: 6
+  says: "it has sent transactions, so its public key is known"
+  for: [notes]
+- id: governor-hand
+  call: "0xf5c9f957705bea56a7e806943f98f7777b995826"
+  data: "0x8c4bce1c0000000000000000000000002222222222222222222222222222222222222222"
+  from: "0x3f48bb68d7dd30f907dfba8804613bb466a4b31e"
+  is: "0x"
+  says: "it can name a successor"
+  for: [action, notes]
+- id: governor-hand-stranger
+  call: "0xf5c9f957705bea56a7e806943f98f7777b995826"
+  data: "0x8c4bce1c0000000000000000000000002222222222222222222222222222222222222222"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "ONLY_GOVERNANCE"
+  says: "another account cannot"
+  for: [notes]
+- id: upgrader
+  call: "0xf5c9f957705bea56a7e806943f98f7777b995826"
+  fn: "proxyIsGovernor(address)(bool)"
+  args: ["0x5918481f777dbe437de249492b90affb4e655de4"]
+  is: true
+  says: "0x5918481f holds the role that upgrades the exchange"
+  for: [action, notes]
+- id: upgrader-plain
+  code: "0x5918481f777dbe437de249492b90affb4e655de4"
+  is: "empty"
+  says: "that upgrader is an account without code"
+  for: [action, notes]
+- id: upgrader-key
+  nonce: "0x5918481f777dbe437de249492b90affb4e655de4"
+  min: 13
+  says: "it has sent transactions, so its public key is known"
+  for: [notes]
+- id: upgrader-hand
+  call: "0xf5c9f957705bea56a7e806943f98f7777b995826"
+  data: "0x8757653f0000000000000000000000002222222222222222222222222222222222222222"
+  from: "0x5918481f777dbe437de249492b90affb4e655de4"
+  is: "0x"
+  says: "it can name a successor"
+  for: [action, notes]
+- id: upgrader-hand-stranger
+  call: "0xf5c9f957705bea56a7e806943f98f7777b995826"
+  data: "0x8757653f0000000000000000000000002222222222222222222222222222222222222222"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "ONLY_GOVERNANCE"
+  says: "another account cannot"
+  for: [notes]
+- id: upgrader-2
+  call: "0xf5c9f957705bea56a7e806943f98f7777b995826"
+  fn: "proxyIsGovernor(address)(bool)"
+  args: ["0xcc928977e4a75d25099e7da7b6fd79dac2f9fd2b"]
+  is: true
+  says: "the Safe 0xcc928977 holds the upgrade role too"
+  for: [notes]
+- id: upgrader-2-safe
+  call: "0xcc928977e4a75d25099e7da7b6fd79dac2f9fd2b"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "that Safe needs 2 signatures"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: Review10 (source and on-chain review)
@@ -138,6 +212,8 @@ This committee registers a data availability fact once a quorum of member ECDSA 
 
 verifyAvailabilityProof(claimHash, availabilityProofs) (lines 65-95) checks the proof length, then for each of signaturesRequired 65-byte (r,s,v) entries calls ecrecover(claimHash, v, r, s) at line 82, requires isMember[recovered] (line 90) and strictly increasing addresses (line 91), then registerFact(claimHash) (line 94). Members and threshold are set in the constructor (lines 32-43); there are no admin functions. The StarkExchange's operator-only updateState requires this fact alongside the STARK fact, so forging needs member keys and the operator key and can only withhold data, not prove a false state. The exchange is frozen, and updateState reverts (frozen, no-update).
 
+Who can reopen it: 0x3f48bb68 can unfreeze the exchange, and 0x5918481f can upgrade it. Both are plain accounts, so whoever recovers one of their keys can do the same. Each holder can name a successor (governor-hand, upgrader-hand). The Safe 0xcc928977, 2 signatures, can upgrade it too. Governor events up to block 26,720,000 leave no other governor (a reading).
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -150,3 +226,4 @@ verifyAvailabilityProof(claimHash, availabilityProofs) (lines 65-95) checks the 
 - 2026-11-17: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: LOW kept under the closed-path ruling (#5908): the exchange is frozen, only Sorare's governor can call unFreeze, and users leave with escape, which needs no committee. The exchange was not checked on the card before.
+- 2026-12-28: after the census's clarification on #5908 (05:04): two plain keys can reopen the exchange, so the action names both. The Safe that can upgrade it is in the notes.

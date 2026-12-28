@@ -24,7 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Register a post-quantum availability verifier before resuming state updates on the exchange
+action: "Hand the governor role of 0xc49ec6bb to a post-quantum account; before resuming, register a post-quantum availability verifier."
 evidence_level: source
 checks:
 - id: c1
@@ -104,6 +104,44 @@ checks:
   reverts_with: "ESCAPE_LACKS_PROOF"
   says: "while frozen, users can leave with a proof of their balance: escape refuses this call only for lack of one"
   for: [justification, notes]
+- id: governor-main
+  call: "0x3071be11f9e92a9eb28f305e1fa033cd102714e7"
+  fn: "mainIsGovernor(address)(bool)"
+  args: ["0xc49ec6bb817e17a9ca5b738ca330db403cc74245"]
+  is: true
+  says: "that governor holds the main role"
+  for: [action, notes]
+- id: governor-proxy
+  call: "0x3071be11f9e92a9eb28f305e1fa033cd102714e7"
+  fn: "proxyIsGovernor(address)(bool)"
+  args: ["0xc49ec6bb817e17a9ca5b738ca330db403cc74245"]
+  is: true
+  says: "and the role that upgrades the exchange"
+  for: [action, notes]
+- id: governor-plain
+  code: "0xc49ec6bb817e17a9ca5b738ca330db403cc74245"
+  is: "empty"
+  says: "the governor is an account without code"
+  for: [action, notes]
+- id: governor-key
+  nonce: "0xc49ec6bb817e17a9ca5b738ca330db403cc74245"
+  min: 13
+  says: "it has sent transactions, so its public key is known"
+  for: [notes]
+- id: governor-hand
+  call: "0x3071be11f9e92a9eb28f305e1fa033cd102714e7"
+  data: "0x8c4bce1c0000000000000000000000002222222222222222222222222222222222222222"
+  from: "0xc49ec6bb817e17a9ca5b738ca330db403cc74245"
+  is: "0x"
+  says: "the governor can name a successor"
+  for: [action, notes]
+- id: governor-hand-stranger
+  call: "0x3071be11f9e92a9eb28f305e1fa033cd102714e7"
+  data: "0x8c4bce1c0000000000000000000000002222222222222222222222222222222222222222"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "ONLY_GOVERNANCE"
+  says: "another account cannot"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: Review10 (source and on-chain review)
@@ -137,6 +175,8 @@ This committee registers a data availability fact for a claim hash once enough m
 
 verifyAvailabilityProof (lines 60-84) requires signaturesRequired 65-byte (r,s,v) entries (line 65). For each, ecrecover(claimHash, v, r, s) at line 76 must be a member (line 79) and addresses must be strictly increasing (line 80); then registerFact(claimHash) at line 83. Members and threshold are set only in the constructor (lines 31-41); there are no admin functions. StarkExchange updateState consumes this fact alongside a STARK fact, so forged attestations (plus the operator key) only enable withholding data, locking users out of the escape hatch. The exchange is frozen, and updateState reverts (frozen, no-update).
 
+Who can reopen it: 0xc49ec6bb, a plain account that holds both governor roles (governor-main, governor-proxy). Whoever recovers its key can unfreeze the exchange once its delay has passed, or upgrade it. Its holder can name a successor (governor-hand). Governor events up to block 26,720,000 leave no other governor (a reading).
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -148,3 +188,4 @@ verifyAvailabilityProof (lines 60-84) requires signaturesRequired 65-byte (r,s,v
 - 2026-11-17: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: LOW kept under the closed-path ruling (#5908): the exchange is frozen, only Myria's governor can call unFreeze, and users leave with escape, which needs no committee. The exchange was not checked on the card before.
+- 2026-12-28: after the census's clarification on #5908 (05:04): the governor is a plain key, so the action names it.
