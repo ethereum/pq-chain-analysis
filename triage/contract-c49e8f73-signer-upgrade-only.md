@@ -1,10 +1,10 @@
 ---
 id: contract-c49e8f73-signer-upgrade-only
 format: 2
-title: "CIAN sDAI strategy accepts prices signed only by five keys fixed in its code"
+title: "Money put to work in CIAN's strategy stays once three price signers take code"
 status: candidate
-severity: INFORMATIONAL
-justification: "Works until three of five signers take real code; its operator can't make them vouch, only upgrade the proxy."
+severity: HIGH
+justification: "Once three signers take real code, invested money can't come out or make them vouch; only the owner's upgrade ends it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,11 +22,11 @@ contract:
   admin: '0xbc8adfac2bd3ea38c0742bf893c59248d5e2ac51'
 value:
   usd: 0
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
 action: "Upgrade the strategy to signers its owner can replace, before three of the five keys move their accounts to real code."
 evidence_level: bytecode
@@ -222,6 +222,75 @@ checks:
   has: "0x8BB8F32Df04c8b654987DAaeD53D6B6091e3B774"
   says: "another contract names the same first signer in its RedStone price feed"
   for: [justification, notes]
+- id: "idle-money"
+  call: "0xaef75578010a9a41ad385fc02b5aa7156f9216bb"
+  data: "0x00000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xaef75578010a9a41ad385fc02b5aa7156f9216bb":
+      code: "0x7f095ea7b3000000000000000000000000c49e8f73689225a644c8744e7be0f1ec610000527f4e82d0ba0000000000000000000000000000000000000000000000056bc75e2d610020527f63100000000000000000000000000000000000000000000000000000000000006100405260006000610044600060007383f20f44975d03b1b09e64809b757c47f942beea5af161009c573d5f5f3e3d5ffd5b7fb6b55f250000000000000000000000000000000000000000000000056bc75e2d610000527f631000000000000000000000000000000000000000000000000000000000000061002052600060006100246000600073c49e8f73689225a644c8744e7be0f1ec4e82d0ba5af1610114573d5f5f3e3d5ffd5b7f2e1a7d4d0000000000000000000000000000000000000000000000056bc75e2d610000527f631000000000000000000000000000000000000000000000000000000000000061002052600060006100246000600073c49e8f73689225a644c8744e7be0f1ec4e82d0ba5af161018c573d5f5f3e3d5ffd5b7f70a08231000000000000000000000000aef75578010a9a41ad385fc02b5aa715610000527f6f9216bb000000000000000000000000000000000000000000000000000000006100205260006000610024600060007383f20f44975d03b1b09e64809b757c47f942beea5af1610204573d5f5f3e3d5ffd5b3d5f5f3e3d5ff3"
+    "0x83f20f44975d03b1b09e64809b757c47f942beea":
+      stateDiff:
+        "0x59e2b55475bb5a04fc8b284a9f787b1c9747453e9c26765584b5d0b0d1209d9a": "0x0000000000000000000000000000000000000000000000056bc75e2d63100000"
+  is: "0x0000000000000000000000000000000000000000000000056bc75e2d63100000"
+  says: "with 100 sDAI given to the pool, it deposits them and draws them back, with no signed price"
+  for: [what, notes]
+- id: "only-idle"
+  call: "0xc49e8f73689225a644c8744e7be0f1ec4e82d0ba"
+  data: "0x2e1a7d4d0000000000000000000000000000000000000000000000056bc75e2d63100000"
+  from: "0xaef75578010a9a41ad385fc02b5aa7156f9216bb"
+  reverts_with: "insufficient-balance"
+  says: "the pool can draw only what lies idle in the strategy"
+  for: [what, justification, notes]
+- id: "position-e257611f"
+  call: "0xc49e8f73689225a644c8744e7be0f1ec4e82d0ba"
+  data: "0xe257611f0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x576be7d5f3a6e64bd213c1488595042aa54be6cb"
+  reverts_with: "0xe7764c9e"
+  says: "0xe257611f, which works on the position, is refused without signed prices"
+  for: [what, justification, notes]
+- id: "position-d963bbab"
+  call: "0xc49e8f73689225a644c8744e7be0f1ec4e82d0ba"
+  data: "0xd963bbab00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x576be7d5f3a6e64bd213c1488595042aa54be6cb"
+  reverts_with: "0xe7764c9e"
+  says: "0xd963bbab, which works on the position, is refused without signed prices"
+  for: [what, justification, notes]
+- id: "position-bf69993d"
+  call: "0xc49e8f73689225a644c8744e7be0f1ec4e82d0ba"
+  data: "0xbf69993d0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x576be7d5f3a6e64bd213c1488595042aa54be6cb"
+  reverts_with: "0xe7764c9e"
+  says: "0xbf69993d, which works on the position, is refused without signed prices"
+  for: [what, justification, notes]
+- id: "position-434eea55"
+  call: "0xc49e8f73689225a644c8744e7be0f1ec4e82d0ba"
+  data: "0x434eea550000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x576be7d5f3a6e64bd213c1488595042aa54be6cb"
+  reverts_with: "0xe7764c9e"
+  says: "0x434eea55, which works on the position, is refused without signed prices"
+  for: [what, justification, notes]
+- id: "position-2f74004f"
+  call: "0xc49e8f73689225a644c8744e7be0f1ec4e82d0ba"
+  data: "0x2f74004f00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x576be7d5f3a6e64bd213c1488595042aa54be6cb"
+  reverts_with: "0xe7764c9e"
+  says: "0x2f74004f, which works on the position, is refused without signed prices"
+  for: [what, justification, notes]
+- id: "upgrade"
+  call: "0xbc8adfac2bd3ea38c0742bf893c59248d5e2ac51"
+  data: "0x99a88ec4000000000000000000000000c49e8f73689225a644c8744e7be0f1ec4e82d0ba000000000000000000000000de7480c5fee782411d6cb4119a7b2dbd9af84352"
+  from: "0x8fa9aa69a6e94c1cd49fbf214c833b2911d02553"
+  is: "0x"
+  says: "the owner of the admin contract can change the implementation"
+  for: [justification, action, notes]
+- id: "upgrade-other"
+  call: "0xbc8adfac2bd3ea38c0742bf893c59248d5e2ac51"
+  data: "0x99a88ec4000000000000000000000000c49e8f73689225a644c8744e7be0f1ec4e82d0ba000000000000000000000000de7480c5fee782411d6cb4119a7b2dbd9af84352"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "caller is not the owner"
+  says: "another account cannot"
+  for: [justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -259,33 +328,37 @@ related:
 
 ## What happens
 
-The strategy takes a price only when three of five keys, fixed in its code, signed it with ECDSA. If three of those accounts take real code, no price passes, and the team that runs it can't make them vouch. Its pool holds no shares and it was never used, so nothing is locked today.
+The strategy takes a price only when three of five keys, fixed in its code, signed it with ECDSA. If three of those accounts take real code, money already put to work can't come out until the owner upgrades, and nobody else can make them vouch. Idle money still comes out. It was never used.
 
 ## Evidence
 
 - The [implementation](https://etherscan.io/address/0xde7480c5fee782411d6cb4119a7b2dbd9af84352#code) maps each recovered signer to one of five fixed addresses and needs three; prices signed by other keys are refused.
+- In a simulation, [the strategy](https://etherscan.io/address/0xc49e8f73689225a644c8744e7be0f1ec4e82d0ba#code) gives idle sDAI back without a price; the five functions that work on its position refuse without one.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified code, read as bytecode and run. updateExchangePrice (0x3bfaa7e3) and five functions without known names read RedStone price packages from the end of the calldata, recover each signature with ecrecover and compare it with five constants (0x8bb8f32d, 0xdeb22f54, 0x51ce04be, 0xdd682dae, 0x9c5ae89c); three must match. Only the vault or a rebalancer such as 0x576be7d5 may update the price. No storage holds the signer list and no setter exists; the ProxyAdmin's owner, the plain account 0x8fa9aa69, can upgrade the implementation. The five signers have no code and never sent a transaction.
+Unverified code, read as bytecode and run. updateExchangePrice (0x3bfaa7e3) and five functions without known names read RedStone price packages from the end of the calldata, recover each signature with ecrecover and compare it with five constants (0x8bb8f32d, 0xdeb22f54, 0x51ce04be, 0xdd682dae, 0x9c5ae89c); three must match. Only the vault or a rebalancer such as 0x576be7d5 may call them. The vault's own withdraw(uint256) reads no price and pays only idle sDAI (idle-money, only-idle). No setter for the signers exists; the ProxyAdmin's owner, the plain account 0x8fa9aa69, can upgrade the implementation.
 
-The signers are a set other teams use too: a verified RedStone feed at 0x993b33f7 names the first. So the sender isn't their operator and can't make them vouch: unfixed third-party (patterns.md, PQ-17). It stops the service and locks nothing today, so it stays INFORMATIONAL. The strategy that does hold money for a vault's holders is contract-f9dba612. Whether money put here could come out without prices was not run.
+The signers are a set other teams use too: a verified RedStone feed at 0x993b33f7 names the first. So the sender isn't their operator and can't make them vouch: unfixed third-party (patterns.md, PQ-17).
+
+Rated HIGH: money of the pool's holders would be locked for good, and a live owner's upgrade prevents it. What the address holds doesn't set the rating. The census asked whether this is LOW because the upgrade is simple (#6005); LOW needs that nothing is locked without it.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a gas amount fixed in the code: the ecrecover call forwards all gas.
 - Ruled out: an ERC-1271 path for a signer with code: the isValidSignature selector is absent.
-- Up to the block the strategy had two transactions, its creation and setVault.
+- Up to the block the strategy had two transactions, its creation and setVault. Its pool has no shares, and taking a deposit there needs signed prices too.
 
 ### Questions
 
+- Does any of the five functions pay out of the position without a price? Each was refused with the arguments tried; a position itself was not built and unwound.
 - Who holds the five signing keys? RedStone's data service, by the feed that names the first; not confirmed by RedStone.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/: the sender isn't the signers' operator. Corrected: three signers stop it, not one (#5973).
+- 2026-12-28: moved from fixed/ to triage/: the sender isn't the signers' operator. Corrected: three signers stop it, not one. Re-rated from INFORMATIONAL to HIGH after a run of deposit and withdrawal (#5973, #6005).
