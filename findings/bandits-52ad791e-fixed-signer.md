@@ -2,7 +2,7 @@
 id: bandits-52ad791e-fixed-signer
 format: 2
 title: Bandits private mint stops if its fixed signing key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the private mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -205,6 +205,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bandits.sol 161-162 requires ecrecover to return admin, written only in the constructor (line 44); priv and supply read the private sale off and its cap reached"
   claims: "05008b05d3b02f847e76ffa58f0aff91d1529a418a2768e0dc94d4c14415b57d"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The private mint is a refused act, dormant behind owner-only switches; reserveNft mints without a signature, so nobody is stranded; the signer is constructor-only; all 17 checks pass."
+  claims: "c2eca44bfd28908b85d543feb6311fc281fe9b4ce8f4bcccbb5993c144b283d6"
 related: []
 ---
 

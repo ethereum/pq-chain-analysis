@@ -2,7 +2,7 @@
 id: contract-95a65f96-signer-upgrade-only
 format: 2
 title: Signed claims, presale buys and NFT burns stop if the signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim or signed buy and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -213,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes; one signer set only by a spent initialize gates three signed functions, so only an upgrade replaces it: a PQ-17 notice at INFORMATIONAL."
   claims: "56fe6403cda921f64126bc96a857aa5894488dddea141db643fd28c5c2443161"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Stored signer slot 0x100, codeless, set once; claims, signed presale buys and burns only, no deposits owed; live ProxyAdmin owner (32 txs) upgrades (checked); INFORMATIONAL and third-party hold"
+  claims: "81803a7a815d053f03d85a745258c71416a672130407c16a0dd3b5f7bfcf755f"
 related: []
 ---
 
