@@ -2,7 +2,7 @@
 id: contract-937478e7-fixed-signer
 format: 2
 title: Pool deposits need one signer key that nothing can replace if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, contributors lose the deposit and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -311,6 +311,12 @@ reviews:
     free of code; a new key needs a new factory. First refuter objected to the action, dormancy and whose; the author
     redid; the same refuter then objected only to dating ''idle'' from a withdrawal; the reader reworded and resubmitted
     ACCEPTED.'
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Deposits are a refused act; contributors withdraw their 13.45 ETH with no signature (withdrawAll takes 7 ETH unsigned in the check), so no funds are locked; the key is factory-set; 33 checks pass."
+  claims: "2b006c5ca3bb47df8842707aed63b9a3bd51b154e3d3a8f1547bcb1949c9fecd"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contract-c1543dc6-fixed-signer
 format: 2
 title: This relayer refuses users' orders if its fixed order signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, callers lose the order and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -113,6 +113,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds: both payable entry points revert InvalidSignature() unless the recovered address is the fixed signer; no twin; the signer has no code, so the path is live."
   claims: "2a03711400e21a3f774e8736c2f52a0fe3383134fe03df7095419ca8b3b54cb7"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Immutable signer; the entry points pull tokens and call the handler in one call, so a refused order reverts whole. Bytecode reading is backed by a node run reaching the order checks."
+  claims: "12abc748b65cf3ced3eca4f7beff037e88870d5b5faaad09a5bf7a86a71009e6"
 related: []
 ---
 

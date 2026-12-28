@@ -2,7 +2,7 @@
 id: contract-7a56a078-signer-upgrade-only
 format: 2
 title: Ticket claims stop if the claim signer moves its account to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the ticket mint and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode ticket claim compares ecrecover with stored admin key written only by initialize; owner upgrade replaces it; live: not paused"
   claims: "7757a5da1674f78b9568681cb3590bfd4990e98b3fef5d0ecf168c1b58c15184"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Ticket claim mints on a stored signer set once at setup; only the owner's upgrade replaces it; claims not paused; claimant loses only a mint"
+  claims: "d67755c9e58fdddd3092b458819c55b8876abe25a65d5e575c91b3e159c9959e"
 related: []
 ---
 

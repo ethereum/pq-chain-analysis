@@ -2,7 +2,7 @@
 id: d3generatorerc721-036da4d1-signer-upgrade-only
 format: 2
 title: NFT whitelist mints stop if the signer's account moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the mint at the signed price and can''t make it vouch.'
 category: migration-notice
@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The proxy runs verified D3generatorERC721. mintWhitelist requires the OZ 4.8 ECDSA.recover result to equal signerAddress, which only initialize writes and which is already set, so only an upgrade through the live ProxyAdmin owner replaces it. Public mint stays open. PQ-17 INFORMATIONAL under signer-upgrade-only fits."
   claims: "d62d59ec4bc8fea7617fcbe0001dfea42fdc2bc678978cff8bba0cc8dc38180a"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only the signed whitelist mint stops (public mint stays open); supply 0, 0 ETH; signer written once in initialize, only an upgrade replaces it, so third-party holds."
+  claims: "d69cc67b66d2dd7661d6fbf519489ef7dade8e7e6553192eb6ac9ac7fd2ba938"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contract-7e71395d-fixed-signer
 format: 2
 title: Demonix allowlist mint signer is fixed and must not take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the whitelist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Unverified Demonix NFT: whitelistMint accepts only ECDSA signatures recovered (all gas) to the constant 0x4294...1329 (no code, nonce 0), no setter, no ERC-1271; 0 of 6,666 minted, path open. Re-ra..."
   claims: "b66dde640596ddc63971b5739b823ffe734c2110aa517fad19e284d442b453ee"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks re-ran ok; the allowlist mint needs a signer constant in the code, nothing minted, no ETH held; allowlisted buyers cannot make it vouch."
+  claims: "91c813288b71315c6fef885e759a805b6ea8c8662e16fc5c8149b657ac205961"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contract-793bc851-fixed-signer
 format: 2
 title: Payment contract stops accepting purchases if its fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the purchase and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: purchase requires recovery to constant 0x3ab9..a04f, also owner and fee receiver; no setter"
   claims: "bf046d66206d4fac4509b2bd64cb89f3a1174eeb48a9c9d0d602246795d9c439"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Purchase forwards the buyer's ETH in the same call, nothing is held; signer and fee address are one bytecode constant with no setter; 12 checks ok."
+  claims: "ae11689cfe945a1f18addd68026a58b1bc883d3c83abbcaf0bc41e0042f94200"
 related: []
 ---
 

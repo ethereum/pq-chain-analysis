@@ -2,7 +2,7 @@
 id: contract-7c332fea-fixed-signer
 format: 2
 title: Relay signer cannot be replaced; its key holder must avoid real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, callers lose the relayed call and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -281,6 +281,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "62c6dc7f0c87281de9af7aa2546c32ae2bd1434482d84a9386c4f29dcbbe6637"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Stored relay signer; the owner timelock's admin cannot queue (checked), so nobody replaces it. A relayed call is refused atomically and the RelayHub deposit is 0."
+  claims: "27aa350720072d703eb3aec16471ddfc5af1291a71a5e5619c3b3e409e2af3d0"
 related: []
 ---
 

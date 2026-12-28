@@ -2,7 +2,7 @@
 id: contract-cca12066-fixed-signer
 format: 2
 title: This claim contract's vouchers stop if its treasury key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -119,6 +119,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the claim's bytecode (cmp) skips the Unauthorized claim revert only when the recovered signer EQ the immutable treasury; transferFrom pulls from the treasury"
   claims: "e48582b994e4facf7d710b9831905fce3d2e9c6d3e9530917f0f9112a61a5839"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 8 checks ok, 'eip' a skipped record; claims pull tokens from the treasury key's own allowance (revocable), the contract holds nothing, so only a voucher is lost; claimants cannot make it vouch."
+  claims: "3a38cd74b22be42d1944490fcd99d9756505caabed749b329da1a1dbcdb530fb"
 related: []
 ---
 

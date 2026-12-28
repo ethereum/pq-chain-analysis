@@ -2,7 +2,7 @@
 id: contract-f3347c1f-fixed-signer
 format: 2
 title: Forwarded calls and reassignments need a fixed key, lost if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, pool admins lose the co-signed call and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -335,6 +335,12 @@ reviews:
     last recovery found at 7,570,547; the admin (nonce 339) could still act. 15 ETH recorded as a contributor''s,
     payable to it without signatures. Consistent with contract-937478e7-fixed-signer (same key). First refuter objected
     (missing reassignment paths, dormancy); the author redid; the same refuter agreed.'
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Forwarded calls and reassignments are refused acts; anyone can pay the 15 ETH to its contributor with no signature (checked), so no funds are locked; the key setter is unreachable; 39 checks pass."
+  claims: "25e9fd41d65d172f5d432ede23019cb0bd85150dfc82201bb6b12203502b9113"
 related: []
 ---
 
