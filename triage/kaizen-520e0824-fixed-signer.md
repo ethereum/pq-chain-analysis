@@ -2,7 +2,7 @@
 id: kaizen-520e0824-fixed-signer
 format: 2
 title: 'Kaizen: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the private mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -124,12 +124,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: privateMint is shut at the block (privateLive() read; Kaizen.sol:1612); the owner can reopen it with togglePrivateStatus (line 1625); recovery against the signer, no 1271 selector."
   claims: "69acb05e598f75e2eb3e7a5526f688477316a50c3447ab9459ae992785eb83a9"
-- who: "CPerezz:census-01a28342-StampD, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: the signed private mint is shut (privateLive off) and nothing is held; owner can reopen it; the signer is a deployment-time constant, so third-party."
-  claims: "7d133b9c0b023557f696ea75e65b69dec81a53bfe07d51ba3a8d05aeb4ee90e4"
 related: []
 ---
 

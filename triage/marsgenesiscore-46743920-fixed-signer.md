@@ -2,7 +2,7 @@
 id: marsgenesiscore-46743920-fixed-signer
 format: 2
 title: 'MarsGenesisCore: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the signed land mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -152,12 +152,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MarsGenesisCore.sol fixes the mint signer in its constructor and uses ecrecover without a fallback; prepared state checks show the pause is admin-reopenable and supply remains below the cap."
   claims: "17ed57ed44ad4f42ac367bf5dc82879f4f3ebb237fa691c71c83391a783fc57d"
-- who: "CPerezz:census-01a28342-StampE, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Signed land mint only, paused; signer written in the constructor, no setter; no funds behind it; 14 checks ok."
-  claims: "6b565e49d917d9bb07106e0f6890e727ccfb670f4344feba7a1c77010370373a"
 related: []
 ---
 

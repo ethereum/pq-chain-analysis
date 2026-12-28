@@ -2,7 +2,7 @@
 id: kriller-ca55e77e-fixed-signer
 format: 2
 title: 'Kriller: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, presale buyers lose the presale mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -150,12 +150,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (presaleActive() read; Kriller.sol:270); the owner can reopen it with setStartMintDate (line 471); recovery against the signer, no 1271 selector."
   claims: "9bf5daf7f3009d19359942133add78341e0ceed655182f971b4f9e4f44992ecf"
-- who: "CPerezz:census-01a28342-StampE, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Presale mint only, closed; sale ETH goes to the team's splitter, nothing held for buyers; signer written once; owner can set dates but not replace the key."
-  claims: "b2ccca4c1632681576b2c91c8e0014e69db292233285250a0bfc13fb4f67d171"
 related: []
 ---
 
