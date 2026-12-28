@@ -166,6 +166,68 @@ checks:
   has: "_validateOrder(orderHash, proofs);"
   says: "it checks the validators' signatures, then pays the order at once or stores it to be paid"
   for: [justification, notes]
+- id: "owner-quorum"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  fn: "numConfirmationsRequired()(uint8)"
+  is: "3"
+  says: "the owner multisig acts on 3 confirmations"
+  for: [justification, evidence-2, action, notes]
+- id: "owner-signers"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  fn: "getRoleMemberCount(bytes32)(uint256)"
+  args: ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70"]
+  is: "6"
+  says: "6 accounts hold its signer role"
+  for: [justification, evidence-2, action, notes]
+- id: "owner-signer-0"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70", 0]
+  is: "0x7c2d68a54473d20b595ddc68a68027ac4a82e9c9"
+  says: "signer 1 of 6"
+  for: [justification, notes]
+- id: "owner-signer-1"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70", 1]
+  is: "0xc475da4727ca7806a2c643f685888d0c1748d537"
+  says: "signer 2 of 6"
+  for: [justification, notes]
+- id: "owner-signer-2"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70", 2]
+  is: "0xf289bbc3207322bb5531b041540ad2119c01adc2"
+  says: "signer 3 of 6"
+  for: [justification, notes]
+- id: "owner-signer-3"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70", 3]
+  is: "0xdba6716a3894932518351bec639e2afabe252d7c"
+  says: "signer 4 of 6"
+  for: [justification, notes]
+- id: "owner-signer-4"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70", 4]
+  is: "0x321f7d116f980fac4415262e50f674effd5ff58d"
+  says: "signer 5 of 6"
+  for: [justification, notes]
+- id: "owner-signer-5"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70", 5]
+  is: "0x5f8be531342d5421a980fa3c796d4c14f4a671e9"
+  says: "signer 6 of 6"
+  for: [justification, notes]
+- id: "owner-execute"
+  source: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  file: "contracts/MultisigWallet.sol"
+  line: 167
+  has: "transaction.numConfirmations >= numConfirmationsRequired"
+  says: "the multisig executes a transaction only with that many confirmations"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -213,3 +275,4 @@ transferToUnwrap (BridgeEndpoint.sol lines 191-205) requires the relayer role an
 - 2026-12-24: confirmed by a second reader.
 - 2026-12-28: LOW kept under the three conditions for a closed path (the census on #5908): the reason now names the guard, who can lift it, and why nobody waits behind it.
 - 2026-12-28: LOW kept by the census's ruling of 04:31 UTC on #5908: added the source lines by which the approved newer endpoint pays orders from the other chain.
+- 2026-12-28: checks read the owner multisig's six signers and its threshold of three (the census on #5996).
