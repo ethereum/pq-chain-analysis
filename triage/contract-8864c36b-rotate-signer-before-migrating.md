@@ -25,6 +25,56 @@ unfixed: third-party
 action: "Add a route with another verifier to the message endpoint, or rotate signers out, before their accounts take real code."
 evidence_level: bytecode
 checks:
+- id: bridge-no-claims
+  call: "0xc89fb2281de5845c3806022f7579ce0a3b364096"
+  fn: "reservedTotal(address)(uint256)"
+  args:
+  - "0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce"
+  is: 0
+  says: "no claim on the held SHIB exists: redeem pays only the holder of a claim token, and nothing is set aside for one"
+  for:
+  - what
+  - justification
+  - notes
+- id: bridge-no-refund
+  selector: "0xca2cd98cb26edf293c3e08325c470ff130e2f141"
+  fn: "refund(uint256)"
+  absent: true
+  says: "the bridge's code has no function of that name"
+  for:
+  - notes
+- id: bridge-no-withdraw
+  selector: "0xca2cd98cb26edf293c3e08325c470ff130e2f141"
+  fn: "withdraw(address,uint256)"
+  absent: true
+  says: "nor of this one"
+  for:
+  - notes
+- id: second-bridge-router
+  storage: "0x9554f54e64f7ad1301aba2733ba74749a738a574"
+  slot: 0
+  is: "0x6834000de9bc4a058cd12832127784d7dc2bf30c"
+  says: "the older bridge takes messages from the same router"
+  for:
+  - what
+  - notes
+- id: second-bridge-shib
+  call: "0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce"
+  fn: "balanceOf(address)(uint256)"
+  args:
+  - "0x9554f54e64f7ad1301aba2733ba74749a738a574"
+  is: "100000000000000000000000"
+  says: "the older bridge still holds 100,000 SHIB"
+  for:
+  - notes
+- id: bridge-open
+  tx: "0xe97e51f6d448993a491273d9227122481be1e97f11fdd561cf9a4bea30515a45"
+  to: "0xc89fb2281de5845c3806022f7579ce0a3b364096"
+  ok: true
+  says: "an account that isn't the bridge's owner sent in the SHIB it holds, so anyone can lock tokens there"
+  for:
+  - what
+  - notes
 - id: verifier-reads
   call: "0x88cdf4baaea346fc6d05e7b3cfbefc95d826b1b0"
   fn: "lightClient()(address)"
@@ -288,13 +338,13 @@ related: []
 
 ## What happens
 
-This contract stores another chain's headers once signers with over two thirds of the power seal them. A bridge releases users' tokens on them. If signers with a third of the power take real code, no header passes and tokens bridged there lock, unless the bridge's owner adds another verifier.
+This contract stores another chain's headers once signers with over two thirds of the power seal them. A bridge releases tokens on them. If signers with a third of the power take real code, no header passes and tokens bridged there lock, unless the bridge's owner adds another verifier.
 
 ## Evidence
 
 - The [deployed code](https://etherscan.io/address/0x8864c36bf0b39788c23a692b148f3a29f719903a#code) recovers each seal with ECDSA, rejects a zero recovery and unknown signers, and requires a weighted quorum.
 - A [header submission](https://etherscan.io/tx/0x982e268b55028d07625c2751c200c3b7a49c7914ed3a52b7a8a762fd1306fcef) succeeded in block 26,608,675; with the stored record of header 1,100,178 cleared, its header and seals pass again.
-- The [bridge](https://etherscan.io/address/0xc89fb2281de5845c3806022f7579ce0a3b364096) holds users' tokens and takes messages only from an endpoint whose [verifier](https://etherscan.io/address/0x88cdf4baaea346fc6d05e7b3cfbefc95d826b1b0#code) for that chain reads this contract.
+- The [bridge](https://etherscan.io/address/0xc89fb2281de5845c3806022f7579ce0a3b364096) holds tokens sent in for that chain and takes messages only from an endpoint whose [verifier](https://etherscan.io/address/0x88cdf4baaea346fc6d05e7b3cfbefc95d826b1b0#code) for that chain reads this contract.
 
 ## Reviewer notes
 
@@ -302,18 +352,17 @@ This contract stores another chain's headers once signers with over two thirds o
 
 Unverified; read from the disassembly. Selector 0x2a940fa0 (submitHeader(bytes,bytes[])) decodes an RLP header and its seals. It requires the number not stored in mapping slot 4 (AlreadyAnchored), number >= epochStart (slot 1), the type field to be 3 from block 1,010,000 (2 before), and keccak256(abi.encode(validators, addresses, powers)) equal to the slot 2 commitment (SetMismatch, 0x38e-0x3c6). It hashes the header for the seal digest (0x3c7-0x415). Each 65-byte seal is recovered via precompile 0x01 with all remaining gas (0x189c); a zero result reverts InvalidSignature, signers must be strictly ascending (DuplicateSigner), in the validator list (UnknownSigner), and their summed power must pass x*3 > y*2 (0xd03-0xd1c). The accepted header stores its parent hash, receipts root and state root in mapping slots 4, 5 and 6. A new set hash in the header replaces slot 2 (0x46c). Slot 2 is written at no other instruction. At the block: slot 0 = 1,100,178, slot 1 = 1,099,500, slot 2 = 0x80629e31..., slot 3 length 27, last entry 1,099,499. No CALLER or ORIGIN opcode appears; no ERC-1271 or owner selector. The relayer sends the transaction; the signer's account cannot vouch.
 
-Who reads it. Search: every contract's code and storage changes to block 26,700,000, and the calls it received. One: verifier 0x88cdf4ba, which endpoint 0xcd0729ab uses for chain 123354377739506. Behind the endpoint and its router 0x6834000d, bridges 0xc89fb228 and 0x9554f54e lock users' tokens here and release them on a message from that chain. The endpoint's owner 0x2ecd442b (no code) can add a verifier. Rated HIGH by its reader (the census on #6070): the tokens lock unless that owner acts.
+Who reads it. From a search of all code, storage and calls to block 26,700,000: verifier 0x88cdf4ba, which endpoint 0xcd0729ab uses for chain 123354377739506. Behind the endpoint and its router 0x6834000d, bridges 0xc89fb228 and 0x9554f54e lock what anyone sends in and release it on a message from that chain. Read from the disassembly of the bridge (0xca2cd98c) and the helper it delegates to (0xf61d3af8): the sender has no way to withdraw or cancel; redeem needs a claim token, and none stands for these tokens. All of 0xc89fb228's tokens came from one account, 0x101a31a2, which the older bridge had paid with tokens its owner put in, so they may be the team's own; whose they are doesn't set the rating. The endpoint's owner 0x2ecd442b (no code) can add a verifier. Rated HIGH by its reader (the census on #6070): the tokens lock unless that owner acts.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,671,451.
-- Ruled out: an ERC-1271 path: the only STATICCALL is the ecrecover at 0x189c and selector 0x1626ba7e is absent.
 - Ruled out: an owner or admin that can replace the set: owner() and upgradeTo(address) are absent, the tool reads no proxy and upgradeable no, and slot 2 is written only at 0x46c inside the signed-header path.
 - Ruled out: a fixed signer set (the row's old issue signer-upgrade-only): slot 2 is replaced by an accepted signed header and slot 3 records 27 changes, the last at header 1,099,499.
-- Ruled out: the amended text covering it: the relayer submits the seals and cannot make the signer's account vouch, and the set is replaced only by signatures of the keys it replaces, so it stays with unfixed third-party.
 
 ### History
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: #6070: re-rated from INFORMATIONAL to HIGH by the bridge that reads it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: #6108: added that the bridge gives senders no way back, the second bridge, and who sent the tokens in (asked by the census).
