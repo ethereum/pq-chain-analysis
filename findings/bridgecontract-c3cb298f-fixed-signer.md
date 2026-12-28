@@ -2,7 +2,7 @@
 id: bridgecontract-c3cb298f-fixed-signer
 format: 2
 title: "Users' CHORD NFTs lock if the bridge's fixed key takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "If the key takes real code, users' NFTs held for this bridge lock; no function returns them or replaces the key."
 category: migration-notice
@@ -423,6 +423,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover must equal the constant hot wallet; it is code-less and holds all 8 CHORD NFTs, the bridge holds none, and no setter, upgrade or ERC-1271 exists."
+  claims: "2d2691e0c6fe21b59e83766ab9314df08faf0fb52157d842f4a63326ed8d5bc1"
 ---
 
 ## What happens

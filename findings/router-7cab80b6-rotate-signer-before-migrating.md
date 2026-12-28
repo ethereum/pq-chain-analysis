@@ -2,7 +2,7 @@
 id: router-7cab80b6-rotate-signer-before-migrating
 format: 2
 title: 'Bridged tokens lock if two of a bridge''s three members take real code'
-status: candidate
+status: confirmed
 severity: HIGH
 justification: 'Users can''t make a member vouch; if two move, releases stop for good unless the members sign an upgrade first.'
 category: migration-notice
@@ -348,6 +348,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bridge router diamond (verified facets): unlock and mint need ECDSA signatures from more than half of the 3 members (no ERC-1271); a majority can add a member with updateMember, so the key is repla..."
   claims: "46e14a78dea79b46f9b38c0a5384d17ed8778a560d7bbc6317b4714e2b058b66"
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: unlock, mint and member changes need 2 of the 3 code-less members; two with code leave one, and no owner or admin path exists."
+  claims: "dbae34605ad92264e5d8e0a38ccbd21f4de2c2eef1146f36ecb5971dba2ec5c5"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: consortium-dad58dfa-rotate-signer-before-migrating
 format: 2
 title: "Lombard users' transfers lock if five of 14 notary validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If five validators take real code, Lombard's transfers in flight lock, unless a live timelock upgrades this check first."
 category: migration-notice
@@ -204,6 +204,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkProof needs 10 of 14 validators' weight; five with code leave 9, setNextValidatorSet needs the same proof, setInitialValidatorSet is closed at epoch 22, and only the ProxyAdmin upgrade remains."
+  claims: "6ad9c26dbe9ca24df9a97d9329da6e0a2375f11809612fc75d5055386ddcd012"
 ---
 
 ## What happens
