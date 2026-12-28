@@ -26,7 +26,7 @@ value:
 activity:
   txs_90d:
 impact: funds-loss
-action: "Keep this verifier unused; an application should choose one that checks post-quantum signatures."
+action: "Have each application switch to a verifier that checks post-quantum signatures, as soon as one exists."
 evidence_level: source
 checks:
 - id: c1
@@ -137,7 +137,7 @@ checks:
   data: "0x8eb0bf30000000000000000000000000507427db12766d70445c85e683efd30143bf99df00000000000000000000000000000000000000000000000000000000ffffffff"
   is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000173272739bd7aa6e4e214714048a9fe69945305900000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000db979d0a36af0525afa60fc265b1525505c55d7900000000000000000000000000000000000000000000000000000000000000020000000000000000000000002f0ba3dbb93cf087e32c15aab46726fdb4fb24cf000000000000000000000000f4064220871e3b94ca6ab3b0cee8e29178bf47de"
   says: "at the block the read setting of 0x507427db in ReadLib1002 requires 0xdb979d0a and one of two optional verifiers, this one and 0xf4064220"
-  for: [notes]
+  for: [action, notes]
 - id: "read-library"
   call: "0x1a44076050125825900e736c501f859c50fe728c"
   fn: "getReceiveLibrary(address,uint32)(address,bool)"
@@ -220,3 +220,4 @@ MultiSig.verifySignatures (lines 93-112) requires _signatures.length == quorum*6
 - 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
 - 2026-12-28: LOW to MEDIUM: an unused verifier is rated by design, its fix a setting by whoever would require it, with nothing post-quantum to switch to (the census ruling on #5863); checks added that no default receive setting names it.
 - 2026-12-28: an application's read setting lists it as one of two optional verifiers beside a required one (parithosh, #5937): notes corrected, rating unchanged.
+- 2026-12-28: the action now asks each application to switch, since one lists this verifier (#6032).
