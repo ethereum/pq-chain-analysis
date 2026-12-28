@@ -100,6 +100,55 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0x64ec3852be38ee1252d828f55c9c898e1c132172'
+  data: '0x6b291987000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010101010101010101010101010101010101010101010101010101010101010101000000000000000000000000000000000000000000000000000000006afd0f7d000000000000000000000000000000000000000000000000000000006afd10b300000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  reverts_with: "0xf8618030"
+  says: "a redemption with a wrong signature is refused (InvalidQuote)"
+  for: [notes]
+- id: state-1
+  call: '0x64ec3852be38ee1252d828f55c9c898e1c132172'
+  fn: paused()(bool)
+  is: false
+  says: "the pause is off"
+  for: [notes]
+- id: state-2
+  call: '0x64ec3852be38ee1252d828f55c9c898e1c132172'
+  fn: MAX_QUOTE_SECONDS()(uint256)
+  is: "900"
+  says: "a quote lasts at most 900 seconds"
+  for: [notes]
+- id: guard-1
+  source: '0x64ec3852be38ee1252d828f55c9c898e1c132172'
+  file: "contracts/ReachTreasuryRedemption.sol"
+  line: 58
+  has: "function unpause() external onlyOwner { _unpause(); }"
+  says: "the owner lifts the pause"
+  for: [notes]
+- id: guard-2
+  source: '0x64ec3852be38ee1252d828f55c9c898e1c132172'
+  file: "contracts/ReachTreasuryRedemption.sol"
+  line: 73
+  has: "if (usedRedemptionIds[redemptionId]) revert RedemptionAlreadyUsed(redemptionId);"
+  says: "a redemption works once"
+  for: [notes]
+- id: owner-now
+  call: '0x64ec3852be38ee1252d828f55c9c898e1c132172'
+  fn: owner()(address)
+  is: '0xda68602c9d65337c75bf0593972d9731895592e3'
+  says: "the owner at the block"
+  for: [notes]
+- id: owner-key
+  code: '0xda68602c9d65337c75bf0593972d9731895592e3'
+  is: delegation
+  target: '0x63c0c19a282a1b52b07dd5a65b58948a07dae32b'
+  says: "the owner is an account with an EIP-7702 delegation"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -137,10 +186,12 @@ redeem (contracts/ReachTreasuryRedemption.sol, line 60) recovers a signer on lin
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-09-28, recovering 0xa26c…66dc; 6 transactions called the address in the 90 days before the block.
+- The signed function can still run: redeem needs the pause off, as it is now. A signed quote names a redemption that works once and lasts at most 900 seconds. Only the owner, the account 0xda68602c (it holds an EIP-7702 delegation), can change that (pause, unpause). With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2026-09-28, recovering 0xa26c…66dc; 6 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

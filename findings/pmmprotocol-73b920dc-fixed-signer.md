@@ -102,6 +102,13 @@ checks:
   - what
   - justification
   - notes
+- id: guard-1
+  source: '0x73b920dc64ab6156f2d22b85ab9a9b06e597e154'
+  file: "src/libraries/CallerAuth.sol"
+  lines: [65, 67]
+  has: "if (!_isAllowedCaller(allowedCallers)) revert AUTH_UntrustedCaller();\n\n        _useNonce(nonce);"
+  says: "the caller and a nonce that works once are the only other tests"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -140,10 +147,12 @@ _verifyAuthCommon (src/libraries/CallerAuth.sol, line 45) recovers a signer on l
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for the fixed signer: _verifyAuthCommon only recovers and compares; ERC-1271 is asked of the order's maker only.
 - 2026-12-23: the check that the code holds no ERC-1271 selector was wrong and is replaced (maker-1271).
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-17, recovering 0x9a2d…d0e6; 15,411 transactions called the address in the 90 days before the block. 3 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signed function can still run: it did in the transaction cited (check `signed-tx`). Beside the signature, _verifyAuthCommon tests only that the caller is one the signed data names and that its nonce is unused. The contract has no flag, window, cap, pause or owner.
+- The contract last recovered a signature on record on 2026-11-17, recovering 0x9a2d…d0e6; 15,411 transactions called the address in the 90 days before the block. 3 different addresses were recovered on record (a wrong signature recovers a random one).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

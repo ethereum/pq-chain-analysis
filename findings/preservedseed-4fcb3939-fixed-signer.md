@@ -84,6 +84,31 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0x4fcb3939240b3daa790d0b7005a939e2842a7a0d'
+  data: '0x6c49ec6900000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000003d09000000000000000000000000007e57000000000000000000000000000000000abc000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  value: 100000000000000000
+  reverts_with: "INVALID MINT KEY"
+  says: "a mint with a wrong signature passes every other test and stops at the signature"
+  for: [notes]
+- id: state-1
+  call: '0x4fcb3939240b3daa790d0b7005a939e2842a7a0d'
+  fn: totalSupply()(uint256)
+  is: "386"
+  says: "386 seeds minted"
+  for: [notes]
+- id: guard-1
+  source: '0x4fcb3939240b3daa790d0b7005a939e2842a7a0d'
+  file: "PreservedSeed.sol"
+  line: 143
+  has: "require(!hasSeedBeenPreserved(mintKey.seed_id), \"SEED ALREADY MINTED\");"
+  says: "each seed is minted once"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -121,10 +146,12 @@ verify (PreservedSeed.sol, line 261) recovers a signer on line 274 and tests it 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-05-07, recovering 0x5c86…66a5; 1 transactions called the address in the 90 days before the block.
+- The signed function can still run: preserveSeed has no flag, cap or pause. A signed key covers one seed, which must be unminted; past its deadline it still works at the full price. The function that mints nine seeds on one signature tests the same. 386 seeds are minted. With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2023-05-07, recovering 0x5c86…66a5; 1 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

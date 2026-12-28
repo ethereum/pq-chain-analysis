@@ -104,6 +104,61 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0xc86f568522832eb7f031d77634aca6bc6cd82f68'
+  data: '0x38f8f81500000000000000000000000000000000000000000000000000000000000000010101010101010101010101010101010101010101010101010101010101010101000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000011111111111111111111111111111111111111111111111111111111111111111'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  value: 25000000000000000
+  reverts_with: "Invalid signature"
+  says: "a whitelist mint with a wrong signature passes the flag, the cap and the counter and stops at the signature"
+  for: [notes]
+- id: state-1
+  call: '0xc86f568522832eb7f031d77634aca6bc6cd82f68'
+  fn: onSaleWhitelist()(bool)
+  is: true
+  says: "the whitelist sale is on"
+  for: [notes]
+- id: state-2
+  call: '0xc86f568522832eb7f031d77634aca6bc6cd82f68'
+  fn: numSoldWL()(uint256)
+  is: "20"
+  says: "20 whitelist tokens minted"
+  for: [notes]
+- id: state-3
+  call: '0xc86f568522832eb7f031d77634aca6bc6cd82f68'
+  fn: MAX_WL_TOKENS()(uint256)
+  is: "350"
+  says: "the whitelist cap, 350 tokens"
+  for: [notes]
+- id: guard-1
+  source: '0xc86f568522832eb7f031d77634aca6bc6cd82f68'
+  file: "contracts/PixelPups.sol"
+  line: 124
+  has: "function changeOnSaleWhitelist() public onlyOwner(){"
+  says: "the owner switches the whitelist sale"
+  for: [notes]
+- id: guard-2
+  source: '0xc86f568522832eb7f031d77634aca6bc6cd82f68'
+  file: "contracts/PixelPups.sol"
+  line: 56
+  has: "require(mintedWL[msg.sender] < 2 || msg.sender == owner(), \"Purchase would exceed max tokens for presale\");"
+  says: "the counter per account"
+  for: [notes]
+- id: owner-now
+  call: '0xc86f568522832eb7f031d77634aca6bc6cd82f68'
+  fn: owner()(address)
+  is: '0x6851b1d68ca161e791114a4594004c758f29cbfe'
+  says: "the owner at the block"
+  for: [notes]
+- id: owner-key
+  code: '0x6851b1d68ca161e791114a4594004c758f29cbfe'
+  is: empty
+  says: "the owner is a plain account"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -141,10 +196,12 @@ mintWhitelist (contracts/PixelPups.sol, line 52) recovers a signer on line 58 an
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-01-08, recovering 0xf6ba…9be2; 2 transactions called the address in the 90 days before the block.
+- The signed function can still run: mintWhitelist needs onSaleWhitelist on, as it is now. 20 of 350 whitelist tokens are minted, and an account can start a mint until it holds 2. Only the owner, the plain account 0x6851b1d6, can change that (changeOnSaleWhitelist). With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2022-01-08, recovering 0xf6ba…9be2; 2 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

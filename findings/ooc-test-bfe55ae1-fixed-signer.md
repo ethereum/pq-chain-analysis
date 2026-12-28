@@ -56,19 +56,19 @@ checks:
   - what
 - id: written
   source: '0xbfe55ae1da00e4d03e34bcb9aa86008bb6f77fc6'
-  file: '@openzeppelin/contracts/utils/cryptography/EIP712.sol'
-  line: 98
-  has: '* address signer = ECDSA.recover(digest, signature);'
-  says: the signer is written here, at deployment
+  file: 'VOC/VOC_ERC721A.sol'
+  line: 81
+  has: 'address immutable signer = msg.sender;'
+  says: the signer is the account that deployed the contract
   for:
   - action
   - evidence-2
   - justification
   - what
 - id: signer-code
-  code: '0xada97e99562ea52673e2ff98d32a7cb66881156e'
+  code: '0x9faf461c1720a875be2a5909e2ea405660a9d6a2'
   is: empty
-  says: 'the address recovered in the latest signature check on record has no code: an ECDSA key controls it'
+  says: 'the deployer, which is the signer, has no code: an ECDSA key controls it'
   for:
   - action
   - evidence-3
@@ -84,6 +84,63 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0xbfe55ae1da00e4d03e34bcb9aa86008bb6f77fc6'
+  data: '0xe28155be0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001b000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000001'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  value: 500000000
+  reverts_with: "error signer"
+  says: "a mint with a wrong signature stops at the signature, the first test"
+  for: [notes]
+- id: state-1
+  call: '0xbfe55ae1da00e4d03e34bcb9aa86008bb6f77fc6'
+  fn: block_timestamp()(uint256)
+  is: "1671811000"
+  says: "the time the contract goes by, 1,671,811,000: a stored value, not the block time"
+  for: [notes]
+- id: state-2
+  call: '0xbfe55ae1da00e4d03e34bcb9aa86008bb6f77fc6'
+  fn: totalSupply()(uint256)
+  is: "6"
+  says: "6 tokens minted"
+  for: [notes]
+- id: guard-1
+  source: '0xbfe55ae1da00e4d03e34bcb9aa86008bb6f77fc6'
+  file: "VOC/VOC_ERC721A.sol"
+  lines: [244, 246]
+  has: "require(block_timestamp()<=end_time,\"Out of time\");\n        unchecked{\n            platform[_platform]+=quantity;"
+  says: "OOC_mint ends at end_time, by that clock"
+  for: [notes]
+- id: guard-2
+  source: '0xbfe55ae1da00e4d03e34bcb9aa86008bb6f77fc6'
+  file: "VOC/VOC_ERC721A.sol"
+  line: 76
+  has: "uint256 constant end_time=1671638400;"
+  says: "the end of the mint"
+  for: [notes]
+- id: guard-3
+  source: '0xbfe55ae1da00e4d03e34bcb9aa86008bb6f77fc6'
+  file: "VOC/VOC_ERC721A.sol"
+  lines: [101, 102]
+  has: "function debugtime(uint256 _fack_time)public{\n        fack_time=_fack_time;"
+  says: "debugtime sets the stored time"
+  for: [notes]
+- id: guard-4
+  source: '0xbfe55ae1da00e4d03e34bcb9aa86008bb6f77fc6'
+  file: "VOC/VOC_ERC721A.sol"
+  line: 51
+  has: "uint256 constant total_supply = 10000;"
+  says: "the cap, 10,000 tokens"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
+- id: signer-in-code
+  bytecode: '0xbfe55ae1da00e4d03e34bcb9aa86008bb6f77fc6'
+  has: 9faf461c1720a875be2a5909e2ea405660a9d6a2
+  says: 'the signer stands in the runtime code'
+  for: [evidence-3, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -109,22 +166,23 @@ OOC_test checks an ECDSA signature in checkandmint and accepts only a signer fix
 
 - [checkandmint](https://etherscan.io/address/0xbfe55ae1da00e4d03e34bcb9aa86008bb6f77fc6#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
 - The signer is written [at deployment](https://etherscan.io/address/0xbfe55ae1da00e4d03e34bcb9aa86008bb6f77fc6#code); the verified source has no function that writes it afterwards.
-- The address recovered in its latest signature check on record is [0xada9…156e](https://etherscan.io/address/0xada97e99562ea52673e2ff98d32a7cb66881156e), an account without code.
+- The signer is the deployer, [0x9faf…d6a2](https://etherscan.io/address/0x9faf461c1720a875be2a5909e2ea405660a9d6a2), an account without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-checkandmint (VOC/VOC_ERC721A.sol, line 341) recovers a signer on line 342 and tests it on line 342 against a signer fixed at deployment. Neither isValidSignature selector is in the code, so that account is never asked. signer is written on line 98 of @openzeppelin/contracts/utils/cryptography/EIP712.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Under the amended EIP-8151 only the key's own code could vouch for its signature. Minters lose here and the contract never calls the key's account, so nobody who loses can make it vouch: third-party.
+checkandmint (VOC/VOC_ERC721A.sol, line 341) recovers a signer on line 342 and tests it on line 342 against a signer fixed at deployment. Neither isValidSignature selector is in the code, so that account is never asked. signer is written on line 81 of VOC/VOC_ERC721A.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Under the amended EIP-8151 only the key's own code could vouch for its signature. Minters lose here and the contract never calls the key's account, so nobody who loses can make it vouch: third-party.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-12-31, recovering 0xada9…156e; 0 transactions called the address in the 90 days before the block. 3 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signed function is closed at the block, but not for good. OOC_mint tests its window against a time the contract stores: 1,671,811,000 at the block, past the end of the mint at 1,671,638,400. debugtime and debug can set that time again, and with an earlier one a signed mint passes (check `full-run`). 6 of 10,000 tokens are minted.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209); corrected the signer: the deployer, not the address of the latest check, whose signature was wrong.

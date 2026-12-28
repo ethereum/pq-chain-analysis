@@ -94,6 +94,72 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0xeb4fe1b6149cc53362f2012e1c215731fe3fcdc4'
+  data: '0x6f9356ae0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000011111111111111111111111111111111111111111111111111111111111111111'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  reverts_with: "Invalid signer"
+  says: "a mint with a wrong signature passes the flag, the caps and the counter and stops at the signature"
+  for: [notes]
+- id: state-1
+  call: '0xeb4fe1b6149cc53362f2012e1c215731fe3fcdc4'
+  fn: state()(bool)
+  is: true
+  says: "the mint is open"
+  for: [notes]
+- id: state-2
+  call: '0xeb4fe1b6149cc53362f2012e1c215731fe3fcdc4'
+  fn: FREE()(uint256)
+  is: "1555"
+  says: "1,555 free tokens minted"
+  for: [notes]
+- id: state-3
+  call: '0xeb4fe1b6149cc53362f2012e1c215731fe3fcdc4'
+  fn: FREE_SUPPLY()(uint256)
+  is: "2800"
+  says: "the cap of free tokens, 2,800"
+  for: [notes]
+- id: state-4
+  call: '0xeb4fe1b6149cc53362f2012e1c215731fe3fcdc4'
+  fn: totalSupply()(uint256)
+  is: "3103"
+  says: "3,103 tokens minted"
+  for: [notes]
+- id: state-5
+  call: '0xeb4fe1b6149cc53362f2012e1c215731fe3fcdc4'
+  fn: MAX_SUPPLY()(uint256)
+  is: "5200"
+  says: "the cap, 5,200 tokens"
+  for: [notes]
+- id: guard-1
+  source: '0xeb4fe1b6149cc53362f2012e1c215731fe3fcdc4'
+  file: "wooonen.sol"
+  line: 105
+  has: "function setState(bool _state) public onlyOwner{"
+  says: "the owner opens or closes the mint"
+  for: [notes]
+- id: guard-2
+  source: '0xeb4fe1b6149cc53362f2012e1c215731fe3fcdc4'
+  file: "wooonen.sol"
+  line: 46
+  has: "require(_claimed[msg.sender] == 0, \"Claimed\");"
+  says: "one claim per account"
+  for: [notes]
+- id: owner-now
+  call: '0xeb4fe1b6149cc53362f2012e1c215731fe3fcdc4'
+  fn: owner()(address)
+  is: '0x671b0f312a23debed6519a758eb7b9f248c94485'
+  says: "the owner at the block"
+  for: [notes]
+- id: owner-key
+  code: '0x671b0f312a23debed6519a758eb7b9f248c94485'
+  is: empty
+  says: "the owner is a plain account"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -131,10 +197,12 @@ whiteMint (wooonen.sol, line 42) recovers a signer on line 48 and tests it on li
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-08-26, recovering 0x9759…2251; 1 transactions called the address in the 90 days before the block.
+- The signed function can still run: whiteMint needs state on, as it is now. 1,555 of 2,800 free tokens and 3,103 of 5,200 tokens are minted, and an account can claim once. Only the owner, the plain account 0x671b0f31, can change that (setState); the caps are fixed in the code. With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2023-08-26, recovering 0x9759…2251; 1 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

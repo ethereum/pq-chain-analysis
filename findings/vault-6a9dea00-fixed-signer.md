@@ -85,6 +85,24 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0x6a9dea00465e875ce9fcea70a67432a1d274973e'
+  data: '0x6a783cc500000000000000000000000000000000000000000000000000000000000000600000000000000000000000007e57000000000000000000000000000000000abc00000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  reverts_with: "Invalid signature. Signature source may be incorrect"
+  says: "a change with a wrong signature stops at the signature"
+  for: [notes]
+- id: guard-1
+  source: '0x6a9dea00465e875ce9fcea70a67432a1d274973e'
+  file: "contracts/Vault.sol"
+  lines: [76, 77]
+  has: "require(block.timestamp <= expiry, \"Signature expired\");\n        _changeRecipientNonces[msg.sender]++;"
+  says: "a deadline and the caller's nonce are the only other tests"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -122,10 +140,12 @@ changeRecipientAddress (contracts/Vault.sol, line 69) recovers a signer on line 
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-10-16, recovering 0xd064…0938; 0 transactions called the address in the 90 days before the block.
+- The signed function can still run: changeRecipientAddress has no flag, cap, pause or owner. The signature covers the caller's next nonce and a deadline. With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2022-10-16, recovering 0xd064…0938; 0 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

@@ -100,6 +100,20 @@ checks:
   - what
   - justification
   - notes
+- id: guard-1
+  source: '0x21c1a938d06f87a039abfc48d1ccb459f55b1685'
+  file: "trixmoji/contracts/TrixmojiMarket.sol"
+  line: 83
+  has: "require(a.deadline >= block.timestamp && a.deadline <= block.timestamp + 5 minutes, \"approval expired\");"
+  says: "the deadline of an approval"
+  for: [notes]
+- id: guard-2
+  source: '0x21c1a938d06f87a039abfc48d1ccb459f55b1685'
+  file: "trixmoji/contracts/TrixmojiMarket.sol"
+  line: 106
+  has: "require(offer.price > 0 && offer.price == a.amount && offer.nonce == a.nonce && msg.value == a.amount, \"listing changed\");"
+  says: "a purchase needs a standing listing"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -137,10 +151,12 @@ _approve (trixmoji/contracts/TrixmojiMarket.sol, line 82) recovers a signer on l
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-09, recovering 0x5f5d…72c4; 18 transactions called the address in the 90 days before the block.
+- The signed function can still run: it did in the transaction cited (check `signed-tx`). Beside the signature, _approve tests only a deadline at most 5 minutes ahead and the block of the deposit it is for. buy also needs a standing listing, startAuction an item without a running auction. The contract has no flag, cap, pause or owner.
+- The contract last recovered a signature on record on 2026-11-09, recovering 0x5f5d…72c4; 18 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

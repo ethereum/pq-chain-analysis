@@ -99,6 +99,31 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0x94a6620daeb4b426d05feeb3000548dc5dcf825f'
+  data: '0xf69a3dca0000000000000000000000007e57000000000000000000000000000000000abc0101010101010101010101010101010101010101010101010101010101010101000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000007e57000000000000000000000000000000000abc000000000000000000000000000000000000000000000000000000006afd10b300000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  reverts_with: "0xc288bf8f"
+  says: "a call with a wrong signature is refused (InvalidMintFee)"
+  for: [notes]
+- id: guard-1
+  source: '0x94a6620daeb4b426d05feeb3000548dc5dcf825f'
+  file: "fees/MintFeeAuthority.sol"
+  line: 20
+  has: "if (recipient == address(0) || deadline < block.timestamp || deadline > block.timestamp + 10 minutes) revert InvalidMintFee();"
+  says: "the deadline window and the recipient are the only tests before the signature"
+  for: [notes]
+- id: guard-2
+  source: '0x94a6620daeb4b426d05feeb3000548dc5dcf825f'
+  file: "fees/MintFeeAuthority.sol"
+  line: 26
+  has: "if (ECDSA.recover(digest, signature) != mintFeeSigner) revert InvalidMintFee();"
+  says: "then the signature"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -135,10 +160,12 @@ collectMintFee (fees/MintFeeAuthority.sol, line 18) recovers a signer on line 26
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-10-10, recovering 0x67f8…04f2; 2 transactions called the address in the 90 days before the block.
+- The signed function can still run: collectMintFee has no flag, cap, pause or owner. A signature must name a deadline at most 10 minutes ahead. With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2026-10-10, recovering 0x67f8…04f2; 2 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).
