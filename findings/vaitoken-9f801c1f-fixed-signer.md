@@ -85,6 +85,20 @@ checks:
   for:
   - what
   - justification
+- id: signer-slot
+  storage: "0x9f801c1f02af03cc240546dadef8e56cd46ea2e9"
+  slot: "0xa"
+  is: "0x00000000000000000000000072467b9c36dc52b30f2eafdeffe20be425a702b1"
+  says: "the stored trusted signer is 0x7246...02b1"
+  for:
+  - what
+  - justification
+- id: signer-code
+  code: "0x72467b9c36dc52b30f2eafdeffe20be425a702b1"
+  is: "empty"
+  says: "it has no code at the block"
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -99,6 +113,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: acceptRelayedCall approves only when ECDSA recover == _trustedSigner written at deployment (lines 1881, 1913), no 1271/writer; live with no pause or window; holders lose gasless call, unfixed third-party"
   claims: "2a2a9779c4a6a362f4ec3b0e9607c477d4964d88c3ff027c4e653c3f0a5376c7"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: acceptRelayedCall approves only when ECDSA recover == _trustedSigner (slot 0xa, written at line 1881, checked at 1913), no 1271/writer; live with no pause or window; holders lose gasless call, unfixed third-party"
+  claims: "1b7ce0c93c16bd89f12d99acc033ec59cdbf741364d1f52f537de918eb5b98ee"
 related: []
 ---
 
@@ -129,3 +149,4 @@ acceptRelayedCall (VAIToken.sol, line 1887) recovers a signer on line 1913 and t
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: a check ties the signer to the contract.

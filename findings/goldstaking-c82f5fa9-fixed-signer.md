@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: stake recovers ecrecover and requires signatory == admin set only in constructor (lines 48, 99-101, 285-286), no setter; stakeStopTime 0 so staking open; admin no code; stakers lose, unfixed third-party"
   claims: "fff0165f9967b9cd7f92af1bcd0ebead8246e923c2965871a8aae5d0c5e116cf"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: stake recovers ecrecover and requires signatory == admin set only in constructor (lines 48, 99-101, 285-286), no setter; stakeStopTime 0 so staking open; admin no code; stakers lose, unfixed third-party"
+  claims: "0815c8a378c2b029544a8e855458e1d620df80f8e3afc7817abe91ac40772bcc"
 related: []
 ---
 
@@ -169,9 +175,11 @@ recover and require show stake's signature check against admin; ctor shows the a
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 branch: not claimed; the recover check shows the ecrecover line only.
 - Ruled out: a setter for admin: the verified source writes admin only in the constructor (ctor); no other assignment exists in GoldStaking.sol.
+- Ways out need no signature: claimReward (line 408) and withdrawDevice (571) check only that the caller staked the token. A search of the verified source finds no other write of admin.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

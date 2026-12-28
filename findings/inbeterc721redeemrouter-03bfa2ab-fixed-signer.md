@@ -25,7 +25,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
-action: Keep the signer's account free of real code, or deploy a replacement with a new signer first.
+action: "Keep the redemption signer's account free of real code while redemption can reopen; an EIP-7702 delegation is fine."
 evidence_level: source
 checks:
 - id: name
@@ -202,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verify compares ecrecover to verifyAddress set only in constructor (lines 139, 201, 211), no setter; window closed since 1685859185, owner can reopen via update (line 143); signer no code; holders lose, unfixed third-party"
   claims: "88d597ee8425c64a93823087ab49d64e7668285e018121c58dd5d7f381b65b2c"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify compares ecrecover to verifyAddress set only in constructor (lines 139, 201, 211), no setter; window closed since 1685859185, owner can reopen via update (line 143); signer no code; holders lose, unfixed third-party"
+  claims: "012601c1db2d8582cb40d7f7639efb8291e25822884436e641d632587df28f5b"
 related: []
 ---
 
@@ -223,9 +229,11 @@ req requires the signature check; cmp compares the recovered address with the st
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a setter for verifyAddress: the verified source writes it only in the constructor (ctor); no other assignment exists in InbetERC721RedeemRouter.sol.
+- Holders keep their tokens when redemption is refused: the burn and the mint happen in the same signed call.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

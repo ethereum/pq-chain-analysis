@@ -92,6 +92,13 @@ checks:
   - what
   - justification
   - notes
+- id: signer-bytes
+  bytecode: "0xf04336d85ac722fe5c8e619651ba014fc67f0602"
+  has: "e1cf960437d2fa4f4d857493249de23635a1a51e"
+  says: "the signer 0xe1cf...a51e is a constant in the code"
+  for:
+  - what
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -152,3 +159,4 @@ claimAirdrop (lines 96-109) recovers an ECDSA signature over chain id, token, se
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: a check ties the signer to the contract.

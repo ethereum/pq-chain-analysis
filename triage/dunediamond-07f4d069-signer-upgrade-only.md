@@ -229,10 +229,7 @@ The diamond's fallback delegates selector 0xa0f091f9 to facet 0x1910aa4a (facetA
 - Ruled out: a dormant contract nobody can change: the diamond is not paused and its owner is a live account that can run diamondCut.
 - Ruled out: three other facets (0x3B32cdAf, 0xEEd79503, 0x539B6d1c) also hold the same signer constant; their routed functions answered my probes as owner-only, stake-only or views, so this card does not claim them.
 - Another routed facet, 0xab568540, has owner-only attribute setters (0xadb1a764 and 0x52fa0f3e). They unpack 5-bit traits; the signed path unpacks 6-bit traits and updates oil accounting. They do not replace the full signed operation: a signed trait value of 32 cannot be set by these 5-bit setters.
-
-### Questions
-
-- Whether attribute claims through 0xa0f091f9 are still being made: I read no logs or transactions of this function.
+- Attributes carry no money.
 
 ### History
 
@@ -240,3 +237,4 @@ The diamond's fallback delegates selector 0xa0f091f9 to facet 0x1910aa4a (facetA
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading corrects the earlier review's blanket exclusion of other attribute writers; the existing owner setters cover a narrower operation, so the migration mechanism remains.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

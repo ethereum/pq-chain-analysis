@@ -25,7 +25,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
-action: Keep the signer's account free of real code; nothing in the verified source replaces it.
+action: "Keep the signer's account free of real code (an EIP-7702 delegation still works), or deploy a new contract with another signer first."
 evidence_level: source
 checks:
 - id: name
@@ -167,6 +167,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint requires ecrecover == _tnftSigner set only in constructor (lines 54, 120), no setter; badsig E07 / oksig shows slot 0x13 is signer; signer no code; minters lose, unfixed third-party"
   claims: "f174b54a740338b41102535931a81f75bc5b19f9b5f0ab042908ec506aa82705"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint requires ecrecover == _tnftSigner set only in constructor (lines 54, 120), no setter; badsig E07 / oksig shows slot 0x13 is signer; signer no code; minters lose, unfixed third-party"
+  claims: "802e8f44ddcca62f02d8f5e01e9bc479a223a509e350c8fa966427996d1ef833"
 related: []
 ---
 
@@ -188,10 +194,11 @@ recover and cmp show the check against the stored signer; ctor shows where it is
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 branch: recover covers the whole _verifyString function.
-- Ruled out: a setter for _tnftSigner: the verified source writes it only in the constructor (ctor); no other assignment exists in contracts/GravitonTorrentERC721.sol.
+- The signer cannot be replaced: _tnftSigner is written once, in the constructor (GravitonTorrentERC721.sol 54); a search of the verified source finds no other write.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

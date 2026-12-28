@@ -176,3 +176,4 @@ Unverified code (revert strings 'ValueMattersPayment: …'), read from the disas
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: whose filled in from the team amount (slot 2).

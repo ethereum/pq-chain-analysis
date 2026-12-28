@@ -24,6 +24,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
+action: "Keep the co-signing key's account free of real code (an EIP-7702 delegation still works), or finish the admin calls it must sign first."
 evidence_level: bytecode
 checks:
 - id: recover
@@ -224,3 +225,4 @@ The pool is a thin wrapper that delegate-calls a constant library (0xa1867e74...
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

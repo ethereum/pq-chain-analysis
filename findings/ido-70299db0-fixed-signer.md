@@ -25,7 +25,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
-action: Keep the signer's account free of real code, or deploy a new sale with a new signer before it moves.
+action: "Keep the operator's account free of real code while the private sale can reopen, or deploy a new sale with another operator."
 evidence_level: source
 checks:
 - id: name
@@ -151,6 +151,7 @@ checks:
   has: isWhitelistPhase = !isWhitelistPhase;
   says: it toggles the whitelist flag
   for:
+  - action
   - what
 - id: owner-read
   call: '0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed'
@@ -215,6 +216,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: privateBuy recovers ECDSA and requires operator set only in constructor (lines 49, 73, 112-113), no setter; private phase off, owner can toggle (line 143); operator no code; buyers lose, unfixed third-party"
   claims: "458be04d6cd1d8d801a7996f26e8d524c960f827261e52bf91404dc2e5418948"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: privateBuy recovers ECDSA and requires operator set only in constructor (lines 49, 73, 112-113), no setter; private phase off, owner can toggle (line 143); operator no code; buyers lose, unfixed third-party"
+  claims: "c9136a8414ef1dfae9df8d32fb83530696aa8db637d3028a196679b96bf0280c"
 related: []
 ---
 
@@ -242,3 +249,4 @@ Checks recover and compare show privateBuy recovering a signer and requiring it 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

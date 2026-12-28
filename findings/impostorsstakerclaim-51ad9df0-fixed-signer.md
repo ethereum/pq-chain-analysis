@@ -109,6 +109,23 @@ checks:
   for:
   - notes
   - what
+- id: staker
+  call: "0x51ad9df02902fe652ea039fea7f4b23bc2d1e9b5"
+  fn: "staker()(address)"
+  is: "0xf9936bc175f4777d85351738ef869b3ad7e7072d"
+  says: "the staker that holds the positions"
+  for:
+  - notes
+- id: other-unlock
+  source: "0xf9936bc175f4777d85351738ef869b3ad7e7072d"
+  file: "contracts/staker/ImpostorsStaker.sol"
+  line: 555
+  has: "item.lockTransfer(tokenId, false);"
+  says: "the staker's own withdraw unlocks a staked Impostor"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -147,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validClaim compares ecrecover to immutable signer (lines 45, 85, 126), no setter or 1271; claim unlocks staked token, owner can sweep/unlock unsigned (sweep, exit); signer no code; claimants lose, unfixed third-party"
   claims: "3e120ed1516849ab145683e36bbbbf4feb6524fcf7883fc02e6e1bdbca622da0"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: validClaim compares ecrecover to immutable signer (lines 45, 85, 126), no setter or 1271; claim unlocks staked token, staker withdraw and collection owner unlock unsigned; signer no code; claimants lose, unfixed third-party"
+  claims: "85a3faaf20962718294490644bb3c89e51f3e52ce463bd5b8cac6999ed1ce493"
 related: []
 ---
 
@@ -170,10 +193,11 @@ claim (lines 141-205) calls validClaim (lines 102-127), which recovers the EIP-7
 - Ruled out: an ERC-1271 or code-size branch: validClaim has none (lines 102-127).
 - Ruled out: a way to replace the signer: it is immutable and there is no proxy.
 - Ruled out: funds locked: the owner can sweep with no signature (lines 217-232), and the contract holds no ETH at the block.
-- Ruled out: staked Impostors stuck: the collection's owner unlocks a staked token by a direct call (exit), with no signature.
+- Staked Impostors are not stuck: the staker's own withdraw unlocks them (other-unlock), and the collection's owner can also unlock by a direct call (exit), with no signature.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the other way to unlock was found: the staker's own withdraw.

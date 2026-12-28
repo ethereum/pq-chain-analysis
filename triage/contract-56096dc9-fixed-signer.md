@@ -149,6 +149,18 @@ checks:
   - what
   - justification
   - notes
+- id: pool-reader
+  call: "0xd2c4511f241ba48dd84a95d73050674821e7fa70"
+  fn: policyVerifier()(address)
+  is: "0x56096dc9d92b32dd8fa530240537d3d61dd363bb"
+  says: "the one contract that holds this verifier's address, as an immutable"
+  for: [notes]
+- id: pool-deposits-only
+  call: "0xd2c4511f241ba48dd84a95d73050674821e7fa70"
+  fn: policyAppliesToOperations()(uint256)
+  is: 1
+  says: "the pool asks for the policy on deposits only, not on transfers or withdrawals"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -212,13 +224,12 @@ The code (6,462 bytes) was read from bytecode. verifyPolicy(bytes,bytes) decodes
 - Ruled out: a setter for the attesters or threshold: no SSTORE in the runtime code or in the delegate-called library; addAttester, setAttesters and setThreshold selectors are absent.
 - Ruled out: fixed-gas recovery: the precompile call forwards all gas (GAS before STATICCALL).
 - Ruled out: the old note's SimpleMultiSig placement: this code is a policy verifier, not a wallet, so the issue is fixed-signer, not wallets-fixed-signers.
-
-### Questions
-
-- Who holds the attester key 0x53cf9ed562f450afbf2ce4e0460049c035e22790 (no code, nonce 0 at the block), and which contract calls verifyPolicy and relies on its answer? The code binds the caller into its digest, but no dependent was found and no transaction called this address in the 90 days to the block; without this the action and whose money is at stake stay empty.
+- Readers, from two searches. Execution traces, blocks 24,000,000 to 26,438,999: nothing reached this address. Every contract's code and storage changes, blocks 14,000,000 to 26,700,000: one holder, ShieldedPool 0xd2c4511f, which has it as an immutable policy verifier for deposits only. Withdrawals never ask it (ShieldedPool.sol 384-388), so users keep their exit and the pool doesn't count as a reader that locks funds.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.
+- 2026-12-28: census reading: readers searched in the execution traces, none found (#6058 to #6061).

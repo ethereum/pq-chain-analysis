@@ -143,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyDA recovers with ECDSA.recoverCalldata and compares immutable DA_PROVER (lines 15, 21, 29), no setter; prover no code; StateOracle reads this as DA_VERIFIER and is upgradeable; readers lose, unfixed third-party"
   claims: "f105524dd590491d237d60c3442201d81bc0e3ff33d7687cc1de9eef234ce1e4"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyDA recovers with ECDSA.recoverCalldata and compares immutable DA_PROVER (lines 15, 21, 29), no setter; prover no code; StateOracle reads this as DA_VERIFIER and is upgradeable; readers lose, unfixed third-party"
+  claims: "67e63113f0c1be2fa8a3144c0eec3ccfe5c7e85a3936a4c5e50ace4aa81ccbea"
 related: []
 ---
 
@@ -165,6 +171,7 @@ verifyDA (lines 28-30) recovers the signer of the assertion id with solady ECDSA
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: none.
 - Ruled out: a setter for DA_PROVER: it is immutable.
+- Who relies on it: the contract 0xb5e1b586 (a proxy) called verifyDA 273 times between blocks 25.2 and 26.3 million (execution traces), when projects registered assertions. No money passes through the check.
 - The reader is Phylax's StateOracle 0xB5E1…eAA2: its DA_VERIFIER is this verifier (reader), it holds no ETH (reader-eth), and it is an upgradeable EIP-1967 proxy (reader-impl) whose owner 0x2913…e221 can replace the implementation (reader-owner); the verifier gates adding assertions, not funds.
 
 ### History
@@ -172,3 +179,4 @@ verifyDA (lines 28-30) recovers the signer of the assertion id with solady ECDSA
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

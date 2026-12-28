@@ -76,6 +76,37 @@ checks:
   - what
   - justification
   - notes
+- id: signer-slot
+  storage: "0x6fb42a71b305dafb98688ba9fa76791342ad52a3"
+  slot: "0x9"
+  is: "0x0000000000000000000000001c2bfa53ae78433a443e6aaf460a066d14b2e730"
+  says: "the stored signer is 0x1c2b...e730"
+  for:
+  - what
+  - notes
+- id: burn-runs
+  call: "0x6fb42a71b305dafb98688ba9fa76791342ad52a3"
+  data: "0xfcc82dc20000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001b30a3e1ceef2045d47f3d4cc046ba497c08c219beb3d2e9f4898b8a7ba56625304de0093b39117159ddb6c4f01b4858e5a323c18139b12eb611a85360bfc96fca"
+  from: "0x4709d9698b52a553aac67bb89e9a8d691baf136a"
+  override:
+    '0x6fb42a71b305dafb98688ba9fa76791342ad52a3':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000009': '0x00000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a'
+  is: "0x"
+  says: "with a test key stored as the signer, a holder's signed burn of token 1 succeeds: the path is open"
+  for:
+  - what
+  - justification
+  - notes
+- id: burn-refused
+  call: "0x6fb42a71b305dafb98688ba9fa76791342ad52a3"
+  data: "0xfcc82dc20000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001b30a3e1ceef2045d47f3d4cc046ba497c08c219beb3d2e9f4898b8a7ba56625304de0093b39117159ddb6c4f01b4858e5a323c18139b12eb611a85360bfc96fca"
+  from: "0x4709d9698b52a553aac67bb89e9a8d691baf136a"
+  reverts_with: "0x8aa9c9ac"
+  says: "the same burn is refused when the stored signer did not sign"
+  for:
+  - what
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -106,7 +137,7 @@ burn (contracts/Infinite/Infinite.sol, line 46) recovers a signer on line 52 and
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 36 transactions called the address in the 90 days before the block.
+- The signed burn is open: a run with a test key as the signer burns token 1; it only destroys an NFT, so no money is behind it.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 
 ### History
@@ -114,3 +145,4 @@ burn (contracts/Infinite/Infinite.sol, line 46) recovers a signer on line 52 and
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: census reading: the signed burn was run; the path is open.
