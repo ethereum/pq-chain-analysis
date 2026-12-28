@@ -208,6 +208,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-3 ecrecover relay release (OpBridgeVault.sol 313-336) is dormant while paused; owner can unpause; one-time-signer route run on fork per #5330; no $ figure in claims"
   claims: "7f7b36161d0b87cb6c2befa7ae17fe32863d306b4404734b51bc73c5aa092be5"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM kept: the owner key moves to a contract with its own check; each payout unpauses and re-pauses in that contract's one transaction, so the listed relay keys never act alone."
+  claims: "5c1d38f3495d1e077ee8adf4c9f36616e6ba57c78046f18a8a1e06c985dc8887"
 related: []
 ---
 

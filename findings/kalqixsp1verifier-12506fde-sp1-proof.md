@@ -255,6 +255,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: all claims settled: node checks ok and source confirms verify() calls the gateway whose v6.1.0 route is a BN254 Groth16 verifier (trace shows pairing), used by KalqiX; no finding for this address"
   claims: "bbb37647089324c324d8a0570384065de05a3378c8778be50ea8b893cb45d080"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW: the batcher role was granted once (batchers-all); the admin key 0x46cedc4d gives it to a new account, drops 0x856e57b3 and can move its own role (batcher-new, batcher-drop, admin-moves)."
+  claims: "a1ee9b234b0db983eae71a93a12ed21c303a3c0198cae516df3f5470f04a0280"
 related:
 - kalqix-ff53125b-sp1-proof
 ---

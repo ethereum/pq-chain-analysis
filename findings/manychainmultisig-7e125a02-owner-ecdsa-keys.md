@@ -220,6 +220,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setRoot recovers ECDSA only; the test-key root passes and one key fewer is refused, and the role and delay checks hold at the block"
   claims: "d7d070480bb0153c3c966b428c57ac79854d27e897ca40481fdf309e1d5f1bae"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM kept: the action now also moves the timelock admin's plain key (admin-plain, admin-regrants, admin-moves, admin-leaves), as the 04:31 ruling asks."
+  claims: "112c6d5fb2e246ce4539ecf4ba3134993ac016c05bed55b77969ec8c9f437d6a"
 related: []
 ---
 

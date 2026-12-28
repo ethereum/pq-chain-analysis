@@ -221,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyAttestation is open only to the attester (NitroVerifier.sol:160), an account with no code; the 4-of-n admin multisig regrants and revokes keys in one call each"
   claims: "fd24eac3616589f60c5d1f34e6cddc2c9bb31f76cc834afbcd61cb6595d873ee"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW: the 4-of-N admin multisig gives the attester role to a new account and revokes 0xef9dc1f8 (grant-attester, revoke-attester); the multisig is named in the notes, as the 04:31 ruling asks."
+  claims: "cc59b38c1b72999aee2303d063696cafba804fe4096e4fdb24f2730311848935"
 related:
 - nitroverifier-fdb04b67-rotate-signer-before-migrating
 ---

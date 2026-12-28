@@ -215,6 +215,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: submitTallyProof (TallyVerifier.sol:105-122) is prover-only and pausable, and checks the SP1 proof via the immutable gateway, whose unfrozen v6.1.0 route runs a BN254 Groth16 verifier; PQ-7 fits and LOW holds."
   claims: "bd2013fc772c0b0a34722166bbbcf3376246797644be755c64972c9c342a0f36"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW: one prover was ever listed (provers-all); the owner lists a new account and drops 0xb265ea1b (prover-new, prover-drop); the owner is a 3-of-5 Safe, named in the notes."
+  claims: "fc22ea920d4644995e7ac357251fef47b56bf2104922829357539efe80696e38"
 related: []
 ---
 

@@ -238,6 +238,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: route check settles it: gateway routes 0x4388a21c to the unfrozen v6.1.0 Groth16/BN254 verifier; TallyVerifier.sol:122 calls it; prover-only and pause gates confirmed in source"
   claims: "5dbe75685a820b3fe89a6194b931928a6040fe9a79a48aebb2c5fceda9d2f453"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW: two provers were ever listed (provers-all); the owner lists a new account and drops both (prover-new, prover-drop-1, -2), and the owner, an ECDSA key, can hand its role on (owner-hands)."
+  claims: "7e380ef06f6be34f02b92049d3ddb96118619d1e2920000c4be42bd9483c5d84"
 related: []
 ---
 

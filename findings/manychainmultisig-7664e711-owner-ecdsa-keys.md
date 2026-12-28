@@ -341,6 +341,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM by design, as the census rated canceller multisigs: take shows four keys move funds it receives, and widen shows the admin can add roles; the fix is a new multisig."
   claims: "3b691da3b3893d1f96ed0cbc63ef583fa9b3e78e236159dc6279c1931377e5b8"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM kept: the action now also moves the timelock admin's plain key (admin-plain, admin-regrants, admin-moves, admin-leaves), as the 04:31 ruling asks."
+  claims: "a8b8a5dd58ffd6386a9c733233762b175faa198ecc81112a157421e9c1055643"
 related: []
 ---
 
