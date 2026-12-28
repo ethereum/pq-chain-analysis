@@ -1,7 +1,7 @@
 ---
-id: initializableproductproxy-fd05d0db-signed-shortcut-lost
+id: initializableproductproxy-0ea8fe2d-signed-shortcut-lost
 format: 2
-title: LaunchSwap vgd/WETH LP holders whose accounts take real code lose permit
+title: LaunchSwap LA/WETH LP holders whose accounts take real code lose permit
 status: candidate
 severity: INFORMATIONAL
 justification: A holder loses only the signed way, and only by moving its account to real code; approve still works.
@@ -11,19 +11,19 @@ study: eip-8151-impact
 as_of: 2026-12-28
 block: 26728200
 contract:
-  address: "0xfd05d0db3be523ab34ae438836f420d59f72c30e"
-  name:
+  address: "0x0ea8fe2d1a2532c34121d467d7d42db8ea218043"
+  name: InitializableProductProxy
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0xfd05d0db3be523ab34ae438836f420d59f72c30e#code
+  code_url: https://etherscan.io/address/0x0ea8fe2d1a2532c34121d467d7d42db8ea218043#code
   proxy_of: "0x4e6846d0916a2a404300dbfa432fdd77eab74cd0"
   copies: 1
   family:
   upgradeable: "yes"
   admin: "0x7b35eefb02461139fbdf5b9ca2e4d0a82400d962"
 value:
-  usd: 31
+  usd: 19
   whose:
   basis: held
 activity:
@@ -57,38 +57,38 @@ checks:
   says: the logic holds no legacy isValidSignature selector
   for: [evidence-1, what]
 - id: bad-sig
-  call: "0xfd05d0db3be523ab34ae438836f420d59f72c30e"
+  call: "0x0ea8fe2d1a2532c34121d467d7d42db8ea218043"
   fn: permit(address,address,uint256,uint256,uint8,bytes32,bytes32)()
   args: ["0x0000000000000000000000000000000000000001", "0x0000000000000000000000000000000000000002", "1", "115792089237316195423570985008687907853269984665640564039457584007913129639935", "27", "0x1111111111111111111111111111111111111111111111111111111111111111", "0x2222222222222222222222222222222222222222222222222222222222222222"]
   reverts_with: INVALID_SIGNATURE
   says: permit at this address refuses a signature that does not recover to the owner
   for: [evidence-1]
 - id: supply
-  call: "0xfd05d0db3be523ab34ae438836f420d59f72c30e"
+  call: "0x0ea8fe2d1a2532c34121d467d7d42db8ea218043"
   fn: totalSupply()(uint256)
-  is: 70710678118654752440084
+  is: 223606797749978969640917
   says: "the LP token has a supply at this address: it is in use"
   for: [what]
 - id: lp-name
-  call: "0xfd05d0db3be523ab34ae438836f420d59f72c30e"
+  call: "0x0ea8fe2d1a2532c34121d467d7d42db8ea218043"
   fn: name()(string)
   is: LaunchSwap Liquidity Provider Token
   says: the token's name is LaunchSwap Liquidity Provider Token
   for: [what]
 - id: token0
-  call: "0xfd05d0db3be523ab34ae438836f420d59f72c30e"
+  call: "0x0ea8fe2d1a2532c34121d467d7d42db8ea218043"
   fn: token0()(address)
-  is: "0x3ac5d281bd13ef109bb419cb24f727b6c8c15dff"
-  says: "token0 is vgd"
+  is: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  says: "token0 is WETH"
   for: [what]
 - id: token1
-  call: "0xfd05d0db3be523ab34ae438836f420d59f72c30e"
+  call: "0x0ea8fe2d1a2532c34121d467d7d42db8ea218043"
   fn: token1()(address)
-  is: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
-  says: "token1 is WETH"
+  is: "0xeb7f0cf3f5fdb2c0ba6c940def8902ca4832001a"
+  says: "token1 is LA"
   for: [what]
 - id: factory-slot
-  storage: "0xfd05d0db3be523ab34ae438836f420d59f72c30e"
+  storage: "0x0ea8fe2d1a2532c34121d467d7d42db8ea218043"
   slot: "0x7a45a402e4cb6e08ebc196f20f66d5d30e67285a2a8aa80503fa409e727a4af1"
   is: "0x8ac54c56665130b47b9bbcd43766b5661b3f5ef5"
   says: the proxy's factory slot holds the LaunchSwap factory
@@ -133,10 +133,10 @@ checks:
   says: the key that can change the logic is an account without code
   for: [admin]
 - id: dead-lp
-  call: "0xfd05d0db3be523ab34ae438836f420d59f72c30e"
+  call: "0x0ea8fe2d1a2532c34121d467d7d42db8ea218043"
   fn: balanceOf(address)(uint256)
   args: ["0x000000000000000000000000000000000000dEaD"]
-  is: 70710678118654752440084
+  is: 223606797749978969640917
   says: the burn address holds the whole LP supply
   for: [what]
 sources:
@@ -151,11 +151,11 @@ related: ["initializableproductproxy-96e0fd56-signed-shortcut-lost"]
 
 ## What happens
 
-This LaunchSwap vgd/WETH pair's LP token takes an ECDSA-signed permit or a direct approve call. A holder whose account takes real code loses permit; an EIP-7702 delegation keeps it. All LP tokens sit at the 0x…dEaD burn address; new liquidity would mint more.
+This LaunchSwap WETH/LA pair's LP token takes an ECDSA-signed permit or a direct approve call. A holder whose account takes real code loses permit; an EIP-7702 delegation keeps it. All LP tokens sit at the 0x…dEaD burn address; new liquidity would mint more.
 
 ## Evidence
 
-- [permit](https://etherscan.io/address/0xfd05d0db3be523ab34ae438836f420d59f72c30e#code) refuses a wrong signature (`INVALID_SIGNATURE`); no ERC-1271 selector is present.
+- [permit](https://etherscan.io/address/0x0ea8fe2d1a2532c34121d467d7d42db8ea218043#code) refuses a wrong signature (`INVALID_SIGNATURE`); no ERC-1271 selector is present.
 - [approve](https://etherscan.io/address/0x4e6846d0916a2a404300dbfa432fdd77eab74cd0#code) sets the caller's own allowance with no signature.
 
 ## Reviewer notes
@@ -168,15 +168,16 @@ An InitializableProductProxy, the same shell as `initializableproductproxy-96e0f
 
 - Header facts: one of 12 pairs of factory 0x8ac54c56… that run the shared logic 0x4e6846d0… (0x4e6846d0…'s own removal, "never set up as a pair", does not hold here).
 - Ruled out: ERC-1271 for a holder with code: neither selector is in the logic (`no-1271`, `no-1271-legacy`).
-- Ruled out: unused: totalSupply() 70710678118654752440084, token0/token1 vgd/WETH (`supply`, `token0`, `token1`).
+- Ruled out: unused: totalSupply() 223606797749978969640917, token0/token1 WETH/LA (`supply`, `token0`, `token1`).
 - Ruled out: a live permit user today: balanceOf(0x…dEaD) equals totalSupply (`dead-lp`); `mint` stays open to new liquidity, so the path is not closed for good.
 - Not re-run (Blockscout outage): the logic's source lines, already read and checked on the identical logic at `initializableproductproxy-96e0fd56-signed-shortcut-lost`.
 
 ### Questions
 
-- Whose is the pool's vgd and WETH (value.whose)? All LP (70710678118654752440084) sits at 0x…dEaD, so no live holder can redeem it — the same open question as the parent card.
+- Whose is the pool's WETH and LA (value.whose)? All LP (223606797749978969640917) sits at 0x…dEaD, so no live holder can redeem it — the same open question as the parent card.
 
 ### History
+- 2026-12-28: filed in fixed/, not triage/: PQ-19 is fixed by vouch, since the permit is the holder's own and nobody else loses (skylenet's reading on #6184; the census).
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26728200.
 - 2026-12-28: filed for #5742: one of 11 live LaunchSwap pairs `initializableproductproxy-96e0fd56-signed-shortcut-lost` flagged as unnamed, not covered by the removal of the shared logic 0x4e6846d0… itself.
