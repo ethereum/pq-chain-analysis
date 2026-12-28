@@ -77,7 +77,7 @@ checks:
   - justification
   - notes
 - id: reader
-  call: '0xB5E1b58638E05a69c853dEf16837D651B7EEeAA2'
+  call: '0xb5e1b58638e05a69c853def16837d651b7eeeaa2'
   fn: DA_VERIFIER()(address)
   is: '0x12b2e5606688b0b111d7eb961b24a5bc032b4c0f'
   says: Phylax's StateOracle reads this verifier as its DA_VERIFIER at the block
@@ -88,14 +88,14 @@ checks:
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0xB5E1b58638E05a69c853dEf16837D651B7EEeAA2'
+  - '0xb5e1b58638e05a69c853def16837d651b7eeeaa2'
   is: '0'
   says: the StateOracle holds no ETH; it is an assertion registry, not a fund holder
   for:
   - what
   - justification
 - id: reader-impl
-  storage: '0xB5E1b58638E05a69c853dEf16837D651B7EEeAA2'
+  storage: '0xb5e1b58638e05a69c853def16837d651b7eeeaa2'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
   is: '0x0000000000000000000000009255dc50e47317af0d4d6c9e43946065f17244c8'
   says: the StateOracle is an upgradeable EIP-1967 proxy (implementation 0x9255…44c8)
@@ -103,7 +103,7 @@ checks:
   - action
   - notes
 - id: reader-owner
-  call: '0xB5E1b58638E05a69c853dEf16837D651B7EEeAA2'
+  call: '0xb5e1b58638e05a69c853def16837d651b7eeeaa2'
   fn: owner()(address)
   is: '0x2913e84c4a9065dab453c6746b61fd5f99ace221'
   says: the StateOracle owner at the block
@@ -137,6 +137,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyDA recovers with ECDSA.recoverCalldata and compares immutable DA_PROVER (lines 15, 21, 29), no setter; prover no code; StateOracle reads this as DA_VERIFIER and is upgradeable; readers lose, unfixed third-party"
   claims: "05bcf4b47b74ded699e32e8f729e4c15429be4c0b2b018b1b236e0c077a7775c"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyDA recovers with ECDSA.recoverCalldata and compares immutable DA_PROVER (lines 15, 21, 29), no setter; prover no code; StateOracle reads this as DA_VERIFIER and is upgradeable; readers lose, unfixed third-party"
+  claims: "f105524dd590491d237d60c3442201d81bc0e3ff33d7687cc1de9eef234ce1e4"
 related: []
 ---
 
