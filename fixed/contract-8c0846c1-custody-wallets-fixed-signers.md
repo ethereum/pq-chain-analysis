@@ -27,6 +27,18 @@ action: Before any owner moves its account to real code, have two owners sign a 
   whose owners can change.
 evidence_level: bytecode
 checks:
+- id: sender-tx
+  tx: '0x96897893c41ba0b724d946424a8a1490d57d3fd2bcc5b09ee8e9616667457620'
+  to: '0x8c0846c19d02e04727ba077d6257243f9d90da2a'
+  ok: true
+  says: "the latest payment; 0xbd690d11 sent it"
+  for: [notes]
+- id: sender-tx-first
+  tx: '0x3beda14902cea193751206036f1ac7e33f5c98e466405204a09991ba6326c4b5'
+  to: '0x8c0846c19d02e04727ba077d6257243f9d90da2a'
+  ok: true
+  says: "the first payment; 0xbd690d11 sent it"
+  for: [notes]
 - id: recover
   bytecode: '0x8c0846c19d02e04727ba077d6257243f9d90da2a'
   has: 8281526020019450505050506020604051602081039080840390855afa1580156111ed573d6000803e3d6000fd5b505050602060405103518282815181106112
@@ -167,6 +179,8 @@ This wallet pays out only when two of its owners sign with ECDSA. Owners are set
 
 Unverified code, copy of the card for 0x14a6…fdba (same 6,505-byte runtime, same byte sequences). The spend functions require as many signatures as signerNum (2), hash the payout with the counter (slot 3), call ecrecover with all remaining gas, and require each recovered address to be an owner and not repeated. Owners are written only by initialize, locked once the initialized flag is set. No ERC-1271 selector.
 
+Who sends: the code takes a payment from any account, but one account, 0xbd690d11, sent all 13 payments this wallet had made by 2026-12-28. Customers never receive or send the signatures, so the keys' owners can vouch in their own transaction: covered (the census on #6156).
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 139 addresses run this code.
@@ -184,3 +198,4 @@ Unverified code, copy of the card for 0x14a6…fdba (same 6,505-byte runtime, sa
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: who sends the payments is checked; stays covered (the census on #6156).

@@ -28,6 +28,18 @@ action: Before any owner moves its account to real code, have two owners sign a 
   whose owners can change.
 evidence_level: bytecode
 checks:
+- id: sender-tx
+  tx: '0x000dc9b902b19f847856c5cde560a6fdafdc93e1323b072aaf3da55ff9c285d6'
+  to: '0x14a635549fc5d087d39a0cd1339345b8b8c6fdba'
+  ok: true
+  says: "the latest payment; 0xbd690d11 sent it"
+  for: [notes]
+- id: sender-tx-first
+  tx: '0xce9f0bbb8e81e1dc55d2cd1e5cb0cb1ce83e0b45fa2a72442da57cfa36f009db'
+  to: '0x14a635549fc5d087d39a0cd1339345b8b8c6fdba'
+  ok: true
+  says: "the first payment; 0xbd690d11 sent it"
+  for: [notes]
 - id: recover
   bytecode: '0x14a635549fc5d087d39a0cd1339345b8b8c6fdba'
   has: 8281526020019450505050506020604051602081039080840390855afa1580156111ed573d6000803e3d6000fd5b505050602060405103518282815181106112
@@ -189,6 +201,8 @@ This wallet pays out only when two of its owners sign with ECDSA. Owners are fix
 
 Unverified code (decompiled and disassembled). The spend function (selector 0x0adcf464, and 0x98ad68a7 for NFTs) requires the number of signatures to equal signerNum (slot 4, 2 at the block), hashes the payout with the nonce (slot 3), calls the ecrecover precompile with all remaining gas (STATICCALL at 0x11dd), and for each recovered address requires it to be non-zero, marked as owner in the mapping at slot 1 ('Signer must be the owner.') and not repeated (a temporary flag in the mapping at slot 2, set and then cleared). It then increments the nonce and sends the ETH or calls the token. The owner mapping at slot 1 is written only by initialize (SSTORE at 0xd1b), which reverts once the initialized flag in slot 0 is set ('This contract has already been initialized.'); the flag is set at the block. The other functions are getters, message builders and token-receiver hooks. No delegatecall.
 
+Who sends: the code takes a payment from any account, but one account, 0xbd690d11, sent all 867 payments this wallet had made by 2026-12-28. Customers never receive or send the signatures, so the keys' owners can vouch in their own transaction: covered (the census on #6156).
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 139 addresses run this code.
@@ -206,3 +220,4 @@ Unverified code (decompiled and disassembled). The spend function (selector 0x0a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: who sends the payments is checked; stays covered (the census on #6156).
