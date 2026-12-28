@@ -213,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block."
   claims: "58b1dbddc7e47f93f18f8051dd2eb24567eeea5d52e4f334a67819f37ce8c731"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4 readers match routes.tsv; the 2 holding USDC/USDT (24.0k, 42.9k) have another module for every chain they use; the other 2 hold nothing (my scan); search named"
+  claims: "c4a75fb2f28b45c49d230f33bc7044bc2b3b745924170484d1f10f37dd9f6318"
 related: []
 ---
 

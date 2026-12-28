@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused, and the third-party reading follows; no other finding covers it."
   claims: "c631eaea9bce821aac1c3abc1989d76186a002d7f3a770c80f639a953416ff8c"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Record (routes.tsv at f764ec3): 1 reader, 0xe1de9910, token-holding, stuck for no chain and 'another way' for origin 99901; search named; INFORMATIONAL holds by the third bullet"
+  claims: "335d5aaf9dd679ad01f1175347a4e517caabab39a6cf632cdb8003125f2faf6b"
 related: []
 ---
 

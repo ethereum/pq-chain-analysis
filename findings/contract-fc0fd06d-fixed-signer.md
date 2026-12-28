@@ -213,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block."
   claims: "6dc7515f8c71ff03288ef228a2322a7254c38f7e78a75425f3bac8d7fc190b45"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two token-holding readers (about $5.2k and $60.3k per message in the record) can still pass messages from Base and Arbitrum through another module; matches the card; 17 checks pass."
+  claims: "831bbed907cf4aa34d143e29830817d7623c9e94348fc6aaaa646b7521cd8d0c"
 related: []
 ---
 

@@ -185,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused; no route names it at the block, so it is dormant."
   claims: "a004602e5d9f5c8b92f380d7f357120cca831eec84adaecdc31a8295fa135130"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Search named; routes.tsv at f764ec3 has no row for this module (none found), consistent with the card's dormant lines; INFORMATIONAL holds; checks ok, no Questions"
+  claims: "9b6c183b6a5289e9194c6fc9ea5ab29abbbabe7967bf12a8ef9f542d8c82ff30"
 related: []
 ---
 

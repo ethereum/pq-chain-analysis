@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks hold at the block: the validators and threshold are fixed in the module's code, the re-run message passes and an altered signature is refused; the routes that used it no longer name it, so it is dormant, not removed."
   claims: "ce0b08e4bdfeaf9b8f411c305e126f5079006867d9f76da944f812a968a4a449"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Search named; routes.tsv at f764ec3 has no row for this module (none found), and the notes say its past routes no longer name it; INFORMATIONAL holds; checks ok, no Questions"
+  claims: "2fad9852b63b51c9d1ba55b3740ca7b138af6941514eec27f81156c4f86e49cc"
 related: []
 ---
 

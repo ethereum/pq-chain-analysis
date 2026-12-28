@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused; no route names it at the block, so it is dormant."
   claims: "9b5147d87e62395952572037a872178c1f5af9355a412bbc816e92338cfb1862"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Record has no reader for it (none found), search named; I read the Mailbox default: it was this module at 26,680,316 and another by 26,690,000, which explains the dormancy; 14 checks ok."
+  claims: "303d19536a461710f307c59e21e3c205de83bad2f06f50b9611a4fd7cfa52349"
 related: []
 ---
 
