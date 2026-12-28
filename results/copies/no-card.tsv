@@ -650,7 +650,6 @@ family	address	why
 0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x0000000e6da6579130f64e2416a6d9bec39567a0	check members gives FAIL: ('0xd2308c2dd7ddcf27b3316844b1867c8dbe72fee2', '0x79e0 here, and the card's what rest on it
 0xe5897fd78dedd0c51af61edb9e0f0483139d59d0240a5d93abd299d78692c239	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe621751c734c1f7592a98400d98b54f60d521af35301e609ec0bff6542d7b42a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0xe6381554eb02cdb8fa2814920f1af952ed1580d43877f357045910fbad0ea20f	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0xe655fcf34c126db0d140dd37ce7c959d06342576fde47609ffd7a81ee28bd481	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe6c2f7bdab3fe081828110c3370d8875ff49771efccc6ac143d8cc19c9c8ad63	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
