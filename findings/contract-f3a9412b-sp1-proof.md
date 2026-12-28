@@ -213,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both the proof and settle calls refuse anyone but relayer 0xca153dd5, an account with no code; the consumer's owner names a new relayer in one call"
   claims: "c3ebe902ce1a97f335852623827ab12ab5250e74cb3fd74fd281acb8bc70190b"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds: BN254 route checked, the relayer gate refuses others, the consumer's plain-key owner (no code, gated by call) names a new relayer; action matches its checks; all checks ok"
+  claims: "b01ecd205cb0f47f79575cc474b9d118d57eb14cabada33981c1b9bba56f0713"
 related: []
 ---
 
