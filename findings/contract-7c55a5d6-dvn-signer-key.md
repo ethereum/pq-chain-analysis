@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://sourcify.dev/#/lookup/0x7c55a5d6755f8b6f250cb1d2f01896935d772463
   proxy_of:
-  copies: 1
-  family:
+  copies: 68
+  family: '0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b'
   upgradeable: "no"
   admin:
 value:

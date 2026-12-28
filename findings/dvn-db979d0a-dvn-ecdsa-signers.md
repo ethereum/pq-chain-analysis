@@ -8,22 +8,23 @@ justification: "Forged signatures help fake messages to nine applications; their
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: '0xdb979d0a36af0525afa60fc265b1525505c55d79'
   name: DVN
   project: layerzero
   code: verified
   code_url: https://etherscan.io/address/0xdb979d0a36af0525afa60fc265b1525505c55d79#code
-  copies: 1
+  copies: 68
+  family: '0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b'
   upgradeable: 'no'
 value:
   usd: 0
   whose: users
   basis: held
 activity:
-  txs_90d: 1
+  txs_90d:
 impact: funds-loss
 action: "Have each application switch to a verifier that checks post-quantum signatures, as soon as one exists."
 evidence_level: source
@@ -162,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their six owners would each have to switch verifiers."
   claims: "40ba881877ae4a6a05f1d9c2038604f2917d94a5381652fbf45ff74733c7f72a"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Header facts line now names 26,700,000; all checks ok at the block, owner counts (5, 4, 6) stay 'several' so MEDIUM holds; the old block appears only in the re-pin History line."
+  claims: "602230c2d6ffc1dbf6b5550d2d325fa81d62b248d5d36a46f8440f99cc46d2b3"
 related: []
 ---
 
@@ -183,7 +190,7 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires signatures.length
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Ruled out: The DVN itself holds no funds.
 - Ruled out: Not upgradeable; no proxy.
 - Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 nine applications with six owners name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. The checks show 0x40907540, 0xddd0050d, 0xf58f19be. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.
@@ -194,3 +201,4 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires signatures.length
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. Rating unchanged.
+- 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
