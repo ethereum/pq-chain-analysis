@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Give the proposer and canceller roles to a multisig that checks post-quantum signatures, then revoke this one."
+action: "Give its roles to a post-quantum multisig, revoke this one, and move the admin role of the timelock from its plain key to such an account."
 evidence_level: executed
 checks:
 - id: recover
@@ -177,6 +177,37 @@ checks:
   is: 1
   says: "how many operations the multisig has run"
   for: [notes]
+- id: "admin-plain"
+  code: "0x05479b4a3271940d91534abbc5c985c8d17073d3"
+  is: empty
+  says: "the timelock's admin is an account with no code, one ECDSA key"
+  for: [action, notes]
+- id: "admin-key"
+  nonce: "0x05479b4a3271940d91534abbc5c985c8d17073d3"
+  min: 69
+  says: "it has sent transactions, so its public key is known"
+  for: [action, notes]
+- id: "admin-regrants"
+  call: "0x2627ddac622662d0a757c25421ffd4c5abcced28"
+  data: "0x2f2ff15da1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d000000000000000000000000cccccccccccccccccccccccccccccccccccccccc"
+  from: "0x05479b4a3271940d91534abbc5c985c8d17073d3"
+  is: "0x"
+  says: "by one call it can give the bypasser role to any account, so a forger with its key needs no multisig"
+  for: [action, notes]
+- id: "admin-moves"
+  call: "0x2627ddac622662d0a757c25421ffd4c5abcced28"
+  data: "0x2f2ff15da49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775000000000000000000000000cccccccccccccccccccccccccccccccccccccccc"
+  from: "0x05479b4a3271940d91534abbc5c985c8d17073d3"
+  is: "0x"
+  says: "it can give the admin role to another account"
+  for: [action, notes]
+- id: "admin-leaves"
+  call: "0x2627ddac622662d0a757c25421ffd4c5abcced28"
+  data: "0x36568abea49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c2177500000000000000000000000005479b4a3271940d91534abbc5c985c8d17073d3"
+  from: "0x05479b4a3271940d91534abbc5c985c8d17073d3"
+  is: "0x"
+  says: "and give up its own"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -189,6 +220,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setRoot recovers ECDSA only; the test-key root passes and one key fewer is refused, and the role and delay checks hold at the block"
   claims: "2f801cc47512e51ef882b78a6a20482383a6c1e1904c55327fc847fc58575f11"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM kept: the action now also moves the timelock admin's plain key (admin-plain, admin-regrants, admin-moves, admin-leaves), as the 04:31 ruling asks."
+  claims: "b58c4ba56de07889a4b1ae8bcce127a00a180cd132bc6858598c100c4376b326"
 related: []
 ---
 
@@ -208,6 +245,8 @@ This multisig schedules a timelock's calls, run after 5 seconds, when its one si
 
 setRoot (ManyChainMultiSig.sol 195) checks the signers' ECDSA signatures over a Merkle root of calls that any account may submit; execute (340) runs them. Quorums: group 0 needs 1; group 1 needs 1 (parent 0). The least that passes is 1 signature, in group 1. At timelock 0x2627ddac622662d0a757c25421ffd4c5abcced28 the multisig is canceller and proposer. Its least delay is 5 seconds. A canceller can stop a scheduled call before it runs. Rated MEDIUM (exposure rubric) as one wallet: the fix is a new multisig that has to be deployed and given the role.
 
+The admin 0x05479b4a is itself a plain account. Whoever derives its one key can grant any role of the timelock, so replacing the multisig alone doesn't end the forgery (admin-regrants). The action therefore moves that role too (admin-moves, admin-leaves). The rating doesn't change: the same administration makes the whole fix. The timelock also administers itself, so its bypasser multisig 0x5112d3a9 can grant roles as well; it has its own card.
+
 ### Checks
 
 - eth_getCode at block 26,720,000: 9,795 bytes
@@ -225,3 +264,4 @@ setRoot (ManyChainMultiSig.sol 195) checks the signers' ECDSA signatures over a 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: judgment and checks written for #5795 from this wallet's own state.
 - 2026-12-27: confirmed for #5875 by skylenet: every check re-run at the block; a scan of role and ownership logs naming this wallet finds no role the card leaves out.
+- 2026-12-28: the action now also moves the timelock's admin role, a plain key that could grant the role back (the census's ruling of 04:31 UTC on #5908). Rating kept.

@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Give the reporter and guardian roles to post-quantum accounts, and check such a signature in the next adapter."
+action: "Give both roles to post-quantum accounts, revoke all present holders, and put post-quantum owners on the two admin Safes."
 evidence_level: source
 checks:
 - id: "threshold"
@@ -245,6 +245,104 @@ checks:
   is: "0x"
   says: "and take it from 0xa8d731c5"
   for: [justification, action, notes]
+- id: "guardian-aefb"
+  call: "0x05d911538a95d955376b589a666578cb046d3307"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x55435dd261a4b9b3364963f7738a7a662ad9c84396d64be3365284bb7f0a5041", "0xaefb371fd1709c7f72ec8ad6efa1a580bbd2ab44"]
+  is: true
+  says: "the Safe 0xaefb371f holds the guardian role too"
+  for: [justification, action, notes]
+- id: "reporter-aefb"
+  call: "0x05d911538a95d955376b589a666578cb046d3307"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x5ade8b8c7670b4a83071a21c72397e89c8ab5a5015ee1f0f64e87e849f75553a", "0xaefb371fd1709c7f72ec8ad6efa1a580bbd2ab44"]
+  is: true
+  says: "the Safe 0xaefb371f holds the reporter role too"
+  for: [justification, action, notes]
+- id: "guardian-grants"
+  logs: "0x05d911538a95d955376b589a666578cb046d3307"
+  topic: "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d"
+  topics: ["0x55435dd261a4b9b3364963f7738a7a662ad9c84396d64be3365284bb7f0a5041"]
+  from: 25802758
+  to: 26700000
+  count: 3
+  says: "the guardian role was granted three times since the deployment, so the three holders named are all"
+  for: [action, notes]
+- id: "reporter-grants"
+  logs: "0x05d911538a95d955376b589a666578cb046d3307"
+  topic: "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d"
+  topics: ["0x5ade8b8c7670b4a83071a21c72397e89c8ab5a5015ee1f0f64e87e849f75553a"]
+  from: 25802758
+  to: 26700000
+  count: 3
+  says: "the reporter role was granted three times since the deployment, so the three holders named are all"
+  for: [action, notes]
+- id: "grant-guardian"
+  call: "0x05d911538a95d955376b589a666578cb046d3307"
+  data: "0x2f2ff15d55435dd261a4b9b3364963f7738a7a662ad9c84396d64be3365284bb7f0a5041000000000000000000000000cccccccccccccccccccccccccccccccccccccccc"
+  from: "0x8795c32b32664f96a5e87e5b5e199f847c2373be"
+  is: "0x"
+  says: "the admin Safe can give the guardian role to a new account"
+  for: [justification, action, notes]
+- id: "revoke-guardian-a8d7"
+  call: "0x05d911538a95d955376b589a666578cb046d3307"
+  data: "0xd547741f55435dd261a4b9b3364963f7738a7a662ad9c84396d64be3365284bb7f0a5041000000000000000000000000a8d731c5367db90bd481ba0476fd196100bc72c8"
+  from: "0x8795c32b32664f96a5e87e5b5e199f847c2373be"
+  is: "0x"
+  says: "the admin Safe can take the guardian role from 0xa8d731c5"
+  for: [action, notes]
+- id: "revoke-guardian-d373"
+  call: "0x05d911538a95d955376b589a666578cb046d3307"
+  data: "0xd547741f55435dd261a4b9b3364963f7738a7a662ad9c84396d64be3365284bb7f0a5041000000000000000000000000d373f360c5b46eeb8784376fca397d1cba2cfbdc"
+  from: "0x8795c32b32664f96a5e87e5b5e199f847c2373be"
+  is: "0x"
+  says: "the admin Safe can take the guardian role from 0xd373f360"
+  for: [action, notes]
+- id: "revoke-guardian-aefb"
+  call: "0x05d911538a95d955376b589a666578cb046d3307"
+  data: "0xd547741f55435dd261a4b9b3364963f7738a7a662ad9c84396d64be3365284bb7f0a5041000000000000000000000000aefb371fd1709c7f72ec8ad6efa1a580bbd2ab44"
+  from: "0x8795c32b32664f96a5e87e5b5e199f847c2373be"
+  is: "0x"
+  says: "the admin Safe can take the guardian role from the Safe 0xaefb371f"
+  for: [action, notes]
+- id: "revoke-reporter-8795"
+  call: "0x05d911538a95d955376b589a666578cb046d3307"
+  data: "0xd547741f5ade8b8c7670b4a83071a21c72397e89c8ab5a5015ee1f0f64e87e849f75553a0000000000000000000000008795c32b32664f96a5e87e5b5e199f847c2373be"
+  from: "0x8795c32b32664f96a5e87e5b5e199f847c2373be"
+  is: "0x"
+  says: "the admin Safe can take the reporter role from the Safe 0x8795c32b"
+  for: [action, notes]
+- id: "revoke-reporter-aefb"
+  call: "0x05d911538a95d955376b589a666578cb046d3307"
+  data: "0xd547741f5ade8b8c7670b4a83071a21c72397e89c8ab5a5015ee1f0f64e87e849f75553a000000000000000000000000aefb371fd1709c7f72ec8ad6efa1a580bbd2ab44"
+  from: "0x8795c32b32664f96a5e87e5b5e199f847c2373be"
+  is: "0x"
+  says: "the admin Safe can take the reporter role from the Safe 0xaefb371f"
+  for: [action, notes]
+- id: "safe-8795-owners"
+  call: "0x8795c32b32664f96a5e87e5b5e199f847c2373be"
+  fn: "getOwners()(address[])"
+  is: ["0xd373f360c5b46eeb8784376fca397d1cba2cfbdc", "0xa8d731c5367db90bd481ba0476fd196100bc72c8", "0x118750142e8291270ab31aae367cbbbf9275c2e4"]
+  says: "the owners of the Safe 0x8795c32b: both guardian keys and one more"
+  for: [action, notes]
+- id: "safe-8795-threshold"
+  call: "0x8795c32b32664f96a5e87e5b5e199f847c2373be"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "that Safe needs two of them"
+  for: [action, notes]
+- id: "safe-aefb-owners"
+  call: "0xaefb371fd1709c7f72ec8ad6efa1a580bbd2ab44"
+  fn: "getOwners()(address[])"
+  is: ["0xa8d731c5367db90bd481ba0476fd196100bc72c8", "0x118750142e8291270ab31aae367cbbbf9275c2e4", "0xd373f360c5b46eeb8784376fca397d1cba2cfbdc"]
+  says: "the owners of the Safe 0xaefb371f: both guardian keys and one more"
+  for: [action, notes]
+- id: "safe-aefb-threshold"
+  call: "0xaefb371fd1709c7f72ec8ad6efa1a580bbd2ab44"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "that Safe needs two of them"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -263,6 +361,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: one account holds guardian and reporter roles (one-key-*), but the vault books values only via roles it lacks (vault-harvest, vault-setnav); the admin Safe regrants in one call"
   claims: "9d6aae6971571b79b2bfdad0368df1dd000d7311ed7fcbe1b9b50a685b295e40"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW: three grants per role match the named holders (guardian-grants, reporter-grants); the admin Safe revokes each, and the Safes' owners, guardian keys, move too."
+  claims: "408dd728a735a7cbbc9f8bd6d667b364a45632f2199e66db7b41eb8e60167e7e"
 related:
 - contract-05d91153-rotate-signer-before-migrating
 ---
@@ -280,7 +384,7 @@ This adapter of the XAUSD vault records a value its reporter sends. A change abo
 
 ### Mechanism
 
-setNav (MpcStrategyAdapter.sol 156-175, selector 0xd6764631) first requires the caller to hold NAV_REPORTER_ROLE (role hash copied from code offset 0x17c8, compared at 0x375-0x398). If the stored value (slot 5) is zero, or the change is at most 200/10000 of it (0x42e-0x456), the value is stored with no signature. Otherwise the deadline must be in the future, an EIP-712 digest is built over the new value, the old value, the deadline and a counter (slot 7, typehash pushed at 0x462), the 65-byte signature is recovered through the precompile with all remaining gas (60015afa at 0x1752), and the recovered address must hold GUARDIAN_ROLE (hash copied from 0x17e8, checked at 0x53a-0x56a). All roles have DEFAULT_ADMIN_ROLE as admin, held by two Safe 1.4.1 multisigs (2 of 3) at 0x8795c32b and 0xaefb371f; both list the guardian key 0xd373f360 among their owners. The guardian 0xd373f360 is an EOA with 131 transactions. The account 0xa8d731c5 (EIP-7702 delegated) holds both roles, so its one key sends and signs a report: with a test key as guardian, a call from it records 145,754 USDT over 72,877. The vault's harvest and setNav are open only to its own strategy and reporter roles, which that account lacks. Rated LOW (exposure rubric): one team's Safes replace the account in both roles, and a new holder can be a post-quantum account. The path is live at the block: a value is stored, so a change above 2% takes the signature branch, and both guardian keys hold their role.
+setNav (MpcStrategyAdapter.sol 156-175, selector 0xd6764631) first requires the caller to hold NAV_REPORTER_ROLE. If the stored value (slot 5) is zero, or the change is at most 200/10000 of it (0x42e-0x456), the value is stored with no signature. Otherwise the deadline must be in the future, an EIP-712 digest is built over the new value, the old value, the deadline and a counter (slot 7, typehash pushed at 0x462), the 65-byte signature is recovered through the precompile with all remaining gas (60015afa at 0x1752), and the recovered address must hold GUARDIAN_ROLE. All roles have DEFAULT_ADMIN_ROLE as admin, held by two Safe 1.4.1 multisigs (2 of 3) at 0x8795c32b and 0xaefb371f. Guardians: 0xd373f360 (an EOA), 0xa8d731c5 and the Safe 0xaefb371f, whose own signature this check cannot take. Reporters: 0xa8d731c5 and both Safes. The account 0xa8d731c5 (EIP-7702 delegated) holds both roles, so its one key sends and signs a report: with a test key as guardian, a call from it records 145,754 USDT over 72,877. The vault's harvest and setNav are open only to its own strategy and reporter roles, which that account lacks. Rated LOW (exposure rubric): one team's Safes can give both roles to post-quantum accounts and revoke all present holders. Both guardian keys are also owners of both Safes, so whoever forges the two can undo that: the Safes need new owners too, before those keys can be forged. The path is live at the block: a value is stored, so a change above 2% takes the signature branch, and both guardian keys hold their role.
 
 ### Checks
 
@@ -299,3 +403,4 @@ setNav (MpcStrategyAdapter.sol 156-175, selector 0xd6764631) first requires the 
 
 - 2026-12-24: confirmed by a second reader: its source is now verified and matches the bytecode reading; the stored value, the guardian and the admin Safes read at the block; LOW kept (exposure rubric, step 3: the signature is a second check on a report only the reporter sends).
 - 2026-12-28: reason corrected for #5908: the reporter's account was called a second lock, but one ECDSA account holds both roles; LOW kept, since the admin Safes can replace it by a call and the vault books nothing on it alone.
+- 2026-12-28: the card missed a holder of both roles, the Safe 0xaefb371f, and its fix left the old holders in place (#5908); LOW kept.
