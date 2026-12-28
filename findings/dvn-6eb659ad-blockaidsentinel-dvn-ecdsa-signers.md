@@ -184,12 +184,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-read here: OmniCounter is the only application whose settings name it, with LayerZero Labs; it holds no token and only counts messages; its owner's setConfig drops this verifier, others are refused."
   claims: "86734c6c73bb1b7c7aa1bb154be1f16f18a247217f5f8945df5d835411a81933"
-- who: "CPerezz:census-01a28342-StampE, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows by design (immutable verifier; its readers' owners must switch, nothing to switch to); the justification leans on no balance or use, and all 18 checks pass at 26,700,000."
-  claims: "83f5cb1b71ff424251dcae4df752dca5ba010b00d93ef5da0ee66fbef7e26f1f"
 related: []
 ---
 
