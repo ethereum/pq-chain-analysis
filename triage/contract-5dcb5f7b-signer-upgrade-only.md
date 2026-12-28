@@ -188,7 +188,7 @@ A bridge pays out of its vault, 853,646 USDT among other tokens, only when this 
 
 ### Mechanism
 
-The proxy runs implementation 0x7579…a087, unverified. Its dispatcher has the selectors of MystenLabs' BridgeCommittee (verifySignatures, updateBlocklistWithSignatures, upgradeWithSignatures with the bridge Message struct, committeeStake, committeeIndex, blocklist, config, initialize, initializeConfig, upgradeToAndCall), so that open source is the lead for the logic. verifySignatures recovers each signature with ECDSA.tryRecover, refuses a blocklisted signer or one with no stake, and sums stake against the message's required stake. The bridge at 0xa5b1…e768 names this address as its committee. Members are set only by initialize, which is locked (initializer slot is 1); updateBlocklistWithSignatures only blocks or unblocks members; a new key needs upgradeWithSignatures, signed by the committee, which installs new code. Under EIP-8151 a member whose account has real code recovers nothing, so its signature makes the whole set revert until it is left out; enough such members stop transfers. Relayers bring the members' signatures, and users of the bridge lose when too few count. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Like bridgeimplementation-3ee18b22, rated HIGH: users' funds would lock for good, and only an upgrade the members sign first prevents it.
+The proxy runs implementation 0x7579…a087, unverified. Its dispatcher has the selectors of MystenLabs' BridgeCommittee (verifySignatures, updateBlocklistWithSignatures, upgradeWithSignatures with the bridge Message struct, committeeStake, committeeIndex, blocklist, config, initialize, initializeConfig, upgradeToAndCall), so that open source is the lead for the logic. verifySignatures recovers each signature with ECDSA.tryRecover, refuses a blocklisted signer or one with no stake, and sums stake against the message's required stake. The bridge at 0xa5b1…e768 names this address as its committee. Members are set only by initialize, which is locked (initializer slot is 1); updateBlocklistWithSignatures only blocks or unblocks members; a new key needs upgradeWithSignatures, signed by the committee, which installs new code. Under EIP-8151 a member whose account has real code recovers nothing, so its signature makes the whole set revert until it is left out; enough such members stop transfers. Relayers bring the members' signatures, and users of the bridge lose when too few count. Unfixed: third-party. Like bridgeimplementation-3ee18b22, rated HIGH: users' funds would lock for good, and only an upgrade the members sign first prevents it.
 
 ### Checks
 
@@ -199,13 +199,11 @@ The proxy runs implementation 0x7579…a087, unverified. Its dispatcher has the 
 - Ruled out: the replay of 0xdf403e8225d6c97e71884bbc98af9da53304f458d045df55a84d1230d10dd9db fails under EIP-8151 alone; it is a call to the bridge 0xa5b1…e768 with a gas limit of 409,446, so a sender-gas-limits card belongs to that bridge, not here.
 - Ruled out: the members seen in recent recoveries (0x06a3…9c32, 0x000d…7bf0, 0x1f58…20f8) have no code, hold stake (1,000, 921, 1,000) and are not blocklisted at the block.
 - Ruled out: the official Sui bridge 0xda3b…92fd names another committee (0xee2d…416f), not this address.
-
-### Questions
-
-- Which team runs the bridge at 0xa5b1f063134d75fa1a292d3a60eb81fc6f51e768 and this committee? Its code matches the Sui bridge's, but the Sui documentation names another bridge address.
+- Not established: which team runs this bridge and committee. The code uses Sui's message prefix, but Sui's documentation names another bridge. It does not change the rating.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: the open questions were answered or stated as not established, so the card can be confirmed (#6034).

@@ -270,13 +270,11 @@ cancelOrder(uint256,bytes) 0x0e326069 (0x1fcf) recovers an EIP-712 signature ove
 - The deployer's other contract 0x39b271dc has the same signer and no escrow: it only swaps.
 - Ruled out: the pause switch (isBricked) as an exit: while it is on, a cancel reverts too.
 - Ruled out: a fixed gas amount (the recovery passes GAS), and an ERC-1271 path: no call to the signer before the comparison.
-
-### Questions
-
-- Which team runs this contract and holds the signer key 0x302c486f? The code is unverified and names nobody.
+- Not established: which team runs this contract and holds the signer key 0x302c486f. The code is unverified and names nobody. It does not change the rating.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: #6011: decompiled with its escrow; who can release an order is settled. Moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL.
+- 2026-12-28: the open questions were answered or stated as not established, so the card can be confirmed (#6034).

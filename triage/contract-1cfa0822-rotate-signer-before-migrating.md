@@ -453,10 +453,7 @@ Unverified verifier, read from the bytecode; the exchange 0xe6e46bc4 (OLinxExcha
 - Ruled out: ERC-1271 for signers with code: no 0x1626ba7e or 0x20c13b0b in the code; the one other STATICCALL is to the exchange.
 - Ruled out: a fixed gas amount: the ecrecover call forwards all gas (PUSH1 1 GAS STATICCALL).
 - Ruled out: an unused implementation: the code is the address's own (not a proxy) and 1 call came in the 90 days to the block.
-
-### Questions
-
-- Who holds the four validator keys? None has sent a transaction (nonce 0); the chain says no more (the deployer 0x364f2f91… and the exchange's admin are other accounts). It does not change the rating.
+- Not established: who holds the four validator keys. None has sent a transaction, and the deployer and the exchange's admin are other accounts. It does not change the rating.
 
 ### History
 
@@ -464,3 +461,4 @@ Unverified verifier, read from the bytecode; the exchange 0xe6e46bc4 (OLinxExcha
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: who sends the signed call, and so who loses when it is refused, isn't established (the census on #6011).
 - 2026-12-28: #6112: INFORMATIONAL to CRITICAL (step 3, 'Signers who replace their own keys'): a refused message locks a taker's payment for good, only the current set's own quorum can replace the set, and the exchange can't change its verifier; unfixed: third-party.
+- 2026-12-28: the open questions were answered or stated as not established, so the card can be confirmed (#6034).
