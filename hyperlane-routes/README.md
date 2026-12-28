@@ -1,0 +1,38 @@
+# Which contracts rely on 104 Hyperlane modules (block 26,700,000)
+
+The record behind the contract counts on the Hyperlane cards of #6071. `routes.tsv` has one line for each contract and
+module: 2,512 lines for 95 of the 104 modules and 585 contracts. No contract was found for the other nine modules.
+
+| Column | What it says |
+|---|---|
+| `chains it is stuck for` | Origin chains (Hyperlane domains) from which the contract gets no message once every validator of the module is gone |
+| `chains with another way` | Origin chains for which other validators can still pass a message |
+| `releases_usd`, `unpriced` | What one message can pay out: priced tokens in dollars, and tokens without a price. `not read` marks a contract not read for tokens |
+| `who can switch`, `account` | How the contract can get another module (its own setting, an upgrade, another call) and by whom; `nobody` when no way was found |
+
+## How the contracts were found
+
+1. **Used contracts:** every address that had used one of Ethereum's 33 Hyperlane Mailboxes up to the block, 699 in all.
+2. **Contracts no message had reached:** every contract with a Mailbox's address in its deployed code or in a storage
+   slot (2,609, blocks 15,500,000 to 26,700,000, all 33 Mailboxes), and every EIP-1967 proxy of such a contract (675,
+   the two main Mailboxes). 318 that weren't in the first list name a module or serve a chain.
+
+Each contract's module was read with `interchainSecurityModule()`, or the Mailbox's default when it names none, and
+followed through routing and aggregation modules for each chain in `domains()`, for a small and a large amount. The
+second search added 186 contracts that reach one of the 104 modules; 18 of them hold or pay out tokens.
+
+## Coins whose module nobody can switch
+
+Eleven coins of one launchpad (deployer `0x72b3288863ba7d39b329667baa4878a19d4db9f7`, `CoinDeployer`) take their module
+from their deployer, which can set it once and has. Three older ones (deployer `0xee3b825351e4c1ae629bccdce5253c91768a99f3`)
+can still get another. A bridge transfer burns a coin on one chain and mints it on the other. No bridge transfer from or
+to Ethereum is on record for any of them at the block.
+
+`0x1e54ac569440fa442bfa569710b3e6d584055dad` holds its module as an immutable.
+
+## What this doesn't cover
+
+- EIP-1167 clones and beacon proxies that never got a message.
+- Contracts of the second search without `domains()` were tried for Base, Arbitrum One, OP Mainnet, BNB Chain and Solana only.
+- The labels in `who can switch` come from calls at the block for a contract's own setting. About 40 contracts with another
+  way were read by hand.
