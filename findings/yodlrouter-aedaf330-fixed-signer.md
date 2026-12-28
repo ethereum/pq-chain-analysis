@@ -2,7 +2,7 @@
 id: yodlrouter-aedaf330-fixed-signer
 format: 2
 title: YodlRouter rejects externally priced payments once its signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, payers lose a payment at an outside rate and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -111,6 +111,12 @@ reviews:
   note: 're-rated: YodlRouter: the constant RATE_VERIFIER is needed only for externally-fed payments; unconverted
     and Chainlink payments need no signature; the router holds WETH dust: a migration notice. Re-rated MEDIUM to
     INFORMATIONAL, PQ-17. Refuter agreed.'
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Constant RATE_VERIFIER on lines 18-19, codeless; only feed-priced payments revert, payers keep their tokens, other payments unaffected; INFORMATIONAL and third-party hold; all checks ok"
+  claims: "e5d06a87e9e5265ee2f8fc087f8210e95392ed1df11a4164d7d271764c623c61"
 related: []
 ---
 

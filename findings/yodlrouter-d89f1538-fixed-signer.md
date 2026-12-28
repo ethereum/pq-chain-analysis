@@ -2,7 +2,7 @@
 id: yodlrouter-d89f1538-fixed-signer
 format: 2
 title: Yodl router's fixed rate signer must keep a plain account to keep rates valid
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, payers lose a payment at an outside rate and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -150,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: signed-rate claim settled by source: verifyRateSignature compares plain ecrecover output with constant RATE_VERIFIER (no setter, no ERC-1271); PQ-17 fits a fixed operator key"
   claims: "e3dbc9a9de7518a1a2bd20acd99e7a0b90d9fc554924633ab5611a18b28bf70b"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only payments at an external-feed rate fail; Chainlink and unconverted payments need no signature; sweep sends any balance to the fee treasury; constant signer, so third-party."
+  claims: "a59b1dff0b6231a4f149b9e24987a4c346a14f0ea7ab7508aca8c13fb93abb01"
 related: []
 ---
 

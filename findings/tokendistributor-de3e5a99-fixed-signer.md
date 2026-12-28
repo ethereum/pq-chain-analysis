@@ -2,7 +2,7 @@
 id: tokendistributor-de3e5a99-fixed-signer
 format: 2
 title: GTC claims stop if the fixed claim signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: TokenDistributor (verified): claimTokens pays GTC only for a signature recovered by ECDSA to an immutable signer 0x2a86...96f7 (no code, nonce 0), no setter, proxy or owner. Holds 0 GTC, so dormant..."
   claims: "f626a1c710263a76add6fadc312d3133c9aa0f7f50a3d656fb84aa1c50564023"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Immutable signer read by call, codeless; holds no GTC, and anyone can send unclaimed GTC to the timelock (transferUnclaimed), so no claimant deposit sits behind it; INFORMATIONAL and third-party hold"
+  claims: "de600f130f4cdb79421fd71fbc1ebc153e94e3f9fc30b0b30395e3a741732631"
 related: []
 ---
 

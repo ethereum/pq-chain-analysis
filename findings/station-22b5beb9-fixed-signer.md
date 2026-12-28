@@ -2,7 +2,7 @@
 id: station-22b5beb9-fixed-signer
 format: 2
 title: Station Callisto-6 sale stops if its fixed signing key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the purchase and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -147,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buy requires ecrecover == signer (Station.sol:52,147), signer set only in constructor (:30); at the block signer has no code, saleIsActive true, sold 223 of 9000"
   claims: "2098c89ddf13a44f94776cb758a1eabeaf4a78072f45bda516eb65f69d639f17"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only the 0.08 ETH purchase is lost; payments are forwarded in the same call and 0 ETH is held; the signer is constructor-set with no setter, so third-party holds."
+  claims: "1fa8c27f16a8e4df4aa4ce2790a82eebbc603f878c9856882237c1c21856f0d6"
 related: []
 ---
 

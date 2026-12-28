@@ -2,7 +2,7 @@
 id: superbridgeproxy-1d286734-signer-upgrade-only
 format: 2
 title: Superbridge router stops relaying calls if its signer account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, bridge users lose the bridge call and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -211,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Superbridge TransparentUpgradeableProxy running SuperbridgeProxy 0xcec3...68ec: callErc20 and callEth require ECDSA.recover to equal 0xD410...ca3d, hard-coded in a pure function, no ERC-1271. Only ..."
   claims: "2eed6771c0601893192b37785cfea7c6feb6c6994cc2e05968766391a58582c2"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bridge calls need a code-constant signer, replaced only by the ProxyAdmin owner's upgrade; tokens are pulled in the same call (pull ok), so nothing sits behind it"
+  claims: "9f7348f10fc5e3591649e9eb75739eddaa2a7e57d5549d999951332644af770b"
 related: []
 ---
 

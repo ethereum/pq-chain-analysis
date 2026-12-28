@@ -2,7 +2,7 @@
 id: rwtransferv2-b1fbe620-fixed-signer
 format: 2
 title: 'Remarkable Women sale: its fixed whitelist signer must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the purchase and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -211,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whitelist purchase requires constant 0x8430..2aa5; paused, owner live; line 3 names House Of First"
   claims: "86f8d5b8d6b9dd449ee10198b609729b23b03d2c312ea37d7399c1c8bf57be41"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Whitelist purchase needs a constant signer; sale paused, owner reopens; contract holds 0 ETH and all 28 sold NFTs were delivered; only a purchase is refused"
+  claims: "12669d756c40ab80639301afeae1d766c47e929ef16988995130f947304ebd3a"
 related: [giraffles-eab0992b-fixed-signer]
 ---
 

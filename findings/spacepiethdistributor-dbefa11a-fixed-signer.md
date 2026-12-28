@@ -2,7 +2,7 @@
 id: spacepiethdistributor-dbefa11a-fixed-signer
 format: 2
 title: Token claims stop if the fixed signer's account moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim recovers with ECDSA against the immutable signer; withdraw is owner-only with no signature; the owner has 16 transactions and the contract holds 0 tokens"
   claims: "f7d732a8b9647956837365ca17e71b7c31ba9a77df91f5acd4928bc0b65dfe1d"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A claim is a free airdrop of the owner's own tokens, a refused act; the owner (live, nonce 16) withdraws the balance without a signature; the signer is immutable; all 12 checks pass."
+  claims: "4f7ef45aaa78aa931b95b5e6d196cd970717af09ec12c95d29b2bfd0165f14c1"
 related: []
 ---
 
