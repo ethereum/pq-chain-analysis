@@ -124,6 +124,19 @@ checks:
   ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
   says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
   for: [notes]
+- id: mint-locked
+  call: "0xc6199ec2ab82ef96764499b7b8ccc0c823a1848f"
+  fn: getCurrentPhase()(uint8)
+  is: 0
+  says: "the sale phase is Locked at the block, so mint is closed"
+  for: [notes]
+- id: mint-reopen
+  source: "0xc6199ec2ab82ef96764499b7b8ccc0c823a1848f"
+  file: contracts/VoxelVilleAvatars.sol
+  line: 60
+  has: "function setSalePhase(SalePhase salePhase) public onlyOwner {"
+  says: "only the owner can open mint again"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -161,7 +174,7 @@ _isVerifiedCoupon (contracts/VoxelVilleAvatars.sol, line 170) recovers a signer 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- The signed function can still run: airdropMint, the only function that takes a coupon, has no flag, window or pause. 9,321 of 9,999 tokens are left, and an account can take what its coupon says. With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- A signed function can still run: airdropMint has no flag, window or pause. mint, the other function that takes a coupon, is closed at the block: the phase is Locked, and only the owner can open it (setSalePhase). 9,321 of 9,999 tokens are left, and an account can take what its coupon says. With the signature test answered as the signer would, a call passes at the block (check `full-run`).
 - The contract last recovered a signature on record on 2022-05-31, recovering 0x96bf…00ca; 2 transactions called the address in the 90 days before the block.
 
 ### History
