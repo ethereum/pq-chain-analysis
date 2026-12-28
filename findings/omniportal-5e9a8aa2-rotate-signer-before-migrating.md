@@ -2,7 +2,7 @@
 id: omniportal-5e9a8aa2-rotate-signer-before-migrating
 format: 2
 title: 'Money bridged through Omni''s portal locks if its validators take real code'
-status: candidate
+status: confirmed
 severity: HIGH
 justification: 'Users can''t make a validator vouch; past a third of the power, messages stop until the proxy admin''s owner upgrades.'
 category: migration-notice
@@ -304,6 +304,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the portal recovers validator signatures with ECDSA and needs over two thirds of power (ecdsa, power, quorum); new sets come only from signed consensus messages (addvs, syscall)"
   claims: "7e337f5fc0080b81acc9b5bf0b5c509f71c92eede3e3379cfdfff3a6fada3445"
+- who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: >2/3 quorum via ECDSA.recover; >1/3 migrating blocks messages and set updates; live proxy admin owner can upgradeTo; HIGH."
+  claims: "f53e3ed9d23e458dca4456510d4e3fe1be8c9c3582c70ab6e4d47b50e4a195ab"
 related: []
 ---
 

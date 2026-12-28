@@ -2,7 +2,7 @@
 id: contract-09beeedf-rotate-signer-before-migrating
 format: 2
 title: "Users' tokens stay locked if two of this bridge's validators take real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Users' deposits would be locked for good: a payout and a new validator set both need the same validators to sign."
 category: migration-notice
@@ -212,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Gravity-fork bytecode with the 2/3 power threshold, signed batch and valset functions and no ERC-1271; the valset has been rotated (nonce 80), so updateValset replaces validators; validators have no code"
   claims: "0eb711e195fd83066e8ab07c7b91617e2f39bedff674a20c01cf2076af4b4eed"
+- who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2/3 power threshold is ~3 of 4; admin Safe withdrawToken is admin-only; no proxy/updater; CRITICAL."
+  claims: "ede93ed31174ffd4d6a9a8605b4377522f54925ffcd6ee246f6d8d872dbe155e"
 related: []
 ---
 

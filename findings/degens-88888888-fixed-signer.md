@@ -2,7 +2,7 @@
 id: degens-88888888-fixed-signer
 format: 2
 title: 'Bettors lose winnings if a match''s graders take real code'
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'If too many graders take real code, winners get only the cancel price; they can''t make one vouch and none can change.'
 category: migration-notice
@@ -177,6 +177,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim requires ecrecover == graders[i] fixed in matchId (Degens.sol 347, 365-366) and the quorum (372); recoverFunds (399-417) settles only at cancelPrice after recoveryTime"
   claims: "4c29ff9b322e9dc77eb7c6c0e059c1d39d0a44d395aed1ab13d20081e5e7973a"
+- who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Graders fixed in matchId; recoverFunds settles at cancel price so winners lose the remainder; no owner/upgrade; DAI 39,681.57; CRITICAL."
+  claims: "a04ff1b8d13bcfccc063862db8699297acdf17ec05e5515e459428a4156fb633"
 related: []
 ---
 
