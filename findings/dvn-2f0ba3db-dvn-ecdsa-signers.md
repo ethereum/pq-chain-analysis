@@ -219,5 +219,4 @@ MultiSig.verifySignatures (lines 93-112) requires _signatures.length == quorum*6
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. MEDIUM to LOW: no application relies on it.
 - 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
 - 2026-12-28: LOW to MEDIUM: an unused verifier is rated by design, its fix a setting by whoever would require it, with nothing post-quantum to switch to (the census ruling on #5863); checks added that no default receive setting names it.
-- 2026-12-28: an application's read setting lists it as one of two optional verifiers beside a required one (parithosh, #5937): notes corrected, rating unchanged.
-- 2026-12-28: the action now asks each application to switch, since one lists this verifier (#6032).
+- 2026-12-28: an application's read setting lists it as one of two optional verifiers beside a required one (parithosh, #5937): notes and action corrected, rating unchanged.
