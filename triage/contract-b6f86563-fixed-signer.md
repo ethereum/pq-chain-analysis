@@ -34,6 +34,17 @@ unfixed: third-party
 action: "Before the validator moves to real code, warn holders to bring their coins home and stop sending them."
 evidence_level: source
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xb6f86563ffb3eafe60421f503c7e60766d960374']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/a1fcd51bcb1eaa72a80526e87ab157d94b43aac9/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
 - id: path-route-ism
   call: "0x4ec37b685e812fc7732554587d68564b0ab34698"
   data: "0xde523cf3"
