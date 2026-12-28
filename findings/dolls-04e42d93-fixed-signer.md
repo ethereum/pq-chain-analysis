@@ -2,7 +2,7 @@
 id: dolls-04e42d93-fixed-signer
 format: 2
 title: KLLD Dolls fixed ticket signer stops counting if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, holders lose the signed mint or rebuild and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -174,6 +174,12 @@ reviews:
     mint, free tickets after the presale and the owner''s drain need no signature. If the signer''s account takes
     real code only the signed tickets stop. Re-rated MEDIUM to INFORMATIONAL, PQ-17, liveness. Refuter agreed with
     no objection.'
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Constant ticket_signer in source (address in check, codeless); mints and deconstruct/reconstruct only, no funds behind the signature; 0.53 ETH is the owner's by drain; INFORMATIONAL holds"
+  claims: "8eeb02457e6a96e39fba46772f09403c90cfca84fafa31599551f7efcfde3697"
 related: []
 ---
 

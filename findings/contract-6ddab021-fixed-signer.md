@@ -2,7 +2,7 @@
 id: contract-6ddab021-fixed-signer
 format: 2
 title: RFQ pool's trades stop once its fixed quoting key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, takers lose the trade and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -195,6 +195,12 @@ reviews:
     The owner Safe still withdraws the inventory directly. Re-rated MEDIUM to INFORMATIONAL, PQ-17. The refuter
     objected that escape also accepts the slot-10 address; the reader cut escape from the card and corrected the
     notes.'
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only taker trades stop; the pool's inventory is the operator's own and the owner Safe withdraws it directly; the quoting key is a constant, so third-party."
+  claims: "b545f5a2344387a76e829619e173f6d32311094f4a444451e21b604f6182c274"
 related: []
 ---
 

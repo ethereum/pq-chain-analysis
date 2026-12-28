@@ -2,7 +2,7 @@
 id: contract-0bdbad7f-fixed-signer
 format: 2
 title: USDC and aDAI swaps stop if the desk's signing key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, swappers lose the swap and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -138,6 +138,12 @@ reviews:
   note: 're-rated: Unverified USDC/aDAI swap desk: both swaps need the fixed signer in slot 1 (no SSTORE in the
     runtime); the admin withdraws all held USDC without a signature: liveness. Re-rated MEDIUM to INFORMATIONAL,
     PQ-17. Refuter agreed.'
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; each swap pulls and pays in one call so nothing is held behind the signature, the admin withdraws the USDC unsigned; no ERC-1271 and no SSTORE, so third-party holds."
+  claims: "6db9d827974a53f3c5e9a9742ea21a0ac280a2b11fc3b251971cb2eb0cbb42cb"
 related: []
 ---
 

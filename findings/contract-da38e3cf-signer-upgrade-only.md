@@ -2,7 +2,7 @@
 id: contract-da38e3cf-signer-upgrade-only
 format: 2
 title: CRYPTO-GIRLS mint stops if its whitelist signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the mint and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mint 0x08dc9f42 requires the ECDSA-recovered signer to equal the code constant 0xa2f2\u202676ce (decompiled, bytecode checks); the sale is open; only a ProxyAdmin upgrade changes it"
   claims: "c9fcb82588a2b8dd13f666f661a9bf52a3d354437f846fd901e52c14a6d3df82"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed mint is a refused act; the signer is a constant, only the admin's upgrade replaces it, and that admin is a live account; the 0.12 ETH leaves by an unsigned withdraw; 16 checks pass."
+  claims: "d5a49255e36fc4c3b7a1b7ab38336af4b5af7d307b55b40d50b6e1e38922f6ee"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: gamechannel-aec1f783-fixed-signer
 format: 2
 title: Dicether game channel stops if its fixed server key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, players lose new games and their signed exit and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -333,6 +333,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team dicether rests on `domain`: GameChannel.sol lines 446-446: keccak256(\"Dicether\"),"
   claims: "20cab4d07cbb80dac1826173e65b20e2eba82aeb9d8cbc600fdea149f3e5c2be"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 30 checks ok, 'eip' is a skipped record. Game 5231's stake is held, but the player exits with no signature (userCancelActiveGame, then userForceGameEnd), so nothing is stranded."
+  claims: "7321c427d7cd688c824ef26cee897cc1e2ef64513fc106f151e763d898277671"
 related: []
 ---
 

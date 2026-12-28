@@ -2,7 +2,7 @@
 id: clipperverifiedcaravelexchange-e7b0ce05-fixed-signer
 format: 2
 title: Clipper old pool stops swaps if its fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, traders lose the swap, deposit or one-asset exit and can''t make it vouch.'
 category: migration-notice
@@ -174,6 +174,12 @@ reviews:
     fixed in code (the owner only adds assets); liquidity providers still exit unsigned through burnToWithdraw and
     unlockDeposit, pro rata to the pool token: liveness, whose users. Re-rated MEDIUM to INFORMATIONAL, PQ-17. The
     first refuter''s objection (whose) was applied by the author; a second round agreed.'
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 14 checks re-ran ok; swaps and deposits stop, but burnToWithdraw and unlock pay with no signature, so LP funds are not behind the signature; signer is an immutable."
+  claims: "1f7b4318ba4ee7750e0c080d3f24a0d720595e966bde79e52e191f5d7b55c9a4"
 related: []
 ---
 

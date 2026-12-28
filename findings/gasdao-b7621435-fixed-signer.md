@@ -2,7 +2,7 @@
 id: gasdao-b7621435-fixed-signer
 format: 2
 title: GasDAO airdrop claims stop if the claim signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose their airdrop share and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -115,6 +115,12 @@ reviews:
   note: 're-rated: GasDAO: airdrop claims need cSigner, set only in the constructor with no setter; no deadline,
     about 60% of the cap unminted, so claims stop if the signer takes code: a migration notice. Re-rated MEDIUM
     to INFORMATIONAL, PQ-17. Refuter agreed.'
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; claim mints an airdrop share, the contract holds no ETH and has no owner, so no funds sit behind the signature; claimants cannot make cSigner vouch."
+  claims: "654ab9e145fed234c9003387afacf48a1a875c452079857a0a9b1721dd3d1e93"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: dwagon-6fe75a86-fixed-signer
 format: 2
 title: Dwagon mint signers lock free and allowlist mints if they take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If a mint key takes real code, buyers with its passes lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source confirms both mint signers are private, set only in the constructor and compared with the ECDSA-recovered address, so a signer taking real code stops that mint; owner can setStep back; INFORMATIONAL PQ-17 fits."
   claims: "14a85f943b0f05e4404099a3d1c490998b62895aca745f2ff465d2c6c93bd5bb"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only the free and allowlist signed mints stop (public sale is open); proceeds exit by the owner's withdraw; both signers are constructor-fixed, so third-party."
+  claims: "b1c4bda0ae5632904f9ba65c14e62d5764e8a2c10b91a5b9ecbd99676a5942d0"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: era-7692369a-fixed-signer
 format: 2
 title: ERA allowlist mints end for good if its signer key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the allowlist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkValidity: ECDSA vs signer written only in constructor; state stated: allowlistMintActive false, owner can switch on, 3,000 of 6,000 minted"
   claims: "557bea68fe4bc78395ea6bb03f9537418df275d8cff121c4c9bf072ebd0a6742"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Allowlist mint needs the constructor-set signer; off at the block, owner reopens; no ERC-1271; no funds held behind the signature"
+  claims: "facad2168c7d07fd35edfa2f8973467ac4bef18ae0c788af6466f5f249890a1a"
 related: []
 ---
 

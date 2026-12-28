@@ -2,7 +2,7 @@
 id: contract-2587cfa0-signer-upgrade-only
 format: 2
 title: Denver NFT signed mints stop if the signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the mint and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -220,6 +220,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show ecrecover vs slot 0x12e (written only by initialize, which reverts); window ended 2022-12-29, owner can reopen via 0x264a2f79; sims confirm dormant."
   claims: "3776fd5465bdcfec55768e3254547090e95f8a6577ca5f58832abc5bbdce7032"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer read from slot 0x12e; window ended and the owner can reopen (checked); ProxyAdmin owner is the plain-account owner; only the mint stops, owner withdraws sales; INFORMATIONAL holds"
+  claims: "0d4fe8cd7e95dd09205f034a6cf5d6b4a163837e29bbcadb2ae883f85681665b"
 related: []
 ---
 

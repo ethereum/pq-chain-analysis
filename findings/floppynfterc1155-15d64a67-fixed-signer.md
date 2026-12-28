@@ -2,7 +2,7 @@
 id: floppynfterc1155-15d64a67-fixed-signer
 format: 2
 title: Floppy NFT mints stop if the fixed mint signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -146,6 +146,12 @@ reviews:
   note: 're-rated: FloppyNFTERC1155: the mint signer is written into the code, so minting stops in the five open
     collections if its account takes code; the live owner can close those sales first: a migration notice. Re-rated
     MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five open mints need a constant SIGNER, no setter; owner only toggles sales; the refused act is a mint, nothing held behind it"
+  claims: "3409e5ec4fddd127a6354cc5acb1b567ca6b3b07f154a5bd3a3a6b8d77cc53f7"
 related: []
 ---
 

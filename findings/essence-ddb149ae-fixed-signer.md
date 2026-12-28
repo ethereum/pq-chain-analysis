@@ -2,7 +2,7 @@
 id: essence-ddb149ae-fixed-signer
 format: 2
 title: ESSENCE claims stop if its fixed signing key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -349,6 +349,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claims recover with ECDSA against the stored signing address, written once in the initializer with no setter or proxy; the claim window is closed and the owner can reopen it; the owner's premint is the only unsigned path, admin-gated and needing the sale inactive"
   claims: "fbb1f13241d8d40e30127df9a5599dc60b652ac7fb958f6f3a92e923e071657a"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; claims are free and purchases pay in the same call, the sale is sold out and the claim window ended; nothing sits behind the signature; third-party holds."
+  claims: "7aa17e0d6ed53b2812e465f033c4d52bd16bac175eff48b64d398d45f16d573e"
 related: []
 ---
 

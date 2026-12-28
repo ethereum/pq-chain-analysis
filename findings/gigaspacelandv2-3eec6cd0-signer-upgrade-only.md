@@ -2,7 +2,7 @@
 id: gigaspacelandv2-3eec6cd0-signer-upgrade-only
 format: 2
 title: GigaSpace land mints stop if the sale signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the land mint and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -224,6 +224,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All four mints require ecrecover to equal _adminSigner (GigaSpaceLandV2.sol:174,222,383); only initialize writes it (line 80); slot 0x195, phase, ProxyAdmin owner confirmed on node"
   claims: "2dff408cf362b3ee4928a7323614abb0b458657caa6929f93ec5e7181d915a09"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Land mints are a refused act; the balance leaves by an unsigned admin withdraw; the signer is written only by initialize and only an upgrade by a live admin replaces it; all 20 checks pass."
+  claims: "0d29fc2c2131369e055bc3dc58309d8d8a3c0f0a9479f22ad3ae90a8b51c58d2"
 related: []
 ---
 

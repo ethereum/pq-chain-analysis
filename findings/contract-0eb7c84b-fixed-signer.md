@@ -2,7 +2,7 @@
 id: contract-0eb7c84b-fixed-signer
 format: 2
 title: Platform's fixed presale signer stops counting here if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the platform key takes real code, buyers with its passes lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -256,6 +256,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the fixed platform signer's ECDSA-only recovery, the PUBLIC phase at the block, the spent fee waiver (tx and slot) and the owner's alternative signing path are all checked"
   claims: "fbc38f63899fd7cf8f6b6fac097dd03106692a43bd672cf17f154e9de6236dab"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Presale passes are a refused act; the platform signer is a constant, the owner's own passes and public mint still work; revenue leaves by owner withdraw; 22 checks pass, the EIP ref is not re-run."
+  claims: "737ee53ac8d9c596ae86c772924e96db4ee9c947322b303e65e61bf7c832007c"
 related: []
 ---
 

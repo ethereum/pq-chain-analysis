@@ -2,7 +2,7 @@
 id: fishproxy-415f5cbc-fixed-signer
 format: 2
 title: Account unlock stops working if its lock key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, receipt holders lose the unlock and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -185,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unlock (FishFactory.sol:109) requires ecrecover == lockAddr, set only at line 87 and cleared at 112; node shows it still set to a codeless, never-used key"
   claims: "88f0f516a6dd29613383b1b1fc55554b200e4507211b510e398d5a92576f2242"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Unlock only moves ownership of the account; the owner can still transfer and forward its ETH (transfer, forward checks), so no funds sit behind the signature; no setter for the lock key."
+  claims: "d50ff475aa531252a79330177da9a5b74fe59f6a45a287793825aba6676b685c"
 related: []
 ---
 

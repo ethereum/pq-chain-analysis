@@ -2,7 +2,7 @@
 id: erc721collectible-60b6c13d-fixed-signer
 format: 2
 title: Each NFT sale's signing key is fixed and stops working in real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the purchase and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -240,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: purchase/claim require ECDSA signer == _signingAddresses (CollectibleCore.sol:240-242,266), written once at :58-63; no setter (updateInitializationParameters skips it); sale open with 2 left"
   claims: "e283b57b8ed6831807d66543d9e7480830ce57dbf3d3b17e359104815cf93c2e"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Each sale's key is set once (set-once check); a refused purchase reverts atomically and the 0.00207 ETH held are owner fees withdrawable without a signature."
+  claims: "9e61d10e01d6c388b7738c8f73268d49ae6667aacb31615b2f7ba88d89c98b6d"
 related: []
 ---
 

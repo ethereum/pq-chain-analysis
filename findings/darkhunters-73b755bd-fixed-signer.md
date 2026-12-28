@@ -2,7 +2,7 @@
 id: darkhunters-73b755bd-fixed-signer
 format: 2
 title: Dark Hunters whitelist mints stop if their fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the whitelist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -287,6 +287,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: DarkHunters: whitelist mint trusts one ECDSA key fixed at deployment; dormant (sold out, window ended) and the owner can reopen; unsigned public sale is the fallback. PQ-17 fixed-signer INFORMATIONAL."
   claims: "98c91d280297ef6fcee0a4a90d1503ff8a6743f5f98db9eb67f13ef13b2230fe"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer written once at line 2314, no setter, no 1271; the whitelist window is closed and sold out, and a refused mint holds no funds. Reopen by the live owner is checked."
+  claims: "8d7a26900fbe58c20f8494eb9533c9100e15e6c764e884f7ca0b2887e866942f"
 related: []
 ---
 

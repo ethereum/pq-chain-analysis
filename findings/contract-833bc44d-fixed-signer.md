@@ -2,7 +2,7 @@
 id: contract-833bc44d-fixed-signer
 format: 2
 title: NFTs2Me's fixed signer must not move its account to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, creators lose the fee waiver and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the fixed platform signer's all-gas ECDSA compare, the owner-gated withdraw exercised both ways and the signer being code-less are checked at the block"
   claims: "c9b42ddd92e23240ca241c004ccfd5ce4c8065e5457683c491b71b07b7fd3976"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fee waiver (removeProtocolFee, signer must equal constant N2M_SIGNER) is the only thing lost; no deposits behind it; owner withdraw works. 15 checks ok."
+  claims: "b2343c4719704f7ad06fd41a9a11ac2c4a45dab26b361f369c192fd6ea45453b"
 related: []
 ---
 

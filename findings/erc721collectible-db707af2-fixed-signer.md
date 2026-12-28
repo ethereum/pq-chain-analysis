@@ -2,7 +2,7 @@
 id: erc721collectible-db707af2-fixed-signer
 format: 2
 title: A sale's signing key is fixed and stops working once it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If a sale''s key takes real code, its buyers lose the purchase and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -389,6 +389,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the signing key is written once in setup and no function replaces it, both sales are paused with activate named as the setter, and the card says so; the move to fixed-signer is right."
   claims: "6d1d657f89cc7fd4014cb597204d77badaa6511048e3f84dfdb9d8d8b845c7f3"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 31 checks re-ran ok; purchases and claims mint only with each sale's fixed signing key (no setter, set once); the contract holds no ETH and fees are withdrawn without a signature."
+  claims: "cbd1f382a7bf7463f68eebbd2c468f24e790c4e805a8631a306994b9c2dd96c3"
 related: []
 ---
 

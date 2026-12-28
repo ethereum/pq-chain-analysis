@@ -2,7 +2,7 @@
 id: eyesoffashionnft-accesspass-3b9fd1c2-fixed-signer
 format: 2
 title: Whitelist mint signer must keep a plain key, not move to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, presale buyers lose the presale mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -198,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presaleMint requires the constructor-set signer (705-708, 700), with no setter and no ERC-1271; onlyWhitelisted is true, not paused, 657/960 minted, so the signed path is live."
   claims: "65a72bd24cb78e6d29bbedc9dd99a6077a8a1111ea14604ab2a41c834533a8d5"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only the presale mint stops; the owner can switch to public mint() with setOnlyWhitelisted(false), a direct call; signer fixed in the constructor, so third-party."
+  claims: "7b163e21cabee9c8e1ee85717daf06663e915bfe6f026cbec64344d7baaac7f3"
 related: []
 ---
 
