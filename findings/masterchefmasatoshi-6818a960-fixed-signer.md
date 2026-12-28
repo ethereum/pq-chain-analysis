@@ -2,7 +2,7 @@
 id: masterchefmasatoshi-6818a960-fixed-signer
 format: 2
 title: 'MasterchefMasatoshi: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the allowlist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -138,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(mintStatus == MintStatus.AllowList && !paused, \"s\");') that fails at the block ( fn: 'mintStatus()(uint8)'  is: 2 ); the owner, an account without code, can reopen it ('function changeMintStatus(MintStatus _status) external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "3abf9f66292f9fd8519d2c45479d3a1691da8ed319ba9bfbbb0b835eb6e74ac3"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Allowlist mint needs a deployment-fixed signer; stage over, owner can reopen; closed-path checks ok; nothing held behind the signature"
+  claims: "e3d7bb003de0f13c74c65500e9117e409533a35c8ebbef89d5708191939b826e"
 related: []
 ---
 

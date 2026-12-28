@@ -2,7 +2,7 @@
 id: mfpurrs-76089822-fixed-signer
 format: 2
 title: MFPurrs claims stop if the owner's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -115,6 +115,12 @@ reviews:
   note: 're-rated: MF Purrs: claims need the signature of OWNER, set once in the constructor with no setter; 9,878
     of 10,000 claimed, so claims are open; no function sends ETH out at all, so the 0.906 ETH is stuck with or without
     EIP-8151: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; claimPurr takes its price and mints in one call, the ETH held is claimers' payments with no exit, not waiting on the signature; claimants cannot make the owner vouch."
+  claims: "331ffa6ecf005f93cd97caf99c08d4b43d345c17544fbf4400b5cee44b8e2197"
 related: []
 ---
 

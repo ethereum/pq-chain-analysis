@@ -2,7 +2,7 @@
 id: ikon1-ca87addd-fixed-signer
 format: 2
 title: Ikon1 mint approvals depend on one fixed signer key
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the purchase and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recover/cmp (CollectionBase.sol:134-135), ctor/init, slot 0, nocode, nonce 0, inactive and the owner-or-admin activate all pass; source has no signer setter."
   claims: "a395c9d3bf89e6a21b6fffc79f64b3779b412cd57c99a4024841f19a5cb203a1"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks re-ran ok; signed purchases are a refused act, nothing held; the signer is stored once by the constructor and the sale is inactive; buyers cannot make it vouch."
+  claims: "ace56d3168d8e36c8be53d9e71c6a9364490a6ea4cae4456d61c899a59d2fe8b"
 related: []
 ---
 

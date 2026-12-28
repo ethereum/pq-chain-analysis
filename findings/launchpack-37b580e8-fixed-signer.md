@@ -2,7 +2,7 @@
 id: launchpack-37b580e8-fixed-signer
 format: 2
 title: 'Launchpack: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: brief checks hold: SignerAddress is a constant (line 23), maxSupply equals counter 490, owner (no code) can setMaxSupply to reopen mint"
   claims: "4504be2f6482030d05055a0896a8ac2e8c69c0763763f383442e10f625bfb20e"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer is a constant (line 23), mint is sold out and reverts atomically; nothing is held behind the signature, and the owner's reopen is checked."
+  claims: "b82b4208b46c9530176801d972203472624df2f46875929daf4234589d954c9f"
 related: []
 ---
 

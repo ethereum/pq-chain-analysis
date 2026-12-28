@@ -2,7 +2,7 @@
 id: metamallows-08f6e642-fixed-signer
 format: 2
 title: 'Metamallows: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, presale buyers lose the presale mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(saleState == State.PRESALE, \"PRESALE unavailable\");') that fails at the block ( fn: 'saleState()(uint8)'  is: 0 ); the owner, an account without code, can reopen it ('function setSale(uint8 _saleState) external onlyOwner(){'). Every claim is backed by a check that passed on the node."
   claims: "50ff15b45d3bf4ac4b4fde4b92820e744745c73b789711eeac15770132810054"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: the presale mint is closed (saleState 0) and nothing is held; owner can reopen it; signer is a private constant, so third-party."
+  claims: "97d6b2d04e9665577382da5f6d0b011930ca7161b304550700ccc9bd70762c79"
 related: []
 ---
 

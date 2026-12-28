@@ -2,7 +2,7 @@
 id: mechnft-097a9870-fixed-signer
 format: 2
 title: Mech NFT allowlist mint stops if its fixed signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the allowlist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -198,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: allowlist mint ECDSA vs constructor-set signer, no setter selectors; state stated: only round ended Dec 2022, live owner can open more"
   claims: "88e601678859e575ec4e03d9420d90e28bd2a334f5f8b0ea7b407660bac7dc9a"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; the allowlist round ended in 2022 and the owner can open public rounds or airdrop without a signature; the contract holds $0; allowlisted buyers cannot make the owner-signer vouch."
+  claims: "0bdec8614da4b1ac3956217c371ef0bcf6bddadd3c1f018dccbdb87711dd221d"
 related: []
 ---
 

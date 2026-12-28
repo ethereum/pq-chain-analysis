@@ -2,7 +2,7 @@
 id: masterchefmasatoshijunior-0eda3c38-fixed-signer
 format: 2
 title: 'This contract: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the allowlist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(mintStatus == MintStatus.AllowList && !paused, \"s\");') that fails at the block ( fn: 'mintStatus()(uint8)'  is: 3 ); the owner, an account without code, can reopen it ('function changeMintStatus(MintStatus _status) external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "2f1a98972d7e07af26cf8b9273402e992cb1ef7dced2a949356884283e8b6bb2"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 10 checks re-ran ok; allowlist mint is a refused act on a fixed signer, nothing held; shut today, reopenable by the owner, so rated as open: INFORMATIONAL holds."
+  claims: "34126095a55a19d31a8e2e8e6d6ebaec842a6f0ecdb5b9b5ea5bfc63929c2e5f"
 related: []
 ---
 

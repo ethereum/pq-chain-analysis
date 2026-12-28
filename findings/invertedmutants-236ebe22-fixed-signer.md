@@ -2,7 +2,7 @@
 id: invertedmutants-236ebe22-fixed-signer
 format: 2
 title: 'InvertedMutants: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the signed mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 1,555 of IM_MAX 1,555 minted (lines 1346,1364); owner can setMax; PRIVATE_SIGNER is set only at line 1318, no setter"
   claims: "8241fafdc03348085871b65b422b557c5a13a116ddabb483c9b31de09459f1d8"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer constant tied in the source line (codeless); capped out at 1,555 and the owner can raise the cap (checked); mints only, no funds behind it; INFORMATIONAL holds"
+  claims: "31c00d589b29bf7ba6554ee60607e77a1d1ecf40144322453c85ac0138469709"
 related: []
 ---
 

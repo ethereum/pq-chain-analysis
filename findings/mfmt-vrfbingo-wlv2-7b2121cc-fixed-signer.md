@@ -2,7 +2,7 @@
 id: mfmt-vrfbingo-wlv2-7b2121cc-fixed-signer
 format: 2
 title: 'MFMT_VRFBingo_WLv2: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, presale buyers lose the presale mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -147,6 +147,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require( preSaleOn == true,                         \"PNO\" );') that fails at the block ( fn: 'preSaleOn()(bool)'  is: false ); the owner, an account without code, can reopen it ('function preSaleToggle() external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "004ff98e6d5ce8809b1e0e57e87aa98d03ea88f8e9a904224041611a7fc6e964"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks re-ran ok; presale mint is a refused act on a fixed signer; the tokens held are the operator's (whose-money) and withdrawn without a signature."
+  claims: "d809c12b4ac22dc35827ad48aeb4a0221111036c94b664957d25d384cc83ba0e"
 related: []
 ---
 

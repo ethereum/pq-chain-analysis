@@ -2,7 +2,7 @@
 id: inbetweenersinvasionhoodie-b53846b5-fixed-signer
 format: 2
 title: 'This contract: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (mintEndAt() read; InBetweenersInvasionHoodie.sol:1095); the owner can reopen it with setMintDates (line 1132); recovery against the signer, no 1271 selector."
   claims: "1a2e2e4ed3bcc110c087488acfc92d64ddb71df39c92e488fa37c8e0dba55587"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; the mint window ended and the owner can reopen it, minting is paid in the same call and the contract holds $0; buyers cannot make the signer vouch."
+  claims: "3fb402a30a7edfee7e59a4d4c0c80431391b8320b86401f077b740ea4cf9c988"
 related: []
 ---
 

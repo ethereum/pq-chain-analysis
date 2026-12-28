@@ -2,7 +2,7 @@
 id: photosapiens-e306eccd-fixed-signer
 format: 2
 title: PhotoSapiens-Genesis mints need two signer keys fixed in the code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If either key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -171,6 +171,12 @@ reviews:
     whitelist signer while the admin''s whitelist window is open; no setter, no ERC-1271: liveness. The admin''s
     transferBalance pays a Safe by a 2,300-gas transfer (an access-list transaction still works today; not an EIP-8151
     effect). Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both signers shown as runtime immutables by bytecode checks and codeless; mint only, the ETH goes to the treasury; INFORMATIONAL and unfixed third-party hold; all checks ok"
+  claims: "e174c1d976fdab73fe4cee8cfa30e0c7e0f47aee4834d7cda5b7342a01737a81"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: onionmeta-ae71193d-fixed-signer
 format: 2
 title: 'OnionMeta: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the sale or auction mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(_isSaleActive, \"Sale must be active to mint OnionMetas\");') that fails at the block ( fn: '_isSaleActive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function flipSaleActive() public onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "f03ec432fafa4fdbab0fbca787e3318cff6356dfa99d3437ed4a47c35338b961"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; sale and auction mints pay in the same call and both are off, the owner can turn them on; nothing is held behind the signature; buyers cannot make the signer vouch."
+  claims: "7e39ad4f26c9e2518639ae9c0187b8832dc70def51d9e8f4bd7771bf6d3eeb8a"
 related: []
 ---
 
