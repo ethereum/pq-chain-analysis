@@ -2,7 +2,7 @@
 id: bridgemintertimelock-fde0ba8e-fixed-signer
 format: 2
 title: "GROW sent to Ethereum is lost if either bridge key takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If either key takes real code, tokens bridged here are never minted, unless this contract's owner sets a new minter."
 category: migration-notice
@@ -337,6 +337,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge() needs both immutable keys, both code-less; GROW's owner and issuer are this contract and its Safe owner can transfer ownership after 48 hours."
+  claims: "00885f360ce201704c4f831a71f4bafb2a3ad0231e1eaa329ad271b35743930f"
 ---
 
 ## What happens

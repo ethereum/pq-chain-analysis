@@ -2,7 +2,7 @@
 id: contract-3bee1e2c-fixed-signer
 format: 2
 title: Red packet claims stop if a packet's fixed signer takes real code
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "What a creator put in a packet comes back only by the signer: signed claims, or a refund only that key can send."
 category: migration-notice
@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode settles it: claim 0x1212 compares ecrecover with packet field 0x80 set from create args; refund needs CALLER==signer and pays creator (eth_call: signer ok, creator reverts)"
   claims: "c509d86d68b28c09076862c0baa315780e7589c035c1de159cebcb7a2e74cae6"
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claimWithSignature needs the packet's stored signer, the contract is not terminated, and refund compares the caller with the signer field and sends the rest to the creator."
+  claims: "6cc3a27deb16fc784ef25a800a1c56b816740abd0d6bc8a75248d0dc6d0776f9"
 related: []
 ---
 

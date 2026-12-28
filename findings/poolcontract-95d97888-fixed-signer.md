@@ -2,7 +2,7 @@
 id: poolcontract-95d97888-fixed-signer
 format: 2
 title: Pool withdrawals stop if its fixed signing key moves to real code
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Users take their deposits back only with this key's signature; only the owner's choice to pay them prevents a loss."
 category: migration-notice
@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source confirms redemption and withdraw require ECDSA.recover == constant _key with no setter, and owner-only dealRedemption/dealWithdrawIncome pay any recipient, so an INFORMATIONAL PQ-17 migration notice with liveness impact fits the rules."
   claims: "f1322ff3febff92b1c16934a5abbe6b6c9a1e2f40d58cb059b748f36919f7ab7"
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redemption and withdraw require the constant key, the owner can pay via dealRedemption, and all payouts use IERC20.transfer which USDT does not return."
+  claims: "6ce94d9b2b66eb51a2c8df9d662daa61d3fb9aeaef7a001f0348d2592098b6fa"
 related: []
 ---
 

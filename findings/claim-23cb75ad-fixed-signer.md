@@ -2,7 +2,7 @@
 id: claim-23cb75ad-fixed-signer
 format: 2
 title: "Vested MOJO locks for its beneficiaries if the fixed signer takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "If the key takes real code, 32.5 million vested MOJO can't be claimed; nothing replaces the key or pays without it."
 category: migration-notice
@@ -166,6 +166,13 @@ sources:
   rating: MEDIUM
   pattern: PQ-17
 related: []
+reviews:
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim needs the immutable signer (code-less); beneficiaries lose the 32.46m MOJO held while the owner can withdraw only to itself via withdraw(msg.sender)."
+  claims: "928438dc384b30a11b02daf082926c825e2d6755165f713d4d0e0969303912df"
 ---
 
 ## What happens
