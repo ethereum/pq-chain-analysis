@@ -25,7 +25,7 @@ contract:
   admin: null
 value:
   usd: 5
-  whose: null
+  whose: operator
   basis: held
 activity:
   txs_90d: null
@@ -51,6 +51,7 @@ checks:
   has: (msg.sender == receivers[0] || msg.sender == receivers[1]),
   says: only the payees can call it
   for:
+  - whose
   - what
   - evidence-1
   - notes
@@ -61,6 +62,7 @@ checks:
   has: receivers[i].transfer(payment);
   says: the shares go out by transfer in the same call
   for:
+  - whose
   - what
   - evidence-1
   - justification
