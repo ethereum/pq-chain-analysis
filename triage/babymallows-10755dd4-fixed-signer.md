@@ -187,12 +187,9 @@ mint (BabyMallows.sol lines 44-51) requires mintState, recovers keccak256(msg.se
 - Ruled out: the signer already having code: 0xeFB45a786C8A9fE6D53DdE0E3A4DB6aF54C73DA7 has no code and nonce 0 at the block.
 - Ruled out: a direct path for users without a signature: only the owner can mint without one (airdrop, airdropsBulk, lines 57-68).
 
-### Questions
-
-- Who holds the signer key 0xeFB45a786C8A9fE6D53DdE0E3A4DB6aF54C73DA7 (the team's mint service or someone else)?
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

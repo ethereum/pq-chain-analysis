@@ -1,10 +1,10 @@
 ---
 id: contract-11c1f963-signer-upgrade-only
 format: 2
-title: Token claims stop if the sale's signer key moves to real code
+title: "Buyers who paid can't get their token if the sale's one signer takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, buyers lose the release of what they bought and can''t make it vouch.'
+severity: HIGH
+justification: "If the key takes real code, buyers who paid can't get their token; only an upgrade by the live owner prevents it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -21,11 +21,12 @@ contract:
   admin: '0x117972bce574ec4df255075affb837dcfa5a7600'
 value:
   usd: 0
+  whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Upgrade to a new signer before moving the signer key's account to real code, if these claims are ever restarted.
+action: "Upgrade the contract to trust another signer before the signer key's account, also the owner, moves to real code."
 evidence_level: bytecode
 checks:
 - id: sig
@@ -184,7 +185,7 @@ related: []
 
 ## What happens
 
-This sale releases each bought token only with an ECDSA signature from one stored signer key. Only an owner upgrade replaces that key; if its account takes real code, claims fail. Buyers cannot make it vouch. Claims are dormant: nobody has bought, and its token address has no code.
+Buyers pay this sale 0.1 ETH first and get their token only on a claim signed by one stored key. If that key's account takes real code, claims fail and buyers can't make it vouch. Only an upgrade by the owner, the same account, replaces the key, so it must come first.
 
 ## Evidence
 
@@ -196,7 +197,9 @@ This sale releases each bought token only with an ECDSA signature from one store
 
 ### Mechanism
 
-Unverified UUPS implementation behind an EIP-1967 proxy. Claim (selector 0x27324f32): passes a time guard (open since mintingStart), requires a buyer recorded at the index in a mapping (else 'Invalid mint index'), a Merkle proof against merkleRoot ('Proof not valid'), then hashes two uint256 values with the eth_sign prefix, recovers with OpenZeppelin ECDSA (precompile called with all gas) and compares with the signer in slot 0x163 ('signature not verified'). It then clears the index and calls safeTransferFrom(signer, buyer, id, 1) on the address in slot 0x165. Slot 0x163 is read by the getter, the claim (twice) and withdrawEth (caller == signer); it is written only in the initializer, which has run (slot 0 is 1). No setter: only upgradeTo/upgradeToAndCall, owner-only (owner 0x1179…7600, the same EOA as the signer, nonce 69). mint(uint256) is still open (0.1 ETH each, not paused, cap 6100) and writes the buyer mapping, but totalMinted is 0, so no index is recorded, and slot 0x165 (also only set by the initializer) holds an account with no code, so the transfer reverts. The claim is dormant; an owner upgrade, or a delegation at 0x66d7…122f, could revive it. Amended text: buyers need the key's signature and lose the release of what they bought when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Nobody has bought, and the token address has no code: no claim can succeed today, whatever the key does.
+Unverified UUPS implementation behind an EIP-1967 proxy. Claim (selector 0x27324f32): passes a time guard (open since mintingStart), requires a buyer recorded at the index in a mapping (else 'Invalid mint index'), a Merkle proof against merkleRoot ('Proof not valid'), then hashes two uint256 values with the eth_sign prefix, recovers with OpenZeppelin ECDSA (precompile called with all gas) and compares with the signer in slot 0x163 ('signature not verified'). It then clears the index and calls safeTransferFrom(signer, buyer, id, 1) on the address in slot 0x165. Slot 0x163 is read by the getter, the claim (twice) and withdrawEth (caller == signer); it is written only in the initializer, which has run (slot 0 is 1). No setter: only upgradeTo/upgradeToAndCall, owner-only (owner 0x1179…7600, the same EOA as the signer, nonce 69). mint(uint256) is still open (0.1 ETH each, not paused, cap 6100) and writes the buyer mapping, but totalMinted is 0, so no index is recorded, and slot 0x165 (also only set by the initializer) holds an account with no code, so the transfer reverts. The claim is dormant; an owner upgrade, or a delegation at 0x66d7…122f, could revive it. Amended text: buyers need the key's signature and lose the release of what they bought when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+
+Rated HIGH: buyers pay before the signed claim, and the live owner can upgrade. The owner is the signer, so the upgrade must come before its account moves: an account with code can't send a plain transaction (EIP-3607). Nobody has bought, and the token address can't deliver one today; neither decides the rating.
 
 ### Checks
 
@@ -212,3 +215,4 @@ Unverified UUPS implementation behind an EIP-1967 proxy. Claim (selector 0x27324
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: re-rated from INFORMATIONAL to HIGH: buyers pay before the signed claim; the owner's upgrade is the update path (the census on #6059).

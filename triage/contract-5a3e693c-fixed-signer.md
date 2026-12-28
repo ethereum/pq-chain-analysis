@@ -108,6 +108,23 @@ checks:
   for:
   - notes
   - what
+- id: owner-withdraws
+  call: "0x5a3e693c71381dea248b9fc6cbcad4a6de32aefb"
+  data: "0xd9caed120000000000000000000000009a8275078f9f688452c552900bc44674b115d45c00000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000de0b6b3a7640000"
+  from: "0xecbd1847cff593f8d1b6e020ff422f4b88c1c50e"
+  is: "0x"
+  says: "the owner can move the HELLO by a direct call"
+  for:
+  - what
+  - notes
+- id: owner-withdraws-only
+  call: "0x5a3e693c71381dea248b9fc6cbcad4a6de32aefb"
+  data: "0xd9caed120000000000000000000000009a8275078f9f688452c552900bc44674b115d45c00000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000de0b6b3a7640000"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "caller is not the owner"
+  says: "nobody else can"
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -161,13 +178,11 @@ Unverified bytecode. claim(address,uint256,bytes32,bytes32,uint8) builds an Ethe
 - Ruled out: a setter for the signer: the signer is an immutable PUSH32 constant, not storage.
 - Ruled out: fixed gas: the recovery STATICCALL forwards GAS.
 - Ruled out: an ERC-1271 path: no isValidSignature selector in the code.
-
-### Questions
-
-- The owner (0xecbd1847...c50e, an EOA with nonce 7) appears to have withdraw(address,address,uint256) that could move the HELLO held; not confirmed from bytecode that it is owner-only and moves tokens.
+- Whose tokens: the 500 million HELLO came in one payment from a team account and no claim was ever made, so nobody has put money in. Claimants lose a hand-out, not a deposit; the owner's withdraw is not counted as their way out.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the owner's withdraw was run; the tokens are the team's hand-out.

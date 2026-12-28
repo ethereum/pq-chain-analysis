@@ -116,13 +116,11 @@ Unverified bytecode. At pc 3953 the code pushes the constant 0x85c25b99...f4a9, 
 - Ruled out: an ERC-1271 path: the selector 0x1626ba7e is not in the code.
 - Ruled out: a fixed gas amount: the STATICCALL forwards GAS (pc 10038), so this is not a fixed-gas card.
 - Ruled out: a proxy or upgrade path: the tool found none.
-
-### Questions
-
-- Which function reaches the signature check (likely selector 0x10662e91) and what it mints or releases is read from bytecode only; a reader with the source should confirm.
+- The signed entry is likely selector 0x10662e91; the code is unverified, read from bytecode only.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

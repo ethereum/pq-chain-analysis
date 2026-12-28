@@ -25,6 +25,7 @@ activity:
   txs_90d: 1
 impact: liveness
 unfixed: third-party
+action: "Upgrade the contract to a new signer before the current signer's account takes real code."
 evidence_level: bytecode
 checks:
 - id: sig-path
@@ -203,14 +204,11 @@ The proxy runs an unverified UUPS implementation. Its function that pulls the ca
 - Ruled out: Locked deposits: refund 0x7249fbb6 (after the order's deadline) and the owner's 0x65344caa do not check a signature, so a deposit does not depend on the signer. Reading of the disassembly, not shown on the card.
 - Ruled out: Sender-gas notice: no gas amount is fixed anywhere on the path, so no separate rated issue.
 - Ruled out: Unused address: the proxy holds no ETH or priced token at the block; its only call in the last 90 days is its own deployment on 2026-11-15 (dossier: use.calls_in_90_days 1; the deployment's Initialized log is checked).
-
-### Questions
-
-- Who holds the signer key 0x5749...f01b? The chain shows only that it has no code and nonce 0, so the action is left empty.
-- Has any deposit been made since deployment? Logs of the deposit event (topic 0x588aa9ab32c123bcfe6e80492a2c5ef2209195b308522969c02020a8871bbddc) from block 26417437 would show it.
+- Who holds the signer key 0x5749...f01b is not shown on chain; the action does not depend on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

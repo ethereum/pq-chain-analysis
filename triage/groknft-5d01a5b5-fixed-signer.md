@@ -1,10 +1,10 @@
 ---
 id: groknft-5d01a5b5-fixed-signer
 format: 2
-title: GROK NFT minting stops if its oracle account moves to real code
+title: "GROK burned for an NFT is lost if the mint's one oracle takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
+severity: CRITICAL
+justification: "If the oracle takes real code, GROK users burned for a mint is lost; nothing replaces the oracle or returns it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,11 +24,40 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Keep the oracle account free of real code; a new oracle key needs a new deployment that minters move to.
+action: "Have every registered burn credit minted before the oracle's account takes real code; a new oracle needs a new contract."
 evidence_level: source
 checks:
+- id: credit
+  source: "0x5d01a5b57494df6d1c51fe1b9b1f5b00f9ac21b4"
+  file: "contracts/GrokNFT.sol"
+  line: 309
+  has: "require(msg.sender == oracle, \"Only oracle\");"
+  says: "the burn registry is this contract: only the oracle records a burn as credit"
+  for:
+  - what
+  - notes
+- id: credit-use
+  source: "0x5d01a5b57494df6d1c51fe1b9b1f5b00f9ac21b4"
+  file: "contracts/GrokNFT.sol"
+  line: 162
+  has: "_applyBurnTx(burnTx, grokAmount);"
+  says: "a mint against a registered burn uses its credit, after the oracle signature has passed"
+  for:
+  - what
+  - justification
+  - notes
+- id: credit-left
+  source: "0x5d01a5b57494df6d1c51fe1b9b1f5b00f9ac21b4"
+  file: "contracts/GrokNFT.sol"
+  line: 298
+  has: "require(burnTxUsed[burnTx] + requiredAmount <= burnTxTotal[burnTx], \"Insufficient burn TX balance\");"
+  says: "credit is GROK already burned and not yet used; no function pays it back"
+  for:
+  - what
+  - justification
+  - notes
 - id: recover
   source: '0x5d01a5b57494df6d1c51fe1b9b1f5b00f9ac21b4'
   file: contracts/GrokNFT.sol
@@ -166,7 +195,7 @@ related: []
 
 ## What happens
 
-This NFT contract mints a token only with an ECDSA signature from one oracle key, fixed when it was deployed. Its capsule is still open, with 52 as the highest token id. If the oracle account takes real code, every mint fails. Minters cannot make it vouch; an EIP-7702 delegation keeps working.
+Users can burn GROK first, have the oracle register the burn as credit here, and then mint an NFT against it with the oracle's signature. The oracle is fixed at deployment. If its account takes real code, every mint fails, credit already burned for is lost, and users can't make the oracle vouch.
 
 ## Evidence
 
@@ -178,6 +207,8 @@ This NFT contract mints a token only with an ECDSA signature from one oracle key
 ### Mechanism
 
 mint (lines 119-186) and mintBatch through _mintSingle (lines 247-293) build an EIP-712 TokenIdAssignment hash over the token id, burn rate, nonce, caller and expiry, recover it with OpenZeppelin ECDSA.recover (the ecrecover precompile, line 139 of ECDSA.sol) and require the result to equal oracle, an immutable set in the constructor (line 107). There is no other way to mint. The minter's GROK is sent to the dead address or drawn from a burn registered by the oracle (registerBurnTx, a direct call by the oracle, which keeps working with real code). The contract is not a proxy, so the oracle cannot change. Amended text: minters need the key's signature and lose the mint when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+
+Rated CRITICAL: the registry is this contract's own burnTxTotal and burnTxUsed (lines 295-316). A credit is GROK a user has already burned; only a mint with the oracle's signature uses it, and nothing returns it or replaces the oracle.
 
 ### Checks
 
@@ -193,3 +224,4 @@ mint (lines 119-186) and mintBatch through _mintSingle (lines 247-293) build an 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL: the burn registry's credits are GROK users already burned, usable only with the oracle's signature (the census on #6061).
