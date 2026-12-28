@@ -2,7 +2,7 @@
 id: erc7412redstonefeed-993b33f7-fixed-signer
 format: 2
 title: RedStone feed stops updating if three of five fixed signers take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Once three of five signers have real code, updates stop and readers can''t make them vouch; nothing replaces them.'
 category: migration-notice
@@ -210,6 +210,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: three of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and nothing replaces them"
   claims: "24cdab8635cd2f66e1ed7f38ce2c90181b786a60e5818afcd7487f5068ad283d"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block; the readers record answers the closed question, and the signed path stays as the card says."
+  claims: "274dbd7dafc877e7aedb65f86d2761320082641e567934e94dcc0b1ad187a438"
 related: []
 ---
 

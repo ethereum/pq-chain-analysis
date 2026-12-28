@@ -2,7 +2,7 @@
 id: daverifierecdsa-eedd9c29-fixed-signer
 format: 2
 title: Phylax DA prover key is fixed in this verifier and must not take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, users of the verifier lose the proof and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -149,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: users of the verifier need the key's signature and lose the proof; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "7f44a3c1aa2feece6f262ab76d3c0efbcfa5d089227127d80092ceb72868fba7"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block; the readers record answers the closed question, and the signed path stays as the card says."
+  claims: "27dcccce21c317a352785cc7d3c59282b30dda53441cfa82002d3860082a51d4"
 related: []
 ---
 

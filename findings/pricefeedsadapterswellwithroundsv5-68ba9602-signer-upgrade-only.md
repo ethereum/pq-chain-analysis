@@ -2,7 +2,7 @@
 id: pricefeedsadapterswellwithroundsv5-68ba9602-signer-upgrade-only
 format: 2
 title: swETH/ETH price feed stops updating once signers move to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Once four of five signers have real code, updates stop and readers can''t make them vouch; only an upgrade helps.'
 category: migration-notice
@@ -248,6 +248,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: four of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
   claims: "1a4a355b60bcde9ed1de371ae6fa571bbf89179cb0dba1e2f2375886ca4c71c1"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block; the readers record answers the closed question, and the signed path stays as the card says."
+  claims: "07dc4ba68c7dc724d34579aaa3adaf74ddf78d0f52dca50168bb0f79670a8d3e"
 related: []
 ---
 
