@@ -1,0 +1,7 @@
+- id: held-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x738014d1320c063b3c0ee041b5655a03b0897562"]
+  is: 1000001
+  says: "the contract holds 1.000001 USDC"
+  for: [notes]

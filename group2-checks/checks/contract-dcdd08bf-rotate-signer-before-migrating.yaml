@@ -1,0 +1,6 @@
+- id: actor
+  code: "0x6d116c3e43bc1bfd4eebe5c7bf043a342ea6bbb2"
+  is: delegation
+  target: "0x69007702764179f14f51cdce752f4f775d74e139"
+  says: "the owner of the bridge and the landing contract is a key with an EIP-7702 delegation, so it still sends transactions itself"
+  for: [justification, action, notes]

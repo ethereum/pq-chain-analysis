@@ -1,0 +1,5 @@
+- id: actor
+  code: "0xd937666c647b2723a5b000e9ee1d461ff3dbee70"
+  is: empty
+  says: "the proxy admin's owner is a plain account without code"
+  for: [justification, action, notes]

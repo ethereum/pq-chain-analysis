@@ -1,0 +1,12 @@
+- id: actor-threshold
+  call: "0x28b23effa8c23e8e402e3f8516f544e6567c41f5"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "the owner is a Safe that acts on 2 of its owners' approvals"
+  for: [justification, action, notes]
+- id: actor-owners
+  call: "0x28b23effa8c23e8e402e3f8516f544e6567c41f5"
+  fn: "getOwners()(address[])"
+  is: ["0x45e772b51d39d33cc1a8469d5e6067e3f551b056", "0x6e596823a8c9c48eb6fa4ab2208f34b97453a327"]
+  says: "the Safe has 2 owners"
+  for: [justification, action, notes]

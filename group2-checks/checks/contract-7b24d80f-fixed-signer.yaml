@@ -1,0 +1,33 @@
+- id: actor
+  code: "0x88999248a629a7db08e6f68991e0a4757402841b"
+  is: empty
+  at: 26700000
+  says: "the route's owner is a plain account without code"
+  for: [justification, action, notes]
+- id: held-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x7b24d80f1a610e2549d196263166915230206575"]
+  is: 0
+  says: "the module holds no ETH"
+  for: [notes]
+- id: v2-empty
+  code: "0x334d60ffdef4e3b5b4b99a5311fa89fd37aa6823"
+  is: empty
+  says: "validator 2 has no code at the block"
+  for: [notes]
+- id: v3-empty
+  code: "0x67891a75654761b513188b835234e32f45b9269d"
+  is: empty
+  says: "validator 3 has no code at the block"
+  for: [notes]
+- id: v4-empty
+  code: "0x657b019b19578d8a3ef30b88c4d3873d1b5acd80"
+  is: empty
+  says: "validator 4 has no code at the block"
+  for: [notes]
+- id: v5-empty
+  code: "0xab15c194a1cf7d09587be2ec7adf39a2014a415f"
+  is: empty
+  says: "validator 5 has no code at the block"
+  for: [notes]

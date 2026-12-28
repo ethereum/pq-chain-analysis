@@ -1,0 +1,5 @@
+- id: actor
+  code: "0xe01605f6b6dc593b7d2917f4a0940db2a625b09e"
+  is: empty
+  says: "the owner is a plain account without code"
+  for: [justification, action, notes]
