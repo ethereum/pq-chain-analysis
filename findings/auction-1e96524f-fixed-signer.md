@@ -2,7 +2,7 @@
 id: auction-1e96524f-fixed-signer
 format: 2
 title: 'Bidders'' ETH locks if the auction''s fixed signer takes real code'
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'If the fixed key takes real code, no bid can be cancelled or claimed; bidders can''t make it vouch, nothing replaces it.'
 category: migration-notice
@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: source checks: isSigned compares ecrecover to the constant hot wallet; cancelBid and claimBid both require it (lines 86-112)"
   claims: "001d44afc23dd045609be365825b0a0305d782672eb78d992704ff9a5cfb4c71"
+- who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover signer compared to constant hotwallet; cancelBid and claimBid both require isSigned, no setter/upgrade, hotwallet has no code, auction holds 0 ETH."
+  claims: "ba8a5b1de4aefeed4e093b5edbd408c70cb7a2c06e769f49a78842dc47e4940f"
 related: []
 ---
 

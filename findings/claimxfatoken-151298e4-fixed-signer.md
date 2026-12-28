@@ -2,7 +2,7 @@
 id: claimxfatoken-151298e4-fixed-signer
 format: 2
 title: "Buyers' XFA locks if this contract's fixed signer takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "If the key takes real code, buyers can't claim the XFA they paid for; nothing replaces the key or pays without it."
 category: migration-notice
@@ -181,6 +181,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Immutable signer compared to ecrecover, claim pays the named user, 865,070 XFA held, claims open since 2022, owner can withdraw only to itself."
+  claims: "50743f4dfa3762685c1f79e736f9f8c91ed5d799f56530e55b72dba50ee06828"
 ---
 
 ## What happens
