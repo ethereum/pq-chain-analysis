@@ -2,7 +2,7 @@
 id: primaryprodexample-f8325847-fixed-signer
 format: 2
 title: RedStone example reader fails if a fixed signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Once one of its five signers has real code, reads fail and readers can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "af6a5f938d666b5677c1c22ceb081cd992cb0d82f5698f5726a3b3ab560ed921"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block; the readers record answers the closed question, and the signed path stays as the card says."
+  claims: "70532dcc543eccf8a979602787136d6324851de6419695ced64ab6a5767613fa"
 related: []
 ---
 
