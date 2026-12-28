@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: sold out and the claim window is shut, so only a possible later claim or purchase is refused; nothing is held; signer fixed in the constructor, so third-party."
   claims: "a02ee9b3f8782a79f008485d15a7d6bda15481dbb86df3798192e0e9595033ff"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: a refused mint, users submit the signature (who-sends reads claim, any sender), no function replaces the stored signer; sold out, claim window shut, live owner could reopen."
+  claims: "14586bc1434be7a7c25b9ec2ff54c5dcafdef2cceb668f041943e6256b267cdc"
 related: []
 ---
 
