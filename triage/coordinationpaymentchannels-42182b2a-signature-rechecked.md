@@ -21,7 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 268
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d: null
