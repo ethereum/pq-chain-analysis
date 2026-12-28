@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the validator check compares ecrecover with the stored validator; the bridge is closed and Elves refuses its credits; the admin EOA could reopen both"
   claims: "ef5e6ae2842490c58f8e32d0f453cf3851d4b2625301e668a1ce90c609795a23"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open: the closed bridge is the guard, but nothing shows nobody holds tokens on the other chain; the fix is the admin's upgrade of both proxies."
+  claims: "4c2dfd7da16b446cafb92852323cd599ebe1344761836f475907827b2c59e452"
 related:
 - prismbridge-15da62ca-rotate-signer-before-migrating
 ---

@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkSigner requires an ECDSA-recovered validator; validator() is empty and a signed withdraw reverts at the block; live owner can add one"
   claims: "6e5cf5a69dd31101ffdd2024a422f0e5ee99dbe7bf4df6306926c29b76291122"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open: the empty validator set is the guard, but the cited 98 deposits and no withdrawal don't show nobody is owed; the owner lists only ECDSA validators."
+  claims: "297135472351e993016de3896638711275d854525d6489ee680da07870f0fd6f"
 related:
 - paymentgateway-16dcdb97-rotate-signer-before-migrating
 ---
