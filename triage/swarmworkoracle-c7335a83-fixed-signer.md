@@ -93,6 +93,39 @@ checks:
   - what
   - justification
   - notes
+- id: vault
+  call: "0xc7335a836ad85a6ac0830c6cef602d735b9d8a8a"
+  fn: "vault()(address)"
+  is: "0x0b69f8da8d8ce521d74ea69a7a3475b77302ef82"
+  says: "one vault, 0x0b69...ef82, uses the rights it credits"
+  for:
+  - notes
+  - what
+- id: only-vault
+  source: "0xc7335a836ad85a6ac0830c6cef602d735b9d8a8a"
+  file: "src/SwarmWorkOracle.sol"
+  line: 201
+  has: "if (msg.sender != vault) revert Unauthorized();"
+  says: "only that vault can spend the rights"
+  for:
+  - notes
+- id: no-value
+  call: "0xc7335a836ad85a6ac0830c6cef602d735b9d8a8a"
+  fn: "latestValue()(uint256,uint64)"
+  is:
+  - 0
+  - 0
+  says: "it has accepted no attestation yet"
+  for:
+  - notes
+- id: no-credit
+  call: "0xc7335a836ad85a6ac0830c6cef602d735b9d8a8a"
+  fn: "totalCredited()(uint256)"
+  is: 0
+  says: "it has credited nobody"
+  for:
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -123,7 +156,8 @@ submitAttestation (src/SwarmFeed.sol, line 262) recovers a signer on line 273 an
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 1 transactions called the address in the 90 days before the block.
+- State: the path is open but unused: no attestation accepted and nothing credited at the block.
+- Who relies on it: only the vault 0x0b69f8da, for the right to mint its stablecoin as a wage for work (consumeRights, vault only). It holds no deposits, and the vault's deposits do not pass through it: it only answers mintingRights and consumeRights. So no user's money is behind the signature.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 
 ### History
@@ -131,3 +165,4 @@ submitAttestation (src/SwarmFeed.sol, line 262) recovers a signer on line 273 an
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: census reading: live state and the one consumer were read.

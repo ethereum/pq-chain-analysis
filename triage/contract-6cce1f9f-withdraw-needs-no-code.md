@@ -25,7 +25,7 @@ contract:
   admin: '0x1d5b85bc4fc7b0ad626ccedd49fb8950235c6a19'
 value:
   usd: 10
-  whose: null
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -61,6 +61,7 @@ checks:
   is: 0x
   says: withdraw called by the user, which has no code, succeeds
   for:
+  - whose
   - what
   - justification
 - id: caller-given-code
