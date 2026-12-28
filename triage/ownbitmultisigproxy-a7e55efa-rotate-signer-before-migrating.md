@@ -2,7 +2,7 @@
 id: ownbitmultisigproxy-a7e55efa-rotate-signer-before-migrating
 format: 2
 title: Ownbit multisig keys must be replaced before their accounts take real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Works until a key holder moves to real code; the owners can replace signers and owners before that.
 category: migration-notice
@@ -14,7 +14,7 @@ contract:
   address: '0xa7e55efa7177699544a11adc6c51b846c3bdc48f'
   name: OwnbitMultiSigProxy
   project: ownbit
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xa7e55efa7177699544a11adc6c51b846c3bdc48f#code
   copies: 9
   family: a4064f898bf43deed57e3270131c5ffc
@@ -26,7 +26,7 @@ activity:
   txs_90d: 12
 impact: liveness
 action: Replace a key with changeSigners or changeOwners before moving that key's account to real code.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: recover-signer
   source: '0xc013da3eca3e73cf4aea2dc3a9ecae78f151dfb1'
@@ -182,9 +182,13 @@ The proxy delegates every call to the constant implementation 0xc013da3e. spend 
 - Ruled out: key state: all four signers and both owners have no code at the block.
 - Ruled out: unused implementation: this address is an initialized proxy with spendNonce 10, called 12 times in the 90 days to the block; the 8 other copies are their own rows.
 
+### Questions
+
+- Is the wallet's money its owners' own? Only that returns it to fixed/ (the census's ruling on #6162 (8156439433)); the owners' 2-of-2 signatures alone replace the keys.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its managers' own signatures change the set.
-- 2026-12-28: re-read: a multisig wallet whose own signers and owners hold its funds and change its keys, a signer's own wallet (#6046): covered, and it returns to fixed/.
+- 2026-12-28: re-read under the census's ruling on #6162 (8156439433): stays out of fixed/ until the money is shown to be the owners' own. Code set to bytecode: the explorer shows a Similar Match only.

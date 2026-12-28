@@ -2,7 +2,7 @@
 id: swapboxmultisigdex-3784695e-rotate-signer-before-migrating
 format: 2
 title: SwapBox multisig managers must rotate keys before their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Managers' signatures stop counting once their accounts take real code; the other managers can replace
   them first.
@@ -24,7 +24,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Replace any manager key through createOrSignManagerChange before that manager's account takes real code.
 evidence_level: source
 checks:
@@ -103,6 +103,30 @@ checks:
   says: "only a manager may send transferTo (isManager, a plain caller check), so the managers who sign each payout also submit it"
   for:
   - notes
+- id: gate-transfer
+  source: '0x3784695e050eddb50c512edb7c87557cab876780'
+  file: contracts/SwapboxMultiSignWallet.sol
+  line: 813
+  has: isManager
+  says: transferTo is gated by isManager, so only a manager sends it
+  for:
+  - notes
+- id: gate-okx
+  source: '0x3784695e050eddb50c512edb7c87557cab876780'
+  file: contracts/SwapboxMultiSignWallet.sol
+  line: 870
+  has: isManager
+  says: callOKXSwapTo is gated by isManager, so only a manager sends it
+  for:
+  - notes
+- id: gate-change
+  source: '0x3784695e050eddb50c512edb7c87557cab876780'
+  file: contracts/SwapboxMultiSignWallet.sol
+  line: 922
+  has: isManager
+  says: createOrSignManagerChange is gated by isManager, so only a manager sends it
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -168,13 +192,8 @@ transferTo, callOKXSwapTo and createOrSignManagerChange hash their arguments and
 - Ruled out: an ERC-1271 path for managers with real code: validSignature and getManagerFromSignatures have none (lines 946-976).
 - Ruled out: dormancy: the contract's last recoveries are at block 24,365,971 and the dossier lists no call in the 90 days to the block; no check reads calls, so the card does not claim it.
 
-### Questions
-
-- Whose is the USDT? receiveERC20 never ran (no event from the contract); a manager sent 5.01 in tests, and 1,000 and 59.9 came from two contracts through other senders. Users' orders in transit make it CRITICAL (only the managers' quorum changes them); the managers' own money, a covered notice.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
-- 2026-12-28: re-read: rating waits on whose money it holds.
+- 2026-12-28: #6053 re-read and the census's ruling on #6162: transferTo, callOKXSwapTo and the manager change are isManager-gated, so only the managers send the paying call: covered. Impact set to liveness.

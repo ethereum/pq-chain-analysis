@@ -253,4 +253,4 @@ verifyHash (ImmutableQuorumGovernanceGroup.sol, lines 65-94) recovers each signa
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its managers' own signatures change the set.
-- 2026-12-28: re-read: one team's owner multisig, which only its own owners change, a signer's own wallet (#6046): covered, and it returns to fixed/.
+- 2026-12-28: re-read under the census's ruling on #6162 (8156439433): the money is the operator's own (the nocall and eth checks: it holds no ETH and sends no value), so covered.

@@ -12,9 +12,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xe93c996c408888b2bca4be78ca38d6dc87d37c63'
-  name: Diamond
+  name:
   project: prometheum
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xe93c996c408888b2bca4be78ca38d6dc87d37c63#code
   copies: 1
 value:
@@ -25,7 +25,7 @@ impact: funds-locked
 unfixed: third-party
 action: Add a replacement with addCASTLKey or addApprovalKey, and retire the old key, before any key's account moves
   to real code.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: team
   source: '0xe93c996c408888b2bca4be78ca38d6dc87d37c63'
@@ -253,3 +253,4 @@ The container is a diamond whose fallback delegates each selector to a facet fix
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
 - 2026-12-28: re-read: INFORMATIONAL to CRITICAL: only the custodian's and approvers' own signatures replace the CASTL keys, and clients lose withdrawals.
+- 2026-12-28: code set to bytecode: the explorer shows a Similar Match only.

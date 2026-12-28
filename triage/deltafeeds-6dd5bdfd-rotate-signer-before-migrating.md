@@ -2,7 +2,7 @@
 id: deltafeeds-6dd5bdfd-rotate-signer-before-migrating
 format: 2
 title: Empty Multidata price feed freezes for good if its owner key takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Breaks only if the owner account takes real code; the owner can install a new key with changeOwner
   first.
@@ -15,7 +15,7 @@ contract:
   address: '0x6dd5bdfd7684cf365d3d858be98b08f799d8ae62'
   name: DeltaFeeds
   project: multidata
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x6dd5bdfd7684cf365d3d858be98b08f799d8ae62#code
   copies: 2
   family: 59bd4ca37ab9b926fbf0ed3a668e6539
@@ -25,9 +25,10 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Install a new owner key with changeOwner, signed by the current key through privilegedCall, before the owner
   account takes real code.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: upd
   source: '0x6dd5bdfd7684cf365d3d858be98b08f799d8ae62'
@@ -262,4 +263,4 @@ update() calls checkUpdateAccess, which hashes the epoch ids, metric ids, prices
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
-- 2026-12-28: re-read: its feed lists no metrics, so it serves no prices and only the owner, whose own account can vouch, loses: covered, and it returns to fixed/.
+- 2026-12-28: re-read under the census's ruling on #6162 (8156439433): unfixed third-party: users submit the owner's signatures and only signatures of that key replace it; nothing shows that only the owner or its operator sends the update. Code set to bytecode: the explorer shows a Similar Match only.

@@ -2,7 +2,7 @@
 id: aliordurablemedium-45ce9f08-rotate-signer-before-migrating
 format: 2
 title: Stored owner key must be rotated before its account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Works until the owner moves to real code; a signed transferOwnership call can replace the owner first.
 category: migration-notice
@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Replace the owner with transferOwnership before moving the owner's account to real code.
 evidence_level: source
 checks:
@@ -140,4 +141,4 @@ recover and verify show the recovered address is compared with the stored owner;
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
-- 2026-12-28: re-read: the owner signs every document it publishes and its own transfer; only the owner, whose own account can vouch, loses: covered, and it returns to fixed/.
+- 2026-12-28: re-read under the census's ruling on #6162 (8156439433): unfixed third-party: only signatures of the owner's key replace it, and others submit its signed calls.
