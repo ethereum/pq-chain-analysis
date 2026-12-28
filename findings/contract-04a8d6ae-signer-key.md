@@ -137,6 +137,17 @@ checks:
   reverts_with: "0x961c9a4f"
   says: "bridging out an unlisted token is refused as well, so nothing can leave for the other chain"
   for: [justification, notes]
+- id: "pays-by-transfer"
+  selector: "0x04a8d6aec65a336e9ba637122215f84c799e15e3"
+  fn: "transfer(address,uint256)"
+  says: "a voucher is paid by a plain token transfer from the bridge itself"
+  for: [justification, notes]
+- id: "no-mint"
+  selector: "0x04a8d6aec65a336e9ba637122215f84c799e15e3"
+  fn: "mint(address,uint256)"
+  absent: true
+  says: "the code calls no mint function, so it cannot issue tokens for the other chain"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -166,7 +177,7 @@ This bridge pays tokens to a user who brings a voucher signed by one key, fixed 
 
 ### Mechanism
 
-Unverified code; selectors match bridgeIn(address,uint256,address,uint256,bytes) (0x89ca0f2f) and CANISTER() (0xaa024ad1). bridgeIn first refuses a token that is not listed (revert 0x961c9a4f with the token, seen for USDT). The constant is not in storage and the contract has no DELEGATECALL, so nothing can replace it. So the bridge is idle but a live admin can restart it. Rated LOW (exposure rubric; the three conditions for a closed path, the census on #5908): no token is listed, so bridgeIn reverts before the signature check; only the admin, a live key account, can list one; and nobody is stranded, since the bridge was never used (Etherscan lists no transaction but the deployment). That covers the other chain too: with no token ever listed, nothing was bridged out from here that could come back. The code's token functions only add or update an entry, so a count of zero means none was ever listed.
+Unverified code; selectors match bridgeIn(address,uint256,address,uint256,bytes) (0x89ca0f2f) and CANISTER() (0xaa024ad1). bridgeIn first refuses a token that is not listed (revert 0x961c9a4f with the token, seen for USDT). The constant is not in storage and the contract has no DELEGATECALL, so nothing can replace it. So the bridge is idle but a live admin can restart it. Rated LOW (exposure rubric; the three conditions for a closed path, the census on #5908): no token is listed, so bridgeIn reverts before the signature check; only the admin, a live key account, can list one; and nobody is stranded, since the bridge was never used (Etherscan lists no transaction but the deployment). That covers the other chain too: a voucher pays only from what the bridge holds (its one outgoing call makes token transfers, never a mint), and with no token ever listed, nothing was bridged out from here that could come back. The code's token functions only add or update an entry, so a count of zero means none was ever listed.
 
 ### Checks
 
@@ -185,3 +196,4 @@ Unverified code; selectors match bridgeIn(address,uint256,address,uint256,bytes)
 
 - 2026-12-24: confirmed by a second reader: the fixed signer, the empty token list, a refused USDT bridge-in, the ETH held and the admin read at the block; re-rated MEDIUM to LOW (exposure rubric, step 1): no token is listed, so nothing can be taken at the block; impact set to liveness.
 - 2026-12-28: LOW kept under the three conditions for a closed path (the census on #5908): the reason now names the guard, who can lift it, and why nobody waits behind it.
+- 2026-12-28: LOW kept by the census's ruling of 04:31 UTC on #5908: added the check that a voucher only pays what the bridge holds.

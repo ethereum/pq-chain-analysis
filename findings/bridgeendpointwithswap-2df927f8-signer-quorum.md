@@ -154,6 +154,20 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/67e896d501ab281303b64babf8043bfd1f55e4e9/closed-paths/README.md"
   says: "the record of the count: 22 orders accepted here, none waiting"
   for: [justification, notes]
+- id: "new-pays-in"
+  source: "0xb1c34a9f630edb880f289683cfac2f923b31c94d"
+  file: "contracts/BridgeEndpoint.sol"
+  lines: [282, 295]
+  has: "function transferToUnwrap("
+  says: "the newer endpoint has the function that pays an order from the other chain"
+  for: [justification, notes]
+- id: "new-pays-validated"
+  source: "0xb1c34a9f630edb880f289683cfac2f923b31c94d"
+  file: "contracts/BridgeEndpoint.sol"
+  lines: [310, 328]
+  has: "_validateOrder(orderHash, proofs);"
+  says: "it checks the validators' signatures, then pays the order at once or stores it to be paid"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -182,7 +196,7 @@ This bridge endpoint releases and swaps tokens when 4 registry validators sign a
 
 ### Mechanism
 
-transferToSwap (BridgeEndpointWithSwap) and transferToUnwrap (BridgeEndpoint) hash the order with EIP-712 and call _validateOrder (BridgeEndpoint.sol, lines 420-449). Those registry functions are onlyApproved: the registry owner, MultisigWallet 0x65df…4090, must answer isApproved(msg.sender). The multisig (3 of 6 signers, four of which have sent transactions) can grant this endpoint APPROVED_ROLE through a transaction it executes itself, and so restart it. The registry owner rotates validators with grantValidators and revokeValidators (BridgeRegistry.sol, lines 161-171). Rated LOW (exposure rubric; the three conditions for a closed path, the census on #5908): the registry refuses the endpoint, only its owner multisig can approve it again, and nobody is stranded, since the multisig moved its approval to a newer endpoint, 0xb1c34a9f, on the same registry. An order from the other chain is checked against that registry, so its validators can have the newer endpoint pay it; that is read from the code, not from the other chain. Here none waits: of 22 accepted orders, 10 are marked sent and 12 were minted to the receiver or the time lock. The path is dormant at the block: the registry refuses this endpoint's order marking, so every signed order reverts, until the owner multisig, whose signers are live, approves it.
+transferToSwap (BridgeEndpointWithSwap) and transferToUnwrap (BridgeEndpoint) hash the order with EIP-712 and call _validateOrder (BridgeEndpoint.sol, lines 420-449). Those registry functions are onlyApproved: the registry owner, MultisigWallet 0x65df…4090, must answer isApproved(msg.sender). The multisig (3 of 6 signers, four of which have sent transactions) can grant this endpoint APPROVED_ROLE through a transaction it executes itself, and so restart it. The registry owner rotates validators with grantValidators and revokeValidators (BridgeRegistry.sol, lines 161-171). Rated LOW (exposure rubric; the three conditions for a closed path, the census on #5908): the registry refuses the endpoint, only its owner multisig can approve it again, and nobody is stranded, since the multisig moved its approval to a newer endpoint, 0xb1c34a9f, on the same registry. An order from the other chain is checked against that registry, so its validators can have the newer endpoint pay it (transferToUnwrap, BridgeEndpoint.sol 282-329 there). Whoever waits on the other chain has that way out. Here none waits: of 22 accepted orders, 10 are marked sent and 12 were minted to the receiver or the time lock. The path is dormant at the block: the registry refuses this endpoint's order marking, so every signed order reverts, until the owner multisig, whose signers are live, approves it.
 
 ### Checks
 
@@ -201,3 +215,4 @@ transferToSwap (BridgeEndpointWithSwap) and transferToUnwrap (BridgeEndpoint) ha
 
 - 2026-12-24: confirmed by a second reader: the registry, its approval and the owner multisig read at the block; LOW kept (exposure rubric, step 3: nothing can be released through the endpoint at the block).
 - 2026-12-28: LOW kept under the three conditions for a closed path (the census on #5908): the reason now names the guard, who can lift it, and why nobody waits behind it.
+- 2026-12-28: LOW kept by the census's ruling of 04:31 UTC on #5908: added the source lines by which the approved newer endpoint pays orders from the other chain.

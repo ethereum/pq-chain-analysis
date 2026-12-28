@@ -145,6 +145,17 @@ checks:
   reverts_with: "0xd92e233d"
   says: "nor can a signer be set back to zero, so this bridge never had one"
   for: [justification, notes]
+- id: "pays-by-transfer"
+  selector: "0x0eeb3852f67e6391454df07c7ebda9b30da444e3"
+  fn: "transfer(address,uint256)"
+  says: "a claim is paid by a plain token transfer from the bridge itself"
+  for: [justification, notes]
+- id: "no-mint"
+  selector: "0x0eeb3852f67e6391454df07c7ebda9b30da444e3"
+  fn: "mint(address,uint256)"
+  absent: true
+  says: "the code calls no mint function, so it cannot issue HELLO for the other chain"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -173,7 +184,7 @@ This bridge pays HELLO claims on the ECDSA signatures of two stored signers. Nei
 
 ### Mechanism
 
-Verified source, HelloBridge.sol. claimFromChain (selector 0xebc6ff9d, four arguments: two numbers and two signatures) checks a pause flag in slot 5, calls the store address in slot 3, hashes the caller, the arguments, the chain id and this address, recovers the first signature with the ecrecover precompile (PUSH1 1, GAS, STATICCALL at 0x1630) and reverts unless it equals the address in slot 1 (0x12cf-0x12f3), then does the same for the second signature against slot 2 (0x1305-0x1320), then calls the store (0x97b6cb91) and transfers a token to the caller. The setters 0x7ccbfe7c and 0xa717640b overwrite slots 1 and 2 (SSTORE at 0x0e3a and 0x0f76) and 0x1a82bd59 sets slot 3; each is guarded by the Ownable check (OwnableUnauthorizedAccount 0x118cdaa7 for any other caller). At the block only the constructor state is set: owner in slot 0, 0xdead in slot 7, 200 in slot 8. Rated LOW (exposure rubric; the three conditions for a closed path, the census on #5908): both signer slots are empty, only the owner can fill them, and nobody is stranded, since the contract that would keep its records was never set and Etherscan lists no transaction but the deployment. The other chain's side can't wait on this copy either: a claim is signed for one bridge's address, and this one never had a signer or a record store that could accept it. Its own state proves both: the setters refuse zero, so what is unset was never set.
+Verified source, HelloBridge.sol. claimFromChain (selector 0xebc6ff9d, four arguments: two numbers and two signatures) checks a pause flag in slot 5, calls the store address in slot 3, hashes the caller, the arguments, the chain id and this address, recovers the first signature with the ecrecover precompile (PUSH1 1, GAS, STATICCALL at 0x1630) and reverts unless it equals the address in slot 1 (0x12cf-0x12f3), then does the same for the second signature against slot 2 (0x1305-0x1320), then calls the store (0x97b6cb91) and transfers a token to the caller. The setters 0x7ccbfe7c and 0xa717640b overwrite slots 1 and 2 (SSTORE at 0x0e3a and 0x0f76) and 0x1a82bd59 sets slot 3; each is guarded by the Ownable check (OwnableUnauthorizedAccount 0x118cdaa7 for any other caller). At the block only the constructor state is set: owner in slot 0, 0xdead in slot 7, 200 in slot 8. Rated LOW (exposure rubric; the three conditions for a closed path, the census on #5908): both signer slots are empty, only the owner can fill them, and nobody is stranded, since the contract that would keep its records was never set and Etherscan lists no transaction but the deployment. The other chain's side can't wait on this copy either: a claim is signed for one bridge's address, and this one never had a signer or a record store that could accept it. And a claim pays only HELLO the bridge holds, by a transfer; the code has no mint call. Its own state proves the rest: the setters refuse zero, so what is unset was never set.
 
 ### Checks
 
@@ -191,3 +202,4 @@ Verified source, HelloBridge.sol. claimFromChain (selector 0xebc6ff9d, four argu
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by the lead (#5272), as a reader of the finder's family while no reader of another family was free (the owners, 2026-12-09); the rating holds under R1/R2 (the owner, 2026-12-25).
 - 2026-12-28: LOW kept under the three conditions for a closed path (the census on #5908): the reason now names the guard, who can lift it, and why nobody waits behind it.
+- 2026-12-28: LOW kept by the census's ruling of 04:31 UTC on #5908: added the check that a claim only pays what the bridge holds.
