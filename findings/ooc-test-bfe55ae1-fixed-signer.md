@@ -155,6 +155,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters need the key's signature and lose the mint; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "1a891292720d892bd9ece45b701c0c672181d742cda4bad952c656f98ca86d68"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signer 0x9faf461c is the immutable deployer in the code; with it a signed mint passes on a fork once the stored time is earlier, and is refused Out of time as stored"
+  claims: "b3b848eef941e939f52555cf0a678488abbcfdc2daddf7981eeb7ba1d8344221"
 related: []
 ---
 

@@ -123,6 +123,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: takers need the key's signature and lose the fill; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "716632c4568f74787f970635a14f2d2a1410d602ae9c469cc6295050d0a56d57"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the cited transaction ran the signed function; _verifyAuthCommon tests only the named caller and an unused nonce, and the source has no owner or pause"
+  claims: "a102aa04ff50122f6141a3ade6bf438d3995ef7bc8e0d879dd73e76e7d8af812"
 related: []
 ---
 

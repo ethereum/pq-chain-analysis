@@ -117,6 +117,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: users need the key's signature and lose the change of their payout address; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "f9d8d77dc52b7d6df266e0023c547c561309b700d48a9e0823859c86ef6f7ad9"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the full run of runs.json at 445367fc passes on a fork of the block with ecrecover answered as the signer, and the same call without that stops at the signature; the guards named match the source"
+  claims: "607cae78a4491edb88b705ffe0e776ee019891c3001a76843de2956692882873"
 related: []
 ---
 
