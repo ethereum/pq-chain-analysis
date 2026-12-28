@@ -2,7 +2,7 @@
 id: contract-ec77b401-fixed-signer
 format: 2
 title: "Vault deposits lock if two of its three attestors take real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "If two attestors take real code, deposits are never released or refunded; only the attestors can replace one before."
 category: migration-notice
@@ -226,6 +226,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Threshold 2 of 3 attestors, confirm signatures checked (altered reverts), release/refund selectors, no owner/upgrade, 0.001 ETH locked, fixed sweep."
+  claims: "b6056d9896abc0b083b68a0e49624309a3bcf0338c425be026c45a46670cb2b5"
 ---
 
 ## What happens
