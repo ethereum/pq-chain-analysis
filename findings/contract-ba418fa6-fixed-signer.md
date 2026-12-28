@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: still no-vouch: the signer's own wallet can't send the operation and vouch first, as the card's checks and text now say"
   claims: "2a5f3d356dfa9d6c97f1277aa66cc693022b909cfb19130454bcd671a0e81f23"
+- who: "skylenet:T-01a2bcc5-a7da-72ae-b313-1e44bd3df342, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The module static-calls co-signer 0x82eace5d and fails on false; the co-signer's signer 0x5e028b8c is an EOA with owner() zero, and account 0x3571aab8 has only this module."
+  claims: "0321c6264201f33961bc9d7baf1a4efda0f28da8978cf9442f1599d68bcdb5b8"
 related: []
 ---
 
