@@ -2,7 +2,7 @@
 id: bridgecontract-74b41d55-fixed-signer
 format: 2
 title: "ONFT holders' NFTs lock if this bridge's fixed key takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "If the key takes real code, NFTs users deposit here lock; no function returns them or replaces the key."
 category: migration-notice
@@ -245,6 +245,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover signer compared to constant hotwallet; withdraw/lazyWithdraw need it, no setter or upgrade, hotwallet holds no ONFT and approved the bridge."
+  claims: "222f5af2e346c0b3780bc503726719016680b337832ddbdf78068d5eb3d3d83b"
 ---
 
 ## What happens

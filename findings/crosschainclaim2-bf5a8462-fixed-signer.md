@@ -2,7 +2,7 @@
 id: crosschainclaim2-bf5a8462-fixed-signer
 format: 2
 title: "Buyers' LEGION locks if this contract's fixed signer takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "If the key takes real code, sale buyers can't claim their LEGION; nothing replaces the key or pays without it."
 category: migration-notice
@@ -220,6 +220,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Immutable official signer compared to ecrecover, claim pays caller, 1,530,478 LEGION held, claims unpaused, admin withdraw only to itself."
+  claims: "86d159aa154ee1a4bad203f95e3a9edc4901ffbb2c491290bc51af9b57a43761"
 ---
 
 ## What happens

@@ -2,7 +2,7 @@
 id: enatburnwrapped20-56d06158-fixed-signer
 format: 2
 title: "Users' eNAT fragments are lost if this wrapper's fixed operator takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "If the key takes real code, users who sent fragments get no wrapped tokens; nothing replaces it or returns them."
 category: migration-notice
@@ -144,6 +144,13 @@ sources:
   verdict: reported
   rating: HIGH
 related: []
+reviews:
+- who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover recovers the signer and compares it with the immutable PROTOCOL_OPERATOR; no ERC-1271, no setter/upgrade, users send the receipt, and the stray 3 USDT has no exit."
+  claims: "628711d807c1777de61d94d984464afc639f30cd9f053fe4ccde28748f67ff31"
 ---
 
 ## What happens

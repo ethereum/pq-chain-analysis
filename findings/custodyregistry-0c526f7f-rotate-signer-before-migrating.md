@@ -2,7 +2,7 @@
 id: custodyregistry-0c526f7f-rotate-signer-before-migrating
 format: 2
 title: Bridge nodes' bonds lock once enough of the committee's accounts take real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Only the committee's own signatures replace the committee, and its members get no bond back while it stands."
 category: migration-notice
@@ -95,7 +95,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA quorum needed for applyUpdate, isReleasable false for the present committee, staking release asks the registry; no owner, upgrade or timed exit."
+  claims: "182cecde0e8c8f1c3f8fe511592dea1dead4ca93061450bc63547ec7f89ea60c"
 related: []
 ---
 
