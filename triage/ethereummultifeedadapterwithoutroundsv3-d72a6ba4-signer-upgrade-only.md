@@ -151,6 +151,14 @@ checks:
   - what
   - justification
   - notes
+- id: project
+  source: '0x0c6c73865429e1d87b7b817b95bb1f38f2136529'
+  file: contracts/__C7/@redstone-finance/evm-connector/contracts/core/RedstoneConstants.sol
+  line: 7
+  has: '@author The Redstone Oracles team'
+  says: the verified source names the Redstone Oracles team as its author
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
