@@ -1,10 +1,10 @@
 ---
 id: pangeadvn-5fa03555-dvn-signer-key
 format: 2
-title: "PangeaDVN rests on one key that hundreds of token creators would have to drop"
+title: "PangeaDVN passes messages to hundreds of tokens on one forgeable key"
 status: confirmed
-severity: HIGH
-justification: "Forged with one other verifier, it mints any of about 740 tokens; each creator would have to switch."
+severity: MEDIUM
+justification: "Forged with one other verifier, it mints any of some 740 tokens; its admin can hand it to a contract with another check."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 14324
   last:
 impact: funds-loss
-action: "Offer a verifier that checks post-quantum signatures, and tell every token creator how to switch to it."
+action: "Hand the verifier to a contract that checks a post-quantum signature and sets a fresh signer for one message at a time."
 evidence_level: executed
 checks:
 - id: "recover"
@@ -194,7 +194,10 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000280000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000002c68af0bb140000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000003b9aca0000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000002c68af0f6aeca00"
   says: "a delivered message mints 1 MIGRATE: balance 0 to 1, local supply +1"
   for: ["what", "justification", "notes", "evidence-2", "whose"]
-
+- id: "route-run"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md"
+  says: "the record of the fork run: a contract with its own check in charge, one MIGRATE message delivered, forgeries refused"
+  for: [what, justification, action, evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -213,6 +216,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: forge and forge-refused show one signer; 739 apps accept 2 of 5; MIGRATE mints on delivery; each creator can take over; pools hold 12.111 ETH."
   claims: "f73229bb05c9995e811caf56de4a2e9e114397a2361eff4d4d4b6fb1e967fa41"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover, quorum and signers show one ECDSA signer of 1; MIGRATE counts it as one of two approvals and mints on delivery; other verifiers' quorums read; owner-set-signers run at f4c38d4b delivers one MIGRATE message through a new admin, forgeries refused: MEDIUM by the one-time-signer route, named on the card."
+  claims: "b30020de7a0e53945f4783684bf6f59f4b10ca2ea87ddea6a5b9d8c777683c8e"
 related: [pangeadvn-5fa03555-rotate-signer-before-migrating]
 ---
 
@@ -224,33 +233,33 @@ PangeaDVN approves cross-chain messages on one ECDSA signature. About 740 launch
 
 - [_quorumSigned](https://etherscan.io/address/0x5fa03555f186e53a644405817e1beac894bd6562#code) recovers the signer with ECDSA, and verify is open to any account that holds one valid signature.
 - [MIGRATE](https://etherscan.io/address/0x35eb5b01165a2bc3cc9e4cf97033bded7d0b36ea), one of these tokens, mints on a message that any two of its listed verifiers approve, this one among them.
-- [MIGRATE's creator](https://etherscan.io/address/0xccb40788d52d6cd48705842bdec9cf87e9718bec) can take over the settings and choose other verifiers. Every other token needs its own creator to do the same.
+- [Its admin](https://etherscan.io/address/0x93620a4a7d45a770ff2e801eb84b03a7630ae8b6) sets the signer. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md) a new admin contract set a fresh one for one message to MIGRATE; forged ones were refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-_quorumSigned (line 281-294) recovers each signature with ECDSA and checks the signer list; quorum is 1 of 1 and the signer is 0xe6a37e65, which signs for both Pangea verifiers. verify is open to anyone. setSigners is admin-only and takes addresses, so a new signer is an ECDSA key too.
+_quorumSigned (line 281-294) recovers each signature with ECDSA and checks the signer list; quorum is 1 of 1 and the signer is 0xe6a37e65, which signs for both Pangea verifiers. verify is open to anyone. setSigners is admin-only and takes addresses.
 
-739 applications list this verifier: 730 launch tokens under the factories 0x1d583e6e (332), 0x42cbf0f8 (225) and 0xf7052a4e (173), and 9 test tokens under other delegates. They accept two of five optional verifiers (Horizen, LayerZero Labs, Canary, Twinstake, this one) from BNB Chain, Solana and Base, and two of three from Robinhood Chain; Horizen has 2 of 2 signers, LayerZero Labs 2 of 3, Canary 1 of 1, Twinstake 1 of 2. The attacker can forge this one with Canary or Twinstake, one key each. The factories can't change the settings after launch; each token's owner can take them over and choose others.
+739 applications list this verifier: 730 launch tokens under the factories 0x1d583e6e (332), 0x42cbf0f8 (225) and 0xf7052a4e (173), and 9 test tokens under other delegates. They accept two of five optional verifiers (Horizen, LayerZero Labs, Canary, Twinstake, this one) from BNB Chain, Solana and Base, and two of three from Robinhood Chain. The attacker can forge this one with Canary or Twinstake, one key each. The factories can't change the settings after launch; each token's owner can take them over and choose others.
 
-Rated HIGH (exposure rubric; lead's answer on #5279, 2026-12-25): the fix needs hundreds of independent creators to act, each for its own token. The pools behind these tokens hold 12.111 ETH ($18,886).
+Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26). A new contract with its own check can become the admin. In one transaction it sets a fresh signer, passes one message with that signature and takes the signer out; between messages the slot names an address with no key. It never calls the fresh key's account, so swapping that account's delegated code gains nothing. The admin is a plain account, so it has to hand over before its key can be forged. No creator has to act. The tokens take any two of their verifiers, so other pairs can still pass a message; those verifiers have cards of their own.
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 6,477 bytes; EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone, not a proxy (no DELEGATECALL, upgradeTo or upgrade selector)
+- eth_getCode at block 26,700,000: 6,477 bytes; not a proxy (proxy slots empty, no DELEGATECALL)
 - admin() at block 26,700,000: 0x93620a4a7d45a770ff2e801eb84b03a7630ae8b6; Sourcify: verified, name PangeaDVN
-- value at block 26,700,000: contract holds 0.00 ETH + 0 priced tokens = $0; locked pools behind the tokens hold 12.111 ETH = $18,886 at $1,559.36/ETH (tools/tokens.json has no price for these tokens)
+- value at block 26,700,000: contract holds 0.00 ETH + 0 priced tokens = $0; locked pools behind the tokens hold 12.111 ETH = $18,886 at $1,559.36/ETH
 - Applications: latest UlnConfigSet event per application and chain in LayerZero's two receive libraries, re-read at the block: 739 applications, 2,180 rows with 2 of 5 optional verifiers and 736 with 2 of 3
 - Other verifiers read at the block: Horizen quorum 2 of 2 signers, LayerZero Labs 2 of 3, Canary 1 of 1, Twinstake 1 of 2
-- Locked pools: 732 Uniswap v4 pools quote these tokens in ETH; the largest, 0x6434e57e, holds 6.352 ETH and 0x373c863e 0.619 ETH
-- Pool quotes: selling 5 times the locked token side in 0x6434e57e returns 6.234 ETH; 0.1 times in 0x373c863e returns 0.171 ETH; the hook charges 30 to 500 basis points
-- setConfig was simulated without this verifier, from the controller and from another account; the owner's takeover lets it setConfig afterwards
+- Locked pools: 732 Uniswap v4 pools quote these tokens in ETH
+- setConfig without this verifier is refused from the controller and another account; a token's owner can call it after taking over
+- Fork run at the block: one MIGRATE message delivered through the new admin. Refused: messages by the old key, by the fresh key before and after it, and a copied proof.
 - A delivered message to MIGRATE mints 1 MIGRATE for an account it names: balance 0 to 1 and supply +1, simulated with Multicall3
-- The tokens and controllers were counted from UlnConfigSet and DelegateSet events; five to ten tokens' settings and owners were re-read on the node
+- The tokens and controllers were counted from UlnConfigSet and DelegateSet events
 
 ### History
 
-- 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: judgment written for issue #5279.
-- 2026-12-25: confirmed by a second reader; applications recounted (739), other verifiers' quorums read, and the ETH in locked Uniswap v4 pools measured (12.111 ETH, $18,886).
+- 2026-12-25: scaffolded at block 26700000 and written for #5279.
+- 2026-12-25: confirmed by a second reader.
+- 2026-12-27: HIGH to MEDIUM at step 3 (#5890): a new signer had counted as one more forgeable key; the route, run on a fork, leaves none usable.
