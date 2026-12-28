@@ -1,10 +1,10 @@
 ---
 id: ethcrosschainmanager-14413419-rotate-signer-before-migrating
 format: 2
-title: Cross-chain keepers must rotate their keys before moving to real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Users submit keeper-signed messages; only keeper signatures rotate the set, and a moved keeper cannot vouch.
+title: "Cross-chain transfers stay locked if two of four keepers take real code"
+status: candidate
+severity: HIGH
+justification: "If two keepers take real code, transfers lock; only the owner's move to a new manager frees them."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,9 +25,9 @@ value:
   basis: held
 activity:
   txs_90d: 186
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Rotate each keeper to a new key with changeBookKeeper before that keeper's account moves to real code.
+action: "Rotate each keeper to a new key with changeBookKeeper before that keeper's account moves to real code."
 evidence_level: source
 checks:
 - id: ecdsa
@@ -248,24 +248,12 @@ reviews:
   note: 'kept: EthCrossChainManager (verified): accepts a cross-chain message only with 3 of the 4 stored keepers''
     ECDSA signatures, no ERC-1271; changeBookKeeper lets the quorum replace keepers, and the owner proxy (2-of-3
     Safe) can move the data contract with upgradeToNew. PQ-17, INFORMATIONAL, confirmed. Refuter agrees.'
-- who: "reader-64"
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: verifySig (lines 1153-1168) needs 3 of 4 stored keepers via ecrecover only; changeBookKeeper (1452-1476) rotates keepers; owner proxy has pause and upgradeToNew paths"
-  claims: "9001d50f5147dd3083eabfd96ed703157c522e50243bb6a6bad2b979eb0f5ed3"
-- who: "skylenet:T-01a29ccd-1dbe-7743-88a3-fb9029702a8e, Ergo"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: verifyHeaderAndExecuteTx (1530) has no caller gate; changeBookKeeper (1467) needs the keepers' quorum and initGenesisBlock (1430) is closed, so users who submit signatures cannot make a keeper vouch."
-  claims: "bfac698ec1fa008049791714c81fbe5aea7e40fd896ba2469d34fca5d5495b93"
 related: []
 ---
 
 ## What happens
 
-This manager executes a message only when 3 of its 4 keepers sign it with ECDSA; it checks no caller: users submit them. A keeper with real code stops counting. Two stop relays until the owner moves the data to a new manager. Waiting users lose: keepers do not send, so they cannot vouch.
+This manager carries out a cross-chain message, such as a token release, only when 3 of its 4 keepers sign it with ECDSA. If two keepers' accounts take real code, no message passes, and neither does a new keeper set. Only the owner, a 2-of-3 Safe, can move the data to a new manager.
 
 ## Evidence
 
@@ -276,7 +264,7 @@ This manager executes a message only when 3 of its 4 keepers sign it with ECDSA;
 
 ### Mechanism
 
-verifyHeaderAndExecuteTx (lines 1530-1572) is public with only whenNotPaused, so it checks no caller: a user submits the message and the keepers' signatures, and the keepers do not send it. It reads the keeper set from EthCrossChainData 0xcf2a...10f2 (owned by this manager) and verifySig (lines 1153-1168) recovers each signature with ecrecover, requiring n - (n - 1) / 3 distinct keepers (3 of the 4 stored at the block); only then is the whitelisted target called. changeBookKeeper (lines 1452-1476) checks no caller either, needs the same quorum and stores the new set. The manager's only other write is initGenesisBlock (lines 1425-1439), which needs the stored set empty, so it is closed at this block. The data contract's putCurEpochConPubKeyBytes is onlyOwner (EthCrossChainData.sol line 256) and its owner is this manager. A keeper with real code stops counting; an EIP-7702 delegation keeps working because the key still signs. If two keepers move, relays stop until the owner moves the data to a new manager. The owner proxy 0x5a51...d2eb (a 2-of-3 Safe) hands the data to a new manager with upgradeToNew (lines 1339-1341, whenPaused, onlyOwner). The waiting users lose, and they cannot make the keepers vouch: the keepers do not send the submission, so the amended vouch does not cover them.
+verifyHeaderAndExecuteTx (lines 1530-1572) is public with only whenNotPaused, so it checks no caller: a user submits the message and the keepers' signatures, and the keepers do not send it. It reads the keeper set from EthCrossChainData 0xcf2a...10f2 (owned by this manager) and verifySig (lines 1153-1168) recovers each signature with ecrecover, requiring n - (n - 1) / 3 distinct keepers (3 of the 4 stored at the block); only then is the whitelisted target called. changeBookKeeper (lines 1452-1476) checks no caller either, needs the same quorum and stores the new set. The manager's only other write is initGenesisBlock (lines 1425-1439), which needs the stored set empty, so it is closed at this block. The data contract's putCurEpochConPubKeyBytes is onlyOwner (EthCrossChainData.sol line 256) and its owner is this manager. A keeper with real code stops counting; an EIP-7702 delegation keeps working because the key still signs. If two keepers move, relays stop until the owner moves the data to a new manager. The owner proxy 0x5a51...d2eb (a 2-of-3 Safe) hands the data to a new manager with upgradeToNew (lines 1339-1341, whenPaused, onlyOwner). The waiting users lose, and they cannot make the keepers vouch: the keepers do not send the submission, so the amended vouch does not cover them. An update exists, the owner's upgradeToNew, and only it prevents the lock: HIGH.
 
 ### Checks
 
@@ -285,7 +273,6 @@ verifyHeaderAndExecuteTx (lines 1530-1572) is public with only whenNotPaused, so
 - Keeper writes: changeBookKeeper (1452-1476) needs the current quorum; initGenesisBlock (1425-1439) writes only while the stored set is empty (false at the block, 4 keepers); the data contract's putCurEpochConPubKeyBytes is onlyOwner and its owner is this manager.
 - Ruled out: an ERC-1271 or code-size path for keepers: verifySig has none (lines 1153-1168); ecrecover is the only check.
 - Ruled out: unused code: the data contract's owner() is this address and the owner proxy's getEthCrossChainManager() returns it; the contract is not paused.
-- Ruled out: a rated issue: the study's replay of 0x1dd3cd39... passed under EIP-8151 alone (today 296,777 gas, eip8151 306,077, limit 540,360) and failed only with code at the signer; it is not cited because the transaction goes through another contract (0xbb08...ceca) whose calls a trace would be needed to read.
 - Ruled out: the old note's 'keeper list given by the caller': the list is read from the data contract's storage, not from the caller.
 
 ### History
@@ -293,3 +280,4 @@ verifyHeaderAndExecuteTx (lines 1530-1572) is public with only whenNotPaused, so
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: sorted for the amended EIP-8151 (#4488): verifyHeaderAndExecuteTx checks no caller, so users submit the keepers' signatures and cannot make a keeper vouch; only the keepers' quorum or a new manager replaces the set; moved to findings/ with unfixed: third-party.
+- 2026-12-28: INFORMATIONAL to HIGH: waiting transfers need the keepers, and only the owner's new manager frees them (the census's rule on #6055, #6070).

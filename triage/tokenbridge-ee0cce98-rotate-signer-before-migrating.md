@@ -1,10 +1,10 @@
 ---
 id: tokenbridge-ee0cce98-rotate-signer-before-migrating
 format: 2
-title: TokenBridge releases stop if Wormhole guardians take real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade can replace the verifier.
+title: "Users' bridged tokens stay locked if seven Wormhole guardians take real code"
+status: candidate
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' money here is stuck unless the live owner upgrades it."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -29,21 +29,15 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: Upgrade the implementation to a replaceable verifier before any Wormhole guardian account takes real code.
+impact: funds-locked
+action: "Upgrade to a replaceable verifier before seven Wormhole guardians' accounts take real code."
 evidence_level: source
 sources:
 - who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-20
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the contract verifies its messages through the fixed Wormhole core, whose 13-of-19 guardian ECDSA quorum anyone submits; no direct setter replaces that verifier, so users cannot make migrated guardians vouch (third-party); seven migrations stop the path; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
-  claims: "2c7cc61734e00fe596a816d29e0ecbd97e46638b0d526d1224ad546f71a8ee21"
+reviews: []
 related: []
 unfixed: third-party
 checks:
@@ -153,7 +147,7 @@ checks:
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. Only an implementation upgrade could replace the Wormhole verifier.
+Users' tokens held here are paid out only when a Wormhole message says so. Once seven of the 19 guardians' accounts take real code, no message passes, and only the owner's upgrade can bring another verifier. The owner can also take the tokens, but users can't make it pay them.
 
 ## Evidence
 
@@ -165,12 +159,11 @@ This contract verifies Wormhole messages before it acts. Relayers submit the gua
 
 ### Mechanism
 
-The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. Only an implementation upgrade could replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
+The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. Only an implementation upgrade could replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum. An owner's own choice to pay is no way out for users (the census on #6055). An update exists, the live owner's upgrade, and only it prevents the lock: HIGH.
 
 ### Checks
 
-- Not locked: the owner moves any token out with withdrawEmergency (lines 207-208), so the stopped path costs
-  users time (impact liveness); what it holds pays out to users (line 188).
+- Ruled out: withdrawEmergency (lines 207-208) as users' way out: the owner sends the tokens where it chooses; what the bridge holds is owed to users (line 188).
 - The verifier and verification path are read on chain.
 - The Wormhole core's ecrecover path and 13-of-19 quorum are read from the core implementation.
 - The verifier setting is checked for a replacement path: Only an implementation upgrade could replace the Wormhole verifier.
@@ -179,3 +172,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed; corrected the face to the 13-of-19 quorum, and impact liveness, since the owner's withdrawEmergency moves funds.
+- 2026-12-28: INFORMATIONAL to HIGH: payouts need the guardians' signatures, and only the owner's upgrade frees the money (the census's rule on #6055, #6070).

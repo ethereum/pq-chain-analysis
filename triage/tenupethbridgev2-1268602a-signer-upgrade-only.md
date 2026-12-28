@@ -1,11 +1,10 @@
 ---
 id: tenupethbridgev2-1268602a-signer-upgrade-only
 format: 2
-title: Tenup bridge withdrawals stop if its validator account takes real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Users submit the validator's signature to withdraw; if it takes real code, only an owner upgrade
-  restores it.
+title: "Tenup bridge users' tokens stay locked if its validator takes real code"
+status: candidate
+severity: HIGH
+justification: "Users' TUP would be locked: only the validator's signature releases it, unless the live owner upgrades the bridge."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,9 +23,9 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Replace the validator key by an upgrade before the validator account moves to real code.
+action: "Replace the validator key by an upgrade before the validator account moves to real code."
 evidence_level: source
 checks:
 - id: recover
@@ -192,18 +191,12 @@ reviews:
   note: 'kept: Tenup bridge proxy; PQ-17, INFORMATIONAL, unfixed: third-party. Recipients send withdrawals signed
     by one validator key they cannot make vouch, and only the owner''s upgrade replaces it. It holds 105,443.965
     TUP, unpriced, so whose stays empty. The refuter agreed; no correction.'
-- who: "reader-206"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: withdrawTokens requires ecrecover to equal validator and the recipient to send; validator is written only by the initializer; the owner upgrades by UUPS."
-  claims: "f8218c348978171f49a776fda30806f9a5e48937a00fac6dc050a55571a4cd09"
 related: []
 ---
 
 ## What happens
 
-This bridge pays out TUP tokens when the recipient submits a message signed by its stored validator key. The key is set at initialization; the owner can replace it by upgrading the code. If the validator's account takes real code, withdrawals fail, and the users who send them cannot make it vouch.
+This bridge holds users' TUP tokens and pays them out only on a message signed by its stored validator key. If the validator's account takes real code, every withdrawal fails, and no function replaces the key. The tokens stay locked until the owner upgrades the code.
 
 ## Evidence
 
@@ -215,7 +208,7 @@ This bridge pays out TUP tokens when the recipient submits a message signed by i
 
 ### Mechanism
 
-The proxy delegates to TenupETHBridgeV2. withdrawTokens (lines 458-487) requires msg.sender to be the recipient _to, rebuilds the Ethereum-signed message from _from, _to, _amount and _nonce, recovers it with ecrecover (recover, line 349) and requires the result to equal the stored validator (line 482), then transfers _amount of the token to _to (line 485). validator is written in __Bridge_Init (line 309), reached only from initialize, which ran (initialized version 1). _authorizeUpgrade is onlyOwner (lines 489-493); owner() is an account without code that has sent 34 transactions. The validator is an account without code that has sent no transaction from itself. Guards at the block: whitelist off (slot 1 holds only the token address), per-nonce and per-hash replay flags.
+The proxy delegates to TenupETHBridgeV2. withdrawTokens (lines 458-487) requires msg.sender to be the recipient _to, rebuilds the Ethereum-signed message from _from, _to, _amount and _nonce, recovers it with ecrecover (recover, line 349) and requires the result to equal the stored validator (line 482), then transfers _amount of the token to _to (line 485). validator is written in __Bridge_Init (line 309), reached only from initialize, which ran (initialized version 1). _authorizeUpgrade is onlyOwner (lines 489-493); owner() is an account without code that has sent 34 transactions. The validator is an account without code that has sent no transaction from itself. Guards at the block: whitelist off (slot 1 holds only the token address), per-nonce and per-hash replay flags. An update exists, the live owner's upgrade, and only it prevents the lock: HIGH.
 
 ### Checks
 
@@ -229,3 +222,4 @@ The proxy delegates to TenupETHBridgeV2. withdrawTokens (lines 458-487) requires
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: INFORMATIONAL to HIGH: withdrawals need the validator's signature, and only an upgrade frees the tokens (the census's rule on #6055, #6070).

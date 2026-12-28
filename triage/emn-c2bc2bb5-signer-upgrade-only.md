@@ -1,11 +1,10 @@
 ---
 id: emn-c2bc2bb5-signer-upgrade-only
 format: 2
-title: Token rewards claims stop if the one rewards key moves to real code
+title: "Token holders' rewards stay locked if the one rewards key moves to real code"
 status: candidate
-severity: INFORMATIONAL
-justification: Claims break only if the rewards key's account takes real code; only a beacon upgrade replaces that
-  key.
+severity: HIGH
+justification: "Holders' earned ETH would be locked: only the key's voucher pays it, unless the beacon's owner installs new code."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -25,10 +24,9 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Upgrade the beacon to code with a replaceable rewards signer before the rewards key's account takes real
-  code.
+action: "Upgrade the beacon to code with a replaceable rewards signer before the rewards key's account takes real code."
 evidence_level: bytecode
 checks:
 - id: signer-cmp
@@ -220,18 +218,12 @@ reviews:
     (claimants send and cannot make the key vouch). Kept a candidate: the implementation 0xca21fdc7 is unverified,
     so bytecode evidence only. Refuter agreed. Corrections by the reader after the gate: the name is the token''s
     own name() on chain, and proxy_of names the implementation the beacon gives, not the verified BeaconProxy shell.'
-- who: "reader-199"
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok; the beacon gives 0xca21fdc7, unverified, whose code compares the voucher signer with a constant; only the beacon owner can upgrade it, so third-party holds"
-  claims: "10f6af2fc08124042358f4590f7988d035b84306d797793cfbc5145c8e8e54cb"
 related: []
 ---
 
 ## What happens
 
-This token pays a holder's ETH rewards when the holder submits a voucher signed by one rewards key written into its code. If that key's account takes real code, every claim fails until the beacon's owner installs new code; claimants cannot make the key vouch. An EIP-7702 delegation keeps working.
+This token pays a holder's ETH rewards only on a voucher signed by one rewards key written into its code. If that key's account takes real code, every claim fails and the rewards stay locked until the beacon's owner installs new code. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -242,7 +234,7 @@ This token pays a holder's ETH rewards when the holder submits a voucher signed 
 
 ### Mechanism
 
-The address is a minimal clone of 0xbf34b99a, a beacon proxy whose beacon 0x66a70cb0 is a constant in its code; the beacon's implementation() is 0xca21fdc7. claimRewards(uint256,uint8,bytes32,bytes32) builds an EIP-712 digest over a type hash, the caller and a cumulative amount (domain separator in slot 0x18), recovers it with OpenZeppelin's ECDSA (a reverting tryRecover), and requires the result to equal the constant 0xd23430aa, else it reverts with "Invalid signer". It then requires the amount above rewardsClaimed[caller] (slot 0x19 map), caps the increase by slot 0x16 minus slot 0x17 (total and claimed rewards), adds it to slot 0x17 and sends it to the caller with Address.sendValue, all gas forwarded. No function writes the signer: it is a PUSH20 in the code. The beacon's upgradeTo succeeds from its owner 0xcf967a70 (an EOA with an EIP-7702 delegation, nonce 44) and reverts with OwnableUnauthorizedAccount from anyone else. The rewards key 0xd23430aa has no code and nonce 0 at the block.
+The address is a minimal clone of 0xbf34b99a, a beacon proxy whose beacon 0x66a70cb0 is a constant in its code; the beacon's implementation() is 0xca21fdc7. claimRewards(uint256,uint8,bytes32,bytes32) builds an EIP-712 digest over a type hash, the caller and a cumulative amount (domain separator in slot 0x18), recovers it with OpenZeppelin's ECDSA (a reverting tryRecover), and requires the result to equal the constant 0xd23430aa, else it reverts with "Invalid signer". It then requires the amount above rewardsClaimed[caller] (slot 0x19 map), caps the increase by slot 0x16 minus slot 0x17 (total and claimed rewards), adds it to slot 0x17 and sends it to the caller with Address.sendValue, all gas forwarded. No function writes the signer: it is a PUSH20 in the code. The beacon's upgradeTo succeeds from its owner 0xcf967a70 (an EOA with an EIP-7702 delegation, nonce 44) and reverts with OwnableUnauthorizedAccount from anyone else. The rewards key 0xd23430aa has no code and nonce 0 at the block. An update exists, the beacon owner's upgrade, and only it prevents the lock: HIGH.
 
 ### Checks
 
@@ -251,7 +243,6 @@ The address is a minimal clone of 0xbf34b99a, a beacon proxy whose beacon 0x66a7
 - Ruled out: a direct path without the voucher: no other function pays rewards; buy refunds excess ETH and sell pays sale proceeds, neither touches the rewards counters.
 - Ruled out: a closed path: sell(1) reverts on the owned amount, not on 'Public sale ended', so the sale is open, and slot 0x17 shows claims were paid.
 - Ruled out: the signer key is unset or a contract: it is a nonzero constant with no code at the block.
-- Ruled out: a rated issue: the recovery gets all remaining gas, so no fixed gas amount; claimants hold vouchers but the signer gives nothing up by migrating beyond stopping new claims, and the beacon owner can install a new key.
 - Ruled out: a separate notice beside this one: the token also has an ERC-20 permit (selector 0xd505accf) whose ECDSA check is a holder's signed shortcut; it is not this card.
 - Ruled out: the clone's own owner() 0xca1f5efc is the token's owner, not who can upgrade; the beacon's owner 0xcf967a70 is.
 - Ruled out: verified logic: explorers show source only for 0xbf34b99a, OpenZeppelin's BeaconProxy, which reads its beacon for the implementation on every call; the code that checks the voucher, 0xca21fdc7, is not verified, so the card rests on its bytecode.
@@ -260,3 +251,4 @@ The address is a minimal clone of 0xbf34b99a, a beacon proxy whose beacon 0x66a7
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: INFORMATIONAL to HIGH: rewards already earned wait on one fixed key, and only the beacon owner's upgrade frees them (the census's rule on #6055, #6070).

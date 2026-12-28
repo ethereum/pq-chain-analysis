@@ -1,11 +1,10 @@
 ---
 id: mailbox-964677f3-rotate-signer-before-migrating
 format: 2
-title: Lombard's mailbox stops delivering if four notary validators take real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit validator signatures; validators with code cannot vouch; only their proof or an upgrade
-  rotates.
+title: "Lombard transfers stay undelivered if four notary validators take real code"
+status: candidate
+severity: HIGH
+justification: "If four of 12 validators take real code, LBTC on its way here is stuck unless the live owner upgrades the consortium."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -32,8 +31,7 @@ activity:
   last: null
 impact: funds-locked
 unfixed: third-party
-action: Rotate the notary validator set, with nine validators' signatures, or upgrade the consortium before any validator's
-  account takes real code.
+action: "Rotate the notary set, signed by nine validators, or upgrade the consortium, before four validators' accounts take real code."
 evidence_level: source
 checks:
 - id: deliver
@@ -218,26 +216,14 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: proof (Mailbox.sol 497), skip and threshold (Consortium.sol 227-240), valset 9 of 12 and cons-admin/owner (timelock 1 day) settle it as corrected"
-  claims: "04931f7a0afc88910e77b9fdda80509705af817c867bcdf67a78d168eb7c1f42"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: proof (Mailbox.sol 497), skip and threshold (Consortium.sol 227-240), valset 9 of 12, and cons-admin owned by a one-day timelock settle the corrected text"
-  claims: "490aca3155487cfdb191d9b2814b33134e9bf01dcc1a3c4ae6ac795fab9d2433"
+reviews: []
 related:
 - consortium-dad58dfa-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-Lombard's mailbox delivers a message, such as an LBTC mint, only with a proof its notary consortium checks: ECDSA signatures from 9 of 12 validators, sent by relayers. Validators change only by their own proof or a timelocked upgrade, so four with real code stop deliveries until an upgrade.
+Lombard's mailbox delivers a message, such as an LBTC mint, only with signatures of 9 of 12 notary validators. If four validators' accounts take real code, no message arrives, and the set can't change, because that needs the same signatures. Only a timelocked upgrade frees the transfers.
 
 ## Evidence
 
@@ -248,7 +234,7 @@ Lombard's mailbox delivers a message, such as an LBTC mint, only with a proof it
 
 ### Mechanism
 
-deliverAndHandle (Mailbox.sol 441-463) carries no role check, only the pause; _deliver checks the message path and _verifyPayload has the consortium check the proof (497), then _handle calls the recipient, such as the asset router that mints LBTC. The consortium (Consortium.sol 165-242) recovers one ECDSA signature per validator of the current epoch, skips those that do not recover to the validator (227-229) and reverts below the threshold (239-240): 9 of 12 at epoch 23. setNextValidatorSet needs a proof from the current set (91-118), and the owner's setInitialValidatorSet reverts once an epoch exists (66-68). The mailbox writes its consortium only in its initializer (100-110). Relayers submit, so a validator's code never runs to vouch. Four validators with code leave 8, below 9: no message is delivered and the set cannot change; only upgrades of the mailbox or the consortium remain.
+deliverAndHandle (Mailbox.sol 441-463) carries no role check, only the pause; _deliver checks the message path and _verifyPayload has the consortium check the proof (497), then _handle calls the recipient, such as the asset router that mints LBTC. The consortium (Consortium.sol 165-242) recovers one ECDSA signature per validator of the current epoch, skips those that do not recover to the validator (227-229) and reverts below the threshold (239-240): 9 of 12 at epoch 23. setNextValidatorSet needs a proof from the current set (91-118), and the owner's setInitialValidatorSet reverts once an epoch exists (66-68). The mailbox writes its consortium only in its initializer (100-110). Relayers submit, so a validator's code never runs to vouch. Four validators with code leave 8, below 9: no message is delivered and the set cannot change; only upgrades of the mailbox or the consortium remain. An update exists, the owner's timelocked upgrade, and only it prevents the lock: HIGH.
 
 ### Checks
 
@@ -266,3 +252,4 @@ deliverAndHandle (Mailbox.sol 441-463) carries no role check, only the pause; _d
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: review corrected the face: a timelocked upgrade of the consortium can also replace the validator set; justification, what happens and action now say so.
+- 2026-12-28: INFORMATIONAL to HIGH: transfers on their way need the validators' signatures, and only an upgrade frees them (the census's rule on #6055, #6070).
