@@ -2,7 +2,7 @@
 id: contract-f9e8568a-notary-quorum
 format: 2
 title: Two forged notary keys empty a bridge escrow that nobody can upgrade
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Two forged notary keys send every deposit anywhere, and nobody can change the contract to a safer check."
 category: quantum-exposure
@@ -108,12 +108,68 @@ checks:
   reverts_with: "0x71036c35"
   says: "the same change is refused while the real notaries are stored"
   for: [justification, evidence-3, notes]
+- id: rotated
+  tx: "0xfaef4bfc4f74a446a9f8b7f6e8c5cad237ebfe079a1bf8ac33e3ec3228105220"
+  to: "0xf9e8568a3dea0fdeec1c15bdf2fd3fb79df02e78"
+  ok: true
+  says: "the notaries were replaced by a call to rotate at block 26,723,579"
+  for: [what, evidence-3, notes]
+- id: notaries-before
+  call: "0xf9e8568a3dea0fdeec1c15bdf2fd3fb79df02e78"
+  fn: notaries()(address[])
+  at: 26723578
+  is: ["0x508bdacd672eee77dd31c33c2ee9f8cfbff8d4ec", "0x51a0a98bf17f551e95bf8112960d777afbbf631d", "0x64effac535ea9bccffc15f3df6a6491150731c78"]
+  says: "one block earlier three other notaries were stored"
+  for: [notes]
+- id: empty-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0xf9e8568a3dea0fdeec1c15bdf2fd3fb79df02e78"]
+  is: 0
+  says: "the escrow holds no USDC at the block"
+  for: [notes]
+- id: empty-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0xf9e8568a3dea0fdeec1c15bdf2fd3fb79df02e78"]
+  is: 0
+  says: "the escrow holds no ETH at the block"
+  for: [notes]
+- id: no-impl-slot
+  storage: "0xf9e8568a3dea0fdeec1c15bdf2fd3fb79df02e78"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the EIP-1967 implementation slot is empty: this is not an upgradeable proxy"
+  for: [what, upgradeable, notes]
+- id: no-upgrade
+  selector: "0xf9e8568a3dea0fdeec1c15bdf2fd3fb79df02e78"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "the code has no upgradeTo function"
+  for: [what, upgradeable, notes]
+- id: no-upgrade-call
+  selector: "0xf9e8568a3dea0fdeec1c15bdf2fd3fb79df02e78"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the code has no upgradeToAndCall function"
+  for: [what, upgradeable, notes]
+- id: refund
+  selector: "0xf9e8568a3dea0fdeec1c15bdf2fd3fb79df02e78"
+  fn: "refund(uint64,bytes32,bytes32,uint64,bytes,bytes[])"
+  says: "the code has the refund function of the verified BridgeEscrow"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bc74-4995-72fa-b9a0-62f0934e9237, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of three ECDSA notaries send all USDC to any address in the forged run; no owner or upgrade, only the notaries rotate, and the escrow holds no USDC or ETH."
+  claims: "9d611193aeb9f85e5fcf5bb1fe3e1b508a892dbe34c44bc742ee8c34d5239796"
 related:
 - contract-f9e8568a-rotate-signer-before-migrating
 - contract-a1b3bd40-notary-quorum
@@ -145,8 +201,10 @@ Unverified code, 10,587 bytes: a later version of the verified BridgeEscrow at 0
 - value at block 26,724,300: 0.00 ETH + 0 priced tokens = $0
 - Header facts are those the scaffold read for contract-f9e8568a-rotate-signer-before-migrating at the same block.
 - withdraw and rotate were each run twice at the block: signed by two test keys stored as notaries, accepted; with the real notaries stored, refused (SignerNotNotary).
-- It holds nothing yet; an address that holds nothing is filed like any other.
+- The escrow holds no USDC and no ETH at the block; an address that holds nothing is filed like any other.
+- The notaries replaced themselves once, at block 26,723,579 (tx 0xfaef4bfc4f74a446a9f8b7f6e8c5cad237ebfe079a1bf8ac33e3ec3228105220), by rotate; one block earlier three other notaries were stored. Only the notaries' signatures change the set.
 
 ### History
 
 - 2026-12-27: filed for #5881, beside contract-f9e8568a-rotate-signer-before-migrating.
+- 2026-12-28: confirmed at CRITICAL for #5911 by a reader outside Claude and GLM; the empty balances, the one rotation at block 26,723,579 and the lack of an upgrade were checked.
