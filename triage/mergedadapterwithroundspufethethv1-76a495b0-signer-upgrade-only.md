@@ -412,6 +412,35 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/stale-prices.md"
   says: "what each reader's users can do once the price is stale"
   for: [notes, justification]
+- id: venus-admin
+  call: "0xd969e79406c35e80750aaae061d402aab9325714"
+  fn: "admin()(address)"
+  is: "0xd70ffb56e4763078b8b814c0b48938f35d83be0c"
+  at: 26726400
+  says: "Venus's governance executor is the timelock's admin"
+  for: [what, justification, notes]
+- id: venus-vote
+  call: "0xd70ffb56e4763078b8b814c0b48938f35d83be0c"
+  fn: "srcChainId()(uint16)"
+  is: 102
+  at: 26726400
+  says: "it takes proposals from BNB Chain, where Venus's token holders vote"
+  for: [what, justification, notes]
+- id: venus-runs
+  source: "0xd70ffb56e4763078b8b814c0b48938f35d83be0c"
+  file: "contracts/Cross-chain/OmnichainGovernanceExecutor.sol"
+  lines: [202, 224]
+  has: "timelock.executeTransaction("
+  says: "anyone may execute a queued proposal, which runs through the timelock"
+  for: [what, justification, notes]
+- id: venus-executed
+  logs: "0xd70ffb56e4763078b8b814c0b48938f35d83be0c"
+  topic: "0x712ae1383f79ac853f8d882153778e0260ef8f03b504e2866e0593e04d2b291f"
+  from: 26654358
+  to: 26654358
+  min: 1
+  says: "it executed a proposal at block 26,654,358"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -451,11 +480,11 @@ Depositors who use pufETH as collateral on Venus can withdraw only while this Re
 
 ### Mechanism
 
-updateDataFeedsValues (RedstoneAdapterBase, line 93) checks the caller (MergedAdapterWithRoundsPufethethV1.requireAuthorisedUpdater: five fixed updaters, or anyone 40 s after the last update), then calls getOracleNumericValuesFromTxMsg (line 102). RedstoneConsumerBase._extractDataPackage recovers each data package's signer with SignatureLib.recoverSignerAddress (ecrecover, all gas, line 25) and calls getAuthorisedSignerIndex (lines 220-224). MergedPriceFeedAdapterWithRoundsPrimaryProd maps five hard-coded addresses to indexes 0-4 and reverts SignerNotAuthorised for any other address, including the zero address (call reverts with 0xec459bc0). _getAggregatedValues reverts unless two distinct signers sign the feed (threshold 2). Under EIP-8151 a listed key with real code recovers to nothing, so any package it signs reverts the whole update; the relayer can drop that package and use two other keys, but with fewer than two plain keys no update can pass. The list lives in the implementation's code; the only way to change it is ProxyAdmin 0x8223...f573 upgrading the proxy, and its owner is Safe 0x6906...4472 (2 of 3). No signer storage, no setter. Copies: 0x3b9c...685f is the ETH+/ETH feed (implementation 0xf57b...f05d, other code hash), same admin, threshold 2, same five keys (calls at the block); last update 2026-07-01. 0x1bb8...144b is a second pufETH/ETH proxy with 0 rounds. Amended text: readers of the feed need the key's signature and lose the fresh price when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+updateDataFeedsValues (RedstoneAdapterBase, line 93) checks the caller (MergedAdapterWithRoundsPufethethV1.requireAuthorisedUpdater: five fixed updaters, or anyone 40 s after the last update), then calls getOracleNumericValuesFromTxMsg (line 102). RedstoneConsumerBase._extractDataPackage recovers each data package's signer with SignatureLib.recoverSignerAddress (ecrecover, all gas, line 25) and calls getAuthorisedSignerIndex (lines 220-224). MergedPriceFeedAdapterWithRoundsPrimaryProd maps five hard-coded addresses to indexes 0-4 and reverts SignerNotAuthorised for any other address, including the zero address (call reverts with 0xec459bc0). _getAggregatedValues reverts unless two distinct signers sign the feed (threshold 2). Under EIP-8151 a listed key with real code recovers to nothing, so any package it signs reverts the whole update; the relayer can drop that package and use two other keys, but with fewer than two plain keys no update can pass. The list lives in the implementation's code; the only way to change it is ProxyAdmin 0x8223...f573 upgrading the proxy, and its owner is Safe 0x6906...4472 (2 of 3). Copies: 0x3b9c...685f is the ETH+/ETH feed (implementation 0xf57b...f05d, other code hash), same admin, threshold 2, same five keys (calls at the block). Amended text: readers of the feed need the key's signature and lose the fresh price when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
-- Readers (check `readers`): 21 contracts hold it. Aave's and Morpho's oracles (0x39abeda1, 0x7a5628d0) keep answering with the last price. Venus's oracle reverts after 26 hours, and a depositor who enabled pufETH as collateral can then neither redeem nor leave the market, even with no debt (`venus-stale`, `venus-exit`). Venus's timelock can switch: HIGH (the census on #6070).
+- Readers (check `readers`): 21 contracts hold it. Aave's and Morpho's oracles (0x39abeda1, 0x7a5628d0) keep answering with the last price. Venus's oracle reverts after 26 hours, and a depositor who enabled pufETH as collateral can then neither redeem nor leave the market, even with no debt (`venus-stale`, `venus-exit`). Venus's timelock can switch, by a vote of XVS holders on BNB Chain that 0xd70ffb56 runs here (last at block 26,654,358): HIGH (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: a setter for the signer list: getAuthorisedSignerIndex is pure code (lines 12-23), no storage; no function writes signers.
 - Ruled out: a way to set the price without signatures: the only writer is updateDataFeedsValues, which always runs the signed-package extraction.
@@ -467,3 +496,4 @@ updateDataFeedsValues (RedstoneAdapterBase, line 93) checks the caller (MergedAd
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: its readers named from a search; the rating stays (#6070).
 - 2026-12-28: INFORMATIONAL to HIGH: rated by its reader Venus, whose pufETH depositors can't withdraw once the price is stale and whose timelock can switch (the census on #6127, #6135).
+- 2026-12-28: names who runs Venus's timelock.

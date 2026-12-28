@@ -283,6 +283,37 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/stale-prices.md"
   says: "what each reader's users can do once the price is stale"
   for: [notes, justification]
+- id: anvil-proposer
+  call: "0x4eeb7c5bb75fc0dbea4826bf568fd577f62cad21"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x00e83d0698faf01bd080a4dd2927e6ab7c4874c9"]
+  is: true
+  at: 26726400
+  says: "Anvil's governor contract may propose in the timelock"
+  for: [what, justification, notes]
+- id: anvil-executor
+  call: "0x4eeb7c5bb75fc0dbea4826bf568fd577f62cad21"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x00e83d0698faf01bd080a4dd2927e6ab7c4874c9"]
+  is: true
+  at: 26726400
+  says: "the governor may execute there"
+  for: [what, justification, notes]
+- id: anvil-vote
+  call: "0x00e83d0698faf01bd080a4dd2927e6ab7c4874c9"
+  fn: "token()(address)"
+  is: "0xaeeaa594e7dc112d67b8547fe9767a02c15b5597"
+  at: 26726400
+  says: "the governor counts votes of Anvil's token"
+  for: [what, justification, notes]
+- id: anvil-executed
+  logs: "0x00e83d0698faf01bd080a4dd2927e6ab7c4874c9"
+  topic: "0x712ae1383f79ac853f8d882153778e0260ef8f03b504e2866e0593e04d2b291f"
+  from: 26688748
+  to: 26688748
+  count: 1
+  says: "the governor executed a proposal at block 26,688,748"
+  for: [what, justification, notes]
 sources:
 - who: "skylenet:T-01a291ea-001b-7489-9fd0-3bab2b59a0b6"
   date: 2026-12-20
@@ -308,11 +339,11 @@ Holders of Anvil's letters of credit need a fresh Pyth price to be paid from ano
 
 ### Mechanism
 
-Pyth Core (0x4305fb66) and its companion contract (0x14b9932c) name this receiver as the verifier their price updates flow through (both `wormhole()` calls return it, and both implementations carry the receiver's `parseAndVerifyVM` selector); the receiver (EIP-1967 proxy over 0x8d289cdd) checks each signed update against the set its VAA names, requires `quorumThreshold` = half plus one (ReceiverImplementationHalf.sol 16, three of five), and each signature must `ecrecover` to the guardian at its index (ReceiverMessages.sol 267); there is no ERC-1271 branch. A failing answer reverts the update, so the feed stops changing. `submitNewGuardianSet` (ReceiverGovernance.sol 32) takes only a governance message that the current set signed (68-70), and the implementation exposes no upgrade function (the upgradeTo selector is absent), so the set changes only with the current quorum. Whoever delivers the message is unpermissioned, and a guardian's account has no way to run its code there: the amended EIP-8151's vouch does not reach it. With one or two guardians migrated, the remaining three still reach the quorum and can install a fresh set; from three migrations no message passes again, and the two Pyth contracts keep their last prices for good.
+Pyth Core (0x4305fb66) and its companion contract (0x14b9932c) name this receiver as the verifier their price updates flow through (both `wormhole()` calls return it, and both implementations carry the receiver's `parseAndVerifyVM` selector); the receiver (EIP-1967 proxy over 0x8d289cdd) checks each signed update against the set its VAA names, requires `quorumThreshold` = half plus one (ReceiverImplementationHalf.sol 16, three of five), and each signature must `ecrecover` to the guardian at its index (ReceiverMessages.sol 267); there is no ERC-1271 branch. A failing answer reverts the update, so the feed stops changing. `submitNewGuardianSet` (ReceiverGovernance.sol 32) takes only a governance message that the current set signed (68-70), so the set changes only with the current quorum. Whoever delivers the message is unpermissioned, and a guardian's account has no way to run its code there: the amended EIP-8151's vouch does not reach it. With one or two guardians migrated, the remaining three still reach the quorum and can install a fresh set; from three migrations no message passes again, and the two Pyth contracts keep their last prices for good.
 
 ### Checks
 
-- Readers (check `readers`): both Pyth contracts, which hold nothing; 246 contracts have called those since block 18,000,000. Anvil's LetterOfCredit 0x14db9a91 (redeemLOC, 273; prices, 1244-1253) locks: a beneficiary needs a price at most 60 seconds old, and an expired letter pays nothing. Anvil's timelock can switch: HIGH (the census on #6070). USDN and IPOR's vaults don't lock.
+- Readers (check `readers`): both Pyth contracts; 246 contracts have called those since block 18,000,000. Anvil's LetterOfCredit 0x14db9a91 (redeemLOC, 273; prices, 1244-1253) locks: a beneficiary needs a price at most 60 seconds old, and an expired letter pays nothing. Anvil's timelock can switch, run by its governor 0x00e83d06, a vote of its token holders, which last executed a proposal at block 26,688,748: HIGH (the census on #6070). USDN and IPOR's vaults don't lock.
 - All five guardians of set 1 have no code at the block; the set index stands at 1, so one rotation has happened since deployment.
 - Ruled out: a second verifier or an administrator path: both Pyth contracts answer `wormhole()` with this receiver, and the receiver's implementation has no upgradeTo selector.
 - Both Pyth contracts have owner() zero at the block, so neither can be switched to another verifier except by a
@@ -326,3 +357,4 @@ Pyth Core (0x4305fb66) and its companion contract (0x14b9932c) name this receive
   contracts change only through this receiver's quorum, and the source is verified on Routescan only.
 - 2026-12-22: team name backed by a re-run check (#4199).
 - 2026-12-28: INFORMATIONAL to HIGH, and from findings/ to triage/ as a candidate without its old confirmations: Anvil's beneficiaries can't redeem without a fresh price, and its timelock can switch (#6070, #6135).
+- 2026-12-28: names who runs Anvil's timelock.

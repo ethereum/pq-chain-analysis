@@ -246,6 +246,13 @@ checks:
   for:
   - what
   - justification
+- id: timelock-safe-owners
+  call: "0x251a604e8e8f6906d60f8dedc5aaeb8cd38f4892"
+  fn: "getOwners()(address[])"
+  is: ["0xd7b78bf124eb327f23f75f5c49de0c3fa5d2265a", "0x116744098070508c080b120a555b5453422b66ef", "0x70b9b04b19d9015efbe1db37bbe30dd304737950", "0xd775959eb15f6dff24a267f988f6c2e2f769deda", "0xdd48b7cfd0c2256e008b7c690fbe47ca77cd6071"]
+  at: 26726400
+  says: "the five owners of that Safe"
+  for: [what, justification, action, notes]
 sources:
 - who: skylenet:T-01a28e35-9d4c-7749-beea-2f6fe8802d31, Anthropic Claude
   date: 2026-12-19
@@ -290,3 +297,4 @@ deliverAndHandle (Mailbox.sol 441-463) carries no role check, only the pause; _d
 - 2026-12-19: review corrected the face: a timelocked upgrade of the consortium can also replace the validator set; justification, what happens and action now say so.
 - 2026-12-28: INFORMATIONAL to HIGH: transfers on their way need the validators' signatures, and only an upgrade frees them (the census's rule on #6055, #6070).
 - 2026-12-28: the timelock's proposers and executor read from its logs (#5805).
+- 2026-12-28: the Safe's five owners read too.

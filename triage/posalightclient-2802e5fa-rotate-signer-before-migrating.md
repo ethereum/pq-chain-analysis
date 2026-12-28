@@ -284,6 +284,31 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
   says: "the search for contracts that read this one, and what it found"
   for: [notes, justification]
+- id: bridge-switch-run
+  call: "0xfbad806bdf9cec2943be281fb355da05068de925"
+  fn: "setMessageEndpoint(address)()"
+  args: ["0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11"]
+  from: "0x4710573b853fdd3561cb4f60ec9394f0155d5105"
+  is: []
+  at: 26726400
+  says: "a call from that multisig names another endpoint"
+  for: [what, justification, notes]
+- id: bridge-switch-other
+  call: "0xfbad806bdf9cec2943be281fb355da05068de925"
+  fn: "setMessageEndpoint(address)"
+  args: ["0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11"]
+  from: "0x7777777777777777777777777777777777777713"
+  reverts: true
+  at: 26726400
+  says: "any other account is refused"
+  for: [notes]
+- id: bridge-admin-list
+  call: "0x4710573b853fdd3561cb4f60ec9394f0155d5105"
+  fn: "getOwners()(address[])"
+  is: ["0x00e3993566b34e5367d1c602439997bd08c11ff7", "0x52386be2397e8eac26298f733b390684203fb580", "0x570fca2c6f902949dbb90664be5680fec94a84f6"]
+  at: 26726400
+  says: "the multisig has three owners"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -340,3 +365,4 @@ import_message_commitment (lines 501-516) requires the commitment's nonce to equ
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: INFORMATIONAL to HIGH: rated by its reader, a token bridge whose users wait on these signatures and whose admin can switch (the census on #6070, 11:59).
 - 2026-12-28: the search for its readers is now cited (#6135).
+- 2026-12-28: the token bridge's switch run from its 2-of-3 multisig 0x4710573b.

@@ -133,6 +133,31 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
   says: "the search for contracts that read this one, and what it found"
   for: [notes, justification]
+- id: forward-owner-key
+  code: "0xf3d63166f0ca56c3c1a3508fce03ff0cf3fb691e"
+  is: delegation
+  target: "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  at: 26726400
+  says: "the owner is an account held by a key, with an EIP-7702 delegation"
+  for: [justification, action, notes]
+- id: switch-run
+  call: "0x856523801f13fb8ca62e597ac8b738d40d0df38e"
+  fn: "updatePriceOracle(address)()"
+  args: ["0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11"]
+  from: "0xf3d63166f0ca56c3c1a3508fce03ff0cf3fb691e"
+  is: []
+  at: 26726400
+  says: "a call from the owner names another oracle"
+  for: [justification, action, notes]
+- id: switch-other
+  call: "0x856523801f13fb8ca62e597ac8b738d40d0df38e"
+  fn: "updatePriceOracle(address)"
+  args: ["0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11"]
+  from: "0x7777777777777777777777777777777777777713"
+  reverts: true
+  at: 26726400
+  says: "any other account is refused"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -193,3 +218,4 @@ getPrice (PriceOracle.sol 16-59) decodes the message and calls _verifyMessage (R
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: INFORMATIONAL to HIGH: rated by its reader, Forward, whose vaults need a price before a withdrawal (skylenet's reading on #6089, the census's rule on #6070).
 - 2026-12-28: the search for its readers is now cited (#6135).
+- 2026-12-28: Forward's owner is a key-held account, 0xf3d63166; the switch was run from it.
