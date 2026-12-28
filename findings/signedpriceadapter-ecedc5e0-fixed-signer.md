@@ -149,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "6107206df189bbdaad92e7b5c3c3ea8285ca15dc4c4f9f94cb55a83895548f25"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: ECDSA-only check against a signer written once at deployment, an EOA signer, and post read live at the block."
+  claims: "2061af171561970c783169f70f1b01dfe5e5a37f819817dfdc7c504103ec44a0"
 related: []
 ---
 
