@@ -2,7 +2,7 @@
 id: contract-fb210ac2-single-signer
 format: 2
 title: "One key signs and sends every payout of a new token bridge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged signature pays only if the owner's account sends it, and the admin can name a safe owner by one call."
 category: quantum-exposure
@@ -160,7 +160,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 17 checks pass; changeAdmin works from the admin and is refused to others, so the owner-and-admin hand-over the action names is shown, and signer add/drop is backed; LOW holds."
+  claims: "672b6dd8e1091d692480bf4db486949b802f485f9d995a1d808458980bed8234"
 related:
 - bridgeeth-4b301fb9-signer-quorum
 ---
