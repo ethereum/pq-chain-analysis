@@ -2,7 +2,7 @@
 id: multisigissuer-9169942b-rotate-signer-before-migrating
 format: 2
 title: MultisigIssuer owner keys must rotate before their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks until an owner's account takes real code, and the other owners can replace that key
   first.
@@ -215,12 +215,9 @@ This address is a 45-byte EIP-1167 clone of the MultisigIssuer implementation (c
 - Ruled out: a repair path that needs no signatures: none - only the signed addOwner and removeOwner write the owner mapping, the clone's target is fixed in its 45 bytes, and the implementation has no upgrade function (add-owner, remove-owner, clone, clone-target).
 - Ruled out: a copy nobody uses: a positive burn allowance, which only a signed mint raises, shows the signed path has run (mints-ran).
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its managers' own signatures change the set.
+- 2026-12-28: re-read: the issuer's own owners sign its mints and changes, one issuer's own set (#6046): covered, and it returns to fixed/.

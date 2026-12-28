@@ -2,7 +2,7 @@
 id: multisigcoldstd-3394cd27-rotate-signer-before-migrating
 format: 2
 title: Cold-pool multisig managers must rotate keys before moving to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until a manager moves to real code; two other managers can then replace that key.
 category: migration-notice
@@ -223,12 +223,9 @@ The address is an EIP-1167 clone of MultiSigColdStd, initialized (status and own
 - Ruled out: an unused implementation: this address is a clone initialized itself (status 10, three managers stored); runs.tsv shows no proxy runs it, and the three other copies of the code are other rows.
 - Ruled out: a break under EIP-8151 alone: ecrecover is called through Solidity with all gas forwarded, no fixed gas amount.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its managers' own signatures change the set.
+- 2026-12-28: re-read: the managers' signatures change only settings; balFundsToHot moves funds to the hot pool with no signature and EmergencyCall is a manager's direct call, so only the managers, whose own accounts can vouch, lose: covered, and it returns to fixed/.

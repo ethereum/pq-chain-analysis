@@ -2,7 +2,7 @@
 id: multisigcold-fe9f7f7b-rotate-signer-before-migrating
 format: 2
 title: Merchant cold multisig refuses managers who move their accounts to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless managers move to real code; three of the four can first replace a manager's
   key.
@@ -286,4 +286,4 @@ This address is an EIP-1167 clone of MultiSigCold (0x660b...9756). verifyMultiSi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: back from fixed/ (#6053): only its managers' own signatures change the set.
+- 2026-12-28: back from fixed/ (#6053), re-read: signatures gate settings only; an operator moves funds by direct call: covered.

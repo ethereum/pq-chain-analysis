@@ -2,7 +2,7 @@
 id: polcbridgetransfers-0a0b052d-rotate-signer-before-migrating
 format: 2
 title: POLC bridge managers must rotate keys before their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A manager key stops signing once its account takes real code; managers can replace a key with changeManager
   first.
@@ -196,12 +196,9 @@ setBankVault, setFeesVault, setFee, setProfitsContract, setGasFee and changeMana
 - Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which forwards the available gas.
 - Ruled out: managers already with code: all three manager addresses have no code at the block.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: re-read: bridgeSend sends fees and tokens straight to the vaults with no signature, so the managers' signatures change only their own settings: covered, and it returns to fixed/.

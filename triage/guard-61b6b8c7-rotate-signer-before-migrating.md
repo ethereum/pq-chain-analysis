@@ -3,9 +3,8 @@ id: guard-61b6b8c7-rotate-signer-before-migrating
 format: 2
 title: Guard's guard must be swapped before its account takes real code
 status: candidate
-severity: INFORMATIONAL
-justification: A guard whose account takes real code stops recovering; swapGuard replaces a guard on the guards'
-  signatures.
+severity: CRITICAL
+justification: Claims pay out only on guards' signatures, and only guards' signatures swap a guard.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,7 +22,8 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Swap the guard with swapGuard before its account takes real code.
 evidence_level: source
 checks:
@@ -230,7 +230,6 @@ claim (claim-hdr) calls verifyGuardSignaturesWithoutNonce (claim-verify), which 
 
 ### Questions
 
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
 - Whether any deposit is pending to be claimed: the deposit record is a mapping the checks cannot list.
 
 ### History
@@ -238,3 +237,4 @@ claim (claim-hdr) calls verifyGuardSignaturesWithoutNonce (claim-verify), which 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: re-read: INFORMATIONAL to CRITICAL: depositors' claims need the guards, and only the guards' signatures replace a guard.

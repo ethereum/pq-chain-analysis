@@ -3,9 +3,8 @@ id: minter-9123077a-rotate-signer-before-migrating
 format: 2
 title: Wrapped UST and LUNA minter stops if its signers move to real code
 status: candidate
-severity: INFORMATIONAL
-justification: Breaks only if signers move their accounts to real code; the signers can replace keys by signature
-  first.
+severity: CRITICAL
+justification: Wrapped UST and LUNA mint only on the signers' quorum, and only that quorum changes the signers.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,7 +22,8 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Replace any signer key with addSigner and removeSigner before moving that signer's account to real code.
 evidence_level: source
 checks:
@@ -276,10 +276,11 @@ verify (Minter.sol lines 145-172) prefixes the hash as an Ethereum signed messag
 
 ### Questions
 
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
+- Does any transfer from the other chain still wait to be minted here? The signing nonce has not moved since 2023.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: re-read: INFORMATIONAL to CRITICAL: users bridging in lose their mint, and only the signers' quorum changes the signers.

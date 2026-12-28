@@ -2,7 +2,7 @@
 id: market-41587349-rotate-signer-before-migrating
 format: 2
 title: NFT market's admin changes stop if all its managers move to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if managers move their accounts to real code; they can replace a manager key before that.
 category: migration-notice
@@ -241,12 +241,9 @@ isManager (lines 845-847) admits a caller that is one of managers[0..2]. verifyA
 - Ruled out: a proxy or upgrade path: the scaffold reads no proxy slots and no upgrade selector; the market is not upgradeable.
 - Ruled out: trading paths: createTrade, buyWithEth, receiveApproval and cancelTrade check no signature.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: re-read: listing, buying and cancelling take no signature, so the managers' signatures gate only their own admin actions: covered, and it returns to fixed/.

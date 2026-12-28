@@ -3,8 +3,8 @@ id: relaymanagereth-2e6f7e74-rotate-signer-before-migrating
 format: 2
 title: 'RelayManagerETH: replace a signer before its account moves to real code'
 status: candidate
-severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+severity: CRITICAL
+justification: Bridged IDO leaves only on the signers' quorum, and only that quorum adds or removes signers.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,7 +23,8 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Before a signer's account moves to real code, use addSigner so that another key can sign in its place.
 evidence_level: source
 checks:
@@ -107,10 +108,11 @@ _verify (RelayManagerETH.sol, line 1270) recovers a signer on line 1279 and test
 
 ### Questions
 
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
+- What waits to be sent: the contract holds 0.83 IDO at the block, locked by deposit and released only by send.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: re-read: INFORMATIONAL to CRITICAL: deposit locks IDO here and only send, on the signers' quorum, releases it; addSigner, removeSigner and setThreshold need that quorum.

@@ -3,9 +3,8 @@ id: nftbridgetransfers-3a470598-rotate-signer-before-migrating
 format: 2
 title: NFT bridge stops if all three managers move their accounts to real code
 status: candidate
-severity: INFORMATIONAL
-justification: A manager whose account takes real code cannot sign; it stops only if all three do, and others can
-  replace a key first.
+severity: CRITICAL
+justification: Deposited NFTs leave only on a second manager's signature, and only the managers replace each other.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,7 +22,8 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Replace a manager key with changeManager before its account moves to real code, keeping at least one signer
   without real code.
 evidence_level: source
@@ -225,12 +225,9 @@ setBankVault, setGasFee, setUnlocker, setUnlockerApproval and changeManager are 
 - Ruled out: a direct path without a signature for the settings: every setter calls verifyApproval; only bridgeSend and onERC721Received need none.
 - Ruled out: an upgrade path: the contract is not a proxy and has no owner.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: re-read: INFORMATIONAL to CRITICAL: depositors lose their NFTs once no manager can sign, and only the managers change the set.
