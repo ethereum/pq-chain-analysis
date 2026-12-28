@@ -141,6 +141,29 @@ checks:
   has: "if (!request.source.equals(IIsmpHost(_params.host).hyperbridge())) revert UnauthorizedAction();"
   says: "the host manager acts only on a message from the Hyperbridge chain, which the host passes on"
   for: [justification, notes]
+- id: run-version
+  call: "0x3794de2808420ba5fc5bb07d0643379b85bbb53d"
+  fn: "VERSION()(string)"
+  is: "v6.0.0"
+  says: "the contract answers that it is SP1's verifier v6.0.0"
+  for: [what, notes]
+- id: run-hash
+  call: "0x3794de2808420ba5fc5bb07d0643379b85bbb53d"
+  fn: "VERIFIER_HASH()(bytes32)"
+  is: "0x0e78f4db7a6771a3a6a7d9c3b0de6fe73d58781368967a7fe84d87aefffec896"
+  says: "the hash of the Groth16 key it checks with, whose first four bytes start every proof"
+  for: [what, evidence-1, notes]
+- id: run-pairing
+  bytecode: "0x3794de2808420ba5fc5bb07d0643379b85bbb53d"
+  has: "60085afa"
+  says: "the code calls precompile 8, the BN254 pairing check"
+  for: [what, evidence-1, evidence-2, justification, action]
+- id: run-refuses
+  call: "0x3794de2808420ba5fc5bb07d0643379b85bbb53d"
+  data: "0x41493c601111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000001220000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001640e78f4db0000000000000000000000000000000000000000000000000000000000000000008cd56e10c2fe24795cff1e1d1f40d3a324528d315674da45d26afb376e867000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "0x7fcdd1f4"
+  says: "a well-formed proof of eight words that proves nothing passes the version and root checks and is refused by the Groth16 check (ProofInvalid)"
+  for: [what, evidence-1, evidence-2, justification]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -177,7 +200,7 @@ SP1Verifier.verifyProof (SP1VerifierGroth16.sol lines 51-82) checks the 4-byte v
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: This verifier holds no funds.
+- The source is on Etherscan only, not on Sourcify. The checks run-version to run-refuses show the same facts by calls and bytecode, for a reader without an Etherscan key.
 - Ruled out: No calls to this verifier in the 30-day window: its host is frozen, not switched to another verifier.
 - Not read: whether the freeze holds anyone's message or refund, so this is rated by the fix, as if the host were open.
 
@@ -186,3 +209,4 @@ SP1Verifier.verifyProof (SP1VerifierGroth16.sol lines 51-82) checks the 4-byte v
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: corrected for #6124: the verifier belongs to the old host, which is frozen, not to the current router; no Safe can switch it. The switch and the reopening simulated. MEDIUM kept.
+- 2026-12-28: calls and bytecode added beside the source checks (#6194).

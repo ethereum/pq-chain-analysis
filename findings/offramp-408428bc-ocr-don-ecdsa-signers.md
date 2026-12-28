@@ -956,6 +956,79 @@ checks:
   has: "return s_versionToInboundImplementation[bytes4(verifierResults[:4])];"
   says: "the verifier is picked by the version tag in the message results, which the caller supplies"
   for: [action, notes]
+- id: tl-proposers
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMemberCount(bytes32)(uint256)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1"]
+  is: 2
+  says: "two contracts may propose in the timelock"
+  for: [action, justification, evidence-2, notes]
+- id: tl-proposer-1
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", 0]
+  is: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  says: "the first, a contract of many signers"
+  for: [action, justification, evidence-2, notes]
+- id: tl-proposer-2
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", 1]
+  is: "0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e"
+  says: "the second, of the same kind"
+  for: [action, justification, evidence-2, notes]
+- id: tl-signers-src
+  source: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  file: ManyChainMultiSig.sol
+  lines: [235, 254]
+  has: "if (groupVoteCounts[0] < s_config.groupQuorums[0]) {"
+  says: "such a contract acts when enough groups of its signers reach their quorum"
+  for: [action, justification, evidence-2, notes]
+- id: tl-quorum-1
+  logs: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 25802911
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+  says: "the first proposer's last configuration: two of its three groups must sign, each with two signatures"
+  for: [action, justification, evidence-2, notes]
+- id: tl-quorum-2
+  logs: "0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 26551997
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+  says: "the second proposer's last configuration sets the same quorums"
+  for: [action, justification, evidence-2, notes]
+- id: tl-executor
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", 0]
+  is: "0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb"
+  says: "the one executor is a forwarder"
+  for: [action, justification, evidence-2, notes]
+- id: tl-execute-open
+  call: "0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb"
+  data: "0x6ceef4800000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "operation is not ready"
+  says: "anyone may execute through it: an unrelated account passes the role check and stops only at an operation nobody proposed"
+  for: [action, justification, evidence-2, notes]
+- id: tl-bypasser
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xa1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d", 0]
+  is: "0x117ec8ad107976e1dbcc21717ff78407bc36aadc"
+  says: "one more such contract may act without the delay"
+  for: [action, justification, evidence-2, notes]
+- id: tl-quorum-3
+  logs: "0x117ec8ad107976e1dbcc21717ff78407bc36aadc"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 26552002
+  count: 1
+  has: "000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000001"
+  says: "in its last configuration three of its groups must approve"
+  for: [action, justification, evidence-2, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -1002,19 +1075,18 @@ This CCIP off-ramp executes a message once Chainlink's committee verifier accept
 
 ### Mechanism
 
-execute (OffRamp.sol 188-193) takes a message and verifier results from any caller. It checks the curse, the lane and the on-ramp; executeSingleMessage (308) then asks each required verifier (342-352) and calls the token pool's releaseOrMint (828). A plain token transfer needs only the pool's verifiers (500-511), and a pool that names none, as every pool before version 2.0 does, falls back to the lane's defaults (761-763). For Base the only default is the resolver 0x2caafd3b, no verifier is mandated, and the resolver sends the current version tag to CommitteeVerifier 0x7bce1a32. That contract recovers the signatures with ecrecover and needs 9 of the source chain's signers. Executed messages publish the signatures, so the public keys are known. New signers would still be ECDSA keys: the fix is a new verifier. The caller's version tag picks the verifier (fix-tag), so the old version must be removed too.
+execute (OffRamp.sol 188-193) takes a message and verifier results from any caller. It checks the curse, the lane and the on-ramp; executeSingleMessage (308) then asks each required verifier (342-352) and calls the token pool's releaseOrMint (828). A plain token transfer needs only the pool's verifiers; a pool that names none, as all before version 2.0, takes the lane's defaults (500-511, 761-763). For Base the only default is the resolver 0x2caafd3b, no verifier is mandated, and the resolver sends the current version tag to CommitteeVerifier 0x7bce1a32. That contract recovers the signatures with ecrecover and needs 9 of the source chain's signers. Executed messages publish the signatures. New signers would still be ECDSA keys: the fix is a new verifier (MEDIUM). The caller's version tag picks the verifier (fix-tag), so the old version must be removed too.
 
 ### Checks
 
-- It holds nothing itself; the value is what the pools and their lock boxes hold on its lanes, $960,644,312, by basis `escrow`.
-- What each pool holds and pays on its widest lane: USDf 165,299,948, no limit (4 lanes); GHO 128,634,224, 5,000,000 now, 86,400,000 a day (9 lanes); USD1 20,902,662, 55,000,000 now, 54,933,120 a day (12 lanes); rsETH 12,080, 500 now, 500 a day (5 lanes); apxUSD 20,038,002, 5,000,000 now, 5,000,000 a day (4 lanes); WLFI 1,269,060,358, 550,000,000 now, 549,996,480 a day (2 lanes); and apyUSD, LINK, rETH and tBTC, about $10 million together. Each release was simulated.
-- The same money is on holders' cards (ecf61d6f, 06179f7c, 36a72ed0, 55e5a21b, 0e9ca42b, c785d059, 0f1bac2e, 1b7492c3, 3a2ea8ba) and on those of CCIP's other off-ramps and commit stores: don't add it up.
-- All 66 lanes the Router lists for it: the same single default verifier, none mandated, 9 of 14 to 16 signers.
-- Rated MEDIUM: the fix needs new verification code.
+- The value is what the pools and their lock boxes hold on its lanes, $960,644,312, by basis `escrow`.
+- What each pool holds and pays on its widest lane: USDf 165,299,948, no limit (4 lanes); GHO 128,634,224, 5,000,000 now, 86,400,000 a day (9 lanes); USD1 20,902,662, 55,000,000 now, 54,933,120 a day (12 lanes); rsETH 12,080, 500 now, 500 a day (5 lanes); apxUSD 20,038,002, 5,000,000 now, 5,000,000 a day (4 lanes); WLFI 1,269,060,358, 550,000,000 now, 549,996,480 a day (2 lanes); apyUSD, LINK, rETH, tBTC, about $10 million. Each release was simulated.
+- The same money is on the cards of the pools, of CCIP's other off-ramps and of its commit stores: don't add it up.
+- All 66 lanes of the Router: one default verifier, none mandated, 9 of 14 to 16 signers.
+- Who acts for the timelock: two many-signer contracts propose, each with two signatures from two of its three groups, and anyone executes three hours later. A third contract skips the delay with three of its groups (tl-).
 - Lock boxes (widest lane): WETH 14,848 (3c59ab73), no limit; wstETH 8,051 (cc40a491), 2,200 now, 2,200 a day; WETH 2,624 (7d562f03), 99.83 now, 2,396 a day; 7 smaller, $894,882.
 - Lock boxes: syrupUSDG 260,832,953 (94ba4a8d), 26,000,000 now, 624,000,000 a day; syrupUSDC 179,862,343 (80376eda), 9,482,758 now, 227,525,760 a day; syrupUSDT 52,561,236 (55d5cd35), 9,734,513 now, 233,608,320 a day.
-- Not in the value: tokens with no on-chain price, such as USDat and ALT.
-- Also mints, not in the value: SolvBTC and PST from Solana.
+- Not in the value: tokens with no on-chain price (USDat, ALT), nor mints of SolvBTC and PST.
 
 ### History
 
@@ -1024,3 +1096,4 @@ execute (OffRamp.sol 188-193) takes a message and verifier results from any call
 - 2026-12-25: lock boxes added ($373,034,326 to $416,915,846).
 - 2026-12-26: syrup tokens priced and counted (#5500): $416,915,846 to $960,644,312.
 - 2026-12-28: the action also removes the old version; simulated (#6124). MEDIUM kept.
+- 2026-12-28: step 7: names who acts through the owner's timelock (#6194).
