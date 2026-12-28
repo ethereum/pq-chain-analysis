@@ -69,7 +69,7 @@ checks:
 - id: "nonce-0db5"
   nonce: "0x0db522f575afbac82030e9641c444a149635d5ed"
   is: 0
-  says: "it has sent no transaction; a Safe signature reveals its key too"
+  says: "it has sent no transaction, and no signature of it was found"
   for: [notes]
 - id: "code-04a7"
   code: "0x04a7c84215301572731864a091777ba14c25a990"
@@ -99,7 +99,7 @@ checks:
 - id: "nonce-bd65"
   nonce: "0xbd6514405cab90aef698cd80ae5ee94d1f44ef2c"
   is: 0
-  says: "it has sent no transaction; a Safe signature reveals its key too"
+  says: "it has sent no transaction, but it has signed for the multisig"
   for: [notes]
 - id: "guard"
   storage: "0x4b55fa101dfa399af2fcda83bb9e77bca0009418"
@@ -188,6 +188,18 @@ checks:
   reverts_with: "GS026"
   says: "with the real owners the same signatures are refused"
   for: [notes]
+- id: "signed-bd65"
+  call: "0x0000000000000000000000000000000000000001"
+  data: "0x639cb0dc250093dd9200d07d4ebdc2af896e5968eaa14093a8c352a67f6e1754000000000000000000000000000000000000000000000000000000000000001cca96be732f315e28e7344cd90f6095f2606059d0b6d77415d2d1c401c86fee470ad175b2d6374b91d574e51a0be75f991bee96d463295ebfc17cbdd3850f9f0f"
+  is: "0x000000000000000000000000bd6514405cab90aef698cd80ae5ee94d1f44ef2c"
+  says: "a signature in an executed transaction of this multisig recovers to 0xbd651440, so its public key is known"
+  for: [notes]
+- id: "signed-tx-bd65"
+  tx: "0xb81c1d65fb831b69faa0e3383cc316518543b88df1b8af5dbd4f9871e7de1d25"
+  to: "0x4b55fa101dfa399af2fcda83bb9e77bca0009418"
+  ok: true
+  says: "the transaction that carries that signature"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-28
@@ -210,7 +222,7 @@ This 3-of-5 Safe holds about $29,024 and controls a voting system: its vote regi
 
 ### Mechanism
 
-execTransaction (Safe.sol 1.4.1, line 172) calls checkSignatures, which needs 3 signatures. checkNSignatures takes the scheme from each signature: an owner contract is asked through isValidSignature(bytes,bytes) (315), an owner may approve on chain (321), otherwise ecrecover (325, 329). 3 of the 5 owners have sent transactions, so their public keys are known.
+execTransaction (Safe.sol 1.4.1, line 172) calls checkSignatures, which needs 3 signatures. checkNSignatures takes the scheme from each signature: an owner contract is asked through isValidSignature(bytes,bytes) (315), an owner may approve on chain (321), otherwise ecrecover (325, 329). Three of the five owners have sent transactions, and one more signed for the multisig (signed-bd65), so four public keys are known, and three are enough. No signature of 0x0db522f5 was found.
 
 The registry pays each round's matching pool by the reported tally. The Safe also owns three AddressSet contracts and a RegenEarningPowerCalculator.
 
@@ -230,3 +242,4 @@ Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each k
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726000.
 - 2026-12-28: judgment and checks written; found through cards whose fix rests on this multisig (#5908).
+- 2026-12-28: which owners' public keys are known restated from the transactions they sent or signed.

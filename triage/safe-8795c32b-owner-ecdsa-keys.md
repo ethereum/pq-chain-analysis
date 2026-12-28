@@ -216,7 +216,7 @@ This 2-of-3 Safe owns the XAUSD stablecoin vault and is an admin of its strategy
 
 ### Mechanism
 
-execTransaction (Safe.sol 1.4.1, line 172) calls checkSignatures, which needs 2 signatures. checkNSignatures takes the scheme from each signature: an owner contract is asked through isValidSignature(bytes,bytes) (315), an owner may approve on chain (321), otherwise ecrecover (325, 329). 3 of the 3 owners have sent transactions, so their public keys are known; one of them carries an EIP-7702 delegation, which keeps its key.
+execTransaction (Safe.sol 1.4.1, line 172) calls checkSignatures, which needs 2 signatures. checkNSignatures takes the scheme from each signature: an owner contract is asked through isValidSignature(bytes,bytes) (315), an owner may approve on chain (321), otherwise ecrecover (325, 329). All three owners have sent transactions, so their public keys are known; one of them carries an EIP-7702 delegation, which keeps its key.
 
 The strategy role moves the vault's assets into an adapter. The vault checks no signature or proof itself, so it has no card of its own. The Safe 0xaefb371f has the same three owners, so two forged keys take both.
 
@@ -236,3 +236,4 @@ Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each k
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726000.
 - 2026-12-28: judgment and checks written; found through cards whose fix rests on this multisig (#5908).
+- 2026-12-28: which owners' public keys are known restated from the transactions they sent or signed.

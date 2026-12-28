@@ -53,7 +53,7 @@ checks:
 - id: "nonce-f7e5"
   nonce: "0xf7e5e200bab35fc37ac2301c5f8c03de7830d289"
   is: 0
-  says: "it has sent no transaction; a Safe signature reveals its key too"
+  says: "it has sent no transaction, and no signature of it was found"
   for: [notes]
 - id: "code-756f"
   code: "0x756fb8ab1ad73aab71147df82cfdd54336859cc0"
@@ -63,7 +63,7 @@ checks:
 - id: "nonce-756f"
   nonce: "0x756fb8ab1ad73aab71147df82cfdd54336859cc0"
   is: 0
-  says: "it has sent no transaction; a Safe signature reveals its key too"
+  says: "it has sent no transaction, and no signature of it was found"
   for: [notes]
 - id: "code-2e83"
   code: "0x2e8302fda7c1d5936b6a629994f08c6af556e77a"
@@ -73,7 +73,7 @@ checks:
 - id: "nonce-2e83"
   nonce: "0x2e8302fda7c1d5936b6a629994f08c6af556e77a"
   is: 0
-  says: "it has sent no transaction; a Safe signature reveals its key too"
+  says: "it has sent no transaction, but it has signed for the multisig"
   for: [notes]
 - id: "code-7383"
   code: "0x73830cc77e2b2521e8a846a4e7bc10787957d6da"
@@ -83,7 +83,7 @@ checks:
 - id: "nonce-7383"
   nonce: "0x73830cc77e2b2521e8a846a4e7bc10787957d6da"
   is: 0
-  says: "it has sent no transaction; a Safe signature reveals its key too"
+  says: "it has sent no transaction, but it has signed for the multisig"
   for: [notes]
 - id: "code-7525"
   code: "0x75259b1411870edca72529840bfb58ff7a7dbb24"
@@ -93,7 +93,7 @@ checks:
 - id: "nonce-7525"
   nonce: "0x75259b1411870edca72529840bfb58ff7a7dbb24"
   is: 0
-  says: "it has sent no transaction; a Safe signature reveals its key too"
+  says: "it has sent no transaction, but it has signed for the multisig"
   for: [notes]
 - id: "guard"
   storage: "0x701e55ccf6ba23706cdff5db26e30c72f5d59eff"
@@ -200,6 +200,42 @@ checks:
   reverts_with: "GS026"
   says: "with the real owners the same signatures are refused"
   for: [notes]
+- id: "signed-2e83"
+  call: "0x0000000000000000000000000000000000000001"
+  data: "0xb7089f5cbfbe76fc90a52c834a08fbf3f95e47794dff5e85d162a32436b8cfa9000000000000000000000000000000000000000000000000000000000000001cbcce7e4544aa95d610f92597e2bfcee26eae5280549c5eb74bb439bebbaa7a4f41e1300fa0c6fe3244c87039cac835f58c5b7b47b75e9b69cba02be5a311e92a"
+  is: "0x0000000000000000000000002e8302fda7c1d5936b6a629994f08c6af556e77a"
+  says: "a signature in an executed transaction of this multisig recovers to 0x2e8302fd, so its public key is known"
+  for: [notes]
+- id: "signed-tx-2e83"
+  tx: "0x68f510f9fd4721766d41a1ca8a075cdc377c2cf890d1c2c8c41272fb35ab32e1"
+  to: "0x701e55ccf6ba23706cdff5db26e30c72f5d59eff"
+  ok: true
+  says: "the transaction that carries that signature"
+  for: [notes]
+- id: "signed-7383"
+  call: "0x0000000000000000000000000000000000000001"
+  data: "0x0bd5da72384521b1e287b8d0d4b5e047599fd7e1011239ca1b53aac87d64034d000000000000000000000000000000000000000000000000000000000000001c1d2feaf058308a84f777071d63cff66b5ae647ad0f7df9eadf1ba26b7c8119ff75968a39199467b0103e8e6e8f18c413b8d948137315503f3eeb06ea68672031"
+  is: "0x00000000000000000000000073830cc77e2b2521e8a846a4e7bc10787957d6da"
+  says: "a signature in an executed transaction of this multisig recovers to 0x73830cc7, so its public key is known"
+  for: [notes]
+- id: "signed-tx-7383"
+  tx: "0xf2f259d27faf6fcab79f7cb597e4207e4311f4a232d1a4c3501493350f416c01"
+  to: "0x701e55ccf6ba23706cdff5db26e30c72f5d59eff"
+  ok: true
+  says: "the transaction that carries that signature"
+  for: [notes]
+- id: "signed-7525"
+  call: "0x0000000000000000000000000000000000000001"
+  data: "0x0bd5da72384521b1e287b8d0d4b5e047599fd7e1011239ca1b53aac87d64034d000000000000000000000000000000000000000000000000000000000000001bb4fe3f47063a08ac3d3d92a96499e85eae91b950f4e14a03b71871b500189eb45ad2cfaff764f58bc92ef40acc8c62bf9cb85f222abffee754e81c312132e257"
+  is: "0x00000000000000000000000075259b1411870edca72529840bfb58ff7a7dbb24"
+  says: "a signature in an executed transaction of this multisig recovers to 0x75259b14, so its public key is known"
+  for: [notes]
+- id: "signed-tx-7525"
+  tx: "0xf2f259d27faf6fcab79f7cb597e4207e4311f4a232d1a4c3501493350f416c01"
+  to: "0x701e55ccf6ba23706cdff5db26e30c72f5d59eff"
+  ok: true
+  says: "the transaction that carries that signature"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-28
@@ -222,7 +258,7 @@ This 2-of-5 multisig proposes and executes what the timelock of AliceNet's Aggla
 
 ### Mechanism
 
-execTransaction (Safe.sol 1.4.1, line 172) calls checkSignatures, which needs 2 signatures. checkNSignatures takes the scheme from each signature: an owner contract is asked through isValidSignature(bytes,bytes) (315), an owner may approve on chain (321), otherwise ecrecover (325, 329). 0 of the 5 owners have sent transactions, so their public keys are known.
+execTransaction (Safe.sol 1.4.1, line 172) calls checkSignatures, which needs 2 signatures. checkNSignatures takes the scheme from each signature: an owner contract is asked through isValidSignature(bytes,bytes) (315), an owner may approve on chain (321), otherwise ecrecover (325, 329). None of the five owners has sent a transaction, but three of them signed for the multisig (signed-2e83, signed-7383, signed-7525), so three public keys are known, and two are enough. No signature of 0x756fb8ab, 0xf7e5e200 was found.
 
 The code is Safe 1.4.1 deployed without a proxy, as AlicenetMultiSigWallet. The rollup's bridge held no ETH when its cards were read.
 
@@ -241,3 +277,4 @@ Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each k
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726000.
 - 2026-12-28: judgment and checks written; found through cards whose fix rests on this multisig (#5908).
+- 2026-12-28: which owners' public keys are known restated from the transactions they sent or signed.
