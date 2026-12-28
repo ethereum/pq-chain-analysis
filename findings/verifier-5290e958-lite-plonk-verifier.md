@@ -145,7 +145,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: zkSync Lite is in exodus mode and refuses block proofs; only its upgrade master can change that; users claim from a Merkle distributor."
+  claims: "30bcaebb66fda901b1671a22b5e8cb751ba7339b42e6168e07dfb6467f255a2a"
 related: []
 ---
 

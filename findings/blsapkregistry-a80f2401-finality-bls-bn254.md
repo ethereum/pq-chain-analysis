@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
   claims: "feaa41d5f5e112cb80c5957436d80943709167fb2deac99039ff839c7812ce27"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The oracle this registry fed has no function to shorten the window; only a 5-signature Safe can upgrade it; withdrawals run on the normal window."
+  claims: "afb5b6476878cf363e57765e2264382a390c96bf24f4d82534daab925b8514dc"
 related: []
 ---
 

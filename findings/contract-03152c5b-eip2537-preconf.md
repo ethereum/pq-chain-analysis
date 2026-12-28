@@ -121,6 +121,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds"
   claims: "e195b1b782ad273350c89f312bf59dda8a2806f53bf4e596d700728cd1815984"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: In state 0 every mint and withdrawal is refused, only the owner can start it, and this copy never minted a token."
+  claims: "ec43d56c31d60f4c96679dbc575d93a810ea3ed09cba14812bf2779f933d445d"
 related: []
 ---
 

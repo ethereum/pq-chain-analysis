@@ -473,6 +473,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this address has no verified source of its own and the card quotes none; the issue, rating and other claims hold as the checks show."
   claims: "7d76d74b61c24ab555a08b57b540bcee279cc93d310b046c8a71c75f7a84d30e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: No live batch version is routed to this verifier; only the Scroll Safe can route one here, and other verifiers finalize batches, so nobody waits for it."
+  claims: "d878b166b2b6a68e0c9a785b699b0ee0d5a25375f2c80facb693499f4638b671"
 related: []
 ---
 

@@ -113,7 +113,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sorare's exchange is frozen and refuses state updates; only its governor can unfreeze it; users leave with escape, which needs no committee."
+  claims: "358ac2cba1d9b7b74129a4b519b121276646fd5d9ab8f4257efa6c5a24f501c1"
 related: []
 ---
 
