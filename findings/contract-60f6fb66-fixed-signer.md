@@ -26,6 +26,10 @@ action: Before a validator's account takes real code, deploy an ISM without it a
   from the owner Safe.
 evidence_level: bytecode
 checks:
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f764ec3569598fde1e4fda5696fffbb640cb56a6/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [notes]
 - id: code-stub
   code: '0x60f6fb66e83cdb5044dd3dddd5495baaba61eb32'
   is: contract
@@ -359,12 +363,10 @@ This Hyperlane ISM passes wSPCTR messages on 2 of 3 fixed validators' signatures
 
 This address is a 278-byte Hyperlane MetaProxy: it pushes 0x43d2b448339a46cd1264c19370962037901fc704 and delegatecalls it with the calldata plus its own code tail, abi.encode(address[3] validators, uint8 2). The implementation (unverified, a message-id multisig) decodes the set from that tail; it holds no owner, setter, upgrade or ERC-1271 selector. verify recovers each signature (one STATICCALL that forwards all gas, and the OpenZeppelin ECDSA revert string) and walks the validator list, reverting with !threshold when a recovered address does not match. Mailbox 0x0a7520ae3e228a43ae389da617a78c1af3e5c343 (origin domain of the route: 1397769044) uses recipientIsm(route) = this ISM, and it is also its default ISM. Warp route 0x3878db7177f351ef73454cabf6cc2d9f45365cfc stores this ISM; a delivery at block 25,968,415 minted wSPCTR (token 0x3afa0c546c094f03cfe577ee2c21b3e728f08ec4) to its recipient. Safe 1.4.1 0x48404063ce801f30357347dbbc6f8ec8eb7ebf72 (threshold 2 of 3 owners) owns both; it alone can set another ISM on either. The three validators have no code at the block. Amended text: recipients send the key's signature and lose their message when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. It holds no tokens and pays none out. So no reader's funds lock for good, and the card stays INFORMATIONAL (the census on #6070).
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: a setter, owner or upgrade on this ISM: the implementation holds no owner(), setValidators, upgradeTo or initialize selector, and owner() on this address reverts; the set is in the code tail.
-- Ruled out: an ERC-1271 path for a validator with code: the implementation holds no isValidSignature(bytes32,bytes) selector.
-- Ruled out: a break with nobody migrating: the only STATICCALL in the implementation forwards all remaining gas (GAS before STATICCALL), so no fixed gas amount is given to the precompile; no replay of a delivery is recorded for this row.
 - Ruled out: unused code: this clone is the route's ISM and the Mailbox's default ISM at the block, and a delivery through it is on chain.
 - Ruled out: a key already unset or a contract: threshold 2 of 3 and each validator has no code at the block.
 - Ruled out: a signature another party already acted on: signatures are checked in the same call that delivers the message.
@@ -379,3 +381,4 @@ This address is a 278-byte Hyperlane MetaProxy: it pushes 0x43d2b448339a46cd1264
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-28: #6071: the contracts that rely on it were searched and counted; none locks funds.

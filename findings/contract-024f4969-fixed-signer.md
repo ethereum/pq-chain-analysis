@@ -29,6 +29,10 @@ action: Deploy a new ISM without the migrating validator and repoint the route b
   real code.
 evidence_level: source
 checks:
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f764ec3569598fde1e4fda5696fffbb640cb56a6/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [notes]
 - id: code-clone
   code: '0x024f49698d0942137db4ae7662c27fae2dd9f116'
   is: contract
@@ -335,12 +339,10 @@ This Hyperlane ISM needs ECDSA signatures from both fixed validators. If either 
 
 The 246-byte code is an EIP-3448 MetaProxy: its stub pushes implementation 0xad076031cdc1631916d3e84672604cafcba4e3c2 and DELEGATECALLs it with the tail appended to calldata; the tail is abi.encode(address[] validators, uint8 threshold). Hyperlane's verified StaticMessageIdMultisigIsm has validatorsAndThreshold (StaticMultisigIsm.sol 21-25), pure, decoding MetaProxy.metadata() (MetaProxy.sol 24-38) from that tail: two validators and threshold 2 are fixed in this address's code. verify (AbstractMultisigIsm.sol 98-126) requires threshold > 0, recovers each signature with ECDSA.recover and matches it to a validator in order, reverting !threshold on a miss; both must sign. ECDSA.recover (ECDSA.sol 88-92) calls ecrecover and reverts "ECDSA: invalid signature" on address(0). Under the amended EIP-8151, ecrecover returns empty output for an account with real code unless its own code wrote a vouch slot earlier in the transaction; an EIP-7702 delegation still recovers, so such a validator makes verify revert unless it vouches. Its only external functions are moduleType, PACKAGE_VERSION, signatureCount, verify and validatorsAndThreshold; it has no owner, setter, upgrade or ERC-1271, and the clone answers no owner call. A Hyperlane Mailbox's process (Mailbox.sol 13115-13159) is external payable with no caller restriction, calls the recipient's ISM verify and reverts delivery if verify fails. A relayer submits the message and cannot make a validator vouch; the recipient loses delivery.
 
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. Searched, none found: no contract reaches this module. So no reader's funds lock for good, and the card stays INFORMATIONAL (the census on #6070).
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: An ERC-1271 path: the implementation has no isValidSignature selector and verify only calls ECDSA.recover (checks no-1271, verify-src).
-- Ruled out: A setter or upgrade: no owner, setValidators or upgradeTo selector exists in the implementation, the clone answers no owner call, and the validator set is decoded from the clone's own code (checks no-owner, no-set, no-upgrade, owner-call, args-src).
-- Ruled out: A fixed gas stipend: verify reaches the ecrecover builtin through ECDSA.recover, which forwards the remaining gas; no constant gas amount is set (check verify-src).
 - Ruled out: A validator with real code already: both validators are accounts with no code at the block (checks val1-code, val2-code).
 - Ruled out: The mainnet Mailbox default route: defaultIsm at the block is 0xb05bbc4793d8db2b87115bb7e6304f0216a8c6eb, a routing tree, not this address; a recipient can still name this ISM itself (checks mailbox-default, mailbox-recipient).
 - Ruled out: Value: the address holds 0 ETH at the block and no priced tokens are read; it only verifies messages (check balance).
@@ -350,3 +352,4 @@ The 246-byte code is an EIP-3448 MetaProxy: its stub pushes implementation 0xad0
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: #6071: the contracts that rely on it were searched and counted; none locks funds.

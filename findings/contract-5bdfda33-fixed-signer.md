@@ -26,6 +26,10 @@ action: Before a validator's account takes real code, route Base to a new ISM wi
   on the routing ISM.
 evidence_level: source
 checks:
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f764ec3569598fde1e4fda5696fffbb640cb56a6/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [notes]
 - id: vt
   call: '0x5bdfda33f5a1f81b6a526aeb2fc413a6523a116d'
   fn: validatorsAndThreshold(bytes)(address[],uint8)
@@ -353,6 +357,8 @@ This Hyperlane ISM passes a Base message on 3 of 5 fixed validators' signatures.
 
 The clone is a meta-proxy of 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420; validatorsAndThreshold decodes the validators and threshold (3 of 5) from the clone's own code, so they cannot change, and it has no owner. AbstractMultisigIsm.verify recovers threshold signatures with ECDSA.recover and requires them in validator order; there is no ERC-1271 path. The Mailbox default ISM no longer reaches this clone for Base. Two contracts name modules of their own that still reach it. The owner of such a route can name another module. For the default route, the owner Safe (6 signatures) can route the origin back or to a new ISM with set on the routing ISM. No validator has code at the block. Amended text: recipients send the key's signature and lose their message when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 2 reach this module. None holds tokens or pays any out. So no reader's funds lock for good, and the card stays INFORMATIONAL (the census on #6070).
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -365,3 +371,4 @@ The clone is a meta-proxy of 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420; validat
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
 - 2026-12-26: it was called dormant, but two contracts reach it through a module of their own (#5330). The rating stays.
+- 2026-12-28: #6071: the contracts that rely on it were searched and counted; none locks funds.

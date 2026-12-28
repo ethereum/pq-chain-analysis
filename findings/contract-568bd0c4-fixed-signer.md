@@ -27,6 +27,10 @@ action: Point the Mailbox default and the routes' modules to a new module before
   to real code.
 evidence_level: bytecode
 checks:
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f764ec3569598fde1e4fda5696fffbb640cb56a6/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [notes]
 - id: vt
   call: '0x568bd0c465260d2c8ce20151590a8a6397a2b6d0'
   fn: validatorsAndThreshold(bytes)(address[],uint8)
@@ -349,6 +353,8 @@ This Hyperlane module passes a message only with an ECDSA signature of its one v
 
 A 214-byte meta-proxy: it delegatecalls 0xd24741df (unverified) with its metadata, one validator 0xc50eae56 and threshold 1, which validatorsAndThreshold returns. verify recovers the signature by a staticcall to precompile 1 with all gas. Mailbox 0x7f57973d (implementation 0x497e1ad8, verified): process takes the recipient's module or the default, checks no sender, and reverts the delivery if verify fails, so a refused message stays deliverable once the module is replaced. At the block the Mailbox default is this module; the route 0xc462b90f names it alone; the weETH route 0x492d866e and the ezETH route 0x464b14e8 reach it through aggregation modules that want one of two sub-modules, the second of each taking deliveries from the trusted relayer 0xc8bc853c (a live account, 67 transactions), so those two routes keep a delivery path that needs no validator signature. Owner 0xc8bc853c holds the Mailbox and routes, and its setDefaultIsm and setInterchainSecurityModule calls succeed. Amended EIP-8151: a relayer sends, the recipient loses, only the validator's real code could vouch: third-party. No function replaces the validator. Both token routes hold none of their collateral and no ETH, so nothing held is stranded: INFORMATIONAL by the owner's R3 rows (no funds lost or locked for good; a live owner's setting restores delivery).
 
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 4 reach this module. None holds tokens or pays any out. So no reader's funds lock for good, and the card stays INFORMATIONAL (the census on #6070).
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
@@ -362,3 +368,4 @@ A 214-byte meta-proxy: it delegatecalls 0xd24741df (unverified) with its metadat
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-25: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: #6071: the contracts that rely on it were searched and counted; none locks funds.

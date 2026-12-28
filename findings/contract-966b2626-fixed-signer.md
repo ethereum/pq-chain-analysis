@@ -25,6 +25,10 @@ unfixed: third-party
 action: Deploy a new ISM and repoint whatever uses this one before two validators' accounts take real code.
 evidence_level: bytecode
 checks:
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f764ec3569598fde1e4fda5696fffbb640cb56a6/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [notes]
 - id: code-stub
   code: '0x966b26267aadfc1be995803d09797e523352465d'
   is: contract
@@ -294,12 +298,10 @@ This Hyperlane ISM passes a message only when ECDSA signatures recover to 2 of i
 
 The 278-byte code is a Hyperlane MetaProxy: it appends the code after offset 0x36 to the call's calldata, pushes implementation 0x6ce8c44716bd11ffbeacc23687b43b87495a479d and delegatecalls it. The tail is abi.encode(address[] validators, uint8 threshold) plus its length: validatorsAndThreshold returns 0x0b709a7b…, 0x4d27efe4…, 0xd1c2e530… and threshold 2; moduleType() is 4 and PACKAGE_VERSION() is 10.1.5. The 4,494-byte implementation has only moduleType, PACKAGE_VERSION, validatorsAndThreshold, signatureCount and verify(bytes,bytes). verify computes a checkpoint digest, reads the validators and threshold from the tail, requires threshold > 0, and for each required signature calls ECDSA.recover through the precompile at 0x01 with all remaining gas; it scans the validator array and reverts !threshold when no entry matches. A valid signature from another key reverts !threshold; a zero signature reverts ECDSA: invalid signature; a one-validator tail holding the signer returns true. There is no owner, setter, upgrade or ERC-1271 selector. Under EIP-8151 ecrecover returns nothing for an account with real code (an EIP-7702 delegation still recovers), so ECDSA.recover reverts and verify fails when a required signer has real code; with 2 of 3, two migrations leave one and delivery stops. A vouch needs the signer's own code to run in the transaction; a relayer runs no validator code, and the set cannot be replaced. At the block all 3 validators have no code and the clone holds 0 ETH.
 
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. Searched, none found: no contract reaches this module. So no reader's funds lock for good, and the card stays INFORMATIONAL (the census on #6070).
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path: the implementation has no isValidSignature selector and verify recovers with ecrecover.
-- Ruled out: a validator setter or upgrade: no owner, setValidatorsAndThreshold or upgradeTo selector exists in the implementation; the clone answers no owner call, and its code and tail are fixed.
-- Ruled out: a fixed gas amount: the ecrecover staticcall forwards all remaining gas, so the higher cold price does not stop it.
 - Ruled out: a direct call that passes without signatures: verify with empty metadata and message reverts; a valid signature from an unrelated key reverts !threshold.
 - Ruled out: a bare implementation or retired copy: the address is a configured MetaProxy clone whose tail holds its own 3 validators and threshold 2.
 - Ruled out: locked funds: the ISM holds 0 ETH at the block and only verifies messages.
@@ -313,3 +315,4 @@ The 278-byte code is a Hyperlane MetaProxy: it appends the code after offset 0x3
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: #6071: the contracts that rely on it were searched and counted; none locks funds.

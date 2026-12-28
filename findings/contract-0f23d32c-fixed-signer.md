@@ -34,6 +34,10 @@ unfixed: third-party
 action: Route the messages this ISM secures to a new ISM before its validators move their accounts to real code.
 evidence_level: source
 checks:
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f764ec3569598fde1e4fda5696fffbb640cb56a6/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [notes]
 - id: vt
   call: "0x0f23d32c4fd753cb652e5564051fbe94c434725b"
   fn: validatorsAndThreshold(bytes)(address[],uint8)
@@ -144,7 +148,9 @@ This Hyperlane module passes a message only with signatures from its one validat
 The clone is a meta-proxy of StaticMessageIdMultisigIsm 0x5371942d; validatorsAndThreshold decodes the validators and
 threshold from the clone's own code, so they cannot change, and it has no owner. AbstractMultisigIsm.verify recovers
 threshold signatures with ECDSA.recover and requires them in validator order; there is no ERC-1271 path. Under
-EIP-8151 a validator with real code is not recovered, so once fewer than the threshold remain, nothing verifies. Amended text: any account can deliver a message through the Mailbox (Mailbox.sol line 13115), and a relayer does. The recipient loses the message, not the validator, and neither can run the validator's own code to vouch; no function replaces a validator: unfixed third-party (patterns.md PQ-17). It is still not established which routes use this module.
+EIP-8151 a validator with real code is not recovered, so once fewer than the threshold remain, nothing verifies. Amended text: any account can deliver a message through the Mailbox (Mailbox.sol line 13115), and a relayer does. The recipient loses the message, not the validator, and neither can run the validator's own code to vouch; no function replaces a validator: unfixed third-party (patterns.md PQ-17).
+
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. It holds no tokens and pays none out. So no reader's funds lock for good, and the card stays INFORMATIONAL (the census on #6070).
 
 ### Checks
 
@@ -163,3 +169,4 @@ EIP-8151 a validator with real code is not recovered, so once fewer than the thr
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from the verified implementation, as the registry's card for the Base ISM 0x5bdfda33 (task #561).
 - 2026-12-24: moved back from fixed/ with unfixed third-party: the recipient of a message cannot make a validator vouch, and no direct call replaces one (#4920).
+- 2026-12-28: #6071: the contracts that rely on it were searched and counted; none locks funds.
