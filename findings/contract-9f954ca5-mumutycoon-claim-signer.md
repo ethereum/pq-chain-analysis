@@ -3,9 +3,8 @@ id: contract-9f954ca5-mumutycoon-claim-signer
 format: 2
 title: MUTY claim distributor trusts one ECDSA signer its owner can replace
 status: candidate
-severity: LOW
-justification: One owner account can replace the signer with updateSigner or pause the contract; it holds no MUTY
-  at the block.
+severity: MEDIUM
+justification: "One ECDSA key signs every claim; the owner can only name another such key, so the fix is a new distributor."
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -25,7 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: funds-loss
-action: Keep the distributor unfunded or paused until claims use a post-quantum check; replace a leaked signer.
+action: "Move claims to a new distributor that checks a post-quantum signature, and withdraw what is deposited here."
 evidence_level: bytecode
 checks:
 - id: sel-claim
@@ -138,7 +137,7 @@ The contract pays MUTY to callers of claim whose claim is signed by one ECDSA ke
 
 ### Mechanism
 
-Unverified code. claim(string,uint256,uint256,uint256,bytes) recovers an EIP-712 digest and compares it with signer() (0x57f2969f). updateSigner(address) is owner-only (reverts for a plain address) and stores a new signer address; pause() and unpause() are owner-only. The owner 0x7d7e03d8 is an EOA (nonce 42), also withdrawAddress, and funds the contract with depositTokens; at the block it holds 0 MUTY and paused() is false. A replacement signer is still ECDSA, and the owner's own ECDSA key controls updateSigner, so a forged owner key could reopen the path.
+Unverified code. claim(string,uint256,uint256,uint256,bytes) recovers an EIP-712 digest and compares it with signer() (0x57f2969f). updateSigner(address) is owner-only (reverts for a plain address) and stores a new signer address; pause() and unpause() are owner-only. The owner 0x7d7e03d8 is an EOA (nonce 42), also withdrawAddress, and funds the contract with depositTokens; at the block it holds 0 MUTY and paused() is false. A replacement signer is still ECDSA. Rated MEDIUM (exposure rubric, step 3): the code can't change, so the fix is a new deployment. The owner can pause claims and withdraw deposits, which stops the claims too.
 
 ### Checks
 
@@ -153,3 +152,4 @@ Unverified code. claim(string,uint256,uint256,uint256,bytes) recovers an EIP-712
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: LOW to MEDIUM at step 3 (#5908): LOW had rested on holding no MUTY; the other claim signers with the same fix are MEDIUM.

@@ -3,9 +3,8 @@ id: contract-b8a4deb1-fabric-robo-airdrop-signer
 format: 2
 title: Token airdrop trusts one ECDSA signer key to approve every claim
 status: candidate
-severity: LOW
-justification: A forged signer key pays out any of its token sent here; it holds none now, and its owner can close
-  the path.
+severity: MEDIUM
+justification: "One forged key pays out any of its token sent here; a new signer is ECDSA too, so the fix is a new airdrop."
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -212,7 +211,7 @@ This contract pays out a token airdrop: a claim needs a Merkle proof against a f
 
 ### Mechanism
 
-The claim function (selector 0x877634db; args: a number, an amount, a recipient, a proof, a signature) takes a reentrancy lock, requires a nonzero recipient and that the caller has not claimed, then hashes abi.encodePacked(caller, number, amount, recipient, chainid) with the eth_sign prefix, recovers it with ECDSA (65-byte signatures, low s) through the precompile and reverts with InvalidSignature unless it equals slot 1 (trustedSigner). The Merkle leaf is keccak256(abi.encode(number, amount)), checked against a root fixed in the code; the caller is not in the leaf and claimed is keyed by caller. It then marks the caller, transfers the amount of the token fixed in the code to the recipient, and emits Claimed. updateTrustedSigner (owner only, nonzero) replaces slot 1; withdrawRemainingTokens and emergencyWithdraw (owner only) send a token balance out. No pause, deadline or cap: the token balance is the only limit.
+The claim function (selector 0x877634db; args: a number, an amount, a recipient, a proof, a signature) takes a reentrancy lock, requires a nonzero recipient and that the caller has not claimed, then hashes abi.encodePacked(caller, number, amount, recipient, chainid) with the eth_sign prefix, recovers it with ECDSA (65-byte signatures, low s) through the precompile and reverts with InvalidSignature unless it equals slot 1 (trustedSigner). The Merkle leaf is keccak256(abi.encode(number, amount)), checked against a root fixed in the code; the caller is not in the leaf and claimed is keyed by caller. It then marks the caller, transfers the amount of the token fixed in the code to the recipient, and emits Claimed. updateTrustedSigner (owner only, nonzero) replaces slot 1; withdrawRemainingTokens and emergencyWithdraw (owner only) send a token balance out. No pause, deadline or cap: the token balance is the only limit. Rated MEDIUM (exposure rubric, step 3): the code can't change, so claims need a new deployment. The owner naming a dead signer or withdrawing the tokens stops the claims too.
 
 ### Checks
 
@@ -225,3 +224,4 @@ The claim function (selector 0x877634db; args: a number, an amount, a recipient,
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: LOW to MEDIUM at step 3 (#5908): LOW had rested on holding no tokens at the block.

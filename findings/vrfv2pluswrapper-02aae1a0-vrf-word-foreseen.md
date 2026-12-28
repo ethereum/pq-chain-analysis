@@ -3,8 +3,8 @@ id: vrfv2pluswrapper-02aae1a0-vrf-word-foreseen
 format: 2
 title: Chainlink's VRF v2.5 wrapper relays words a quantum attacker can compute early
 status: confirmed
-severity: LOW
-justification: The wrapper only relays the coordinator's word and holds no game funds; its owner can disable it
+severity: MEDIUM
+justification: "A recovered oracle key learns every word early; the fix is a post-quantum relay that its consumers move to."
 category: quantum-exposure
 pattern: PQ-11
 study:
@@ -93,7 +93,7 @@ The wrapper lets consumers buy Chainlink VRF v2.5 randomness per request without
 
 ### Mechanism
 
-requestRandomWordsInNative (line 538) takes the payer's ETH, records the callback and requests from the coordinator; fulfillRandomWords (line 618) looks up the callback, deletes it and relays the word with exact gas (line 629), emitting WrapperFulfillmentFailed if the consumer reverts. The wrapper adds no check of its own on the word: what a foreseen word takes is decided by each consumer contract behind it. Its 35,775 USD at the block is request float and revenue the owner sweeps (withdraw, line 575; withdrawNative, line 589). The owner 0xcc4b5b07... is the same address that owns the v2.5 coordinator.
+requestRandomWordsInNative (line 538) takes the payer's ETH, records the callback and requests from the coordinator; fulfillRandomWords (line 618) looks up the callback, deletes it and relays the word with exact gas (line 629), emitting WrapperFulfillmentFailed if the consumer reverts. The wrapper adds no check of its own on the word: what a foreseen word takes is decided by each consumer contract behind it. Its 35,775 USD at the block is request float and revenue the owner sweeps (withdraw, line 575; withdrawNative, line 589). The owner 0xcc4b5b07... is the same address that owns the v2.5 coordinator. Rated MEDIUM like that coordinator (vrfcoordinatorv2-5-d7f86b4b): its consumers must move to a new relay. Disabling it only stops new requests.
 
 ### Checks
 
@@ -107,3 +107,4 @@ requestRandomWordsInNative (line 538) takes the payer's ETH, records the callbac
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
+- 2026-12-28: LOW to MEDIUM at step 3 (#5908): it holding no game funds is no reason, since its consumers do; the coordinator behind it is MEDIUM.

@@ -4,7 +4,7 @@ format: 2
 title: gamma.satoris.eth executor accepts trade orders signed by its owner's key
 status: candidate
 severity: LOW
-justification: 'LOW: the owner, one live account, can replace itself with setOwner, and the executor holds no ETH.'
+justification: "One key both signs and sends orders; its owner can hand over to a post-quantum account by one setOwner call."
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -65,6 +65,7 @@ checks:
   fn: setOwner(address)
   says: setOwner is in the code
   for:
+  - justification
   - evidence-2
 - id: setowner-gate
   bytecode: '0x2d53a516ead19f9ff340bf30428a5a7abac7fa49'
@@ -177,7 +178,7 @@ Its trade function admits only allowlisted callers (the owner is one), then chec
 
 ### Mechanism
 
-Unverified code. Trade entry 41290f43 first requires CALLER to be on the allowlist in the slot-8 mapping (the owner is on it), then runs the order. The study's traces show 9,134 recoveries to block 24,000,476, all of 0xef48…8819, which getOwner() returns and slot 4 stores; it is not a constant in the code. setOwner (0x13af4035) requires CALLER == slot 4 and rewrites slot 4. The recent trade selector e3a9b573 is owner-only. No ERC-1271 selector. The executor holds no ETH or WETH and the owner gives it no WETH allowance.
+Unverified code. Trade entry 41290f43 first requires CALLER to be on the allowlist in the slot-8 mapping (the owner is on it), then runs the order. The study's traces show 9,134 recoveries to block 24,000,476, all of 0xef48…8819, which getOwner() returns and slot 4 stores; it is not a constant in the code. setOwner (0x13af4035) requires CALLER == slot 4 and rewrites slot 4. The recent trade selector e3a9b573 is owner-only. No ERC-1271 selector. The executor holds no ETH or WETH and the owner gives it no WETH allowance. Rated LOW: setOwner names any account, so a post-quantum one (the census rule on #209, 2026-12-26). Signed orders then stop, because a signature must recover to the owner; the owner-only entry stays. The allowlist is no second lock: the owner's key opens both.
 
 ### Checks
 
@@ -193,3 +194,4 @@ Unverified code. Trade entry 41290f43 first requires CALLER to be on the allowli
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: reason line corrected (#5908): it had cited the balance. LOW kept: a setting that can name an account.

@@ -3,9 +3,8 @@ id: invoice-34e15888-invoice-signer
 format: 2
 title: BitPay Invoice trusts one ECDSA quote key a quantum attacker could forge
 status: confirmed
-severity: LOW
-justification: One ECDSA key signs quotes and owns withdraw; the path is dormant, so LOW; BitPay fixes it by a new
-  deployment.
+severity: MEDIUM
+justification: "One forged key marks invoices as paid on any terms; the code can't change, so BitPay fixes it by a new deployment."
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -125,7 +124,7 @@ The contract takes ETH or token payments for BitPay invoices and marks an invoic
 
 ### Mechanism
 
-pay (lines 64-85) calls validatePayment (lines 42-61), which requires an unpaid payload (53), an unexpired quote (54), a hash match (58) and ecrecover(prefixed keccak(value, gasPrice, expiration, payload, tokenContract)) == quoteSigner (59). Then the token is pulled with safeTransferFrom (81) or msg.value is used, isPaid[payload] is set (83) and PaymentAccepted emitted. isValidPayment (38) has the same check as a view. withdraw (92-100) sends the contract's whole ETH or token balance to owner under the isAdmin modifier (88). setSigner (102) and setAdmin (105) are also owner-only. On-chain, owner() equals quoteSigner(), an EOA, so one ECDSA key controls both quotes and funds. The contract was swept and its signer reset in July 2026 and is dormant.
+pay (lines 64-85) calls validatePayment (lines 42-61), which requires an unpaid payload (53), an unexpired quote (54), a hash match (58) and ecrecover(prefixed keccak(value, gasPrice, expiration, payload, tokenContract)) == quoteSigner (59). Then the token is pulled with safeTransferFrom (81) or msg.value is used, isPaid[payload] is set (83) and PaymentAccepted emitted. isValidPayment (38) has the same check as a view. withdraw (92-100) sends the contract's whole ETH or token balance to owner under the isAdmin modifier (88). setSigner (102) and setAdmin (105) are also owner-only. On-chain, owner() equals quoteSigner(), an EOA, so one ECDSA key controls both quotes and funds. The contract was swept and its signer reset in July 2026. Rated MEDIUM (exposure rubric, step 3): pay still accepts any quote its signer signs, and the fix is a new deployment.
 
 ### Checks
 
@@ -138,3 +137,4 @@ pay (lines 64-85) calls validatePayment (lines 42-61), which requires an unpaid 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-28: LOW to MEDIUM at step 3 (#5908): LOW had rested on the path being dormant.

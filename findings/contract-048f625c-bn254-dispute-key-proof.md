@@ -3,8 +3,8 @@ id: contract-048f625c-bn254-dispute-key-proof
 format: 2
 title: This dispute contract opens complaints by a BN254 key's scalar
 status: candidate
-severity: LOW
-justification: Dormant (no order exists); the complaint opens for a scalar matching its BN254 key; what that allows is open.
+severity: MEDIUM
+justification: "A complaint opens for a scalar matching its BN254 key; the fix is an upgrade by its admin. What opening allows is open."
 category: classical-exposure
 pattern: PQ-31
 study:
@@ -44,7 +44,7 @@ checks:
   slot: '0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103'
   is: '0x00000000000000000000000042166ee1e6bf0e65fe47a0cff1c330d07c1b740c'
   says: 'the proxy''s admin slot names 0x42166ee1, which can upgrade it'
-  for: [action]
+  for: [justification, action]
 - id: sel-open-seat
   bytecode: '0xd2184b50c627b860feb21d1319be26b6bbe84c0b'
   has: '639a0ce382'
@@ -185,7 +185,7 @@ checks:
   fn: key()(address)
   is: '0x594aa03b18762051377f78cdb173b3fc3f95caac'
   says: 'the admin contract''s key is 0x594aa03b'
-  for: [action, notes]
+  for: [justification, action, notes]
 - id: key-eoa
   code: '0x594aa03b18762051377f78cdb173b3fc3f95caac'
   is: empty
@@ -240,7 +240,7 @@ Unverified; read from the runtime bytecode of 0xd2184b50.
 
 What k is compared against is not read by any check (see Questions).
 
-Dormant: orderCount() is 0 (orders); an open reverts (open-today), no order in a run. Admin 0x42166ee1 (key 0x594aa03b, no code; 12h delay) can upgrade it (admin-slot, admin-key, admin-ended, key-eoa, delay).
+Rated MEDIUM: the fix is an upgrade. No order exists yet: orderCount() is 0 (orders) and an open reverts (open-today). Admin 0x42166ee1 (key 0x594aa03b, no code; 12h delay) can upgrade it (admin-slot, admin-key, admin-ended, key-eoa, delay).
 
 ### Checks
 
@@ -249,7 +249,7 @@ Dormant: orderCount() is 0 (orders); an open reverts (open-today), no order in a
 
 ### Questions
 
-What is k compared against, and what does opening it reveal or let someone do? Whether recovering e from E (a discrete log on BN254) is what produces a matching scalar is also not read by any check. `impact` stays empty; LOW rests on the dormant ground alone until this is answered.
+What is k compared against, and what does opening it reveal or let someone do? Whether recovering e from E (a discrete log on BN254) is what produces a matching scalar is also not read by any check. `impact` stays empty; the rating follows who can fix it until this is answered.
 
 ### History
 
@@ -259,6 +259,5 @@ What is k compared against, and what does opening it reveal or let someone do? W
 - 2026-12-12: #2164 r4-r5: removed "cannot change verdict"/"nothing taken"/"about 100 bits"/"k already revealed"; softened "600 seconds".
 - 2026-12-12: #2164 r6: restated thesis to what differential checks read; removed "discrete log of E or B"; moved to Questions.
 - 2026-12-12: #2164 r7: replaced "neither entry recovers a signature" with open-anyone/open-wrong-secret's own text; cited checks throughout.
-- 2026-12-12: #2164 r8: deleted "e=5, B=7·G, k=0x11…11" (not in the override stateDiff); now says "a matching scalar".
-- 2026-12-12: #2164 r9: dropped "multiplies the buyer's point"/"multiplies B by e": ecmul-point matches only a generic pattern.
 - 2026-12-12: #2164 r10: rewrote What happens/Evidence to copy checks' own `says` text; dropped "verdict is reported to", "twice", "stored" (all unchecked).
+- 2026-12-28: LOW to MEDIUM at step 3 (#5908): LOW had rested on no order being open.

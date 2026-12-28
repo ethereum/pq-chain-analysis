@@ -3,8 +3,8 @@ id: dvn-6eb659ad-blockaidsentinel-dvn-ecdsa-signers
 format: 2
 title: Blockaid's bridge sentinel DVN confirms messages on two forgeable ECDSA keys
 status: confirmed
-severity: LOW
-justification: "Its two keys approve messages only to a test counter that holds nothing; its owner can drop it with one call."
+severity: MEDIUM
+justification: "Two forged keys approve any message; its users can drop it, but no post-quantum verifier exists to switch to."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -210,7 +210,7 @@ commitVerification passes the payload hash to the endpoint once the receiver's c
 quorum signatures, then grants ADMIN_ROLE to the address in callData. setSigner/setQuorum are onlySelf, reached only via execute.
 At the block: quorum 2, signerSize 2.
 
-LayerZero's registry calls it Blockaid Bridge Sentinel. OmniCounter (0x02587826) requires it and LayerZero Labs (0x589dedbd) from Arbitrum (30110) and from Ethereum itself (30101). The signers, 0x10ac43df and 0xbce7e3c5, have signed nothing on Ethereum yet: no execute call reached this verifier and neither account has sent a transaction. Rated LOW (exposure rubric): the check guards nothing that can be taken, and one owner can drop it.
+LayerZero's registry calls it Blockaid Bridge Sentinel. OmniCounter (0x02587826) requires it and LayerZero Labs (0x589dedbd) from Arbitrum (30110) and from Ethereum itself (30101). The signers, 0x10ac43df and 0xbce7e3c5, have signed nothing on Ethereum yet: no execute call reached this verifier and neither account has sent a transaction. Rated MEDIUM (exposure rubric, step 3; the census ruling on #5863, 2026-12-27): a verifier is rated by design, since any application can require it with one setting. The counter's owner can drop it by a setter call, but there is no post-quantum verifier to switch to yet.
 
 ### Checks
 
@@ -223,3 +223,4 @@ LayerZero's registry calls it Blockaid Bridge Sentinel. OmniCounter (0x02587826)
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: corrected and confirmed for issue #5270: the one application that requires it is a test counter; MEDIUM to LOW, and impact to liveness.
+- 2026-12-28: LOW to MEDIUM at step 3 (#5908): LOW had rested on its one application being a test counter, and use never changes a rating.

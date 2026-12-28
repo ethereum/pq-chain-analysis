@@ -3,8 +3,8 @@ id: teloslightclient-d6716330-eip2537-preconf
 format: 2
 title: Telos light client roots Ethereum data on an aggregate BLS certificate
 status: confirmed
-severity: LOW
-justification: 'The roots rest on the finalizers weighted aggregate BLS12-381 signature; nothing consumes the roots on Ethereum yet.'
+severity: MEDIUM
+justification: "Forged finalizer keys pass any root, and no code change is possible; the fix is a new client its readers move to."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -60,7 +60,7 @@ checks:
   line: 143
   has: function submitRoot(
   says: anyone can submit a finality certificate; a wrong one just fails the pairing
-  for: [notes, evidence-2]
+  for: [justification, notes, evidence-2]
 - id: team
   source: "0xd6716330ce88b83b4d35b516e5b0abc2536c5651"
   file: src/TelosLightClient.sol
@@ -103,7 +103,7 @@ This light client accepts Telos finality certificates: anyone submits a finality
 
 ### Mechanism
 
-`submitRoot` (line 143) rebuilds the version-1 digest with sha256 over the certificate's fields, then `verifyFinality` (in SavannaVerifier.sol) counts the policy's signers by weight against the threshold and checks the aggregate with BLS.pairingCheck (line 238) after hashToG2; a transition block also carries a pending policy's own certificate. The contract is not a proxy and has no owner; policies install from a proven digest.
+`submitRoot` (line 143) rebuilds the version-1 digest with sha256 over the certificate's fields, then `verifyFinality` (in SavannaVerifier.sol) counts the policy's signers by weight against the threshold and checks the aggregate with BLS.pairingCheck (line 238) after hashToG2; a transition block also carries a pending policy's own certificate. The contract is not a proxy and has no owner; policies install from a proven digest. Rated MEDIUM (exposure rubric, step 3): it is public to any reader, and the fix is a new client, with finalizers on post-quantum keys, that they move to.
 
 ### Checks
 
@@ -118,3 +118,4 @@ This light client accepts Telos finality certificates: anyone submits a finality
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-16: confirmed (parithosh:01a25f3a-cd7a, Zhipu (GLM)): every check re-run at block 26438999; pattern (PQ-6) and LOW rating re-judged against the classical-exposure rubric (nothing can be taken through the check: no consumer exists). The two questions closed as answered by the card's own checks: no policy digest is proven and no RootAccepted log exists at the block, so no consumer of `trustedRoots` was seated and the finalizer set has no size yet — both are the card's stated reasons for LOW.
+- 2026-12-28: LOW to MEDIUM at step 3 (#5908): LOW had rested on no contract reading its roots yet.
