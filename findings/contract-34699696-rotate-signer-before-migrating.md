@@ -2,7 +2,7 @@
 id: contract-34699696-rotate-signer-before-migrating
 format: 2
 title: "Bridge gateway users' ETH locks if two of its five signers take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If two of five signers take real code, users can't unwrap; only the live owner's upgrade prevents a lock."
 category: migration-notice
@@ -217,6 +217,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4-of-5 signers (quorum(5)=4); two migrating leave 3<4; owner upgradeTo onlyOwner (live nonce 5); holds 1.4767 ETH; HIGH."
+  claims: "f549bda0b6afab33cb46612c83c3acdef65aca3eb2ec78c7287d64f2312cb7ae"
 ---
 
 ## What happens
