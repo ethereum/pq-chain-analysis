@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: LOW holds as a closed path: numManagers 0, only the owner adds (add-other reverts), never a manager since deployment (never-manager ok); add-logs could not run, claim stands on the others."
   claims: "e515d8785d79370277015a3f2386278251efe5d3351ece89a5a085709a1a2615"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds as a closed path: numManagers 0, ManagerAdded never logged since creation at 10,916,752, the only set write logs it, only the plain-key owner adds and can hand its role."
+  claims: "64e7f2b1947415f635620018a0c09e7e47748d20161001a7d19ad5239f70b2ee"
 related:
 - officialguardian-452579ff-rotate-signer-before-migrating
 ---
