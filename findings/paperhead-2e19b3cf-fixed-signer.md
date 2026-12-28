@@ -136,12 +136,22 @@ checks:
   says: 'all 1,555 tokens remain: none was ever minted'
   for:
   - what
-- id: "who-sends"
+- id: "claim-open"
   source: "0x2e19b3cf0e5149dec523680c00fc15671c88af1b"
   file: "ERC721CollectionBase.sol"
   line: 145
   has: "function claim(uint16 amount, bytes32 message, bytes calldata signature, string calldata nonce) external virtual override {"
-  says: "any account can call claim, each with a signature that names it"
+  says: "any account can call claim, with a signature"
+  for:
+  - what
+  - justification
+  - notes
+- id: "who-sends"
+  source: "0x2e19b3cf0e5149dec523680c00fc15671c88af1b"
+  file: "CollectionBase.sol"
+  lines: [122, 123]
+  has: "keccak256(abi.encodePacked(\"\\x19Ethereum Signed Message:\\n\", (20+bytes(nonce).length+bytes(uint256(amount).toString()).length).toString(), msg.sender, nonce, uint256(amount).toString()));\n        require(message == expectedMessage, \"Malformed message\");"
+  says: "the signed message has to name the caller"
   for:
   - what
   - justification

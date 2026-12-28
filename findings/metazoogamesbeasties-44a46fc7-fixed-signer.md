@@ -142,12 +142,22 @@ checks:
   says: the owner key has sent transactions and is live
   for:
   - what
-- id: "who-sends"
+- id: "claim-open"
   source: "0x44a46fc706798e203c405667e70802e5b18a2867"
   file: "MetaZoo/ERC721CollectionBase.sol"
   line: 151
   has: "function claim(uint16 amount, bytes32 message, bytes calldata signature, bytes32 nonce) external virtual override {"
-  says: "any account can call claim, each with a signature that names it"
+  says: "any account can call claim, with a signature"
+  for:
+  - what
+  - justification
+  - notes
+- id: "who-sends"
+  source: "0x44a46fc706798e203c405667e70802e5b18a2867"
+  file: "MetaZoo/CollectionBase.sol"
+  lines: [111, 112]
+  has: "keccak256(abi.encodePacked(\"\\x19Ethereum Signed Message:\\n54\", msg.sender, nonce, amount));\n        require(message == expectedMessage, \"Malformed message\");"
+  says: "the signed message has to name the caller"
   for:
   - what
   - justification
