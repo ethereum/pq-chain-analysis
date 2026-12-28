@@ -41,7 +41,7 @@ State at block 26,726,400, Ethereum mainnet. The verifiers (DVNs) are the 47 in 
 | `dvn-3f965b50` | 3 | 0 | 0 | HIGH |
 | `dvn-4066b6e7` | 3 | 0 | 0 | HIGH |
 | `dvn-7518f30b` | 3 | 0 | 1 | HIGH |
-| `dvn-868e6393` | 2 | 0 | 0 | HIGH |
+| `dvn-868e6393` | 2 | 0 | 0 | INFORMATIONAL; no tokens travel through the two applications: Fiat24CryptoDeposit2 `0xd08b421a33f9b09a59e2ebf72afef2365ce5b083` ignores every message it gets, and `0x9fbc03780c1aac814e6bad2c35af4f55fcb31d69` records another chain's block hashes |
 | `dvn-96a28940` | 2 | 0 | 0 | HIGH |
 | `dvn-af75bfd4` | 2 | 0 | 1 | HIGH |
 | `dvn-f34d1b07` | 2 | 0 | 0 | HIGH |
