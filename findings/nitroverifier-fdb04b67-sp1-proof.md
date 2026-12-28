@@ -210,6 +210,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: NitroVerifier.sol:179-181 marks a key verified on an SP1 proof via the immutable gateway whose v6.1.0 route is BN254 Groth16; rollup accepts the key and bridge pays preconfirmed batches."
   claims: "c8c140d8be1ab3de2ef489cc1130531226d5be97159215cd0bd201ef64ad8f49"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW follows the 12-26 census rule: the 4-of-N admin multisig can grant the attester role to a new account and revoke the codeless holder (grant-attester, revoke-attester)."
+  claims: "fd24eac3616589f60c5d1f34e6cddc2c9bb31f76cc834afbcd61cb6595d873ee"
 related:
 - nitroverifier-fdb04b67-rotate-signer-before-migrating
 ---

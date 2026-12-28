@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Gateway address and shifted verifyProof selector are in the code, route 0x4388a21c leads to a BN254 Groth16 verifier, and the consumer's proof and settle calls revert 'Not authorized relayer' for others"
   claims: "aaff7f492f7f74d79a29814468849418b7134d740da3993533a46ea81534c12b"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW follows the 12-26 census rule: the consumer's owner 0xca153dd5 can authorize a new relayer and hand over ownership by one call (new-relayer, owner-handover); others are refused."
+  claims: "cfe89659797d59e9127e6507bba8e975b2cb9e485f0ce86e5383a424dec35ec8"
 related: []
 ---
 
