@@ -110,6 +110,13 @@ checks:
   - what
   - justification
   - notes
+- id: guard-1
+  source: '0x69a52a0570636ca391175ce619bbb9d348040bbc'
+  file: "contracts/8/libraries/CallerAuth.sol"
+  lines: [60, 62]
+  has: "if (!_isAllowedCaller(allowedCallers)) revert AUTH_UntrustedCaller();\n\n        _useNonce(nonce);"
+  says: "the caller and a nonce that works once are the only other tests"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -124,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: takers need the key's signature and lose the fill; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "b25ba1120368b5fd779d5a53fc830312787d0677567121291496767c4dc51d48"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block, and the new reading of whether the signed function can still run holds against the source and the state."
+  claims: "522c7cb03c4268698a68b2d59eef5f54e0860441e71681c72b3ad24195417c33"
 related: []
 ---
 
@@ -147,10 +160,12 @@ _verifyAuthCommon (contracts/8/libraries/CallerAuth.sol, line 41) recovers a sig
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-18, recovering 0x9a2d…d0e6; 128,057 transactions called the address in the 90 days before the block.
+- The signed function can still run: it did in the transaction cited (check `signed-tx`). Beside the signature, _verifyAuthCommon tests only that the caller is one the signed data names and that its nonce is unused. The contract has no flag, window, cap, pause or owner.
+- The contract last recovered a signature on record on 2026-11-18, recovering 0x9a2d…d0e6; 128,057 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).
