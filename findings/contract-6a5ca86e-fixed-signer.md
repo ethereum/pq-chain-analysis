@@ -64,14 +64,6 @@ checks:
   - what
   - justification
   - notes
-- id: mint-sel
-  selector: '0x6a5ca86e3b9c4fc2ee32ce524282a65362e3d637'
-  fn: mint(string,uint256,bytes)
-  says: the signed mint function's selector 0x10662e91 is dispatched
-  for:
-  - what
-  - evidence-1
-  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -105,8 +97,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: mint(string,uint256,bytes) 0x10662e91 recovers ecrecover and compares constant 0x85c25b99 (bytecode), no setter or ERC-1271; tx succeeded; signer no code; minters lose, unfixed third-party"
-  claims: "2e27501a4d748c793327ad6a1f42dcf39b61850914e9773d8dd5231d93691510"
+  note: "tools/verify_card.py, another model, from --prepare: signer-const pushes 0x85c25b99...f4a9 and compares it with ecrecover (STATICCALL forwards all gas); no setter or ERC-1271; signer has no code; who-sends tx succeeded; minters lose, unfixed third-party"
+  claims: "c91eefc1429d6350bee2b0a24daa13d5c3190dc2f56c16ed5e1608dd630c8cb4"
 related: []
 ---
 
@@ -130,7 +122,7 @@ Unverified bytecode. At pc 3953 the code pushes the constant 0x85c25b99...f4a9, 
 - Ruled out: an ERC-1271 path: the selector 0x1626ba7e is not in the code.
 - Ruled out: a fixed gas amount: the STATICCALL forwards GAS (pc 10038), so this is not a fixed-gas card.
 - Ruled out: a proxy or upgrade path: the tool found none.
-- The signed function is mint(string,uint256,bytes), selector 0x10662e91: the cited successful transaction calls it (mint-sel).
+- The signed entry is likely selector 0x10662e91; the code is unverified, read from bytecode only.
 
 ### History
 

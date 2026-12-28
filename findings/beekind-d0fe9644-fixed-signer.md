@@ -25,7 +25,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
-action: Keep the beelist signer's account free of real code, or deploy a new collection with a new signer first.
+action: "Keep the signer's account free of real code (an EIP-7702 delegation still works), or deploy a new contract with another signer first."
 evidence_level: source
 checks:
 - id: name
@@ -190,8 +190,14 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: beelistbZzZz compares ecrecover to beelistSigner set only in the constructor (lines 53, 64); sale state 1 now, owner can set it (line 115); signer has no code; buyers lose, unfixed third-party"
-  claims: "c6b0beb1715b64379846f204891ae58653f4dedb707ce5273ec58191e1f1b7b9"
+  note: "tools/verify_card.py, another model, from --prepare: fn/rec compare the recovered address to beelistSigner set in ctor; need2 and state-msg show sale state 1 at block (owner can set it back); signer has no code; buyers lose, unfixed third-party"
+  claims: "828ad0e5f1b2944bae6888657f4b4dd28c4a5366bc1f068e9e8a908f869e83ed"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fn/rec compare the recovered address to beelistSigner set in ctor; need2 and state-msg show sale state 1 at block (owner can set it back); signer has no code; buyers lose, unfixed third-party"
+  claims: "8e1990ef47b181ee9db4fa0cfe901baecae72dd9c36090c9c39f60a03daf21ca"
 related: []
 ---
 

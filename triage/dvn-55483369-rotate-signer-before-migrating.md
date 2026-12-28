@@ -1,11 +1,10 @@
 ---
 id: dvn-55483369-rotate-signer-before-migrating
 format: 2
-title: LayerZero DVN signers must be replaced before their accounts move to real code
+title: "Tokens on their way to Ethereum lock if this LayerZero verifier's keys take code"
 status: candidate
-severity: INFORMATIONAL
-justification: Breaks only if a signer moves its own account to real code; a quorum of signers can replace that
-  key first.
+severity: HIGH
+justification: "If one of its signers takes real code, messages to Ethereum lock until each application's owner switches verifier."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,9 +22,9 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
-action: Replace a signer through a signed setSigner instruction in execute before that signer's account moves to
-  real code.
+impact: funds-locked
+unfixed: third-party
+action: "Swap each signer key through execute with setSigner before that signer's account takes real code."
 evidence_level: source
 checks:
 - id: layerzero-dvn
@@ -77,7 +76,7 @@ checks:
   says: setSigner adds or removes a signer and runs only when the DVN calls itself
   for:
   - action
-  - evidence-2
+  - notes
   - justification
   - what
 - id: self
@@ -88,7 +87,7 @@ checks:
   says: 'onlySelf: the caller must be the DVN itself'
   for:
   - action
-  - evidence-2
+  - notes
   - what
 - id: exec
   source: '0x554833698ae0fb22ecc90b01222903fd62ca4b47'
@@ -98,7 +97,7 @@ checks:
   says: execute, the only way the DVN calls itself, checks the quorum signatures on each instruction
   for:
   - action
-  - evidence-2
+  - notes
   - justification
   - what
 - id: qca
@@ -156,6 +155,45 @@ checks:
   says: the stored signer set
   for:
   - justification
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/0386225466d49a06df836a839c42765f79e6575a/dvn-readers/README.md"
+  says: "the search for the applications that name this verifier, and what it found"
+  for: [notes, justification]
+- id: reader-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/0386225466d49a06df836a839c42765f79e6575a/dvn-readers/applications.tsv"
+  says: "each application, with its owner and delegate"
+  for: [notes]
+- id: app-config
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  fn: "getUlnConfig(address,uint32)((uint64,uint8,uint8,uint8,address[],address[]))"
+  args: ["0x63fadb7d8d4bd46457e1240dfe3d45d8d05dc91f", 30367]
+  is: [300, 2, 0, 0, ["0x554833698ae0fb22ecc90b01222903fd62ca4b47", "0x589dedbd617e0cbcb916a9223f4d1300c294236b"], []]
+  at: 26726400
+  says: "application 0x63fa…c91f requires this verifier for messages from chain 30367"
+  for: [what, evidence-3, notes]
+- id: app-switch
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  data: "0x6dbd9f9000000000000000000000000063fadb7d8d4bd46457e1240dfe3d45d8d05dc91f000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000769f0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000012c00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a110000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x6994b6858be05c469063da7ed24bfa3b4140b7fa"
+  is: "0x"
+  at: 26726400
+  says: "the application's delegate can name another verifier in its place"
+  for: [what, justification, evidence-3, notes]
+- id: app-switch-other
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  data: "0x6dbd9f9000000000000000000000000063fadb7d8d4bd46457e1240dfe3d45d8d05dc91f000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000769f0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000012c00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a110000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x7777777777777777777777777777777777777713"
+  reverts: true
+  at: 26726400
+  says: "any other account is refused"
+  for: [notes]
+- id: all-required
+  source: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  file: "ReceiveUlnBase.sol"
+  lines: [97, 101]
+  has: "if (!_verified(_config.requiredDVNs[i], _headerHash, _payloadHash, _config.confirmations)) {"
+  says: "a message counts as verified only when every required verifier has attested"
+  for: [what, justification, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -184,12 +222,13 @@ related: []
 
 ## What happens
 
-This LayerZero DVN verifies messages only with ECDSA signatures from two of its two stored signers. If any one of its signers moves to real code, it stops verifying and can no longer change its signers, which needs the same signatures. An EIP-7702 delegation keeps working.
+Applications on LayerZero that require this verifier get a message, or tokens sent to Ethereum, only after it attests. It attests only with ECDSA signatures from both signers. If one of them takes real code, those tokens wait until the application's owner names another verifier.
 
 ## Evidence
 
 - [verifySignatures](https://etherscan.io/address/0x554833698ae0fb22ecc90b01222903fd62ca4b47#code) recovers each signature with ECDSA and requires two distinct addresses from the stored set.
-- [setSigner](https://etherscan.io/address/0x554833698ae0fb22ecc90b01222903fd62ca4b47#code) runs only when the DVN calls itself, through execute with the quorum's signatures.
+- LayerZero's [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#code) takes a message as verified only when every required verifier has attested.
+- [MockCOOK](https://etherscan.io/address/0x63fadb7d8d4bd46457e1240dfe3d45d8d05dc91f) is one application that requires it; its delegate can name another verifier.
 
 ## Reviewer notes
 
@@ -199,17 +238,15 @@ MultiSig.verifySignatures (line 93) requires quorum*65 bytes (line 94), recovers
 
 ### Checks
 
+- Readers (check `readers`): at block 26,726,400, 8 applications need this verifier on an open route. 8 have an owner or delegate, not zero, who can name another. Rated by them: HIGH (the census on #6053).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for signers with code: verifySignatures only calls tryRecover.
 - Ruled out: an upgrade path: the DVN is not a proxy.
 - Ruled out: a signer change without signatures: setSigner is onlySelf and only execute or quorumChangeAdmin, both checking quorum signatures, reach it.
-
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, which their owners can switch (#6053).

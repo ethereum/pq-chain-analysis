@@ -4,8 +4,7 @@ format: 2
 title: LayerZero DVN signers must be replaced before their accounts move to real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if a signer moves its own account to real code; a quorum of signers can replace that
-  key first.
+justification: "If its signers take real code, no application's messages stop: none needs this verifier."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +23,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Replace a signer through a signed setSigner instruction in execute before that signer's account moves to
   real code.
 evidence_level: source
@@ -135,6 +135,14 @@ checks:
   says: the DVN holds no ETH
   for:
   - notes
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/0386225466d49a06df836a839c42765f79e6575a/dvn-readers/README.md"
+  says: "the search for the applications that name this verifier, and what it found"
+  for: [notes, justification]
+- id: reader-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/0386225466d49a06df836a839c42765f79e6575a/dvn-readers/applications.tsv"
+  says: "each application, with its owner and delegate"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -162,11 +170,11 @@ related: []
 
 ## What happens
 
-This LayerZero DVN verifies messages only with ECDSA signatures from one of its one stored signer. If its only signer moves to real code, it stops verifying and can no longer change its signers, which needs the same signatures. An EIP-7702 delegation keeps working.
+This LayerZero verifier attests messages only with ECDSA signatures from its one signer. If that signer takes real code, it stops attesting and can't change its signers. No application needs it to receive a message.
 
 ## Evidence
 
-- [verifySignatures](https://etherscan.io/address/0x38179d3bfa6ef1d69a8a7b0b671ba3d8836b2ae8#code) recovers each signature with ECDSA and requires one distinct addresses from the stored set.
+- [verifySignatures](https://etherscan.io/address/0x38179d3bfa6ef1d69a8a7b0b671ba3d8836b2ae8#code) recovers each signature with ECDSA and requires one address from the stored set.
 - [setSigner](https://etherscan.io/address/0x38179d3bfa6ef1d69a8a7b0b671ba3d8836b2ae8#code) runs only when the DVN calls itself, through execute with the quorum's signatures.
 
 ## Reviewer notes
@@ -177,17 +185,15 @@ MultiSig.verifySignatures (line 81) requires quorum*65 bytes (line 82), recovers
 
 ### Checks
 
+- Readers (check `readers`): at block 26,726,400, it is named only as an optional verifier that others cover. Nobody's money waits on it: INFORMATIONAL (the census on #6053).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for signers with code: verifySignatures only calls tryRecover.
 - Ruled out: an upgrade path: the DVN is not a proxy.
 - Ruled out: a signer change without signatures: setSigner is onlySelf and only execute or quorumChangeAdmin, both checking quorum signatures, reach it.
-
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: stays INFORMATIONAL: rated by the applications that name it (#6053).
