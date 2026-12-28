@@ -125,7 +125,7 @@ verifyDA (DAVerifierECDSA.sol lines 28-30) recovers the assertion id's signature
 
 ### Checks
 
-- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): Phylax's 0xbfbc833f, and 0xcd5fd8b8, which holds the address in its code; they check assertions, and neither holds any ETH. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): Phylax's 0xbfbc833f, and 0xcd5fd8b8, which holds the address in its code; they check assertions, and their code has no call that could pay out ETH or a token. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a prover with code: verifyDA uses ECDSA recovery only (line 29).
 - Ruled out: a dead key: the prover has no code and has never sent a transaction; it only signs, so it is presumed live.

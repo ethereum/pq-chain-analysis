@@ -145,7 +145,7 @@ Every register function runs _registerMeasured, which calls _authenticate. That 
 
 ### Checks
 
-- Readers, from a search up to block 26,730,000 (check `readers`): Seven contracts hold its address: five Noerra agent accounts, such as 0xf9cfffb4, their registry 0xc661429b and 0xcc60427b. Each of the five has the owner's own timed withdrawal in its code (executeOwnerWithdrawal), without this verifier; the other two hold no USDC. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
+- Readers, from a search up to block 26,730,000 (check `readers`): Seven contracts hold its address: five Noerra agent accounts, such as 0xf9cfffb4, their registry 0xc661429b and 0xcc60427b. Each of the five has the owner's own timed withdrawal in its code (executeOwnerWithdrawal), without this verifier; the other two never take USDC. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - eth_getCode at block 26,660,000: 23,932 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
