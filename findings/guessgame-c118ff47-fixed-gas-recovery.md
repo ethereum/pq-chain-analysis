@@ -2,7 +2,7 @@
 id: guessgame-c118ff47-fixed-gas-recovery
 format: 2
 title: GuessGame players can lose a stake if the oracle leaves its proof cold
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The player cannot warm the oracle callback. A failed proof leaves the stake for the owner.
 category: breaks-at-activation
@@ -217,7 +217,13 @@ sources:
   verdict: reported
   rating: MEDIUM
   pattern: PQ-14
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bd51-1456-749d-95db-52eea9b75d1c, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed 3,000-gas ecrecover in __callback; only Oraclize may call, failed proof reverts, owner withdraw and silent senders checks hold."
+  claims: "b38bb4c1a09ba64bff139fbe6574cfb81d544491d90ae2a9a0450dc276c6a14f"
 related:
 - guessgame-1d02f74c-fixed-gas-recovery
 ---

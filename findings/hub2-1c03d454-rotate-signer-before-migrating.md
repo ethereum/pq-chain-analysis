@@ -2,7 +2,7 @@
 id: hub2-1c03d454-rotate-signer-before-migrating
 format: 2
 title: "Deposits to this bridge stay locked if enough of its validators take real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Users' deposits would be locked for good: a payout and a new validator set both need the same validators to sign."
 category: migration-notice
@@ -171,6 +171,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySig (Hub2.sol:599) compares each stored validator with ecrecover; updateValset (672-743) replaces the set; valset nonce 0 to 3 at block 13,727,845, event nonce 2 since"
   claims: "64abdb5ca6fae76638c61d433cf33cdf4c7ecbf50cf8ca2af04a860ce8596e31"
+- who: "skylenet:T-01a2bd51-1456-749d-95db-52eea9b75d1c, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySig ecrecover threshold; updateValset needs same signers; no deposits yet; panicHalt guardian-only; PQ-5 card is a different issue."
+  claims: "141c18b5c68a868a684b481d0599ffcec41830f2cf67c14fa57474de35380df2"
 related: []
 ---
 

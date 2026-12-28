@@ -2,7 +2,7 @@
 id: launchpadpool-b621505e-fixed-signer
 format: 2
 title: "Launch pool buyers can't claim or get refunds once its fixed key takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Buyers who paid in could get neither their tokens nor a refund: both need the key, and nothing replaces it."
 category: migration-notice
@@ -215,6 +215,12 @@ reviews:
   note: 're-rated: LaunchPadPool: claims need the immutable cSigner; all three sales ended in 2022, but the live
     governor or owner can add new sales (dormant); the owner''s withdrawEmergency sweeps the 0.015 USDT: a migration
     notice. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+- who: "skylenet:T-01a2bd51-1456-749d-95db-52eea9b75d1c, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim requires ecrecover == immutable cSigner; sales ended 2022, owner/governor can add; withdrawEmergency onlyOwner; no ERC-1271."
+  claims: "aa2f7e918c3fa84a5c608492ab79fe55fa321a410ebb68f358a206cdb31993d5"
 related: []
 ---
 
