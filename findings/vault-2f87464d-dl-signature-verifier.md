@@ -3,8 +3,8 @@ id: vault-2f87464d-dl-signature-verifier
 format: 2
 title: Socket KINTO vault could pay out on quantum-forgeable ECDSA relayer keys
 status: confirmed
-severity: LOW
-justification: Its connector is off; if the owner turns it back on, forged Socket relayer keys release the vault.
+severity: MEDIUM
+justification: "The switch keeps users' KINTO inside; open, two forged keys take it. The fix is a new connector by the vault's owner."
 category: quantum-exposure
 pattern: PQ-5
 study: null
@@ -30,7 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: Keep the connector off until Socket's relayers use post-quantum signatures, or move the funds out.
+action: "List a new connector that checks a post-quantum signature, so that holders get their KINTO back; keep the old one off."
 evidence_level: source
 checks:
 - id: project
@@ -322,7 +322,7 @@ checks:
   args:
   - '0xa7384185a6428e6b0d33199256fe67b6fa5d8e40'
   is: 500000000000000000000000
-  says: the connector's current receiving limit is 500,000 KINTO, more than the vault holds
+  says: the connector's current receiving limit is 500,000 KINTO, less than the vault holds
   for:
   - notes
 - id: pools
@@ -397,6 +397,51 @@ checks:
   for:
   - what
   - notes
+- id: new-connector
+  call: "0x2f87464d5f5356db350dcb302fe28040986783a7"
+  data: "0xe272ad3f000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000cccccccccccccccccccccccccccccccccccccccc00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001"
+  from: "0xf152abda9e4ce8b134ef22dc3c6ace19c4895d82"
+  is: "0x"
+  says: "the owner Safe can list another connector"
+  for: [justification, action, notes]
+- id: new-connector-other
+  call: "0x2f87464d5f5356db350dcb302fe28040986783a7"
+  data: "0xe272ad3f000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000cccccccccccccccccccccccccccccccccccccccc00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "0x5fc483c5"
+  says: "another account cannot (OnlyOwner)"
+  for: [notes]
+- id: drop-hook
+  call: "0x2f87464d5f5356db350dcb302fe28040986783a7"
+  data: "0xaad48d8000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xf152abda9e4ce8b134ef22dc3c6ace19c4895d82"
+  is: "0x"
+  says: "the owner Safe can take the hook off, which holds the transfer limits"
+  for: [action, notes]
+- id: new-pays
+  call: "0x2f87464d5f5356db350dcb302fe28040986783a7"
+  data: "0x873ea7550000000000000000000000000000000000000000000000000000000000001ecf000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000014d75dcdb3333ec88d8f1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xcccccccccccccccccccccccccccccccccccccccc"
+  is: "0x"
+  override:
+    "0x2f87464d5f5356db350dcb302fe28040986783a7":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000005": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        "0xfedc2f5002906acfd1bb12d508f5f7500b7a26519b7c0415559dfea791f7005b": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with a new connector listed and the hook off, that connector releases all the vault holds"
+  for: [justification, action, notes]
+- id: old-refused
+  call: "0x2f87464d5f5356db350dcb302fe28040986783a7"
+  data: "0x873ea7550000000000000000000000000000000000000000000000000000000000001ecf000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000014d75dcdb3333ec88d8f1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xa7384185a6428e6b0d33199256fe67b6fa5d8e40"
+  reverts_with: "0x5b0a7583"
+  override:
+    "0x2f87464d5f5356db350dcb302fe28040986783a7":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000005": "0x0000000000000000000000000000000000000000000000000000000000000000"
+        "0xfedc2f5002906acfd1bb12d508f5f7500b7a26519b7c0415559dfea791f7005b": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "and the old connector is still refused (InvalidConnector)"
+  for: [action, notes]
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-13
@@ -415,6 +460,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only the check em-rec changed: it now cites ExecutionManagerDF.sol line 197, the contract the execution manager's address runs (verified on Sourcify), where the executor is the signer recovered from the packet; the code is the same as the line it replaced. All 50 checks and the header facts re-ran ok at the block, and no claim, rating or impact changed."
   claims: "7f0eb44d9e2dfbb96908c5eb00f4aca5d802d58edfd49d9d928451aeea5ec880"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open is right: the off connector strands users' KINTO, and the owner Safe can list a new connector (new-pays, old-refused). My run: 2 approvals pass the Safe, 1 reverts GS020."
+  claims: "e86f1a5d60e4e7a2ba35b27ce5662c1a61abd5357e3303f8d0161f83457ed5a8"
 related:
 - vault-dff78a94-dl-signature-verifier
 - signatureverifier-f1abf110-dl-signature-verifier
@@ -434,16 +485,13 @@ This vault holds 1.57 million KINTO that users bridged out through Socket. Its o
 
 ### Mechanism
 
-receiveInbound runs only for a valid connector; connector 0xa7384185 passes on what Socket 0x943ac277 delivers from chain 7887. It is the only connector the vault has ever listed: its ConnectorStatusUpdated logs since its creation at block 20,162,145 hold exactly two events, the on at 20,170,173 and the off, both naming 0xa7384185. Socket stores a packet root a transmitter signed, then runs a message an executor signed once FastSwitchboard 0xd5a83a40 allows the packet: its watcher attests, or two hours pass. Fewest keys: transmitter 0xfbc5ea25 and executor 0x42639d8f, two keys with no code, since the timeout needs no watcher; any one watcher can still trip a forged proposal within the two hours (tripProposal), which only an un-trip role holder can reverse. The connector was switched off at block 22,120,137; its Socket config still names FastSwitchboard and every other guard is open, so switching it back on reopens the path. The owner, a Safe needing 2 signatures (0xf152abda), turns connectors on and off and owns the connector. The connector's receiving limit (500,000 KINTO) is below what the vault holds (1.57 million), so a forged release would take at most that much per refill. Fix, once it is switched back on: Socket governance replaces the managers and the owner reconnects. LOW while the connector stays off.
+receiveInbound runs only for a valid connector; connector 0xa7384185 passes on what Socket 0x943ac277 delivers from chain 7887. It is the only connector the vault has ever listed: its ConnectorStatusUpdated logs since its creation at block 20,162,145 hold exactly two events, the on at 20,170,173 and the off, both naming 0xa7384185. Socket stores a packet root a transmitter signed, then runs a message an executor signed once FastSwitchboard 0xd5a83a40 allows the packet: its watcher attests, or two hours pass. Fewest keys: transmitter 0xfbc5ea25 and executor 0x42639d8f, two keys with no code, since the timeout needs no watcher; any one watcher can still trip a forged proposal within the two hours (tripProposal), which only an un-trip role holder can reverse. The connector was switched off at block 22,120,137; every other guard is open, so switching it on reopens the path. The owner, a Safe needing 2 signatures (0xf152abda), turns connectors on and off and owns the connector. The connector's receiving limit (500,000 KINTO) is below what the vault holds (1.57 million), so a forged release would take at most that much per refill. Rated MEDIUM as if open (step 3, #5908): the switch keeps users' KINTO inside. The owner Safe has the fix: it lists a new connector (new-connector) and takes the hook off (drop-hook) or has limits set for it; that one then pays, the old one doesn't (new-pays, old-refused). The Safe must act before its owners' keys can be forged.
 
 ### Checks
 
 - eth_getCode at block 26,600,000: 13,267 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,600,000: 0xf152abda9e4ce8b134ef22dc3c6ace19c4895d82
-- Sourcify/Blockscout/Routescan for 0x2f87464d5f5356db350dcb302fe28040986783a7: verified, name Vault
-- value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - Role holders read with hasRole at the block; a RoleGranted log scan missed the transmitter's grant, so it is not used as a full list of holders.
 
 ### History
@@ -453,3 +501,4 @@ receiveInbound runs only for a valid connector; connector 0xa7384185 passes on w
 - 2026-12-13: judgment written for #2353; proposed LOW.
 - 2026-12-13: second reading for #2371 (casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73): path re-traced in source; any watcher can trip a forged proposal, so the two-hour claim is narrowed; balance and deposit checks added; liveness window narrowed to 1,000 blocks, whose emptied since the vault holds no priced token. LOW kept: nothing passes the off connector today, as for the dormant adapters myoftadapter-801642b6 and oftlockboxbridge-e0d147f2.
 - 2026-12-24: the check of the executor's recovery now cites ExecutionManagerDF, the contract this address runs; its code there is the same.
+- 2026-12-28: LOW to MEDIUM (#5908): users' KINTO is behind the switch; the fix is the owner's own.
