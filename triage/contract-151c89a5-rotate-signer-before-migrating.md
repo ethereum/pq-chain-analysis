@@ -1,11 +1,10 @@
 ---
 id: contract-151c89a5-rotate-signer-before-migrating
 format: 2
-title: Bridge guardians must be replaced before their accounts move to real code
+title: 'A paused bridge''s money would lock if three of five guardians take real code'
 status: candidate
 severity: INFORMATIONAL
-justification: Works until a guardian moves to real code; the current guardians can sign in a new set that replaces
-  it.
+justification: 'Its admin keeps the bridge paused and it holds nothing; unpausing makes it CRITICAL, as nobody can change the guardians.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,7 +24,8 @@ value:
 activity:
   txs_90d: 20
 impact: liveness
-action: Install a new guardian set without a guardian's address before that guardian's account moves to real code.
+unfixed: third-party
+action: 'Keep it paused. The admin''s holder moves that key, or hands the role to a post-quantum account, before anyone could forge it.'
 evidence_level: bytecode
 checks:
 - id: guardian-check
@@ -141,6 +141,54 @@ checks:
   says: the bridge holds no ETH at the block
   for:
   - notes
+- id: "shut-withdraw"
+  call: "0x151c89a5584a91d1b8369596dd4d671e2d53f833"
+  data: "0xb3d7f14f0000000000000000000000000000000000000000000000010000000000000002000000000000000000000000a11e273f6376fab5d6afe98b48e4433fe9f366c70000000000000000000000000000000000000000000000000000000020cad8e8000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4891c66122a63e59f0e5e0924b7e31b584a416255e7d4505cf5bff4da96e65c7990000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000001c9258a9965e808fd8a60dff1c54e9bd4cc5b72c7e5952c051dcc4011d51a4962c04bfda63efa965a0f9efcbb8f451dfeaaa0693cb665c639dcd73d7daf1941d76000000000000000000000000000000000000000000000000000000000000001b2b34c0ef8bc57ef708b502808be4a6268ee959d4996a1ade3b7af1b733af8fb95a6729654c72a5cc9e14811f0e16c3b3249cde6d99a03a499557a68e6f14214e000000000000000000000000000000000000000000000000000000000000001cd0e240f534cabbc127aac36b7691ac3f48112a4c88189782b63d402c3f168f2c2bd968670bdd6bea9bcac3200ca01ac8c4aa071ea5a8f39e799a32962cd2125c"
+  from: "0x8888888888888888888888888888888888888888"
+  reverts_with: "Contract paused"
+  says: "with the pause on, a withdrawal carrying real guardian signatures is refused: Contract paused"
+  for:
+  - what
+  - justification
+  - notes
+- id: "shut-deposit"
+  call: "0x151c89a5584a91d1b8369596dd4d671e2d53f833"
+  data: "0x5a67cb87000000000000000000000000514910771af9ca656af840dff83e8264ecf986ca000000000000000000000000000000000000000000000002bed5a58f34ff9def0000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002a77706431637a6e3061707a3778717672616b336c646b65726b3266326e3777793875356d716471796e6b00000000000000000000000000000000000000000000"
+  from: "0x09bbcb2979630156a7241f8e3334ea5eb622872e"
+  reverts_with: "Contract paused"
+  says: "and so is a real deposit call: Contract paused"
+  for:
+  - what
+  - justification
+  - notes
+- id: "no-usdc"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x151c89a5584a91d1b8369596dd4d671e2d53f833"]
+  is: 0
+  says: "it holds no USDC, one of the two tokens it has received"
+  for:
+  - what
+  - justification
+  - notes
+- id: "no-link"
+  call: "0x514910771af9ca656af840dff83e8264ecf986ca"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x151c89a5584a91d1b8369596dd4d671e2d53f833"]
+  is: 0
+  says: "it holds no LINK, the other one"
+  for:
+  - what
+  - justification
+  - notes
+- id: "admin-plain"
+  code: "0x5a95b0c7186fa515579358c6f3a4bfc894740552"
+  is: "empty"
+  says: "the admin is a plain account: one ECDSA key"
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -172,7 +220,7 @@ related: []
 
 ## What happens
 
-This bridge pays out withdrawals signed with ECDSA by its stored guardian set: five guardians, threshold three. A guardian whose account takes real code stops counting; an EIP-7702 delegation keeps working. It is paused at the block; its admin can unpause it.
+This bridge pays a withdrawal when three of its five guardians sign with ECDSA; they also sign new sets. Its admin keeps it paused, and it holds nothing. If the admin reopens it and three guardians take real code, what users put in stays locked, and users can't make a guardian vouch.
 
 ## Evidence
 
@@ -183,7 +231,7 @@ This bridge pays out withdrawals signed with ECDSA by its stored guardian set: f
 
 ### Mechanism
 
-Unverified code, read from the disassembly. The withdrawal function (selector 0xb3d7f14f) requires the contract unpaused (slot 11, low byte) and the withdrawal id not executed, hashes the withdrawal with the Ethereum signed-message prefix and calls the internal verifier at 0x1415, which recovers each (v, r, s) with ecrecover, requires ascending signer order ('Invalid signature order') and membership in the current guardian set ('Signer not in guardian set'), and sums the guardians' weights against the stored threshold. The current set id is slot 0 (1 at the block); sets live in the mapping at slot 5 as (id, guardians, weights, threshold, timestamp). The set update (selector 0xf4829d4a) also requires the contract unpaused, a non-empty guardian list ('No guardians'), equal lengths, a positive threshold, id equal to the current id plus one ('Invalid set ID', 'Set ID exists'), and signatures of the current set through the same verifier ('Invalid signatures'). The admin (slot 11 above the pause byte) can pause, unpause, transfer the admin role, set token support and a proof-of-work difficulty; no admin function writes the guardian set. Replay of the withdrawal of 2026-11-08: passes today and under EIP-8151, passes with an EIP-7702 delegation at guardian 0x56c9, reverts with real code there.
+Unverified code, read from the disassembly. The withdrawal function (selector 0xb3d7f14f) requires the contract unpaused (slot 11, low byte) and the withdrawal id not executed, hashes the withdrawal with the Ethereum signed-message prefix and calls the internal verifier at 0x1415, which recovers each (v, r, s) with ecrecover, requires ascending signer order ('Invalid signature order') and membership in the current guardian set ('Signer not in guardian set'), and sums the guardians' weights against the stored threshold. The current set id is slot 0 (1 at the block); sets live in the mapping at slot 5 as (id, guardians, weights, threshold, timestamp). The set update (selector 0xf4829d4a) also requires the contract unpaused, a non-empty guardian list ('No guardians'), equal lengths, a positive threshold, id equal to the current id plus one ('Invalid set ID', 'Set ID exists'), and signatures of the current set through the same verifier ('Invalid signatures'). The admin (slot 11 above the pause byte) can pause, unpause, transfer the admin role, set token support and a proof-of-work difficulty; no admin function writes the guardian set. Replay of the withdrawal of 2026-11-08: passes today and under EIP-8151, passes with an EIP-7702 delegation at guardian 0x56c9, reverts with real code there. Closed path (census, 2026-12-28, #6011): the pause stops deposits and withdrawals, only the admin can lift it, and no money is inside. Once open it is CRITICAL: only a call the guardians sign changes the set, and the admin can't pay out, by the decompiled code. Deposits on record: one of USDC and one of LINK, both paid out in block 26,369,796. unfixed third-party (patterns.md, PQ-17): a user can't make a guardian vouch.
 
 ### Checks
 
@@ -202,3 +250,4 @@ Unverified code, read from the disassembly. The withdrawal function (selector 0x
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ as a candidate (census ruling on closed contracts): someone other than the signer loses and can't make it vouch (#6011).
