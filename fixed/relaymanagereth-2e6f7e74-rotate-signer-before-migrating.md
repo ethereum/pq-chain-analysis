@@ -72,6 +72,33 @@ checks:
   says: send, the only release of bridged IDO, is gated by onlyOperator, so only an operator sends it
   for:
   - notes
+- id: still-runs
+  call: '0x2e6f7e74490567a830ee133c4fd2038038a07989'
+  data: '0xc59b09290000000000000000000000007e57000000000000000000000000000000000abc0000000000000000000000007e57000000000000000000000000000000000abc00000000000000000000000000000000000000000000003635c9adc5dea00000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x8142409931f554d99013de129cddc70ea016d62d'
+  reverts_with: 'RelayManager2Secure: INVALID_SIGNATURE'
+  says: 'a payout sent by the operator with a wrong signature passes the tests before it and stops at the signature'
+  for: [notes]
+- id: signer-runs
+  call: '0x2e6f7e74490567a830ee133c4fd2038038a07989'
+  data: '0xd9ce0dd70000000000000000000000007e57000000000000000000000000000000000abc0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x8142409931f554d99013de129cddc70ea016d62d'
+  reverts_with: 'RelayManager2Secure: INVALID_SIGNATURE'
+  says: 'so does adding a signer'
+  for: [notes]
+- id: ido-held
+  call: '0xf9c53268e9de692ae1b2ea5216e24e1c3ad7cb1e'
+  fn: balanceOf(address)(uint256)
+  args: ['0x2e6f7e74490567a830ee133c4fd2038038a07989']
+  is: '826498726760600000'
+  says: 'the IDO the contract holds'
+  for: [notes]
+- id: send-fee
+  call: '0x2e6f7e74490567a830ee133c4fd2038038a07989'
+  fn: adminFee()(uint256)
+  is: '768000000000000000000'
+  says: 'the fee send takes, in IDO'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -109,7 +136,7 @@ _verify (RelayManagerETH.sol, line 1270) recovers a signer on line 1279 and test
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signed functions can still run: the operator, the plain account 0x81424099, gets as far as the signature test in send and in addSigner. A payout needs a new deposit first: the contract holds 0.83 IDO, less than the fee of 768 IDO that send takes; deposit is open to anyone. No signature recovery by this address is on record; calls in the last 90 days were not read.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 

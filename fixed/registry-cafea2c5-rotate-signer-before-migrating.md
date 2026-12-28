@@ -108,6 +108,20 @@ checks:
   says: a transaction in which this contract recovered a signature
   for:
   - evidence-3
+- id: still-runs
+  call: '0xcafea2c575550512582090aa06d0a069e7236b9e'
+  data: '0xd8d527130000000000000000000000007e57000000000000000000000000000000000abc00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  value: 2000000000000000
+  reverts_with: '0x8baa579f'
+  says: 'a join that pays the fee with a wrong signature passes every other test and stops at the signature (InvalidSignature)'
+  for: [notes]
+- id: not-paused
+  call: '0xcafea2c575550512582090aa06d0a069e7236b9e'
+  fn: getPauseConfig()(uint256)
+  is: '0'
+  says: 'no function is paused'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -138,7 +152,7 @@ join (contracts/modules/governance/Registry.sol, line 123) recovers a signer on 
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-13, recovering 0x176c…4656; 3,163 transactions called the address in the 90 days before the block.
+- The signed function can still run: join has no window or cap, and nothing is paused (checks `still-runs`, `not-paused`). It last recovered a signature on record on 2026-11-13, recovering 0x176c…4656; 3,163 transactions called the address in the 90 days before the block.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
