@@ -212,13 +212,11 @@ The code (6,462 bytes) was read from bytecode. verifyPolicy(bytes,bytes) decodes
 - Ruled out: a setter for the attesters or threshold: no SSTORE in the runtime code or in the delegate-called library; addAttester, setAttesters and setThreshold selectors are absent.
 - Ruled out: fixed-gas recovery: the precompile call forwards all gas (GAS before STATICCALL).
 - Ruled out: the old note's SimpleMultiSig placement: this code is a policy verifier, not a wallet, so the issue is fixed-signer, not wallets-fixed-signers.
-
-### Questions
-
-- Who holds the attester key 0x53cf9ed562f450afbf2ce4e0460049c035e22790 (no code, nonce 0 at the block), and which contract calls verifyPolicy and relies on its answer? The code binds the caller into its digest, but no dependent was found and no transaction called this address in the 90 days to the block; without this the action and whose money is at stake stay empty.
+- No contract called it in the 2.4 million blocks to the block (execution traces from block 24,000,000), so nobody is known to rely on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

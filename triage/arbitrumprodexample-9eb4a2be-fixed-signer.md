@@ -155,6 +155,34 @@ checks:
   - what
   - justification
   - notes
+- id: key1
+  bytecode: "0x9eb4a2be80abcaa9d6135041244b2327d09892d8"
+  has: "bd0c5ccd85d5831b10e3e49527b8cd67e2efaf39"
+  says: "signer 1 is a constant in the code"
+  for:
+  - what
+  - justification
+- id: key2
+  bytecode: "0x9eb4a2be80abcaa9d6135041244b2327d09892d8"
+  has: "2f3e8ec88c01593d10ca9461c807660ff2d8db28"
+  says: "signer 2 is a constant in the code"
+  for:
+  - what
+  - justification
+- id: key3
+  bytecode: "0x9eb4a2be80abcaa9d6135041244b2327d09892d8"
+  has: "b7f154bb5491565d215f4eb1c3fe3e84960627af"
+  says: "signer 3 is a constant in the code"
+  for:
+  - what
+  - justification
+- id: key4
+  bytecode: "0x9eb4a2be80abcaa9d6135041244b2327d09892d8"
+  has: "e6b0de8f4b31f137d3c59b5a0a71e66e7d504ef9"
+  says: "signer 4 is a constant in the code"
+  for:
+  - what
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -216,3 +244,4 @@ getLatestPrice and getLatestPricesForManyAssets (ArbitrumProdExample.sol, view) 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: checks tie the five signers to the contract.

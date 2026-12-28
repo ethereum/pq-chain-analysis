@@ -221,13 +221,11 @@ getLatestPrice and getLatestPricesForManyAssets (view) parse RedStone data packa
 - Ruled out: an ERC-1271 or second path for a node with real code: none; the signer must be one of the five constants.
 - Ruled out: funds at stake here: the contract has only view and pure functions and holds no ETH; the dossier lists no copies and no dependents.
 - Ruled out: unused-implementation: the contract is not a proxy implementation and needs no initialization; anyone can call its view functions.
-
-### Questions
-
-- Does anyone read prices through this example contract? It has no transactions in the 90 days to the block, and view calls leave no trace on chain.
+- It is a public example; view calls from outside a transaction leave no trace, and no transaction called it in the 90 days to the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

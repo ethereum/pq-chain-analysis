@@ -238,14 +238,11 @@ The proxy delegates to implementation 0x4164a3dd96a7dc345829de2acb3f46f9766b4cec
 - Ruled out: A second operator-signed path: the compare is reached from one place; the other signed function verifies a signature the call names an address for (a player's own), a different pattern and row.
 - Ruled out: Not in use: the owner upgraded the proxy to the current implementation days before the block and a season is running (the counter stands at 2).
 - Ruled out: Funds locked: the address holds no ETH at the block (a balance check).
-
-### Questions
-
-- What the operator-signed function does in the game: the code is unverified, and after its signature check it writes packed game state, so the exact player-facing action is not named here.
-- Who holds the operator key: the account has never sent a transaction, so nothing on chain shows its holder.
+- Not named: the code is unverified, so the card says 'step' for the player's signed action. No player money is behind it: it only writes game state.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

@@ -18,6 +18,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 10
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -160,6 +161,20 @@ checks:
   - what
   - justification
   - notes
+- id: funding
+  tx: "0x887ea636c90e377c192d44f8276236490296b37af60be7d276402a26e26b93cc"
+  ok: true
+  says: "the only token payment in: 10 USDT from the contract's owner, who is also the signer"
+  for:
+  - whose
+  - notes
+- id: owner-slot
+  storage: "0x11e98914caf35d209ad241e0414a81ed5f6a2a91"
+  slot: "0x0"
+  is: "0x0000000000000000000000002362a7e92037b91636e4b6383b9c3fead6da9a96"
+  says: "the owner"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -212,9 +227,11 @@ Unverified bytecode, read by disassembly. claimErc20TokenCheck, claimEthCheck, c
 - Ruled out: A dormant or closed path: slot 7 is 1, so claims are open, and the signer is an account with no code and nonce 2818. The only recoveries seen are two claim transactions in block range 12,227,545 to 12,227,564 (2021), both reverted; nothing called the contract in the 90 days before the block.
 - Ruled out: A rated issue: the recovery forwards all gas (GAS before STATICCALL), so no gas amount is fixed in the code; no replay is listed for this code.
 - Ruled out: A signature others relied on: a claim signature is checked in the same call that pays it, so this is a notice, not a rechecked signature.
+- Whose money: its one token payment in is 10 USDT from the owner, also the signer. Staked LOOT comes back unsigned.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: whose filled in: the operator funded it.

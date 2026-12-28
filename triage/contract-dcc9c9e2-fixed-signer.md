@@ -196,14 +196,11 @@ Unverified code, read from the disassembly. Selector 0x281431df (payable) runs t
 - Ruled out: a fixed gas amount: the recovery STATICCALL passes all remaining gas (GAS before STATICCALL at 0x39dd), so nothing breaks with nobody migrating.
 - Ruled out: not in use: the address was initialized on its own (owner and treasury 0x2c97...8f65 in slots 0x65 and 0x66) and its nonce is 4, so it has created three contracts itself; the old note's empty slots 0 and 1 are not where this code keeps its state.
 - Ruled out: the seller's own signature (userSign) is a separate signed-shortcut matter and is not folded into this notice.
-
-### Questions
-
-- Do any proxies run this code? None is listed in the dossier, and a delegate-call scan from block 15,000,000 saw none; the three contracts this address created (nonce 4) were not identified, since that needs logs.
-- Is this marketplace still used? No transaction or log read at the block shows recent purchases; the contract holds no ETH.
+- Its use at the block is not shown; buyers' money leaves their wallets only in a purchase, and it holds none.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

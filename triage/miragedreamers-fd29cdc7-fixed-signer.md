@@ -134,6 +134,14 @@ checks:
   - what
   - justification
   - notes
+- id: signer-const
+  bytecode: "0xfd29cdc7868cacece537571bd0c879df55f2bc51"
+  has: "7f0000000000000000000000001539330800eb03c4da74cdd25c5dad03a7ec36236001600160a01b0316"
+  says: "the code pushes the immutable signer 0x1539...3623 and masks it for the comparison"
+  for:
+  - what
+  - evidence-3
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -180,3 +188,4 @@ _isVerifiedCoupon (mirageDreamers.sol, line 2105) recovers a signer on line 2106
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: census reading: a check of the code ties the signer to the contract.
