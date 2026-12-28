@@ -2,7 +2,7 @@
 id: propertynft-18cb9db7-signer-upgrade-only
 format: 2
 title: Property mint signer can only change by upgrade before moving to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the presale or partner mint and can''t make it vouch.'
 category: migration-notice
@@ -232,6 +232,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signer set only at PropertyNFT.sol:119, ECDSA-only check at :491, cap at :192/:225 with totalSupply 6000; card states the path dormant, reopenable only by the live upgrade key"
   claims: "fad7a8d945647cde796013e2256aea68cb69b71dd18b777dc0d4e40c9cd6b2cf"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; presale and partner mints are paid in the same call, 6,000 of 6,000 are minted and the proxy holds no ETH; only an upgrade replaces the signer: third-party holds."
+  claims: "aebb1b852bca1b7f76818eceaa579fb1ecda90787e9d27693c26023280343dcd"
 related: []
 ---
 

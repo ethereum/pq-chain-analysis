@@ -2,7 +2,7 @@
 id: timeout-4ac80dce-fixed-signer
 format: 2
 title: Timeout coupons stop working if the signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the signed mint or claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -112,6 +112,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source checks pass on the node: the hardcoded signer (slot 0x8, no setter) is matched against a bare ecrecover with no ERC-1271 path, and the signer has no code at the block. PQ-17, INFORMATIONAL and the action all fit the rules."
   claims: "794533587d04d043d7bee2f2043f519d03d0b56c734c6fc83eab0cd730d4817d"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed coupon mint or claim of NFTs; game funds pay by direct claimGame on a token, no signature; owner withdraws sale funds; signer set in its declaration."
+  claims: "6c5c7301f43622839648019b26df2ea45d40ae78d6c423dec002e43f85e99c0c"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: pokegan-02aca535-fixed-signer
 format: 2
 title: 'PokeGAN: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the allowlist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintAllowList is shut at the block (paused() read; PokeGAN.sol:59); the owner can reopen it with flipPaused (line 37); recovery against the signer, no 1271 selector."
   claims: "7b343395b18f0414987dce8ca86f67c5333f6ddf88214875cd7a7b4ee15b3519"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: the allowlist mint is shut (paused) and nothing is held; owner can unpause with flipPaused; the signer is constructor-fixed with no setter, so third-party."
+  claims: "571cc294c451add1eda755dd9139785f59e2831e262398b6792f4b17f8bef4b1"
 related: []
 ---
 

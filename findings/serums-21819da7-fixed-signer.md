@@ -2,7 +2,7 @@
 id: serums-21819da7-fixed-signer
 format: 2
 title: Serums mint signer key cannot be replaced if its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the signed mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -163,6 +163,12 @@ reviews:
     can reopen them. Keep the signer key''s account on a plain key or an EIP-7702 delegation; Serums cannot replace
     the key, a INFORMATIONAL PQ-17 (confirmed), moved from the old entry. Refuter agree. Reader (overnight rule):
     whose set to null (no check shows whose money it is).'
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: signed claims and whitelist mints stop, both sales closed, nothing is held; the owner's airdrop mints without a signature; signer fixed, so third-party."
+  claims: "130b947eca09a18da303c86c51aa3a7d02b3d1f0fc5557bef5b143ecb2738f9b"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: starfactory-d45fb65f-fixed-signer
 format: 2
 title: 'StarFactory: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -110,7 +110,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim only sets a curve's maintainer; I read RepoCurve: fees are pushed on each trade (unclaimed fees go to the vault), so nothing is held behind the signature."
+  claims: "0f0ae02f2ddfa12d1c9db3f09f5d0c23e963d48c59d3498a770b94c04e993b94"
 related: []
 ---
 

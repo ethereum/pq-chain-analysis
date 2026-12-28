@@ -2,7 +2,7 @@
 id: royalgoats-df5e772c-fixed-signer
 format: 2
 title: 'RoyalGoats: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the allowlist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintAllowlist requires ecrecover==signerAccount (RoyalGoats.sol:151-153), written only at deployment (:36); allowlist start 0, owner EOA can setMintingTime"
   claims: "7f2b3e28515c808769f569d845f700123dd559afed6451dd0e786614ef2b6233"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Allowlist mint, the only signed function, is closed (start time 0); only the owner sets it; the signer has no setter; nothing held behind it"
+  claims: "fc91684d58f43a72bbb0b6ccb7322b7f5f65cd53bf70094af7e3bbb00d4baddd"
 related: []
 ---
 

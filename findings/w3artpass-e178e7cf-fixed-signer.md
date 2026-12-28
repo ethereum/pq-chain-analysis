@@ -2,7 +2,7 @@
 id: w3artpass-e178e7cf-fixed-signer
 format: 2
 title: 'W3artPass: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the free mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks hold: freeMint needs isFreeMintActive (weart.sol:62), off; owner without code can toggle it; signer is a constant (line 33)"
   claims: "6e6e00b3a8d2cc88858839fca6bccaa5fdb2d6855bd132c387063495809dc67b"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer constant in source (address in check); free mint off, owner reopens (checked), owner live; mints only, no funds; INFORMATIONAL and third-party hold; all checks ok"
+  claims: "49d25148c64ba4a3431e2adef270528757de954003a8a2bc92e856af169866a2"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: satoshiislandcitizenshipnfts-90c70dc9-fixed-signer
 format: 2
 title: 'This contract: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -133,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (active() read; Collection.sol:194); the owner can reopen it with setSaleState (line 264); recovery against the signer, no 1271 selector."
   claims: "2940428107a9d65ee61f687e8d319a858bf1e03ee10e739b15b314ce6d53e3db"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer read by call SIGNER() and codeless; mint shut and the owner reopens it (checked); mints only, nothing held for users; INFORMATIONAL and third-party hold"
+  claims: "dfcab209978ef6b7fb148845fcc5e26623fc5b3dc844c75789496a8d3f6b0467"
 related: []
 ---
 

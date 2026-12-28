@@ -2,7 +2,7 @@
 id: primarymarketplace-46a3d1e0-fixed-signer
 format: 2
 title: PrimaryMarketplace bid payments stop if the owner takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, winning bidders lose the item they bid for and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -138,6 +138,12 @@ reviews:
     is open at the block; withdraw and transferEdition stay direct: liveness. Re-rated MEDIUM to INFORMATIONAL,
     PQ-17. The refuter''s objection (payForBid cannot cancel; the action should avoid listing auctions) was applied
     by the reader.'
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 9 checks re-ran ok; payForBid is a refused act on the fixed owner's signature, no auction is open, and the owner's withdraw and transferEdition work directly: nothing behind the signature."
+  claims: "05da4a6931799450893028b3440a0ebc30a2caa6130146ca4f5be2dfae3435e4"
 related: []
 ---
 

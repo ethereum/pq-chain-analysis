@@ -2,7 +2,7 @@
 id: tokenfy-a6dd9803-fixed-signer
 format: 2
 title: 'Tokenfy: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim needs claimLive (false); owner's setClaimLive reopens; signerAddress set only in constructor (line 73); signer has no code; no 1271"
   claims: "f5a36f663633664440e1420c8a1df14577a86e3b9cc925692b06dba676762843"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim mints fresh tokens on a fixed signer's signature, dormant (claimLive off), owner reopens; no funds are held behind it"
+  claims: "4c9233c196668518be3a141e4c466cf1313d630598a95782b5b62ed3e471ef17"
 related: []
 ---
 

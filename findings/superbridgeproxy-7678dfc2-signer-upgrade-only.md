@@ -2,7 +2,7 @@
 id: superbridgeproxy-7678dfc2-signer-upgrade-only
 format: 2
 title: Superbridge proxy stops if its fixed signer key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, bridge users lose the bridge call and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -194,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SuperbridgeProxy (verified) behind a TransparentUpgradeableProxy: callErc20 and callEth require plain ecrecover to return 0xD410...ca3d, fixed in the implementation, no ERC-1271; the ProxyAdmin's o..."
   claims: "b9c18a45473f263b2a695a9b6fb55bfeec19ed2152d48460d44f352f1d6e3033"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; callErc20 and callEth pull and forward the user's tokens in one call, only the fee stays with the operator; an upgrade replaces the fixed key; third-party holds."
+  claims: "571f1e9f758cc43cbfdf6c53ea35477d80d4618a2e70fe991c35fcbee1ba205e"
 related: []
 ---
 

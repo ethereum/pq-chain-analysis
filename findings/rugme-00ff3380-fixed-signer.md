@@ -2,7 +2,7 @@
 id: rugme-00ff3380-fixed-signer
 format: 2
 title: RUGME rug and refund never open if the fixed rug-signer key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, token holders lose the refund that a rug opens and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -139,6 +139,12 @@ reviews:
     the contract''s own RUGME and WETH liquidity (the operator''s; position 515179 is owned by the contract), and
     holders can sell to the pool with no signature, so impact stays liveness. Re-rated MEDIUM to INFORMATIONAL,
     PQ-17. The refuter''s objection (whose) was applied by the reader with the refuter''s checks.'
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Constant rug signer; no deposit is held behind it: holders can still sell into the pool (sell-path check) and the contract holds no ETH. Only the game's rug and refund stop."
+  claims: "5585ad1ab7bcbdbe2f4259a97c40ca58d64ff3c52aae9254f8d440d168c803b9"
 related: []
 ---
 

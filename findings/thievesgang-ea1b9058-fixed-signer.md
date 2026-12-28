@@ -2,7 +2,7 @@
 id: thievesgang-ea1b9058-fixed-signer
 format: 2
 title: 'ThievesGang: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the early mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -162,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: earlyMint needs private_sale (false); owner's flipPrivateSale reopens; signer fixed at line 1171, no writer in source; no 1271"
   claims: "22789733c9d66faa9bac6575465aa24bf8df7ac5612735117d17c12c4308c576"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: the early (private) mint is off and nothing is behind it; the owner withdraws the ETH held; the signer is constructor-fixed, so third-party."
+  claims: "64b1b28572fcbaacd31f3a0d470bc0516d3f95681a43cbc87846834991e02efe"
 related: []
 ---
 

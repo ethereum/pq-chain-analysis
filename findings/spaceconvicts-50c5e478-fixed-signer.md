@@ -2,7 +2,7 @@
 id: spaceconvicts-50c5e478-fixed-signer
 format: 2
 title: NFT whitelist mint stops if its signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the whitelist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -169,6 +169,12 @@ reviews:
     mint instead. Run any whitelist sale before the signer''s account moves to real code; after that, sell through
     the public INFORMATIONAL PQ-17 (confirmed), moved from the old entry. Refuter agree. Reader (overnight rule):
     whose set to null (no check shows whose money it is).'
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Whitelist mint only; both flags off, the owner can open the public mint instead; signer set in the constructor; no funds behind it."
+  claims: "2d7ce024ba412f73c4d2657f494653600218c251577c7a6515e08100c377100e"
 related: []
 ---
 

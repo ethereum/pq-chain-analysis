@@ -2,7 +2,7 @@
 id: saltypiratecrew-7a4b1a8b-fixed-signer
 format: 2
 title: 'SaltyPirateCrew: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, presale buyers lose the presale mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -131,6 +131,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: firstPresale is shut at the block (currentState() read; SaltyPirateCrew.sol:98); the owner can reopen it with setContractState (line 62); recovery against the signer, no 1271 selector."
   claims: "7d626e27a226f8c9e25bfc55751d6e1084e76746a045b37dd2ca9ed0bbb0f7ff"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; the presale is paused and the owner can set a state to reopen it; mints pay in the same call and nothing is held behind the signature; buyers cannot make the signer vouch."
+  claims: "06420d6c9811397ba12f6b5ae20c7109cb49cba84fde2156d11a602bc0f60b55"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: yodlrouter-33a57dbf-fixed-signer
 format: 2
 title: 'YodlRouter: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, payers lose a payment at an outside rate and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -109,7 +109,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer is a constant (line 18) with no 1271 path; a refused payment reverts atomically and the router holds nothing for payers (sweep goes to the treasury)."
+  claims: "00dab10571d1bedb4603aac04ce46a8f6d332ce6afd8448c949907df7c76009a"
 related: []
 ---
 

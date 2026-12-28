@@ -2,7 +2,7 @@
 id: zeroxzerofactory-6eb7788e-fixed-signer
 format: 2
 title: NFTanya presale stops if its fixed ticket signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, presale buyers lose the presale mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -142,6 +142,12 @@ reviews:
   note: 're-rated: 0xZero factory: presale tickets need a fixed signerAddress (no setter, no ERC-1271); the public
     buy stays open at the same 0.088 ETH, and the owner can close the presale: liveness. Re-rated MEDIUM to INFORMATIONAL,
     PQ-17. Refuter agreed.'
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 10 checks re-ran ok; presale tickets are a refused act on a fixed signer (no setter); buy mints with no signature at the same price; the owner withdraws proceeds directly."
+  claims: "95ddd684f69b687bcb0bb8dbd818581b3e64bd6e966d4b3b2cdfb19cf6fc8efc"
 related: []
 ---
 
