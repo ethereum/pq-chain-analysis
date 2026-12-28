@@ -34,6 +34,21 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: actor
+  call: '0x1f6327208f6b682deb1de14b2faf52804ed69692'
+  fn: getData(bytes32)(bytes)
+  args: ['0x4b80742de2bf82acb3630000a3f6b9c3c1d2b2d49e8fa8abca49c4286150b525']
+  is: '0x00000000000000000000000000000000000000000000000000000000007f3f06'
+  at: 26700000
+  says: "the route's owner is a Universal Profile that lets the Safe 0xa3f6b9c3 make any call in its name (the permission bits 0x400 and 0x800)"
+  for: [justification, action, notes]
+- id: actor-threshold
+  call: '0xa3f6b9c3c1d2b2d49e8fa8abca49c4286150b525'
+  fn: getThreshold()(uint256)
+  is: '1'
+  at: 26700000
+  says: "that Safe acts on one owner's approval"
+  for: [justification, action, notes]
 - id: path-route-ism
   call: "0xe0c2e4f894d4cd33626e33b24582559f3156e1ab"
   data: "0xde523cf3"

@@ -25,6 +25,20 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: bytecode
 checks:
+- id: actor-threshold
+  call: '0xde94dd1289dbde810b46b8ea46068178d52dc68a'
+  fn: numConfirmationsRequired()(uint256)
+  is: '5'
+  at: 26700000
+  says: "the owner is a multisig wallet that acts on 5 confirmations, given by direct calls"
+  for: [justification, action, notes]
+- id: actor-owners
+  call: '0xde94dd1289dbde810b46b8ea46068178d52dc68a'
+  fn: getOwners()(address[])
+  is: ["0x4962a685ce08804281ada0cdaf2306e9423ad6d4", "0x6238818c8bb8dd3fb5d9f961f686fbd81de7938f", "0xc61ddb3ca3960f875d487bed39cc17c71e0df960", "0xcbc304a0eb13c570ed6b482477bde8e40837418a", "0xc96daf36133c3c2492f21aa2a92c287815a1aa9e", "0xef7f6e45b9e786196fda901bedae705191957d1b", "0x34cbbdaadd84ee9de39c009f32dddd556c4bae37", "0xdae98eeb1709b899e8cab4b118e71e1d8a95ed25"]
+  at: 26700000
+  says: "the multisig has 8 owners"
+  for: [justification, action, notes]
 - id: path-route-ism
   call: "0x3e911cb18a09e4bb81330c17271a13d3e9fa815e"
   data: "0xde523cf3"
