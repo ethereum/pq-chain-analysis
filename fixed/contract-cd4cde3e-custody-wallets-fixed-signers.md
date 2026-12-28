@@ -1,10 +1,11 @@
 ---
 id: contract-cd4cde3e-custody-wallets-fixed-signers
 format: 2
-title: "Customers' money locks if five of a custodian's seven keys take real code"
+title: Wallet with fixed owners locks its ETH if they move accounts to real code
 status: candidate
-severity: CRITICAL
-justification: "If five of seven keys take real code, customers' money locks for good: nothing replaces a key or upgrades the wallet."
+severity: INFORMATIONAL
+justification: Breaks only if owners move their accounts to real code; three owners can first move the ETH to a
+  new wallet.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -19,59 +20,13 @@ contract:
   upgradeable: 'no'
 value:
   usd: 904815
-  whose: users
   basis: held
 activity: {}
 impact: funds-locked
-unfixed: third-party
-action: "Before the keys' accounts take real code, move the money to a wallet whose signers can be replaced."
+action: Before any owner moves its account to real code, have three owners sign a transfer of the funds to a wallet
+  whose owners can change.
 evidence_level: bytecode
 checks:
-- id: customers
-  ref: https://github.com/ethereum/pq-chain-analysis/blob/9f5c8c4c88d4911a9d3d1bef83825e594ed87901/custody-wallets/README.md
-  says: "the wallet's money comes from or goes to an account that takes many customers' deposits and pays them back"
-  for: [evidence-3, what, justification, whose, notes]
-- id: flow-in
-  tx: "0x39dad994b80e1bf50ca3e5ab6101f6a51e60156a3913095ff89632f7371509b0"
-  to: "0xcd4cde3e4032230dc659a082724b0a88f4151fa0"
-  ok: true
-  says: "the custodian's payout account sent the wallet 120 ETH"
-  for: [evidence-3, what, justification, whose, notes]
-- id: flow-out
-  tx: "0x0ad46774306116594a17b43cee4a226c9371b2057e665bb71762593a9191c79d"
-  to: "0xcd4cde3e4032230dc659a082724b0a88f4151fa0"
-  ok: true
-  says: "the wallet sent the custodian's payout account 468 ETH"
-  for: [evidence-3, what, justification, whose, notes]
-- id: customer-in
-  tx: "0x8f0693f1cb46ae256e78203c76074053213d63ccfac1b4c2e98769304318a272"
-  to: "0x18e24850fdeceee577da1e08c63b260cff69b962"
-  ok: true
-  says: "a customer, 0xa79252dd, paid 255 ETH in to the payout account"
-  for: [whose, what, justification, notes]
-- id: customer-back
-  tx: "0xd6d7d1806eaa5fe21ae1d1738377b63ed8bfcc92a247d54f7ab755b59b81f75c"
-  to: "0xa79252dd18f218fb0ca9c646e2504da0e405d017"
-  ok: true
-  says: "the payout account later paid that customer 262 ETH"
-  for: [whose, what, justification, notes]
-- id: customer-in-2
-  tx: "0xa5fc40f2e9271e4b5b04c8207a80d636d034939dce137757c698428ad4b80351"
-  to: "0x18e24850fdeceee577da1e08c63b260cff69b962"
-  ok: true
-  says: "a second customer, 0x5d6196a8, paid 92 ETH in"
-  for: [whose, what, justification, notes]
-- id: customer-back-2
-  tx: "0xd0bd6a019fac8a6a07ef6fc25ff1008ed045987f190368bef5078678c891548c"
-  to: "0x5d6196a8df072082e3fdb0de80e4f2aab3e7023b"
-  ok: true
-  says: "and was later paid 100 ETH"
-  for: [whose, what, justification, notes]
-- id: payout-account
-  nonce: "0x18e24850fdeceee577da1e08c63b260cff69b962"
-  min: 11000
-  says: "the payout account has sent more than 11,000 transactions"
-  for: [whose, notes]
 - id: dispatch
   bytecode: '0xcd4cde3e4032230dc659a082724b0a88f4151fa0'
   has: 60806040526004361061009f575f3560e01c80639e4e7318116100635780639e4e731814610227578063a0ab965314610251578063a0e67e2b14610279578063affed0e0146102a3578063ba9a91a5146102cd578063f698da25146102f7576100df565b806304622c2e146101435780631279991b1461016d5780632f54bf6e1461019757806333330fe0146101d357806342cde4e8146101fd576100df56
@@ -201,26 +156,35 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
+reviews:
+- who: "reader-53"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show 3-of-7 fixed ECDSA owners, no owner-changing selector, nonce 10 to 13, 501 ETH; PQ-17 covers a wallet signer set fixed in code (rules.md step 3)."
+  claims: "5077436cc8d21ee21e441fe94c34fe6a92ce226abcc84fe683bba30b706601bb"
+- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the owners lose; any owner can send the transaction (no caller check approves a spend) and first calls each migrated owner's wallet, which vouches for its own signature."
 related: [contract-cd4cde3e-wallet-owner-keys]
 ---
 
 ## What happens
 
-This custody wallet pays out only when three of its seven fixed signers sign with ECDSA. A custodian runs the keys, and the money is its customers'. If five of those accounts take real code, the money locks for good. Customers can't sign or vouch, and nothing replaces a key.
+Three of its seven owners must sign with ECDSA to move its ETH. Its owners are fixed: no function adds, removes or replaces one. If five owners move to real code, its ETH locks; an EIP-7702 delegation keeps working. It holds about 501 ETH and is in use: its nonce rose from 10 to 13.
 
 ## Evidence
 
 - [The wallet's code](https://etherscan.io/address/0xcd4cde3e4032230dc659a082724b0a88f4151fa0#code) recovers each signature with ECDSA, accepts only listed owners and needs three.
 - None of the seven [owner accounts](https://etherscan.io/address/0xcd4cde3e4032230dc659a082724b0a88f4151fa0#readContract) has code at the block.
-- [A transfer of 468 ETH](https://etherscan.io/tx/0x0ad46774306116594a17b43cee4a226c9371b2057e665bb71762593a9191c79d) to the custodian's payout account. That account has paid back 220 accounts that had paid ETH in.
 
 ## Reviewer notes
 
 ### Mechanism
 
 execute requires threshold signatures (slot 1, 3), recovers each with the ecrecover precompile and requires the recovered address to be above the previous one and marked in the owner mapping (slot 2), else reverts. It then writes nonce+1 and calls the signed destination. The dispatcher has eleven selectors, ten of them getters; none changes owners or threshold, and the code has no delegatecall. Same code as the card for 0x40f9f920 (same recovery and owner-check bytes); owners, threshold, nonce and balance here are this address's own.
-
-Whose money (#6123): the custodian's customers'. The wallet took 120 ETH from it and paid 468 ETH to it: 0x18e24850, an account that got ETH from 1,239 accounts and paid 569, 220 of which had paid in before. One account, 0xb5177838, sends every call to this wallet and its sisters, so one party runs them. The census's rule (#6123): a wallet whose keys are all the custodian's, holding customers' money, is `unfixed: third-party`, and CRITICAL where only those same signatures could replace a key. Here no function replaces one and nothing upgrades the code.
 
 ### Checks
 
@@ -234,4 +198,3 @@ Whose money (#6123): the custodian's customers'. The wallet took 120 ETH from it
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: #6123: the money is customers' and the keys are the custodian's; re-rated from INFORMATIONAL to CRITICAL and moved to triage/ as a candidate, without its old reviews.

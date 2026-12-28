@@ -502,11 +502,11 @@ This custody wallet pays out only when three of its 15 fixed signers sign with E
 
 ### Mechanism
 
-Unverified code, read from bytecode, a decompilation and calls. The payment 0x92e2d31b takes a recipient, a token, an amount, its decimals, a symbol, a nonce and exactly THRESHOLD signatures over a text message (recipient, wallet, token, amount, chain id, decimals, nonce) with the personal-sign prefix. It recovers each with ecrecover, wants different listed signers, and reverts when a recovery returns nothing. The code does not check who sends it; the account that deployed the wallet has sent all 14 payments. Of its eight functions, 0x3bb4d99e and 0x248876ef add and remove a nonce-blocking authority with signatures, blockNonce burns a nonce, and the rest are the payment and views. None writes the signer list.
+Unverified code, read from bytecode, a decompilation and calls. The payment 0x92e2d31b takes a recipient, a token, an amount, its decimals, a symbol, a nonce and exactly THRESHOLD signatures over a text message (recipient, wallet, token, amount, chain id, decimals, nonce) with the personal-sign prefix. It recovers each with ecrecover, wants different listed signers, and reverts when a recovery returns nothing. The code does not check who sends it. None of its eight functions writes the signer list.
 
 Whose money: the wallet took 39,537 ETH from the multisig 0x3d9256ad, which it emptied, and 5,641 ETH from 0x0b0f7ebf, an account that pays out to many accounts and takes deposits from many; its payments went only to 0x0b0f7ebf and to 0xd871c03d, a wallet of the same kind deployed in the same block. It is a custodian's reserve, holding deposits its customers take back through 0x0b0f7ebf: `users`. The customers neither sign nor send, and they can't make the custodian's keys vouch.
 
-The census's rule (#6123): a wallet whose keys are all the custodian's, holding customers' money, is `unfixed: third-party`, and CRITICAL where only those same signatures could replace a key. Here no function replaces one and nothing upgrades the code.
+The caller gate (the census on #6156, 2026-12-28): the code doesn't limit who sends a payment, so by that ruling the card is `unfixed: third-party`. The account that deployed the wallet has sent every payment so far, and customers never hold or submit the signatures; whether that alone covers the wallet is asked there. CRITICAL: no function replaces a key and nothing upgrades the code.
 
 ### Checks
 
@@ -525,3 +525,4 @@ The census's rule (#6123): a wallet whose keys are all the custodian's, holding 
 - 2026-12-24: whose set to users from the wallet's funding and payments; confirmed by a second reader.
 - 2026-12-24: #4980: moved to fixed/: one party signs and sends.
 - 2026-12-28: #6123: the money is customers' and the keys are the custodian's; re-rated from INFORMATIONAL to CRITICAL and moved to triage/ as a candidate, without its old reviews.
+- 2026-12-28: the caller gate is read: any account can send a payment (the census on #6156).

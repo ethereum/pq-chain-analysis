@@ -30,6 +30,14 @@ unfixed: third-party
 action: "Before the network's key takes real code, sign a transfer that sends the wallet's money to an account the client controls."
 evidence_level: source
 checks:
+- id: open-sender
+  call: '0x1c6c390a6625f66a512f22ccad0d6ffcfdd01247'
+  data: '0x59a4c24e0000000000000000000000000000000000000000000000000000000000000080000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000004126ab8a1fba97ad75e36efeb86248acc74e34e1428aea4c9bbbec6442d0b9e8b4630edd0b4d8c619ed32e81c3732d2582330c54413ad38d27730aa4d268a8e79b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044a9059cbb00000000000000000000000081976e953175a9b4479adb4b445cf0595767fd1f0000000000000000000000000000000000000000000000000000000002625a0000000000000000000000000000000000000000000000000000000000'
+  from: '0x2222222222222222222222222222222222222222'
+  at: 22231268
+  is: '0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001'
+  says: "the wallet's latest payment passes one block earlier from another account: the sender is not checked"
+  for: [justification, notes]
 - id: invoke
   source: '0x5825c125a20d233cf83d464b2047f8e81b5ac711'
   file: home/venimir/VenimirPetkov/ethereum-relay/contracts/QredoWalletImplementation.sol
@@ -178,7 +186,7 @@ This wallet holds 1 ETH for a client of Qredo, a custody service. It pays out on
 
 This address is a minimal clone of QredoWalletImplementation. init (lines 36-39) stores _walletOwner once; the isInitialized modifier (lines 24-28) refuses a second call. invoke (line 56) runs the onlySigner modifier (lines 48-54): it hashes (to, value, data, nonce), recovers one signature with the ECDSA library (line 51; the library calls ecrecover at line 63 and reverts on a zero result at line 64) and requires it to equal _walletOwner (line 52), then makes the call with the wallet's ETH. Nothing checks msg.sender, so anyone relays the signed call. No function writes _walletOwner after init, and the wallet has no other way to send ETH or tokens.
 
-Who loses (#6123): the client, not the signer. The key is made and used by Qredo's MPC nodes; a client is known to the network by a BLS key and can only ask it to sign. A vouch needs the key's own account to act in the same transaction, which the client can't bring about. So the amended text doesn't cover it: unfixed third-party. Rated CRITICAL as the census did for wallets with an enclave co-signer (#6072): immutable, no owner to change it, and the client's funds lock for good.
+Who loses (#6123): the client, not the signer. The key is made and used by Qredo's MPC nodes; a client is known to the network by a BLS key and can only ask it to sign. A vouch needs the key's own account to act in the same transaction, which the client can't bring about. So the amended text doesn't cover it: unfixed third-party. The caller gate (the census on #6156, 2026-12-28): invoke takes a call from any sender. One account, 0xf62323e4, has sent the one payment so far; whether that alone covers the wallet is asked there. Rated CRITICAL: immutable, no owner to change it, and the client's funds lock for good.
 
 ### Checks
 
@@ -195,3 +203,4 @@ Who loses (#6123): the client, not the signer. The key is made and used by Qredo
 - 2026-11-30: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: moved to fixed/ on the reading that the wallet's owner loses.
 - 2026-12-28: #6123: the owner is Qredo's network, not the client; re-rated from INFORMATIONAL to CRITICAL and moved to triage/ as a candidate, without its old reviews.
+- 2026-12-28: the caller gate is read: any account can send a payment (the census on #6156).

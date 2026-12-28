@@ -1,10 +1,11 @@
 ---
 id: contract-40f9f920-custody-wallets-fixed-signers
 format: 2
-title: "Customers' money locks if five of a custodian's seven keys take real code"
-status: candidate
-severity: CRITICAL
-justification: "If five of seven keys take real code, customers' money locks for good: nothing replaces a key or upgrades the wallet."
+title: Wallet with fixed owners locks its ETH if they move accounts to real code
+status: confirmed
+severity: INFORMATIONAL
+justification: Breaks only if owners move their accounts to real code; three owners can first move the ETH to a
+  new wallet.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -20,60 +21,14 @@ contract:
   upgradeable: 'no'
 value:
   usd: 36462814
-  whose: users
   basis: held
 activity:
   txs_90d: 10
 impact: funds-locked
-unfixed: third-party
-action: "Before the keys' accounts take real code, move the money to a wallet whose signers can be replaced."
+action: Before any owner moves its account to real code, have three owners sign a transfer of the funds to a wallet
+  whose owners can change.
 evidence_level: executed
 checks:
-- id: customers
-  ref: https://github.com/ethereum/pq-chain-analysis/blob/9f5c8c4c88d4911a9d3d1bef83825e594ed87901/custody-wallets/README.md
-  says: "the wallet's money comes from or goes to an account that takes many customers' deposits and pays them back"
-  for: [evidence-3, what, justification, whose, notes]
-- id: flow-in
-  tx: "0x98531abf37b84396de66eabdbbbeb3342584c3960a87c761334d224f42ae7d94"
-  to: "0x40f9f920ece7cce223625c088a6c1281ef396cf2"
-  ok: true
-  says: "the custodian's payout account sent the wallet 3,163 ETH"
-  for: [evidence-3, what, justification, whose, notes]
-- id: flow-out
-  tx: "0xc3458ebaf2bc0002c52b3e4b6511f0d208f944ca5e83590dbe1d250382509ce4"
-  to: "0x40f9f920ece7cce223625c088a6c1281ef396cf2"
-  ok: true
-  says: "the wallet sent the custodian's payout account 12,114 ETH"
-  for: [evidence-3, what, justification, whose, notes]
-- id: customer-in
-  tx: "0x8f0693f1cb46ae256e78203c76074053213d63ccfac1b4c2e98769304318a272"
-  to: "0x18e24850fdeceee577da1e08c63b260cff69b962"
-  ok: true
-  says: "a customer, 0xa79252dd, paid 255 ETH in to the payout account"
-  for: [whose, what, justification, notes]
-- id: customer-back
-  tx: "0xd6d7d1806eaa5fe21ae1d1738377b63ed8bfcc92a247d54f7ab755b59b81f75c"
-  to: "0xa79252dd18f218fb0ca9c646e2504da0e405d017"
-  ok: true
-  says: "the payout account later paid that customer 262 ETH"
-  for: [whose, what, justification, notes]
-- id: customer-in-2
-  tx: "0xa5fc40f2e9271e4b5b04c8207a80d636d034939dce137757c698428ad4b80351"
-  to: "0x18e24850fdeceee577da1e08c63b260cff69b962"
-  ok: true
-  says: "a second customer, 0x5d6196a8, paid 92 ETH in"
-  for: [whose, what, justification, notes]
-- id: customer-back-2
-  tx: "0xd0bd6a019fac8a6a07ef6fc25ff1008ed045987f190368bef5078678c891548c"
-  to: "0x5d6196a8df072082e3fdb0de80e4f2aab3e7023b"
-  ok: true
-  says: "and was later paid 100 ETH"
-  for: [whose, what, justification, notes]
-- id: payout-account
-  nonce: "0x18e24850fdeceee577da1e08c63b260cff69b962"
-  min: 11000
-  says: "the payout account has sent more than 11,000 transactions"
-  for: [whose, notes]
 - id: dispatch
   bytecode: '0x40f9f920ece7cce223625c088a6c1281ef396cf2'
   has: 60806040526004361061009f575f3560e01c80639e4e7318116100635780639e4e731814610227578063a0ab965314610251578063a0e67e2b14610279578063affed0e0146102a3578063ba9a91a5146102cd578063f698da25146102f7576100df565b806304622c2e146101435780631279991b1461016d5780632f54bf6e1461019757806333330fe0146101d357806342cde4e8146101fd576100df56
@@ -109,7 +64,7 @@ checks:
     at slot 2, else revert
   for:
   - evidence-1
-  - notes
+  - evidence-3
   - justification
   - what
 - id: sstore
@@ -211,7 +166,7 @@ checks:
   for:
   - action
   - evidence-1
-  - notes
+  - evidence-3
   - justification
   - what
 - id: owners
@@ -245,50 +200,50 @@ checks:
   says: a signed execute on this wallet succeeded in November 2026
   for:
   - action
-  - notes
+  - evidence-3
   - justification
 - id: o1
   code: '0x07f08a83e8be14a51e283e293aef7b30b3e9f679'
   is: empty
   says: owner 1 has no code
   for:
-  - notes
+  - evidence-3
 - id: o2
   code: '0x166b4d6eb73d06ddeaef61f0fe3f4b1ac6c76a78'
   is: empty
   says: owner 2 has no code
   for:
-  - notes
+  - evidence-3
 - id: o3
   code: '0x23c42048ac9a3e0bef1e75cfff6c3f341824353a'
   is: empty
   says: owner 3 has no code
   for:
-  - notes
+  - evidence-3
 - id: o4
   code: '0xbe4ce2ca694f87c125aad17779ca70c93d1d75be'
   is: empty
   says: owner 4 has no code
   for:
-  - notes
+  - evidence-3
 - id: o5
   code: '0xd9c19e0a49f2f7fabb0f5a36bb5ab34762dbcfac'
   is: empty
   says: owner 5 has no code
   for:
-  - notes
+  - evidence-3
 - id: o6
   code: '0xed2be45f5819f873a8e6536ae365e0776c6a0adb'
   is: empty
   says: owner 6 has no code
   for:
-  - notes
+  - evidence-3
 - id: o7
   code: '0xfad043f5dc616af8cc5235445c4fa596a39a0678'
   is: empty
   says: owner 7 has no code
   for:
-  - notes
+  - evidence-3
 - id: twincode
   code: '0xa712fc560cdb8f7055308c7f160d7450892c11c9'
   is: contract
@@ -340,18 +295,42 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
+reviews:
+- who: r-40f9f920, the row's refuter
+  date: 2026-11-22
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: claude-main, the reader who settled the row
+  date: 2026-11-22
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: An unverified 3-of-7 wallet holding 20,205.93 ETH whose owners are fixed: no function adds, removes
+    or replaces one, and nothing upgrades it; all seven owners are code-less at the block; 621 more addresses run
+    this code. INFORMATIONAL, PQ-17 (was HIGH): nothing breaks unless owners move their accounts to real code, and
+    three owners can first move the ETH; the same reading as the five wallets-fixed-signers rows already settled.
+    Evidence is bytecode, one real payout of November 2026 and the replays of a same-code wallet (works today and
+    under EIP-8151, fails with code at a signer, works with a delegation there). Author A-40f9f920; refuter R-40f9f920
+    disassembled the code itself and agreed with no objection; the reader changed nothing. Not this row''s card:
+    three forged owner keys would move the ETH (PQ-12); no row carries that for this wallet, parked for the study lead.'
+- who: "vs77bb:bc-359c56e1-feab-522e-aa5b-67ecb16b0717"
+  date: 2026-12-17
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: The owners can name an executor or allow any sender. The executor can call the three signing wallets to vouch before execute in the same transaction. The code check concerns the destination, not the owners."
 related: []
 ---
 
 ## What happens
 
-This custody wallet pays out only when three of its seven fixed signers sign with ECDSA. A custodian runs the keys, and the money is its customers'. If five of those accounts take real code, the money locks for good. Customers can't sign or vouch, and nothing replaces a key.
+This wallet moves funds only when three of its seven owners sign with ECDSA. Its owners are fixed: no function adds, removes or replaces one. An owner whose account takes real code stops counting, so if five of them do, the wallet's ETH is locked; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
 - [The wallet's code](https://etherscan.io/address/0x40f9f920ece7cce223625c088a6c1281ef396cf2#code) recovers each signature with ECDSA, accepts only listed owners, needs three of seven and cannot change them.
 - A replay of [a real payout](https://etherscan.io/tx/0x719e8198658cb1558a9f47f6ccea03e54b637339eee71d04ceddc3c0dd7c3a11) by a wallet with the same code reverts once a signer has real code, and succeeds with an EIP-7702 delegation.
-- [A transfer of 12,114 ETH](https://etherscan.io/tx/0xc3458ebaf2bc0002c52b3e4b6511f0d208f944ca5e83590dbe1d250382509ce4) to the custodian's payout account. That account has paid back 220 accounts that had paid ETH in.
+- [This payout](https://etherscan.io/tx/0xa5bca887d190eb57bb30e3a945255b44ae1f0cd12b5f3ba795706e60f22403df) carried three owner signatures; none of the seven owner accounts has code today.
 
 ## Reviewer notes
 
@@ -359,14 +338,14 @@ This custody wallet pays out only when three of its seven fixed signers sign wit
 
 execute(uint8[],bytes32[],bytes32[],address,uint256,bytes,address,uint256) requires exactly threshold signatures (slot 1, 3 at the block) and the executor argument to be the caller or zero. It hashes the call (destination, value, data, nonce from slot 0, executor, gas limit) under the stored EIP-712 domain separator (slot 3), then for each signature calls the ecrecover precompile with all remaining gas, requires the recovered address to be above the previous one (so address zero never passes) and isOwner[recovered] (mapping at slot 2), and reverts otherwise. It then writes nonce + 1, the only storage write in the runtime code, requires code at a destination that receives data, and calls the destination with the value, data and signed gas limit. Owners and threshold are written only at deployment. The other ten functions are getters (nonce, threshold, isOwner, getOwners, domainSeparator, EIP-712 constants); a call without data emits a deposit event and any other call reverts. No DELEGATECALL, CREATE or SELFDESTRUCT. An owner with real code makes ecrecover return nothing, the recovered address reads as zero and execute reverts; with seven owners and a threshold of three, the wallet keeps working while three owners have no code.
 
-Whose money (#6123): the custodian's customers'. The wallet took 3,163 ETH from it and paid 12,114 ETH to it: 0x18e24850, an account that got ETH from 1,239 accounts and paid 569, 220 of which had paid in before. One account, 0xb5177838, sends every call to this wallet and its sisters, so one party runs them. The census's rule (#6123): a wallet whose keys are all the custodian's, holding customers' money, is `unfixed: third-party`, and CRITICAL where only those same signatures could replace a key. Here no function replaces one and nothing upgrades the code.
-
 ### Checks
 
+- Header facts: this address alone, at block 26,438,999; 622 addresses run this code.
 - Ruled out: an ERC-1271 or code-size path for owners with code: neither ERC-1271 selector is in the code, and its one static call is the recovery.
 - Ruled out: a way to replace owners or upgrade: eleven functions, ten of them getters; execute writes only the nonce; no delegatecall.
 - Ruled out: a direct path: execute needs the signatures whoever calls it; the executor field only limits who submits.
 - Ruled out: breaks by itself: the recovery gets all remaining gas; the replay under EIP-8151 alone succeeds (84,812 gas of a 120,000 limit).
+- Ruled out: unused address: not a proxy; it executed a payout in November 2026 and holds 20,205.93 ETH at the block.
 - Ruled out: owners already with code: all seven accounts are empty at the block.
 - Ruled out: copies: 621 more addresses run this code; the replay is of 0xa712fc560cdb8f7055308c7f160d7450892c11c9, same code, a direct call paying an account without code.
 
@@ -374,4 +353,3 @@ Whose money (#6123): the custodian's customers'. The wallet took 3,163 ETH from 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: #6123: the money is customers' and the keys are the custodian's; re-rated from INFORMATIONAL to CRITICAL and moved to triage/ as a candidate, without its old reviews.
