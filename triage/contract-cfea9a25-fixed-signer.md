@@ -125,6 +125,37 @@ checks:
   for:
   - notes
   - what
+- id: deposits-all
+  logs: "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28"
+  topic: "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"
+  from: 25547000
+  count: 21
+  says: "21 deposits in all, up to the block"
+  for: [what, justification, notes]
+- id: deposits-a
+  logs: "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28"
+  topic: "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"
+  topics: ["0x000000000000000000000000db79386bf88d25538c0213dbf887459ff71863af"]
+  from: 25547000
+  count: 15
+  says: "15 of them came from 0xdb79386b, which is not the owner"
+  for: [what, justification, notes]
+- id: deposits-b
+  logs: "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28"
+  topic: "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"
+  topics: ["0x00000000000000000000000048885e37a54506dc4a193cbda0b812f812f171a7"]
+  from: 25547000
+  count: 4
+  says: "4 of them came from 0x48885e37, which is not the owner"
+  for: [what, justification, notes]
+- id: deposits-c
+  logs: "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28"
+  topic: "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"
+  topics: ["0x0000000000000000000000000afebca4008b3290565fddb508366d94144f67e6"]
+  from: 25547000
+  count: 2
+  says: "2 of them came from 0x0afebca4, which is not the owner"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -179,13 +210,11 @@ Unverified code read from the runtime and decompiler. The root proposal (0x1f277
 - Ruled out: a direct path for the signer: the only CALLER comparisons are with the owner in slot 0 and the pending owner; the signer is compared only with the recovered address.
 - Ruled out: an ERC-1271 path: neither ERC-1271 selector is in the runtime.
 - Ruled out: the signer already having code: empty account, nonce 0 at the block.
-
-### Questions
-
-- Who deposited the TAP held here (Deposit events of 0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28): third parties or the operator? This decides whose.
+- Who deposited: three accounts, none of them the owner, sent all 2,222.8 TAP: 0xdb79386b 2,052.7, 0x48885e37 100.1 and 0x0afebca4 70.0. Whether one of them belongs to the owner's team is not established; the TAP has no price here, so `whose` stays empty.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: the open questions were answered or stated as not established, so the card can be confirmed (#6034).

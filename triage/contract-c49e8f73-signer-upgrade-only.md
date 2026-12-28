@@ -291,6 +291,11 @@ checks:
   reverts_with: "caller is not the owner"
   says: "another account cannot"
   for: [justification, notes]
+- id: upgrade-key
+  code: "0x8fa9aa69a6e94c1cd49fbf214c833b2911d02553"
+  is: "empty"
+  says: "the upgrade key is a plain account with no code"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -351,14 +356,12 @@ Rated HIGH: money of the pool's holders would be locked for good, and a live own
 - Ruled out: a gas amount fixed in the code: the ecrecover call forwards all gas.
 - Ruled out: an ERC-1271 path for a signer with code: the isValidSignature selector is absent.
 - Up to the block the strategy had two transactions, its creation and setVault. Its pool has no shares, and taking a deposit there needs signed prices too.
-
-### Questions
-
-- Does any of the five functions pay out of the position without a price? Each was refused with the arguments tried; a position itself was not built and unwound.
-- Who holds the five signing keys? RedStone's data service, by the feed that names the first; not confirmed by RedStone.
+- No way round the price: each of the five functions was run step by step to its refusal. Up to the price check, the only branches that depend on the caller's arguments are the ones that decode them, and those revert. So no choice of arguments pays out of the position without signed prices.
+- Not established: who holds the five keys. A RedStone feed names the first; RedStone hasn't confirmed it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/: the sender isn't the signers' operator. Corrected: three signers stop it, not one. Re-rated from INFORMATIONAL to HIGH after a run of deposit and withdrawal (#5973, #6005).
+- 2026-12-28: the open questions were answered or stated as not established, so the card can be confirmed (#6034).

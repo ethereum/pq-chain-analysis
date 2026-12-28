@@ -289,7 +289,7 @@ This gateway holds 378 LOOM that users deposited, and pays a withdrawal only on 
 
 ### Mechanism
 
-Unverified code, read from the bytecode. withdrawERC20(amount, sig, token) hashes the caller, the caller's nonce, the gateway and keccak(amount, token), takes a 66-byte signature (a mode byte, then r, s, v; mode 0 the raw hash, 1 and 2 with an Ethereum message prefix), recovers it with the precompile (all gas forwarded), and requires the recovered address to be set in the validator mapping (slot 3), else reverts 'Message not signed by a validator'. It then transfers the token to the caller and increments the caller's nonce. addValidator and removeValidator hash 'add' or 'remove' with the address, bind it to the gateway and the change nonce (slot 6), and require arrays of v, r, s at least numValidators * 3 / 4 long (slot 4 holds 3 and 4), non-empty, each recovering to a validator in strictly ascending order. Anyone can submit them; there is no caller check. removeValidator keeps at least one validator. The owner is treated as a validator only for toggleToken and toggleAllowAnyToken (checkValidator ORs the owner), not for withdrawals or validator changes. At the block there is one validator, 0x8efd…ec75, an account without code; the change nonce is 0, so no validator was ever added or removed after deployment. If that account takes real code, recovery returns nothing, no withdrawal and no validator change can pass, and nothing else moves the tokens. The depositor sends the withdrawal and brings the signature. The owner's functions toggle tokens and hand over ownership; none moves tokens. The one who loses can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated CRITICAL: others' funds would lock for good, and no update path exists.
+Unverified code, read from the bytecode. withdrawERC20(amount, sig, token) hashes the caller, the caller's nonce, the gateway and keccak(amount, token), takes a 66-byte signature (a mode byte, then r, s, v; mode 0 the raw hash, 1 and 2 with an Ethereum message prefix), recovers it with the precompile (all gas forwarded), and requires the recovered address to be set in the validator mapping (slot 3), else reverts 'Message not signed by a validator'. It then transfers the token to the caller and increments the caller's nonce. addValidator and removeValidator hash 'add' or 'remove' with the address, bind it to the gateway and the change nonce (slot 6), and require arrays of v, r, s at least numValidators * 3 / 4 long (slot 4 holds 3 and 4), non-empty, each recovering to a validator in strictly ascending order. Anyone can submit them; there is no caller check. removeValidator keeps at least one validator. The owner is treated as a validator only for toggleToken and toggleAllowAnyToken (checkValidator ORs the owner), not for withdrawals or validator changes. At the block there is one validator, 0x8efd…ec75, an account without code; the change nonce is 0, so no validator was ever added or removed after deployment. If that account takes real code, recovery returns nothing, no withdrawal and no validator change can pass, and nothing else moves the tokens. The depositor sends the withdrawal and brings the signature. The owner's functions toggle tokens and hand over ownership; none moves tokens. Unfixed: third-party. Rated CRITICAL: others' funds would lock for good, and no update path exists.
 
 ### Checks
 
@@ -298,13 +298,11 @@ Unverified code, read from the bytecode. withdrawERC20(amount, sig, token) hashe
 - Ruled out: a fixed gas amount: the precompile call forwards all remaining gas (GAS before CALL), so nothing breaks with nobody migrating.
 - Ruled out: an owner path around the validator: the owner functions are toggleToken, toggleAllowAnyToken, transferOwnership and renounceOwnership; none moves tokens or changes validators.
 - Ruled out: a signature already relied on (rated): the signed withdrawal names no validator, so a rotated key can sign the same withdrawal again; the dossier shows no calls in the 90 days to the block.
-
-### Questions
-
-- Who holds the validator key 0x8efd82f00b86702186d7ce5849de1d565ad2ec75 (the gateway's team or a third-party oracle)? No check here names its holder or the project.
+- Not established: who holds the validator key 0x8efd…ec75. It does not change the rating: the depositors don't.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: the open questions were answered or stated as not established, so the card can be confirmed (#6034).
