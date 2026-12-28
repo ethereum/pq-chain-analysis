@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0x6eb659ad218d42917e9184e9e562e5970651fcc9#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 68
+  family: '0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b'
   upgradeable: "no"
   admin:
 value:
@@ -207,19 +207,11 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-25
+- who: "parithosh:01a257b2-5f1e"
+  date: 2026-12-09
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Re-read here: OmniCounter is the only application whose settings name it, with LayerZero Labs; it holds no token and only counts messages; its owner's setConfig drops this verifier, others are refused."
-  claims: "86734c6c73bb1b7c7aa1bb154be1f16f18a247217f5f8945df5d835411a81933"
-- who: "CPerezz:census-01a28342-StampE, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows by design (immutable verifier; its readers' owners must switch, nothing to switch to); the justification leans on no balance or use, and all 18 checks pass at 26,700,000."
-  claims: "83f5cb1b71ff424251dcae4df752dca5ba010b00d93ef5da0ee66fbef7e26f1f"
+  verdict: reported
+reviews: []
 related: []
 ---
 
@@ -259,4 +251,5 @@ OmniCounter (0x02587826) requires it and LayerZero Labs (0x589dedbd) for endpoin
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: corrected and confirmed for issue #5270: the one application that requires it is a test counter; MEDIUM to LOW, and impact to liveness.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our card dvn-8bd47cbd-dvn-ecdsa-signers claims this issue on the same code, before this card was filed (#5918).
 - 2026-12-28: LOW to MEDIUM at step 3 (#5908): LOW had rested on its one application being a test counter, and use never changes a rating.

@@ -3,8 +3,8 @@ id: contract-82931035-dvn-signer-key
 format: 2
 title: "LayerZero verifier of 25 launch tokens rests on one forgeable key"
 status: confirmed
-severity: CRITICAL
-justification: "One forged key mints 25 tokens without a cap; nobody can move 24 of them to another verifier."
+severity: MEDIUM
+justification: "One forged key mints 25 tokens without a cap; the verifier's owner can hand it to a contract with another check."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 0
   last:
 impact: funds-loss
-action: "Stop bridging, remove both signers, and move holders to a token whose messages are checked with a post-quantum signature."
+action: "Hand the verifier to a contract that checks a post-quantum signature and sets a fresh signer for one message at a time."
 evidence_level: executed
 checks:
 - id: "forge"
@@ -205,7 +205,17 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000038caf3db1d989f50913de0000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000409f9cbc7c4a04c2200000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000796a909799e2a412b13de000"
   says: "a delivered message mints 20 billion MOOLS: balance 0 to 20,000,000,000"
   for: ["what", "justification", "notes", "evidence-2", "whose"]
-
+- id: "keeper-moves"
+  call: "0x829310352947cc868c910dd133038bd837ef0000"
+  data: "0x748747e6000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x2391829e20d0d268a12d2841f95204cf44eaa1e3"
+  is: "0x"
+  says: "the owner can replace the keeper"
+  for: [evidence-3, notes]
+- id: "route-run"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md"
+  says: "the record of the fork run: a contract with its own check in charge, one MOOLS message delivered, forgeries refused"
+  for: [what, justification, action, evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -218,18 +228,24 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: forge and forge-refused show either listed signer accepted; 25 tokens require it alone; owner or keeper can remove both; VLAD's owner can setDelegate."
   claims: "6d8522d29ba9d17863406707b2774c98b52942b9475d4bfa7fb5e9ed3838484e"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: forge and forge-refused show either listed signer approves; 25 tokens require it alone; owner and keeper can remove both signers, owner replaces the keeper; owner-set-signers run at f4c38d4b removes both and takes the keeper role before one MOOLS message: MEDIUM by the one-time-signer route, named on the card."
+  claims: "c4fc824306aa4c72ede49d6c41bb09e01f44e70b5b9f13118f8eb2c1f7db52ba"
 related: [contract-82931035-rotate-signer-before-migrating]
 ---
 
 ## What happens
 
-This LayerZero verifier approves cross-chain messages on one ECDSA signature. 25 MultiPools tokens trust it alone. A quantum attacker who derives the key can mint any of them without a cap. Its owner or keeper can only stop that by closing the bridge, which strands tokens on other chains.
+This LayerZero verifier approves cross-chain messages on one ECDSA signature. 25 MultiPools tokens trust it alone. A quantum attacker who derives the key can mint any of them without a cap. Its owner can end that by handing control to a contract with another check.
 
 ## Evidence
 
 - The [verifier](https://etherscan.io/address/0x829310352947cc868c910dd133038bd837ef0000#code) lets any account pass a message that carries one signature by a listed signer, checked with ecrecover.
 - [MOOLS](https://etherscan.io/address/0xffdf46706c5fc8e808b9132a7ae368e31d514f82), the only one bridged often, mints on such a message. Its pools on Ethereum hold less than $1 that a forged mint could be sold for.
-- [The verifier's owner or keeper](https://etherscan.io/address/0x2391829e20d0d268a12d2841f95204cf44eaa1e3) can remove both signers. Nobody can move the tokens to another verifier: 24 of the 25 owners are renounced.
+- [The verifier's owner](https://etherscan.io/address/0x2391829e20d0d268a12d2841f95204cf44eaa1e3) sets the signers and the keeper. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md) a new owner contract set a fresh signer for one message; forged messages were refused.
 
 ## Reviewer notes
 
@@ -237,24 +253,24 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. 25
 
 Unverified code. verify(bytes,bytes32,uint64,bytes) recovers one signer of an eth_sign hash of header, payload hash and chain id, looks it up in isValidSigner and calls ReceiveUln302.verify. Two signers are listed, 0x935c568e and 0xd251f0a8; either one is enough. The tokens (MultiPoolsToken) mint on delivery and lzReceive checks no cap. They give their settings to 0x87bcc0dd, whose only writer, configure(address), sets this verifier again and embeds it. VLAD (0xfd9c1961) alone still has an owner (0x61a4e6e6), who can call setDelegate and choose another verifier; the other 24 owners are renounced.
 
-Rated CRITICAL (exposure rubric; R2, the owner, 2026-12-25): one forged key mints what holders' tokens are worth, and nobody can move 24 of the 25 tokens to another check. The verifier's owner or keeper (slot 2, 0x60d28f3b) could stop every forged mint by removing both signers, one call each. That isn't a fix: it closes the bridge and strands the tokens on other chains, and any new signer is an ECDSA key again.
+Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26). A new contract with its own check can own the verifier. It removes both signers and takes over the keeper's role (slot 2, 0x60d28f3b), because the keeper, a plain account, can set signers too. In one transaction it then sets a fresh signer, passes one message with that signature and takes the signer out. It never calls the fresh key's account, so swapping that account's delegated code gains nothing. The owner is a plain account, so it has to hand over before its key can be forged. Removing the signers alone is no fix: it closes the bridge and strands the tokens on other chains.
 
 ### Checks
 
 - eth_getCode: 4,391 bytes; EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone, not a proxy (no DELEGATECALL, upgradeTo or upgrade selector)
 - owner(): 0x2391829e20d0d268a12d2841f95204cf44eaa1e3; Sourcify and Etherscan: not verified
 - value: 0.00 ETH + 0 priced tokens = $0; tools/tokens.json has no price for these tokens; their pools hold under $1
-- Signers: 0x935c568e and 0xd251f0a8 (isValidSigner true for both); keeper slot 2: 0x60d28f3b05f84aa7b01aa866b87f7414a4110000
+- Signers: 0x935c568e and 0xd251f0a8 (isValidSigner true for both)
 - Applications: 25, from the latest UlnConfigSet per application and chain in both receive libraries, re-read at block 26,700,000; all 25 require it alone
-- setConfig without this verifier is refused from the controller and another account; the controller 0x87bcc0dd embeds this verifier and has only configure(address); VLAD's owner can call setDelegate and choose another verifier
-- Supply: 13.5 billion each on Ethereum, mostly in its Uniswap v4 pool; 17.6 billion MOOLS, 42 billion TESTOOOOR
-- Bridge: Ethereum sent 14.5 billion MOOLS and took in 18.6 billion, so none sent from here remains outside; last message block 25,809,353. Eight other tokens had one to four messages, the rest none
+- setConfig without this verifier is refused from the controller and another account; the controller 0x87bcc0dd embeds this verifier and has only configure(address)
+- Fork run at the block: one MOOLS message delivered through the new owner. Refused: messages by the old key, by the fresh key before and after it, a signer set by the old keeper, and a copied proof.
+- Bridge: Ethereum sent 14.5 billion MOOLS and took in 18.6 billion, so none sent from here remains outside; last message block 25,809,353.
 - Pools: each token has one ETH Uniswap v4 pool; none pays ETH for a sale; no v2 or v3 pool; other chains weren't read
-- Multicall3 payout: a delivered message mints 20 billion MOOLS, balance 0 to 20,000,000,000, supply 17.576 to 37.576 billion
+- Multicall3 payout: a delivered message mints 20 billion MOOLS, balance 0 to 20,000,000,000
 
 ### History
 
-- 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-25: judgment written for issue #5279.
-- 2026-12-25: rating question answered, CRITICAL kept (R2, the owner, 2026-12-25): removing the signer only closes the bridge, so it isn't a fix.
-- 2026-12-25: confirmed by a second reader: two signers; owner or keeper removes each; 25 applications; VLAD's owner can setDelegate; Multicall3 payout mints 20 billion MOOLS.
+- 2026-12-25: scaffolded at block 26700000 and written for #5279.
+- 2026-12-25: CRITICAL kept (R2, the owner): removing the signers only closes the bridge.
+- 2026-12-25: confirmed by a second reader.
+- 2026-12-27: CRITICAL to MEDIUM at step 3 (#5890): a new signer had counted as one more forgeable key; the route, run on a fork, leaves none usable.

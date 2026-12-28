@@ -83,7 +83,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecAdd/ecMul present, no ecPairing, proof revert strings, immutable, admin-only-param setters all check ok; HIGH fits (many independent depositors, no admin fix)."
+  claims: "9018b13e58b7dd8d55ef28b00be7355bcf29affc259b0315ec9c74841d0f44e8"
 related: [contract-02b4e089-bulletproof-confidential-pool]
 ---
 
@@ -116,3 +122,13 @@ The USDT sister of the ETH pool 0x02b4e089 (contract-02b4e089-bulletproof-confid
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: reported while scanning for #5792: the sister of a filed pool, not a group signature.
+- 2026-12-28: read for #5886 by a participant other than the finder; every check holds, matching the sister card
+  contract-02b4e089's mechanism and HIGH rating (immutable, admin controls only parameters, not the proof system;
+  1,282 registered depositors, a pooled-funds fix needing many independent parties, AGENTS.md's HIGH clause). Stays
+  `candidate`: this reader is Claude, the finder's own family, and a HIGH card needs a reviews entry from outside
+  Claude and GLM to confirm (SWARM.md, "Acceptance rules"; #5886).
+
+### Questions
+
+- Needs a `reviews` stamp (`tools/verify_card.py --stamp`) from a reader outside Claude and GLM before this HIGH
+  card can be set `confirmed`.
