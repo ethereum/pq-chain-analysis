@@ -2,10 +2,9 @@
 id: tokendeposit-a1e2481a-rotate-signer-before-migrating
 format: 2
 title: Sonic Gateway claims stall if enough validators' accounts take real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
-justification: Relayers submit the validator signatures; signers with code stop counting until a signed update or upgrade
-  swaps keys.
+justification: "Users can still leave on a proof after 200 days without an update; only signers replace signers, or an upgrade."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -31,6 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: liveness
+unfixed: third-party
 action: Rotate each validator key through a signed update before its account takes real code, or upgrade the update
   manager to install new keys.
 evidence_level: source
@@ -199,6 +199,67 @@ checks:
   says: DefiLlama's sonic-gateway adapter tracks this address as the Sonic Gateway escrow on Ethereum
   for:
   - project
+- id: pv
+  call: "0xa1e2481a9cd0cb0447eeb1cbc26f1b3fff3bec20"
+  fn: "proofVerifier()(address)"
+  is: "0x921b147a90ef738bbb7c2c89d88ea9d8af3e9306"
+  says: "the deposit checks proofs with this verifier"
+  for:
+  - notes
+- id: dead-201
+  call: "0x7390251bf35aa7ea7c196fc4750bd5d6c5918329"
+  data: "0x31f09265000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  override:
+    '0x921b147a90ef738bbb7c2c89d88ea9d8af3e9306':
+      code: '0x00'
+    '0xb7e8cc3f5fea12443136f0cc13d81f109b2ded7f':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000003': '0x000000000000000000000000000000000000000000000000000000006a1cab87'
+  is: "0x"
+  says: "with the last update set 201 days back and the proof taken as valid, a user withdraws 1 WETH through the exit administrator"
+  for:
+  - evidence-3
+  - justification
+  - what
+  - notes
+- id: dead-199
+  call: "0x7390251bf35aa7ea7c196fc4750bd5d6c5918329"
+  data: "0x31f09265000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  override:
+    '0x921b147a90ef738bbb7c2c89d88ea9d8af3e9306':
+      code: '0x00'
+    '0xb7e8cc3f5fea12443136f0cc13d81f109b2ded7f':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000003': '0x000000000000000000000000000000000000000000000000000000006a1f4e87'
+  reverts_with: "Bridge is not dead"
+  says: "with the last update set 199 days back the same withdrawal is refused"
+  for:
+  - evidence-3
+  - notes
+- id: proof-needed
+  call: "0x7390251bf35aa7ea7c196fc4750bd5d6c5918329"
+  data: "0x31f09265000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  override:
+    '0xb7e8cc3f5fea12443136f0cc13d81f109b2ded7f':
+      stateDiff:
+        '0x0000000000000000000000000000000000000000000000000000000000000003': '0x000000000000000000000000000000000000000000000000000000006a1cab87'
+  reverts: true
+  says: "with the real verifier an empty proof is refused, so the exit needs a proof of the user's balance"
+  for:
+  - evidence-3
+  - notes
+- id: safe-cannot-set
+  call: "0x72965045a6691e5a74299d1e878f303264d4d910"
+  data: "0x87bdb56d00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9fe65a5418850015a9d8ad3ca50d6a0b9769fbe0"
+  reverts: true
+  says: "the team's Safe can't set validators by a direct call"
+  for:
+  - evidence-2
+  - justification
 sources:
 - who: "skylenet:T-01a28ecd-1e7d-72b2-8e14-d26f5abdcc63, Z.ai GLM"
   date: 2026-12-19
@@ -258,8 +319,7 @@ stops, updates revert until the decayed quorum accepts the survivors, and if upd
   the way to install keys without the validators' signatures, since the registry is no proxy.
 - Relayers: RELAY_ROLE holders 0x11b0e7be (796 manager transactions, blocks 26.0M to 26.66M, XATU) and 0xa55e557a.
   The 8 validators have no code and nonce 0. The fail-safe needs the exit administrator, set.
-- The escrow holds deposits of users bridging between Ethereum and Sonic; the fail-safe pays them back, so the value
-  stays theirs.
+- The escrow holds the deposits of users who bridge.
 
 ### History
 
@@ -270,3 +330,4 @@ stops, updates revert until the decayed quorum accepts the survivors, and if upd
   fail-safe checks, and asked whether the amended text covers it.
 - 2026-12-20: #3915: the lead ruled it covered (ruling 3 on #3442: only the operator's relay-role holders send
   updates); moved to fixed/ with its own card, as the deposit holds funds the registry's notice does not.
+- 2026-12-28: #6046: no direct call replaces a validator, and users, who neither sign nor send updates, lose the claims. Moved from fixed/ to triage/ as unfixed third-party, as validatorsregistry-72965045 in #6042. The 200-day exit was run.
