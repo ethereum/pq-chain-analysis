@@ -107,9 +107,10 @@ candidate may leave fields empty and keep open questions: judge what it states.
    the guards read at the block (AGENTS.md, rule 7). Reject it as `unproven` when its text says it did not read whether
    the signed function can still run (a sale that ended, a cap reached, a window), or when a guard you can read says
    the path is not running and the card does not say so. A card that states the state it read is not rejected for this.
-7. Who can make the fix. Apply this step only where the rating rests on a fix: exposure MEDIUM or LOW, or
-   protocol-change LOW for a simple update. When the action, justification or rating counts on someone changing
-   the verification or signers, the card must name who acts and back it with a check that they can at the block.
+7. Who can make the fix. Apply this step only where the rating rests on a fix: exposure MEDIUM or LOW,
+   protocol-change LOW for a simple update, or protocol-change HIGH resting on "a live admin or owner".
+   When the action, justification or rating counts on someone changing the verification or signers, the card must
+   name who acts and back it with a check that they can at the block.
    For a plain-key owner, a source check of the owner gate and a code check showing that owner has no code at the
    block are enough; no execution run is required. Require a run only when a contract body's own execution path
    remains unproven by the checks below.
