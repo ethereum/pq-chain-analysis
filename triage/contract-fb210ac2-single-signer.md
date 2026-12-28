@@ -120,6 +120,41 @@ checks:
   reverts_with: "Ownable: caller is not the owner"
   says: "the token refuses a mint asked by this bridge"
   for: [notes]
+- id: "admin-moves"
+  call: "0xfb210ac2267dd2f515094282ee2e19ba9ad1acea"
+  data: "0x8f2839700000000000000000000000009999999999999999999999999999999999999999"
+  from: "0x00a3b4f0688734ef0c6086f126b12d5ffe2070dc"
+  is: "0x"
+  says: "the admin can hand its own role to another account"
+  for: [justification, action, notes]
+- id: "admin-moves-other"
+  call: "0xfb210ac2267dd2f515094282ee2e19ba9ad1acea"
+  data: "0x8f2839700000000000000000000000009999999999999999999999999999999999999999"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "Not the admin"
+  says: "another account cannot"
+  for: [justification, notes]
+- id: "signer-adds"
+  call: "0xfb210ac2267dd2f515094282ee2e19ba9ad1acea"
+  data: "0xeb12d61e0000000000000000000000009999999999999999999999999999999999999999"
+  from: "0x00a3b4f0688734ef0c6086f126b12d5ffe2070dc"
+  is: "0x"
+  says: "the admin adds a signer by a direct call"
+  for: [notes]
+- id: "signer-drops"
+  call: "0xfb210ac2267dd2f515094282ee2e19ba9ad1acea"
+  data: "0xe0a2f01f00000000000000000000000000a3b4f0688734ef0c6086f126b12d5ffe2070dc0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x00a3b4f0688734ef0c6086f126b12d5ffe2070dc"
+  is: "0x"
+  says: "the admin switches a signer off by a direct call"
+  for: [notes]
+- id: "signer-drops-other"
+  call: "0xfb210ac2267dd2f515094282ee2e19ba9ad1acea"
+  data: "0xe0a2f01f00000000000000000000000000a3b4f0688734ef0c6086f126b12d5ffe2070dc0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "Not the admin"
+  says: "another account cannot change a signer"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-28
@@ -163,3 +198,4 @@ Rated LOW: signatures stay forgeable, but once the owner is an account that sign
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726400.
 - 2026-12-28: filed for #5973, a lead from session 46d3.
+- 2026-12-28: added checks that the admin role itself can be handed over and that only the admin changes signers, asked by the census on #6017.
