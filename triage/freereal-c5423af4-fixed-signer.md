@@ -135,7 +135,7 @@ checks:
 - id: "who-sends"
   source: "0xc5423af471a38fb4a7525fda3fc52fcd107aaf3e"
   file: "Free REAL Dispenser.sol"
-  line: 1124
+  line: 167
   has: "require(!userClaimed[msg.sender], \"Free tokens already claimed\");"
   says: "claimREAL acts for its sender: claimants send it with the signature"
   for:
