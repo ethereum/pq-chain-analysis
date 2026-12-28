@@ -2,7 +2,7 @@
 id: axelarcarbongateway-4ab44c7e-signer-quorum
 format: 2
 title: "Carbon bridge gateway pays withdrawals on Axelar's forgeable operator keys"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Forged operator keys release the locked assets; the gateway's admin Safe can upgrade it."
 category: quantum-exposure
@@ -187,19 +187,12 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2aa0c-fe38-727a-b2a4-cbbf3fbd287f, Anthropic Claude"
-  date: 2026-12-24
+- who: "skylenet:T-01a298e4-d3b8-7645-98fa-91541c8e8c43"
+  date: 2026-12-22
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Withdraw runs after Axelar's validateContractCall, whose auth module ECDSA-recovers weighted operators; _transferOut pays the named receiver; not paused; the Safe can upgrade"
-  claims: "bf97fa5c7267090b08845400a6d3292036d4f4c3b072ec0f4289c69e43458710"
-- who: "skylenet:T-01a2b5b1-f0d3-71fc-a293-2720947fe023, Claude"
-  date: 2026-12-27
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: _withdraw pays the receiver once the gateway validates the message (AxelarCarbonGateway.sol:375-379), AxelarAuthWeighted recovers each operator by ECDSA (:105); the 3-of-5 Safe holds the upgrade role"
-  claims: "198f8a2f06358dfed360fa4f778781f57feb9d26e206b6edc4a5d226bfacd95a"
+  verdict: reported
+  pattern: PQ-5
+reviews: []
 related:
 - axelarcarbongateway-4ab44c7e-rotate-signer-before-migrating
 ---
@@ -237,3 +230,4 @@ execute (AxelarCarbonExecutable) calls gateway.validateContractCall; a Withdraw 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: second reading: AxelarCarbonGateway is the most derived contract; its _authorizeUpgrade requires DEFAULT_ADMIN_ROLE, which the Safe holds and passes, so upgradeable stands. MEDIUM kept (step 3: an upgrade by the 3-signature Safe, or at Axelar).
 - 2026-12-26: checked that the Safe has no guard and can send the upgrade itself, with no Axelar vote (#5580); MEDIUM kept.
+- 2026-12-28: skylenet's #4337 record added as a source; its stamp removed (#5918).

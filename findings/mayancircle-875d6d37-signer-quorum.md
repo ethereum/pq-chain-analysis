@@ -2,7 +2,7 @@
 id: mayancircle-875d6d37-signer-quorum
 format: 2
 title: "Mayan Circle pays bridged USDC on forgeable Wormhole guardian signatures"
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: "A forged message sends USDC on its way here to anyone; nothing in the contract can change the check."
 category: quantum-exposure
@@ -179,13 +179,12 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2ae21-638c-76a3-a0b8-560b4ccab351, DeepSeek"
-  date: 2026-12-25
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
+  date: 2026-12-20
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: redeemWithFee and fulfillOrder verify through the immutable Wormhole core; no setter or upgrade exists, the guardian only pauses or rescues, and the 22.56 USDC is unspent swap input."
-  claims: "eb9fd2fa7b9fb415f6b8400e0d72d90ddf57786e4d8661cd96434d8712dcd4e6"
+  verdict: reported
+  pattern: PQ-5
+reviews: []
 related:
 - mayancircle-875d6d37-rotate-signer-before-migrating
 ---
@@ -226,3 +225,4 @@ The message path calls parseAndVerifyVM on the immutable core, checks the emitte
 - 2026-12-24: second reading: guards read; MEDIUM proposal kept (step 3: a new deployment, or Wormhole's guardians upgrading the core); whose is open.
 - 2026-12-25: #5330: MEDIUM to CRITICAL under R1/R2 (the owner, 2026-12-25), as the other Mayan Circle entries: nothing on this contract's own side can change the check.
 - 2026-12-25: confirmed for #5399 at CRITICAL by a reader other than its finder: the guardian cannot change the verifier; whose read from the fulfillOrder and direct transfers; the rating holds under R1/R2.
+- 2026-12-28: skylenet's #3904 record added as a source; its stamp removed (#5918).

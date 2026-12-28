@@ -2,7 +2,7 @@
 id: contract-002d8611-owner-ecdsa-keys
 format: 2
 title: "Smart account obeys its signer's or any guardian's ECDSA key"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "One forged guardian key takes over the account; its owner can remove guardians or change the account's code."
 category: quantum-exposure
@@ -157,13 +157,12 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2aa6c-fa11-722c-9c9b-9765603d93a4, Anthropic Claude"
-  date: 2026-12-25
+- who: "skylenet:T-01a294ea-6bf9-70a6-bd14-357242719f3c"
+  date: 2026-12-20
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Verified code: 7702 account with a key signer and two guardians set, holds no ETH; owner changes its own code or keys; MEDIUM per step 3."
-  claims: "e9c3c8ff021875e8ac0c0ab289b7ffa870a274c71eb5adb4a7ef6d98bda7589f"
+  verdict: reported
+  pattern: PQ-12
+reviews: []
 related:
 - contract-002d8611-rotate-signer-before-migrating
 ---
@@ -199,3 +198,4 @@ recover (lines 105-128) recovers a personal-sign message 'Recover:' plus the new
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
 - 2026-12-24: confirmed by a second reader: the delegation, the active signer, both guardians and the ETH held read at the block; MEDIUM kept (exposure rubric, step 3: the account's owner changes its own code or keys).
+- 2026-12-28: skylenet's #4063 record added as a source; its stamp removed (#5918).

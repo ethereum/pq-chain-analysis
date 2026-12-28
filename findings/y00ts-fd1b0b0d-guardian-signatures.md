@@ -2,7 +2,7 @@
 id: y00ts-fd1b0b0d-guardian-signatures
 format: 2
 title: "y00ts NFTs can be minted on forgeable Wormhole signatures"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Forged guardian signatures mint y00ts still held elsewhere; the owner can upgrade, the guardians can change keys."
 category: quantum-exposure
@@ -140,13 +140,12 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
-  date: 2026-12-25
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
+  date: 2026-12-20
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the mint path is source checked with a real mint behind it, the core bridge is an immutable in the code, and a forged mint reaches only the y00ts not on Ethereum, each once"
-  claims: "e79e66872d8d0fae8ed910d67c3a4b74c48c351d9148243cd5bae9d6ab83f757"
+  verdict: reported
+  pattern: PQ-5
+reviews: []
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - y00ts-fd1b0b0d-rotate-signer-before-migrating
@@ -184,3 +183,4 @@ receiveAndMint and receiveAndMintBatch call _verifyMintMessage, which has the im
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader: the fix and the case under the ruling on live signers stated with the checks the card has; MEDIUM kept (exposure rubric, step 3).
+- 2026-12-28: skylenet's #3904 record added as a source; its stamp removed (#5918).

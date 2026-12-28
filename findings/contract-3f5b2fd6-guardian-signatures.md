@@ -2,7 +2,7 @@
 id: contract-3f5b2fd6-guardian-signatures
 format: 2
 title: "Deal escrow pays out stablecoins on forgeable Wormhole signatures"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Forged guardian signatures release every open deal; without a message, depositors can take theirs back only later."
 category: quantum-exposure
@@ -142,19 +142,12 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
-  date: 2026-12-25
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
+  date: 2026-12-20
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the decompiled path pays an open deal's or order's deposit to the solver the message names, the core address is a code constant, and the emergencyRefund or refund path bounds the loss to open deals"
-  claims: "f9dbef8b39fc460133384a4abba23504f2427f7ce7112d204413559717b11b87"
-- who: "skylenet:T-01a2adcf-94dd-72d5-8900-c1788eb7eab9, DeepSeek"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Decompiled receiveMessage pays on a forged Wormhole message, while the depositor can recover an open deal with emergencyRefund after the seven-day grace period without a message."
-  claims: "ed0dc4c255b15b45b47a8be5197c1d1f166873097bcd60c6f81f2d1914d6c7a0"
+  verdict: reported
+  pattern: PQ-5
+reviews: []
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - contract-3f5b2fd6-rotate-signer-before-migrating
@@ -194,3 +187,4 @@ Decompiled code. receiveMessage calls the core bridge's parseAndVerifyVM, compar
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader: the core address is a code constant and the emergencyRefund path reads at the block; MEDIUM kept (exposure rubric, step 3: the fix is the guardians' key rotation).
 - 2026-12-25: #5330: MEDIUM kept under R1/R2 (the owner, 2026-12-25), on users leaving by themselves, no longer on the Wormhole guardians.
+- 2026-12-28: skylenet's #3904 record added as a source; its stamp removed (#5918).

@@ -2,7 +2,7 @@
 id: contract-c79df9d5-owner-keys
 format: 2
 title: "Wallets act on weighted guardians' forgeable signatures"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Forged guardian keys take an account; the account can replace them by its own call."
 category: quantum-exposure
@@ -65,13 +65,12 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2aada-d971-73bb-bdf4-940de3177c59, Anthropic Claude"
-  date: 2026-12-25
+- who: "skylenet:T-01a29136-bee6-748f-af52-d3fa5856667e"
+  date: 2026-12-20
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim matches a passing check: ecrecover in validation credits only stored guardians, and the account replaces its set by its own call; MEDIUM fits."
-  claims: "03a2c278fa990d11fa8ca0f3825a3be6f01aae7724bb109cb07252625c24c706"
+  verdict: reported
+  pattern: PQ-12
+reviews: []
 related:
 - contract-c79df9d5-rotate-signer-before-migrating
 ---
@@ -104,3 +103,4 @@ Decompiled code. validateUserOp reads a packed word for the calling account (thr
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
+- 2026-12-28: skylenet's #3855 record added as a source; its stamp removed (#5918).
