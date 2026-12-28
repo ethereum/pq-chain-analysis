@@ -80,6 +80,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: one-round shows the single RoundProven for round 20986100; the source stores the hash, nothing reads it, and the registry holds nothing."
   claims: "35227a3081b6ca6370b098c0145f8bfdc4e3181bce31fbdb98f1104b711d70cd"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: proveRound (QuicknetRegistry.sol 26-37) checks a BLS12-381 pairing against a constant key; no owner or proxy, so users must move: MEDIUM"
+  claims: "076c4962504603bf0cdd023bdf5805fe584f024a76ec60631107acc0bf12f830"
 related: []
 ---
 

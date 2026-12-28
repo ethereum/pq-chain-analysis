@@ -310,6 +310,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: same code hash as the cited verifier, quorum 1, the forge pair, the three adapters' sole-verifier settings, zero supplies and limit, NoPeer on Ethena's route settle every claim"
   claims: "ba802691528e5a0620057d773b7e6dd0869597e2dcc8a903a2f0337ca61aa402"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: one ECDSA signer approves packets (execute, quorumChangeAdmin); a verifier is rated by design, as any app can require it (#5863): MEDIUM"
+  claims: "f429c03f8deee8bd2775954d1a60117b6a9f31deb2de78797a3c3b44d92feb8f"
 related: []
 ---
 

@@ -133,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: quorum 1 on DVN.sol; the OmniCounter is the only application requiring it, and its owner's setConfig without it passes"
   claims: "554419b58ea16102cbc5ef52f574e6f3a0f1aa3d94f97f457eab23ecfebb9b88"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: one ECDSA signer approves packets (DVN.sol:176; MultiSig.sol:94-104); a verifier is rated by design, as any app can require it (#5863): MEDIUM"
+  claims: "65dd2d109e6457f484bf309618ef64e5f1734ee038e8ac810043408dc546e1ab"
 related: []
 ---
 
