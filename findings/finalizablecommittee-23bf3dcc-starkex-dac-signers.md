@@ -4,8 +4,7 @@ format: 2
 title: edgeX v1 availability committee accepts quantum-forgeable ECDSA attestations
 status: confirmed
 severity: LOW
-justification: Forged signatures could attest unavailable data; LOW as the StarkPerpetual is frozen. edgeX governance
-  fixes.
+justification: "The exchange is frozen and refuses state updates; only edgeX's governor can unfreeze it, and users exit by escape."
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
@@ -68,6 +67,53 @@ checks:
   for:
   - evidence-2
   - what
+- id: verifier-of
+  call: "0xfaae2946e846133af314d1df13684c89fa7d83dd"
+  fn: "getRegisteredAvailabilityVerifiers()(address[])"
+  is: ["0x23bf3dcc14680162b7f5355aabb56d31823c946e"]
+  says: "edgeX's exchange takes its data attestations from this committee"
+  for: [what, notes]
+- id: frozen
+  call: "0xfaae2946e846133af314d1df13684c89fa7d83dd"
+  fn: "isFrozen()(bool)"
+  is: true
+  says: "the exchange is frozen"
+  for: [what, justification, notes]
+- id: no-update
+  call: "0xfaae2946e846133af314d1df13684c89fa7d83dd"
+  fn: "updateState(uint256[],uint256[])()"
+  args: [[], []]
+  reverts_with: "STATE_IS_FROZEN"
+  says: "a frozen exchange refuses every state update"
+  for: [justification, what, notes]
+- id: unfreeze-gov
+  call: "0xfaae2946e846133af314d1df13684c89fa7d83dd"
+  data: "0x7cf12b90"
+  from: "0xd11411b0486b344d868752d44f5b871dd3623d31"
+  reverts_with: "UNFREEZE_NOT_ALLOWED_YET"
+  says: "the governor passes the caller check of unFreeze; the exchange's own delay still runs"
+  for: [justification, action, notes]
+- id: unfreeze-stranger
+  call: "0xfaae2946e846133af314d1df13684c89fa7d83dd"
+  data: "0x7cf12b90"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "ONLY_GOVERNANCE"
+  says: "another account cannot"
+  for: [justification, notes]
+- id: escape
+  call: "0xfaae2946e846133af314d1df13684c89fa7d83dd"
+  fn: "escape(uint256,uint256,uint256)()"
+  args: ["1", "1", "1"]
+  reverts_with: "ESCAPE_LACKS_PROOF"
+  says: "while frozen, users can leave with a proof of their balance: escape refuses this call only for lack of one"
+  for: [justification, notes]
+- id: admin-adds
+  source: "0x23bf3dcc14680162b7f5355aabb56d31823c946e"
+  file: "starkware/solidity/committee/FinalizableCommittee.sol"
+  lines: [39, 51]
+  has: "function addCommitteeMemeber(address newMember) external notFinalized onlyAdmin {"
+  says: "until it is finalized, an admin can add members and raise the threshold"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -87,7 +133,7 @@ related: []
 
 ## What happens
 
-This committee registers a state-update fact once enough members sign the claim hash with ECDSA. A quantum attacker who derives members' keys could forge a quorum and, with the operator key, get a state accepted whose data nobody holds.
+This committee registers a state-update fact once enough members sign the claim hash with ECDSA. A quantum attacker who derives members' keys could forge a quorum and, with the operator key, get a state accepted whose data nobody holds. The exchange is frozen today.
 
 ## Evidence
 
@@ -98,7 +144,7 @@ This committee registers a state-update fact once enough members sign the claim 
 
 ### Mechanism
 
-Committee.verifyAvailabilityProof(claimHash, availabilityProofs) (Committee.sol lines 61-85) checks the proof length (line 66), then loops proofIdx < signaturesRequired (line 72), reading 65-byte r, s, v (lines 73-75) and calling ecrecover(claimHash, v, r, s) (line 77). Each recovered address must satisfy isMember (line 80) and be strictly increasing (line 81). It then calls registerFact(claimHash) (line 84). StarkPerpetual's operator-only updateState requires this fact from a registered availability verifier together with a STARK fact, so forged attestations cannot create an invalid state but could enable data withholding that blocks escape-hatch withdrawals. FinalizableCommittee lets the admin add members and raise the threshold until finalized (lines 39-51). Kev's on-chain reads show StarkPerpetual is frozen, so updateState reverts and the path is dormant.
+Committee.verifyAvailabilityProof(claimHash, availabilityProofs) (Committee.sol lines 61-85) checks the proof length (line 66), then loops proofIdx < signaturesRequired (line 72), reading 65-byte r, s, v (lines 73-75) and calling ecrecover(claimHash, v, r, s) (line 77). Each recovered address must satisfy isMember (line 80) and be strictly increasing (line 81). It then calls registerFact(claimHash) (line 84). StarkPerpetual's operator-only updateState requires this fact from a registered availability verifier together with a STARK fact, so forged attestations cannot create an invalid state but could enable data withholding that blocks escape-hatch withdrawals. FinalizableCommittee lets the admin add members and raise the threshold until finalized (lines 39-51). StarkPerpetual is frozen, and updateState reverts (frozen, no-update).
 
 ### Checks
 
@@ -110,3 +156,4 @@ Committee.verifyAvailabilityProof(claimHash, availabilityProofs) (Committee.sol 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: LOW kept under the closed-path ruling (#5908): the exchange is frozen, only edgeX's governor can call unFreeze, and users leave with escape, which needs no committee. The exchange was not checked on the card before.

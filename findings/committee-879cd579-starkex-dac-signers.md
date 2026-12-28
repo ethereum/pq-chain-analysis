@@ -4,8 +4,7 @@ format: 2
 title: Sorare StarkEx committee takes ECDSA attestations a quantum attacker can forge
 status: confirmed
 severity: LOW
-justification: Forged quorum plus operator key could hide batch data; LOW as exchange is frozen; Sorare's governor
-  can swap verifier
+justification: "The exchange is frozen and refuses state updates; only Sorare's governor can unfreeze it, and users exit by escape."
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
@@ -67,6 +66,46 @@ checks:
   for:
   - action
   - evidence-2
+- id: verifier-of
+  call: "0xf5c9f957705bea56a7e806943f98f7777b995826"
+  fn: "getRegisteredAvailabilityVerifiers()(address[])"
+  is: ["0x879cd57975d596004863d30c59d579ef78bbbe32"]
+  says: "Sorare's exchange takes its data attestations from this committee"
+  for: [what, notes]
+- id: frozen
+  call: "0xf5c9f957705bea56a7e806943f98f7777b995826"
+  fn: "isFrozen()(bool)"
+  is: true
+  says: "the exchange is frozen"
+  for: [what, justification, notes]
+- id: no-update
+  call: "0xf5c9f957705bea56a7e806943f98f7777b995826"
+  fn: "updateState(uint256[],uint256[])()"
+  args: [[], []]
+  reverts_with: "STATE_IS_FROZEN"
+  says: "a frozen exchange refuses every state update"
+  for: [justification, what, notes]
+- id: unfreeze-gov
+  call: "0xf5c9f957705bea56a7e806943f98f7777b995826"
+  data: "0x7cf12b90"
+  from: "0x3f48bb68d7dd30f907dfba8804613bb466a4b31e"
+  is: "0x"
+  says: "the governor can unfreeze the exchange"
+  for: [justification, action, notes]
+- id: unfreeze-stranger
+  call: "0xf5c9f957705bea56a7e806943f98f7777b995826"
+  data: "0x7cf12b90"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "ONLY_GOVERNANCE"
+  says: "another account cannot"
+  for: [justification, notes]
+- id: escape
+  call: "0xf5c9f957705bea56a7e806943f98f7777b995826"
+  fn: "escape(uint256,uint256,uint256,uint256)()"
+  args: ["1", "1", "1", "1"]
+  reverts_with: "ESCAPE_LACKS_PROOF"
+  says: "while frozen, users can leave with a proof of their balance: escape refuses this call only for lack of one"
+  for: [justification, notes]
 sources:
 - study: top-callers-classification
   who: Review10 (source and on-chain review)
@@ -80,7 +119,7 @@ related: []
 
 ## What happens
 
-This committee registers a data availability fact once a quorum of member ECDSA signatures over the claim hash recovers to members. A quantum attacker with member keys could forge that quorum, letting a state with withheld data through and locking users out of exits.
+This committee registers a data availability fact once a quorum of member ECDSA signatures over the claim hash recovers to members. A quantum attacker with member keys could forge that quorum, which could lock users out of exits. The exchange is frozen today.
 
 ## Evidence
 
@@ -91,7 +130,7 @@ This committee registers a data availability fact once a quorum of member ECDSA 
 
 ### Mechanism
 
-verifyAvailabilityProof(claimHash, availabilityProofs) (lines 65-95) checks the proof length, then for each of signaturesRequired 65-byte (r,s,v) entries calls ecrecover(claimHash, v, r, s) at line 82, requires isMember[recovered] (line 90) and strictly increasing addresses (line 91), then registerFact(claimHash) (line 94). Members and threshold are set in the constructor (lines 32-43); there are no admin functions. The StarkExchange's operator-only updateState requires this fact alongside the STARK fact, so forging needs member keys and the operator key and can only withhold data, not prove a false state. The exchange is frozen, so no update can currently use attestations.
+verifyAvailabilityProof(claimHash, availabilityProofs) (lines 65-95) checks the proof length, then for each of signaturesRequired 65-byte (r,s,v) entries calls ecrecover(claimHash, v, r, s) at line 82, requires isMember[recovered] (line 90) and strictly increasing addresses (line 91), then registerFact(claimHash) (line 94). Members and threshold are set in the constructor (lines 32-43); there are no admin functions. The StarkExchange's operator-only updateState requires this fact alongside the STARK fact, so forging needs member keys and the operator key and can only withhold data, not prove a false state. The exchange is frozen, and updateState reverts (frozen, no-update).
 
 ### Checks
 
@@ -104,3 +143,4 @@ verifyAvailabilityProof(claimHash, availabilityProofs) (lines 65-95) checks the 
 
 - 2026-11-17: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: LOW kept under the closed-path ruling (#5908): the exchange is frozen, only Sorare's governor can call unFreeze, and users leave with escape, which needs no committee. The exchange was not checked on the card before.

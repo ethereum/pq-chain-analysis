@@ -4,8 +4,7 @@ format: 2
 title: Manta finality registry accepts BN254 quorums a quantum attacker could forge
 status: confirmed
 severity: LOW
-justification: BN254 BLS falls to a quantum attacker; LOW because the oracle it feeds is read by no portal and nothing
-  is held.
+justification: "Manta's portal does not read the oracle this registry feeds; only that portal's admin Safe can change it, by an upgrade."
 category: classical-exposure
 pattern: PQ-6
 study: top-callers-classification
@@ -109,6 +108,48 @@ checks:
   is: "0x60069632546c9a08eff2da1e5d64cce33eefc9ad807755f8bc417888483f0dcb"
   says: "so does the code of the contract the source lines are read at: the same code but for that"
   for: [action, evidence-1, evidence-2, evidence-3, justification, what]
+- id: manager-oracle
+  call: "0x3df6605c93fc786773900d19239a4508d0ab6bb9"
+  fn: "l2OutputOracle()(address)"
+  is: "0x9dac8be6248a704d6b9a70ca124a2b125f2acf18"
+  says: "the finality manager that uses this registry calls another oracle, 0x9dac8be6"
+  for: [justification, notes]
+- id: portal-oracle
+  call: "0x9168765ee952de7c6f8fc6fad5ec209b960b7622"
+  fn: "L2_ORACLE()(address)"
+  is: "0x30c789674ad3b458886bbc9abf42eee19ea05c1d"
+  says: "Manta Pacific's portal reads withdrawals from oracle 0x30c78967"
+  for: [what, justification, notes]
+- id: oracle-impl
+  storage: "0x30c789674ad3b458886bbc9abf42eee19ea05c1d"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000c9e9b111c5a14c0c75ef753e26ea5d4d7d2610fe"
+  says: "the implementation behind that oracle"
+  for: [justification, notes]
+- id: no-hook
+  selector: "0xc9e9b111c5a14c0c75ef753e26ea5d4d7d2610fe"
+  fn: "proposalChangeFinalizationPeriodSeconds(bytes32,uint256)"
+  absent: true
+  says: "the oracle the portal reads has no function to shorten a withdrawal window"
+  for: [justification, action, notes]
+- id: portal-admin
+  storage: "0x9168765ee952de7c6f8fc6fad5ec209b960b7622"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x000000000000000000000000a2dca85bb892de55d8b262d1806114733106e8d1"
+  says: "the portal's proxy admin, which alone can upgrade it"
+  for: [justification, notes]
+- id: portal-admin-owner
+  call: "0xa2dca85bb892de55d8b262d1806114733106e8d1"
+  fn: "owner()(address)"
+  is: "0x3c46c05c2eba8edd0b0f0c8b1d2fbf9fc53ea01e"
+  says: "the owner of that proxy admin is the Safe 0x3c46c05c"
+  for: [justification, notes]
+- id: oracle-admin-safe
+  call: "0x3c46c05c2eba8edd0b0f0c8b1d2fbf9fc53ea01e"
+  fn: "getThreshold()(uint256)"
+  is: 5
+  says: "that Safe needs 5 signatures"
+  for: [justification, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -146,7 +187,7 @@ related: []
 
 ## What happens
 
-This registry holds Manta finality operators' BN254 BLS keys and accepts a quorum signature when a pairing check passes. A quantum attacker who recovers operator secret keys from their public keys can forge a passing quorum for any message.
+This registry holds Manta finality operators' BN254 BLS keys and accepts a quorum signature when a pairing check passes. A quantum attacker who recovers operator secret keys from their public keys can forge a quorum. Manta's portal does not read the oracle that would act on it.
 
 ## Evidence
 
@@ -158,13 +199,12 @@ This registry holds Manta finality operators' BN254 BLS keys and accepts a quoru
 
 ### Mechanism
 
-checkSignatures (BLSApkRegistry.sol lines 128-158) builds signerApk from currentApk minus non-signer keys (line 142). It then calls trySignatureAndApkVerification (line 165), which calls BN254.safePairing (line 178; precompile 8 at BN254.sol line 236), and requires signatureIsValid (line 150). Keys are registered via registerBLSPublicKey with a pairing proof of possession (line 110). Per the finding, FinalityRelayerManager 0x3df6605c calls checkSignatures and then shortens the finalization period of L2OutputOracle 0x9dac8be6. Manta Pacific's portal reads oracle 0x30c78967, so a forged quorum shortens no live withdrawal window. Last activity 2025-08-28; the registry holds nothing. It is upgradeable by owner EOA 0x4e3321e3 via ProxyAdmin 0xcfd3871e.
+checkSignatures (BLSApkRegistry.sol lines 128-158) builds signerApk from currentApk minus non-signer keys (line 142). It then calls trySignatureAndApkVerification (line 165), which calls BN254.safePairing (line 178; precompile 8 at BN254.sol line 236), and requires signatureIsValid (line 150). Keys are registered via registerBLSPublicKey with a pairing proof of possession (line 110). FinalityRelayerManager 0x3df6605c calls checkSignatures and then shortens the finalization period of L2OutputOracle 0x9dac8be6. Manta Pacific's portal reads oracle 0x30c78967, so a forged quorum shortens no live withdrawal window.
 
 ### Checks
 
 - Etherscan shows source for 0x2423a4a6e9020fec543e46f27fcb1806a569d002 only as a Similar Match of 0x59a6f1539fc71d340e3e9efa92e85509722b7259, which is verified. The two codes are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: No funds held by the registry
 - Ruled out: Target oracle is not read by Manta Pacific's portal
 
 ### History
@@ -172,3 +212,4 @@ checkSignatures (BLSApkRegistry.sol lines 128-158) builds signerApk from current
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-27: code facts corrected (#5760): the implementation has no verified source of its own. Nothing else changes.
+- 2026-12-28: LOW kept under the closed-path ruling (#5908): Manta Pacific's portal reads another oracle, which has no hook for the quorum; only its proxy admin's Safe can change that, and withdrawals do not wait for this registry. The old reason cited what it holds; portal, oracle and admin are now checked.

@@ -1,10 +1,10 @@
 ---
 id: tokenvestinglinear-16b68e1c-vesting-signer
 format: 2
-title: Vesting copy's signed wallet redirect is dormant until its owner sets a signer
+title: "Vesting copy blocks Solana-listed buyers, or trusts one ECDSA signer"
 status: confirmed
-severity: LOW
-justification: No key stands behind the stored signer, so nothing can be forged; the owner's Safe could reopen it with an ECDSA key.
+severity: MEDIUM
+justification: "With no usable signer, buyers listed by a Solana address cannot claim; any signer its owner sets is one ECDSA key."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Keep the placeholder signer; if redirects are needed, redeploy with a post-quantum check rather than store an ECDSA key.
+action: "Give buyers listed by a Solana address a new contract whose approvals are checked with a post-quantum signature."
 evidence_level: source
 checks:
 - id: find
@@ -208,6 +208,26 @@ checks:
   has: "8ad58cce02c62765a6211cccf9a86d67c02bcb2a"
   says: "the deployer pushed the pool's whole funding, 10,000,000 PORTAL, in 258 blocks after deployment"
   for: [notes]
+- id: sol-users
+  source: "0x16b68e1c5d3b9b3028978d96e106d3a5c3b42093"
+  file: "src/TokenVestingLinear.sol"
+  line: 285
+  has: "(SOL users or ETH users who desire to use another address"
+  says: "the source sends buyers listed by a Solana address through the signer's approval"
+  for: [what, justification, action, notes]
+- id: eth-only
+  source: "0x16b68e1c5d3b9b3028978d96e106d3a5c3b42093"
+  file: "src/TokenVestingLinear.sol"
+  lines: [300, 302]
+  has: "isValidEthereumAddress(userSchedule.user)"
+  says: "without an approval, only a schedule listed by an Ethereum address can be claimed"
+  for: [justification, notes]
+- id: no-upgrade
+  selector: "0x16b68e1c5d3b9b3028978d96e106d3a5c3b42093"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the code has no upgrade function"
+  for: [justification, action, notes]
 sources:
 - who: "skylenet:T-01a28275-d602-7285-b849-d9216feca6ba, GLM"
   date: 2026-12-17
@@ -227,7 +247,7 @@ related:
 
 ## What happens
 
-Users activate a Merkle-listed vesting schedule; it goes to another wallet only with an ECDSA approval from the stored signer. That signer is the placeholder 0x01, whose key nobody has, so no approval can be made today. If the owner stores a real key, a quantum attacker could forge it.
+A buyer listed by a Solana address, or one who wants another wallet, needs an ECDSA approval from the stored signer. That signer is the placeholder 0x01, so no approval passes today and those buyers cannot claim. If the owner stores a real key, a quantum attacker could forge it.
 
 ## Evidence
 
@@ -239,15 +259,13 @@ Users activate a Merkle-listed vesting schedule; it goes to another wallet only 
 
 ### Mechanism
 
-Same source as the main deployment 0x8657f374: activateVesting (lines 110-117) checks the UserSchedule against this copy's own Merkle root, then _findRecepientWallet (295-313) returns the caller's address or the schedule's own Ethereum address, or any other wallet when _validateSignature (322-328) recovers signerAddress over (user id, wallet) with ECDSA. _seedUser (214-228) refuses a user id already mapped to a wallet (UserIdAlreadyInUse), so an activated schedule cannot be redirected this way; the override call that pre-sets the id's mapping shows the revert. releaseTokens (123-138) pays the vested part to the wallet holding the schedule. The copy was deployed with signer 0x01, which passes the constructor's non-zero check; 0x01 is a precompile address with no known key, so no signature recovers to it, classically or with a quantum computer. The signed redirect is dormant. It reopens if the owner, a 3-of-5 Safe 1.3.0, calls setSignerAddress (163, onlyOwner) with a real key (the same call from another account reverts); that key would then be forgeable and unactivated schedules redirectable (impact funds-loss). Rated LOW (step 3): nothing can be taken through the check today, and one known operator changing a setting reopens it.
+Same source as the main deployment 0x8657f374: activateVesting (lines 110-117) checks the UserSchedule against this copy's own Merkle root, then _findRecepientWallet (295-313) returns the caller's address or the schedule's own Ethereum address, or any other wallet when _validateSignature (322-328) recovers signerAddress over (user id, wallet) with ECDSA. _seedUser (214-228) refuses a user id already mapped to a wallet (UserIdAlreadyInUse), so an activated schedule cannot be redirected this way. releaseTokens (123-138) pays the vested part to the wallet holding the schedule. The copy was deployed with signer 0x01, which passes the constructor's non-zero check; 0x01 is a precompile address with no known key. The signed redirect is dormant. It reopens if the owner, a 3-of-5 Safe 1.3.0, calls setSignerAddress (163, onlyOwner) with a real key (the same call from another account reverts); that key would then be forgeable and unactivated schedules redirectable (impact funds-loss). A schedule listed by a Solana address has no other way out: _findRecepientWallet pays without an approval only for an Ethereum address. Keeping the signer unset strands those buyers, so the path is rated as if open (census on #5908, 2026-12-28): the owner can only store another ECDSA signer and the code cannot change, so the fix is a new deployment, as for 0x8657f374. How many listed buyers use a Solana address is not readable on chain.
 
 ### Checks
 
 - Signature path exercised by eth_call at block 26,641,000 with the contract's own runtime code, its two copies of the immutable root replaced by the leaf of a test schedule (user 0x11..11, a Solana-style id; allocation 1e18; start 1, end 2; 0 per cent; empty proof) and recipient 0x…dEaD, approved by a fresh test key 0xf39fd6e5…2266. Unmodified code refuses the call at the Merkle check (InvalidDataPassed); with the test root and signer 0x01 it reverts InvalidSignaturePassed; with slot 3 set to the test key it succeeds.
 - eth_getCode at block 26,641,000: 5,510 bytes; EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; no DELEGATECALL and no upgrade selector: not upgradeable.
-- Code hash 0xe3c14b35…c415 here, 0xc04df515…7ea6 at 0x8657f374: the 5,510-byte codes differ at the two embedded roots (bytes 670-701 and 2,191-2,222), each code embedding its own root, so this address is not a copy of that card's code and keeps its own card.
 - Holdings: 0 ETH and 947,086.41148 PORTAL, a token with no on-chain price here, so value.usd reads 0 and whose stays empty. One deposit of 10,000,000 PORTAL from the deployer funded the contract 258 blocks after deployment.
-- How many Merkle leaves are not yet activated is not readable on chain.
 - Ruled out: an ERC-1271 or other scheme on the approval; ECDSA only.
 
 ### History
@@ -255,3 +273,4 @@ Same source as the main deployment 0x8657f374: activateVesting (lines 110-117) c
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26641000.
 - 2026-12-17: judgment written for task #3245 by skylenet's agent (GLM).
 - 2026-12-17: confirmed for #3343 by parithosh:01a25a43-beea. Re-rated MEDIUM to LOW (step 3): the stored signer 0x01 has no key, so the redirect is dormant until the owner stores one; whose emptied as value.usd is 0.
+- 2026-12-28: LOW to MEDIUM (#5908), step 3: the closed path strands buyers listed by a Solana address, so it is rated as if open, like the main deployment's card.

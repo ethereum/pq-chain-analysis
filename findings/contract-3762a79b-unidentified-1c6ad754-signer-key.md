@@ -4,7 +4,7 @@ format: 2
 title: Paused LiquidityBank trusts one ECDSA verifying signer its owner can replace
 status: candidate
 severity: LOW
-justification: 'LOW: the live owner keeps it paused and can replace the verifying signer by one call.'
+justification: "Paused, and only its owner can unpause it; whether the pause leaves anybody without their money is an open question."
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -111,6 +111,28 @@ checks:
   says: the contract holds no ETH
   for:
   - what
+- id: usdc-out
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3762a79b34dfb6774cfd45dbf5fd9a2780873783"]
+  is: 0
+  says: "it holds no USDC at the block"
+  for: [justification, notes]
+- id: usdt-out
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3762a79b34dfb6774cfd45dbf5fd9a2780873783"]
+  is: 0
+  says: "it holds no USDT at the block"
+  for: [justification, notes]
+- id: usdc-in
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3762a79b34dfb6774cfd45dbf5fd9a2780873783"]
+  is: 20000000
+  at: 26153952
+  says: "while already paused it still held 20 USDC, which was then withdrawn, so the pause does not stop withdrawals"
+  for: [justification, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -182,9 +204,11 @@ The proxy delegates to unverified implementation 0xab8a2cfc. The decompiled code
 
 ### Questions
 
+- Does the pause strand a user, for example one owed tokens or with an order open? If so, the card is rated as if open: MEDIUM, because a new signer is one more ECDSA key and the fix is an upgrade.
 - Which selector performs the recovery and what exactly a signed order releases: the implementation is unverified.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: read under the closed-path ruling (#5908): the pause and its owner are checked, and no USDC or USDT is left inside; whether anybody is owed something is a question, so it stays a candidate.

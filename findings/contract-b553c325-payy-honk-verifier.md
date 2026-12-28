@@ -4,7 +4,7 @@ format: 2
 title: Payy's retired Honk verifier can be re-enabled by the rollup's owner Safe
 status: candidate
 severity: LOW
-justification: 'Dormant: the owner Safe alone can re-enable it, and it can keep it off or replace it by a setting.'
+justification: "The rollup removed this verifier; only its owner Safe can add it back (addZkVerifier), and another one serves users."
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -293,3 +293,4 @@ RollupV1 (proxy 0x367c1eaf, implementation 0x7d8837b5) verifyRollup is onlyProve
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: LOW kept under the closed-path ruling (#5908): the rollup refuses a verifier it does not list, only its owner Safe can list one, and 0x14dacd53 proves its blocks, so nobody is stranded. Reason line reworded.

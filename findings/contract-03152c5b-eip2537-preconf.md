@@ -4,7 +4,7 @@ format: 2
 title: Idle Wrapped Gonka bridge copies trust a BLS group key with no renewal
 status: confirmed
 severity: LOW
-justification: 'Ten copies sit in state 0 with no supply; a recovered group key mints on restart. The owner can restore them.'
+justification: "Out of operation, the bridge refuses every mint and withdrawal; only its owner can start it, and it has no tokens out."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -83,6 +83,32 @@ checks:
   is: '0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000d5772617070656420476f6e6b6100000000000000000000000000000000000000'
   says: the token is named Wrapped Gonka
   for: [name, notes]
+- id: mint-refused
+  call: "0x03152c5ba93572415d3f59394802c6e1edcc3e59"
+  data: "0xb7c9e84a0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111110000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "0x2745ed2e"
+  says: "in state 0 a mint is refused before its signature is read"
+  for: [justification, what, notes]
+- id: owner-start
+  call: "0x03152c5ba93572415d3f59394802c6e1edcc3e59"
+  data: "0xa90f5cc5"
+  from: "0xce8cad52e9787b13ba41c92ad7e8dcc5921866b4"
+  reverts_with: "0x89555472"
+  says: "the owner passes the caller check of resetToNormalOperation, which then asks for a group key first"
+  for: [justification, action, notes]
+- id: stranger-start
+  call: "0x03152c5ba93572415d3f59394802c6e1edcc3e59"
+  data: "0xa90f5cc5"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "caller is not the owner"
+  says: "another account cannot start it"
+  for: [justification, notes]
+- id: withdraw-refused
+  call: "0x03152c5ba93572415d3f59394802c6e1edcc3e59"
+  data: "0x70a1f3e900000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001111111111111111111111111111111111111111111111111111111111111111100000000000000000000000022222222222222222222222222222222222222220000000000000000000000002222222222222222222222222222222222222222000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "0x2745ed2e"
+  says: "in state 0 a withdrawal is refused too"
+  for: [justification, notes]
 sources:
 - who: "skylenet:T-01a27d0b-3716-73e5-a3da-fda4420b6c14"
   date: 2026-12-16
@@ -126,3 +152,4 @@ The code carries the same signed paths as the filed earlier WGNK bridge (contrac
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26438999; filed as a candidate, LOW (dormant: state 0, no supply, restartable by the owner).
 - 2026-12-16: confirmed (parithosh:01a25f3a-cd7a, Zhipu (GLM)): every check re-run at block 26438999; pattern (PQ-6) and LOW rating re-judged against the classical-exposure rubric. The two questions closed as not affecting the claims: which copy the team considers current does not change this card (it covers this address; the census names the ten), and the state enum's meaning would only refine the prose — dormancy is what the rating rests on, and state 0 and supply 0 are read live at the block and at head.
+- 2026-12-28: LOW kept under the closed-path ruling (#5908): state 0 refuses every mint, only the owner can start the bridge, and with no supply nobody is stranded. Mint and restart are now checked by calls, and the reason line is reworded.

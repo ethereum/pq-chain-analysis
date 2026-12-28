@@ -4,7 +4,7 @@ format: 2
 title: Stargate METIS pool pays out on forgeable signatures once its owner wires it
 status: confirmed
 severity: LOW
-justification: No asset id routes to it, so nothing is released today; its owner can register it, and forged DVN keys would then pay.
+justification: "No asset id routes messages here; only Stargate's multisig can add one (setAssetId), and providers can still redeem."
 category: quantum-exposure
 pattern: PQ-5
 study: null
@@ -54,9 +54,7 @@ checks:
   - '0xcdafb1b2db43f366e48e6f614b8dccbfeefeecd3'
   is: 0
   says: the messaging contract holds no asset id for this pool, so no delivery reaches it
-  for:
-  - what
-  - notes
+  for: [what, justification, notes]
 - id: asset-map
   source: '0x6d6620efa72948c5f68a3c8646d58c00d3f4a980'
   file: src/messaging/MessagingBase.sol
@@ -308,6 +306,13 @@ checks:
   says: the contract is Stargate's pool
   for:
   - project
+- id: redeem
+  source: "0xcdafb1b2db43f366e48e6f614b8dccbfeefeecd3"
+  file: "src/StargatePool.sol"
+  line: 77
+  has: "function redeem(uint256 _amountLD, address _receiver) external nonReentrantAndNotPaused"
+  says: "liquidity providers can still redeem their METIS by their own call while the pool has no route"
+  for: [justification, notes]
 sources:
 - who: skylenet:T-01a272cc-49fd-74be-8a92-45e72cde7011
   date: 2026-12-14
@@ -365,15 +370,13 @@ verify post-quantum signatures needs those DVNs to exist first: LOW while no ass
 - eth_getCode at block 26,625,004: 22,709 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,625,004: 0xbe634b030feaab661300667eaf82510a3a025413
 - Sourcify/Blockscout/Routescan for 0xcdafb1b2db43f366e48e6f614b8dccbfeefeecd3: verified, name StargatePool
-- value at block 26,625,004: 0.00 ETH + 0 priced tokens = $0; the pool holds 8.7135 METIS and tracks 8.7080 METIS
 - the DVN config read here is the messaging contract's, not the pool's: the pool pays whoever TokenMessaging names
 - the pool's status is 1 at the block (status); TokenMessaging has no pause of its own
-- value.usd counts only the tokens tools/tokens.json prices, and none prices METIS
 
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26625004; judgment written for issue #2504.
 - 2026-12-14: second reading for #2533 (casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73): path, caps, DVN configs and owner re-read; 'at block' dropped from Evidence.
 - 2026-12-14: re-rated MEDIUM to LOW at rubric step 3 (nothing passes today; the owner can reopen it via setAssetId), as for dormant myoftadapter-801642b6 and oftlockboxbridge-e0d147f2.
+- 2026-12-28: LOW kept under the closed-path ruling (#5908): no route, only Stargate's multisig can add one, and providers redeem on this chain, which is now checked. Reason line reworded.
