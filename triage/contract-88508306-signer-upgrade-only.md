@@ -182,7 +182,7 @@ What forged prices take: with test keys as signers, ETH, wstETH or DAI prices fr
 - Sourcify and Etherscan for 0x1b6be564b8d34285ad61914b2783f44f4bb0cb4c: not verified
 - value at block 26,726,400: 0.00 ETH + 0 priced tokens = $0
 - The strategy 0xf9dba61260527724d567abbab573e751bf26cc7c has the same five signers and its own entry in fixed/ (contract-f9dba612-signer-upgrade-only), from before the third-party rule.
-- The vault holds nothing itself; three holders had 227.6 shares, last used by a deposit at block 26,724,137.
+- The vault holds nothing itself; three holders had 227.6 shares at the block.
 
 ### History
 
