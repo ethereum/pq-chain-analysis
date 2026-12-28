@@ -2,7 +2,7 @@
 id: bettinardi-8f263869-fixed-signer
 format: 2
 title: 'Bettinardi: the fixed signer must not take real code if the mint reopens'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -196,12 +196,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim settles from the re-run checks: the signed mint is sold out (totalSupply 777 at max_nft 777) with the sale flag on, and the owner without code can raise the cap with setMaxSupply, so the path is dormant, not closed."
   claims: "d267c43791834136a8dc0104ca3860d7d2383882e388b82a2262727f712687b1"
-- who: "CPerezz:census-01a28342-StampF, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Signed mint closed by the 777 cap (a guard); only the owner's setMaxSupply reopens it; nothing is held behind the signature"
-  claims: "2d8b80a80e4a0a92ab8679ceb92c2ce24e50101bf2c0ca9e1e8ebf73ab7150b5"
 related: []
 ---
 

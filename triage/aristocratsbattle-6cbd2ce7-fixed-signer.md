@@ -2,7 +2,7 @@
 id: aristocratsbattle-6cbd2ce7-fixed-signer
 format: 2
 title: 'AristocratsBattle: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the signed mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -169,12 +169,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(isFreeMintActive, \"Free mint is not active\");') that fails at the block ( fn: 'isFreeMintActive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function toggleFreeMintStatus() external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "b037b6fea10f73c2cf7269af03cc4a3244ef1131075c13e7663898af55cd824a"
-- who: "CPerezz:census-01a28342-StampD, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: the signed free mint stops (dormant, owner can reopen); nothing is held; signer is a constant (0xda0c, no code), so third-party holds."
-  claims: "d854f36122767a3786cc161eee237019cc25d7ce6a542b94da6a3352a90baeb5"
 related: []
 ---
 

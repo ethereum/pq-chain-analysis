@@ -2,7 +2,7 @@
 id: bullsht-4246ccdc-fixed-signer
 format: 2
 title: 'Bullsht: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -181,12 +181,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: supply 6969 = collectionSize so saleMint cap fails (Bullsht.sol:63); live owner can raise it via setCollectionSize (line 196); signer fixed at line 47, no other write"
   claims: "a14077a7676dbc16f8da434eff1ee63416b66a4a70a34ae67d96d9e2a835fb93"
-- who: "CPerezz:census-01a28342-ConfirmA, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All 15 checks re-ran ok; a refused mint on a fixed signer, nothing held. The sale is shut by the reached cap, which the owner can raise, so it is rated as open: INFORMATIONAL holds."
-  claims: "edd4483d71d2ca43315f13f5c1c9fb77a480ae86d835590bb087c6c1291fecc2"
 related: []
 ---
 

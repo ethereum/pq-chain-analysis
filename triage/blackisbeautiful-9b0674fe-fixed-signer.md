@@ -2,7 +2,7 @@
 id: blackisbeautiful-9b0674fe-fixed-signer
 format: 2
 title: 'BlackIsBeautiful: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the signed mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -249,12 +249,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim re-ran ok: both signed mints sit behind disabled sales and the full 1000-token cap, and the enable-setters plus setMaxSupply or setReserved (onlyOwner, live owner) reopen both"
   claims: "317d95a625df7a30c2db828e64143efaaf3785993dc0cc7c0d2054ca8d3b1f64"
-- who: "CPerezz:census-01a28342-StampG, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Constant signer, no 1271 path; the signed mints are off and sold out, and a refused mint holds nothing. Reopen route by the plain owner is checked."
-  claims: "2970937a4920478c9d54d9dcdef09aa47c37c6e70dcb600ea39613b0ce2271a4"
 related: []
 ---
 

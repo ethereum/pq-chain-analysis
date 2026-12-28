@@ -2,7 +2,7 @@
 id: censored-9a1de2bd-fixed-signer
 format: 2
 title: 'Censored: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the allowlist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -138,12 +138,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(mintStatus == MintStatus.AllowList && !paused, \"s\");') that fails at the block ( fn: 'mintStatus()(uint8)'  is: 2 ); the owner, an account without code, can reopen it ('function changeMintStatus(MintStatus _status) external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "31a5cd4f31d81fc7046fe9764308d5355b6b28017c4f6be81829f86e21ed58ae"
-- who: "CPerezz:census-01a28342-StampA, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The allowlist mint is a refused act, path dormant behind an owner-only switch the card states; ETH leaves by owner withdraw; the signer is fixed at deployment; all 10 checks pass."
-  claims: "3801fb4ceee04b3f20245e7feba00d4853d2cdbb24979096a278442f5295e0ac"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: chronixgenesis-1c196d4f-fixed-signer
 format: 2
 title: 'ChronixGenesis: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -157,12 +157,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(onlyWhitelisted && saleIsActive, \"Not started\");') that fails at the block ( fn: 'onlyWhitelisted()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setWhitelist(bool _state) public onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "14f52cf78edba42260918cbb861be2ba7c343bfab5f0628956937621969cd1b3"
-- who: "CPerezz:census-01a28342-StampE, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Signed whitelist claim is a mint (_safeMint); sale proceeds go to fixed team accounts, no deposits held; signer written once at deployment; owner can only toggle the guard."
-  claims: "a1afea0947e68d643c29cc56e6349a207700f083b6569191d5d4a6d34f39a677"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: aic-b78f1a96-fixed-signer
 format: 2
 title: 'AIC: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the signed mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -138,12 +138,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(mintLive, \"MINT_CLOSED\");') that fails at the block ( fn: 'mintLive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function toggleMintStatus() external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "79c5294e5b205aea71cc3735eab66b60e3338baf75786e9928150c31d4ef8209"
-- who: "CPerezz:census-01a28342-StampE, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Closed signed mint, nobody's funds behind it; signer written only at deployment, no direct replacement; guard, owner and who-sends checks back the refused mint."
-  claims: "4dd67d71f17f75ecf35c6317498091c45612ede3e3a4fd01fbfcc38c1690774d"
 related: []
 ---
 

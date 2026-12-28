@@ -2,7 +2,7 @@
 id: aries-0c6e6679-fixed-signer
 format: 2
 title: 'ARIES: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the sale or auction mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -178,12 +178,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(_isSaleActive, \"Sale must be active to mint AriesHots\");') that fails at the block ( fn: '_isSaleActive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function flipSaleActive() public onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "db0ad32a8a7af23ba0381c0046ac665c7ccabb9c3eab72d73a956e97a18e115c"
-- who: "CPerezz:census-01a28342-StampB, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Signer constant in source tied to 0x39a2 (codeless); sale and auction mints only; no funds behind the signature; unfixed third-party holds; all checks ok"
-  claims: "f37ae009278a609af9ac619f5da59973b021ca7877623255ba637eb6777a41f9"
 related: []
 ---
 
