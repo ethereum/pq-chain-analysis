@@ -286,6 +286,7 @@ The address is an InitializableProductProxy: its fallback delegates to _implemen
 - Whose is the pool's WETH and TLA (value.whose)? Every LP token (22,360,679,774,997,896,964,091) is held by 0x000000000000000000000000000000000000dEaD at the block, so no live holder can redeem it; the reader should decide between users (traders' liquidity) and another reading.
 
 ### History
+- 2026-12-28: filed in fixed/, not triage/: PQ-19 is fixed by vouch, since the permit is the holder's own and nobody else loses (skylenet's reading on #6184; the census).
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-27: reviewed again and rewritten from checks that were re-run.

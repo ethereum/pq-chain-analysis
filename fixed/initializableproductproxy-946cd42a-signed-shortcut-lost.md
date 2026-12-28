@@ -200,6 +200,7 @@ The proxy stores its factory and the name 'Put' in two fixed slots and delegates
 - Ruled out: an implementation never used alone: this address is a proxy the factory created, read through its own slots.
 
 ### History
+- 2026-12-28: filed in fixed/, not triage/: PQ-19 is fixed by vouch, since the permit is the holder's own and nobody else loses (skylenet's reading on #6184; the census).
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
