@@ -131,6 +131,12 @@ reviews:
   note: 're-rated: Unverified eNAT Wrapped: both wrap functions share one routine that checks the signature against
     a constant operator, with no ERC-1271 route and no setter; a real wrap replayed fails with code at the operator
     and passes with a delegation: a migration notice. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Holders bring the key's signature and lose the wrap; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "c9420da61d6db68e7a38ea3ea1d72c6e4b8d16f377a186f48c184b200cac1a3d"
 related: []
 ---
 

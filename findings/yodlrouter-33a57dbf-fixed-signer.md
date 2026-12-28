@@ -100,7 +100,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Payers bring the key's signature and lose a payment at an outside rate; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "b64190fc326be6afa4dfc6f1fb0cb062b71f51e293d34ecbf1600803cf3281ff"
 related: []
 ---
 

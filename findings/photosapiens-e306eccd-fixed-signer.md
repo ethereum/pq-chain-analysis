@@ -171,6 +171,12 @@ reviews:
     whitelist signer while the admin''s whitelist window is open; no setter, no ERC-1271: liveness. The admin''s
     transferBalance pays a Safe by a 2,300-gas transfer (an access-list transaction still works today; not an EIP-8151
     effect). Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Minters bring the key's signature and lose the mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "e174c1d976fdab73fe4cee8cfa30e0c7e0f47aee4834d7cda5b7342a01737a81"
 related: []
 ---
 

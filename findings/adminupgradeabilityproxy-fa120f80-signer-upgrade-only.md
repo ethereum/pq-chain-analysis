@@ -182,6 +182,12 @@ reviews:
   note: 're-rated: Subscription proxy: new subscriptions, plan changes and extensions need a ticket signed by the
     ticket signer set once at setup; unsubscribe and withdraw need none. That signer is also the proxy admin and
     can upgrade before migrating. Re-rated HIGH to INFORMATIONAL, PQ-17, liveness. Refuter agreed with no objection.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Subscribers bring the key's signature and lose the new or changed plan; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
+  claims: "7ccc7df6ba63ccc1bbd7318e91b53144aadaffa1e9b70e67c1b9780534ef1049"
 related: []
 ---
 

@@ -211,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified source: claim and purchase recover with ECDSA against _signingAddress, written only in the constructor, no 1271; sold out and claim window shut, reopenable by the live owner. PQ-17 INFORMATIONAL notice fits."
   claims: "2796401e6ed703b68124f26033f7ec3c4f849a043a61a83833db98b3c8ee0f47"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the claim or purchase; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "a02ee9b3f8782a79f008485d15a7d6bda15481dbb86df3798192e0e9595033ff"
 related: []
 ---
 

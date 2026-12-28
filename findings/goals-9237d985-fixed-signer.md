@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: freemint is shut at the block (premintStartTime() read; GOALS.sol:114); the owner can reopen it with setPremintStartTime (line 50); recovery against the signer, no 1271 selector."
   claims: "296adb42ba014bb9800396d4d24181f2db1a46653ec22071cc5439a9898d6563"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the free mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "84c0f4bd436b6efb4ed3cfc69aad5d880a97618be4ac2041a800409f861fec0d"
 related: []
 ---
 

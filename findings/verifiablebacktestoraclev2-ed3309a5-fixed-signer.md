@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ATLAS_SIGNER is a constant (VerifiableBacktestOracleV2.sol:23,124); commit/attest always authenticate via raw ecrecover that reverts on empty result; no setter or ERC-1271 path."
   claims: "b2b4ca94f42271a8b917a55360390189f79d35452bc274a6fb36e03bd556594c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Strategy owners bring the key's signature and lose the signed price; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "dad1d189711f60ed1baab36bbef6d7a82174394ad185aa4d3144d02bdfefcb28"
 related: []
 ---
 

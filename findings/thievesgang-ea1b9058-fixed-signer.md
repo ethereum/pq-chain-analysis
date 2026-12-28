@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: earlyMint needs private_sale (false); owner's flipPrivateSale reopens; signer fixed at line 1171, no writer in source; no 1271"
   claims: "22789733c9d66faa9bac6575465aa24bf8df7ac5612735117d17c12c4308c576"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the early mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "c3a5377c7bd32cb644c7423662a042319bf4d9fac38f038c6de02cc36c17c939"
 related: []
 ---
 

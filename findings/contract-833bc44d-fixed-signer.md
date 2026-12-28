@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the fixed platform signer's all-gas ECDSA compare, the owner-gated withdraw exercised both ways and the signer being code-less are checked at the block"
   claims: "c9b42ddd92e23240ca241c004ccfd5ce4c8065e5457683c491b71b07b7fd3976"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Creators bring the key's signature and lose the fee waiver; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "14bed053315e09e4a7809975b06654b23b0e4148789f1fdf4bae6d7455730d63"
 related: []
 ---
 

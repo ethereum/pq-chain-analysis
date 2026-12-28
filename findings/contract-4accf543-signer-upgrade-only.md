@@ -214,6 +214,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claim recovers via precompile 1 and reverts \"Invalid sign\" unless it matches slot-2 signer; bytecode writes slot 2 only in the initializer (other SSTOREs: slots 3, 4, 7, maps); ProxyAdmin can upgrade"
   claims: "686c0ff39f78f4d37ff21cbcb2121f81deee15029934e66d2d2b75d1b5f2bdff"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the claim; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
+  claims: "2503296c47ade29b276ec2e2d8a4ae80f0adf47198bbd818062b4416b38d92cb"
 related: []
 ---
 

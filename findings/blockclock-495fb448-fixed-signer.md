@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimGift requires ECDSA recover == _allowancesSigner (SignedAllowance.sol:64), set only by the constructor (BlockClock.sol:97); signer = owner, delegated, 247 minted, all checks ok"
   claims: "34fdbb1ada37ae1011d87920eee11d4399b42316fdb479dda6e1aab0c029c806"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Gift holders bring the key's signature and lose the free clock; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "20300b8452f9067bc99592ca1a5535550a08f82433b2334a394dcfdd125c6ed8"
 related: []
 ---
 

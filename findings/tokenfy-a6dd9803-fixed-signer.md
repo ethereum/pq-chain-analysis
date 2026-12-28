@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim needs claimLive (false); owner's setClaimLive reopens; signerAddress set only in constructor (line 73); signer has no code; no 1271"
   claims: "f5a36f663633664440e1420c8a1df14577a86e3b9cc925692b06dba676762843"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the claim; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "4c9233c196668518be3a141e4c466cf1313d630598a95782b5b62ed3e471ef17"
 related: []
 ---
 

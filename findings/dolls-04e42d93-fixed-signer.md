@@ -174,6 +174,12 @@ reviews:
     mint, free tickets after the presale and the owner''s drain need no signature. If the signer''s account takes
     real code only the signed tickets stop. Re-rated MEDIUM to INFORMATIONAL, PQ-17, liveness. Refuter agreed with
     no objection.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Holders bring the key's signature and lose the signed mint or rebuild; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "8eeb02457e6a96e39fba46772f09403c90cfca84fafa31599551f7efcfde3697"
 related: []
 ---
 

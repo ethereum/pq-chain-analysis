@@ -199,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes; one signer set only by a spent initialize gates three signed functions, so only an upgrade replaces it: a PQ-17 notice at INFORMATIONAL."
   claims: "56fe6403cda921f64126bc96a857aa5894488dddea141db643fd28c5c2443161"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the claim or signed buy; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
+  claims: "2ddead3147b45214df2f7a82fadb3717f31174f2c1806a051fb5f30cfdb2ce3f"
 related: []
 ---
 

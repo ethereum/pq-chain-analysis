@@ -270,6 +270,12 @@ reviews:
     account to stay free of code; only the proxy admin 0xad6c739e can replace it, by an upgrade; 0x7781779f can
     sweep the balance with no signature, so nothing locks (liveness). Moved to signer-upgrade-only, INFORMATIONAL
     PQ-17 (candidate). The first refuter''s objections were applied; a second round agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Stakers bring the key's signature and lose the signed payout; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
+  claims: "ba66cc11ea818d81d0a3f881b53bc11c3826bdc20c7c7afe51474a2a15c5105d"
 related: []
 ---
 

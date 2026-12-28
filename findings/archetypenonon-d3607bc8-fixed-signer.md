@@ -195,6 +195,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes on the node, and in the verified source only initialize writes the affiliate signer (no setter, no delegatecall), so the referral path breaks only if that key holder moves the account to code: INFORMATIONAL PQ-17 with liveness impact, as the rules require."
   claims: "f3c1d305f7e82da928ffd15e02dcd629ad1f40ecf7cc409aae68f56e5de17243"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the referral mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "7705edf93727f224a2006a4b9e213d94fec595cc9343bab40e40f29d2926a06e"
 related: []
 ---
 

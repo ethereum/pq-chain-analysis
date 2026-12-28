@@ -138,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require( preSaleOn == true,                         \"PNO\" );') that fails at the block ( fn: 'preSaleOn()(bool)'  is: false ); the owner, an account without code, can reopen it ('function preSaleToggle() external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "004ff98e6d5ce8809b1e0e57e87aa98d03ea88f8e9a904224041611a7fc6e964"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Presale buyers bring the key's signature and lose the presale mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "853469c25192069e502560380121910c935a0be794ed0c2229a426895a811b8a"
 related: []
 ---
 

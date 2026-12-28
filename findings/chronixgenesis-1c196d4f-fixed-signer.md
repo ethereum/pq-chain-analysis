@@ -148,6 +148,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(onlyWhitelisted && saleIsActive, \"Not started\");') that fails at the block ( fn: 'onlyWhitelisted()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setWhitelist(bool _state) public onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "14f52cf78edba42260918cbb861be2ba7c343bfab5f0628956937621969cd1b3"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the claim; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "1a4e21cbbae4e329faf6aabb7919f2bdc9e06498b154a2be553c85f63f601d9e"
 related: []
 ---
 

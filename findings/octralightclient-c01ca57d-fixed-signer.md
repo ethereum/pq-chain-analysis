@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: submitHeader requires ecrecover to return a stored validator (lines 138-140); validators are written only in the constructor (82-88); QUORUM=1, one validator, 7702-delegated at the block"
   claims: "fbb6a0cb8dbb97fd5a4c8445f3428b657175b9cb296b569d4c7956d94f55a151"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bridge users bring the key's signature and lose the next header; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "df9bf2d54cb73ae0402ae9e9395cb4a9ddb0188417b271c39184fc6024445906"
 related: []
 ---
 

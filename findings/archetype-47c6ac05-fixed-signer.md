@@ -263,6 +263,12 @@ reviews:
     and four referrers (mixed). LOW -> INFORMATIONAL PQ-17, liveness. Refuter objected to the action, the justification
     and the upgradeable fact; the reader applied the fixes (action addressed to the signer''s holder) and resubmitted
     ACCEPTED.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the referral mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "7f2a1def1a0c239e8a14e3202bf3d305a46fde28e59e129cf30bd0b0008daf70"
 related: []
 ---
 

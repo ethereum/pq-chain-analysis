@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(_isSaleActive, \"Sale must be active to mint AriesHots\");') that fails at the block ( fn: '_isSaleActive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function flipSaleActive() public onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "db0ad32a8a7af23ba0381c0046ac665c7ccabb9c3eab72d73a956e97a18e115c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the sale or auction mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "912f815d307f3233b5eb5664274ca8a80b1b414fedd76312117ed7e75872a659"
 related: []
 ---
 

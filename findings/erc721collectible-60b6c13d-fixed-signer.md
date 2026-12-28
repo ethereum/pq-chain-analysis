@@ -240,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: purchase/claim require ECDSA signer == _signingAddresses (CollectibleCore.sol:240-242,266), written once at :58-63; no setter (updateInitializationParameters skips it); sale open with 2 left"
   claims: "e283b57b8ed6831807d66543d9e7480830ce57dbf3d3b17e359104815cf93c2e"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the purchase; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "9e61d10e01d6c388b7738c8f73268d49ae6667aacb31615b2f7ba88d89c98b6d"
 related: []
 ---
 

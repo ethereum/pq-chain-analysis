@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (presaleActive() read; Kriller.sol:270); the owner can reopen it with setStartMintDate (line 471); recovery against the signer, no 1271 selector."
   claims: "9bf5daf7f3009d19359942133add78341e0ceed655182f971b4f9e4f44992ecf"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Presale buyers bring the key's signature and lose the presale mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "6a6af8bfaf696953167e57fe38e44e9c187a6269f36ab5d4adabb4c16407c661"
 related: []
 ---
 

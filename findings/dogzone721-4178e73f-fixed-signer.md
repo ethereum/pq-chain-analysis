@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: freeMint is shut at the block (giveawayAllowed() read; DogZone721.sol:1901); the owner can reopen it with enableGiveaway (line 1890); recovery against the signer, no 1271 selector."
   claims: "743c63e6214eba4fc9fc529d18bc0af166e9f326c482caa048ae6f078f82692c"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the free mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "0c8dc8638446e6dcf8cbfa0a408bd9b376a779037445375d44be96646c02ae60"
 related: []
 ---
 

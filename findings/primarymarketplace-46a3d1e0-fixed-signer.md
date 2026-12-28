@@ -138,6 +138,12 @@ reviews:
     is open at the block; withdraw and transferEdition stay direct: liveness. Re-rated MEDIUM to INFORMATIONAL,
     PQ-17. The refuter''s objection (payForBid cannot cancel; the action should avoid listing auctions) was applied
     by the reader.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Winning bidders bring the key's signature and lose the item they bid for; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "05da4a6931799450893028b3440a0ebc30a2caa6130146ca4f5be2dfae3435e4"
 related: []
 ---
 

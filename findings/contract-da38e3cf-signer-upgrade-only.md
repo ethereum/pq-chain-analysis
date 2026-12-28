@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mint 0x08dc9f42 requires the ECDSA-recovered signer to equal the code constant 0xa2f2\u202676ce (decompiled, bytecode checks); the sale is open; only a ProxyAdmin upgrade changes it"
   claims: "c9fcb82588a2b8dd13f666f661a9bf52a3d354437f846fd901e52c14a6d3df82"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the mint; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
+  claims: "5e192ee42303aeec843cf27d0da2ab1ad4a6ef9e6806ba3500bb685577459965"
 related: []
 ---
 

@@ -239,6 +239,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateAffiliate requires ECDSA.recover == config.affiliateSigner (ArchetypeLogic.sol:447-451); config written only in initialize (Archetype.sol:88); clone with fixed target, no upgrade"
   claims: "66602391b49604a230f0895bd672fed4814c371338656830480c6889af6f3b44"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the referral mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "fe96a75ec3794e5c0121bd5ddbeb6b134fb2f686359088b503134d8ede8bf558"
 related: []
 ---
 

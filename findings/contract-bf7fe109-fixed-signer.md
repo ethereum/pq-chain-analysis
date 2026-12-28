@@ -173,6 +173,12 @@ reviews:
     replaces it, so claims stop if that account takes code: a migration notice; the fix needs a new router and a
     new token together. Re-rated MEDIUM to INFORMATIONAL, PQ-17. The first refuter''s objections were applied; a
     second round agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bridge users bring the key's signature and lose the deposit claim; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "f43ed085a8b8c85f2d34392ae30e35360f48db35abf5187d3f18fcd7b11341a4"
 related: []
 ---
 

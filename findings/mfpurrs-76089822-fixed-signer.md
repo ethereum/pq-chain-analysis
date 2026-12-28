@@ -106,6 +106,12 @@ reviews:
   note: 're-rated: MF Purrs: claims need the signature of OWNER, set once in the constructor with no setter; 9,878
     of 10,000 claimed, so claims are open; no function sends ETH out at all, so the 0.906 ETH is stuck with or without
     EIP-8151: liveness. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the claim; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "6d0225a755e0fc5ecc0ff1b38a0ddd34fcbe79f44c7849905449e3cf71f30bcf"
 related: []
 ---
 

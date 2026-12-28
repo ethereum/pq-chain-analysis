@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: depositUSDT is shut at the block (paused() read; PresaleEth.sol:135); the owner can reopen it with unpause (line 117); recovery against the signer, no 1271 selector."
   claims: "201a275c7457ea80cc26d086b4e95d6ecdbbc59fe305c84202627c4e2e9fc907"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Presale buyers bring the key's signature and lose the deposit; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "df367dce360faf60afdf874d1dfbd9a49023434f4083825a565b29a7814756af"
 related: []
 ---
 

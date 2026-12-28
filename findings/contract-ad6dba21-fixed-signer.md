@@ -176,6 +176,12 @@ reviews:
     code, no setter; the 0.1465 ETH goes to nine payees through release, unsigned: liveness. Re-rated MEDIUM to
     INFORMATIONAL, PQ-17. The refuter''s objection (it does not mint; the path is open) was applied by the reader
     with its checks.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pass holders bring the key's signature and lose the token claim; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "5aab4dcfdad9927ef7c5d7b98791d4e2246ce58f4b9565a71d034b864a7028b4"
 related: []
 ---
 

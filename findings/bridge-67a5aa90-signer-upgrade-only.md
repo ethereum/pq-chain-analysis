@@ -218,6 +218,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All deposit paths require the initialized signer via ECDSA.recover; pinned reads establish the code-free signer and its owner-controlled proxy upgrade path, with no duplicate listed."
   claims: "daf22bb0123742d433d9d4534613a247dc809babde482bd092fbf3364c4c6fb8"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bridge users bring the key's signature and lose the deposit; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
+  claims: "24a8cd8c628237a6004bad8d54ca0bd9893ae69c57181269e803c97a2ca55c1e"
 related: []
 ---
 

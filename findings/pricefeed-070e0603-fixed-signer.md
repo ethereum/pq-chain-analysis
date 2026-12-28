@@ -170,6 +170,12 @@ reviews:
     finds every part true; it could not check whether the consuming vault also pins the feed (the vault is not named
     in any read at the block). For the wording pass: add that as a question, which makes the card a candidate, and
     say who relies on the price if a check shows it. INFORMATIONAL (was MEDIUM).'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Price buyers bring the key's signature and lose the fresh price; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "be9d968757ed99b314ccdb090e18daefc95fc2e0b671e67c806c988c8130f25a"
 related: []
 ---
 

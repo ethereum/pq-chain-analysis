@@ -145,6 +145,12 @@ reviews:
     signer''s account takes real code, referral mints revert until it is redeployed; plain mints and withdrawals
     keep working. ''None in the contract: mint without naming a referrer; referrers withdraw their commissions by
     their own INFORMATIONAL PQ-17 (confirmed), re-rated from the old unrated entry. Refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the referral mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "5d3193cb1809773a549342258a76c400dc360922275972da95fdcf3e33d3a09b"
 related: []
 ---
 

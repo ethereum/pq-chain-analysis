@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintAllowList is shut at the block (mintStatus() read; PUMPkins.sol:1638); the owner can reopen it with changeMintStatus (line 1628); recovery against the signer, no 1271 selector."
   claims: "b82437efb6e535c4aa40f6dc01916fb99ecba6a6e6348354bf28f288f789042d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the allowlist mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "b3533b49a96c03174a4c7b9e1d0a5bb2f4bdb808012b560f1506346b0f5f3cd9"
 related: []
 ---
 

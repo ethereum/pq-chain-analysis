@@ -212,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint (Wagies.sol:125-134) requires recovery to constant SIGNER (line 53, 258), changeable only via onlyOwner upgrade (line 325); owner is a 2-of-3 Safe, checks pass"
   claims: "530616b5558718a5f39d16d5246ddd538121b2529b0b0b95a89227dc2a3966d9"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the mint; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
+  claims: "2785b17474db38ed37e1f3d09d4998a6a8a30ccfd7ea28d7e1a940993843442d"
 related: []
 ---
 

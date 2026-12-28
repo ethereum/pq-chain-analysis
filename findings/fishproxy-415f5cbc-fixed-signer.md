@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unlock (FishFactory.sol:109) requires ecrecover == lockAddr, set only at line 87 and cleared at 112; node shows it still set to a codeless, never-used key"
   claims: "88f0f516a6dd29613383b1b1fc55554b200e4507211b510e398d5a92576f2242"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Receipt holders bring the key's signature and lose the unlock; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "59d53b3acc9fd7ac506ecf5e82aa333e056db31940b31b9b23301fc1aa91dcbf"
 related: []
 ---
 

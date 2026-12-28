@@ -241,6 +241,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: claims settled: source shows ecrecover recovery and five hard-coded signers with no setter; node checks confirm proxy admin Safe 2-of-3 as only upgrade path; replays taken as stated"
   claims: "e90499d70a5af97e577fed3b9a00c09b8db9d3346d8f6cd8fe911e5b342a65f9"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Readers of the feed bring the key's signature and lose the fresh price; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
+  claims: "716eec9f9902344178d789195ee571c27ed896369122a5aa57101508c1c70e37"
 related: []
 ---
 

@@ -165,6 +165,12 @@ reviews:
     still pays LPs with no signature. Before moving the quote signer''s account to real code, deploy a new pool
     with another signer; this pool''s INFORMATIONAL PQ-17 (confirmed), re-rated from the old unrated entry. Refuter
     agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Traders bring the key's signature and lose the swap, deposit or one-asset exit; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "a2860cde0063a447a3ac4ac3351b4722a0c2d3e855a54c9518c1a0f1ce88885f"
 related: []
 ---
 

@@ -263,6 +263,12 @@ reviews:
     a migration notice, liveness, users. The PQ-19 triage entry on this address is a separate issue (the LP token''s
     permit). Re-rated MEDIUM to INFORMATIONAL, PQ-17. The first refuter''s objection (whose) was applied; a second
     round agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Traders bring the key's signature and lose the swap, deposit or one-asset exit; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
+  claims: "6c6a9a4ccd534b5b98f5ae0f03075520a41b7955a5968fa6cbd62041d52fda17"
 related: []
 ---
 
