@@ -129,6 +129,10 @@ checks:
   - what
   - justification
   - notes
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -173,7 +177,7 @@ Forward keeps users' NFTs in vaults, and a withdrawal needs a price from this or
 
 ### Mechanism
 
-getPrice (PriceOracle.sol 16-59) decodes the message and calls _verifyMessage (ReservoirOracle.sol 33-104), which recovers the signer with ecrecover and returns true only if it equals RESERVOIR_ORACLE_ADDRESS, an immutable set in the constructor (line 23, 27-29). The deployed code embeds 0x32da57e736e05f75aa4fae2e9be60fd904492726. No setter exists; the contract is not a proxy. The recovery is a STATICCALL with all remaining gas (GAS STATICCALL), so no fixed gas amount. Amended text: readers of the oracle need the key's signature and lose the price when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Readers, from a search of calls, contract code and storage writes in blocks 11,000,000 to 26,730,000: Forward 0x85652380 stores this oracle, and two contracts, 0x2c4a657c and 0x070df28e, have called it. In a Forward vault, withdrawERC721s (Vault.sol 114-185) asks for a price unless a validator lets the owner skip royalties, and none is set. Forward's owner can switch by updatePriceOracle (225): rated by its reader, HIGH (the census on #6070).
+getPrice (PriceOracle.sol 16-59) decodes the message and calls _verifyMessage (ReservoirOracle.sol 33-104), which recovers the signer with ecrecover and returns true only if it equals RESERVOIR_ORACLE_ADDRESS, an immutable set in the constructor (line 23, 27-29). The deployed code embeds 0x32da57e736e05f75aa4fae2e9be60fd904492726. No setter exists; the contract is not a proxy. The recovery is a STATICCALL with all remaining gas (GAS STATICCALL), so no fixed gas amount. Amended text: readers of the oracle need the key's signature and lose the price when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Readers (check `readers`): Forward 0x85652380 stores this oracle, and two contracts, 0x2c4a657c and 0x070df28e, have called it. In a Forward vault, withdrawERC721s (Vault.sol 114-185) asks for a price unless a validator lets the owner skip royalties, and none is set. Forward's owner can switch by updatePriceOracle (225): rated by its reader, HIGH (the census on #6070).
 
 ### Checks
 
@@ -188,3 +192,4 @@ getPrice (PriceOracle.sol 16-59) decodes the message and calls _verifyMessage (R
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: INFORMATIONAL to HIGH: rated by its reader, Forward, whose vaults need a price before a withdrawal (skylenet's reading on #6089, the census's rule on #6070).
+- 2026-12-28: the search for its readers is now cited (#6135).

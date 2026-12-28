@@ -35,7 +35,7 @@ action: "Install a new Wormhole guardian set, signed by 13 guardians, before sev
 evidence_level: source
 checks:
 - id: readers
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e5c0f9f841785e37e277bf17f16f6d2bca3b0752/feed-readers/standard-relayer.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/standard-relayer.md"
   says: "the 118 contracts this relayer has delivered to, and what can change each"
   for: [what, justification, notes]
 - id: verify
@@ -201,7 +201,7 @@ Bridges receive messages through this relayer only when 13 of Wormhole's 19 guar
 
 ### Mechanism
 
-deliver (WormholeRelayerDelivery.sol 58-132) has the immutable Wormhole core (WormholeRelayerBase.sol 39) verify the delivery message (67), checks the registered relayer emitter, then calls receiveWormholeMessages on the target (312-332). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch. Governance, upgrades included, runs only on a message from the core's governance emitter (WormholeRelayerGovernance.sol 104, 198-199); new guardian sets need the current set (Governance.sol 79, 197-199). Delivery providers submit, so a guardian's code never runs to vouch; seven guardians with code leave 12, below 13, and no delivery, set change or upgrade passes again. Readers (check `readers`): 118 contracts have received messages through it since block 17,000,000. 113 still have code: 60 are upgradeable proxies, 27 have an owner, and for 26 nobody was found who can change them; the record names those. Rated by most of them (the census on #6070): HIGH.
+deliver (WormholeRelayerDelivery.sol 58-132) has the immutable Wormhole core (WormholeRelayerBase.sol 39) verify the delivery message (67), checks the registered relayer emitter, then calls receiveWormholeMessages on the target (312-332). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch. Governance, upgrades included, runs only on a message from the core's governance emitter (WormholeRelayerGovernance.sol 104, 198-199); new guardian sets need the current set (Governance.sol 79, 197-199). Delivery providers submit, so a guardian's code never runs to vouch; seven guardians with code leave 12, below 13, and no delivery, set change or upgrade passes again. Readers (check `readers`): 118 contracts have received messages through it since block 17,000,000. 113 still have code. 57 are proxies with a live upgrader, which alone is more than half; three more proxies and 27 owned contracts may be switchable; for 26 nobody was found who can change them, and the record names those. Rated by most of them (the census on #6070): HIGH.
 
 ### Checks
 
@@ -220,3 +220,4 @@ deliver (WormholeRelayerDelivery.sol 58-132) has the immutable Wormhole core (Wo
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-22: team name backed by a re-run check (#4199).
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the contracts that receive through it, most of which their owners can change (the census on #6070, 11:59).
+- 2026-12-28: its readers checked again: 57 of the 113 receivers are proxies with a live upgrader (the census on #6127, #6135).

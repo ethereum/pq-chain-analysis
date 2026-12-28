@@ -280,6 +280,10 @@ checks:
   - what
   - justification
   - notes
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -319,7 +323,7 @@ A token bridge pays out transfers from the Darwinia chain only on message roots 
 
 ### Mechanism
 
-import_message_commitment (lines 501-516) requires the commitment's nonce to equal the stored nonce, then _check_relayer_signatures (409-419) builds an EIP-712 hash and _check_n_signatures (426-441) recovers threshold signatures with ECDSA.recover (ecrecover, all gas forwarded) and requires each recovered address to be a stored relayer, in ascending order. The relayer set changes only through add_relayer, remove_relayer, swap_relayer and change_threshold, each approved by threshold relayer signatures through the same check (387-403). There is no owner, admin or upgrade path. At the block the threshold is 3 and the count is 5; the five relayers added at deployment (block 17,129,468) are all still relayers and are plain accounts with no code. The relayer nonce is 0, so the set was never changed. If three relayers move their accounts to real code before a swap, neither imports nor rotation can pass again. Like posalightclient-f46349a3: import_message_commitment has no gate on its sender. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Readers, from a search of internal calls in blocks 11,000,000 to 26,730,000: only DarwiniaMessageVerifier 0x1829ee0c. It serves SerialInboundLane 0x9bd2f907, which serves the endpoint 0xe420ae2e, which calls the Helix token bridge 0xfbad806b (Erc20Sub2EthMappingTokenFactory). That bridge mints what was locked on Darwinia. Its admin, the 2-of-3 multisig 0x4710573b, can set another endpoint: HIGH.
+import_message_commitment (lines 501-516) requires the commitment's nonce to equal the stored nonce, then _check_relayer_signatures (409-419) builds an EIP-712 hash and _check_n_signatures (426-441) recovers threshold signatures with ECDSA.recover (ecrecover, all gas forwarded) and requires each recovered address to be a stored relayer, in ascending order. The relayer set changes only through add_relayer, remove_relayer, swap_relayer and change_threshold, each approved by threshold relayer signatures through the same check (387-403). There is no owner, admin or upgrade path. At the block the threshold is 3 and the count is 5; the five relayers added at deployment (block 17,129,468) are all still relayers and are plain accounts with no code. The relayer nonce is 0, so the set was never changed. If three relayers move their accounts to real code before a swap, neither imports nor rotation can pass again. Like posalightclient-f46349a3: import_message_commitment has no gate on its sender. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Readers (check `readers`): only DarwiniaMessageVerifier 0x1829ee0c. It serves SerialInboundLane 0x9bd2f907, which serves the endpoint 0xe420ae2e, which calls the Helix token bridge 0xfbad806b (Erc20Sub2EthMappingTokenFactory). That bridge mints what was locked on Darwinia. Its admin, the 2-of-3 multisig 0x4710573b, can set another endpoint: HIGH.
 
 ### Checks
 
@@ -335,3 +339,4 @@ import_message_commitment (lines 501-516) requires the commitment's nonce to equ
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: INFORMATIONAL to HIGH: rated by its reader, a token bridge whose users wait on these signatures and whose admin can switch (the census on #6070, 11:59).
+- 2026-12-28: the search for its readers is now cited (#6135).

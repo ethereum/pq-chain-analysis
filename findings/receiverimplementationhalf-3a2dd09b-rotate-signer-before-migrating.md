@@ -1,11 +1,10 @@
 ---
 id: receiverimplementationhalf-3a2dd09b-rotate-signer-before-migrating
 format: 2
-title: Pyth's price receiver stops when three guardians' accounts take real code
-status: confirmed
-severity: INFORMATIONAL
-justification: The oracle stops only if guardians migrate unprepared; whoever relies on the prices cannot make them
-  vouch.
+title: "Letters of credit can't be redeemed if three of Pyth's guardians take real code"
+status: candidate
+severity: HIGH
+justification: "Prices stop for good; Anvil's letters of credit can't be redeemed until Anvil's timelock names another oracle."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,13 +29,17 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-locked
 unfixed: third-party
 action: Install a new guardian set, signed by three of the five guardians, before three guardians' accounts take real
   code.
 evidence_level: source
 primitive: ecrecover
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: ecdsa
   source: "0x8d289cdd60e7f73f352f42c8524a06ef1ad746f8"
   file: contracts/wormhole-receiver/ReceiverMessages.sol
@@ -212,6 +215,74 @@ checks:
   says: the receiver's source lives in Pyth's own crosschain repository at this commit
   for:
   - project
+- id: anvil-oracle
+  call: "0x14db9a91933ad9433e1a0db04d08e5d9ef7c4808"
+  fn: "priceOracle()(address)"
+  is: "0xc6f3405c861fa0dca04ec4ba59bc189d1d56ee05"
+  at: 26726400
+  says: "Anvil's letters of credit take prices from this oracle"
+  for: [what, justification, notes]
+- id: anvil-age
+  call: "0x14db9a91933ad9433e1a0db04d08e5d9ef7c4808"
+  fn: "maxPriceUpdateSecondsAgo()(uint16)"
+  is: 60
+  at: 26726400
+  says: "a price older than 60 seconds is refused"
+  for: [what, evidence-3, justification, notes]
+- id: anvil-needs
+  source: "0x6c22bea8930980c6c5b4f9c449da0964edcaa33b"
+  file: "LetterOfCredit.sol"
+  lines: [984, 985]
+  has: "_liquidateLOCCollateral("
+  says: "a letter backed by another token is converted before it pays, and that takes a price"
+  for: [what, justification, notes]
+- id: anvil-expired
+  source: "0x6c22bea8930980c6c5b4f9c449da0964edcaa33b"
+  file: "LetterOfCredit.sol"
+  line: 964
+  has: "if (_loc.expirationTimestamp <= block.timestamp) revert LOCExpired("
+  says: "an expired letter can't be redeemed"
+  for: [what, notes]
+- id: anvil-stale
+  call: "0x14db9a91933ad9433e1a0db04d08e5d9ef7c4808"
+  fn: "redeemLOC(uint96,uint256,address,address,bytes,bytes,bytes)"
+  args: [132, 104077532, "0x0645fdaac51ddf6106ef7e02e32cfb96a24929f1", "0x0000000000000000000000000000000000000000", "0x", "0x", "0x"]
+  from: "0x0645fdaac51ddf6106ef7e02e32cfb96a24929f1"
+  reverts_with: "32c2e57e"
+  at: 26726400
+  says: "the beneficiary of letter 132 can't redeem it without a new price (PriceUpdateStale)"
+  for: [what, justification, notes]
+- id: anvil-switch
+  call: "0x14db9a91933ad9433e1a0db04d08e5d9ef7c4808"
+  fn: "upgradePriceOracle(address)()"
+  args: ["0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11"]
+  from: "0x4eeb7c5bb75fc0dbea4826bf568fd577f62cad21"
+  override: {"0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11": {"code": "0x60015f5260205ff3"}}
+  is: []
+  at: 26726400
+  says: "Anvil's timelock can name another price oracle"
+  for: [what, justification, notes]
+- id: anvil-switch-other
+  call: "0x14db9a91933ad9433e1a0db04d08e5d9ef7c4808"
+  fn: "upgradePriceOracle(address)"
+  args: ["0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11"]
+  from: "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11"
+  override: {"0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11": {"code": "0x60015f5260205ff3"}}
+  reverts: true
+  at: 26726400
+  says: "any other account is refused"
+  for: [notes]
+- id: anvil-delay
+  call: "0x4eeb7c5bb75fc0dbea4826bf568fd577f62cad21"
+  fn: "getMinDelay()(uint256)"
+  is: 604800
+  at: 26726400
+  says: "the timelock waits seven days"
+  for: [notes]
+- id: stale-tests
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/stale-prices.md"
+  says: "what each reader's users can do once the price is stale"
+  for: [notes, justification]
 sources:
 - who: "skylenet:T-01a291ea-001b-7489-9fd0-3bab2b59a0b6"
   date: 2026-12-20
@@ -243,13 +314,13 @@ related:
 
 ## What happens
 
-Pyth's receiver passes a price update only on three of its five guardians' ECDSA signatures, and both Pyth contracts take their updates only through it. A guardian whose account takes real code recovers nothing here, and a new set needs the same quorum, so three such guardians freeze the feed.
+Holders of Anvil's letters of credit need a fresh Pyth price to be paid from another token. Pyth takes prices only with ECDSA signatures from three of five guardians, and new guardians the same way. If three take real code, prices stop, and letters can expire unpaid until Anvil names another oracle.
 
 ## Evidence
 
 - [verifySignature](https://etherscan.io/address/0x8d289cdd60e7f73f352f42c8524a06ef1ad746f8#code): only `ecrecover` matching the guardian at its index passes, and the quorum is half plus one.
 - A [new guardian set](https://etherscan.io/address/0x8d289cdd60e7f73f352f42c8524a06ef1ad746f8#code) is installed only from a message the current set signed.
-- [Pyth Core](https://etherscan.io/address/0x4305FB66699C3B2702D4d05CF36551390A4c69C6) and its companion contract name this receiver as their verifier.
+- [Pyth Core](https://etherscan.io/address/0x4305FB66699C3B2702D4d05CF36551390A4c69C6) takes its prices through this receiver; [Anvil's letters of credit](https://etherscan.io/address/0x14db9a91933ad9433e1a0db04d08e5d9ef7c4808#code) refuse a price older than 60 seconds.
 
 ## Reviewer notes
 
@@ -259,15 +330,12 @@ Pyth Core (0x4305fb66) and its companion contract (0x14b9932c) name this receive
 
 ### Checks
 
-- Header facts at block 26,669,000: the proxy's implementation is 0x8d289cdd, the EIP-1967 admin slot is empty, and the receiver holds 0.00 ETH and no priced tokens.
+- Readers (check `readers`): both Pyth contracts, which hold nothing; 246 contracts have called those since block 18,000,000. Anvil's LetterOfCredit 0x14db9a91 (redeemLOC, 273; prices, 1244-1253) locks: a beneficiary needs a price at most 60 seconds old, and an expired letter pays nothing. Anvil's timelock can switch: HIGH (the census on #6070). USDN and IPOR's vaults don't lock.
 - All five guardians of set 1 have no code at the block; the set index stands at 1, so one rotation has happened since deployment.
 - Ruled out: a second verifier or an administrator path: both Pyth contracts answer `wormhole()` with this receiver, and the receiver's implementation has no upgradeTo selector.
-- Ruled out: a break with nobody migrating: a message with signatures from three unmodified guardians still passes.
-- The same issue on the Wormhole core verifier is carded (`implementation-98f3c9e6-rotate-signer-before-migrating`); this receiver's quantum-exposure side is the PQ-5 card it is related to.
 - Both Pyth contracts have owner() zero at the block, so neither can be switched to another verifier except by a
   governance message this receiver verifies. The receiver's source is verified on Routescan only; Etherscan, which
   the links name, shows its bytecode.
-- Not read: Pyth's off-chain relayers, the receivers on other chains, and the PythLazer contracts' own migration paths (PythLazer rotates its signer by an owner function, so it is covered).
 
 ### History
 
@@ -275,3 +343,5 @@ Pyth Core (0x4305fb66) and its companion contract (0x14b9932c) name this receive
 - 2026-12-20: confirmed by a second reader (#3928): anyone submits price updates, the guardian set and both Pyth
   contracts change only through this receiver's quorum, and the source is verified on Routescan only.
 - 2026-12-22: team name backed by a re-run check (#4199).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: INFORMATIONAL to HIGH, back to a candidate: rated by its reader Anvil, whose beneficiaries can't redeem without a fresh price and whose timelock can switch (#6070, #6135).
