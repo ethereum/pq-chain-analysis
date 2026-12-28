@@ -2,7 +2,7 @@
 id: ownedupgradeabilityproxy-d1eeb2f3-rotate-signer-before-migrating
 format: 2
 title: "Sora VAL bridge users' money locks if one peer's account moves to real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If one of three peers takes real code, payouts lock and so does replacing it; only the proxy owner's upgrade helps."
 category: migration-notice
@@ -272,6 +272,12 @@ reviews:
     signatures, which users submit and cannot make a peer vouch: PQ-17 INFORMATIONAL, unfixed third-party; peers
     rotate by their own signatures or the proxy owner (live EOA) upgrades. Refuter recovered the three peers from
     a real mint (block 24,677,619): none has code at the block. Refuter agreed; no correction by the reader.'
+- who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3 peers need all 3 signatures; proxy owner can upgradeTo; HIGH."
+  claims: "d2006f195068cbea5762b677959d4c248c093eae280d5e70dcdb481290231eac"
 related: []
 ---
 

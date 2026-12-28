@@ -2,7 +2,7 @@
 id: contract-01713ade-signer-upgrade-only
 format: 2
 title: 'Stakers'' ETH locks if the staking proxy''s fixed signer takes real code'
-status: candidate
+status: confirmed
 severity: HIGH
 justification: 'If the signer takes real code, stakers can''t get their ETH or make it vouch; only an upgrade by the live admin helps.'
 category: migration-notice
@@ -270,6 +270,12 @@ reviews:
     account to stay free of code; only the proxy admin 0xad6c739e can replace it, by an upgrade; 0x7781779f can
     sweep the balance with no signature, so nothing locks (liveness). Moved to signer-upgrade-only, INFORMATIONAL
     PQ-17 (candidate). The first refuter''s objections were applied; a second round agreed.'
+- who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer constant 0x51d4e701; signed withdraw 0x99d1d805 or tx.origin-gated 0x5f2f537b; other key 0xb8940d60 sweeps to itself; admin 0xad6c739e nonce 0 can upgrade via 0xc79b1b1a; HIGH."
+  claims: "f597c6fbba534adb613cb05b4dcb57224c380672b0a05590d83552285e62887f"
 related: []
 ---
 

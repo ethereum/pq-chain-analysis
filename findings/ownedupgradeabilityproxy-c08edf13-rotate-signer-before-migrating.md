@@ -2,7 +2,7 @@
 id: ownedupgradeabilityproxy-c08edf13-rotate-signer-before-migrating
 format: 2
 title: "Bridge users' tokens stay locked if a peer's account moves to real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If one of three peers takes real code, payouts lock and so does replacing it; only the proxy owner's upgrade helps."
 category: migration-notice
@@ -237,6 +237,12 @@ reviews:
     by the reader on the refuter''s objections: added unfixed third-party with public-function checks (Master.sol
     219-223, 330-333); What happens no longer says the bridge halts until an upgrade, only that payouts and mints
     stop until peers or the owner replace the key; the action names the upgrade path.'
+- who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3 peers need all 3 signatures (3 - 2/3 = 3; 4 peers stays 3); proxy owner can upgradeTo; HIGH."
+  claims: "4592adcef4d96e4f15ecc20a088d9aeb535906fe549379e65dc9e394ee2d6a02"
 related: []
 ---
 

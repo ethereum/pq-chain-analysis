@@ -2,7 +2,7 @@
 id: atomicmintcontract-c9cf7250-rotate-signer-before-migrating
 format: 2
 title: "pumpBTC sent to Ethereum is stuck if two of three executors take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If two of three executors take real code, what users sent here is never minted, unless the live admin upgrades first."
 category: migration-notice
@@ -269,6 +269,13 @@ sources:
   rating: LOW
   pattern: PQ-17
 related: []
+reviews:
+- who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 executors; updateExecutors signed by current executors (36h-5d delay); admin UUPS upgrade; burn cancellable after 72h; mint pays tokens the user gave up; HIGH."
+  claims: "6faf9ef5933d813e6bf594594a087a12420cca4a6154d562128c48bc504ea898"
 ---
 
 ## What happens
