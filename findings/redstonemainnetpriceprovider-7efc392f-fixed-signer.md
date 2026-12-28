@@ -177,13 +177,10 @@ updatePrice (RedstonePriceProvider.sol line 48, callable by anyone) calls _secur
 - Ruled out: a closed path: updatePrice has no access control, so anyone can submit signed packages at any time.
 - Ruled out: signers already with code: all five have no code at the block.
 
-### Questions
-
-- Which Metronome contract, if any, reads prices from this provider? No dependents are recorded and logs are needed to tell.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
 - 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: the question about its readers is answered by that search and closed (#6131).

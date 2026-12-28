@@ -187,13 +187,10 @@ getLatestPrice and getLatestPricesForManyAssets call the RedStone connector, whi
 - Ruled out: a setter for the signer list or threshold: both are constant returns in code; the tool found no proxy and no upgrade path.
 - Ruled out: a signer already with code: all five signer addresses have empty code at the block.
 
-### Questions
-
-- Whether anyone reads prices from this address: it holds nothing, nobody has sent it a transaction, and its functions are views, so off-chain or in-transaction reads by other contracts cannot be listed here.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
 - 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: the question about its readers is answered by that search and closed (#6131).

@@ -234,11 +234,7 @@ fulfillOracleQuery (no caller check, requireAuthorisedUpdater is empty) calls up
 - Ruled out: an ERC-1271 path for signers with code: the recovered address is only compared with the five constants (ERC7412RedstoneFeed.sol 49-58).
 - Ruled out: a fixed gas amount: recovery uses the ecrecover builtin, which forwards all gas (flatten line 973).
 - Ruled out: a setter or upgrade: signers and threshold are constants, and the address is no proxy (tool facts).
-- Ruled out: whose money: the feed holds nothing and no dependent is known; who reads it is open.
-
-### Questions
-
-- Which contracts read this feed? It has never been updated, and the dossier lists no dependents; logs would show any user.
+- Ruled out: whose money: the feed holds nothing, and the search found no contract that reads it.
 
 ### History
 
@@ -246,3 +242,4 @@ fulfillOracleQuery (no caller check, requireAuthorisedUpdater is empty) calls up
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
 - 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: the question about its readers is answered by that search and closed (#6131).

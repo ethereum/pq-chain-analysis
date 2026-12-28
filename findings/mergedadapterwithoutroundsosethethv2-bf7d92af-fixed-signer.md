@@ -201,13 +201,10 @@ updateDataFeedsValues (RedstoneAdapterBase line 93) first requires msg.sender to
 - Ruled out: an upgrade or setter: the tool found no proxy slots, no DELEGATECALL and no upgrade selector; the signer list is pure code.
 - Ruled out: signers already with code: all five have empty code at the block.
 
-### Questions
-
-- Does any contract still read this feed? Its only update is from January 2024, and finding readers needs logs or traces.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
 - 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: the question about its readers is answered by that search and closed (#6131).

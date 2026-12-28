@@ -249,13 +249,10 @@ updateDataFeedsValues (RedstoneAdapterBase.sol lines 66-77) is the only path tha
 - Ruled out: signers that already hold code: all five data-signer addresses hold no code at block 26,438,999.
 - Ruled out: an unused implementation: this address is the proxy that holds the feed's state and its last update.
 
-### Questions
-
-- Who holds the five data-signer keys, and which contracts read this C3M price?
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
 - 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: the question about its readers is answered by that search and closed (#6131).
