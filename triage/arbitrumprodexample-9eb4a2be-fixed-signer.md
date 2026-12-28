@@ -237,7 +237,7 @@ getLatestPrice and getLatestPricesForManyAssets (ArbitrumProdExample.sol, view) 
 - Ruled out: a gas limit on the recovery: Solidity ecrecover forwards all gas, so nothing breaks with nobody migrating.
 - Ruled out: key state: all five signer addresses have no code and nonce 0 at the block, and each one maps to its index 0-4.
 - Ruled out: a direct path: the prices come only from signed packages; there is no function that sets or returns a price without signatures.
-- Readers. Searched, none found: no transaction, call or static call reached this address in blocks 24,000,000 to 26,438,999 (execution traces of the archive, which list contracts' internal reads too), so nothing on chain reads prices here.
+- Readers. Searched, none found: no transaction, call or static call reached this address in blocks 24,000,000 to 26,438,999 (execution traces of the archive), so nothing on chain reads prices here. Every contract's code and storage changes, blocks 14,000,000 to 26,700,000: none holds it.
 
 ### History
 

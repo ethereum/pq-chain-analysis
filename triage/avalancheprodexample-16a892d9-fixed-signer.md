@@ -221,7 +221,7 @@ getLatestPrice and getLatestPricesForManyAssets (view) parse RedStone data packa
 - Ruled out: an ERC-1271 or second path for a node with real code: none; the signer must be one of the five constants.
 - Ruled out: funds at stake here: the contract has only view and pure functions and holds no ETH; the dossier lists no copies.
 - Ruled out: unused-implementation: the contract is not a proxy implementation and needs no initialization; anyone can call its view functions.
-- Readers. Searched, none found: no transaction, call or static call reached this address in blocks 24,000,000 to 26,438,999 (execution traces of the archive, which list contracts' internal reads too), so nothing on chain reads prices here.
+- Readers. Searched, none found: no transaction, call or static call reached this address in blocks 24,000,000 to 26,438,999 (execution traces of the archive), so nothing on chain reads prices here. Every contract's code and storage changes, blocks 14,000,000 to 26,700,000: none holds it.
 
 ### History
 

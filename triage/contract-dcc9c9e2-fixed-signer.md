@@ -194,7 +194,7 @@ Unverified code, read from the disassembly. Selector 0x281431df (payable) runs t
 - Ruled out: an upgrade at this address: upgradeTo reverts with Function must be called through delegatecall, and the EIP-1967 implementation slot here is empty.
 - Ruled out: a fixed gas amount: the recovery STATICCALL passes all remaining gas (GAS before STATICCALL at 0x39dd), so nothing breaks with nobody migrating.
 - Ruled out: the seller's own signature (userSign) is a separate signed-shortcut matter and is not folded into this notice.
-- Proxies and use. Searched, none found: no transaction, call or delegatecall reached this address in blocks 24,000,000 to 26,438,999 (execution traces), so no proxy ran this code then. Buyers' money leaves their wallets only in a purchase, and it holds none.
+- Proxies and use. Searched, none found: no transaction, call or delegatecall reached this address in blocks 24,000,000 to 26,438,999 (execution traces), so no proxy ran this code then. Buyers' money leaves their wallets only in a purchase, and it holds none. Every contract's code and storage changes, blocks 14,000,000 to 26,700,000: three unused test collections store it (0x20ef4a67, 0x55527f77, 0x2769f417).
 
 ### History
 

@@ -193,7 +193,7 @@ getLatestPrice and getLatestPricesForManyAssets (view functions, AvalancheDemoEx
 - Ruled out: a fixed gas amount: Solidity's ecrecover forwards all available gas, so nothing fails under EIP-8151 with nobody migrating.
 - Ruled out: the keys already moved: both signer addresses have no code and nonce 0 at the block; they sign off chain.
 - Ruled out: a rated issue: the functions are view and return a price only; nothing is held or released here.
-- Readers. Searched, none found: no transaction, call or static call reached this address in blocks 24,000,000 to 26,438,999 (execution traces of the archive, which list contracts' internal reads too), so nothing on chain reads prices here.
+- Readers. Searched, none found: no transaction, call or static call reached this address in blocks 24,000,000 to 26,438,999 (execution traces of the archive), so nothing on chain reads prices here. Every contract's code and storage changes, blocks 14,000,000 to 26,700,000: none holds it.
 
 ### History
 

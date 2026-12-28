@@ -149,6 +149,18 @@ checks:
   - what
   - justification
   - notes
+- id: pool-reader
+  call: "0xd2c4511f241ba48dd84a95d73050674821e7fa70"
+  fn: policyVerifier()(address)
+  is: "0x56096dc9d92b32dd8fa530240537d3d61dd363bb"
+  says: "the one contract that holds this verifier's address, as an immutable"
+  for: [notes]
+- id: pool-deposits-only
+  call: "0xd2c4511f241ba48dd84a95d73050674821e7fa70"
+  fn: policyAppliesToOperations()(uint256)
+  is: 1
+  says: "the pool asks for the policy on deposits only, not on transfers or withdrawals"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -212,7 +224,7 @@ The code (6,462 bytes) was read from bytecode. verifyPolicy(bytes,bytes) decodes
 - Ruled out: a setter for the attesters or threshold: no SSTORE in the runtime code or in the delegate-called library; addAttester, setAttesters and setThreshold selectors are absent.
 - Ruled out: fixed-gas recovery: the precompile call forwards all gas (GAS before STATICCALL).
 - Ruled out: the old note's SimpleMultiSig placement: this code is a policy verifier, not a wallet, so the issue is fixed-signer, not wallets-fixed-signers.
-- Readers. Searched, none found: no transaction, call or static call reached this address in blocks 24,000,000 to 26,438,999 (execution traces of the archive, which list contracts' internal reads too), so nothing on chain relies on this verifier.
+- Readers, from two searches. Execution traces, blocks 24,000,000 to 26,438,999: nothing reached this address. Every contract's code and storage changes, blocks 14,000,000 to 26,700,000: one holder, ShieldedPool 0xd2c4511f, which has it as an immutable policy verifier for deposits only. Withdrawals never ask it (ShieldedPool.sol 384-388), so users keep their exit and the pool doesn't count as a reader that locks funds.
 
 ### History
 

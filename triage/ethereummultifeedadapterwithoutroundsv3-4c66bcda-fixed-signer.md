@@ -225,7 +225,7 @@ updateDataFeedsValuesPartial parses RedStone data packages from calldata. Signat
 - Ruled out: the updater whitelist: it compares msg.sender, so an updater account with real code still sends.
 - Ruled out: a proxy using this code: RedStone's adapter proxy 0xd72a6ba4 points to 0x0c6c7386 (different code) at blocks 23,138,837 to 26,438,999 sampled, and the deployer's nonce 0, 2 and 5 contracts have no EIP-1967 implementation slot.
 - Ruled out: unused-implementation: the contract needs no initialization and the whitelisted updaters can call it directly, so the path stays open.
-- Readers. Searched, none found: no transaction, call or static call reached this address in blocks 24,000,000 to 26,438,999 (execution traces of the archive, which list contracts' internal reads too), so nothing on chain reads prices here. It has logged nothing since deployment (Etherscan's log search): it never stored a price.
+- Readers. Searched, none found: no transaction, call or static call reached this address in blocks 24,000,000 to 26,438,999 (execution traces of the archive), so nothing on chain reads prices here. It has logged nothing since deployment (Etherscan's log search): it never stored a price. Every contract's code and storage changes, blocks 14,000,000 to 26,700,000: none holds it.
 
 ### History
 
