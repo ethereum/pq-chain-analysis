@@ -1,11 +1,10 @@
 ---
 id: contract-c49e8f73-signer-upgrade-only
 format: 2
-title: CIAN sDAI strategy accepts prices signed only by five keys fixed in its code
+title: "CIAN sDAI strategy accepts prices signed only by five keys fixed in its code"
 status: candidate
 severity: INFORMATIONAL
-justification: Works until one of the five signers moves its account to real code; only an upgrade of the proxy
-  can replace a signer.
+justification: "Works until three of five signers take real code; its operator can't make them vouch, only upgrade the proxy."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -28,8 +27,8 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Upgrade the strategy to new signer addresses before any of the five signing keys moves its account to real
-  code.
+unfixed: third-party
+action: "Upgrade the strategy to signers its owner can replace, before three of the five keys move their accounts to real code."
 evidence_level: bytecode
 checks:
 - id: recover
@@ -182,6 +181,47 @@ checks:
   says: signer 0x9c5ae89c4af6aa32ce58588dbaf90d18a855b6de has never sent a transaction
   for:
   - notes
+- id: "threshold"
+  call: "0xc49e8f73689225a644c8744e7be0f1ec4e82d0ba"
+  fn: "getUniqueSignersThreshold()(uint8)"
+  is: 3
+  says: "three of the five must sign each price"
+  for: [what, evidence-1, justification, action]
+- id: "no-price"
+  call: "0xc49e8f73689225a644c8744e7be0f1ec4e82d0ba"
+  data: "0x3bfaa7e3"
+  from: "0x576be7d5f3a6e64bd213c1488595042aa54be6cb"
+  reverts_with: "0xe7764c9e"
+  says: "a price update without signed prices is refused"
+  for: [what, evidence-1, notes]
+- id: "other-signers"
+  call: "0xc49e8f73689225a644c8744e7be0f1ec4e82d0ba"
+  data: "0x3bfaa7e344414900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005f5e10001a1ec848430000000200000017022f5dd4f58a8b45d50075af4ed2287a0aefdaaa58ade56bb232b2ef8e1e3e8307f11407fbc209f762a897632ff5fae3d4fc3a65653cf880589347f168568051c44414900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005f5e10001a1ec84843000000020000001256bebbcf34134feeafd6b8633d35492abe701e6e6d1e60de3ceb25dbd0687700facb15336a1bd2d13c5661e81d234b7b335d8ec8a3f8d159ef1a21e9fbb0f771c44414900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005f5e10001a1ec84843000000020000001156c66462becb6160f86a438cbb5c4e2df3405e78c082611e8a8071476b0cfb52ec9f9dc6f4da9e8a781b23f79013d006e9b065aa408f0dd908eba13b37222511c777374455448000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000052e340e80001a1ec84843000000020000001a91b6f361e75441aff1bd889291a149aafcaae4a1182f9d7c183dbc80b68d30b4f64878bc75c9a78d4477545470044e7e138fec02a25944470ed11abb77aef861b777374455448000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000052e340e80001a1ec84843000000020000001bdf4e584bcbd2be6edb5c7d88353391c7425d86f9afaefe064bd612424b74dd2463e2d149a3f33f52e7e5fca33d95a01d9546229b7b2caaf71eac42e678746ef1b777374455448000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000052e340e80001a1ec848430000000200000017e0187a9012c98b2e2260667d7550431dfefaef8a9702472bd0a319f32d5ada278e49e7aeee423039dc8ff35e6dcbd1d42e8846cd309ec959cad112f754a953a1c4554480000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000438558d40001a1ec848430000000200000019bb69c0c7cdd16b7218e78646328388692dd9ed97c0ecae107948bb6bcd8da596484a10c992d039d62ba538bf31593a37f1f0115710c0e09239c20dbaf0c0e041b4554480000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000438558d40001a1ec84843000000020000001bd7a8ef56cadc96bd5fc315c31beb37a14d4769a96b85d2c5387c4169986e54859ad9594d3eb070798bc060e9004cac016ddaca4a3b1dd2fe4bd86f8ff3067551b4554480000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000438558d40001a1ec8484300000002000000184bfe2868402e3f819ca0c6584b6f7a028e3ff0fdf1603b882bd8b907055e724141366d194a42b05722d47252796e5f3c7664378cd3777b30576ce7e2cb5e5b51c0009000000000002ed57011e0000"
+  from: "0x576be7d5f3a6e64bd213c1488595042aa54be6cb"
+  reverts_with: "0xec459bc0"
+  says: "signed by three other keys it is refused: the signer is not authorised"
+  for: [what, evidence-1, notes]
+- id: "rebalancer"
+  call: "0xc49e8f73689225a644c8744e7be0f1ec4e82d0ba"
+  fn: "rebalancer(address)(bool)"
+  args: ["0x576be7d5f3a6e64bd213c1488595042aa54be6cb"]
+  is: true
+  says: "this account is a rebalancer of the strategy"
+  for: [what, notes]
+- id: "caller-gate"
+  call: "0xc49e8f73689225a644c8744e7be0f1ec4e82d0ba"
+  data: "0x3bfaa7e3"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "!caller!"
+  says: "another account cannot update the price"
+  for: [what, notes]
+- id: "redstone"
+  source: "0x993b33f7bdd6b60fa3b09e4cf32c72868cce3c82"
+  file: "contracts/redstone-lib/ERC7412RedstoneFeed.sol"
+  line: 40
+  has: "0x8BB8F32Df04c8b654987DAaeD53D6B6091e3B774"
+  says: "another contract names the same first signer in its RedStone price feed"
+  for: [justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -213,35 +253,39 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: five PUSH20 signers compared after ecrecover (bytecode checks s1-s5), no 1271 or setter; only proxy upgrade by admin owner can replace them"
   claims: "ceb427259fd75d6e86884a132250d97c0d89b3a10f8cdb2164c3247dc63e6c1c"
-related: []
+related:
+- contract-f9dba612-signer-upgrade-only
 ---
 
 ## What happens
 
-The strategy reads signed prices and accepts a signature only when the recovered address is one of five addresses fixed in its code. A signer whose account moves to real code stops counting; an EIP-7702 delegation keeps working. At the block its price has expired and its pool holds no shares.
+The strategy takes a price only when three of five keys, fixed in its code, signed it with ECDSA. If three of those accounts take real code, no price passes, and the team that runs it can't make them vouch. Its pool holds no shares and it was never used, so nothing is locked today.
 
 ## Evidence
 
-- The [implementation](https://etherscan.io/address/0xde7480c5fee782411d6cb4119a7b2dbd9af84352#code) recovers each price signature and maps it to one of five fixed signer addresses.
+- The [implementation](https://etherscan.io/address/0xde7480c5fee782411d6cb4119a7b2dbd9af84352#code) maps each recovered signer to one of five fixed addresses and needs three; prices signed by other keys are refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified implementation. A routine slices a 65-byte signature from the signed price data (with a 6-byte timestamp), calls the ecrecover precompile with all remaining gas, then a lookup compares the recovered address with five PUSH20 constants (0x8bb8f32d..., 0xdeb22f54..., 0x51ce04be..., 0xdd682dae..., 0x9c5ae89c...) and returns index 0-4, else reverts with error 0x03b1166f. No storage holds the signer list and no setter exists; the proxy admin (owned by a contract) can replace the implementation. The five signers have no code and nonce 0. Other PUSH20 constants: 0x2e757604..., 0x308861a4..., 0x8105f69d..., 0xeeee...eeee, 0xeeee...eeed, 0x35fa1647..., 0xc13e21b6..., 0x78f897f0..., 0xcd5fe23c... (weETH), 0x6b175474... (DAI), 0x7d5706f6..., plus the string bytes 'settleProfit: spent!'; none is compared with a recovered address.
+Unverified code, read as bytecode and run. updateExchangePrice (0x3bfaa7e3) and five functions without known names read RedStone price packages from the end of the calldata, recover each signature with ecrecover and compare it with five constants (0x8bb8f32d, 0xdeb22f54, 0x51ce04be, 0xdd682dae, 0x9c5ae89c); three must match. Only the vault or a rebalancer such as 0x576be7d5 may update the price. No storage holds the signer list and no setter exists; the ProxyAdmin's owner, the plain account 0x8fa9aa69, can upgrade the implementation. The five signers have no code and never sent a transaction.
+
+The signers are a set other teams use too: a verified RedStone feed at 0x993b33f7 names the first. So the sender isn't their operator and can't make them vouch: unfixed third-party (patterns.md, PQ-17). It stops the service and locks nothing today, so it stays INFORMATIONAL. The strategy in use, contract-f9dba612, is HIGH because holders' money sits there. Whether money put here could come out without prices was not run.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: a gas amount fixed in the code: the ecrecover call forwards GAS, so the recovery is not fixed-gas.
+- Ruled out: a gas amount fixed in the code: the ecrecover call forwards all gas.
 - Ruled out: an ERC-1271 path for a signer with code: the isValidSignature selector is absent.
-- Ruled out: a fixed-signer row: the signers can be replaced by a proxy upgrade, so the issue is upgrade-only.
+- Up to the block the strategy had two transactions, its creation and setVault.
 
 ### Questions
 
-- Who holds the five signing keys (they look like an oracle's data signers, but nothing on chain names them)?
+- Who holds the five signing keys? RedStone's data service, by the feed that names the first; not confirmed by RedStone.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/: the sender isn't the signers' operator. Corrected: three signers stop it, not one (#5973).
