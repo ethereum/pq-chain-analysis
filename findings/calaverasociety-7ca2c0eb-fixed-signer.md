@@ -2,7 +2,7 @@
 id: calaverasociety-7ca2c0eb-fixed-signer
 format: 2
 title: Allowlist vouchers fail once the signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, listed buyers can lose the allowlist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: brief.md settles every claim: the verified source assigns the voucher signer only at its declaration, the owner is a different address, and the live call fails only at the voucher check."
   claims: "531631355b218492cd228a4e3cebb54ff82b29fc2de2e9460e70efa85e5da461"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Voucher signer read from slot 9 and codeless; written only at declaration (whole-source check); allowlist mint only, public mint open, sale ETH is the owner's; unfixed third-party holds; 20 checks ok"
+  claims: "ee78205b021532e858ffdc751beee45d5f7e105cacc1cdbf8e4cb31d5f593045"
 related: []
 ---
 

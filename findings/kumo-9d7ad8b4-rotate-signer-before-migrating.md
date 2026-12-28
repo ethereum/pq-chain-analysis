@@ -2,7 +2,7 @@
 id: kumo-9d7ad8b4-rotate-signer-before-migrating
 format: 2
 title: Kumo validators must rotate their signing keys before moving to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the validators take real code, miners can''t mint the points they earned or make one vouch; nothing replaces them.'
 category: migration-notice
@@ -267,6 +267,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source and checks settle it: withdraw recovers a registered validator from the signed points message, addValidator adds a replacement key, and the genesis validator is still set at the block."
   claims: "c7dd9e1ed16520e6e80a602c7c6df97320f702c151c2024411350b27e51e55ed"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A refused mint on a validator signature; holders keep their tokens and the contract holds no deposits. Only validators' own signed addValidator replaces a key (checked), so third-party holds."
+  claims: "b66fc6f03a21b976853edf83e7860565e8197dd38acba7927cf0658299c676d3"
 related: []
 ---
 

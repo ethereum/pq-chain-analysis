@@ -2,7 +2,7 @@
 id: posalightclient-2802e5fa-rotate-signer-before-migrating
 format: 2
 title: Darwinia light client relayers must rotate keys before moving to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Imports and set changes stop if three relayers take real code; users can''t make a relayer vouch.'
 category: migration-notice
@@ -252,6 +252,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Relayer signatures are recovered with ECDSA.recover and matched to stored relayers (lines 437-438); swap_relayer rotates via 3-of-5 signatures, and the node confirms threshold 3, count 5, plain-account relayers."
   claims: "7e3391c57616e71f2f03db19ceca34d8a5aa3802bd0ce7bf381a6e16cb2e52b2"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: the light client holds nothing and only imports and set changes stop; relayers are the five deployment keys (no code), no owner or upgrade; same as sibling f46349a3."
+  claims: "45862b87e05ac7bc53b314f8fcd61589ef9a7882d626726b3defbde35f58c8cf"
 related: []
 ---
 
