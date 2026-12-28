@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Move users to a bridge behind a post-quantum check; until then, own it from such a contract and pay each release by a fresh key."
+action: "Hand ownership to a contract with a post-quantum check that lends it, per release, to a fresh key whose code it checks; then move users."
 evidence_level: source
 checks:
 - id: release
@@ -131,9 +131,9 @@ checks:
   says: 'fork run at the block: a fresh key, made owner for one EIP-7702 transaction by a stand-in PQ contract, pays 1,000 renBTC; controls refused'
   for: [justification, action, notes]
 - id: delegation-guard-run
-  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/bd22e4a61c5a411ab26db0194f6dcb110de2e93f/delegation-swap/README.md'
-  says: 'fork runs on two other route contracts: a swapped delegation is refused once the code hash of the account is checked first'
-  for: [notes]
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/f5aadfad5476addceb362704622b84c794d8abc0/delegation-swap/README.md'
+  says: 'runs on three other route contracts: a forger who swaps the delegated code wins, unless the new owner checks that code'
+  for: [action, notes]
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de, GLM"
   date: 2026-12-10
@@ -180,7 +180,7 @@ release (Bridge.sol 55-69) marks the foreign transaction id used, hashes token, 
 - Sourcify/Blockscout for 0x10248cd8ced4341af27695f7d5fc7b66371a43f6: verified, name Bridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - The bridge holds about $0 (no ETH, no WETH) at block 26,600,000; other tokens it may hold were not read; tokens deposited later are exposed the same way.
-- Without that check, a forger who recovers the fresh key while the transaction is pending can swap its code and pay out first; the check was run on two other contracts, not here.
+- Without that check, a forger who recovers the fresh key while the transaction is pending can swap its code and pay out first; the check was run on three other contracts, not here.
 - The run sent the first handover by impersonating the owner.
 - Project left empty: no check names the team.
 

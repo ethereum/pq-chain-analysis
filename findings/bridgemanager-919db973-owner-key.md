@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Move users to a manager behind a post-quantum check; until then, own it from such a contract and sign each pull by a fresh key."
+action: "Hand ownership to a contract with a post-quantum check that lends it, per pull, to a fresh key whose code it checks; then move users."
 evidence_level: source
 checks:
 - id: recover
@@ -132,9 +132,9 @@ checks:
   for:
   - action
 - id: delegation-guard-run
-  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/bd22e4a61c5a411ab26db0194f6dcb110de2e93f/delegation-swap/README.md'
-  says: 'fork runs on two other route contracts: a swapped delegation is refused once the code hash of the account is checked first'
-  for: [notes]
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/f5aadfad5476addceb362704622b84c794d8abc0/delegation-swap/README.md'
+  says: 'runs on three other route contracts: a forger who swaps the delegated code wins, unless the new owner checks that code'
+  for: [action, notes]
 - id: owner-route-run
   ref: 'https://github.com/ethereum/pq-chain-analysis/blob/d6ab8e53be165e2df5226bf27f42c91712ebbc42/owner-check-bridges/README.md'
   says: 'fork run at the block: a fresh key, made owner for one EIP-7702 transaction by a stand-in PQ contract, moves its 3 NFTs; controls refused'
@@ -192,7 +192,7 @@ sendToBridge (contracts/BridgeManager.sol 119-139) pulls the user's NFT into the
 - Sourcify/Blockscout for 0x919db973426c200b07ad9f5bef27b97eb00ca35c: verified, name BridgeManager
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - The manager holds no priced value at block 26,600,000; balanceOf on its collections' Ethereum contracts gives 2 and 1 NFTs. XATU transfer logs show no ERC-20 sent to it.
-- Without that check, a forger who recovers the fresh key while the transaction is pending can swap its code and pay out first; the check was run on two other contracts, not here.
+- Without that check, a forger who recovers the fresh key while the transaction is pending can swap its code and pay out first; the check was run on three other contracts, not here.
 - The run sent the first handover by impersonating the owner.
 - Project left empty: no check names the team.
 

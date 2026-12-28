@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Move users to a bridge behind a post-quantum check; until then, keep only such a contract as signer and add a fresh key per payout."
+action: "Keep only a contract with a post-quantum check as signer; it adds a fresh key per payout and checks its code. Then move users."
 evidence_level: source
 checks:
 - id: recover
@@ -160,9 +160,9 @@ checks:
   says: 'fork run at the block: a stand-in PQ contract, alone in the set, adds a fresh key for one transaction to take the 210 FOMO; controls refused'
   for: [justification, action, notes]
 - id: delegation-guard-run
-  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/bd22e4a61c5a411ab26db0194f6dcb110de2e93f/delegation-swap/README.md'
-  says: 'fork runs on two other route contracts: a swapped delegation is refused once the code hash of the account is checked first'
-  for: [notes]
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/f5aadfad5476addceb362704622b84c794d8abc0/delegation-swap/README.md'
+  says: 'runs on three other route contracts: a forger who swaps the delegated code wins, unless the new owner checks that code'
+  for: [action, notes]
 sources:
 - who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de, GLM"
   date: 2026-12-11
@@ -203,7 +203,7 @@ deposit (contracts/FomoBridge.sol 36-41) pulls any token the depositor names (38
 - Sourcify/Blockscout for 0xab437d6a7ae088fe256b13539b1c2f5258cf69de: verified, name FomoBridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - Holds no ETH and no priced token at block 26,600,000; balanceOf gives 210 of 0x2b5d9bc8, the only token XATU transfer logs show sent to it.
-- Without that check, a forger who recovers the fresh key while the transaction is pending can swap its code and pay out first; run on two other contracts, not here.
+- Without that check, a forger who recovers the fresh key while the transaction is pending can swap its code and pay out first; run on three other contracts, not here.
 - The run sent the signers' handover by impersonating them. Constructor signer 0x2f0b has never sent a transaction: no public key on chain.
 - Project left empty: no check names the team.
 
@@ -212,4 +212,4 @@ deposit (contracts/FomoBridge.sol 36-41) pulls any token the depositor names (38
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: confirmed by parithosh:01a257b2-46d3; corrected the holdings (210 of an unpriced token, not about $0); the only exit holds.
 - 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.
-- 2026-12-28: #5477: CRITICAL to MEDIUM at step 3 by the one-time-signer route (the owner, 2026-12-27): addSigner and renounceSigner are gated on the caller, and a fork run shows the route paying the tokens; the route names the code-hash check.
+- 2026-12-27: #5477: CRITICAL to MEDIUM at step 3 by the one-time-signer route (the owner, 2026-12-27): addSigner and renounceSigner are gated on the caller, and a fork run shows the route paying the tokens; the route names the code-hash check.
