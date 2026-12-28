@@ -220,14 +220,12 @@ Unverified code, read from the runtime bytecode. lock(token, amount, address, ui
 - Ruled out: the key being unset or already a contract: cSigner() returns a nonzero address with no code at the block.
 - Ruled out: an owner that cannot act: owner() is an account with 18 sent transactions, and a zero-amount withdrawEmergencyNative from it succeeds in a call at the block.
 - Ruled out: copies: the dossier lists no copy addresses to compare.
-
-### Questions
-
-- Whether lock is still used: the Lock event (topic 0x1a67fd8c47ebea97ba0aa1d1c06556303be83f042111022f407ae528b81e075a) from this address over the 90 days to block 26,438,999 needs a log read; the card does not say whether the signed path is dormant.
-- Who holds the signer key 0x6132485fc632217019d3fec697f96f5ca54bd860: nothing on chain names its holder.
+- Use: no call reached it from block 24,000,000 to the block (execution traces), so lock is dormant though nothing shuts it.
+- Tokens already locked never depended on this key: they leave only by the owner's or governor's direct calls, as before.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

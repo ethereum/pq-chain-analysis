@@ -28,6 +28,71 @@ unfixed: third-party
 action: Keep the signer's account free of real code, or deploy a replacement with a new signer first.
 evidence_level: source
 checks:
+- id: claim-caller
+  source: "0xadae0ddaf90170a44adebcfb8eede12041d13220"
+  file: "EvolutionSerum.sol"
+  line: 88
+  has: "if(!validMint(msg.sender, serumId, count, signature)) revert InvalidVoucher();"
+  says: "the caller of validMint: the contract's own claim"
+  for:
+  - what
+  - justification
+  - notes
+- id: claim-price
+  source: "0xadae0ddaf90170a44adebcfb8eede12041d13220"
+  file: "EvolutionSerum.sol"
+  line: 87
+  has: "if(msg.value < count * serumPrices[serumId]) revert NotEnoughEther();"
+  says: "claim asks only for the price of the serum"
+  for:
+  - what
+  - notes
+- id: price-1
+  call: "0xadae0ddaf90170a44adebcfb8eede12041d13220"
+  fn: "serumPrices(uint256)(uint256)"
+  args:
+  - 1
+  is: 0
+  says: "serum 1 costs nothing at the block"
+  for:
+  - what
+  - notes
+- id: price-2
+  call: "0xadae0ddaf90170a44adebcfb8eede12041d13220"
+  fn: "serumPrices(uint256)(uint256)"
+  args:
+  - 2
+  is: 0
+  says: "serum 2 costs nothing at the block"
+  for:
+  - what
+  - notes
+- id: price-3
+  call: "0xadae0ddaf90170a44adebcfb8eede12041d13220"
+  fn: "serumPrices(uint256)(uint256)"
+  args:
+  - 3
+  is: 0
+  says: "serum 3 costs nothing at the block"
+  for:
+  - what
+  - notes
+- id: owner-mints
+  source: "0xadae0ddaf90170a44adebcfb8eede12041d13220"
+  file: "EvolutionSerum.sol"
+  line: 98
+  has: "function ownerMint(uint id, uint amount, address receiver) public onlyOwner {"
+  says: "the owner mints serums with no signature"
+  for:
+  - what
+  - notes
+- id: evolve-closed
+  call: "0x32973908faee0bf825a343000fe412ebe56f802a"
+  fn: "serumContract()(address)"
+  is: "0x07c9782f1fd69d32529aac7904c85d7391f129c9"
+  says: "the Pixelmon collection takes evolutions from another contract, so evolve here reverts whatever the signature"
+  for:
+  - notes
 - id: recover
   source: '0xadae0ddaf90170a44adebcfb8eede12041d13220'
   file: EvolutionSerum.sol
@@ -106,7 +171,7 @@ related: []
 
 ## What happens
 
-EvolutionSerum accepts a call to validMint only with an ECDSA signature of a signer fixed at deployment. If that account takes real code its signatures are refused. Minters cannot make it vouch; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+EvolutionSerum gives a user free serums through claim only with a signature from one key fixed in its code. If that key's account takes real code, claims are refused and minters can't make it vouch. No function replaces the signer. The owner can still mint serums itself.
 
 ## Evidence
 
@@ -124,11 +189,13 @@ validMint (EvolutionSerum.sol, line 118) recovers a signer on line 124 and tests
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 33 transactions called the address in the 90 days before the block.
-- Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
+- Who calls validMint: only this contract's own claim (line 88). A search of every contract's code and storage finds three others that hold this address: PixelmonEvolution 0x743776e5, and two prize games, PixelmonTrainerAdventure 0xb758310c and PxTrainerAdventure 0x13182b9b. All three only move serums; none calls validMint.
+- State of claim at the block: open. It has no switch, cap or window; the price of serums 1 to 3 is zero, and each voucher works once.
+- evolve, the other signed function, is shut: the Pixelmon collection takes evolutions only from 0x07c9782f. A refused claim costs the user nothing, and serums already held stay in their wallets.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the caller of validMint and its state were read, as #6062's reader asked: claim is open, evolve is shut.

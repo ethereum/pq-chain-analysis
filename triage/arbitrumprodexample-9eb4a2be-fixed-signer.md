@@ -155,6 +155,34 @@ checks:
   - what
   - justification
   - notes
+- id: key1
+  bytecode: "0x9eb4a2be80abcaa9d6135041244b2327d09892d8"
+  has: "bd0c5ccd85d5831b10e3e49527b8cd67e2efaf39"
+  says: "signer 1 is a constant in the code"
+  for:
+  - what
+  - justification
+- id: key2
+  bytecode: "0x9eb4a2be80abcaa9d6135041244b2327d09892d8"
+  has: "2f3e8ec88c01593d10ca9461c807660ff2d8db28"
+  says: "signer 2 is a constant in the code"
+  for:
+  - what
+  - justification
+- id: key3
+  bytecode: "0x9eb4a2be80abcaa9d6135041244b2327d09892d8"
+  has: "b7f154bb5491565d215f4eb1c3fe3e84960627af"
+  says: "signer 3 is a constant in the code"
+  for:
+  - what
+  - justification
+- id: key4
+  bytecode: "0x9eb4a2be80abcaa9d6135041244b2327d09892d8"
+  has: "e6b0de8f4b31f137d3c59b5a0a71e66e7d504ef9"
+  says: "signer 4 is a constant in the code"
+  for:
+  - what
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -209,10 +237,12 @@ getLatestPrice and getLatestPricesForManyAssets (ArbitrumProdExample.sol, view) 
 - Ruled out: a gas limit on the recovery: Solidity ecrecover forwards all gas, so nothing breaks with nobody migrating.
 - Ruled out: key state: all five signer addresses have no code and nonce 0 at the block, and each one maps to its index 0-4.
 - Ruled out: a direct path: the prices come only from signed packages; there is no function that sets or returns a price without signatures.
-- Ruled out: use: no transaction called the address in the 90 days before the block, and no contract is known to read it; it holds nothing.
+- Readers. Searched, none found: no transaction, call or static call reached this address in blocks 24,000,000 to 26,438,999 (execution traces of the archive), so nothing on chain reads prices here. Every contract's code and storage changes, blocks 14,000,000 to 26,700,000: none holds it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: checks tie the five signers to the contract.
+- 2026-12-28: census reading: readers searched in the execution traces, none found (#6058 to #6061).

@@ -1,10 +1,10 @@
 ---
 id: bridgeqanx-aaa4940a-fixed-signer
 format: 2
-title: BridgeQANX signer cannot be replaced; keep its account off real code
+title: "QANX bridge users can't be paid once the bridge's one signer takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, bridge users lose the withdrawal and can''t make it vouch; nothing replaces it.'
+severity: CRITICAL
+justification: "If the key takes real code, no QANX bridge user can be paid from the 584,440 held; no function replaces the key."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -19,12 +19,13 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Keep the signer account free of real code; setSigner reverts for it, so deploy a replacement contract first.
+action: "Pay users out through a new bridge before the signer's account takes real code; setSigner reverts for every caller."
 evidence_level: source
 checks:
 - id: recover
@@ -273,7 +274,7 @@ related: []
 
 ## What happens
 
-BridgeQANX pays QANX on an ECDSA signature from a listed signer. The one signer left may sign for at most 580,000 wei, and nobody can raise that or add another. If its account takes real code, even that stops, and bridge users can't make it vouch. A 7702 delegation still works.
+BridgeQANX holds 584,440.95 QANX and pays bridge users only on a signature from its one listed signer. If that account takes real code, no payout can pass again and users can't make it vouch. Nobody can add a signer or upgrade. That signer may already sign for at most 580,000 wei per payout.
 
 ## Evidence
 
@@ -285,12 +286,10 @@ BridgeQANX pays QANX on an ECDSA signature from a listed signer. The one signer 
 
 ### Mechanism
 
-bridgeWithdraw (BridgeQANX.sol line 75) builds txid from msg.sender, depositChainId, block.chainid, the caller's nonce, beneficiary and amount (line 78) and calls verifySignature (line 81). verifySignature (line 27) splits r and vs, masks s, derives v and returns amount < signers[ecrecover(txid, v, r, s)] (line 44); signers is the slot-0 mapping (line 13). The constructor sets signers[msg.sender] to the maximum uint256 (line 17). setSigner (line 21) requires signers[msg.sender] == that maximum (line 22) and writes signers[signer] = limit (line 23). At block 26,438,999 signers[0x68e8198d5b3b3639372358542b92eb997c5c314a] is 580,000 and that account has no code; signers[0xa08e4106629e6958046a8eda215a0c54ad47f02c] is 0. setSigner called from either reverts. The three setSigner transactions on record set 0xa08e… to 5e24, then 0, and the deployer to 580,000; none sets the maximum. Neither ERC-1271 selector is in the code. Under EIP-8151 ecrecover returns no address for an account with real code, so bridgeWithdraw reverts ERR_SIG; a delegated account still recovers. Amended text: bridge users need the key's signature and lose the withdrawal when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). At the block the signer's limit is 580,000 wei and setSigner answers nobody, so the QANX held was out of reach before any key moves; the key's move changes nothing for it.
+bridgeWithdraw (BridgeQANX.sol line 75) builds txid from msg.sender, depositChainId, block.chainid, the caller's nonce, beneficiary and amount (line 78) and calls verifySignature (line 81). verifySignature (line 27) splits r and vs, masks s, derives v and returns amount < signers[ecrecover(txid, v, r, s)] (line 44); signers is the slot-0 mapping (line 13). The constructor sets signers[msg.sender] to the maximum uint256 (line 17). setSigner (line 21) requires signers[msg.sender] == that maximum (line 22) and writes signers[signer] = limit (line 23). At block 26,438,999 signers[0x68e8198d5b3b3639372358542b92eb997c5c314a] is 580,000 and that account has no code; signers[0xa08e4106629e6958046a8eda215a0c54ad47f02c] is 0. setSigner called from either reverts. The three setSigner transactions on record set 0xa08e… to 5e24, then 0, and the deployer to 580,000; none sets the maximum. Neither ERC-1271 selector is in the code. Under EIP-8151 ecrecover returns no address for an account with real code, so bridgeWithdraw reverts ERR_SIG; a delegated account still recovers. Amended text: bridge users need the key's signature and lose the withdrawal when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated CRITICAL: the QANX held is paid only on this signature, with no admin, setter or exit. The limit of 580,000 wei per payout already keeps most of it out of reach; that is its state today, which never decides the rating.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 or code-test path for the signer: neither selector is in the code, and verifySignature has no code branch (lines 27-45).
 - Ruled out: a direct path to the held QANX: withdrawFees from the deployer reverts with ERC20: transfer amount exceeds balance because feesCollected (32,447,935.7 QANX) exceeds the contract's QANX balance (584,440.95 QANX).
 - Ruled out: a higher withdrawal limit: amount < signers[recovered], and the signer's entry is 580,000, so that signer's withdrawals are under 580,000 wei per call.
 - Ruled out: the signed path is not closed at the block: the signer account has no code and its entry is nonzero, so its signatures are accepted for amounts below 580,000 wei.
@@ -303,3 +302,4 @@ bridgeWithdraw (BridgeQANX.sol line 75) builds txid from msg.sender, depositChai
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL: the QANX held is paid to users only on one signer's signature, with no admin, setter or exit (the census on #6058).

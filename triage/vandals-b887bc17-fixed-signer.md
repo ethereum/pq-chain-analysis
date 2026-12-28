@@ -27,6 +27,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
+action: "Keep the signer's account free of real code (an EIP-7702 delegation still works), or deploy a new contract with another signer first."
 evidence_level: bytecode
 checks:
 - id: name-call
@@ -255,13 +256,9 @@ Vandalize (selector 0x6074aadd) is the signed entry among the dispatcher's 27 se
 - Ruled out: A signature-rechecked finding: the voucher signature is checked and consumed in the same call; nothing signed is stored and re-checked later.
 - Ruled out: A closed sale: one token of the 1,000 cap has minted and the price view still returns the next price, so the signed path is open (checks minted, cap, next-price).
 
-### Questions
-
-- Which team runs this sale: no verified source, on-chain call or explorer page names one, so the card's project stays unset.
-- Who holds the voucher signer key (0xa8642cb6d0cb9e6d9fa2f287b008923db2a1c7f8): the action is left empty because it is not established.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: census reading: the action is filled in; who holds the key does not change it.

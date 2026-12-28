@@ -219,14 +219,11 @@ Unverified bytecode, read from the disassembly. Selector be8e132f (listing entri
 - Ruled out: a proxy or upgrade: the EIP-1967 implementation slot is empty and no upgradeTo selector is present; the signer is a constant in the code, and the owner (0x5756326d..., nonce 150) has only ownership, rescuer and withdrawal functions, none of which writes a signer.
 - Ruled out: the address being an implementation used only by proxies: it is a standalone contract with its own owner and pool state; the dossier names no copies or dependents.
 - Ruled out: a fault that breaks by itself: the ecrecover STATICCALL forwards all remaining gas (GAS opcode before it), so the higher precompile price needs nobody to migrate.
-
-### Questions
-
-- Who holds the price key 0x32da57e736e05f75aa4fae2e9be60fd904492726, and does it still sign messages of id 0xd8559896fed737d1d0bfbdbd3c4a253e62f2852c075b40895b55a881477f075d? The message format matches Reservoir's oracle, but no check here shows who holds the key, so the action is left empty.
-- Is this pool still used? Its lastUpdatedAt reads 2022-09-27, it holds nothing, and a trace lead saw no call to it after block 15,000,000.
+- Who holds the key is not shown; the message format is Reservoir's oracle's. The pool was last updated on 2022-09-27 and holds nothing.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.

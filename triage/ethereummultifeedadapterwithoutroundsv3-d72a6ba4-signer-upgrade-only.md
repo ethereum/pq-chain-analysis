@@ -1,10 +1,10 @@
 ---
 id: ethereummultifeedadapterwithoutroundsv3-d72a6ba4-signer-upgrade-only
 format: 2
-title: RedStone feed stops updating once three of its five node keys take real code
+title: "Loan markets freeze if three RedStone nodes' accounts take real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, readers of the feed lose the fresh price and can''t make it vouch.'
+severity: HIGH
+justification: "30 hours after updates stop, lending markets that read it lose their price; only RedStone's upgrade prevents it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,7 +24,7 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
 action: Before a third node account moves to real code, upgrade the adapter through RedStone's Safe to accept the
   nodes' new keys.
@@ -159,6 +159,88 @@ checks:
   says: the verified source names the Redstone Oracles team as its author
   for:
   - project
+- id: stale-limit
+  source: "0x0c6c73865429e1d87b7b817b95bb1f38f2136529"
+  file: "contracts/__C7/@redstone-finance/on-chain-relayer/contracts/price-feeds/without-rounds/MultiFeedAdapterWithoutRounds.sol"
+  line: 179
+  has: "return lastValue > 0 && lastBlockTimestamp + MAX_DATA_STALENESS > block.timestamp;"
+  says: "a read reverts once the last update is older than 30 hours"
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: morpho-market
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "idToMarketParams(bytes32)(address,address,address,address,uint256)"
+  args:
+  - "0x4fa31e3f8ba345227d44e1cf48559eea53a90dd5311dc006984c060f2f311d96"
+  is:
+  - "0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
+  - "0xce6170ea245dc8d1f275a710a062b70f125f0110"
+  - "0x5ac03061500e0c97862a466a38a7e87fac4ac39d"
+  - "0x870ac11d48b15db9a138cf899d20f13f79ba00bc"
+  - 770000000000000000
+  says: "a Morpho market takes its price from the oracle 0x5ac0...c39d"
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: morpho-borrowed
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "market(bytes32)(uint128,uint128,uint128,uint128,uint128,uint128)"
+  args:
+  - "0x4fa31e3f8ba345227d44e1cf48559eea53a90dd5311dc006984c060f2f311d96"
+  is:
+  - 8566046789564966733443689
+  - 8432057609447702049685728404527
+  - 7128330142355746612894957
+  - 7002062471688584535482402247968
+  - 1794967775
+  - 0
+  says: "at the block 8.57 million RLUSD is lent in it and 7.13 million borrowed"
+  for:
+  - what
+  - justification
+  - notes
+- id: oracle-feed
+  call: "0x5ac03061500e0c97862a466a38a7e87fac4ac39d"
+  fn: "BASE_FEED_1()(address)"
+  is: "0x64775db2ac856843e1f900f6249687d6d803b22d"
+  says: "that oracle reads the feed 0x6477...b22d"
+  for:
+  - evidence-2
+- id: feed-adapter
+  call: "0x64775db2ac856843e1f900f6249687d6d803b22d"
+  fn: "getPriceFeedAdapter()(address)"
+  is: "0xd72a6ba4a87ddb33e801b3f1c7750b2d0911fc6c"
+  says: "that feed reads this adapter"
+  for:
+  - evidence-2
+- id: price-29h
+  call: "0x5ac03061500e0c97862a466a38a7e87fac4ac39d"
+  data: "0xa035b1fe"
+  override:
+    '0xd72a6ba4a87ddb33e801b3f1c7750b2d0911fc6c':
+      stateDiff:
+        '0xa43ef371608815ac2527a2d7a78df9f0e38699b92b47d652acdd0bfb1cff1db1': '0x0000000000000000000000000000000005d1b89d00006afb77b701a1ec7ce310'
+  is: "0x000000000000000000000000ab056e7da3c49aa375dc12fc3fdad9e3b2129918"
+  says: "with the last update set 29 hours back the oracle still gives a price"
+  for:
+  - what
+  - justification
+- id: price-31h
+  call: "0x5ac03061500e0c97862a466a38a7e87fac4ac39d"
+  data: "0xa035b1fe"
+  override:
+    '0xd72a6ba4a87ddb33e801b3f1c7750b2d0911fc6c':
+      stateDiff:
+        '0xa43ef371608815ac2527a2d7a78df9f0e38699b92b47d652acdd0bfb1cff1db1': '0x0000000000000000000000000000000005d1b89d00006afb5b9701a1ec7ce310'
+  reverts_with: "0x4f319ffe"
+  says: "with the last update set 31 hours back the oracle reverts"
+  for:
+  - what
+  - evidence-1
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -187,30 +269,31 @@ related: []
 
 ## What happens
 
-This adapter stores prices only from data packages signed by three of five node keys fixed in its code. A node with real code stops counting; once three do, updates stop until an upgrade, and readers of the feed can't make a node vouch. An EIP-7702 delegation still counts.
+This adapter stores prices only from data signed by three of five node keys fixed in its code. If three take real code, updates stop and reads revert after 30 hours. Morpho markets priced by it then freeze: borrowers can't take collateral out and nobody can liquidate until RedStone upgrades it.
 
 ## Evidence
 
-- [The adapter's code](https://etherscan.io/address/0x0c6c73865429e1d87b7b817b95bb1f38f2136529#code) recovers each package signer with ecrecover and accepts only the five constant node addresses.
+- A price needs [three of five](https://etherscan.io/address/0x0c6c73865429e1d87b7b817b95bb1f38f2136529#code) node addresses written in the code; reads revert once the last update is 30 hours old.
+- A [Morpho market](https://etherscan.io/address/0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb) uses the oracle [0x5ac0...c39d](https://etherscan.io/address/0x5ac03061500e0c97862a466a38a7e87fac4ac39d#code), which reads this adapter through a RedStone price feed.
+- RedStone's [Safe](https://etherscan.io/address/0x6906f3a09bcc1b7cd3b0c8626724299618df4472) can upgrade the adapter.
 
 ## Reviewer notes
 
 ### Mechanism
 
-updateDataFeedsValuesPartial parses data packages from calldata; SignatureLib.recoverSignerAddress (line 27) recovers each signer with ecrecover, and getAuthorisedSignerIndex (PrimaryProd lines 12-23) maps it to one of five constant node addresses, reverting otherwise. A value needs three distinct signers (getUniqueSignersThreshold returns 3). The node list is compiled into the implementation; changing it needs an upgrade by the ProxyAdmin 0x8223a627, owned by a 2-of-3 Safe 0x6906f3a0. Amended text: readers of the feed need the key's signature and lose the fresh price when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+updateDataFeedsValuesPartial parses data packages from calldata; SignatureLib.recoverSignerAddress (line 27) recovers each signer with ecrecover, and getAuthorisedSignerIndex (PrimaryProd lines 12-23) maps it to one of five constant node addresses, reverting otherwise. A value needs three distinct signers (getUniqueSignersThreshold returns 3). The node list is compiled into the implementation; changing it needs an upgrade by the ProxyAdmin 0x8223a627, owned by a 2-of-3 Safe 0x6906f3a0. Amended text: borrowers and lenders lose access and can't make a node vouch; no direct call replaces a node: unfixed third-party (patterns.md PQ-17). Rated HIGH: others' funds are stuck until RedStone's live Safe upgrades the adapter.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: breaks by itself (gas): ecrecover forwards all gas.
 - Ruled out: the updater whitelist: it compares msg.sender, so an updater with real code still sends.
-
-### Questions
-
-- Which protocols read these feeds (whose service depends on them)? Needs the callers of the adapter.
+- Who relies on it: from block 26,380,000 to the block, 30 RedStone feeds read it (execution traces). Behind them are Morpho oracles and other lending contracts; one is checked here: FXRP against RLUSD, with 7.13 million RLUSD borrowed.
+- A Morpho market's oracle is fixed when the market is made, so its users can't switch to another.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: re-rated from INFORMATIONAL to HIGH: its readers were found, among them live Morpho markets.

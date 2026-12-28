@@ -3,8 +3,8 @@ id: withdrawmev-dd299791-fixed-signer
 format: 2
 title: WithdrawMEV stops withdrawals if its signer's account takes real code
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, payees lose the signed withdrawal and can''t make it vouch; nothing replaces it.'
+severity: HIGH
+justification: "Payees get their block rewards only with this key's signature; only the owner's choice to pay them prevents a loss."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -19,13 +19,13 @@ contract:
   upgradeable: 'no'
 value:
   usd: 1993
-  whose: operator
+  whose: users
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Keep the signer's account free of real code; nothing in the contract can replace it.
+action: "Pay every payee out with ownerCallTxs before the signer's account takes real code; nothing in the contract replaces the signer."
 evidence_level: source
 checks:
 - id: ecdsa
@@ -181,7 +181,6 @@ checks:
   is: "0x"
   says: "the owner can pay the whole balance to any address, with no signature from the signer"
   for:
-  - whose
   - notes
   - what
   - justification
@@ -192,6 +191,15 @@ checks:
   reverts: true
   says: "nobody else can"
   for:
+  - notes
+- id: funding
+  tx: "0x7529f5d54f4c9ab941dc4572e84e4eccb437552e76db4d2bdba197d9d02c44f4"
+  to: "0xdd29979189e6f1211ed0eba4040671272239ea86"
+  ok: true
+  says: "1.37 ETH came from 0x2990..., an account that receives block builders' payments; every payment out so far went to a signed payee"
+  for:
+  - whose
+  - what
   - notes
 sources:
 - study: eip-8151-impact
@@ -222,7 +230,7 @@ related: []
 
 ## What happens
 
-WithdrawMEV pays ETH to whoever brings a withdrawal signed by one stored signer, set once at deployment. If the signer's account takes real code, these withdrawals stop and payees can't make it vouch. The owner can still pay the ETH out itself; an EIP-7702 delegation keeps working.
+WithdrawMEV holds block-builder payments for stakers and pays one out only on a withdrawal signed by one stored signer. If that signer's account takes real code, payees can't get their share and can't make it vouch. The owner can send the ETH anywhere, but payees can't make it.
 
 ## Evidence
 
@@ -233,7 +241,7 @@ WithdrawMEV pays ETH to whoever brings a withdrawal signed by one stored signer,
 
 ### Mechanism
 
-withdrawMEV (lines 1514-1533) hashes to, amount, orderId and expireTime, and calls verifySignature (1409-1426), which recovers the EIP-191 prefixed hash with ECDSA.recover (1439) and requires the result to equal operateSigner (1421), then sends the amount with sendValue. operateSigner is written only in the VerifySig constructor (1406); no function writes it and the contract is not a proxy. OWNER_ROLE holders can pause and call ownerCallTxs (1463-1487), arbitrary calls and ETH transfers, so the balance is the operator's. OWNER_ROLE's admin role is DEFAULT_ADMIN_ROLE, which the constructor never grants, so no new owner can be added; the one holder, 0x3d6b1466 (granted at deployment, no code, never sent a transaction, so presumed live), can pay the whole balance to any address. At the block the contract is not paused, holds about 1.104 ETH, and the signer 0x229efe6d... has no code and nonce 0. Amended text: payees need the key's signature and lose the signed withdrawal when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+withdrawMEV (lines 1514-1533) hashes to, amount, orderId and expireTime, and calls verifySignature (1409-1426), which recovers the EIP-191 prefixed hash with ECDSA.recover (1439) and requires the result to equal operateSigner (1421), then sends the amount with sendValue. operateSigner is written only in the VerifySig constructor (1406); no function writes it and the contract is not a proxy. OWNER_ROLE holders can pause and call ownerCallTxs (1463-1487), arbitrary calls and ETH transfers. OWNER_ROLE's admin role is DEFAULT_ADMIN_ROLE, which the constructor never grants, so no new owner can be added; the one holder, 0x3d6b1466 (granted at deployment, no code, never sent a transaction, so presumed live), can pay the whole balance to any address. At the block the contract is not paused, holds about 1.104 ETH, and the signer 0x229efe6d... has no code and nonce 0. Amended text: payees lose the signed withdrawal and can't make the key vouch; nothing replaces it: unfixed third-party (patterns.md PQ-17). Rated HIGH: only the live owner's own choice gets the ETH to them.
 
 ### Checks
 
@@ -242,10 +250,7 @@ withdrawMEV (lines 1514-1533) hashes to, amount, orderId and expireTime, and cal
 - Ruled out: a setter for operateSigner: only the constructor writes it (line 1406); the old row filed this as a replaceable key.
 - Ruled out: owner path as the signer's own direct path: the signer does not hold OWNER_ROLE (hasRole is false), so ownerCallTxs is another party's path, not the key holder's.
 - Ruled out: retirement: not paused, holds ETH; last known withdrawal at block 17,981,924 and none in the last 90 days, so it is stale but never retired.
-
-### Questions
-
-- Whose is the 1.104 ETH: the operator's, or owed to withdrawal recipients?
+- Whose ETH: 2.861 ETH came in, in three payments from 0x29902918, which receives builders' payments for proposed blocks. 1.757 ETH went out, in six signed withdrawals to five payees. Nothing ever left by the owner's path. So the 1.104 ETH left is held for payees; no public list says who is still owed.
 
 ### History
 
@@ -253,3 +258,4 @@ withdrawMEV (lines 1514-1533) hashes to, amount, orderId and expireTime, and cal
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
 - 2026-12-28: one live account holds OWNER_ROLE and can pay the ETH to anyone, so nothing locks (#6011).
+- 2026-12-28: re-rated from INFORMATIONAL to HIGH and whose set to users: the ETH is held for payees, and the owner's choice to pay is no way out (census on #6039).
