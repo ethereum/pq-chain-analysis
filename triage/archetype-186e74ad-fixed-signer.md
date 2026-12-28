@@ -75,6 +75,7 @@ checks:
   has: config = config_;
   says: initialize writes the config, including the affiliate signer
   for:
+  - action
   - justification
   - what
 - id: clone
@@ -83,6 +84,7 @@ checks:
   bytes: 45
   says: the address is a 45-byte minimal clone with no upgrade path
   for:
+  - action
   - justification
 - id: cfg
   call: '0x186e74ad45bf81fb3712e9657560f8f6361cbbef'

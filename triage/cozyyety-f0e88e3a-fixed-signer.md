@@ -70,6 +70,7 @@ checks:
   has: require(saleLive, "SALE_CLOSED");
   says: buy asks only that the public sale is live, with no signature
   for:
+  - action
   - what
 - id: signer-code
   code: '0x5d7f41b8407a167b2f70c39e1c0e762c4b9ff1ad'
@@ -89,6 +90,7 @@ checks:
   is: 'false'
   says: the presale is off at the block
   for:
+  - action
   - justification
   - what
 - id: sale-on

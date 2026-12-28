@@ -60,6 +60,7 @@ checks:
   has: config = config_;
   says: the configuration, with its signer, is written in initialize
   for:
+  - action
   - justification
 - id: signer
   call: '0xfed18c828277e3bd8610f9bae432e65a651706f7'

@@ -63,6 +63,7 @@ checks:
   has: address private signerAddress = 0x6798c70B983A6A62fac6296C3d9f472fBfb3730A;
   says: the signer is written in its declaration
   for:
+  - action
   - justification
   - what
 - id: slot

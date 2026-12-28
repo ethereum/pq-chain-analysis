@@ -55,6 +55,7 @@ checks:
   has: signerAddress = _signerAddress;
   says: the signer is assigned in the constructor
   for:
+  - action
   - justification
   - what
 - id: mintfn
@@ -114,6 +115,7 @@ checks:
   has: function changeMintStatus(MintStatus _status) external onlyOwner {
   says: changeMintStatus is guarded by onlyOwner
   for:
+  - action
   - what
 - id: "who-sends"
   source: "0x54bb8f434abfab88726abb60aa928151c7517ca9"

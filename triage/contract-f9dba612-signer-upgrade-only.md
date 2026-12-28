@@ -126,6 +126,7 @@ checks:
   is: '0x8fa9aa69a6e94c1cd49fbf214c833b2911d02553'
   says: the ProxyAdmin's owner can upgrade the implementation
   for:
+  - action
   - justification
   - what
 - id: key4

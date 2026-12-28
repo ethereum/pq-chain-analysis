@@ -66,6 +66,7 @@ checks:
   has: adminAddress = _adminAddress;
   says: the constructor sets the admin address
   for:
+  - action
   - justification
   - what
 - id: admin

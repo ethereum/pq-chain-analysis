@@ -65,6 +65,7 @@ checks:
   has: _admin = admin;
   says: the constructor stores the signer
   for:
+  - action
   - what
 - id: signer
   call: '0xdb891c608eeb12c1a0842cb2a96bc58e65e5d971'

@@ -20,6 +20,7 @@ contract:
   admin: '0x9675e17451feb900280fc84d2ee44d114f629c96'
 value:
   usd: 83
+  whose: operator
   basis: held
 activity:
   txs_90d: 1
@@ -90,6 +91,7 @@ checks:
   is: '21920000000000000'
   says: the proxy holds 0.02192 PAXG
   for:
+  - whose
   - evidence-2
 - id: init
   call: '0x0b8a826dd7616f6737eef4faf230884632495e5a'
@@ -152,6 +154,7 @@ checks:
   is: 0x
   says: the owner can withdraw the full PAXG balance without a signature
   for:
+  - whose
   - notes
 - id: ewnon
   call: '0x0b8a826dd7616f6737eef4faf230884632495e5a'

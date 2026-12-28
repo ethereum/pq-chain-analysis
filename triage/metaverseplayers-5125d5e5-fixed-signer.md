@@ -86,6 +86,7 @@ checks:
   has: address public constant ALLOWLIST_SIGNER = 0x303B711240cF0C4ec9903DF6410B904E0f8E67e9;
   says: ALLOWLIST_SIGNER is declared as a constant
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -132,6 +133,7 @@ checks:
   is: 'true'
   says: salePaused reads true at the block
   for:
+  - action
   - justification
   - what
 - id: hdr-public

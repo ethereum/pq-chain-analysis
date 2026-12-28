@@ -101,7 +101,7 @@ checks:
   from: "0xf20c7a7ec13b326736dd34aeb036d4978f17ffc4"
   is: "0x"
   says: "the admin can make another address the relayer"
-  for: ["justification", "action", "evidence-2"]
+  for: ["justification", "action", "evidence-2", action]
 - id: "drop-relayer"
   call: "0xf3bc6fc90a2c1d1cf2e8c7f255474152c23fa38e"
   data: "0xd547741fe2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4000000000000000000000000000000000000000000000000000000000000dead"
@@ -115,7 +115,7 @@ checks:
   from: "0xf20c7a7ec13b326736dd34aeb036d4978f17ffc4"
   is: "0x"
   says: "the admin can give its own role to another address"
-  for: ["action", "notes"]
+  for: ["action", "notes", action]
 - id: "name-relayer-other"
   call: "0xf3bc6fc90a2c1d1cf2e8c7f255474152c23fa38e"
   data: "0x2f2ff15de2b7fb3b832174769106daebcfd6d1970523240dda11281102db9363b83b0dc4000000000000000000000000000000000000000000000000000000000000dead"

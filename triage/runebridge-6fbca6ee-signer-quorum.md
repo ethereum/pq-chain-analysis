@@ -72,7 +72,7 @@ checks:
   line: 190
   has: "function setGuardian(address guardian, bool active) external onlyOwner {"
   says: "only the owner adds and removes guardians"
-  for: ["evidence-3", "justification", "action"]
+  for: ["evidence-3", "justification", "action", action]
 - id: "owner-now"
   call: "0x6fbca6ee33fc1009b2b101b0ed2b1e75e510fe92"
   fn: "owner()(address)"
@@ -90,7 +90,7 @@ checks:
   from: "0xb14470721c1ea5c955c87dff9b27ce9dfe6ba21c"
   is: "0x"
   says: "the owner can hand ownership on"
-  for: ["justification", "action", "notes"]
+  for: ["justification", "action", "notes", action]
 - id: "project-name"
   source: "0x6fbca6ee33fc1009b2b101b0ed2b1e75e510fe92"
   file: "RuneBridge.sol"

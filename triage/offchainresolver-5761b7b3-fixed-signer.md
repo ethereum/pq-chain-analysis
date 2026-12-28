@@ -82,6 +82,7 @@ checks:
   has: signers[_signers[i]] = true;
   says: the constructor assigns each listed signer true
   for:
+  - action
   - evidence-2
   - justification
   - what

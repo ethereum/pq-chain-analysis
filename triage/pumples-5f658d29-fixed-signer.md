@@ -93,6 +93,7 @@ checks:
   has: signerAddressWL = _signerAddressWL;
   says: the constructor stores the whitelist signer
   for:
+  - action
   - justification
   - what
 - id: ctor-pub
@@ -102,6 +103,7 @@ checks:
   has: signerAddressPublic = _signerAddressPublic;
   says: the constructor stores the public signer
   for:
+  - action
   - justification
   - what
 - id: enum

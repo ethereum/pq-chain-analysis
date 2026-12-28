@@ -48,7 +48,7 @@ checks:
   bytecode: "0x9f1508bc2a6a899481bd539811e75d1296a20bc5"
   has: "63dd629f866000526004601cfd5b6000808783601c018c5afa"
   says: "the code holds the compiled loader call-site: the static call and its stored answer"
-  for: [what]
+  for: [what, action]
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-18

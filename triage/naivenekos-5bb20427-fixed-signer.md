@@ -51,6 +51,7 @@ checks:
   line: 41
   has: _verifier = verifier;
   for:
+  - action
   - what
 - id: recover
   source: '0x5bb20427928dbd6f1235e656e136a50cf235bb65'
@@ -144,6 +145,7 @@ checks:
   line: 125
   has: function startPresale(uint256 price) external onlyOwner {
   for:
+  - action
   - what
 - id: startguard
   source: '0x5bb20427928dbd6f1235e656e136a50cf235bb65'

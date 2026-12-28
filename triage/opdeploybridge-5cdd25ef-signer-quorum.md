@@ -72,7 +72,7 @@ checks:
   line: 204
   has: "function setGuardian(address guardian, bool active) external onlyOwner {"
   says: "only the owner adds and removes guardians"
-  for: ["evidence-3", "justification", "action"]
+  for: ["evidence-3", "justification", "action", action]
 - id: "owner-now"
   call: "0x5cdd25efc258d56bf362713aa55c58265ee64372"
   fn: "owner()(address)"
@@ -90,7 +90,7 @@ checks:
   from: "0x17ac50068b55383979e5fb8209642156957d0c97"
   is: "0x"
   says: "the owner can hand ownership on"
-  for: ["justification", "action", "notes"]
+  for: ["justification", "action", "notes", action]
 - id: "project-name"
   source: "0x5cdd25efc258d56bf362713aa55c58265ee64372"
   file: "OpDeployBridge.sol"

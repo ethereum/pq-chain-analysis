@@ -69,6 +69,7 @@ checks:
   has: function setPremintEnabled(bool enabled) public onlyOwner {
   says: the owner switches the presale on or off
   for:
+  - action
   - what
 - id: premint-off
   call: '0x6cc9d8cd5faab62a3249efab3e2f2d7c3147da24'
@@ -83,6 +84,7 @@ checks:
   is: 'true'
   says: the public mint is open at the block
   for:
+  - action
   - what
 - id: owner
   call: '0x6cc9d8cd5faab62a3249efab3e2f2d7c3147da24'

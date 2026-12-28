@@ -43,6 +43,7 @@ checks:
   has: address public sender = 0xA65aae78EdEF916d4102BA7b5672068C0D35fbff;
   says: the sender address is set at its declaration
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -106,6 +107,7 @@ checks:
   has: function setMaxSupply( uint256 _maxSupply) external onlyOwner {
   says: setMaxSupply carries the onlyOwner modifier
   for:
+  - action
   - what
 - id: mintdef
   source: '0x4b9e064ede895436f629c663038bb7fa5dc3f2f4'
