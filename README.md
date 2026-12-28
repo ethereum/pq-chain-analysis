@@ -19,3 +19,6 @@ contract, whose vote (four of six voters) was not run here. The Celer batches mo
 
 `pools-run.log` is `pq1.py`'s output, `tokenbridge-run.log` is `pq3.py`'s.
 Run: `forge build` with `PQ.sol` in `src/`, anvil forked at the block on port 8611, then the script.
+
+- `owner-check-bridges/bridge-10248cd8-guard/` (2026-12-28, StampD): the delegated-code guard run on `bridge-10248cd8` itself, without guard (theft) and with guard (refused; genuine payout passes).
+- `owner-check-bridges/dbridge-a7c14010/` (2026-12-28, StampG): the route on `dbridge-a7c14010` through its admin Safe's own `execTransaction` (the deployer lost the admin role at block 26,344,174).

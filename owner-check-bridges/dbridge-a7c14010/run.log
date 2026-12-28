@@ -1,0 +1,22 @@
+fork at block: 26600000
+fresh one-time signer K (never used on chain): 0xFF373C33d08b23C862EE4935cae0D51AF64a4b3A, nonce 0, code size 0
+before: DEFAULT_ADMIN held by the Safe: true; relayers 0x0414b0da467b79d47a37ebf48794354b59ed2d8e true, 0xc96e3f653cd8103e19c89381133ca91b34e6d231 true, 0x24c71fcfa175cbcfada4cc1e9c84d7dead31b3bf true; Safe owner 0x361cd1cae3799f9c5e4be29fce1100086d0a160e nonce 6, threshold 1
+bridge holds 567038455360681037752449153 [5.67e26] VOW; platform fee for VOW: 300000000000000 [3e14]
+delegate code D: 0x24f41a7903c3f68ecac69be0310ba42078523642
+new admin contract C: 0xbce782277ccc5ddf86c1d858472c17746e60205b
+(a) grantRole is gated by the role's admin, DEFAULT_ADMIN_ROLE (OpenZeppelin AccessControl; no _setRoleAdmin in DBridge): from a stranger: - server returned an error response: error code 3: execution reverted: custom error 0xe2517d3f: 0000000000000000000000001111111111
+--- setup: three plain Safe transactions by its single owner (threshold 1, no delay, no guard, no module)
+Safe grants DEFAULT_ADMIN_ROLE to C: status               1 (success) 
+Safe revokes relayer 0x0414b0da467b79d47a37ebf48794354b59ed2d8e: status               1 (success) 
+Safe revokes relayer 0xc96e3f653cd8103e19c89381133ca91b34e6d231: status               1 (success) 
+Safe revokes relayer 0x24c71fcfa175cbcfada4cc1e9c84d7dead31b3bf: status               1 (success) 
+Safe renounces its own DEFAULT_ADMIN_ROLE (its owner key is forgeable): status               1 (success) 
+after setup: admin: Safe false, C true; relayers: false false false; K false
+control: K's three signatures are refused while K is not a relayer (direct bridge from K): - server returned an error response: error code 3: execution reverted: Not a relayer, data: "0x08c379a000000000000000000
+control: the payout without the stand-in post-quantum proof is refused: - server returned an error response: error code 3: execution reverted: stand-in PQ check failed, data: "0x08c379a0000000
+ONE transaction (type 4, sent by a relayer, authorization signed by K): status               1 (success) type                 4 
+VOW: bridge 0, payee 567038455360681037752449153 [5.67e26]
+roles after: K relayer false; the three old relayers false false false; C admin true; the Safe admin false
+K's code after: 0xef010024f41a7903c3f68ecac69be0310ba42078523642
+replay: K's three signatures again after the transaction (K is no longer a relayer): - server returned an error response: error code 3: execution reverted: Not a relayer, data: "0x08c379a000000000000000000
+the Safe's owner, whose key is forgeable, can no longer grant roles: - server returned an error response: error code 3: execution reverted: custom error 0xe2517d3f: 000000000000000000000000
