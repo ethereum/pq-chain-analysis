@@ -2,7 +2,7 @@
 id: archetype-186e74ad-fixed-signer
 format: 2
 title: Referral mints stop if the affiliate signer's account moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the referral mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -27,7 +27,8 @@ activity:
   txs_90d: 61
 impact: liveness
 unfixed: third-party
-action: 'Tell the affiliate signer''s holder to keep a plain account: no function replaces the signer, set once at initialization.'
+action: Keep the affiliate signer 0x1f28…9383 without real code (an EIP-7702 delegation still recovers); nobody
+  can replace it.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -103,6 +104,7 @@ checks:
   says: the affiliate signer has no code at the block
   for:
   - what
+  - action
 - id: supply
   call: '0x186e74ad45bf81fb3712e9657560f8f6361cbbef'
   fn: totalSupply()(uint256)
@@ -208,6 +210,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateAffiliate (Archetype.sol:468-481) requires ECDSA.recover == config.affiliateSigner, which only initialize (line 148) writes; signer has no code; cap reopenable by setMaxSupply"
   claims: "6f404032fd354d49820d069051470bcfdeee818fcdcefbc3028683c23d870624"
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim backed and re-read ok on Sourcify source; who-sends/init/clone show buyers (not the signer) send the mint and can't make the fixed signer vouch, matching unfixed:third-party."
+  claims: "7574999a1050914b75585b5e0e4bf41ee61bf3eaa7a1dddbbca3a4d4da244406"
 related: []
 ---
 
@@ -233,13 +241,13 @@ The address is a minimal clone of Archetype v0.3.1 (not upgradeable). mint (line
 - Ruled out: a setter for the affiliate signer: only initialize writes config whole (line 148), and the clone has no upgrade path, so the issue is a fixed signer rather than one to rotate.
 - Ruled out: loss of funds: withdraw (lines 411-442) needs no signature, and the address holds no ETH at the block.
 
-### Questions
-
-- Who holds the affiliate signer key 0x1f285dd528cf4cde3081c6d48d9df7a4f8fa9383 (likely the Archetype platform)? The action is left empty until that is known.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: #6036: the action was empty; filled.
+- 2026-12-28: the open question closed (#6093). This signer, 0x1f285dd528cf4cde3081c6d48d9df7a4f8fa9383, is the exact
+  address already confirmed on four sibling cards (archetype-0511ab09, archetype-13b58991, archetype-47c6ac05,
+  archetypeerc721a-9743fa6f): a platform-level signer shared across otherwise-unrelated Archetype collections, not a
+  per-project key. Its action needs no named holder, matching those cards' wording exactly. Confirmed INFORMATIONAL.
