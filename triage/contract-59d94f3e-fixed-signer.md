@@ -60,6 +60,13 @@ checks:
   at: 26700000
   says: "that Safe acts on one owner's approval"
   for: [justification, action, notes]
+- id: actor-owners
+  call: "0xa3f6b9c3c1d2b2d49e8fa8abca49c4286150b525"
+  fn: "getOwners()(address[])"
+  is: ["0x0dfed68613a8a99ae14e3550c2f8c34311079584"]
+  at: 26700000
+  says: "the Safe has 1 owners"
+  for: [justification, action, notes]
 - id: path-route-ism
   call: "0xe0c2e4f894d4cd33626e33b24582559f3156e1ab"
   data: "0xde523cf3"
@@ -280,7 +287,6 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 
 ### Checks
 
-- owner() and admin() at block 26,690,000: no answer
 - Ruled out: ERC-1271: verify only calls ecrecover.
 - Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,695,971.
@@ -289,6 +295,6 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
-- 2026-12-24: confirmed; the routes that name it at block 26,690,000 are in Checks.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
+- 2026-12-28: the switching Safe's owner read (#6034).

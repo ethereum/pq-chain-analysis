@@ -207,6 +207,31 @@ checks:
   for:
   - evidence-3
   - justification
+- id: admin-no-code
+  code: "0x775fc955a3b960c9f722d33e1461af760c7bfcc5"
+  is: empty
+  says: "that administrator is a plain account without code"
+  for: ["evidence-3", "what", "justification", "action", "notes"]
+- id: bridge-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xe7ed69b852fd2a1406080b26a37e8e04e7da4cae"]
+  is: 0
+  says: "the bridge holds no ETH"
+  for: ["notes"]
+- id: bridge-woct
+  call: "0x4647e1fe715c9e23959022c2416c71867f5a6e80"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe7ed69b852fd2a1406080b26a37e8e04e7da4cae"]
+  is: 0
+  says: "the bridge holds no wrapped OCT"
+  for: ["notes"]
+- id: bridge-no-transfer
+  bytecode: "0xe7ed69b852fd2a1406080b26a37e8e04e7da4cae"
+  has: "a9059cbb"
+  absent: true
+  says: "the bridge's code has no token transfer call: it mints and burns only"
+  for: ["notes"]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -260,8 +285,7 @@ submitHeader (lines 111-158) checks the header's version, chain ids, bridge id a
 - Ruled out: a function that replaces the validator: no function outside the constructor writes isValidator or validators; QUORUM and VALIDATOR_SET_HASH are immutable, and the AccessControl roles only pause (guardian) and unpause (admin). The tool reads no proxy, so only a new deployment changes the key.
 - Ruled out: a signature checked again after others relied on it: a header is checked once, in the call that submits it; a relayer holding a signed header has acted on nothing it loses.
 - Ruled out: dormancy: paused() is false at the block, and the replayed header transaction 0x8eafce8220c7bb8c05dd667e5646999246576d451506bbd82bdd4b52974cf013 succeeded.
-- The relayer's gas limit is a separate matter: its submitHeader 0x8eafce82 used 139,697 of 140,834 gas.
-- Who relies on it: EthereumBridge 0xe7ed69b8 (verifyAndMint, lines 132-168). Wrapped OCT already minted can still be burned back to Octra without a header, so only OCT on its way to Ethereum is behind the signature. This contract and the bridge hold no money themselves.
+- Who relies on it: EthereumBridge 0xe7ed69b8 (verifyAndMint, lines 132-168). Wrapped OCT already minted can still be burned back to Octra without a header, so only OCT on its way to Ethereum is behind the signature. This contract holds no ETH and never received a token. The bridge holds no ETH and no wrapped OCT, and its code has no token transfer.
 
 ### History
 
@@ -270,3 +294,4 @@ submitHeader (lines 111-158) checks the header's version, chain ids, bridge id a
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH: the bridge that reads its roots was found (census on #6038).
 - 2026-12-28: #6034: a check reads what it holds.
+- 2026-12-28: what the bridge holds and the admin's empty code are now read (a reader's objection, batch 10, #6034).

@@ -227,6 +227,12 @@ checks:
   is: 2
   says: "the owner is a Safe that needs two of its four owners"
   for: [justification, notes]
+- id: safe-owners
+  call: "0xe7bb721a15a75dbf144445c96651c95fcee3dc2b"
+  fn: "getOwners()(address[])"
+  is: ["0x15b53fda9f42305df64f9b7c94c2b1036b98a7a7", "0xabffa57dc3b4d6916fde1afc64ec1c8c181a8d5e", "0x1ab9be0ab65afc9584acf1e5dc2b57240c89a83c", "0x363ebc4861e477ecbd98855b842ebe391d287dc8"]
+  says: "the Safe has 4 owners"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -289,3 +295,4 @@ Rated HIGH: the tokens would lock for good, and an upgrade by a live owner preve
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: users lose and can't make a signer vouch (#6011).
+- 2026-12-28: the owner Safe's owners are now read (#6034).

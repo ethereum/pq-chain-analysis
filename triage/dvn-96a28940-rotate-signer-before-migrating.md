@@ -256,7 +256,7 @@ Applications on LayerZero that require this verifier get a message, or tokens se
 
 ### Mechanism
 
-execute (admin role) hashes each call and checks verifySignatures: exactly quorum (2) 65-byte signatures, each recovered with ECDSA.tryRecover, ascending, and in the signer set (2 signers at the block). setSigner and setQuorum are onlySelf, so a key change needs a signed execute. quorumChangeAdmin grants the admin role on quorum signatures alone, so the signers do not depend on a live admin. Once 1 signer(s) have real code no quorum can sign, rotation included, and only a new deployment helps. The DVN is not paused and holds no ETH (its tokens were not read); the money at stake sits in the OApps that require it. Signers at the block: 0x0b10...9b2a, 0x8366...00a9, none with code.
+execute (admin role) hashes each call and checks verifySignatures: exactly quorum (2) 65-byte signatures, each recovered with ECDSA.tryRecover, ascending, and in the signer set (2 signers at the block). setSigner and setQuorum are onlySelf, so a key change needs a signed execute. quorumChangeAdmin grants the admin role on quorum signatures alone, so the signers do not depend on a live admin. Once 1 signer(s) have real code no quorum can sign, rotation included, and only a new deployment helps. The DVN is not paused and holds no ETH; the money at stake sits in the OApps that require it. Signers at the block: 0x0b10...9b2a, 0x8366...00a9, none with code.
 
 ### Checks
 
@@ -272,3 +272,4 @@ execute (admin role) hashes each call and checks verifySignatures: exactly quoru
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, which their owners can switch (#6053).
 - 2026-12-28: names who can switch the example application.
+- 2026-12-28: a line on tokens not read is dropped (#6034).
