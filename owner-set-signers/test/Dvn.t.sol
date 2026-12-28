@@ -13,7 +13,8 @@ contract DvnTest is Base {
     }
     function run(address dvn, address token, address sgn2) internal {
         vm.createSelectFork(vm.envString("RPC"), 26700000);
-        bool many = sgn2 != address(0); // a list of signers, and a keeper that can edit it
+        bool many = sgn2 != address(0); // a list of signers
+        (bool hk,) = dvn.staticcall(abi.encodeCall(IDVN.keeper, ())); // a keeper that can set signers too
         address admin = IOwnable(dvn).owner(); address K = vm.addr(FRESH);
         uint256 s = vm.snapshotState();
         // before: a test key stands in for the recovered one
@@ -28,14 +29,22 @@ contract DvnTest is Base {
         vm.prank(admin); if (many) IDVN(dvn).setSigner(vm.addr(OLD), true); else IDVN(dvn).setDvnSigner(vm.addr(OLD));
         PQOwner C = new PQOwner(); bytes32 n2 = keccak256("n2");
         vm.prank(admin); IOwnable(dvn).transferOwnership(address(C));
-        Call[] memory h = new Call[](many ? 4 : 1);
+        Call[] memory h = new Call[](many ? 4 : hk ? 2 : 1);
         if (many) {
             h[0] = Call(dvn, abi.encodeCall(IDVN.setKeeper, (address(C))));
             h[1] = Call(dvn, abi.encodeCall(IDVN.setSigner, (vm.addr(OLD), false)));
             h[2] = Call(dvn, abi.encodeCall(IDVN.setSigner, (0x935C568ecfc37CFb449c06F59A99671BcC720000, false)));
             h[3] = Call(dvn, abi.encodeCall(IDVN.setSigner, (sgn2, false)));
-        } else h[0] = Call(dvn, abi.encodeCall(IDVN.setDvnSigner, (address(C))));
-        address keeper0 = many ? IDVN(dvn).keeper() : address(0);
+        } else {
+            h[0] = Call(dvn, abi.encodeCall(IDVN.setDvnSigner, (address(C))));
+            if (hk) h[1] = Call(dvn, abi.encodeCall(IDVN.setKeeper, (address(C))));
+        }
+        address keeper0 = hk ? IDVN(dvn).keeper() : address(0);
+        if (hk) {
+            uint256 s2 = vm.snapshotState();
+            accepted(keeper0, dvn, many ? abi.encodeCall(IDVN.setSigner, (THIEF, true)) : abi.encodeCall(IDVN.setDvnSigner, (THIEF)), "before C takes that role, the keeper can still name a signer");
+            vm.revertToState(s2);
+        }
         // the first run's commitment names the second run
         Pkt memory p = msgTo(token, USER, keccak256("genuine"));
         Call[] memory c = new Call[](5);
@@ -47,10 +56,11 @@ contract DvnTest is Base {
         bytes32 n1 = commit("s2", c, n2);
         C.arm(commit("s1", h, n1));
         eq(IOwnable(dvn).owner(), address(C), "C owns the verifier");
-        accepted(ANY, address(C), runData("s1", h, n1), many ? "C removes every signer and takes the keeper's role" : "C removes the forgeable signer");
-        if (many) {
+        accepted(ANY, address(C), runData("s1", h, n1), many ? "C removes every signer and takes the keeper's role" : hk ? "C removes the forgeable signer and takes the keeper's role" : "C removes the forgeable signer");
+        if (hk) {
             eq(IDVN(dvn).keeper(), address(C), "the keeper is C");
-            refused(keeper0, dvn, abi.encodeCall(IDVN.setSigner, (THIEF, true)), "the old keeper adding a signer");
+            refused(keeper0, dvn, many ? abi.encodeCall(IDVN.setSigner, (THIEF, true)) : abi.encodeCall(IDVN.setDvnSigner, (THIEF)), "the old keeper setting a signer");
+            refused(keeper0, dvn, abi.encodeCall(IDVN.setKeeper, (THIEF)), "the old keeper naming a keeper");
         }
         refused(admin, dvn, many ? abi.encodeCall(IDVN.setSigner, (THIEF, true)) : abi.encodeCall(IDVN.setDvnSigner, (THIEF)), "the old owner setting a signer");
         refused(THIEF, dvn, vdata(OLD, f), "a message forged with the old key");

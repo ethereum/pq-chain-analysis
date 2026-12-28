@@ -22,14 +22,18 @@ Logs:
 Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 110.87ms (110.66ms CPU time)
 
 Ran 3 tests for test/Dvn.t.sol:DvnTest
-[PASS] test_5c9e2fbe() (gas: 1954340)
+[PASS] test_5c9e2fbe() (gas: 2097698)
 Logs:
   ok: before the change, the verifier passes a message forged with its key
   ok: the forged message is committed
   ok: the forged message is delivered
   ok: a thief holds 1,000,000 minted tokens
+  ok: before C takes that role, the keeper can still name a signer
   ok: C owns the verifier
-  ok: C removes the forgeable signer
+  ok: C removes the forgeable signer and takes the keeper's role
+  ok: the keeper is C
+  refused: the old keeper setting a signer (0x118cdaa7)
+  refused: the old keeper naming a keeper (0x118cdaa7)
   refused: the old owner setting a signer (0x118cdaa7)
   refused: a message forged with the old key (DVN: invalid signature)
   refused: K's signature before the transaction (DVN: invalid signature)
@@ -45,16 +49,18 @@ Logs:
   refused: committing a message the verifier has not passed (0x4c3118d4)
   refused: the same proof a second time (stand-in PQ check failed)
 
-[PASS] test_82931035() (gas: 2075881)
+[PASS] test_82931035() (gas: 2175271)
 Logs:
   ok: before the change, the verifier passes a message forged with its key
   ok: the forged message is committed
   ok: the forged message is delivered
   ok: a thief holds 1,000,000 minted tokens
+  ok: before C takes that role, the keeper can still name a signer
   ok: C owns the verifier
   ok: C removes every signer and takes the keeper's role
   ok: the keeper is C
-  refused: the old keeper adding a signer (0x118cdaa7)
+  refused: the old keeper setting a signer (0x118cdaa7)
+  refused: the old keeper naming a keeper (0x118cdaa7)
   refused: the old owner setting a signer (0x118cdaa7)
   refused: a message forged with the old key (DVN: invalid signature)
   refused: K's signature before the transaction (DVN: invalid signature)
@@ -70,7 +76,7 @@ Logs:
   refused: committing a message the verifier has not passed (0x4c3118d4)
   refused: the same proof a second time (stand-in PQ check failed)
 
-[PASS] test_multipools_5db1ccc7() (gas: 1956925)
+[PASS] test_multipools_5db1ccc7() (gas: 1960403)
 Logs:
   ok: before the change, the verifier passes a message forged with its key
   ok: the forged message is committed

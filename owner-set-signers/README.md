@@ -12,7 +12,7 @@ The route (AGENTS.md, "The one-time-signer route"):
 |---|---|---|
 | `bridgemanager-189d2ea2-owner-key` | `0x189d2ea2…` | `C` passes ownership to `K`, whose EIP-7702 code redeems the voucher, forwards the NFT and hands ownership back |
 | `rewards-086b9734-claim-signer` | `0x086b9734…` | `C` sets `K` as signer, the claimant's own account claims 1 WETH through EIP-7702 code, `C` takes `K` out; the other 23.30 WETH stay |
-| `contract-5c9e2fbe-dvn-signer-key` | `0x5c9e2fbe…` | `K` signs one LayerZero message; END delivers it and mints for the rightful recipient |
+| `contract-5c9e2fbe-dvn-signer-key` | `0x5c9e2fbe…` | `K` signs one LayerZero message; END delivers it and mints for the rightful recipient. `C` also takes over the keeper's role, because the keeper can set the signer as well |
 | `multipoolsdvn-5db1ccc7-dvn-signer-key` | `0x5db1ccc7…` | The same for BUGFINDER |
 | `contract-82931035-dvn-signer-key` | `0x82931035…` | The same for MOOLS. `C` first removes both signers and takes over the keeper's role, because the keeper can set signers as well |
 | `pangeadvnv3-6a9f3126-dvn-signer-key` | `0x6a9f3126…` | The same for bridge `0x52a4b40f` (its coin E/ACC) and for the token GROYPER |
