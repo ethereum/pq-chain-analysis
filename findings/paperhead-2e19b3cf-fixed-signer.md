@@ -2,7 +2,7 @@
 id: paperhead-2e19b3cf-fixed-signer
 format: 2
 title: PaperHead claims stop if its fixed signing key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the free mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -173,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim recovers to _signingAddress (CollectionBase.sol:125-126), written only once in _initialize from the constructor; slot 0 equals owner(), and the sale is inactive with the window at 0."
   claims: "28320d0ded5735b8a5c846172e512a1d761856d66c178bab3d5dcba1b1c59732"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Free-mint claim needs a constructor-set signer (the owner's account), no setter; sale inactive, owner can reopen; only a mint is refused; nothing held"
+  claims: "577d85de49995bd9de83242fd7763835eb2e45a46c47883b37bd76d5c0358e11"
 related: []
 ---
 

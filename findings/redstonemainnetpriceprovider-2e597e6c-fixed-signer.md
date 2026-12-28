@@ -2,7 +2,7 @@
 id: redstonemainnetpriceprovider-2e597e6c-fixed-signer
 format: 2
 title: Unused RedStone price provider stops if three signer keys take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, readers of the oracle lose the fresh price and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -334,6 +334,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: every claim settled: source and node show ecrecover against five fixed code-less signers, threshold 3, no signer setter or upgrade path, empty cache, no aggregator slot"
   claims: "8ac63690fc65ab6e4ba8270c83bb4dcdee745931cc6bbda633d7c85fefac77a0"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five constant signers, 3 needed, no code, no upgrade; the card says readers 'searched, none found', and the aggregator slots do not list it; INFORMATIONAL and third-party hold; all checks ok"
+  claims: "557272f5e00aaad8a2ed350cc7e6e46d67bd1cb2876af8639b5b1cfb6affdaf6"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: lostchilds-2d32897c-fixed-signer
 format: 2
 title: LostChilds whitelist mints stop if its signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the whitelist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: WLMint (LostChilds.sol:2424-2429) requires signerAddressWL, written only in the constructor (2385); slot 9 holds the signer, sellingStep is 2 and setStep (2452) lets the owner reopen it."
   claims: "685276bdaa257e76d6b6d590a327cb25d7a555d62660677f71746cce6c0dffe0"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only the whitelist mint stops (sale is public; owner can reopen the whitelist step); nothing is held; the signer is constructor-set with no setter, so third-party holds."
+  claims: "4ceb19541b76f136468600dc1132d3d8c8315d5e97a991488584ddb15a0273f4"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: namelesssalesrandom-fe2be2d6-fixed-signer
 format: 2
 title: Nameless sale stops if its fixed ticket signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the purchase and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: purchase requires ECDSA.recover == ticketSigner (NamelessSalesRandom.sol:76-77), set only in initialize (line 43), which reverts as already initialized; sale active, 1/250 minted"
   claims: "82637193efdbe63cbc4f237fa47dee1e7ad40571b7f2f00c4ee844144eeaa95a"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed ticket purchase only; sale holds no ETH (proceeds go to the benefactor); ticketSigner written once in initialize, which cannot run again; 11 checks ok."
+  claims: "aa30affb2d334ad94ced0044d87879c549f8b101dee5a05b8d63dcf7e188ec89"
 related: []
 ---
 

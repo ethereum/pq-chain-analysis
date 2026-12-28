@@ -2,7 +2,7 @@
 id: mtrxfreemnt-d98ebfea-fixed-signer
 format: 2
 title: NFT mint loses its signed prices if the fixed signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint at the signed price and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MTRX free mint (verified): signed prices are checked by plain ecrecover against an immutable signer 0x20b1...a152 (no code, nonce 0); a mint without a valid signature still goes through at the 50 E..."
   claims: "67fc91fafcf0173280933bdcbe69727d663d6ddb56a0755cf61b3cb25c8f3ac6"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A mint at the signed price is a refused act (the fallback price is 50 ETH, paid by the minter in the call); the signer is an immutable, the owner only withdraws; all 11 checks pass."
+  claims: "2ff42c2ee4cf78aa1144500aecb4f1fcc4e639abf6241bf6b01202e2f1e07a91"
 related: []
 ---
 

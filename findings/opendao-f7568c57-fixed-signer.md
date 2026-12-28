@@ -2,7 +2,7 @@
 id: opendao-f7568c57-fixed-signer
 format: 2
 title: SOS airdrop claims stop if the fixed claim signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the airdrop and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: claim requires ecrecover==cSigner (OpenDao.sol:832), cSigner immutable with no setter/proxy, supply 5e31 equals ctor mints: all claims settled; PQ-17 fits an immutable signer"
   claims: "a4500e7404a60a7a3c2971705436bc6361fe6f57522f41c39c53b486e393ce63"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed airdrop claim mints SOS tokens, nothing deposited behind it; cSigner is an immutable with no setter, owner or proxy; 8 checks ok."
+  claims: "1ff10a984040fb50a5b6e0160e02f8dc6e810b69c0ccfbffbd672994652de188"
 related: []
 ---
 

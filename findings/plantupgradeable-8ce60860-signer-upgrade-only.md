@@ -2,7 +2,7 @@
 id: plantupgradeable-8ce60860-signer-upgrade-only
 format: 2
 title: Cryptic Daisy signed plant mints stop if the signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the mint and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -315,6 +315,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, claude-sonnet-5-5: Source line 3988 compares the ECDSA result with _signer, written only at 3852 in initialize (reverts at the block). Upgrade needs the live admin role. The card states the signed path is dormant."
   claims: "4e71f8139d5d4917961928d37fb229f847c94452b08527fb647cafbe37412681"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; the path is dormant (paid mint reverts, admin can reopen), the proxy holds no ETH or USDT and nothing is minted: no one is stranded; third-party holds."
+  claims: "3a335cb60d6d8e971dba8d7c3910c3525ffa1f54a6aae58531a5b74d7490365c"
 related: []
 ---
 

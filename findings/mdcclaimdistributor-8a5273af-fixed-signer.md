@@ -2,7 +2,7 @@
 id: mdcclaimdistributor-8a5273af-fixed-signer
 format: 2
 title: MDC claim campaign stops paying if its fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -177,6 +177,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: claim reverts unless ecrecover equals immutable authorizedSigner (src 111-112, 34); no setter or proxy; node confirms open campaign, 1,000 MDC held, signer codeless"
   claims: "ae6526164ff15ca97041cdf82dd36f9635470c676acd4f88ac1614aa28293ded"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Immutable signer; the 1,000 MDC are the operator's and a live admin Safe can close and reclaim them without a signature (checked). Only refused claims are lost."
+  claims: "41149bc9799cf54533f577d6529aab1828fe21d8a47080a19ca134d5ccd988c2"
 related: []
 ---
 
