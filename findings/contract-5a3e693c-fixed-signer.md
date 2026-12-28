@@ -108,14 +108,22 @@ checks:
   for:
   - notes
   - what
-- id: exit-other
-  call: '0x5a3e693c71381dea248b9fc6cbcad4a6de32aefb'
-  data: '0xd9caed120000000000000000000000009a8275078f9f688452c552900bc44674b115d45c00000000000000000000000099999999999999999999999999999999999999990000000000000000000000000000000000000000000000000000000000000001'
-  from: '0x000000000000000000000000000000000000cafe'
-  reverts_with: 'Ownable: caller is not the owner'
-  says: any other caller is refused, so the owner's withdraw is owner-only
+- id: owner-withdraws
+  call: "0x5a3e693c71381dea248b9fc6cbcad4a6de32aefb"
+  data: "0xd9caed120000000000000000000000009a8275078f9f688452c552900bc44674b115d45c00000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000de0b6b3a7640000"
+  from: "0xecbd1847cff593f8d1b6e020ff422f4b88c1c50e"
+  is: "0x"
+  says: "the owner can move the HELLO by a direct call"
   for:
   - what
+  - notes
+- id: owner-withdraws-only
+  call: "0x5a3e693c71381dea248b9fc6cbcad4a6de32aefb"
+  data: "0xd9caed120000000000000000000000009a8275078f9f688452c552900bc44674b115d45c00000000000000000000000011111111111111111111111111111111111111110000000000000000000000000000000000000000000000000de0b6b3a7640000"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "caller is not the owner"
+  says: "nobody else can"
+  for:
   - notes
 sources:
 - study: eip-8151-impact
@@ -150,14 +158,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: claim recovers ecrecover and requires constant 0x24d270f1 (bytecode 0x414), no writer; owner-only withdraw exists; holds 500M HELLO; signer no code; claimants lose, unfixed third-party"
-  claims: "85b25583f57d9c740f72c05a2bbde5d4a522a528c7d7ec4978f950643e02e36a"
-- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: claim recovers ecrecover and requires constant 0x24d270f1 (bytecode 0x414), no writer; owner-only withdraw exists; holds 500M HELLO; signer no code; claimants lose, unfixed third-party"
-  claims: "12a3d2227452a0b04231ece9e767923540a506a48cc0c38e753c03bcb79fcd3e"
+  note: "tools/verify_card.py, another model, from --prepare: claim checks ecrecover == constant 0x24d270f1; no writer; owner withdraw runs only for the owner (owner-withdraws-only) and exit runs; holds 500M HELLO; signer has no code; claimants lose, unfixed third-party"
+  claims: "581da29d9a6fdf4f2141cc8ccb128601e5d0704fbf1de84b8a5b25de8a92ba4c"
 related: []
 ---
 
@@ -182,7 +184,6 @@ Unverified bytecode. claim(address,uint256,bytes32,bytes32,uint8) builds an Ethe
 - Ruled out: a setter for the signer: the signer is an immutable PUSH32 constant, not storage.
 - Ruled out: fixed gas: the recovery STATICCALL forwards GAS.
 - Ruled out: an ERC-1271 path: no isValidSignature selector in the code.
-- Ruled out: a locked token stock: the owner sends the HELLO out by a direct call (exit) and any other caller is refused (exit-other).
 - Whose tokens: the 500 million HELLO came in one payment from a team account and no claim was ever made, so nobody has put money in. Claimants lose a hand-out, not a deposit; the owner's withdraw is not counted as their way out.
 
 ### History

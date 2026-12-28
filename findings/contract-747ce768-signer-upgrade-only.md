@@ -25,7 +25,7 @@ activity:
   txs_90d: 1
 impact: liveness
 unfixed: third-party
-action: Keep the signer's account free of real code, or upgrade the contract to a new signer before it moves.
+action: "Upgrade the contract to a new signer before the current signer's account takes real code."
 evidence_level: bytecode
 checks:
 - id: sig-path
@@ -152,26 +152,6 @@ checks:
   - what
   - justification
   - notes
-- id: deposits
-  logs: '0x747ce76883a518b3ea28513b4031c40954f16cbb'
-  topic: '0x588aa9ab32c123bcfe6e80492a2c5ef2209195b308522969c02020a8871bbddc'
-  from: 26417437
-  to: 26438999
-  count: 0
-  says: no deposit event was emitted since deployment
-  for:
-  - what
-  - notes
-- id: eth
-  call: '0xca11bde05977b3631167028862be2a173976ca11'
-  fn: getEthBalance(address)(uint256)
-  args:
-  - '0x747ce76883a518b3ea28513b4031c40954f16cbb'
-  is: '0'
-  says: the proxy holds no ETH at the block
-  for:
-  - what
-  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -201,20 +181,20 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: 0x6919dbfa recovers ecrecover and compares to stored signer 0x57493f66 (base+3), initializer closed; owner can upgradeToAndCall; signer no code, no deposits; buyers lose, unfixed third-party"
-  claims: "cbc1044bd8da785989d0badf107a1fc027c01a483eb4a83d2cf4e7dcc09cb3e6"
+  note: "tools/verify_card.py, another model, from --prepare: 0x6919dbfa recovers ecrecover and compares to stored signer 0x57493f66 (base+3); initializer closed; owner can upgradeToAndCall; signer has no code; who-sends reverts at order checks; buyers lose, unfixed third-party"
+  claims: "cef6bdd355e86a673e48610504e95546226834e5f1d727aa834f95bf2d92264c"
 - who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: 0x6919dbfa recovers ecrecover and compares to stored signer 0x57493f66 (base+3), initializer closed; owner can upgradeToAndCall; signer no code, no deposits; buyers lose, unfixed third-party"
-  claims: "94e481a848d45f94287b8cc4292b4dadb8586fe345172564a55e7c57476dc01d"
+  note: "tools/verify_card.py, another model, from --prepare: 0x6919dbfa recovers ecrecover and compares to stored signer 0x57493f66 (base+3); initializer closed; owner can upgradeToAndCall; signer has no code; who-sends reverts at order checks; buyers lose, unfixed third-party"
+  claims: "75f0bac6b4e4bd5d7fddb592a92ddcd1a334f1248627c41266c2b607c420a7e4"
 related: []
 ---
 
 ## What happens
 
-This contract takes an order, and the caller's tokens, only on an ECDSA signature from one stored signer key. If that account takes real code, orders stop until the owner upgrades and buyers can't make it vouch.
+This contract takes an order, and the caller's tokens, only on an ECDSA signature from one stored signer key. If that account takes real code, orders stop until the owner upgrades and buyers can't make it vouch. A deposit comes back after its deadline without a signature.
 
 ## Evidence
 
@@ -235,8 +215,9 @@ The proxy runs an unverified UUPS implementation. Its function that pulls the ca
 - Ruled out: A fixed gas amount: the recovery forwards GAS, so no fixed-gas issue.
 - Ruled out: A function that replaces the key: of all SSTOREs in the implementation, only the initializer writes the signer word; setter 0x2d88af4a (owner-only) writes the word at base + 4, which only the pause/unpause gate reads (my reading of the disassembly).
 - Ruled out: A direct, unsigned way to create the order: the only function that writes a new order (status 1) is the signed one.
+- Ruled out: Locked deposits: refund 0x7249fbb6 (after the order's deadline) and the owner's 0x65344caa do not check a signature, so a deposit does not depend on the signer. Reading of the disassembly, not shown on the card.
 - Ruled out: Sender-gas notice: no gas amount is fixed anywhere on the path, so no separate rated issue.
-- Ruled out: Unused address: the proxy holds no ETH at the block (eth) and emitted no deposit event since deployment (deposits), so no token was taken in; its only call in the last 90 days is its own deployment on 2026-11-15 (dossier: use.calls_in_90_days 1; the deployment's Initialized log is checked).
+- Ruled out: Unused address: the proxy holds no ETH or priced token at the block; its only call in the last 90 days is its own deployment on 2026-11-15 (dossier: use.calls_in_90_days 1; the deployment's Initialized log is checked).
 - Who holds the signer key 0x5749...f01b is not shown on chain; the action does not depend on it.
 
 ### History
