@@ -2,7 +2,7 @@
 id: contract-3d3158ea-schnorr-wallet-signer
 format: 2
 title: A smart wallet's Schnorr signer uses a key a quantum attacker could recover
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Forging the stored key authorizes the wallet; its admin account can upgrade the implementation to fix it.
 category: quantum-exposure
@@ -127,13 +127,7 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
-  date: 2026-12-27
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every check passes at block 26,720,000. The implementation holds the secp256k1 curve check and an ecrecover call, answers ERC-1271, and the wallet's key point is public (PX). The proxy is EIP-1967 with a UUPS upgradeToAndCall; the plain key 0xb11b37a4 holds the admin role, sent the upgrade to this implementation, and an upgrade from it succeeds at the block while one from another account reverts with AccessControlUnauthorizedAccount. The fix is a contract upgrade by one live team: MEDIUM for PQ-12 as one wallet. The action now also moves the admin role, a side authority that can replace the signer. Bytecode-level evidence matches evidence_level and the confirmed sister card."
-  claims: "0f811d889276e3465f915567b2962545483ca82d6efda38a2ec44f36485cf2a1"
+reviews: []
 related: [contract-40a93f68-schnorr-wallet-signer]
 ---
 
@@ -170,3 +164,4 @@ Three accounts hold the admin role at the block: the plain key 0xb11b37a4, which
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: confirmed for #5828 by skylenet: the admin's upgrade run at the block; the action now also moves the admin role. MEDIUM unchanged.
+- 2026-12-28: back to a candidate, skylenet's stamp removed: a skylenet scan on #5791 named the implementation 0xbdc1ab9f before this card was filed (#5918).
