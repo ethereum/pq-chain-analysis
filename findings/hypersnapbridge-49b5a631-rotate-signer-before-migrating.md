@@ -2,7 +2,7 @@
 id: hypersnapbridge-49b5a631-rotate-signer-before-migrating
 format: 2
 title: 'Bridged SNAP can''t be claimed once the bridge''s one key takes real code'
-status: candidate
+status: confirmed
 severity: HIGH
 justification: 'Holders can''t make the key vouch; if it takes real code, new claims stop, and only that key can sign a fix first.'
 category: migration-notice
@@ -156,7 +156,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bde8-f984-75f4-bfa1-181262737cc4, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim recovers to stored ownerAddress with no ERC-1271; rotateOwner/upgrade need current key, signer 0x32d1\u202685e8 has no code."
+  claims: "f252bb20779b85eb1f4820a7b0cbb7876e02377a777af865da22bd2870db1d4e"
 related: []
 ---
 

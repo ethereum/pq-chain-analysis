@@ -94,6 +94,37 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0x1bde6436f766ae99ca666be34d046fcd26059b78'
+  data: '0x10aec4a60000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000011111111111111111111111111111111111111111111111111111111111111111'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  value: 80000000000000000
+  reverts_with: "Unable to verify server signature!"
+  says: "a mint with a wrong signature passes the cap and the limit and stops at the signature"
+  for: [notes]
+- id: state-1
+  call: '0x1bde6436f766ae99ca666be34d046fcd26059b78'
+  fn: tokenIDs()(uint256)
+  is: "76"
+  says: "76 tokens minted"
+  for: [notes]
+- id: state-2
+  call: '0x1bde6436f766ae99ca666be34d046fcd26059b78'
+  fn: maxSupply()(uint256)
+  is: "8888"
+  says: "the cap, 8,888 tokens"
+  for: [notes]
+- id: guard-1
+  source: '0x1bde6436f766ae99ca666be34d046fcd26059b78'
+  file: "contracts/Genesis.sol"
+  line: 19
+  has: "uint256 private constant maxNumberUserCanMint = 3;"
+  says: "an account can hold 3 tokens"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -108,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters need the key's signature and lose the mint; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "43066874c8d19d856e6ede55d583fe2b71601cfd6d50dcaa148cf4345d93d20e"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block, and the new reading of whether the signed function can still run holds against the source and the state."
+  claims: "ce364c0d65f80397fa51cab48cc5c077dd5f386af2f334bde26c7f7712a305c9"
 related: []
 ---
 
@@ -131,10 +168,12 @@ verifySignedAddress (contracts/Genesis.sol, line 123) recovers a signer on line 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-11-04, recovering 0x91e5…ab21; 1 transactions called the address in the 90 days before the block.
+- The signed function can still run: mint has no flag, window or pause. 76 of 8,888 tokens are minted, the cap is fixed in the code, and an account can hold 3. With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2022-11-04, recovering 0x91e5…ab21; 1 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).
