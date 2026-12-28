@@ -4,8 +4,7 @@ format: 2
 title: Signed trades stop if the fixed signer's account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Works until the signer key's account moves to real code; the key is fixed in the code and cannot
-  be replaced.
+justification: A trader can't make the fixed signer vouch if its account takes real code, and nothing replaces the key.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +23,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Keep the signer's account free of real code (an EIP-7702 delegation still works), or deploy again with a
   new signer first.
 evidence_level: bytecode
@@ -68,6 +68,62 @@ checks:
   says: the contract holds no ETH at the block
   for:
   - what
+- id: 'permit2'
+  call: '0x39b271dc4a3ab6c00f6fe6ed7246c3f2fb4a8bd6'
+  fn: 'permit2()(address)'
+  is: '0x000000000022d473030f116ddee9f6b43ac78ba3'
+  says: 'the contract names Uniswap''s Permit2 as the way it takes tokens from a trader'
+  for:
+  - what
+  - notes
+- id: 'executor'
+  call: '0x39b271dc4a3ab6c00f6fe6ed7246c3f2fb4a8bd6'
+  fn: 'executioner()(address)'
+  is: '0xcc12b218a415c24716f43141c53e7f1953e6bab9'
+  says: 'the contract names one executor contract, fixed at deployment, that carries out its trades'
+  for:
+  - what
+  - notes
+- id: 'live'
+  call: '0x39b271dc4a3ab6c00f6fe6ed7246c3f2fb4a8bd6'
+  fn: 'isBricked()(bool)'
+  is: false
+  says: 'the contract is not switched off at the block, so its signed functions can run'
+  for:
+  - notes
+- id: 'who-sends-a'
+  call: '0x39b271dc4a3ab6c00f6fe6ed7246c3f2fb4a8bd6'
+  data: '0xbcdc6f8700000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000174876e7ff000000000000000000000000000000000000000000000000000000000000024000000000000000000000000000000000000000000000000000000000000002600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111122222222222222222222222222222222222222222222222222222222222222221b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts_with: '0xf645eedf'
+  says: 'a call from any account to the first signed function is refused only at the signature check'
+  for:
+  - evidence-2
+  - justification
+  - notes
+- id: 'who-sends-b'
+  call: '0x39b271dc4a3ab6c00f6fe6ed7246c3f2fb4a8bd6'
+  data: '0x585aaf8800000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000174876e7ff000000000000000000000000000000000000000000000000000000000000024000000000000000000000000000000000000000000000000000000000000002600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041111111111111111111111111111111111111111111111111111111111111111122222222222222222222222222222222222222222222222222222222222222221b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts_with: '0xf645eedf'
+  says: 'a call from any account to the second signed function is refused only at the signature check'
+  for:
+  - evidence-2
+  - justification
+  - notes
+- id: 'signer-nonce'
+  nonce: '0x302c486f2375a2695529e396a39372af579dafae'
+  is: '0'
+  says: 'the signer account has sent no transaction'
+  for:
+  - notes
+- id: executor-owner
+  call: '0xcc12b218a415c24716f43141c53e7f1953e6bab9'
+  fn: owner()(address)
+  is: '0x39b271dc4a3ab6c00f6fe6ed7246c3f2fb4a8bd6'
+  says: the executor is owned by this contract
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -105,17 +161,18 @@ related: []
 
 ## What happens
 
-This unverified escrow contract recovers an ECDSA signature and requires it to come from one signer address fixed in its code. If that signer's account takes real code, signed calls revert; an EIP-7702 delegation keeps working. It holds nothing at the block.
+This unverified contract settles token trades on a quote signed by one signer address fixed in its code. Any account can send the signed call; the trader can't make that signer vouch. If the signer's account takes real code, signed trades revert (an EIP-7702 delegation works). It holds nothing.
 
 ## Evidence
 
 - The [bytecode](https://etherscan.io/address/0x39b271dc4a3ab6c00f6fe6ed7246c3f2fb4a8bd6#code) compares the recovered address with the constant signer and reverts on a mismatch.
+- [Both signed functions](https://etherscan.io/address/0x39b271dc4a3ab6c00f6fe6ed7246c3f2fb4a8bd6#code) run for any sender: a call from an arbitrary account is refused only at the signature check.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The runtime code builds an EIP-712 digest (0x1901 prefix with the domain separator, offset 7792), recovers it with the ecrecover precompile forwarding all gas (offset 8738-8741, OpenZeppelin tryRecover shape), then masks the result and compares it with the immutable 0x302c486f2375a2695529e396a39372af579dafae (offset 7883); unequal values jump to a revert with selector 0x7d27b9b9. The getter 0x188d4d79 returns the same constant. The signer is an immutable baked into the runtime code: no storage slot holds it and the contract has no proxy or upgrade path, so nobody can replace it.
+Unverified code, read from the disassembly (not decompiled). Two external functions (selectors 0xbcdc6f87 and 0x585aaf88) take an order, a Permit2 transfer permission and two signatures. Each is non-reentrant, refuses when the owner has bricked the contract, builds an EIP-712 digest (0x1901 prefix, fixed domain separator, offset 7792), recovers it with the ecrecover precompile forwarding all gas (offset 8738-8741) and compares the result with the immutable 0x302c486f2375a2695529e396a39372af579dafae (offset 7883), reverting with 0x7d27b9b9 on a mismatch. CALLER is read only in the owner checks and as an event topic; nothing compares the sender with a signed or stored address, so the trader, a relayer or the signer's holder can send the call (who-sends-a, who-sends-b). Two other functions (0xde16148d, 0x76e94720) pass a trader's own Permit2 transfer on and never reach the signature check. The code writes four storage slots only (owner, pending owner, a reentrancy flag, the bricked flag), has no deposit or balance record and holds no ETH at the block, so nothing a trader hands over waits behind the signature: the call that checks it is the call that moves the tokens, and a refused signature reverts it whole. The signer and the owner (0xafe3917e…, which deployed it at block 23,535,995) are plain accounts; the executor 0xcc12b218… is a contract owned by this one (executor-owner).
 
 ### Checks
 
@@ -123,13 +180,11 @@ The runtime code builds an EIP-712 digest (0x1901 prefix with the domain separat
 - Ruled out: a fixed gas amount: the recovery passes GAS to the precompile (5a fa), so no PQ-14 issue.
 - Ruled out: a proxy or upgrade path: no DELEGATECALL, EIP-1967 slots empty; the signer is a runtime constant.
 - Ruled out: the signer already having code: it is an empty account with nonce 0 at the block (presumed live).
-
-### Questions
-
-- Who sends the signed call: the signer's own holder, who could vouch, or someone else, who couldn't? The code is unverified. Its shape is an escrow, so it may also hold others' money when in use.
+- Not shown: a signed call from start to end, which needs the signer's key; Etherscan lists no transaction to the contract after its deployment (not re-checkable here), so how it is used in practice is not known.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: who sends the signed call, and so who loses when it is refused, isn't established (the census on #6011).
+- 2026-12-28: #6112: answered who sends the signed call (any account: who-sends-a, who-sends-b) and what it holds (no ETH, no deposit or balance record; a refused signature reverts the whole call). The trader can't make the signer vouch, so it says `unfixed: third-party`; INFORMATIONAL stands, as nothing is held. Left in triage/ as a candidate.
