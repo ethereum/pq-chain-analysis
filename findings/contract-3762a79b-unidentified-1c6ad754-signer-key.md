@@ -3,8 +3,8 @@ id: contract-3762a79b-unidentified-1c6ad754-signer-key
 format: 2
 title: Paused LiquidityBank trusts one ECDSA verifying signer its owner can replace
 status: candidate
-severity: LOW
-justification: "Paused, and only its owner can unpause it; whether the pause leaves anybody without their money is an open question."
+severity: MEDIUM
+justification: "Paused, but nobody has shown that this strands no one; a new signer is one more ECDSA key, so the fix is an upgrade."
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -204,7 +204,7 @@ The proxy delegates to unverified implementation 0xab8a2cfc. The decompiled code
 
 ### Questions
 
-- Does the pause strand a user, for example one owed tokens or with an order open? If so, the card is rated as if open: MEDIUM, because a new signer is one more ECDSA key and the fix is an upgrade.
+- Does the pause strand a user, for example one owed tokens or with an order open? Until that is answered the card is rated as if open: MEDIUM. If nobody is stranded, the pause makes it LOW.
 - Which selector performs the recovery and what exactly a signed order releases: the implementation is unverified.
 
 ### History
@@ -212,3 +212,4 @@ The proxy delegates to unverified implementation 0xab8a2cfc. The decompiled code
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: read under the closed-path ruling (#5908): the pause and its owner are checked, and no USDC or USDT is left inside; whether anybody is owed something is a question, so it stays a candidate.
+- 2026-12-28: LOW to MEDIUM (#5908), step 3: rated as if open while its question about the pause is unanswered.

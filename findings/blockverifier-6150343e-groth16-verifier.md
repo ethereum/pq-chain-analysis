@@ -3,8 +3,8 @@ id: blockverifier-6150343e-groth16-verifier
 format: 2
 title: Loopring BlockVerifier checks Groth16 proofs that a quantum attacker could forge
 status: confirmed
-severity: LOW
-justification: "Loopring's exchange was replaced by a contract that checks no proofs; only Loopring's Safe can change it back."
+severity: MEDIUM
+justification: "Loopring shut the exchange, and nothing shows that everybody was repaid; opening it safely needs another verifier."
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+action: "Repay every account the payout left out, and check proofs with a post-quantum verifier if the exchange reopens."
 evidence_level: source
 checks:
 - id: c1
@@ -109,7 +110,7 @@ checks:
   fn: "implementation()(address)"
   is: "0xb2de2bff671b03612a0fa3340e0e0ee7e1c0a388"
   says: "the exchange proxy runs ProxyAdminExecutor 0xb2de2bff"
-  for: [what, justification, notes]
+  for: [what, justification, action, notes]
 - id: owner-only
   source: "0xb2de2bff671b03612a0fa3340e0e0ee7e1c0a388"
   file: "src/ProxyAdminExecutor.sol"
@@ -122,7 +123,7 @@ checks:
   fn: "proxyOwner()(address)"
   is: "0xdd2a08a1c1a28c1a571e098914ca10f2877d9c97"
   says: "the proxy's owner, who alone can upgrade it, is the Safe 0xdd2a08a1"
-  for: [justification, notes]
+  for: [justification, action, notes]
 - id: owner-safe
   call: "0xdd2a08a1c1a28c1a571e098914ca10f2877d9c97"
   fn: "getThreshold()(uint256)"
@@ -135,21 +136,21 @@ checks:
   args: ["0x674bdf20a0f284d710bc40872100128e2d66bd3f"]
   is: "0"
   says: "no ETH is left in the exchange's deposit contract"
-  for: [justification, notes]
+  for: [justification, action, notes]
 - id: deposit-lrc
   call: "0xbbbbca6a901c926f240b89eacb641d8aec7aeafd"
   fn: "balanceOf(address)(uint256)"
   args: ["0x674bdf20a0f284d710bc40872100128e2d66bd3f"]
   is: 0
   says: "no LRC is left there"
-  for: [justification, notes]
+  for: [justification, action, notes]
 - id: deposit-usdc
   call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   fn: "balanceOf(address)(uint256)"
   args: ["0x674bdf20a0f284d710bc40872100128e2d66bd3f"]
   is: 0
   says: "no USDC is left there"
-  for: [justification, notes]
+  for: [justification, action, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -187,9 +188,11 @@ verifyProofs (BlockVerifier.sol lines 1220-1252) loads the owner-registered Grot
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Exchange proxy no longer submits blocks through this verifier
+- Rated MEDIUM (exposure rubric, step 3) as if open: the empty deposit contract (deposit-eth, deposit-lrc, deposit-usdc) shows only that the money left. Loopring's own notice (https://x.com/loopringorg/status/2072987477405835340, a reading) says it left out 8,122 smart-wallet positions, about $947,000, and balances under $10. lcpclient-21fd9803 is the same case.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: LOW kept under the closed-path ruling (#5908): the exchange no longer checks proofs, only Loopring's Safe can upgrade it, and its deposit contract holds no ETH, LRC or USDC, so keeping it shut strands nobody. Exchange and Safe are now checked.
+- 2026-12-28: LOW to MEDIUM (#5908), step 3: nothing shows that the closed exchange owes nobody, so it is rated as if open. An empty deposit contract does not show that, as the earlier line of this day said.
