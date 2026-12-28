@@ -1,10 +1,10 @@
 ---
 id: octralightclient-c01ca57d-fixed-signer
 format: 2
-title: Light client halts for good if its only validator takes real code
+title: "OCT on its way to Ethereum is stuck if the one validator takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, bridge users lose the next header and can''t make it vouch; nothing replaces it.'
+severity: HIGH
+justification: "OCT sent to Ethereum is minted only on this key's signed header; only a new bridge by the admin prevents a loss."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,11 +22,22 @@ value:
   basis: held
 activity:
   txs_90d: 552
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Deploy a new light client with another validator key before the validator's account moves to real code.
+action: "Deploy a new light client and bridge with another validator key, and grant that bridge the mint role, before the validator's account moves."
 evidence_level: source
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xc01ca57dc7f7c4b6f1b6b87b85d79e5ddf0df55d']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/118ace45042b21fd0e748db4dd0ded719c92117c/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
 - id: recover
   source: '0xc01ca57dc7f7c4b6f1b6b87b85d79e5ddf0df55d'
   file: src/OctraLightClient.sol
@@ -130,6 +141,72 @@ checks:
   - what
   - justification
   - notes
+- id: bridge-lc
+  call: "0xe7ed69b852fd2a1406080b26a37e8e04e7da4cae"
+  fn: "lightClient()(address)"
+  is: "0xc01ca57dc7f7c4b6f1b6b87b85d79e5ddf0df55d"
+  says: "the bridge reads this light client"
+  for:
+  - what
+  - evidence-2
+- id: bridge-lc-fixed
+  source: "0xe7ed69b852fd2a1406080b26a37e8e04e7da4cae"
+  file: "src/EthereumBridge.sol"
+  line: 31
+  has: "IOctraLightClient public immutable lightClient;"
+  says: "the bridge cannot be pointed to another light client"
+  for:
+  - evidence-2
+  - justification
+- id: bridge-root
+  source: "0xe7ed69b852fd2a1406080b26a37e8e04e7da4cae"
+  file: "src/EthereumBridge.sol"
+  lines:
+  - 150
+  - 151
+  has: "if (bridgeRoot == bytes32(0)) revert UnknownHeader();"
+  says: "a mint without a signed header for its epoch reverts"
+  for:
+  - what
+  - evidence-2
+  - justification
+- id: minted
+  call: "0xe7ed69b852fd2a1406080b26a37e8e04e7da4cae"
+  fn: "outstandingSupply()(uint256)"
+  is: 210215760514557
+  says: "the bridge has 210,215,760 wrapped OCT outstanding: it is in use"
+  for:
+  - what
+  - notes
+- id: woct-admin
+  call: "0x4647e1fe715c9e23959022c2416c71867f5a6e80"
+  fn: "hasRole(bytes32,address)(bool)"
+  args:
+  - "0x0000000000000000000000000000000000000000000000000000000000000000"
+  - "0x775fc955a3b960c9f722d33e1461af760c7bfcc5"
+  is: true
+  says: "0x775f...fcc5 administers the wrapped token's roles"
+  for:
+  - evidence-3
+  - justification
+  - action
+- id: woct-grant
+  call: "0x4647e1fe715c9e23959022c2416c71867f5a6e80"
+  data: "0x2f2ff15d52ba824bfabc2bcfcdf7f0edbb486ebb05e1836c90e78047efeb949990f72e5f0000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x775fc955a3b960c9f722d33e1461af760c7bfcc5"
+  is: "0x"
+  says: "it can give another bridge the right to mint"
+  for:
+  - evidence-3
+  - justification
+  - action
+- id: woct-admin-live
+  nonce: "0x775fc955a3b960c9f722d33e1461af760c7bfcc5"
+  min: 100
+  says: "that account sends transactions"
+  for:
+  - evidence-3
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -161,35 +238,35 @@ related: []
 
 ## What happens
 
-It accepts a header only when its stored validators sign it with ECDSA; it has one validator and needs one signature. No function replaces the validator and the code cannot be upgraded. If that account takes real code, headers stop for good. Bridge users cannot make it vouch.
+Octra's bridge mints wrapped OCT only against a header that this light client's one validator signed. Nothing replaces the validator. If its account takes real code, headers stop: users who sent OCT to Ethereum can't mint it and can't make it vouch. Only a new bridge by the live admin helps.
 
 ## Evidence
 
-- [submitHeader](https://etherscan.io/address/0xc01ca57dc7f7c4b6f1b6b87b85d79e5ddf0df55d#code) recovers each signature with ecrecover and rejects any signer not in the validator list.
-- The validator list is written only in the [constructor](https://etherscan.io/address/0xc01ca57dc7f7c4b6f1b6b87b85d79e5ddf0df55d#code), and each header must carry the validator set's hash fixed at deployment.
-- The [validator's account](https://etherscan.io/address/0x33f61fd783a92f04352eed64c43219ef1e327a51) holds an EIP-7702 delegation, not real code.
+- [submitHeader](https://etherscan.io/address/0xc01ca57dc7f7c4b6f1b6b87b85d79e5ddf0df55d#code) recovers each signature with ecrecover and rejects any signer not in the list, which only the constructor writes.
+- The [bridge](https://etherscan.io/address/0xe7ed69b852fd2a1406080b26a37e8e04e7da4cae#code) mints only against a root this light client holds, and its light client is fixed.
+- An account without code [administers](https://etherscan.io/address/0x4647e1fe715c9e23959022c2416c71867f5a6e80) the wrapped token and can grant a new bridge the right to mint.
 
 ## Reviewer notes
 
 ### Mechanism
 
-submitHeader (lines 111-158) checks the header's version, chain ids, bridge id and validatorSetHash against immutables (line 120), hashes it, then for each 65-byte signature calls ecrecover (line 138), reverts on a zero address, requires isValidator[signer] (line 140) and strictly increasing signers, and requires at least QUORUM valid signatures (line 146). isValidator and validators are written only in the constructor loop (lines 82-91); QUORUM and VALIDATOR_SET_HASH are immutables. At the block validatorCount and QUORUM are 1 and validators(0) is 0x33f61fd783a92f04352eed64c43219ef1e327a51, which holds an EIP-7702 delegation, so it still recovers under EIP-8151. If it takes real code, ecrecover returns zero and every header reverts with InvalidSignature; the replay of a real submitHeader with code at the signer reverts. The contract is not paused. Amended text: bridge users need the key's signature and lose the next header when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+submitHeader (lines 111-158) checks the header's version, chain ids, bridge id and validatorSetHash against immutables (line 120), hashes it, then for each 65-byte signature calls ecrecover (line 138), reverts on a zero address, requires isValidator[signer] (line 140) and strictly increasing signers, and requires at least QUORUM valid signatures (line 146). isValidator and validators are written only in the constructor loop (lines 82-91); QUORUM and VALIDATOR_SET_HASH are immutables. At the block validatorCount and QUORUM are 1 and validators(0) is 0x33f61fd783a92f04352eed64c43219ef1e327a51, which holds an EIP-7702 delegation, so it still recovers under EIP-8151. If it takes real code, ecrecover returns zero and every header reverts with InvalidSignature; the replay of a real submitHeader with code at the signer reverts. The contract is not paused. Amended text: users who sent OCT need the header and can't make the validator vouch; nothing here replaces it: unfixed third-party (patterns.md PQ-17). Rated HIGH: their OCT is out of reach until the live admin 0x775fc955 deploys a new bridge and grants it the mint role.
 
 ### Checks
 
+- Holds at the block: no ETH; no token was ever sent to it.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for a validator with code: submitHeader has none (lines 131-144).
 - Ruled out: a function that replaces the validator: no function outside the constructor writes isValidator or validators; QUORUM and VALIDATOR_SET_HASH are immutable, and the AccessControl roles only pause (guardian) and unpause (admin). The tool reads no proxy, so only a new deployment changes the key.
 - Ruled out: a signature checked again after others relied on it: a header is checked once, in the call that submits it; a relayer holding a signed header has acted on nothing it loses.
 - Ruled out: dormancy: paused() is false at the block, and the replayed header transaction 0x8eafce8220c7bb8c05dd667e5646999246576d451506bbd82bdd4b52974cf013 succeeded.
-- Ruled out: a separate rated issue beside this notice, not folded in: that transaction, a direct submitHeader from 0xa3fa453e18018456620ab7a55cc811e2a40ed228 with a gas limit of 140,834 of which 139,697 was used, fails out of gas under EIP-8151 alone (runs eip8151 and eip8151_signer_delegated). That is a sender-gas-limits finding for the relayer's gas limit; the dossier has no eip8151_more_gas run for it.
-
-### Questions
-
-- Which contracts read this light client's bridge roots (bridgeRootOf) and whose funds they release? The dossier lists no dependents, while scan.dependent_codes counts 4; who relies on it, and so whose value, is not established.
+- The relayer's gas limit is a separate matter: its submitHeader 0x8eafce82 used 139,697 of 140,834 gas.
+- Who relies on it: EthereumBridge 0xe7ed69b8 (verifyAndMint, lines 132-168). Wrapped OCT already minted can still be burned back to Octra without a header, so only OCT on its way to Ethereum is behind the signature. This contract and the bridge hold no money themselves.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: re-rated from INFORMATIONAL to HIGH: the bridge that reads its roots was found (census on #6038).
+- 2026-12-28: #6034: a check reads what it holds.

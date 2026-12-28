@@ -34,6 +34,52 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: routing-safe-threshold
+  call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  fn: getThreshold()(uint256)
+  is: '6'
+  at: 26700000
+  says: "Hyperlane's Safe acts on 6 of its owners' approvals"
+  for: [notes]
+- id: routing-safe-owners
+  call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  fn: getOwners()(address[])
+  is: ["0x67476b5f4f7a812b11d1b25d574376a24d3e9349", "0x3b548e88ba3259a6f45deea91449cdda5cf164b3", "0x861fc61a961f8afdf115b8de274101b9ecea2f26", "0x82950a6356316272df1928c72f5f0a44d9673c88", "0x8c9b09eb2312311bcabc4069ea2329c734e770cd", "0x29ff839f1e3322f8408a25ad29f5092d3a734779", "0x3247fc16763c340eefc1e60eda172ef9db7c96b6", "0x2f43ac3cd6a22e4ba20d3d18d116b1f9420ed84b", "0xc3e966e79ef1aa4751221f55fb8a36589c24c0ca", "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"]
+  at: 26700000
+  says: "that Safe has 10 owners"
+  for: [notes]
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x56842e28fd9cdd67f89259399e302dbd011ab2bb']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/6beb819cd450e54b23c6e3532ff151d4e80eae27/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
+- id: actor-threshold
+  call: '0x995a921d333029512aa166885856c8af760e9381'
+  fn: getThreshold()(uint256)
+  is: '2'
+  at: 26700000
+  says: "the account that can make this change is a Safe that acts on 2 of its owners' approvals"
+  for: [justification, action, notes]
+- id: actor-owners
+  call: '0x995a921d333029512aa166885856c8af760e9381'
+  fn: getOwners()(address[])
+  is: ["0xf834b606657f775ed603bd32ef8507505c3d1dd6", "0x4489f440220e196c7790f1ed873d1c0a8dc8e09d", "0xb2fb5d71ea173f59af5ffdc1e4b6c8a6e6f578ac"]
+  at: 26700000
+  says: "the Safe has 3 owners"
+  for: [justification, action, notes]
+- id: routing-owner
+  call: "0x95606143065a1c8fb68040961926a1fd744a3ec1"
+  fn: owner()(address)
+  is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  at: 26700000
+  says: "Hyperlane's Safe owns the default routing that the coins' messages pass through"
+  for: [justification, notes]
 - id: path-route-ism
   call: "0x67899664446ccfadf75e0d3f5668be262acd1069"
   data: "0xde523cf3"
@@ -91,6 +137,10 @@ checks:
   is: "0x"
   at: 26700000
   says: "delivered by the Mailbox, a made-up message from Arbitrum takes 1,000 ezETH out of that lockbox"
+  for: [what, justification, notes]
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
   for: [what, justification, notes]
 - id: route-switch
   call: "0x67899664446ccfadf75e0d3f5668be262acd1069"
@@ -259,7 +309,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes messages from Arbitrum only when three of its five fixed validators sign. 41 contracts holding or paying out users' tokens rely on it. If three take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
+This Hyperlane module passes messages from Arbitrum only when three of its five fixed validators sign. 99 token routes rely on it alone. If three take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
@@ -273,15 +323,11 @@ This Hyperlane module passes messages from Arbitrum only when three of its five 
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0xd4dacca08737d2a910b4ad401f805f83d0c170f3 (StaticMerkleRootMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by merkle root: it recovers three signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 42161 for recipient 0xec08fb4647f3f50d1162a578d481266687c60fc5. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
 
-Who relies on it, read at block 26,700,000: every address that had used one of Ethereum's Hyperlane Mailboxes was read for its module on each chain it serves. 109 reach this module. 41 of them hold or pay out tokens and can't pass a message once these validators are gone; each can change its module (39 by a setting of the owner's, 1 by an upgrade, 1 by another call of the owner's). 9 more with tokens can still pass one through a module with other validators. The other 59 hold no tokens; 32 of them have no switch of their own. Rated HIGH (the census on #6011, reading 2 of #6055): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 190 reach this module. 99 are token routes that can't pass a message once these validators are gone, counted by design, empty or not. Each can get another module: 99 by a setting of the owner's. 76 more rely on it alone and are other kinds of contract, 26 of them provers that pay solvers back: 29 by a setting of the owner's, 47 only by Hyperlane's own Safe 0x562dfaac, which owns the default routing the message passes through. 15 can still pass a message through a module with other validators. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
 
 ### Checks
 
 - owner() and admin() at block 26,690,000: no answer
-- Sourcify and Routescan for 0x56842e28fd9cdd67f89259399e302dbd011ab2bb: not verified
-- value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
-- Ruled out: ERC-1271: verify only calls ecrecover.
-- Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,672,065.
 - Routes at block 26,690,000: 0xec08fb4647f3f50d1162a578d481266687c60fc5, 0x647c621ceb36853ef6a907e397adf18568e70543 name it for the origin of the re-run message (XATU's calls in blocks 26,046,000–26,690,000 show these recipients; each route's ISM at the block reaches the module for that origin).
 
@@ -290,3 +336,4 @@ Who relies on it, read at block 26,700,000: every address that had used one of E
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: confirmed; the routes that name it at block 26,690,000 are in Checks.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).

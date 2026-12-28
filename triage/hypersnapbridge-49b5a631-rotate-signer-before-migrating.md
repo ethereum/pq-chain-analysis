@@ -180,10 +180,11 @@ claim (src/HypersnapBridge.sol, line 173) recovers a signer on line 194 and test
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-17, recovering 0x32d1…85e8; 16,799 transactions called the address in the 90 days before the block. 3 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signed function still runs: it last recovered a signature on record on 2026-11-17, the day before the block, recovering 0x32d1…85e8; 16,799 transactions called the address in the 90 days before the block. 3 different addresses were recovered on record (a wrong signature recovers a random one).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: #6034: the line on whether the signed function can still run now says what the record shows.

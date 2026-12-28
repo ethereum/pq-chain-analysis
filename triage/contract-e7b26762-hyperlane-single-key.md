@@ -33,6 +33,17 @@ impact: funds-loss
 action: "Deploy a router whose verifier checks a post-quantum signature, and move the pools' coins behind it."
 evidence_level: executed
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xe7b2676250384e751fc8bcc11a444149792d6708']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/a1fcd51bcb1eaa72a80526e87ab157d94b43aac9/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
 - id: "module"
   call: "0xe7b2676250384e751fc8bcc11a444149792d6708"
   fn: ism()(address)

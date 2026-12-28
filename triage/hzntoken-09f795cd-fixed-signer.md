@@ -25,6 +25,7 @@ activity:
   txs_90d: 15
 impact: liveness
 unfixed: third-party
+action: "Keep the signer's account free of real code (an EIP-7702 delegation still works), or deploy a new contract with another signer first."
 evidence_level: source
 checks:
 - id: signer
@@ -148,3 +149,4 @@ whitelistMint and waitListMint use signerIsValid (HZN.sol 211-220): ECDSA recove
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: census reading: the action is filled in; who holds the key does not change it.

@@ -4,7 +4,7 @@ format: 2
 title: LP bonds exchange stops if its signer's account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: 'If the key takes real code, bondholders lose the exchange and can''t make it vouch; only an upgrade replaces it.'
+justification: "Bondholders lose the exchange if the key takes real code; they still unlock their positions without a signature."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -166,6 +166,55 @@ checks:
   - what
   - justification
   - notes
+- id: config-active
+  call: "0x28a8deef322128f275a9be845643ba4b46189cc7"
+  fn: "configs(address)(address,address,bool)"
+  args:
+  - "0x36d8a38d87a2a761223e419bb4d53ca456c9aa1e"
+  is:
+  - "0x36d8a38d87a2a761223e419bb4d53ca456c9aa1e"
+  - "0xa9a4e41f3ff60355cb49dbf9202bf18df365480b"
+  - true
+  says: "the exchange is switched on for the wETH-GMI LP Bond L1 collection"
+  for:
+  - what
+  - notes
+- id: bond-locker
+  call: "0x36d8a38d87a2a761223e419bb4d53ca456c9aa1e"
+  fn: "liquidityBondLocker()(address)"
+  is: "0xa656327cafd497f98f8744a0cea3a17e0a7df4df"
+  says: "that collection's locker holds the bonds' positions"
+  for:
+  - justification
+  - notes
+- id: unlock-owner
+  source: "0x314b600280591d72d6070c5a5793b587fd7f5bfc"
+  file: "contracts/LiquidityBondLockerV3.sol"
+  lines:
+  - 312
+  - 316
+  has: "require(lpBond.ownerOf(_lpBondTokenId) == _msgSender(), \"LiquidityBondLocker: Not owner\");"
+  says: "a bond's holder unlocks its position by a direct call"
+  for:
+  - justification
+  - notes
+- id: unlock-pays
+  source: "0x314b600280591d72d6070c5a5793b587fd7f5bfc"
+  file: "contracts/LiquidityBondLockerV3.sol"
+  line: 344
+  has: "uniswapPositionManager.transferFrom(address(this), _msgSender(), uniswapV3PositionId);"
+  says: "the locker then hands the holder the Uniswap position, with no signature"
+  for:
+  - justification
+  - notes
+- id: locker-open
+  call: "0xa656327cafd497f98f8744a0cea3a17e0a7df4df"
+  fn: "paused()(bool)"
+  is: false
+  says: "the locker is not paused at the block"
+  for:
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -228,7 +277,7 @@ exchange (LPBondsExchange.sol, lines 71-94) calls _verifySignature, which hashes
 - Ruled out: a function that replaces the signer: the earlier note named setBondConfig, which writes only the config mapping; the source has no other writer, and selectors of setSigner and updateSigner are absent from the implementation.
 - Ruled out: a direct call that does the same as the signed exchange: exchange needs the signature on every call.
 - Ruled out: a fault that fails with nobody migrating (gas, fixed amounts): the source has none.
-- Ruled out: whether a bond config is active at the block is not read (it needs BondConfigSet logs or the collection addresses); the contract is not paused and has run eight exchanges.
+- Ruled out: money behind the signature: a bond keeps its Uniswap position in the locker 0xa656327c. Its holder takes that back with unlockPosition once the lock ends (LiquidityBondLockerV3.sol 312-349), with no signature. The exchange is only another offer: LP tokens for the bond. 24 collections are switched on.
 - Ruled out: the other address running this code (a second proxy of the same family) was not read; this card is about this proxy only.
 - Team: line 1 of contracts/proxy/LPBondsExchangeProxy.sol in the verified source reads "// Copyright 2025 Energi Core".
 
@@ -238,3 +287,4 @@ exchange (LPBondsExchange.sol, lines 71-94) calls _verifySignature, which hashes
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: team name checked for #582.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: census reading: configs are active, and holders have a way out without the signature.

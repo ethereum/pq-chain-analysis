@@ -103,6 +103,25 @@ checks:
   - what
   - justification
   - notes
+- id: claim-open
+  call: '0xd45fb65f528a12b1b5997c89c7731cc42fade083'
+  data: '0x64b8e96d000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000007e57000000000000000000000000000000000abc000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000066f70656e6169000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000076770742d6f7373000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: '0x5cd5d233'
+  says: 'a claim of an existing repository with a wrong signature gets as far as the signature test (BadSignature)'
+  for: [notes]
+- id: repo-unclaimed
+  call: '0xe9404ee73ff71760412334e0cc38acfccc9ec31f'
+  fn: owner()(address)
+  is: '0x0000000000000000000000000000000000000000'
+  says: "that repository, openai/gpt-oss, has no owner yet"
+  for: [notes]
+- id: claim-lines
+  source: '0xd45fb65f528a12b1b5997c89c7731cc42fade083'
+  file: src/StarFactory.sol
+  lines: [85, 87]
+  has: 'if (curve == address(0)) revert RepoNotFound();'
+  says: 'before the signature, claim asks only that the repository exists; it has no window, cap or pause'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -134,7 +153,7 @@ claim (src/StarFactory.sol, line 78) recovers a signer on line 89 and tests it o
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 17 transactions called the address in the 90 days before the block.
+- The signed function can still run: claim has no window, cap or pause. It needs a repository that exists and has no owner, and openai/gpt-oss is one at the block (checks `claim-open`, `repo-unclaimed`). No signature recovery by this address is on record; 17 transactions called the address in the 90 days before the block.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 
 ### History
@@ -142,3 +161,4 @@ claim (src/StarFactory.sol, line 78) recovers a signer on line 89 and tests it o
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: read whether the signed function can still run (#6034).

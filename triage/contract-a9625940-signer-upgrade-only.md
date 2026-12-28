@@ -28,6 +28,11 @@ unfixed: third-party
 action: Upgrade the implementation to trust a new signer key before the signer's account moves to real code.
 evidence_level: bytecode
 checks:
+- id: actor
+  code: '0x117972bce574ec4df255075affb837dcfa5a7600'
+  is: empty
+  says: "the owner that can upgrade is a plain key"
+  for: [justification, action, notes]
 - id: claim-signer
   bytecode: '0x244e6a0f274b1b40b364b083fbe08d890f69bc23'
   has: 5b610163546108f7908390839086906001600160a01b0316610f1c565b

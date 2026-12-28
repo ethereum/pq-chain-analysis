@@ -34,74 +34,102 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: routing-safe-threshold
+  call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  fn: getThreshold()(uint256)
+  is: '6'
+  at: 26700000
+  says: "Hyperlane's Safe acts on 6 of its owners' approvals"
+  for: [notes]
+- id: routing-safe-owners
+  call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  fn: getOwners()(address[])
+  is: ["0x67476b5f4f7a812b11d1b25d574376a24d3e9349", "0x3b548e88ba3259a6f45deea91449cdda5cf164b3", "0x861fc61a961f8afdf115b8de274101b9ecea2f26", "0x82950a6356316272df1928c72f5f0a44d9673c88", "0x8c9b09eb2312311bcabc4069ea2329c734e770cd", "0x29ff839f1e3322f8408a25ad29f5092d3a734779", "0x3247fc16763c340eefc1e60eda172ef9db7c96b6", "0x2f43ac3cd6a22e4ba20d3d18d116b1f9420ed84b", "0xc3e966e79ef1aa4751221f55fb8a36589c24c0ca", "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"]
+  at: 26700000
+  says: "that Safe has 10 owners"
+  for: [notes]
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x7dc64c96f11eeb76ae8a24c8006261d7c753fcf2']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/6beb819cd450e54b23c6e3532ff151d4e80eae27/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
+- id: actor
+  code: '0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba'
+  is: delegation
+  target: '0x63c0c19a282a1b52b07dd5a65b58948a07dae32b'
+  at: 26700000
+  says: "the account that can make this change is a key with an EIP-7702 delegation, so it still sends transactions itself"
+  for: [justification, action, notes]
+- id: routing-owner
+  call: "0x95606143065a1c8fb68040961926a1fd744a3ec1"
+  fn: owner()(address)
+  is: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  at: 26700000
+  says: "Hyperlane's Safe owns the default routing that the coins' messages pass through"
+  for: [justification, notes]
 - id: path-route-ism
-  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  call: "0xb58c85c143f2032a77e2c2b08603453eba6c12af"
   data: "0xde523cf3"
-  is: "0x0000000000000000000000003883cfdba5458475440da5968a564e4bdea86f78"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
   at: 26700000
-  says: "the contract names its own module"
+  says: "the contract names no module of its own, so the Mailbox's default applies"
   for: [evidence-3, what, justification]
-- id: path-step-1
-  call: "0x3883cfdba5458475440da5968a564e4bdea86f78"
-  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100000038010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f708700000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
-  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000004e00ed1498093c53dfb41f8343c5954e3b20a2ff00000000000000000000000099fe35ffb3548a676168d47c1ec0dbe450959eab"
-  at: 26700000
-  says: "0x3883cfdb wants two of its two modules, 0x4e00ed14 among them"
-  for: [evidence-3, what, justification]
-- id: path-step-2
-  call: "0x4e00ed1498093c53dfb41f8343c5954e3b20a2ff"
-  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100000038010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f708700000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+- id: path-default-ism
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0x6e5f516e"
   is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
   at: 26700000
-  says: "for a message from BNB Chain, 0x4e00ed14 hands the check to 0x9890de74"
+  says: "the Mailbox's default module"
   for: [evidence-3, what, justification]
-- id: path-step-3
+- id: path-step-1
   call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
-  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100000038010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f708700000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100000038010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000b58c85c143f2032a77e2c2b08603453eba6c12af0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000"
   is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
   at: 26700000
-  says: "0x9890de74 wants two of its two modules, 0x5777ee08 among them"
+  says: "for a message from BNB Chain, 0x9890de74 lists 0x5777ee08 among its modules"
   for: [evidence-3, what, justification]
-- id: path-step-4
+- id: path-step-2
   call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
-  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100000038010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f708700000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100000038010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000b58c85c143f2032a77e2c2b08603453eba6c12af0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000"
   is: "0x0000000000000000000000001982b03dbbcd3e96b6951755574b80d56da298fa"
   at: 26700000
-  says: "for a message from BNB Chain, 0x5777ee08 hands the check to 0x1982b03d"
+  says: "for a message from BNB Chain, 0x5777ee08 asks 0x1982b03d"
   for: [evidence-3, what, justification]
-- id: path-step-5
+- id: path-step-3
   call: "0x1982b03dbbcd3e96b6951755574b80d56da298fa"
-  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100000038010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000c59336d8edda9722b4f1ec104007191ec16f708700000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100000038010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000b58c85c143f2032a77e2c2b08603453eba6c12af0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000"
   is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000007dc64c96f11eeb76ae8a24c8006261d7c753fcf2000000000000000000000000969e8a227e1547658c4e2ce46559fda67da69806"
   at: 26700000
-  says: "0x1982b03d wants one of its two modules, 0x7dc64c96 among them"
+  says: "for a message from BNB Chain, 0x1982b03d lists 0x7dc64c96 among its modules"
   for: [evidence-3, what, justification]
-- id: money-r1-release
-  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
-  data: "0x56d5d4750000000000000000000000000000000000000000000000000000000000000038000000000000000000000000e00c6185a5c19219f1ffed213b4406a254968c2600000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000003635c9adc5dea00000"
-  from: "0xc005dc82818d67af737725bd4bf75435d065d239"
-  is: "0x"
-  at: 26700000
-  says: "delivered by the Mailbox, a made-up message from Binance Smart Chain takes 1,000 ezETH out of that lockbox"
-  for: [what, justification, notes]
-- id: money-m-held
-  call: "0x866a2bf4e572cbcf37d5071a7a58503bfb36be1b"
+- id: money-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   fn: "balanceOf(address)(uint256)"
-  args: ["0xd925c84b55e4e44a53749ff5f2a5a13f63d128fd"]
-  is: "156312609508730"
+  args: ["0xb58c85c143f2032a77e2c2b08603453eba6c12af"]
+  is: "3000000"
   at: 26700000
-  says: "M0's HubPortal holds 156,312,609.51 M"
+  says: "this contract holds 3 USDC, which it pays out on a message"
+  for: [what, justification, notes]
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
   for: [what, justification, notes]
 - id: route-switch
-  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  call: "0xb58c85c143f2032a77e2c2b08603453eba6c12af"
   data: "0x0e72cc060000000000000000000000007dc64c96f11eeb76ae8a24c8006261d7c753fcf2"
-  from: "0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a"
+  from: "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"
   is: "0x"
   at: 26700000
   says: "the owner of this contract can name a module for it in one call"
   for: [evidence-3, what, justification, action, notes]
 - id: route-switch-other
-  call: "0xc59336d8edda9722b4f1ec104007191ec16f7087"
+  call: "0xb58c85c143f2032a77e2c2b08603453eba6c12af"
   data: "0x0e72cc060000000000000000000000007dc64c96f11eeb76ae8a24c8006261d7c753fcf2"
   from: "0x2222222222222222222222222222222222222222"
   reverts: true
@@ -265,13 +293,13 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes messages from BNB Chain only when four of its six fixed validators sign. 40 contracts holding or paying out users' tokens rely on it. If three take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
+This Hyperlane module passes messages from BNB Chain only when four of its six fixed validators sign. 89 token routes rely on it alone. If three take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0x7dc64c96f11eeb76ae8a24c8006261d7c753fcf2#code) returns six validators and a threshold of four, which it reads from its own code; it has no owner.
 - [A delivered message](https://etherscan.io/tx/0x45e5ba9b116cb95fa5e778b5c4dab21b43da78f6add25a08e8f2150c175f5fd6) passes its check again at the block; with one digit of one signature changed, it is refused.
-- [A contract that relies on it](https://etherscan.io/address/0xc59336d8edda9722b4f1ec104007191ec16f7087#code) accepts no message from BNB Chain that this module's validators have not signed; its owner can name another module in one call.
+- [A contract that relies on it](https://etherscan.io/address/0xb58c85c143f2032a77e2c2b08603453eba6c12af#code) accepts no message from BNB Chain that this module's validators have not signed; its owner can name another module in one call.
 
 ## Reviewer notes
 
@@ -279,19 +307,15 @@ This Hyperlane module passes messages from BNB Chain only when four of its six f
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0xd4dacca08737d2a910b4ad401f805f83d0c170f3 (StaticMerkleRootMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by merkle root: it recovers four signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 56 for recipient 0xa9c9a8fb36ce3e5ffbac3757da7141262723541f. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. The routes of `hyperc20collateral-3cf30c1d-multisig-ism-validators`, `hyperc20collateral-b71183f4-multisig-ism-validators` name this module. Where a route asks for one of two modules, the other one may still pass the message.
 
-Who relies on it, read at block 26,700,000: every address that had used one of Ethereum's Hyperlane Mailboxes was read for its module on each chain it serves. 77 reach this module. 40 of them hold or pay out tokens and can't pass a message once these validators are gone; each can change its module (38 by a setting of the owner's, 2 by an upgrade). 8 more with tokens can still pass one through a module with other validators. The other 29 hold no tokens; 8 of them have no switch of their own. Rated HIGH (the census on #6011, reading 2 of #6055): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 129 reach this module. 89 are token routes that can't pass a message once these validators are gone, counted by design, empty or not. Each can get another module: 89 by a setting of the owner's. 27 more rely on it alone and are other kinds of contract, 5 of them provers that pay solvers back: 7 by a setting of the owner's, 3 by an upgrade, 17 only by Hyperlane's own Safe 0x562dfaac, which owns the default routing the message passes through. 13 can still pass a message through a module with other validators. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds no ETH and was never sent a token.
 
 ### Checks
 
 - owner() and admin() at block 26,690,000: no answer
-- value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
-- Ruled out: ERC-1271: verify only calls ecrecover.
-- Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
-- Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,367,031.
-- Routes at block 26,690,000: 0xe1de9910fe71cc216490ac7fcf019e13a34481d7, 0xa9c9a8fb36ce3e5ffbac3757da7141262723541f name it for the origin of the re-run message (XATU's calls in blocks 26,046,000–26,690,000 show these recipients; each route's ISM at the block reaches the module for that origin).
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: confirmed; the routes that name it at block 26,690,000 are in Checks.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
