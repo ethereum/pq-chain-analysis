@@ -216,6 +216,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: forge and forge-refused show one signer; 739 apps accept 2 of 5; MIGRATE mints on delivery; each creator can take over; pools hold 12.111 ETH."
   claims: "f73229bb05c9995e811caf56de4a2e9e114397a2361eff4d4d4b6fb1e967fa41"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover, quorum and signers show one ECDSA signer of 1; MIGRATE counts it as one of two approvals and mints on delivery; other verifiers' quorums read; owner-set-signers run at f4c38d4b delivers one MIGRATE message through a new admin, forgeries refused: MEDIUM by the one-time-signer route, named on the card."
+  claims: "b30020de7a0e53945f4783684bf6f59f4b10ca2ea87ddea6a5b9d8c777683c8e"
 related: [pangeadvn-5fa03555-rotate-signer-before-migrating]
 ---
 

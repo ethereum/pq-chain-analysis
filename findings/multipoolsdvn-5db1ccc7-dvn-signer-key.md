@@ -218,6 +218,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: recover, forge and forge-refused show the stored signer's signature accepted; five tokens require it alone and their owners cannot switch verifier."
   claims: "661be90833cb5bdd7cbe0c36a3f7b31eb8d405938f1818601a326865a48ac2cc"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover (MultiPoolsDVN.sol:192-193), forge and forge-refused show the stored signer alone approves; five tokens require it and their launch contracts have no setConfig; owner-set-signers run at f4c38d4b delivers one BUGFINDER message through the new owner, forgeries refused: MEDIUM by the one-time-signer route, named on the card."
+  claims: "1de2204620eff51f6dd4a1272a5846cfac4aad1a347b6568d046d9bcd4fc1224"
 related: [multipoolsdvn-5db1ccc7-rotate-signer-before-migrating]
 ---
 
