@@ -1,0 +1,11 @@
+Compiling 1 files with Solc 0.8.30
+Solc 0.8.30 finished in 516.94ms
+Compiler run successful!
+
+Ran 3 tests for test/RedPacket.t.sol:RedPacketTest
+[PASS] test_forged_proof_takes_a_new_packet() (gas: 9014963)
+[PASS] test_proof_is_bound_to_its_sender() (gas: 8995277)
+[PASS] test_same_proof_is_refused_by_the_real_verifier() (gas: 484669)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 66.81ms (42.48ms CPU time)
+
+Ran 1 test suite in 70.99ms (66.81ms CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)
