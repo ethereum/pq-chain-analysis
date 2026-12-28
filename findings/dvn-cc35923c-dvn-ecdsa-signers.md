@@ -159,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: four applications, one owner, one setting each (switch passes, other refused); it can only name a DVN and none checks post-quantum signatures"
   claims: "c4ce7f28f53ee9966f7651214029779c71dbe28ee751ef22e6a5e8e5b5a4d301"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Header-facts line now names 26,700,000; family hash, 68-copy list, as_of and 0 ETH hold there; all checks and header facts ok; MEDIUM follows (no PQ verifier to switch to yet, 2026-12-26 ruling)."
+  claims: "45192e06f4124d1c4d4ec75d6b380626cb1e090ddbbcaee353a2b467a4466a4b"
 related: []
 ---
 
