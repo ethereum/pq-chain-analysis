@@ -117,6 +117,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds"
   claims: "d56abe3b73afc22b4a24ba77bb45b0c1838dbb601c2e4a0f9408028f2ef68da1"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW: the owner froze it for good (freeze-once, frozen), bets and investments revert, and its whole event list is one investment, one redemption and the freeze, so no player ever bet and nobody waits"
+  claims: "0f02b8f6563197d8d7bd2aea129628e8b201272bc9b2fa3066d97c8d8517be91"
 related: []
 ---
 
