@@ -4,7 +4,7 @@ format: 2
 title: AZTEC PublicRange validator accepts BN254 proofs a quantum computer could forge
 status: confirmed
 severity: LOW
-justification: "It holds nothing and nothing has called it since 2020, so a forged range proof takes nothing through it."
+justification: "AZTEC's engine has never routed a proof to it, and only the engine's owner can register it (setProof)."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -39,20 +39,71 @@ checks:
   line: 281
   has: "* The intended use case is to call this externally via `staticcall`. External"
   says: the validator is meant to be called on its own, by staticcall
-  for: [what, notes, justification]
+  for: [what, evidence-1, notes]
 - id: pairing
   source: "0x89b4d891848b81fb093fb606e44bdb1bb4cbd602"
   file: PublicRange.sol
   line: 601
   has: "let success := staticcall(gas, 8, 0x20, 0x180, 0x20, 0x20)"
   says: it checks proofs with the BN254 pairing precompile
-  for: [what, evidence-1, justification, action]
+  for: [what, evidence-1, action]
 - id: no-proxy
   storage: "0x89b4d891848b81fb093fb606e44bdb1bb4cbd602"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
   is: 0
   says: not an EIP-1967 proxy
-  for: [notes, evidence-2]
+  for: [notes]
+- id: ace-none
+  call: "0xb9bb032206da5b033a47e62d905f26269dabe839"
+  fn: "getValidatorAddress(uint24)(address)"
+  args: ["66563"]
+  reverts_with: "expected the validator address to exist"
+  says: "AZTEC's engine names no validator for public range proofs, so it sends none here"
+  for: [what, evidence-2, justification, action, notes]
+- id: ace-owner
+  call: "0xb9bb032206da5b033a47e62d905f26269dabe839"
+  fn: "owner()(address)"
+  is: "0x19b8328f54017a6fa3a277209b7b6c5d2b50a4a2"
+  says: "the engine's owner"
+  for: [justification, notes]
+- id: ace-owner-code
+  code: "0x19b8328f54017a6fa3a277209b7b6c5d2b50a4a2"
+  is: "contract"
+  says: "the owner is a contract"
+  for: [notes]
+- id: register-owner
+  call: "0xb9bb032206da5b033a47e62d905f26269dabe839"
+  data: "0x4d1d4dc6000000000000000000000000000000000000000000000000000000000001040300000000000000000000000089b4d891848b81fb093fb606e44bdb1bb4cbd602"
+  from: "0x19b8328f54017a6fa3a277209b7b6c5d2b50a4a2"
+  is: "0x"
+  says: "the owner can register this validator in one call"
+  for: [what, justification, action, notes]
+- id: register-stranger
+  call: "0xb9bb032206da5b033a47e62d905f26269dabe839"
+  data: "0x4d1d4dc6000000000000000000000000000000000000000000000000000000000001040300000000000000000000000089b4d891848b81fb093fb606e44bdb1bb4cbd602"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  says: "another account cannot"
+  for: [justification, notes]
+- id: never-unset
+  source: "0xb9bb032206da5b033a47e62d905f26269dabe839"
+  file: "ACE.sol"
+  line: 2461
+  has: "require(validators[epoch][category][id] == address(0x0), \"existing proofs cannot be modified\");"
+  says: "a proof type that once had a validator keeps it, so an empty one never had any"
+  for: [justification, notes]
+- id: ace-owner-quorum
+  call: "0x19b8328f54017a6fa3a277209b7b6c5d2b50a4a2"
+  fn: "required()(uint256)"
+  is: 3
+  says: "the engine's owner is a multisig that needs three approvals"
+  for: [notes]
+- id: ace-owner-owners
+  call: "0x19b8328f54017a6fa3a277209b7b6c5d2b50a4a2"
+  fn: "getOwners()(address[])"
+  is: ["0x7fb9f93cc6614ddd76c893ec8b5310674ac3fc5f", "0x60bd35e6fe653511e79903dfd826e942a152b6cf", "0xd135b265b6c07bd7539bd56905bdb2cfbe332886", "0xfe80adaf1cf5bd2933206c5f5563bfc11bbd6779"]
+  says: "it has four owners"
+  for: [notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -65,38 +116,41 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: pairing and static hold in the verified source, the address holds nothing, and only its 2020 deployment ever reached it."
   claims: "2548aa54fb8f98ab114671d634df4cd7801c40f510c6d0d8555a1378c7f6d055"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The justification now claims only what the checks show of this engine; the notes name its 3-of-4 multisig (quorum, owners checked); the three closed-path conditions each have a check. LOW holds."
+  claims: "a7181cc1609729689d441a106ad97cfc1b1218c19e8572a34c3547ec0474c90b"
 related: []
 ---
 
 ## What happens
 
-This AZTEC public validator checks public range proofs on notes with a BN254 pairing against AZTEC's trusted setup, and the
-Cryptography Engine calls it by staticcall. A quantum computer could forge a range proof it accepts; it holds
-nothing and nothing has called it since 2020.
+This AZTEC validator checks public range proofs on notes with a BN254 pairing. A quantum computer could forge a proof it accepts. AZTEC's engine sends it none today: it names no validator for this proof type, and only the engine's owner can register one.
 
 ## Evidence
 
 - In the [verified source](https://etherscan.io/address/0x89b4d891848b81fb093fb606e44bdb1bb4cbd602#code), the validator is called by staticcall and checks proofs with the pairing precompile.
-- Its [only transaction](https://eth.blockscout.com/address/0x89b4d891848b81fb093fb606e44bdb1bb4cbd602) is its own deployment in 2020, and it holds 0.00 ETH.
+- [AZTEC's engine](https://etherscan.io/address/0xb9bb032206da5b033a47e62d905f26269dabe839#readContract) names no validator for proof type 66563; its owner can register this one.
 
 ## Reviewer notes
 
 ### Mechanism
 
-public has no storage and makes no calls but to precompiles; the ACE routes proofs of its type to it. No owner, no
-proxy. Its deployer 0xe9cd…91a2 also deployed the sibling range validator six blocks apart. One transaction ever
-reached the address, its deployment at block 9391841, and it holds nothing: a forged range proof therefore takes nothing
-through this contract. Which ACE routes proofs to it today is not established, and it decides neither whether the card
-exists nor its rating (AGENTS.md, "file everything we find").
+The validator has no storage and calls only precompiles; its source has no owner and no setter, and it is not a proxy (no-proxy). The engine 0xb9bb0322 would send it proofs of type 66563, but names no validator for that type (ace-none). setProof is the engine owner's alone (register-owner, register-stranger). That owner, 0x19b8328f, is a multisig of four ECDSA keys that needs three (ace-owner-quorum, ace-owner-owners). Whoever holds three of them can open this path; the wallet has no card of its own.
+
+Rated LOW (exposure rubric, step 3; the closed-path ruling on #5908, 2026-12-28). A guard shuts the path, only the engine's administration can lift it, and this engine strands nobody: it never had a validator for this type (never-unset), so no note there waits for a range proof. Other deployments of the engine were not read. A contract that names this validator itself has its own card.
 
 ### Checks
 
-- Block 26,588,000: the source lines above; the scaffold's header facts; the address holds 0.00 ETH.
-- One transaction to the address, its deployment at block 9391841; no internal transaction and no event.
-- Not a proxy (EIP-1967 slot empty); the source has no owner, no storage and no setter.
+- Block 26,588,000 for every read.
 
 ### History
 
 - 2026-12-09: filed from issue #418 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
 - 2026-12-09: fifth reading for #850: it holds nothing and only its deployment ever reached it, so a forged range proof
-  takes nothing; the ACE-routing question is now a scope note; confirmed LOW.
+  takes nothing; the ACE-routing question is now a scope note; confirmed LOW. (Superseded on 2026-12-28: no check backs
+  what it held or who reached it, and neither decides the rating.)
+- 2026-12-28: reason line corrected (#5908): it had cited the balance and use. LOW kept under the closed-path ruling.
+- 2026-12-28: after the census's reading of #5963: the reason line says only what the checks show of this engine, and the notes name the engine's owner.

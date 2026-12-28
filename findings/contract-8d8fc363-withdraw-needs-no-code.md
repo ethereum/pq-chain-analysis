@@ -119,6 +119,58 @@ checks:
   for:
   - evidence-2
   - notes
+- id: player-10-code
+  code: "0x55dee07a97cf394bbd605aefb6f072724c18a90f"
+  is: "contract"
+  says: "player 10 is a contract"
+  for: [evidence-3, notes]
+- id: player-10-id
+  call: "0x8d8fc36358a6d9be1be89dee2ef5304328e802b0"
+  fn: "pIDxAddr_(address)(uint256)"
+  args: ["0x55dee07a97cf394bbd605aefb6f072724c18a90f"]
+  is: 10
+  says: "the address is player 10 of this game"
+  for: [evidence-3, notes]
+- id: player-10-vaults
+  call: "0x8d8fc36358a6d9be1be89dee2ef5304328e802b0"
+  fn: "getPlayerVaults(uint256)(uint256,uint256,uint256)"
+  args: [10]
+  is: [0, 201999624448510526, 0]
+  says: "player 10 has 0.2020 ETH in its vaults"
+  for: [evidence-3, notes]
+- id: player-10-refused
+  call: "0x8d8fc36358a6d9be1be89dee2ef5304328e802b0"
+  data: "0x3ccfd60b"
+  from: "0x55dee07a97cf394bbd605aefb6f072724c18a90f"
+  reverts_with: "sorry humans only"
+  says: "withdraw called by player 10 reverts today"
+  for: [evidence-3, notes]
+- id: player-12-code
+  code: "0x78026eb093b741cf40b371e8956e5468a1475afa"
+  is: "contract"
+  says: "player 12 is a contract"
+  for: [notes]
+- id: player-12-id
+  call: "0x8d8fc36358a6d9be1be89dee2ef5304328e802b0"
+  fn: "pIDxAddr_(address)(uint256)"
+  args: ["0x78026eb093b741cf40b371e8956e5468a1475afa"]
+  is: 12
+  says: "the address is player 12 of this game"
+  for: [notes]
+- id: player-12-vaults
+  call: "0x8d8fc36358a6d9be1be89dee2ef5304328e802b0"
+  fn: "getPlayerVaults(uint256)(uint256,uint256,uint256)"
+  args: [12]
+  is: [0, 14262812091857, 0]
+  says: "player 12 has 0.000014 ETH in its vaults"
+  for: [notes]
+- id: player-12-refused
+  call: "0x8d8fc36358a6d9be1be89dee2ef5304328e802b0"
+  data: "0x3ccfd60b"
+  from: "0x78026eb093b741cf40b371e8956e5468a1475afa"
+  reverts_with: "sorry humans only"
+  says: "withdraw called by player 12 reverts today"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-27
@@ -131,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds: withdraw refuses a caller with code and pays only the player's own earnings; the bytecode's other ETH sends are the exits named."
   claims: "54417b5d6e0e02d06cfb876257da2cc2139292f338f3337d0cd6304ef633fb36"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gate and caller-with-code show withdraw refuses a caller with code; player-10 and player-12 checks show both contracts are players refused today with the vaults named"
+  claims: "289e37473d5f8a8f55f94e181d9d02899436fdd85981eb3205a4f4f796b84af3"
 related: []
 ---
 
@@ -142,6 +200,7 @@ This unverified FoMo3D-style game keeps players' winnings, dividends and referra
 
 - The [bytecode](https://etherscan.io/address/0x8d8fc36358a6d9be1be89dee2ef5304328e802b0#code) reads the caller's code size and reverts with "sorry humans only"; withdraw() is how a player takes its vaults out.
 - [Player 3](https://etherscan.io/address/0xf48f658606b6cdb50af3eb971c5f98aeecda093f) can withdraw its 0.0016 ETH today; with code on its account the same call reverts with "sorry humans only".
+- [Player 10](https://etherscan.io/address/0x55dee07a97cf394bbd605aefb6f072724c18a90f), whose address holds a contract, is refused today with 0.2020 ETH in its vaults.
 
 ## Reviewer notes
 
@@ -152,6 +211,7 @@ The code is unverified. Its runtime code reads EXTCODESIZE of CALLER (33803b) an
 ### Checks
 
 - At block 26,720,000: withdraw called by player 3 (0xf48f658606b6cdb50af3eb971c5f98aeecda093f), which has no code and has sent 35 transactions, succeeds, and a run on a local fork paid it; with code on that account the same call reverts with "sorry humans only". Its vaults: 0.0016 ETH.
+- Refused today: player 10 (0x55dee07a97cf394bbd605aefb6f072724c18a90f) with 0.2020 ETH and player 12 (0x78026eb093b741cf40b371e8956e5468a1475afa) with 0.000014 ETH. Both addresses hold contracts.
 - Player scan: plyr_(id) and getPlayerVaults(id) for every id at the block, then the code of every player with a balance: 13 players, 12 with a balance.
 - Other ways out: every path of the runtime code, and of the PlayerBook where the game trusts one, was walked by another session (parithosh:01a25a43-beea, #5738). withdraw is the only function that pays a player. No function lets an owner take the balance.
 - Every CALL and SELFDESTRUCT in the runtime code, traced to the functions that reach it: withdraw pays a player's own earnings, to the player's own address. The other ETH sends forward a name fee to the PlayerBook or pay the game's fee accounts their share.
@@ -160,3 +220,4 @@ The code is unverified. Its runtime code reads EXTCODESIZE of CALLER (33803b) an
 
 - 2026-12-27: found by a search for the revert reason in every contract up to block 9,999,999 (#5738).
 - 2026-12-27: #5901: confirmed by a second reader (skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude), who traced every ETH send in the bytecode: withdraw pays only the player's own earnings, and the other exits are the ones named here.
+- 2026-12-28: the two players refused today are named (#5974). Read again at block 26,726,400: the same two, the same amounts.
