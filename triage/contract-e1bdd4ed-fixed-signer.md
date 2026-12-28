@@ -57,7 +57,7 @@ checks:
   says: "the route 0x55ff32d1 holds 0.1044 ETH"
   for: [what, justification, notes]
 - id: routes-list
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a67f8e7e9fe4d2137fdafcc2107bef9df7baf31f/hyperlane-routes/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
   says: "the contracts that reach this module, what they pay out, and who can switch each"
   for: [what, justification, notes]
 - id: route-switch
@@ -241,7 +241,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes messages from chain 1685417575 only when two of its three fixed validators sign. One contract holding or paying out users' tokens relies on it. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
+This Hyperlane module passes messages from chain 1685417575 only when two of its three fixed validators sign. One token route relies on it alone. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
@@ -255,12 +255,11 @@ This Hyperlane module passes messages from chain 1685417575 only when two of its
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420 (StaticMessageIdMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by message id: it recovers two signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 1685417575 for recipient 0x55ff32d12026aca7532ad13b1098bc1b2a89e221. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. One of them holds or pays out tokens and can't pass a message once these validators are gone. It can change its module (by a setting of the owner's). Rated HIGH by most of them (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. 1 is a token route that can't pass a message once these validators are gone, counted by design, empty or not. It can get another module: 1 by a setting of the owner's. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
 
 ### Checks
 
 - owner() and admin() at block 26,690,000: no answer
-- Sourcify and Routescan for 0xe1bdd4ed2d2802a8e67977188b31491fb841771d: not verified
 - value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: ERC-1271: verify only calls ecrecover.
 - Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
@@ -273,3 +272,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: second reading: routes named at block 26,690,000; confirmed.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
