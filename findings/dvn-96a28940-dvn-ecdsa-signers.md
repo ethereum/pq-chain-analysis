@@ -8,22 +8,23 @@ justification: "Forged signatures help fake messages to two applications; their 
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: '0x96a2894042dfec802a23b1ad02f0314ac24b6010'
   name: DVN
   project: layerzero
   code: bytecode
   code_url: https://etherscan.io/address/0x96a2894042dfec802a23b1ad02f0314ac24b6010#code
-  copies: 1
+  copies: 68
+  family: '0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b'
   upgradeable: 'no'
 value:
   usd: 0
   whose: users
   basis: held
 activity:
-  txs_90d: 0
+  txs_90d:
 impact: funds-loss
 action: "Have each application switch to a verifier that checks post-quantum signatures, as soon as one exists."
 evidence_level: source
@@ -171,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their two owners would each have to switch verifiers."
   claims: "ba32ca37144100acbcb6119b4544d4968d363e55841e9a7a2aaa4b393415fd03"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 14 checks and the header facts hold at 26,700,000; the old-block activity sentence is gone and two applications with two owners are checked; MEDIUM stands: two owners must switch verifiers."
+  claims: "bdb0135614d9f4cca218bf4807c341cabdb20205bb4618d2d904b584ba083690"
 related: []
 ---
 
@@ -192,10 +199,9 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Ruled out: Contract is not upgradeable. It holds 0 ETH at the block (no priced token was listed on it by the explorer); other tokens were not read.
 - Exits: ADMIN_ROLE holders can move ETH or any token out through withdrawToken (Worker.sol line 127) and can call any target through execute, which needs a quorum signature; withdrawFee only pulls collected fees from a send library. Granting ADMIN_ROLE needs the signer quorum (quorumChangeAdmin) or an existing admin. The fix is a new DVN deployment that OApps point to.
-- Ruled out: No transactions from this DVN were recorded in the study window.
 - Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 two applications with two owners name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.
 - Etherscan shows the source only as a Similar Match, so `code` is bytecode.
 
@@ -205,3 +211,4 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. Rating unchanged.
+- 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
