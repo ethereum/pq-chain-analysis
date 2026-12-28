@@ -124,8 +124,9 @@ draw(id, signature) (UGPWinners.sol 494-520) requires the raffle closed, verifie
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26731353.
 - 2026-12-28: filed for #6226; delegated to UGPWinners at block 26,727,729, one block after the code was created.
+- 2026-12-28: the delegation question restated as not established, from the reading on #6249.
 
 ### Questions
 
-- The source says this account has no private key and handed itself to the code for good; that is not checked here, so whether its delegation can change, and so whether it is upgradeable, is open.
+- Who can change the delegation is not established. The source says this account has no private key; its authorization in transaction 0xab629b9f51be1fb77434bea0d8ec811cf63fc12ee0fafda77132be6fae769aa6 (block 26,727,729) has nonce 0, and nothing in it proves that no one holds the key. If someone does, they can delegate to other code, so whether it is upgradeable is open.
 - MEDIUM follows the drand consumer cards, where the fix is raffles moving elsewhere. Entrants of a raffle that is already open cannot leave it before the draw; does that make it CRITICAL?
