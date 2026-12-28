@@ -252,6 +252,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode read: withdrawal requires unpaused, paused at the block, admin key can unpause; 3-of-5 guardians. LOW per step 1."
   claims: "5be61af64c198e74e640efc4782c2500d795569bb0eb615f6897f56684812b04"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Admin 0x5a95 now has the no-code check (admin-key) beside admin-live; guard, sole reopener, nothing held and no mint all hold; LOW closed-path conditions backed"
+  claims: "49da955e792ebb29355fca2e91eb406193208a4a19ac86bb9912a86fe6c0da78"
 related:
 - contract-151c89a5-rotate-signer-before-migrating
 ---
