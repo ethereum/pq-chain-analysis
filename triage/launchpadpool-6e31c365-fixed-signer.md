@@ -29,6 +29,36 @@ unfixed: third-party
 action: "Pay out or refund every open deposit, and open no new sale here, before the signing key takes real code."
 evidence_level: source
 checks:
+- id: one-buyer
+  call: '0x6e31c365de962bfc7a5848511cd5212b67b05a96'
+  data: '0x93f1a40b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000007ad819fe79cf09238ed864e0b95a80a93f6cf04d'
+  is: '0x00000000000000000000000000000000000000000000000000005af3107a4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  says: "the one buyer paid 0.0001 ETH into the second sale and has not claimed"
+  for: [notes]
+- id: one-deposit
+  tx: '0x4078e7db96b31b243bc0ddee9a464d51ab847dd2130dafa9fbc630bda519f1dd'
+  to: '0x6e31c365de962bfc7a5848511cd5212b67b05a96'
+  ok: true
+  says: "the only deposit ever made here: 0.0001 ETH, in March 2022"
+  for: [notes]
+- id: way-out-native
+  source: '0x6e31c365de962bfc7a5848511cd5212b67b05a96'
+  file: LaunchPadPool.sol
+  line: 2140
+  has: "function withdrawEmergencyNative(address to , uint256 amount) public onlyOwner{"
+  says: "the owner can also send the pool's ETH to an address it names"
+  for: [notes]
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x6e31c365de962bfc7a5848511cd5212b67b05a96']
+  is: '100000000000000'
+  says: "the ETH the contract holds at the block"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/118ace45042b21fd0e748db4dd0ded719c92117c/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
 - id: claim-after-end
   source: "0x6e31c365de962bfc7a5848511cd5212b67b05a96"
   file: "LaunchPadPool.sol"
@@ -175,9 +205,10 @@ claim (LaunchPadPool.sol, line 2061) recovers a signer on line 2088 and tests it
 
 ### Checks
 
+- Holds at the block: 0.0001 ETH; no token was ever sent to it.
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- The signed function can still run: claim wants the sale to be over (LaunchPadPool.sol line 2065) and has no last date. A buyer who paid and has not claimed can still claim today, and only with the key's signature. Not read: how many buyers have not claimed.
+- The signed function can still run: claim wants the sale to be over (LaunchPadPool.sol line 2065) and has no last date. Only one deposit was ever made, 0.0001 ETH by 0x7ad819fe, and that buyer has not claimed. It can still claim today, and only with the key's signature.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 
 ### History
@@ -187,3 +218,4 @@ claim (LaunchPadPool.sol, line 2061) recovers a signer on line 2088 and tests it
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: INFORMATIONAL to CRITICAL: buyers pay before they get the signature, nothing replaces the key, and an owner who may sweep the money is no way out for them (the census on #6055).
 - 2026-12-28: #6034: whether claims can still run was read after a reader's objection (batch 4): they have no last date.
+- 2026-12-28: #6034: a check reads what it holds.
