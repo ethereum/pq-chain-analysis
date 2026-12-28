@@ -1,9 +1,9 @@
 Compiling 2 files with Solc 0.8.30
-Solc 0.8.30 finished in 2.56s
+Solc 0.8.30 finished in 7.60s
 Compiler run successful!
 
 Ran 1 test for test/Base.t.sol:B
-[PASS] test_base() (gas: 18130442)
+[PASS] test_base() (gas: 18440292)
 Logs:
   wallet: 0x3Dd8907218C44D74E7F240EB8E1e70496bEDb2b2
   HANS Wallet Base: 0x31
@@ -11,6 +11,14 @@ Logs:
   guardian1: 0xC889731fCfEdE5E993862cF62cC57B5B80b14750
   hans has code on Base: any wallet transaction: 0
      reverts: 0x8360baf2
+  guardian 1 has code, today's ecrecover: request a recovery: 0
+     reverts: 0x6d187b28
+  guardian 1 is a contract that approves by ERC-1271, empty signature: 0
+     reverts: 0x6d187b28
+  guardian 1 sends the call itself, no signature: 0
+     reverts: 0xfce698f70000000000000000000000000000000000000000000000000000000000000000
+  guardian 1's signature recovers to another address: 0
+     reverts: 0x1f3e0de8
   hans has code: guardians request a recovery: 1
   finalize at once: 0
      reverts: 0xf7eb744d
@@ -19,7 +27,7 @@ Logs:
   owner: 0xA8bDD977abCb5ed2338F476a96A56754c5B742E0
   exited: 1
 
-Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 460.71ms (460.51ms CPU time)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 478.67ms (478.45ms CPU time)
 
 Ran 2 tests for test/Ethereum.t.sol:H
 [PASS] test_exit() (gas: 19467269)
@@ -57,6 +65,6 @@ Logs:
   hans has code: module call by the passkey owner: 0
      reverts: 0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000054753313034000000000000000000000000000000000000000000000000000000
 
-Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 57.27ms (57.10ms CPU time)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 398.79ms (398.61ms CPU time)
 
-Ran 2 test suites in 522.77ms (517.98ms CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)
+Ran 2 test suites in 883.95ms (877.46ms CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)

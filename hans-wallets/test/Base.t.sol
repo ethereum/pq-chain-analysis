@@ -40,6 +40,14 @@ contract B{
   vm.etch(hans,hex"6000");
   (k,r)=ex(P,0,abi.encodeCall(POL.enroll,(a,b,false,d,sg(G1,h),sg(G2,h))));show("hans has code on Base: any wallet transaction",k,r);
   address c=vm.addr(N1);address e=vm.addr(N2);h=POL(P).recoveryDigest(c,e,d);
+  bytes memory q=sg(G1,h);
+  vm.etch(a,hex"6000");(k,r)=P.call(abi.encodeCall(POL.requestRecovery,(c,e,d,q,sg(G2,h),sg(N1,h),sg(N2,h))));show("guardian 1 has code, today's ecrecover: request a recovery",k,r);
+  vm.etch(a,hex"");
+  vm.etch(a,hex"631626ba7e60e01b5f5260205ff3");(k,r)=P.call(abi.encodeCall(POL.requestRecovery,(c,e,d,hex"",sg(G2,h),sg(N1,h),sg(N2,h))));show("guardian 1 is a contract that approves by ERC-1271, empty signature",k,r);
+  vm.etch(a,hex"");
+  vm.prank(a);(k,r)=P.call(abi.encodeCall(POL.requestRecovery,(c,e,d,hex"",sg(G2,h),sg(N1,h),sg(N2,h))));show("guardian 1 sends the call itself, no signature",k,r);
+  q[5]^=0x01;(k,r)=P.call(abi.encodeCall(POL.requestRecovery,(c,e,d,q,sg(G2,h),sg(N1,h),sg(N2,h))));show("guardian 1's signature recovers to another address",k,r);
+
   (k,r)=P.call(abi.encodeCall(POL.requestRecovery,(c,e,d,sg(G1,h),sg(G2,h),sg(N1,h),sg(N2,h))));show("hans has code: guardians request a recovery",k,r);
   (k,r)=P.call(abi.encodeCall(POL.finalizeRecovery,()));show("finalize at once",k,r);
   vm.warp(uint256(d)+7 days+1);

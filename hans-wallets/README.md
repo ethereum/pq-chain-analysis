@@ -18,8 +18,12 @@ Every wallet the factory `0xbcb1c171…` opens is a 2-of-2 Safe: the user's pass
 | The two guardians ask for a recovery | Accepted |
 | Finish it at once | Refused |
 | Finish it after seven days | The wallet has two new owners |
+| Ask for a recovery when a guardian's account has code too | Refused (`InvalidAccount`) |
+| The same, when that code approves everything by ERC-1271 | Refused (`InvalidAccount`) |
+| A guardian sends the request itself, without a signature | Refused: the signature is required |
+| A guardian's signature recovers to another address | Refused (`InvalidApproval`) |
 
-So the money is freed only by the two guardians, through Base, after seven days.
+So the money is freed only by the two guardians, through Base, after seven days, and only while neither guardian's account has code. The policy on Base checks the guardians by their ECDSA signatures: it takes no ERC-1271 answer and no direct call in their place.
 
 **What the runs change first**
 
