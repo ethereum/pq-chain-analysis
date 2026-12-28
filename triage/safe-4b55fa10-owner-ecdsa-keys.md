@@ -200,6 +200,33 @@ checks:
   ok: true
   says: "the transaction that carries that signature"
   for: [notes]
+- id: "tally-gate"
+  source: "0x6e04b3430309802092e43e4079f1e50e704fa6e5"
+  file: "src/VoteRegistry.sol"
+  line: 546
+  has: "if (msg.sender != tallyVerifier) revert NotTallyVerifier();"
+  says: "the registry takes a tally only from the TallyVerifier"
+  for: [notes]
+- id: "tally-verifier"
+  call: "0x6e04b3430309802092e43e4079f1e50e704fa6e5"
+  fn: "tallyVerifier()(address)"
+  is: "0x40d3fc5a049626f4e4f102d49e58a50ed0fc9867"
+  says: "which is the one this Safe owns"
+  for: [what, notes]
+- id: "pool-shares"
+  source: "0x6e04b3430309802092e43e4079f1e50e704fa6e5"
+  file: "src/VoteRegistry.sol"
+  lines: [766, 768]
+  has: "roundId, payees, deficitShares, keccak256(abi.encode(roundId, \"matching\"))"
+  says: "the shares of the matching pool come from the reported tally"
+  for: [notes]
+- id: "pool-pays"
+  source: "0x6e04b3430309802092e43e4079f1e50e704fa6e5"
+  file: "src/VoteRegistry.sol"
+  line: 784
+  has: "IERC20(r.token).safeTransfer(matchingSplitter, matchingPoolUsed);"
+  says: "a round's payout sends its matching pool to that splitter"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-28
@@ -224,7 +251,7 @@ This 3-of-5 Safe holds about $29,024 and controls a voting system: its vote regi
 
 execTransaction (Safe.sol 1.4.1, line 172) calls checkSignatures, which needs 3 signatures. checkNSignatures takes the scheme from each signature: an owner contract is asked through isValidSignature(bytes,bytes) (315), an owner may approve on chain (321), otherwise ecrecover (325, 329). Three of the five owners have sent transactions, and one more signed for the multisig (signed-bd65), so four public keys are known, and three are enough. No signature of 0x0db522f5 was found.
 
-The registry pays each round's matching pool by the reported tally. The Safe also owns three AddressSet contracts and a RegenEarningPowerCalculator.
+The registry pays each round's matching pool by the tally the TallyVerifier reports (VoteRegistry.sol 546, 766, 784).
 
 Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each key for a post-quantum signer contract by a transaction of the Safe (swapOwner), before the keys can be forged.
 
@@ -243,3 +270,4 @@ Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each k
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726000.
 - 2026-12-28: judgment and checks written; found through cards whose fix rests on this multisig (#5908).
 - 2026-12-28: which owners' public keys are known restated from the transactions they sent or signed.
+- 2026-12-28: source checks added for the registry's payout; the list of other contracts taken out (#5998).

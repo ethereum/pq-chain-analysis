@@ -210,6 +210,48 @@ checks:
   ok: true
   says: "the transaction that carries that signature"
   for: [notes]
+- id: "grant-verifier"
+  call: "0xfdb04b67ecd8352ba3885f66fffddf1f5f25292f"
+  data: "0x2f2ff15d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000009999999999999999999999999999999999999999"
+  from: "0x33c0b99f3210a9578d81d5b13dec03160f58ff11"
+  is: "0x"
+  says: "the Safe can give another account the proof verifier's admin role"
+  for: [what, justification, notes]
+- id: "grant-other-verifier"
+  call: "0xfdb04b67ecd8352ba3885f66fffddf1f5f25292f"
+  data: "0x2f2ff15d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000009999999999999999999999999999999999999999"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "0xe2517d3f"
+  says: "another account cannot"
+  for: [notes]
+- id: "grant-rollup"
+  call: "0x1cf53fd9cd0b713be29f2b41ca17a943f138727f"
+  data: "0x2f2ff15d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000009999999999999999999999999999999999999999"
+  from: "0x33c0b99f3210a9578d81d5b13dec03160f58ff11"
+  is: "0x"
+  says: "the Safe can give another account the rollup's admin role"
+  for: [what, justification, notes]
+- id: "grant-other-rollup"
+  call: "0x1cf53fd9cd0b713be29f2b41ca17a943f138727f"
+  data: "0x2f2ff15d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000009999999999999999999999999999999999999999"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "0xe2517d3f"
+  says: "another account cannot"
+  for: [notes]
+- id: "grant-bridge"
+  call: "0x9cacf613fc29015893728563f423fd26dcdb8ddc"
+  data: "0x2f2ff15d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000009999999999999999999999999999999999999999"
+  from: "0x33c0b99f3210a9578d81d5b13dec03160f58ff11"
+  is: "0x"
+  says: "the Safe can give another account the bridge's admin role"
+  for: [what, justification, notes]
+- id: "grant-other-bridge"
+  call: "0x9cacf613fc29015893728563f423fd26dcdb8ddc"
+  data: "0x2f2ff15d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000009999999999999999999999999999999999999999"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "0xe2517d3f"
+  says: "another account cannot"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-28
@@ -221,7 +263,7 @@ related: []
 
 ## What happens
 
-This 4-of-5 Safe is the admin of the Fluent rollup, its bridge and its proof verifier. All five owners are ECDSA keys. A quantum attacker who derives four of them can hand out every role there, and so reach what the bridge pays.
+This 4-of-5 Safe is the admin of the Fluent rollup, its bridge and its proof verifier. All five owners are ECDSA keys. A quantum attacker who derives four of them can make any account an admin of all three.
 
 ## Evidence
 
@@ -234,7 +276,7 @@ This 4-of-5 Safe is the admin of the Fluent rollup, its bridge and its proof ver
 
 execTransaction (Safe.sol 1.4.1, line 172) calls checkSignatures, which needs 4 signatures. checkNSignatures takes the scheme from each signature: an owner contract is asked through isValidSignature(bytes,bytes) (315), an owner may approve on chain (321), otherwise ecrecover (325, 329). Four of the five owners have sent transactions, and one more signed for the multisig (signed-9cdf), so all five public keys are known.
 
-The bridge held 23.28 ETH at the block. The Safe can also execute what the rollup's timelock 0x7846c001 has scheduled. It holds nothing itself.
+The Safe holds nothing itself. What the bridge's admin can take from it isn't claimed here: the bridge's implementation is unverified.
 
 Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each key for a post-quantum signer contract by a transaction of the Safe (swapOwner), before the keys can be forged.
 
@@ -253,3 +295,4 @@ Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each k
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726000.
 - 2026-12-28: judgment and checks written; found through cards whose fix rests on this multisig (#5908).
 - 2026-12-28: which owners' public keys are known restated from the transactions they sent or signed.
+- 2026-12-28: what the admin role reaches in the bridge taken out, a run per contract added (#5998).

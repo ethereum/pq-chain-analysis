@@ -267,6 +267,112 @@ checks:
   ok: true
   says: "the last signed order, at block 25,536,463, succeeded"
   for: [notes]
+- id: "registry-owner"
+  call: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
+  fn: "owner()(address)"
+  is: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  says: "the multisig owns the registry"
+  for: [evidence-3, justification, action, notes]
+- id: "owner-approves"
+  source: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
+  file: "contracts/BridgeRegistry.sol"
+  line: 55
+  has: "MultisigWallet(payable(owner())).isApproved(msg.sender),"
+  says: "the registry asks its owner whether the calling endpoint is approved"
+  for: [evidence-3, justification, action, notes]
+- id: "gate-sent"
+  source: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
+  file: "contracts/BridgeRegistry.sol"
+  line: 178
+  has: "function setOrderSent(bytes32 orderHash, bool sent) external onlyApproved {"
+  says: "only an approved endpoint can mark an order sent"
+  for: [evidence-3, action, notes]
+- id: "gate-validated"
+  source: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
+  file: "contracts/BridgeRegistry.sol"
+  lines: [182, 186]
+  has: ") external onlyApproved {"
+  says: "or record who validated it"
+  for: [evidence-3, notes]
+- id: "msig-execute"
+  source: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  file: "contracts/MultisigWallet.sol"
+  lines: [166, 167]
+  has: "transaction.numConfirmations >= numConfirmationsRequired,"
+  says: "the multisig executes a transaction once it has the required confirmations"
+  for: [evidence-3, notes]
+- id: "msig-signer-1"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70", 0]
+  is: "0x7c2d68a54473d20b595ddc68a68027ac4a82e9c9"
+  says: "signer 1 of the multisig"
+  for: [notes]
+- id: "msig-nonce-1"
+  nonce: "0x7c2d68a54473d20b595ddc68a68027ac4a82e9c9"
+  is: 0
+  says: "it has sent none"
+  for: [notes]
+- id: "msig-signer-2"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70", 1]
+  is: "0xc475da4727ca7806a2c643f685888d0c1748d537"
+  says: "signer 2 of the multisig"
+  for: [notes]
+- id: "msig-nonce-2"
+  nonce: "0xc475da4727ca7806a2c643f685888d0c1748d537"
+  is: 0
+  says: "it has sent none"
+  for: [notes]
+- id: "msig-signer-3"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70", 2]
+  is: "0xf289bbc3207322bb5531b041540ad2119c01adc2"
+  says: "signer 3 of the multisig"
+  for: [notes]
+- id: "msig-nonce-3"
+  nonce: "0xf289bbc3207322bb5531b041540ad2119c01adc2"
+  min: 183
+  says: "it has sent transactions"
+  for: [notes]
+- id: "msig-signer-4"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70", 3]
+  is: "0xdba6716a3894932518351bec639e2afabe252d7c"
+  says: "signer 4 of the multisig"
+  for: [notes]
+- id: "msig-nonce-4"
+  nonce: "0xdba6716a3894932518351bec639e2afabe252d7c"
+  min: 170
+  says: "it has sent transactions"
+  for: [notes]
+- id: "msig-signer-5"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70", 4]
+  is: "0x321f7d116f980fac4415262e50f674effd5ff58d"
+  says: "signer 5 of the multisig"
+  for: [notes]
+- id: "msig-nonce-5"
+  nonce: "0x321f7d116f980fac4415262e50f674effd5ff58d"
+  min: 64
+  says: "it has sent transactions"
+  for: [notes]
+- id: "msig-signer-6"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70", 5]
+  is: "0x5f8be531342d5421a980fa3c796d4c14f4a671e9"
+  says: "signer 6 of the multisig"
+  for: [notes]
+- id: "msig-nonce-6"
+  nonce: "0x5f8be531342d5421a980fa3c796d4c14f4a671e9"
+  min: 153
+  says: "it has sent transactions"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-28
@@ -299,7 +405,7 @@ transferToUnwrap (BridgeEndpoint.sol 282-329) runs only for the relayer, hashes 
 
 Who loses: the holders of the bridged tokens, and whoever has paired them in a pool. Their value isn't on the card: no priced token is minted here.
 
-Rated MEDIUM (exposure rubric, step 3), like the bridge's other endpoints: the owner multisig approves a new endpoint with a post-quantum check and withdraws this one's approval. Its signers are ECDSA accounts too, so that has to happen before their keys can be forged. The endpoint is open, but its last order was in July 2026.
+Rated MEDIUM (exposure rubric, step 3), like the bridge's other endpoints: the owner multisig approves a new endpoint with a post-quantum check and withdraws this one's approval. It does so by executeTransaction after three confirmations. Four of its six signers have sent transactions and two never have, so three are presumed live. They are plain accounts, so that has to happen before their keys can be forged. The endpoint is open, but its last order was in July 2026.
 
 ### Checks
 
@@ -317,3 +423,4 @@ Rated MEDIUM (exposure rubric, step 3), like the bridge's other endpoints: the o
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726000.
 - 2026-12-28: judgment and checks written; found through the cards of the older endpoints, which name this one (#5945).
+- 2026-12-28: checks added for the registry's owner, its gate and the multisig's signers (#5998).
