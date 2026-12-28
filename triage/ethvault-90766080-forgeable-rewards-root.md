@@ -24,7 +24,7 @@ contract:
   admin: '0x830b45ffa3a34c698da7677a2951ceedd78d1cd7'
 value:
   usd: 151305
-  whose: null
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -100,6 +100,7 @@ checks:
   has: _transferVaultAssets(msg.sender, exitedAssets);
   says: a claimed exit is paid in the vault's ETH
   for:
+  - whose
   - what
 - id: impl
   storage: '0x907660805fb78ae4e8419f76537671cc4df2d4ab'
@@ -140,6 +141,7 @@ checks:
   is: 97030048623444425298
   says: 'ETH held at the block: 97.03 ETH'
   for:
+  - whose
   - evidence-3
 - id: author
   source: '0x6b5815467da09daa7dc83db21c9239d98bb487b5'
