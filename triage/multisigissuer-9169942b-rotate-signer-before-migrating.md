@@ -221,4 +221,4 @@ This address is a 45-byte EIP-1167 clone of the MultisigIssuer implementation (c
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its managers' own signatures change the set.
-- 2026-12-28: re-read under the lead's rule on #6053 (8156445080): mint, burn and managedTransfer take any caller, so users submit the owners' signatures: unfixed third-party; nothing locks, so INFORMATIONAL.
+- 2026-12-28: re-read under the lead's rule on #6053 (8156445080): users send mint, burn and managedTransfer with the owners' signatures themselves: unfixed third-party; nothing locks, so INFORMATIONAL.

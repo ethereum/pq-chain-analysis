@@ -238,4 +238,4 @@ claim (claim-hdr) calls verifyGuardSignaturesWithoutNonce (claim-verify), which 
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: re-read: INFORMATIONAL to CRITICAL: depositors' claims need the guards, and only the guards' signatures replace a guard.
-- 2026-12-28: pay path read under the lead's rule on #6053 (8156445080): claim takes any caller, so users submit the signatures and it stays out of fixed/.
+- 2026-12-28: pay path read under the lead's rule on #6053 (8156445080): users send claim with the signatures themselves, so it stays out of fixed/.
