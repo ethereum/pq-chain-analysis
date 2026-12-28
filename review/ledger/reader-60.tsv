@@ -12952,3 +12952,8 @@ at	key	who	step	outcome	detail
 2026-12-27T21:34:53Z	signed-shortcut-lost|0xc70641481e51f4b4446affb1dcb2b430acb4ee85	reader-60	file	kept	findings/acurasttoken-c7064148-signed-shortcut-lost.md
 2026-12-27T21:34:53Z	signed-shortcut-lost|0xda3551ff4e1191f48b765077fb7677528f535599	reader-60	file	kept	findings/pcs-da3551ff-signed-shortcut-lost.md
 2026-12-27T21:34:53Z	signed-shortcut-lost|0xe3b44a5fff8df74cda421a76f6a705381461ce42	reader-60	file	kept	findings/brandoncoin-e3b44a5f-signed-shortcut-lost.md
+2026-12-27T22:43:10Z	signed-shortcut-lost|0x96e0fd56729a859ab2c4dec71d2d6a0e06685e93	reader-60	take		
+2026-12-27T22:50:18Z	signed-shortcut-lost|0x96e0fd56729a859ab2c4dec71d2d6a0e06685e93	a-96e0fd56	author	finding	candidate INFORMATIONAL PQ-19 as initializableproductproxy-96e0fd56-signed-shortcut-lost
+2026-12-27T22:53:01Z	signed-shortcut-lost|0x96e0fd56729a859ab2c4dec71d2d6a0e06685e93	r-96e0fd56	refuter	agree	
+2026-12-27T22:53:59Z	signed-shortcut-lost|0x96e0fd56729a859ab2c4dec71d2d6a0e06685e93	reader-60	reader	kept	Author and refuter agree. One question stays open: every LP token is at the burn address, so whose the pool's tokens are isn't established. Eleven more live pairs of the factory 0x8ac54c56 run this code
+2026-12-27T22:54:51Z	signed-shortcut-lost|0x96e0fd56729a859ab2c4dec71d2d6a0e06685e93	reader-60	file	kept	findings/initializableproductproxy-96e0fd56-signed-shortcut-lost.md
