@@ -242,13 +242,12 @@ Unverified code, read from the bytecode. The payable function 0x471f3281 (name, 
 - Ruled out: an ERC-1271 path for a signer with code: the code holds no isValidSignature(bytes32,bytes) selector 0x1626ba7e.
 - Ruled out: a fixed gas amount: the recovery is GAS STATICCALL, which forwards all gas, so nothing breaks under EIP-8151 with nobody migrating.
 - Ruled out: an upgrade: no proxy slot and no delegatecall; the tool reads it as not upgradeable.
-
-### Questions
-
-- Who holds the signer key 0x32f33ee03c50c3bfa057b5fd38aeb872a301c2cc, and does it still sign for this factory? Nothing on chain names its holder.
+- Who holds the signer key 0x32f3…c2cc is not read, and the finding doesn't rest on it: the creator sends the call, and an account other than the key sent the one creation so far.
+- Money behind the signature: none. The creation fee is paid in the signed call itself, so a refusal takes no fee.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: the open question is answered as not needed, and what a refusal costs is said (#6055).

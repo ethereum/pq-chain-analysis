@@ -354,10 +354,13 @@ Anchoring 0xeb6915f7 names this address as validator; anchorBlock reverts unless
 - Ruled out: A way past the signatures: isValidSignatures has no caller check; Anchoring.sol (lines 8-40) has no owner, no validator setter and no other function that records a block.
 - Ruled out: An owner, admin or upgrade path that replaces the validators: none in the source; not a proxy.
 - Ruled out: A closed, unset or unused state: twelve keys are stored, Anchoring names this address and its height rose in the 30,767 blocks before the block.
-- Ruled out: A signature another party holds and has acted on: anchorBlock records only a height and a block RID (lines 29-31). Other contracts that may name this validator were not searched.
+- Ruled out: A signature another party holds and has acted on: anchorBlock records only a height and a block RID (lines 29-31). 
+
+- Readers: searched, none holds funds. Every internal call to this validator since block 20,275,335 comes from Anchoring 0xeb6915f7 (12,256 transactions). Anchoring itself is called by one account and by no contract, and no function of it holds or pays money.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: says who reads the validator, from a search of its callers (#6055).
