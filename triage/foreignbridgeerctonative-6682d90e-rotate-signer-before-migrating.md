@@ -2,7 +2,7 @@
 id: foreignbridgeerctonative-6682d90e-rotate-signer-before-migrating
 format: 2
 title: Dormant bridge; validators must rotate keys before moving to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Breaks only if a validator moves its account to real code; the release path is not active at the
   block.
@@ -228,7 +228,12 @@ The address runs ForeignBridgeErcToNative directly (no proxy). executeSignatures
 - Ruled out: an ERC-1271 path for validators with code: Message.hasEnoughValidSignatures only compares the ecrecover result with isValidator (lines 227-228).
 - Ruled out: a value at stake now: getEthBalance is 0 and no bridge token is recorded, so nothing is released.
 
+### Questions
+
+- Can the validators be replaced by a direct call? No validator contract is set at the block, so there is no call to run.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for #6132: no validator contract is set at the block, so no replacing call could be run. Moved from `fixed/` to `triage/`.

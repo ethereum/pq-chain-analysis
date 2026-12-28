@@ -178,8 +178,10 @@ Unverified code, read from bytecode and a decompile. Calls are accepted when ECD
 ### Questions
 
 - Who relies on this vault? It holds no ETH and no priced token at the block.
+- Whose money is this vault for? Its signed payout takes a call from any sender, and only two of the three signers' signatures change the set. If it holds others' money, a signer who migrates can lock it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for #6132: only a call signed by two of the three signers changes the set; whose money the vault is for isn't established. Moved from `fixed/` to `triage/`.

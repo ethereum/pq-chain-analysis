@@ -1,11 +1,10 @@
 ---
 id: moonpassvault-48c50973-rotate-signer-before-migrating
 format: 2
-title: Moonpass vault trustee must hand over its role before moving to real code
+title: Moonpass vault needs an upgrade before its trustee moves to real code
 status: candidate
 severity: INFORMATIONAL
-justification: Withdrawals stop if the trustee key moves to real code; the role can be granted to another key or
-  the vault upgraded.
+justification: "Withdrawals stop if the trustee key moves to real code; that account can still upgrade the vault."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -27,8 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Grant the vault trustee role to a key that stays plain, or upgrade the vault, before the trustee account
-  moves to real code.
+action: "Upgrade the vault to code with another trustee before the trustee account moves to real code."
 evidence_level: source
 checks:
 - id: ecdsa
@@ -220,9 +218,10 @@ Both withdraw functions (MoonpassVault.sol lines 51 and 72) build an EIP-712 has
 
 ### Questions
 
-- Which accounts hold AUTH_MASTER_ROLE in the authorizer 0x7a7b47fdbee3317bd45e13fa1d5a18a767724144 at block 26,438,999 (RoleGranted logs), and which other accounts hold VAULT_TRUSTEE_ROLE? The role is not enumerable and 0x4d774f9a... does not hold AUTH_MASTER_ROLE.
+- Whose money does the vault hold? The trustee signs each withdrawal. The role list's logs show no holder of the role that grants the trustee role, so only an upgrade by the trustee's own account replaces the key.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for #6132: no holder of the role that grants the trustee role was found in the role list's logs; the trustee's account can still upgrade the vault by a direct call. Moved from `fixed/` to `triage/`.

@@ -2,7 +2,7 @@
 id: movernft1v2-0769747d-rotate-signer-before-migrating
 format: 2
 title: Claims need a signature that recovers to a stored signer
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: The claim signature must recover to the stored signer key.
 category: migration-notice
@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 evidence_level: source
 checks:
 - id: claim
@@ -152,7 +153,12 @@ claim: claimNFTToAddress. ecdsa: it requires the recovered signer to equal the s
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 branch: the recovery function (recover) returns ecrecover's result with nothing else in its body.
 
+### Questions
+
+- Are claims still open, and who can still claim? Only an upgrade by the proxy's admin replaces the signer.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for #6132: the signer is set once, at initialization, and users submit its claim signatures; only an upgrade replaces it. Moved from `fixed/` to `triage/`.

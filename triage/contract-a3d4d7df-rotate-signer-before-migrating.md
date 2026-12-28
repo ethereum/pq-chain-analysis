@@ -2,7 +2,7 @@
 id: contract-a3d4d7df-rotate-signer-before-migrating
 format: 2
 title: Option chains cannot expire if their stored signer takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: The option chain's stored signer must rotate before its account takes real code; no function replaces it.
 category: migration-notice
@@ -12,10 +12,10 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: "0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26"
-  name:
+  name: Etheropt
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26#code
   proxy_of:
   copies: 1
@@ -30,8 +30,9 @@ activity:
   txs_90d:
   last:
 impact: liveness
+unfixed: third-party
 action: Replace the option chain before its stored signer's account takes real code; no function changes the stored address.
-evidence_level: bytecode
+evidence_level: source
 sources:
 - who: "skylenet:T-01a29634-496c-75e5-a034-31ba47e729d3, DeepSeek"
   date: 2026-12-21
@@ -178,6 +179,24 @@ checks:
   - what
   - notes
   - action
+- id: expire-src
+  source: '0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26'
+  file: Etheropt.sol
+  line: 160
+  has: if (ecrecover(sha3(optionChains[optionChainID].factHash, value), v, r, s) == optionChains[optionChainID].ethAddr) {
+  says: expire settles a chain only on a signature that recovers to its stored address, whoever sends it
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: available-src
+  source: '0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26'
+  file: Etheropt.sol
+  line: 80
+  has: return accounts[accountIDs[user]].capital + getMaxLossAfterTrade(user, 0, 0, 0, 0);
+  says: a user can withdraw only the funds its open positions can't lose
+  for:
+  - notes
 - id: impl-slot
   storage: '0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
@@ -202,18 +221,22 @@ An options market. expire checks a signature against the address stored in the o
 
 ### Mechanism
 
-This contract is an options market (2018, 9,015 bytes, unverified; read from bytecode). expire(uint256,uint256,uint8,bytes32,bytes32,bytes32) (selector 0x03cf4fd6) reads optionChains[arg1] (mapping at slot 0, key keccak256(arg1, 0)): it requires field8 & 0xff == 0 (not expired) and field7 == arg0, then builds a digest over field4 and arg5, recovers the signer with ecrecover and requires it to equal field5 (the stored address), then marks the chain expired. The ETH/USD chain (id 0) stores 0x6fde387a in field 5, field7 = 10 and field8 = 0; chain 1 stores the market maker 0xa2b1875b in field 5 and field8 = 0. addOptionChain (0x7d380265) is the only function that writes field 5, when it adds a new chain; no function changes field 5 of an existing chain, and the contract has no DELEGATECALL or upgrade selector. Under EIP-8151 the recovery returns no address for an account with real code, so the stored signer's expire signature stops recovering and the chain cannot be expired; the stored signer can vouch in the transaction that calls expire (the amended text), and the holder can avoid migrating first. The contract also checks an order signature in orderMatch (selector 0x6b1cb549) against the address named in the call (arg6): the sample transaction is such a call, and changing arg6 makes the call a no-op (no state change). That is a separate signed path (PQ-16); this card names the stored-signer path (PQ-17) that the removed fixed-signer row claimed. The forwarder 0x0f600992's removal reason (no signature can be checked) does not cover this contract: it is called directly with calldata and checks signatures.
+This contract is an options market (2018, 9,015 bytes; first read from bytecode, now verified as Etheropt). expire(uint256,uint256,uint8,bytes32,bytes32,bytes32) (selector 0x03cf4fd6) reads optionChains[arg1] (mapping at slot 0, key keccak256(arg1, 0)): it requires field8 & 0xff == 0 (not expired) and field7 == arg0, then builds a digest over field4 and arg5, recovers the signer with ecrecover and requires it to equal field5 (the stored address), then marks the chain expired. The ETH/USD chain (id 0) stores 0x6fde387a in field 5, field7 = 10 and field8 = 0; chain 1 stores the market maker 0xa2b1875b in field 5 and field8 = 0. addOptionChain (0x7d380265) is the only function that writes field 5, when it adds a new chain; no function changes field 5 of an existing chain, and the contract has no DELEGATECALL or upgrade selector. Under EIP-8151 the recovery returns no address for an account with real code, so the stored signer's expire signature stops recovering and the chain cannot be expired; the stored signer can vouch in the transaction that calls expire (the amended text), and the holder can avoid migrating first. The contract also checks an order signature in orderMatch (selector 0x6b1cb549) against the address named in the call (arg6): the sample transaction is such a call, and changing arg6 makes the call a no-op (no state change). That is a separate signed path (PQ-16);
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 9,015 bytes; not a proxy; no DELEGATECALL and no upgrade selector; not verified, read from bytecode.
+- Header facts: this address alone, at block 26,438,999; 9,015 bytes; not a proxy; no DELEGATECALL and no upgrade selector; verified since the first reading.
 - Ruled out: a proxy or upgrade path: the EIP-1967 implementation slot is empty, and no upgradeTo or upgradeToAndCall selector is present.
 - Ruled out: a setter for an existing chain's stored signer: addOptionChain writes field 5 only when it adds a new chain; no other function writes it.
-- Ruled out: the forwarder's reason: the contract is called directly with calldata (the sample orderMatch transaction) and calls ecrecover; the forwarder's empty-calldata delegatecalls do not cover it.
 - Live path: the ETH/USD chain is not expired (field8 = 0), its field7 is 10, and its stored signer 0x6fde387a is an EOA with no code and nonce 0; chain 1's stored signer 0xa2b1875b is also an EOA.
 - The sample orderMatch transaction changed storage at the pre-transaction state; changing the signer address named in the call to another address makes the call change nothing (the signature check fails and the function returns without reverting).
+
+### Questions
+
+- Should this be rated for money deposited later? A user's margin behind an open position is freed only when expire settles the chain (withdrawFunds pays out only what open positions can't lose), and anyone can send expire. The contract holds no ETH at the block.
 
 ### History
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-21: action named in no-upgrade and no-upgrade2: with no upgrade path, replacing the chain is the only way to change the stored address.
+- 2026-12-28: re-read for #6132: no function changes the signer of a listed option chain, and nothing upgrades the code. Moved from `fixed/` to `triage/`.

@@ -219,8 +219,10 @@ Unverified code; judged from the bytecode, a decompiled reading and calls at the
 
 - What does the signed function 0x1d2e11b9 do? Anyone can submit it and it reverts with INSUFFICIENT_SIGNERS without signatures. If it releases bridged tokens against the signers' signatures that a user already holds after locking assets elsewhere, a signer who migrates voids that signature, and the row would be PQ-15 (signature-rechecked), not a notice.
 - Who runs this contract and holds the five signer keys? The only lead is the explorer's deployer tag (Soulink).
+- Does a bridge deposit made elsewhere depend on this contract's signed release? The decompile shows no sender check on it, and only three of the five signers' signatures change the set.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for #6132: only signatures of the signers themselves change the set, and the signed bridge function takes a call from any sender. Moved from `fixed/` to `triage/`.

@@ -2,7 +2,7 @@
 id: relay-5a2eb0cd-rotate-signer-before-migrating
 format: 2
 title: Relay voters must rotate signing keys before moving them to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Nothing breaks unless voters move their signing keys to real code; each new voter list can carry
   new keys.
@@ -28,6 +28,7 @@ value:
 activity:
   txs_90d: 19
 impact: liveness
+unfixed: third-party
 action: Have each voter register a new signing-policy address before its signing key moves to real code, so the
   next voter list carries it.
 evidence_level: executed
@@ -295,7 +296,12 @@ relay() checks that the given voter list hashes to the stored hash for its epoch
 - Ruled out: a signature others already acted on: the relayer gathers the voters' signatures and submits them together; a voter that migrates is left out of the next submission, and nobody holds funds against its earlier signature.
 - Ruled out: the other address in this code family is a separate row and is not judged here.
 
+### Questions
+
+- Which contracts read the results stored here, and what do they lose if too many voters migrate before the next list? Then only the owner Safe's timelocked upgrade can change the list.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for #6132: the next voter list needs the current voters' signatures; outside them only the owner Safe's timelocked upgrade changes it. Moved from `fixed/` to `triage/`.
