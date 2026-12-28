@@ -2,7 +2,7 @@
 id: contract-2f9e6b57-fixed-signer
 format: 2
 title: Lost Objects mints stop if its voucher signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Unverified Lost Objects NFT: both mints check the voucher against one constant signer 0x3cab...c9d3 (no code, nonce 0), no setter, proxy or ERC-1271; the claim mint is closed and the public sale mi..."
   claims: "bcce781b34f8410ab601bd639e00a8eb9702e756913824c3eca1a2fa82f9d3d9"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Constant voucher signer in bytecode, codeless, never sent; no token minted, no ETH held; mint only, buyers can't make it vouch; INFORMATIONAL and third-party hold; all checks ok"
+  claims: "78b861884f3e7328d549e0f5be95f271f22c14e04771ade8edf7c08ca74838c2"
 related: []
 ---
 

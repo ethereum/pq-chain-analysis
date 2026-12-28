@@ -2,7 +2,7 @@
 id: contract-22f312cd-fixed-signer
 format: 2
 title: Familiar Figures mints stop if its fixed signing key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signed mint compares with the constant 0x8e3806a9..80f1; no setter; a test mint is refused at the signature check"
   claims: "82ae7456e29b76a680784f22c43a05dd9d8f9afcb69dcbbb6a87956a8397c0b0"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: NFT mint needs a code-constant signer; wrong signature reverts 'failed cryptographic validation'; no direct mint path; nothing behind the signature"
+  claims: "021490219c7de08c02f22e67819dc97f49f446b0d913cf98821aed2233d1c0f2"
 related: []
 ---
 

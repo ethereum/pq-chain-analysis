@@ -2,7 +2,7 @@
 id: contract-2659f620-signer-upgrade-only
 format: 2
 title: 4C LABS comic mint stops if its signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 14 checks pass: mint recovers the signer with ECDSA and compares it with the key in slot 0x197, else reverts; only initialize writes that slot and it has run; the owner can upgrade and others cannot; the signer has no code; the proxy holds 0 ETH. No other card covers this address."
   claims: "e5baa325b56f6b0623dc33dc325dd668ebfcfb654cb4d5b921233122af03e8f1"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks re-ran ok; mint needs a signature from the key set in initialize (cannot re-run); the proxy holds no ETH; only its owner's upgrade replaces the key; minters cannot make it vouch."
+  claims: "ad78dbefc829d59cff0b9b3d287391a9dfd903ee4033cb7653912435c1d9f745"
 related: []
 ---
 

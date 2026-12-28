@@ -2,7 +2,7 @@
 id: peggy-f955c57f-rotate-signer-before-migrating
 format: 2
 title: "Injective bridge withdrawals lock if enough validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Users can't make a validator vouch; if enough power moves, their money stays unless the live admin Safe upgrades."
 category: migration-notice
@@ -262,6 +262,12 @@ reviews:
     reverts, under signer_delegated passes); validators can rotate first through updateValset, and the ProxyAdmin''s
     3-of-5 Safe can upgrade. Its tight-gas valset replay is the sibling PQ-18 row. Refuter agrees; Claude read the
     sheet.'
+- who: "skylenet:T-01a2bcc5-a7da-72ae-b313-1e44bd3df342, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Peggy.sol recovers validator signatures with ecrecover and requires power over threshold; updateValset/submitBatch need them, and the live Safe can upgrade via ProxyAdmin."
+  claims: "75622ac39e24abb43022b55aac8851e972a044981e5369dd2f5dcaac2f024829"
 related:
 - peggy-f955c57f-validator-signatures
 ---

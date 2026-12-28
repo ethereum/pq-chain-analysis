@@ -2,7 +2,7 @@
 id: bridgecommittee-ee2d5247-signer-upgrade-only
 format: 2
 title: 'Sui bridge money locks if enough committee members take real code'
-status: candidate
+status: confirmed
 severity: HIGH
 justification: 'Users can''t make a member vouch; if enough move, the bridge''s money locks unless the members sign an upgrade first.'
 category: migration-notice
@@ -527,6 +527,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: members set only in initialize (BridgeCommittee.sol:51), tryRecover+stake check at :92-95, upgrade only via 5,001-stake signed message (CommitteeUpgradeable.sol:58,71); node checks ok"
   claims: "76a2b466711cb7de015c6b0ff0e20c8274733ea26578bc682a28e565bced806b"
+- who: "skylenet:T-01a2bcc5-a7da-72ae-b313-1e44bd3df342, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BridgeCommittee.sol recovers ECDSA signers and requires stake thresholds (3,334 transfer, 5,001 upgrade); committeeStake is initialize-only, and the vault holds 6.26M USDT and 3,244 WETH."
+  claims: "bbe265e919edea26426b0a4f116ab5ded6f184fe64373179db6f603a22822756"
 related: []
 ---
 
