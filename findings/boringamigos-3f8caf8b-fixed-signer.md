@@ -20,6 +20,7 @@ contract:
   admin: '0xbe99b78ca224b0b5fa3d71fecdd08c24ab0cdd75'
 value:
   usd: 90
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -134,6 +135,14 @@ checks:
   - what
   - justification
   - notes
+- id: "whose-money"
+  source: "0x3f8caf8b4b10cb5d6b047d00157cd652c495faab"
+  file: "contracts/BoringAmigos.sol"
+  line: 211
+  has: "function withdraw() public onlyOwner nonReentrant {"
+  says: "the owner withdraws the ETH held"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -148,12 +157,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(stage == Stage.Holder, \"Not in the holder mint stage!\");') that fails at the block ( fn: 'stage()(uint8)'  is: 2 ); the owner, an account without code, can reopen it ('function setStage(Stage _stage) public onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "367cfd2c3b159b787f1e8f55f92b63f86419139f8ae842a37a0548ed9644c02d"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the holder claim; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "1853ed93afeebfc808d6e085752e9471a2c1911b40d983a78df81cad6df8880c"
 related: []
 ---
 
@@ -186,3 +189,4 @@ _isVerifiedHolder (contracts/BoringAmigos.sol, line 136) recovers a signer on li
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: recorded whose money the contract holds (#6011).

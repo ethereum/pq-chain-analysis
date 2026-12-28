@@ -142,12 +142,6 @@ reviews:
   note: 're-rated: 0xZero factory: presale tickets need a fixed signerAddress (no setter, no ERC-1271); the public
     buy stays open at the same 0.088 ETH, and the owner can close the presale: liveness. Re-rated MEDIUM to INFORMATIONAL,
     PQ-17. Refuter agreed.'
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Presale buyers bring the key's signature and lose the presale mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "95ddd684f69b687bcb0bb8dbd818581b3e64bd6e966d4b3b2cdfb19cf6fc8efc"
 related: []
 ---
 

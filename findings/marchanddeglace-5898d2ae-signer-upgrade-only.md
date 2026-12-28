@@ -285,12 +285,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyWhale/buyDolphin require ECDSA.recover == immutable SIGNER (MarchandDeGlace.sol:120,275,314); only the 3-of-5 Safe owner can upgradeTo or reset windows, all checks ok on node"
   claims: "3924451021769c9b2778d436d669e0d466fbe352aa1bfb05272516c8dd9120a2"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the purchase; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
-  claims: "2a4b728c751a3d0723f158cb58deaea46741ef6519d73dc2c60b949e6e5f6852"
 related: []
 ---
 

@@ -21,6 +21,7 @@ contract:
   admin: '0xd91c8fe4ce51e400cee8a4ad49b774e7f2668200'
 value:
   usd: 2988
+  whose: users
   basis: held
 activity:
   txs_90d: 148
@@ -142,6 +143,13 @@ checks:
   for:
   - notes
   - what
+- id: "whose-money"
+  call: "0xfed18c828277e3bd8610f9bae432e65a651706f7"
+  fn: "ownerBalance()(uint128,uint128)"
+  is: [0, 0]
+  says: "the owner's and the platform's shares are zero, so the ETH held is the referrers'"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -169,18 +177,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by checks that pass on the node: the affiliate signer is fixed in initialize (the verified source has no other write to affiliateSigner), is recovered only for referral mints, and the sale is minted out but can still be reopened. PQ-17, INFORMATIONAL and liveness follow the rules."
   claims: "bdf49a167bcb4ab91990b7a9386994c22bb09638b04a38a953bca89adbac82f7"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the referral mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "19d8ba6a2d7b49b2683f47e0418eac00677968c946d1a12b39909713f52b8126"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Buyers lose the referral mint; owner, platform and referrers withdraw their balances with no signature, shown by the exit check"
-  claims: "b0565e1a5443a6a5c0264a3eefbe343a82b5b4aec260080212293b0d9325e1c3"
 related: []
 ---
 
@@ -212,3 +208,4 @@ mint, mintTo and batchMintTo call ArchetypeLogic.validateMint; when affiliate is
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
 - 2026-12-28: added the check that shows the way out that needs no signature (#6011).
+- 2026-12-28: recorded whose money the contract holds (#6011).

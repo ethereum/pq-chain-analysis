@@ -19,6 +19,7 @@ contract:
   admin: '0xc102f76973f4890cab1b5d1ed26f3623381983af'
 value:
   usd: 67
+  whose: operator
   basis: held
 activity:
   txs_90d: 3
@@ -151,6 +152,14 @@ checks:
   - what
   - justification
   - notes
+- id: "whose-money"
+  source: "0x495fb4483d1782e92df66685920b857d52db93e3"
+  file: "@openzeppelin/contracts/finance/PaymentSplitter.sol"
+  line: 102
+  has: "function release(address payable account) public virtual {"
+  says: "the ETH held goes to the payment splitter's shares, the team's"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -180,12 +189,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimGift requires ECDSA recover == _allowancesSigner (SignedAllowance.sol:64), set only by the constructor (BlockClock.sol:97); signer = owner, delegated, 247 minted, all checks ok"
   claims: "34fdbb1ada37ae1011d87920eee11d4399b42316fdb479dda6e1aab0c029c806"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Gift holders bring the key's signature and lose the free clock; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "20300b8452f9067bc99592ca1a5535550a08f82433b2334a394dcfdd125c6ed8"
 related: []
 ---
 
@@ -220,3 +223,4 @@ claimGift(offset, onHex, nonce, signature) requires nextTokenId <= 1024, then _u
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: recorded whose money the contract holds (#6011).

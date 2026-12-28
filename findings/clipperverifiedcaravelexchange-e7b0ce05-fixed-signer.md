@@ -174,12 +174,6 @@ reviews:
     fixed in code (the owner only adds assets); liquidity providers still exit unsigned through burnToWithdraw and
     unlockDeposit, pro rata to the pool token: liveness, whose users. Re-rated MEDIUM to INFORMATIONAL, PQ-17. The
     first refuter''s objection (whose) was applied by the author; a second round agreed.'
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Traders bring the key's signature and lose the swap, deposit or one-asset exit; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "1f7b4318ba4ee7750e0c080d3f24a0d720595e966bde79e52e191f5d7b55c9a4"
 related: []
 ---
 

@@ -229,12 +229,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Vandalize recovers the voucher with ecrecover and compares it with the one stored key no function writes (signer-value, signer-load), no upgrade, proxy or ERC-1271 selector in any form exists, and the sale's pricing and signature check still run at the block."
   claims: "139f59f2e81437307221c08951dc75dea93c2922e02f6965108cacfa99b97bb0"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the purchase; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "d7d944871fe4bc971417abb0c341a9ae77aea68fd762144452e723c3a6dcce2c"
 related: []
 ---
 

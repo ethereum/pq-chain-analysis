@@ -275,12 +275,6 @@ reviews:
     at initialize, plain solady ECDSA, no setter or upgrade; public mint open (1,043 of 1,414); plain mints and
     withdrawals need no signature; 1.953 ETH owner/platform plus 0.0035 owed to one referrer (mixed). LOW -> INFORMATIONAL
     PQ-17, liveness; matches archetype-47c6ac05. Refuter agreed with no objection.'
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the referral mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "7e548a173ceb13f4d19190785483ddbdbd9326ea0cc2becebfc9c55c7d297021"
 related: []
 ---
 

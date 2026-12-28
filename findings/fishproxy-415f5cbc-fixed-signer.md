@@ -20,6 +20,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 180
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -142,6 +143,14 @@ checks:
   - what
   - justification
   - notes
+- id: "whose-money"
+  source: "0x415f5cbc212070719f607d18b620a6f7415dff74"
+  file: "FishFactory.sol"
+  line: 56
+  has: "function forward(address _destination, uint256 _value, bytes _data) onlyOwner {"
+  says: "the account's owner spends the ETH it holds"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -176,12 +185,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unlock (FishFactory.sol:109) requires ecrecover == lockAddr, set only at line 87 and cleared at 112; node shows it still set to a codeless, never-used key"
   claims: "88f0f516a6dd29613383b1b1fc55554b200e4507211b510e398d5a92576f2242"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Receipt holders bring the key's signature and lose the unlock; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "59d53b3acc9fd7ac506ecf5e82aa333e056db31940b31b9b23301fc1aa91dcbf"
 related: []
 ---
 
@@ -214,3 +217,4 @@ unlock (FishFactory.sol, lines 94-113) reads v, a target and a new owner from ca
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: recorded whose money the contract holds (#6011).

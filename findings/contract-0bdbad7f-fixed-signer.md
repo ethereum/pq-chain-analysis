@@ -138,12 +138,6 @@ reviews:
   note: 're-rated: Unverified USDC/aDAI swap desk: both swaps need the fixed signer in slot 1 (no SSTORE in the
     runtime); the admin withdraws all held USDC without a signature: liveness. Re-rated MEDIUM to INFORMATIONAL,
     PQ-17. Refuter agreed.'
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Swappers bring the key's signature and lose the swap; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "28490ac72b07db6c2d1d4c88326a185aabae650cbf35ce3f81448be0f59c39c0"
 related: []
 ---
 

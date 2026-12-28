@@ -399,12 +399,6 @@ reviews:
     withdrawn without signatures (users). LOW -> INFORMATIONAL PQ-17, liveness. Refuter objected to dormancy dating,
     action, justification and the upgradeable fact; the reader applied the fixes with the refuter''s checks and
     resubmitted ACCEPTED.'
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the referral mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "faca784ff2c8f735b2f7b045fd56d76c533288328645aabab51ea5db454c1d7b"
 related: []
 ---
 

@@ -20,6 +20,7 @@ contract:
   admin: '0xe1253d017410edab9808c37fb746918b75e2daa9'
 value:
   usd: 4995
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -130,6 +131,14 @@ checks:
   for:
   - notes
   - what
+- id: "whose-money"
+  source: "0x95d978884a13c666708835105a9cbb9b6afd2436"
+  file: "PoolContract.sol"
+  line: 1024
+  has: "function dealRedemption(uint256 random,address token,address recive,uint256 amount) external onlyOwner{"
+  says: "what the pool holds is paid back to its users"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -157,18 +166,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source confirms redemption and withdraw require ECDSA.recover == constant _key with no setter, and owner-only dealRedemption/dealWithdrawIncome pay any recipient, so an INFORMATIONAL PQ-17 migration notice with liveness impact fits the rules."
   claims: "f1322ff3febff92b1c16934a5abbe6b6c9a1e2f40d58cb059b748f36919f7ab7"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Pool users bring the key's signature and lose the signed withdrawal; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "4bbb52785e8672ace5f132fec54f10afc77e3ab17a663ffc39f07e98d5a0ded5"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Users bring the signature; the owner can pay them directly in what the pool can send; its USDT is stuck whatever the key does, shown by a call"
-  claims: "5ed8b0a8fd6f352f8ff62b442b49bc375edfc4e27d1c57788797b07bd4cf0a82"
 related: []
 ---
 
@@ -200,3 +197,4 @@ redemption (lines 1045-1056) and withdraw (1058-1065) build a message from the p
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
 - 2026-12-28: ran the owner's payout: it works in TUSD and reverts in USDT, so the USDT was stuck before any key moves (#6011).
+- 2026-12-28: recorded whose money the contract holds (#6011).

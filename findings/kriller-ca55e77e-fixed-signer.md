@@ -20,6 +20,7 @@ contract:
   admin: '0xecaa643997033b1ba605d32748cfe9bdad141880'
 value:
   usd: 232
+  whose: operator
   basis: held
 activity:
   txs_90d: 28
@@ -127,6 +128,14 @@ checks:
   - what
   - justification
   - notes
+- id: "whose-money"
+  source: "0xca55e77ea8a3c671ce330a6c72f0be604b797ee8"
+  file: "@openzeppelin/contracts/finance/PaymentSplitter.sol"
+  line: 145
+  has: "function release(address payable account) public virtual {"
+  says: "the ETH held goes to the payment splitter's shares, the team's"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -141,12 +150,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presaleMint is shut at the block (presaleActive() read; Kriller.sol:270); the owner can reopen it with setStartMintDate (line 471); recovery against the signer, no 1271 selector."
   claims: "9bf5daf7f3009d19359942133add78341e0ceed655182f971b4f9e4f44992ecf"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Presale buyers bring the key's signature and lose the presale mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "6a6af8bfaf696953167e57fe38e44e9c187a6269f36ab5d4adabb4c16407c661"
 related: []
 ---
 
@@ -179,3 +182,4 @@ validateTicket (contracts/Kriller.sol, line 368) recovers a signer on line 374 a
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: recorded whose money the contract holds (#6011).

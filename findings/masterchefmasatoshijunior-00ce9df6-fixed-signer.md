@@ -21,6 +21,7 @@ contract:
   admin: '0x8c226390bc13eb2c88a55205a5ea3f658bf8072a'
 value:
   usd: 18
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -125,6 +126,14 @@ checks:
   - what
   - justification
   - notes
+- id: "whose-money"
+  source: "0x00ce9df6205ed87ba7c85f5a54de725c58064914"
+  file: "contracts/MasterchefMasatoshiJunior.sol"
+  line: 158
+  has: "function withdraw() external onlyOwner() {"
+  says: "the owner withdraws the ETH held"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -139,12 +148,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(mintStatus == MintStatus.AllowList && !paused, \"s\");') that fails at the block ( fn: 'mintStatus()(uint8)'  is: 2 ); the owner, an account without code, can reopen it ('function changeMintStatus(MintStatus _status) external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "ff59962d5c201a2339174837a4d60668bf8983df4955c2a39be85c9788e9d83c"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the allowlist mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "5e959e1d3430ffa49f570d09be2590d2b6fee2e75be927a4c270a8ab7d1fca0e"
 related: []
 ---
 
@@ -177,3 +180,4 @@ verifyAddressSigner (contracts/MasterchefMasatoshiJunior.sol, line 150) recovers
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: recorded whose money the contract holds (#6011).

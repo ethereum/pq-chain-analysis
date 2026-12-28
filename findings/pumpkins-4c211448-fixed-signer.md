@@ -20,6 +20,7 @@ contract:
   admin: '0xa5823bc070739ccaada3a9ed3215a7ef660ab3f4'
 value:
   usd: 27
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -101,6 +102,14 @@ checks:
   - what
   - justification
   - notes
+- id: "whose-money"
+  source: "0x4c211448b2c5ce838bf158df0cf8d719e3e34b96"
+  file: "PUMPkins.sol"
+  line: 1691
+  has: "function withdraw() external onlyOwner() {"
+  says: "the owner withdraws the ETH held"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -115,12 +124,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintAllowList is shut at the block (mintStatus() read; PUMPkins.sol:1638); the owner can reopen it with changeMintStatus (line 1628); recovery against the signer, no 1271 selector."
   claims: "b82437efb6e535c4aa40f6dc01916fb99ecba6a6e6348354bf28f288f789042d"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the allowlist mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "b3533b49a96c03174a4c7b9e1d0a5bb2f4bdb808012b560f1506346b0f5f3cd9"
 related: []
 ---
 
@@ -153,3 +156,4 @@ verifyAddressSigner (PUMPkins.sol, line 1683) recovers a signer on line 1684 and
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: recorded whose money the contract holds (#6011).

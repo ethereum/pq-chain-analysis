@@ -20,6 +20,7 @@ contract:
   admin: '0xa8ae4fc7da2e7ae3191ed04dd514b18b5559a044'
 value:
   usd: 144
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -120,6 +121,14 @@ checks:
   - what
   - justification
   - notes
+- id: "whose-money"
+  source: "0x9237d985a18a34857af7bc54182fe621b5fdb79c"
+  file: "contracts/GOALS.sol"
+  line: 90
+  has: "function withdraw() public onlyOwner {"
+  says: "the owner sends the ETH held to fixed team wallets"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -134,12 +143,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: freemint is shut at the block (premintStartTime() read; GOALS.sol:114); the owner can reopen it with setPremintStartTime (line 50); recovery against the signer, no 1271 selector."
   claims: "296adb42ba014bb9800396d4d24181f2db1a46653ec22071cc5439a9898d6563"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the free mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "84c0f4bd436b6efb4ed3cfc69aad5d880a97618be4ac2041a800409f861fec0d"
 related: []
 ---
 
@@ -172,3 +175,4 @@ freemint (contracts/GOALS.sol, line 111) recovers a signer on line 119 and tests
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading (#392) states the shut signed path and how it reopens; migration notice and rating stand.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: recorded whose money the contract holds (#6011).

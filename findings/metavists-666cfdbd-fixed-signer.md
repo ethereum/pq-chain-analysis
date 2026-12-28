@@ -20,6 +20,7 @@ contract:
   admin: '0x41253eeaf77263afcba5141dd4524aef8796a71b'
 value:
   usd: 8
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -116,6 +117,14 @@ checks:
   - what
   - justification
   - notes
+- id: "whose-money"
+  source: "0x666cfdbd5ee63150ced65b5842fdaf16d48e40ac"
+  file: "Metavists.sol"
+  line: 1631
+  has: "function withdraw() public onlyOwner {"
+  says: "the owner withdraws the ETH held"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -130,12 +139,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(contractState != ContractState.PUBLIC && contractState != ContractState.OF) that fails at the block ( fn: 'contractState()(uint8)'  is: 2 ); the owner, an account without code, can reopen it ('function setContractState(uint contractState_) external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "b71ab10104ac3aa4d3bf2675155b2cfaa2b68cd3f6f17126bf55f70d31157900"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Presale buyers bring the key's signature and lose the presale mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "7b84e173da41a849b97d8fa2c2c538e10ab7731a668d83921debbf7aa51b8994"
 related: []
 ---
 
@@ -167,3 +170,4 @@ isValidAccessMessage (Metavists.sol, line 1486) recovers a signer on line 1488 a
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: recorded whose money the contract holds (#6011).

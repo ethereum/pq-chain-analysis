@@ -165,12 +165,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the fee waiver's constant signer (code-less, unused), the owner's alternative signature path and the owner-only withdraw exercised both ways are read in verified source"
   claims: "293d5330751d813531a48e4d78d136d0ae8a58b0d3c2a6e9c90a3229d22f9c72"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Creators bring the key's signature and lose the fee waiver; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "ab3674e89bb5e24ddea528dfc18d7da5710fc950a0f91e75bbf93fca4096fcd8"
 related:
 - contract-833bc44d-fixed-signer
 ---

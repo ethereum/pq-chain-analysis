@@ -20,6 +20,7 @@ contract:
   admin: '0xa6119dc1f2fc434130a8b3724f09dfd27accf599'
 value:
   usd: 917
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -124,6 +125,14 @@ checks:
   - what
   - justification
   - notes
+- id: "whose-money"
+  source: "0x7b2121cc78611b2ee746c8f7c4e7de7735df2357"
+  file: "gmf-mt.sol"
+  line: 322
+  has: "function withdrawTokens(IERC20 _token) external onlyOwner {"
+  says: "the owner withdraws the tokens held, its LINK for random numbers"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -138,12 +147,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require( preSaleOn == true,                         \"PNO\" );') that fails at the block ( fn: 'preSaleOn()(bool)'  is: false ); the owner, an account without code, can reopen it ('function preSaleToggle() external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "004ff98e6d5ce8809b1e0e57e87aa98d03ea88f8e9a904224041611a7fc6e964"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Presale buyers bring the key's signature and lose the presale mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "853469c25192069e502560380121910c935a0be794ed0c2229a426895a811b8a"
 related: []
 ---
 
@@ -176,3 +179,4 @@ matchSignerAdmin (gmf-mt.sol, line 334) recovers a signer on line 335 and tests 
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: recorded whose money the contract holds (#6011).

@@ -156,12 +156,6 @@ reviews:
   note: 're-rated: OWLF: the free mint (551 of 600) needs a signer fixed in code; the owner mints directly with
     mintTo and withdraws with withdrawAll (simulated); withdraw pays an address the owner names: liveness. Re-rated
     MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the free mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "b31bc902d0b1763cce094a52054a1073769e906a2f42c835066534f8f476a744"
 related: []
 ---
 

@@ -165,12 +165,6 @@ reviews:
   note: 'moved: OMRedPackets (UUPS proxy whose initializer was disabled, so nobody holds the admin or upgrader role):
     packet claims need the fixed signer''s signature; the packet''s sender can reclaim its balance with retrieveFund
     without a signature. Moved to fixed-signer, PQ-17, INFORMATIONAL, liveness. Refuter agreed with no objection.'
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose their share of the packet; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "dddfd08fed7f01e0a332edb060dabf7898a19f268d213a0a2aa969c7973fe417"
 related: []
 ---
 

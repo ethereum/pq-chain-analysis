@@ -149,12 +149,6 @@ reviews:
   note: 're-rated: ClipperDirect pool: swaps need a quote from a signer set once at deployment, no setter; liquidity
     providers exit unsigned through burnToWithdraw and unlockDeposit: liveness. Re-rated MEDIUM to INFORMATIONAL,
     PQ-17. Refuter agreed.'
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Traders bring the key's signature and lose the swap, deposit or one-asset exit; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "9788d5ea74b943f76fe0465ca7ab614c0f65cb955fcd3e4b32863a61dccae800"
 related: []
 ---
 

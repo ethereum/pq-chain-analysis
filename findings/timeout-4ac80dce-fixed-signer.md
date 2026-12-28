@@ -20,6 +20,7 @@ contract:
   admin: '0x99a7130dc775db71e5252de59f0f156df1b96d89'
 value:
   usd: 42
+  whose: operator
   basis: held
 activity:
   txs_90d: 23
@@ -77,6 +78,14 @@ checks:
   - what
   - justification
   - notes
+- id: "whose-money"
+  source: "0x4ac80dcece5b257d91fc0058f2178c2bd16c9867"
+  file: "contracts/Timeout.sol"
+  line: 133
+  has: "function withdrawGameFunds() external onlyOwner {"
+  says: "the owner withdraws the sale and game funds"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -103,12 +112,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source checks pass on the node: the hardcoded signer (slot 0x8, no setter) is matched against a bare ecrecover with no ERC-1271 path, and the signer has no code at the block. PQ-17, INFORMATIONAL and the action all fit the rules."
   claims: "794533587d04d043d7bee2f2043f519d03d0b56c734c6fc83eab0cd730d4817d"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the signed mint or claim; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "2637fb0c13ea67d287179ebe7e6d20958216b769ebd455bcd38c380a183a6e94"
 related: []
 ---
 
@@ -139,3 +142,4 @@ WhiteListSigner is initialised in its declaration (Timeout.sol line 62) and pass
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: recorded whose money the contract holds (#6011).

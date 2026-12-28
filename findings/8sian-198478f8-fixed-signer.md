@@ -167,12 +167,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both signed branches have exhausted the collection cap, and the owner can raise both that cap and the free reserve."
   claims: "dd8192570497510a0e3c0c4eb450c9636d057e78370c18a89e4518d4fb9a1e70"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the signed mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "19a13af456100de68fb35baf298b2e2b72aa8d7d88b26ed16cc3e288f3a93889"
 related: []
 ---
 

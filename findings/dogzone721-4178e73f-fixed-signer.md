@@ -20,6 +20,7 @@ contract:
   admin: '0xfb38b903bca8426f65a600aa239fdcccf9a3c911'
 value:
   usd: 2
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -101,6 +102,14 @@ checks:
   - what
   - justification
   - notes
+- id: "whose-money"
+  source: "0x4178e73f2f942b814ca454a77706429f53dfae10"
+  file: "DogZone721.sol"
+  line: 1788
+  has: "(bool success, ) = address_.call{value: amt_}(\"\");"
+  says: "the ETH held is paid out by the team"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -115,12 +124,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: freeMint is shut at the block (giveawayAllowed() read; DogZone721.sol:1901); the owner can reopen it with enableGiveaway (line 1890); recovery against the signer, no 1271 selector."
   claims: "743c63e6214eba4fc9fc529d18bc0af166e9f326c482caa048ae6f078f82692c"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the free mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "0c8dc8638446e6dcf8cbfa0a408bd9b376a779037445375d44be96646c02ae60"
 related: []
 ---
 
@@ -153,3 +156,4 @@ freeMint (DogZone721.sol, line 1900) recovers a signer on line 1908 and tests it
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading (#391) states the shut signed path and how it reopens; migration notice and rating stand.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: recorded whose money the contract holds (#6011).

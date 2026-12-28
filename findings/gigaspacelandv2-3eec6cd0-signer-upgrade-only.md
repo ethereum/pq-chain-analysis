@@ -224,12 +224,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All four mints require ecrecover to equal _adminSigner (GigaSpaceLandV2.sol:174,222,383); only initialize writes it (line 80); slot 0x195, phase, ProxyAdmin owner confirmed on node"
   claims: "2dff408cf362b3ee4928a7323614abb0b458657caa6929f93ec5e7181d915a09"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the land mint; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
-  claims: "0d29fc2c2131369e055bc3dc58309d8d8a3c0f0a9479f22ad3ae90a8b51c58d2"
 related: []
 ---
 

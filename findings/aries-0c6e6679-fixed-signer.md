@@ -20,6 +20,7 @@ contract:
   admin: '0xee566d5a3393374bcbae058e5fc2bc893de437d2'
 value:
   usd: 319
+  whose: operator
   basis: held
 activity:
   txs_90d: 2
@@ -155,6 +156,14 @@ checks:
   - what
   - justification
   - notes
+- id: "whose-money"
+  source: "0x0c6e6679efc01556e5dfb2aae9298cc48490d950"
+  file: "contracts/ARIES.sol"
+  line: 123
+  has: "function withdraw(address to) public onlyOwner {"
+  says: "the owner withdraws the sale's ETH"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -169,12 +178,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(_isSaleActive, \"Sale must be active to mint AriesHots\");') that fails at the block ( fn: '_isSaleActive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function flipSaleActive() public onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "db0ad32a8a7af23ba0381c0046ac665c7ccabb9c3eab72d73a956e97a18e115c"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the sale or auction mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "912f815d307f3233b5eb5664274ca8a80b1b414fedd76312117ed7e75872a659"
 related: []
 ---
 
@@ -207,3 +210,4 @@ matchAddresSigner (contracts/ARIES.sol, line 203) recovers a signer on line 208 
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: recorded whose money the contract holds (#6011).

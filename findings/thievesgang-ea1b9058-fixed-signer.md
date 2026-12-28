@@ -20,6 +20,7 @@ contract:
   admin: '0x7f092f18782da93c0a6ca550effc02ed07867b02'
 value:
   usd: 54
+  whose: operator
   basis: held
 activity:
   txs_90d: 1
@@ -139,6 +140,14 @@ checks:
   - what
   - justification
   - notes
+- id: "whose-money"
+  source: "0xea1b905898dccb2996f60447692cc4d6156e55fb"
+  file: "ThievesGang.sol"
+  line: 1541
+  has: "function withdraw(uint256 amount) public onlyOwner {"
+  says: "the owner withdraws the ETH held"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -153,12 +162,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: earlyMint needs private_sale (false); owner's flipPrivateSale reopens; signer fixed at line 1171, no writer in source; no 1271"
   claims: "22789733c9d66faa9bac6575465aa24bf8df7ac5612735117d17c12c4308c576"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the early mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "c3a5377c7bd32cb644c7423662a042319bf4d9fac38f038c6de02cc36c17c939"
 related: []
 ---
 
@@ -191,3 +194,4 @@ verify (ThievesGang.sol, line 1574) recovers a signer on line 1577 and tests it 
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states private_sale off at the block and how it reopens; migration notice and rating stand.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: recorded whose money the contract holds (#6011).

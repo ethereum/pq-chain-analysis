@@ -19,6 +19,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 1
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -93,6 +94,14 @@ checks:
   - what
   - justification
   - notes
+- id: "whose-money"
+  source: "0x33a57dbf2a0141073795114a8abd9acc263c069d"
+  file: "src/AbstractYodlRouter.sol"
+  line: 198
+  has: "function sweep(address token) external {"
+  says: "sweep sends what the router holds to the operator's fee treasury"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -100,13 +109,7 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Payers bring the key's signature and lose a payment at an outside rate; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "b64190fc326be6afa4dfc6f1fb0cb062b71f51e293d34ecbf1600803cf3281ff"
+reviews: []
 related: []
 ---
 
@@ -138,3 +141,4 @@ verifyRateSignature (src/AbstractYodlRouter.sol, line 245) recovers a signer on 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: recorded whose money the contract holds (#6011).

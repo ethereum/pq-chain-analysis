@@ -256,12 +256,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the fixed platform signer's ECDSA-only recovery, the PUBLIC phase at the block, the spent fee waiver (tx and slot) and the owner's alternative signing path are all checked"
   claims: "fbc38f63899fd7cf8f6b6fac097dd03106692a43bd672cf17f154e9de6236dab"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Presale buyers bring the key's signature and lose the presale mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "737ee53ac8d9c596ae86c772924e96db4ee9c947322b303e65e61bf7c832007c"
 related: []
 ---
 

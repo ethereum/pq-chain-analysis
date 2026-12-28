@@ -20,6 +20,7 @@ contract:
   admin: '0x3751bdd78c8409b4ae5101b9206f3a7b192123ad'
 value:
   usd: 834
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -134,6 +135,14 @@ checks:
   - what
   - justification
   - notes
+- id: "whose-money"
+  source: "0x1c196d4f046efc444554c540c56cc2e6ee45d691"
+  file: "ChronixGenesis.sol"
+  line: 1727
+  has: "payable(0x4a40Ef1DA0e73A0df142D06470D7a2cfFC677D2f).transfer(amount/100 *20);"
+  says: "mint payments are split among fixed team accounts"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -148,12 +157,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(onlyWhitelisted && saleIsActive, \"Not started\");') that fails at the block ( fn: 'onlyWhitelisted()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setWhitelist(bool _state) public onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "14f52cf78edba42260918cbb861be2ba7c343bfab5f0628956937621969cd1b3"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the claim; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "1a4e21cbbae4e329faf6aabb7919f2bdc9e06498b154a2be553c85f63f601d9e"
 related: []
 ---
 
@@ -186,3 +189,4 @@ _validateSignature (ChronixGenesis.sol, line 1709) recovers a signer on line 171
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: recorded whose money the contract holds (#6011).

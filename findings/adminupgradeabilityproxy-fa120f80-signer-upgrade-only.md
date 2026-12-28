@@ -22,6 +22,7 @@ contract:
   admin: '0x69cf20bc28fbc0632f95529e4410a0c2ba25402e'
 value:
   usd: 701
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -162,6 +163,13 @@ checks:
   - what
   - justification
   - notes
+- id: "whose-money"
+  call: "0xfa120f80e619318d24d7d46f35c4723aa6bbe7f6"
+  fn: "approximateIncome()(uint256)"
+  is: "23571964749873160832"
+  says: "the provider's unpaid income, 23.57 ETH, is more than the 0.39 ETH held"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -182,12 +190,6 @@ reviews:
   note: 're-rated: Subscription proxy: new subscriptions, plan changes and extensions need a ticket signed by the
     ticket signer set once at setup; unsubscribe and withdraw need none. That signer is also the proxy admin and
     can upgrade before migrating. Re-rated HIGH to INFORMATIONAL, PQ-17, liveness. Refuter agreed with no objection.'
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Subscribers bring the key's signature and lose the new or changed plan; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
-  claims: "7ccc7df6ba63ccc1bbd7318e91b53144aadaffa1e9b70e67c1b9780534ef1049"
 related: []
 ---
 
@@ -221,3 +223,4 @@ The address is a ZeppelinOS AdminUpgradeabilityProxy: its implementation slot ke
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-07: header facts re-read after the tool learned the ZeppelinOS proxy slots: name is the implementation's (was the proxy's).
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: recorded whose money the contract holds (#6011).

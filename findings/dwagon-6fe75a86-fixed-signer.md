@@ -158,12 +158,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source confirms both mint signers are private, set only in the constructor and compared with the ECDSA-recovered address, so a signer taking real code stops that mint; owner can setStep back; INFORMATIONAL PQ-17 fits."
   claims: "14a85f943b0f05e4404099a3d1c490998b62895aca745f2ff465d2c6c93bd5bb"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the signed mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "b1c4bda0ae5632904f9ba65c14e62d5764e8a2c10b91a5b9ecbd99676a5942d0"
 related: []
 ---
 

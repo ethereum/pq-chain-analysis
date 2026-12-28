@@ -21,6 +21,7 @@ contract:
   admin: '0x1cf9ffb24cbfb6909950dea1543c121a622d5683'
 value:
   usd: 2
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -130,6 +131,14 @@ checks:
   - what
   - justification
   - notes
+- id: "whose-money"
+  source: "0x1dc8015ffff1c43ca2507e091dbd4baa051bee3f"
+  file: "contracts/PresaleEth.sol"
+  line: 122
+  has: "function rescueFunds(IERC20 token, uint256 amount) external onlyOwner {"
+  says: "the owner withdraws the ETH held"
+  for:
+  - whose
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -144,12 +153,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: depositUSDT is shut at the block (paused() read; PresaleEth.sol:135); the owner can reopen it with unpause (line 117); recovery against the signer, no 1271 selector."
   claims: "201a275c7457ea80cc26d086b4e95d6ecdbbc59fe305c84202627c4e2e9fc907"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Presale buyers bring the key's signature and lose the deposit; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "df367dce360faf60afdf874d1dfbd9a49023434f4083825a565b29a7814756af"
 related: []
 ---
 
@@ -182,3 +185,4 @@ verify (contracts/PresaleEth.sol, line 65) recovers a signer on line 70 and test
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.
 - 2026-12-28: moved back from fixed/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: recorded whose money the contract holds (#6011).

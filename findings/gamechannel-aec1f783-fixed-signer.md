@@ -333,18 +333,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok on the node; team dicether rests on `domain`: GameChannel.sol lines 446-446: keccak256(\"Dicether\"),"
   claims: "20cab4d07cbb80dac1826173e65b20e2eba82aeb9d8cbc600fdea149f3e5c2be"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Players bring the key's signature and lose new games and their signed exit; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "6300de864d0d9de76eaf837cfcf4edef2c1d00e24f742392c910b111bd9a6dde"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Players lose new games and the signed exit; they can still end a game by their own calls after the timeout, shown by the exit check"
-  claims: "7321c427d7cd688c824ef26cee897cc1e2ef64513fc106f151e763d898277671"
 related: []
 ---
 

@@ -263,12 +263,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signer set only in constructor (dusty.sol:56), verify compares ecrecover to slot 25 (195-196), no setter or 1271; path live: token permits mints, userMinted 658 of 5055"
   claims: "a52a695b4debe4332f55615fbadcc6c5a9c60508cff3cb3ffdc6f54f6d3dbac0"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Minters bring the key's signature and lose the signed mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "9b229032e0e7dee7ddbdda257c9e6a845544bf61c3b13790faeb3ddff9efd709"
 related: []
 ---
 
