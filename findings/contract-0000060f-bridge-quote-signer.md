@@ -3,8 +3,8 @@ id: contract-0000060f-bridge-quote-signer
 format: 2
 title: Bridge quotes rest on one stored QUOTE_SIGNER key the admin can replace
 status: confirmed
-severity: LOW
-justification: A forged quote signer feeds arbitrary bridge parameters; the admin rotates the role by a call.
+severity: MEDIUM
+justification: "A forged quote signer feeds arbitrary bridge parameters; no setting replaces the ECDSA check, an upgrade does."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Grant QUOTE_SIGNER_ROLE to a post-quantum key with grantRole before relaying value.
+action: "Upgrade the router to check a post-quantum signature on each quote; granting the role only names another ECDSA key."
 evidence_level: source
 checks:
 - id: quote-src
@@ -40,6 +40,35 @@ checks:
   has: "if (err != ECDSA.RecoverError.NoError || !hasRole(QUOTE_SIGNER_ROLE, signer)) {"
   says: the signed bridge quote must recover to a holder of the stored QUOTE_SIGNER_ROLE
   for: [what, evidence-1, justification, action]
+- id: fix-impl
+  storage: "0x0000060f57812b90781cfde286e09cbddec11000"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000410a6bb0b070781cbb249031afce7cc1f92ec650"
+  says: "the address is a proxy that runs the router code at 0x410a6bb0"
+  for: [action, notes]
+- id: fix-upgrader
+  call: "0x0000060f57812b90781cfde286e09cbddec11000"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x189ab7a9244df0848122154315af71fe140f3db0fe014031783b0946b8c9d2e3", "0x000081ae0ed43d39b2dc585f77c07ad0a87adba0"]
+  is: true
+  says: "the admin holds the upgrader role"
+  for: [action, justification, notes]
+- id: fix-upgrade
+  call: "0x0000060f57812b90781cfde286e09cbddec11000"
+  data: "0x4f1ef2860000000000000000000000000000000000000000000000000000000000000abc00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000081ae0ed43d39b2dc585f77c07ad0a87adba0"
+  override: {"0x0000000000000000000000000000000000000abc": {"code": "0x7f360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc5f5260205ff3"}}
+  is: "0x"
+  says: "called by the admin, an upgrade passes; a stub that answers proxiableUUID stands in for the new code"
+  for: [action, justification, notes]
+- id: fix-upgrade-other
+  call: "0x0000060f57812b90781cfde286e09cbddec11000"
+  data: "0x4f1ef2860000000000000000000000000000000000000000000000000000000000000abc00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  override: {"0x0000000000000000000000000000000000000abc": {"code": "0x7f360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc5f5260205ff3"}}
+  reverts_with: "0xe2517d3f"
+  says: "the same upgrade from another account is refused"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
@@ -64,7 +93,7 @@ related: []
 
 ## What happens
 
-This SmartBridgeRouter instance gates its bridged transfers behind signed quotes: the quote's signer must hold the stored QUOTE_SIGNER_ROLE. A forger of that key feeds arbitrary quote parameters; the admin can grant the role to a new key.
+This SmartBridgeRouter instance gates its bridged transfers behind signed quotes: the quote's signer must hold the stored QUOTE_SIGNER_ROLE. A forger of that key feeds arbitrary quote parameters; a new role holder would be an ECDSA key too, so only an upgrade by the admin changes the check.
 
 ## Evidence
 
@@ -79,8 +108,9 @@ The address is a minimal-proxy-style account of SmartBridgeRouter 0x410a6bb0b070
 ### Checks
 
 - Header facts: this address alone, at block 26,590,000; it holds nothing.
-- Rating: the role is replaceable by one known operator (LOW).
+- Rating: MEDIUM (exposure rubric, step 3). The quote is recovered with ECDSA, so a role holder can only be an ECDSA key, and the fix is an upgrade by the admin, one plain account.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-28: LOW to MEDIUM (step 3; the owner's census session on #6124): no setting replaces the ECDSA check. The fix is an upgrade, simulated from the admin.
