@@ -99,7 +99,7 @@ checks:
 - id: "nonce-9cdf"
   nonce: "0x9cdfcab50663169dcd99597815472e2494f09fa0"
   is: 0
-  says: "it has sent no transaction; a Safe signature reveals its key too"
+  says: "it has sent no transaction, but it has signed for the multisig"
   for: [notes]
 - id: "guard"
   storage: "0x33c0b99f3210a9578d81d5b13dec03160f58ff11"
@@ -198,6 +198,18 @@ checks:
   reverts_with: "GS026"
   says: "with the real owners the same signatures are refused"
   for: [notes]
+- id: "signed-9cdf"
+  call: "0x0000000000000000000000000000000000000001"
+  data: "0xa1f09ae53cff86df2cdf7389d7db7001c9abedbc9ce2e1485fcc3416ee7379de000000000000000000000000000000000000000000000000000000000000001be62bc8db30afd4a22039b0645ba3a016a1b223ed7e0f1be9866310453943b7016876da387fc915bdca28504e867f5bde28ab714a1d1a85d2fed35a114efacf1f"
+  is: "0x0000000000000000000000009cdfcab50663169dcd99597815472e2494f09fa0"
+  says: "a signature in an executed transaction of this multisig recovers to 0x9cdfcab5, so its public key is known"
+  for: [notes]
+- id: "signed-tx-9cdf"
+  tx: "0xb9711b22dd1e6fb7fb858b8dab1326fdaded989a5f3356e4b50684e805012c87"
+  to: "0x33c0b99f3210a9578d81d5b13dec03160f58ff11"
+  ok: true
+  says: "the transaction that carries that signature"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-28
@@ -220,7 +232,7 @@ This 4-of-5 Safe is the admin of the Fluent rollup, its bridge and its proof ver
 
 ### Mechanism
 
-execTransaction (Safe.sol 1.4.1, line 172) calls checkSignatures, which needs 4 signatures. checkNSignatures takes the scheme from each signature: an owner contract is asked through isValidSignature(bytes,bytes) (315), an owner may approve on chain (321), otherwise ecrecover (325, 329). 4 of the 5 owners have sent transactions, so their public keys are known.
+execTransaction (Safe.sol 1.4.1, line 172) calls checkSignatures, which needs 4 signatures. checkNSignatures takes the scheme from each signature: an owner contract is asked through isValidSignature(bytes,bytes) (315), an owner may approve on chain (321), otherwise ecrecover (325, 329). Four of the five owners have sent transactions, and one more signed for the multisig (signed-9cdf), so all five public keys are known.
 
 The bridge held 23.28 ETH at the block. The Safe can also execute what the rollup's timelock 0x7846c001 has scheduled. It holds nothing itself.
 
@@ -240,3 +252,4 @@ Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each k
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726000.
 - 2026-12-28: judgment and checks written; found through cards whose fix rests on this multisig (#5908).
+- 2026-12-28: which owners' public keys are known restated from the transactions they sent or signed.
