@@ -2,7 +2,7 @@
 id: withdrawmev-dd299791-fixed-signer
 format: 2
 title: WithdrawMEV stops withdrawals if its signer's account takes real code
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Payees get their block rewards only with this key's signature; only the owner's choice to pay them prevents a loss."
 category: migration-notice
@@ -225,6 +225,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawMEV requires ECDSA.recover == operateSigner (WithdrawMEV.sol:1421,1439), set only in the constructor (1406); signer has no code at the block"
   claims: "c43a2b2051eac833990792660176b95ea818bebb722a62a8099698e5cb30278a"
+- who: "skylenet:T-01a2bde8-f984-75f4-bfa1-181262737cc4, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawMEV recovers constructor-set operateSigner with no setter/ERC-1271; owner 0x3d6b\u202682b8 can pay whole balance, others cannot."
+  claims: "c5ab0e7bd42dc7d5705481c825328b0e0d3647d46ec4fedb28a01d7652581e03"
 related: []
 ---
 
