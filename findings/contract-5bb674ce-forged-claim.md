@@ -2,7 +2,7 @@
 id: contract-5bb674ce-forged-claim
 format: 2
 title: One forged key mints a bridge's coins and takes the tokens locked in it
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "One forged key mints and takes locked tokens; the owner can still move the pool to a new bridge by a direct call."
 category: quantum-exposure
@@ -136,13 +136,7 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: fixed and no-set show one key in the code that nothing replaces; forged and forged-refused show a test key in its place paying 20 locked USDC to a stranger; exit-funds, exit-funds-empty and exit-other show the owner alone moving a real token balance out, and no-eth that the bridge takes no ETH. The owner's rescue of the whole pool to a new bridge is a fix, so MEDIUM, not CRITICAL."
-  claims: "92c261a26d147d254a384b212350723f6b0399b52ad0741a322d4b4ea18d0327"
+reviews: []
 related:
 - contract-5bb674ce-fixed-signer
 - contract-c86f080e-forged-claim
@@ -181,4 +175,4 @@ Unverified code, read from the bytecode. 0xfffba2ea mints a wrapped token to the
 ### History
 
 - 2026-12-27: filed for #5740, beside contract-5bb674ce-fixed-signer, which covers only what happens when a signer migrates.
-- 2026-12-28: confirmed at MEDIUM for #5918: adminWithdraw moves a real balance, and the bridge takes no ETH.
+- 2026-12-28: adminWithdraw and ETH checks added for #5918 (adminWithdraw moves a real balance; the bridge takes no ETH); back to a candidate, its stamp removed, for a reader outside skylenet's sessions with its sibling.
