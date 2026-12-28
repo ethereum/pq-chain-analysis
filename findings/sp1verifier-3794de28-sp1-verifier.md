@@ -177,7 +177,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The new call and bytecode checks back what it does and evidence-1/2; the source lines could not be fetched here, which refutes nothing. Host chain and freeze re-ran clean."
+  claims: "3db838cbcf3b032c3e9a0098ae66eb13e68c159ea408d37537f463a967ff5632"
 related: []
 ---
 

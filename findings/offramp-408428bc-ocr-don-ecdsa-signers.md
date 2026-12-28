@@ -1055,6 +1055,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover threshold quorum, router lists it, pools release on its word; pool value recomputed from feeds and syrup convertToAssets rates at the block: pools $960.6M"
   claims: "8566f53c18d62bb0d25b00127c99f658889c786b2bbddd13490ac36e34f4ab12"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran clean; the timelock's proposers, executor and bypasser are now read, so who can switch the verifier is established. MEDIUM per the owner's fix."
+  claims: "893aba82f26a1a782b23a13f38e5eb8c3c2d2346b1e44bb9760094f9ebc46634"
 related:
 - lockreleasetokenpool-a1f0caf8-ccip-commit-signers
 - fusdlockreleasetokenpool-37757748-ccip-commit-signers
