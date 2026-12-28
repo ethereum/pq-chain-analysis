@@ -157,6 +157,16 @@ checks:
   - what
   - justification
   - notes
+- id: primary-prod
+  source: '0x767619674cc4758cf64bf19de46964dac8fb7b11'
+  file: MergedPriceFeedAdapterWithRoundsPrimaryProd.sol
+  lines:
+  - 12
+  - 23
+  has: '0x9c5AE89C4Af6aA32cE58588DBaF90d18a855B6de'
+  says: RedStone's primary production adapter names the same five signer keys
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -212,17 +222,12 @@ The proxy delegates to PriceFeedsAdapterStaderEthx 0xeb9cdd70 (EIP-1967 slot). u
 ### Checks
 
 - Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
+- Whose keys: the five signers are the keys RedStone's own primary production adapter names (check `primary-prod`). The updater's holder is not established, which changes nothing: only the Safe behind the ProxyAdmin can act. No reader and no stored price: nobody depends on the feed yet.
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: a replaceable signer set (rotate-signer-before-migrating): the five signers are constants in getAuthorisedSignerIndex (adapter lines 34-45) and no setter exists; only an upgrade through the ProxyAdmin replaces them.
 - Ruled out: an ERC-1271 or code-size path for signers with code: the recovered address is only compared with the constants.
 - Ruled out: the old row's name PriceFeedsAdapterSwell: at the block the proxy runs PriceFeedsAdapterStaderEthx (ETHx feed); the card describes that code.
 - Ruled out: closed for good: the feed was never updated, but the updater key is live (nonce 5,683) and the ProxyAdmin's Safe is active (nonce 69).
-- Ruled out: other copies: the study counted two addresses with this code, but the dossier names no other copy and none could be listed without logs.
-
-### Questions
-
-- Who reads this ETHx feed, and is it meant to go live? It has never stored a price at the block, and no dependent was found.
-- Who holds the five signer keys (presumably the oracle provider's nodes) and the updater key 0x378ab7b0 is not established from a check.
 
 ### History
 
@@ -230,3 +235,4 @@ The proxy delegates to PriceFeedsAdapterStaderEthx 0xeb9cdd70 (EIP-1967 slot). u
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
 - 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: open questions answered: no reader was found, and the signers are RedStone's production keys (#6194).
