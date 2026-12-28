@@ -460,6 +460,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only the check em-rec changed: it now cites ExecutionManagerDF.sol line 197, the contract the execution manager's address runs (verified on Sourcify), where the executor is the signer recovered from the packet; the code is the same as the line it replaced. All 50 checks and the header facts re-ran ok at the block, and no claim, rating or impact changed."
   claims: "7f0eb44d9e2dfbb96908c5eb00f4aca5d802d58edfd49d9d928451aeea5ec880"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open is right: the off connector strands users' KINTO, and the owner Safe can list a new connector (new-pays, old-refused). My run: 2 approvals pass the Safe, 1 reverts GS020."
+  claims: "e86f1a5d60e4e7a2ba35b27ce5662c1a61abd5357e3303f8d0161f83457ed5a8"
 related:
 - vault-dff78a94-dl-signature-verifier
 - signatureverifier-f1abf110-dl-signature-verifier
