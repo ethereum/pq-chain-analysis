@@ -2,7 +2,7 @@
 id: contract-21031603-fixed-signer
 format: 2
 title: 'Users'' deposited MSV locks if the contract''s admin keys take real code'
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'If the admin keys take real code, users can''t withdraw MSV they sent in; nothing adds an admin or makes one vouch.'
 category: migration-notice
@@ -198,6 +198,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show 5 selectors, ecrecover gated on slot-4 admin flag, no ERC-1271, two flagged admins, token balance; runtime's only SSTOREs write slot 0 and slot-3 mapping, so no admin writer"
   claims: "733961a868b2536cd56b9f2aacc57ada0ec71dd0665206f9a4848dbd4954c740"
+- who: "skylenet:T-01a2bd7a-e8a0-70eb-9fba-4af11aa7fb49, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: five selectors, admin-flag recovery, storage slots, two flagged admins, token balance and signed withdrawal tx checked; fixed admins, unfixed fits."
+  claims: "3a9bd87762776f04d42d8a9e9f3c1b9389c3dab1e955c518056506e82597eb09"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: contract-c3dcdfb7-fixed-signer
 format: 2
 title: "eNAT deposits can't be wrapped once the operator's fixed key takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Users who already paid in would lose the items due to them: the key is fixed, and nothing here replaces it or pays them."
 category: migration-notice
@@ -148,6 +148,12 @@ reviews:
   note: 're-rated: Unverified eNAT Wrapped: both wrap functions share one routine that checks the signature against
     a constant operator, with no ERC-1271 route and no setter; a real wrap replayed fails with code at the operator
     and passes with a delegation: a migration notice. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+- who: "skylenet:T-01a2bd7a-e8a0-70eb-9fba-4af11aa7fb49, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PUSH32 operator constant, mismatch revert, all-gas recovery, absent 1271, and replays failing with code and passing with delegation checked; unfixed fits."
+  claims: "162d00e0769989b4ccf8785c9e566c9e77be734529a57ccb19a54586f02c32d5"
 related: []
 ---
 

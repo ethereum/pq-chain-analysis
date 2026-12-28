@@ -2,7 +2,7 @@
 id: contract-a3ddefd9-fixed-signer
 format: 2
 title: "Bridge deposits lock if enough of its fixed signers take real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "If enough signers take real code, a deposit can't be settled or returned; nobody can replace them or pay it back."
 category: migration-notice
@@ -176,6 +176,13 @@ checks:
   for:
   - what
   - notes
+reviews:
+- who: "skylenet:T-01a2bd7a-e8a0-70eb-9fba-4af11aa7fb49, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deposit/settle replays and signature-change reverts, escrow balance, owner refusal, absent setters/1271 and unpaused checked; fixed signers, unfixed fits."
+  claims: "802cab7fedb1dafe7c02c099807f0094083d8ee86cd1053c5a3003d107a2ca42"
 ---
 
 ## What happens

@@ -2,7 +2,7 @@
 id: bridgeqanx-aaa4940a-fixed-signer
 format: 2
 title: "QANX bridge users can't be paid once the bridge's one signer takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "If the key takes real code, no QANX bridge user can be paid from the 584,440 held; no function replaces the key."
 category: migration-notice
@@ -269,6 +269,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All claims hold: verifySignature recovers ecrecover against signer limits; signer 0x68e8 limit 580,000 cannot call setSigner (needs max uint), signer code-less, no ERC-1271; holds 584,440.95 QANX."
   claims: "aa62ac295e4f41642d1f38a33e2d223e7592631e2c4c69c692b7dab3df6b8769"
+- who: "skylenet:T-01a2bd7a-e8a0-70eb-9fba-4af11aa7fb49, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignature, setSigner guard/reverts, signer limit 580,000, balance and tx history checked; key fixed, no setter; unfixed third-party fits."
+  claims: "4aca4dcf5eccc7e5180ba84520b53b8a2df350832d9d748762676557b3fb06bf"
 related: []
 ---
 
