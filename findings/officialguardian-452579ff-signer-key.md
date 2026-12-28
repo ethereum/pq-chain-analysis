@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignature approves only an ECDSA-recovered manager (865, 635); numManagers is 0, and the owner can add one"
   claims: "df6e2ed5be997f4c2f8eaa1a1f2c55c028c9ea9cc8cd6a3456a26ecace58d0bf"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds as a closed path: numManagers 0, only the owner adds (add-other reverts), never a manager since deployment (never-manager ok); add-logs could not run, claim stands on the others."
+  claims: "e515d8785d79370277015a3f2386278251efe5d3351ece89a5a085709a1a2615"
 related:
 - officialguardian-452579ff-rotate-signer-before-migrating
 ---
