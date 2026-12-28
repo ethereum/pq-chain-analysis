@@ -1,10 +1,10 @@
 ---
 id: contract-f3f27d32-fixed-signer
 format: 2
-title: WithdrawContract signer must withdraw before its account takes real code
+title: 'USDT locks in a payment contract if its fixed signer takes real code'
 status: candidate
-severity: INFORMATIONAL
-justification: Breaks only if the signer key's account takes real code before the tokens are withdrawn.
+severity: CRITICAL
+justification: 'If the signer takes real code, nothing takes the money out; its payees can''t make it vouch and no function replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,7 +23,8 @@ value:
 activity:
   txs_90d: 0
 impact: funds-locked
-action: Sign out the remaining USDT withdrawals before moving the signer account to real code.
+unfixed: third-party
+action: 'Withdraw the money before the signer''s account takes real code, and use a contract whose signer can be replaced.'
 evidence_level: bytecode
 checks:
 - id: signer
@@ -68,6 +69,32 @@ checks:
   for:
   - action
   - what
+- id: "who-sends"
+  tx: "0xa8fc5dbe6bceedfa6dfe88f4a43821be27a106ff2b58de1eea48d2c5e9c60f76"
+  to: "0xf3f27d327d67d4a262d127e4ee596082acaac66b"
+  ok: true
+  says: "a caller, not the signer, sent a signed withdraw and was paid"
+  for:
+  - what
+  - justification
+  - notes
+- id: "usdt-held"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf3f27d327d67d4a262d127e4ee596082acaac66b"]
+  is: "297889272"
+  says: "the contract holds 297.889272 USDT"
+  for:
+  - notes
+  - what
+- id: "no-admin"
+  call: "0xf3f27d327d67d4a262d127e4ee596082acaac66b"
+  fn: "contractAdmin()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the contract names no admin"
+  for:
+  - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -106,7 +133,7 @@ related: []
 
 ## What happens
 
-This unverified contract holds 297.9 USDT and checks ECDSA signatures against one signer address kept in storage slot 0. If that signer's account takes real code, its signatures stop recovering; an EIP-7702 delegation keeps working.
+This payment contract holds 297.9 USDT and pays its callers only on an ECDSA signature from one stored signer. No function replaces that signer, and no owner can take the money out. If the signer's account takes real code, the USDT stays locked and the callers can't make it vouch.
 
 ## Evidence
 
@@ -116,7 +143,7 @@ This unverified contract holds 297.9 USDT and checks ECDSA signatures against on
 
 ### Mechanism
 
-Unverified. Decompiled 0x258ae582 recovers with ecrecover and compares with slot 0 (signer(), 0x238ac933). Slot 0 = 0x8b85a3af99fe99757bfcf568cbbe1f444767426c (no code, nonce 0). A byte scan of the runtime finds one SSTORE (likely the nonces map, 0x7ecebe00), no DELEGATECALL, no SELFDESTRUCT; a token transfer(a9059cbb) to CALLER follows the signed path. contractAdmin() = 0.
+Unverified. Decompiled 0x258ae582 recovers with ecrecover and compares with slot 0 (signer(), 0x238ac933). Slot 0 = 0x8b85a3af99fe99757bfcf568cbbe1f444767426c (no code, nonce 0). A byte scan of the runtime finds one SSTORE (likely the nonces map, 0x7ecebe00), no DELEGATECALL, no SELFDESTRUCT; a token transfer(a9059cbb) to CALLER follows the signed path. contractAdmin() = 0. Who loses: the callers withdraw pays. The contract has no owner function: contractAdmin() is zero, and the only calls that move tokens are pay, which forwards the payer's own tokens, and the signed withdraw. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated CRITICAL: others' funds would lock for good, and no update path exists.
 
 ### Checks
 
@@ -133,3 +160,4 @@ Unverified. Decompiled 0x258ae582 recovers with ecrecover and compares with slot
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).
