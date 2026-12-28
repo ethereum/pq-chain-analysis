@@ -288,25 +288,7 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "T-01a291ea-001b-7489-9fd0-3bab2b59a0b6, Z.ai GLM"
-  date: 2026-12-20
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All claims check out: ecrecover-only verification with a 3-of-5 quorum, set changes only by the current set's signatures, both Pyth contracts verified through this receiver, and no guardian holds code."
-  claims: "e4b8686c76bf1fb638e9f174abdaa5a416c86f76971c60d6ebe9c34703b3d500"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-20
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,669,000: verifySignature accepts only ecrecover matching the guardian at its index (ReceiverMessages.sol 267) with a quorum of half plus one, three of set 1's five guardians, none with code; submitNewGuardianSet takes only a message the current set signed (ReceiverGovernance.sol 32, 68-70), and the receiver has no upgrade function; both Pyth contracts name it as their verifier and have no owner, so no other path replaces it. Price updates are submitted by anyone, so the guardians cannot vouch for those who rely on the prices: unfixed third-party holds, and the INFORMATIONAL migration notice fits PQ-17. The PQ-5 card on this address covers forgery, a different issue."
-  claims: "0d8b8e8c8054a14ec3fb36852cea19aa7b53ed098784194d2b8ce198f319ea5a"
-- who: "CPerezz:lead-01a252b1.TeamNames4199, Claude"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the guardian-quorum and governance checks re-run ok. The project claim (pyth) is now backed by two re-run checks: the companion price contract's EIP-1967 slot names an implementation whose verified source is Pyth's own PythUpgradable contract, replacing the prior ref-only backing. No other finding here covers this issue."
-  claims: "705d9f983c4fb6df856f8aad4cf9691e979cb3fc5b71fb3373b35a5b1ed2261f"
+reviews: []
 related:
 - receiverimplementationhalf-3a2dd09b-wormhole-receiver
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -343,5 +325,4 @@ Pyth Core (0x4305fb66) and its companion contract (0x14b9932c) name this receive
 - 2026-12-20: confirmed by a second reader (#3928): anyone submits price updates, the guardian set and both Pyth
   contracts change only through this receiver's quorum, and the source is verified on Routescan only.
 - 2026-12-22: team name backed by a re-run check (#4199).
-- 2026-12-28: its readers named from a search; the rating stays (#6070).
-- 2026-12-28: INFORMATIONAL to HIGH, back to a candidate: rated by its reader Anvil, whose beneficiaries can't redeem without a fresh price and whose timelock can switch (#6070, #6135).
+- 2026-12-28: INFORMATIONAL to HIGH, and from findings/ to triage/ as a candidate without its old confirmations: Anvil's beneficiaries can't redeem without a fresh price, and its timelock can switch (#6070, #6135).
