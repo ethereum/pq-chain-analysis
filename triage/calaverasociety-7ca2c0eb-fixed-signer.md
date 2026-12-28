@@ -2,7 +2,7 @@
 id: calaverasociety-7ca2c0eb-fixed-signer
 format: 2
 title: Allowlist vouchers fail once the signer's account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, listed buyers can lose the allowlist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -247,4 +247,4 @@ whitelistmint requires _verify(_whitelistHash(msg.sender, _nftIndex), _signature
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

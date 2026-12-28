@@ -2,7 +2,7 @@
 id: hub2-1c03d454-rotate-signer-before-migrating
 format: 2
 title: Bridge validators must rotate their keys before moving to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If enough validators take real code, payouts stop and users can''t make one vouch; the guardian can move the money.'
 category: migration-notice
@@ -191,4 +191,4 @@ checkValidatorSignatures (Hub2.sol, lines 625-667) calls verifySig (lines 590-60
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

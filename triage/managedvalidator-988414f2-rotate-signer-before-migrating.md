@@ -2,7 +2,7 @@
 id: managedvalidator-988414f2-rotate-signer-before-migrating
 format: 2
 title: A validator whose account takes real code stops counting in this check
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If four of 12 take real code, anchoring stops and its readers can''t make one vouch; only signed sets replace them.'
 category: migration-notice
@@ -360,4 +360,4 @@ Anchoring 0xeb6915f7 names this address as validator; anchorBlock reverts unless
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

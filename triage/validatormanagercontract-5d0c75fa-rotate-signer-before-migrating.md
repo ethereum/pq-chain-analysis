@@ -2,7 +2,7 @@
 id: validatormanagercontract-5d0c75fa-rotate-signer-before-migrating
 format: 2
 title: A validator key must be replaced before its account moves to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the one validator takes real code, its approvals stop; users can''t make it vouch, and only it signs a new one in.'
 category: migration-notice
@@ -197,4 +197,4 @@ ecdsa and whole show checkThreshold recovering each signature with ECDSA and req
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

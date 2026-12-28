@@ -2,7 +2,7 @@
 id: managedvalidator-58d384e2-rotate-signer-before-migrating
 format: 2
 title: Validator signatures stop counting if a validator's account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If four of 12 take real code, users'' withdrawals stop and they can''t make one vouch; the bridge''s owner can pay out.'
 category: migration-notice
@@ -440,4 +440,4 @@ The bridge proxy 0xb1632e7d (ChromiaTokenBridge, 0xf4cffc5c) calls isValidSignat
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

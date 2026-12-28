@@ -2,7 +2,7 @@
 id: validatorsregistry-72965045-rotate-signer-before-migrating
 format: 2
 title: Bridge validators must rotate their keys before moving to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If a third of the weight takes real code, updates stop and users can''t make one vouch; they can exit after 200 days.'
 category: migration-notice
@@ -310,4 +310,4 @@ UpdateManager.update (proxy 0xb0becf0f, implementation 0x50c42dea, lines 66-95) 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

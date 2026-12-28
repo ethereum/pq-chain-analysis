@@ -2,7 +2,7 @@
 id: contract-5ebd78c0-fixed-signer
 format: 2
 title: This escrow's quoted orders and settlements stop if a signer key takes code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If a key takes real code, users lose orders or settlements and can''t make it vouch; refund returns their tokens later.'
 category: migration-notice
@@ -185,4 +185,4 @@ Both keys are immutables in code; no function changes them. 0x8677ad83 builds a 
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: second reading (#1506): both signer comparisons read in bytecode; refund is a timed exit without a signature; confirmed.
-- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

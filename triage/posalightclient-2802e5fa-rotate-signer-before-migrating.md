@@ -2,7 +2,7 @@
 id: posalightclient-2802e5fa-rotate-signer-before-migrating
 format: 2
 title: Darwinia light client relayers must rotate keys before moving to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'Imports and set changes stop if three relayers take real code; users can''t make a relayer vouch.'
 category: migration-notice
@@ -283,4 +283,4 @@ import_message_commitment (lines 501-516) requires the commitment's nonce to equ
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

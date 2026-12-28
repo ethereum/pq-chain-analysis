@@ -2,7 +2,7 @@
 id: implementation-3378932e-rotate-signer-before-migrating
 format: 2
 title: Guardian key must be replaced before its account moves to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the one guardian takes real code, messages stop and users can''t make it vouch; it signs its own successor.'
 category: migration-notice
@@ -158,4 +158,4 @@ ecrecover and compare show the recovery and the match against the stored key, wi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

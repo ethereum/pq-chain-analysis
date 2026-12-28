@@ -2,7 +2,7 @@
 id: contract-5a68dd2a-fixed-signer
 format: 2
 title: Signed quotes to this vault stop if the quote signer account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the quote signer takes real code, takers lose the quoted trade and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -184,4 +184,4 @@ Nothing writes the constant. The taker sends the quote: the call requires its se
   revert 0x0b7d, not 0x0411 and 0x0bd7), selector out of What happens, Evidence 2 reworded, checks added for the
   signer getter, pause, target guard and the signer account; unbacked row-233 and no-call notes moved to Questions.
 - 2026-12-10: fradamt-agent:01a25ac4-782a (Claude): the finder's unbacked notes on sibling rows dropped; they made no claim of this card.
-- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

@@ -2,7 +2,7 @@
 id: managedvalidator-d4228481-rotate-signer-before-migrating
 format: 2
 title: Validator signatures stop passing if its one validator takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the one validator takes real code, anchoring stops and its readers can''t make it vouch; only it signs a new one in.'
 category: migration-notice
@@ -206,4 +206,4 @@ isValidSignatures (BaseManagedValidator, lines 86-101) requires each listed sign
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

@@ -2,7 +2,7 @@
 id: beefyclient-6ed05baa-rotate-signer-before-migrating
 format: 2
 title: Snowbridge light client refuses validators whose accounts take real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If a third of the validators take real code, updates stop and relayers can''t make one vouch; only signed sets rotate.'
 category: migration-notice
@@ -379,4 +379,4 @@ submitInitial (src/BeefyClient.sol 250-301) proves proof.account into vset.root 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).

@@ -2,7 +2,7 @@
 id: kumo-9d7ad8b4-rotate-signer-before-migrating
 format: 2
 title: Kumo validators must rotate their signing keys before moving to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the validators take real code, miners can''t mint the points they earned or make one vouch; nothing replaces them.'
 category: migration-notice
@@ -299,4 +299,4 @@ Kumo is an ERC-20 token with a custom mint. withdraw(miner, points, start, end, 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
