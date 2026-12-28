@@ -2,7 +2,7 @@
 id: launchpadpool-6e31c365-fixed-signer
 format: 2
 title: "Launch pool buyers can't claim or get refunds once its fixed key takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Buyers who paid in could get neither their tokens nor a refund: both need the key, and nothing replaces it."
 category: migration-notice
@@ -183,7 +183,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "skylenet:T-01a2be8d-b1cb-7612-86fb-45628262da92, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks match fixed signer, unclaimed 0.0001 ETH, open claim and owner exits."
+  claims: "d4f53d94ea354590dbc5e4b1c2bb6d49d832d44d4321b8785efaa3d1bf460c35"
 related: []
 ---
 

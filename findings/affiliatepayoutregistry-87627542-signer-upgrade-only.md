@@ -2,7 +2,7 @@
 id: affiliatepayoutregistry-87627542-signer-upgrade-only
 format: 2
 title: "Affiliates' USDC rewards lock if the one prover key takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If the key takes real code, affiliates can't claim the USDC they earned; only the live admin's upgrade prevents it."
 category: migration-notice
@@ -256,6 +256,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds against the source or the disassembled code and the checks at the block: the signed path recovers with ECDSA and compares with the stated stored key or role, no ERC-1271 path exists, and the stated party can replace the key or upgrade as the calls show; candidates keep their open questions; no other card covers this address."
   claims: "6295411541f030b81bf4f66efbf19a2d1c7ecaeb48fbe8105c5f84e08e5fd73b"
+- who: "skylenet:T-01a2be8d-b1cb-7612-86fb-45628262da92, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks match prover signature, claimed total, no pending rewards and live upgrade path."
+  claims: "b14d68358451f9b8875f344d5dcfa82ee6fe62bcc26b21acf15a1c74ad20963f"
 related: []
 ---
 

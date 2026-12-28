@@ -2,7 +2,7 @@
 id: contract-a1b3bd40-notary-quorum
 format: 2
 title: Two forged notary keys empty a bridge escrow that nobody can upgrade
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Two forged notary keys send every deposit anywhere, and nobody can change the contract to a safer check."
 category: quantum-exposure
@@ -124,7 +124,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2be8d-b1cb-7612-86fb-45628262da92, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks match 2-of-3 notaries, 50 USDC cap, test-key withdraw/rotate and refused real-key calls."
+  claims: "16faa14471bdd48064f761c2f7570c89169281bbb49d90b993d386b010d84057"
 related:
 - contract-a1b3bd40-rotate-signer-before-migrating
 - bridgeescrow-d29d3843-notary-quorum
