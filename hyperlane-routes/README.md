@@ -21,7 +21,7 @@ Each contract's module was read with `interchainSecurityModule()`, or the Mailbo
 followed through routing and aggregation modules for each chain in `domains()`, for a small and a large amount. The
 second search added 186 contracts that reach one of the 104 modules; 18 of them hold or pay out tokens.
 
-## Coins whose module nobody can switch
+## Coins that can't switch their own module
 
 Eleven coins of one launchpad (deployer `0x72b3288863ba7d39b329667baa4878a19d4db9f7`, `CoinDeployer`) take their module
 from their deployer, which can set it once and has. Three older ones (deployer `0xee3b825351e4c1ae629bccdce5253c91768a99f3`)
@@ -41,3 +41,9 @@ to Ethereum is on record for any of them at the block.
   `HyperlaneArbiter`, `SolverNetInbox`, `SolverNetOutbox`, `PulseFactory`): money they move in another contract isn't
   counted. `BridgeAdapter` `0x18585670` was read further: it releases tokens from a vault that is empty at the block, and
   its governance can switch the module.
+
+## Who can switch the coins' path
+
+For messages from Base, Robinhood Chain and the other chains of Hyperlane's default routing, the coins' path passes
+through routing contracts (`0x5777ee08`, `0x95606143`) that Hyperlane's Safe `0x562dfaac` owns, so that Safe can name
+another module. For Elysium the coins' own module, which has no owner, asks `0xb6f86563` directly, so nobody can.
