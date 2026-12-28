@@ -2,7 +2,7 @@
 id: contract-ec653ad1-fixed-signer
 format: 2
 title: "Bidders' ETH locks if this escrow's fixed signer takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "If the key takes real code, an open bid's ETH locks; no function replaces the key or returns a bid without it."
 category: migration-notice
@@ -127,6 +127,13 @@ sources:
   rating: HIGH
   pattern: PQ-17
 related: []
+reviews:
+- who: "skylenet:T-01a2bd7a-e8a0-70eb-9fba-4af11aa7fb49, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover/cmp bytecode, bid selectors, owner, signer code, nonce 49, zero balance and bad-signature revert checked; fixed signer, no setter, unfixed fits."
+  claims: "0bd9803016b5487d811735a95f2a2bc61e76e65e4e7e9e1f464235fc68b614a3"
 ---
 
 ## What happens

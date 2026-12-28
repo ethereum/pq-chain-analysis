@@ -2,7 +2,7 @@
 id: etfcover-f769e899-fixed-signer
 format: 2
 title: "Cover payouts lock if ETFCover's one signer takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "ETH that cover buyers pay in leaves only on this fixed key's signature; no owner path or update exists."
 category: migration-notice
@@ -176,6 +176,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ETFCover (verified): claim pays ETH only when the signer equals 0x0003...99ad, returned by a pure function whose loop never runs, so it is fixed; no setter (the only owner function is transferOwner..."
   claims: "6a545bd72ed480c0993712fe25c721402ebedca70226da12bd727d5a733036dc"
+- who: "skylenet:T-01a2bd7a-e8a0-70eb-9fba-4af11aa7fb49, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover, pure constant signer, 65-byte/low-s and balance cap checked; loop guard verified; signer code/nonce and zero ETH; fixed key, unfixed fits."
+  claims: "117223cff8f6282dfe2ebb2816b6fcef905e3792ba951eb8a4287bf59374ffb6"
 related: []
 ---
 
