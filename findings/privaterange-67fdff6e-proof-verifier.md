@@ -4,7 +4,7 @@ format: 2
 title: AZTEC PrivateRange validator accepts BN254 proofs a quantum computer could forge
 status: confirmed
 severity: LOW
-justification: "AZTEC's engine sends it no proofs; only the engine's owner can register it (setProof), and nobody's money waits for it."
+justification: "AZTEC's engine has never routed a proof to it, and only the engine's owner can register it (setProof)."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -92,6 +92,18 @@ checks:
   has: "require(validators[epoch][category][id] == address(0x0), \"existing proofs cannot be modified\");"
   says: "a proof type that once had a validator keeps it, so an empty one never had any"
   for: [justification, notes]
+- id: ace-owner-quorum
+  call: "0x19b8328f54017a6fa3a277209b7b6c5d2b50a4a2"
+  fn: "required()(uint256)"
+  is: 3
+  says: "the engine's owner is a multisig that needs three approvals"
+  for: [notes]
+- id: ace-owner-owners
+  call: "0x19b8328f54017a6fa3a277209b7b6c5d2b50a4a2"
+  fn: "getOwners()(address[])"
+  is: ["0x7fb9f93cc6614ddd76c893ec8b5310674ac3fc5f", "0x60bd35e6fe653511e79903dfd826e942a152b6cf", "0xd135b265b6c07bd7539bd56905bdb2cfbe332886", "0xfe80adaf1cf5bd2933206c5f5563bfc11bbd6779"]
+  says: "it has four owners"
+  for: [notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -120,9 +132,9 @@ This AZTEC validator checks private range proofs on notes with a BN254 pairing. 
 
 ### Mechanism
 
-The validator has no storage and calls only precompiles; its source has no owner and no setter, and it is not a proxy (no-proxy). The engine 0xb9bb0322 would send it proofs of type 66562, but names no validator for that type (ace-none). setProof is the engine owner's alone (register-owner, register-stranger).
+The validator has no storage and calls only precompiles; its source has no owner and no setter, and it is not a proxy (no-proxy). The engine 0xb9bb0322 would send it proofs of type 66562, but names no validator for that type (ace-none). setProof is the engine owner's alone (register-owner, register-stranger). That owner, 0x19b8328f, is a multisig of four ECDSA keys that needs three (ace-owner-quorum, ace-owner-owners). Whoever holds three of them can open this path; the wallet has no card of its own.
 
-Rated LOW (exposure rubric, step 3; the closed-path ruling on #5908, 2026-12-28). A guard shuts the path, only the engine's administration can lift it, and nobody is stranded: the engine never had a validator for this type (never-unset), so no note there waits for a range proof. Other deployments of the engine were not read. A contract that names this validator itself has its own card.
+Rated LOW (exposure rubric, step 3; the closed-path ruling on #5908, 2026-12-28). A guard shuts the path, only the engine's administration can lift it, and this engine strands nobody: it never had a validator for this type (never-unset), so no note there waits for a range proof. Other deployments of the engine were not read. A contract that names this validator itself has its own card.
 
 ### Checks
 
@@ -132,5 +144,7 @@ Rated LOW (exposure rubric, step 3; the closed-path ruling on #5908, 2026-12-28)
 
 - 2026-12-09: filed from issue #418 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
 - 2026-12-09: fifth reading for #850: it holds nothing and only its deployment ever reached it, so a forged range proof
-  takes nothing; the ACE-routing question is now a scope note; confirmed LOW.
+  takes nothing; the ACE-routing question is now a scope note; confirmed LOW. (Superseded on 2026-12-28: no check backs
+  what it held or who reached it, and neither decides the rating.)
 - 2026-12-28: reason line corrected (#5908): it had cited the balance and use. LOW kept under the closed-path ruling.
+- 2026-12-28: after the census's reading of #5963: the reason line says only what the checks show of this engine, and the notes name the engine's owner.
