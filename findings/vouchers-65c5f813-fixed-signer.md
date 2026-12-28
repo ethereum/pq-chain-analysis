@@ -43,7 +43,6 @@ checks:
   has: signer = signerRole;
   says: the signer is assigned in the constructor
   for:
-  - action
   - justification
   - what
   - action

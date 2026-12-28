@@ -76,7 +76,6 @@ checks:
   has: _admin = admin;
   says: the signer is written in the constructor
   for:
-  - action
   - justification
   - what
   - action

@@ -74,7 +74,6 @@ checks:
   has: presaleSigner = presaleSigner_;
   says: the constructor assigns presaleSigner
   for:
-  - action
   - justification
   - what
   - action
@@ -126,7 +125,6 @@ checks:
   has: function setLaunchAt(uint256 value) external onlyOwner {
   says: setLaunchAt carries the onlyOwner modifier
   for:
-  - action
   - what
   - action
 - id: minter
