@@ -206,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: allowlist mint 0x74143cbd compares ecrecover to signer stored in slot 0x10b (bytecode), no setter; supply 9025 = MAX_SUPPLY so mint reverts; proxy admin owner EOA can upgrade; signer no code; buyers lose, unfixed third-party"
   claims: "f83750240b893f821186fa28a416c8151c5a2ec992f33d10bd90c7f7545e8440"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: allowlist mint 0x74143cbd compares ecrecover to signer stored in slot 0x10b (bytecode), no setter; supply 9025 = MAX_SUPPLY so mint reverts; proxy admin owner EOA can upgrade; signer no code; buyers lose, unfixed third-party"
+  claims: "6dc7beac9d2dbb251a4b55a02ca332df966c1191ff96927d240f2220142f6446"
 related: []
 ---
 
