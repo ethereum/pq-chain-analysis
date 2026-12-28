@@ -1,26 +1,26 @@
 ---
-id: contract-ad5ed6c0-7702-own-key-only
+id: contract-e804eb63-7702-own-key-only
 format: 2
-title: "Account's claim-and-sweep logic stops if it takes that logic as real code"
+title: "Claim-and-sweep logic stops if its account takes the logic as real code"
 status: candidate
 severity: INFORMATIONAL
-justification: "Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead."
+justification: "Breaks only if an account takes this logic as real code; its holder can keep the EIP-7702 delegation instead."
 category: migration-notice
 pattern: PQ-20
 study:
 as_of: 2026-12-28
 block: 26726393
 contract:
-  address: "0xad5ed6c064ab7cc91eae43afd2e0b3a30e2fee11"
+  address: "0xe804eb63547ec966733c30cff0861a2016f6bf3b"
   name:
   project:
   label:
   code: bytecode
-  code_url: https://etherscan.io/address/0xad5ed6c064ab7cc91eae43afd2e0b3a30e2fee11#code
+  code_url: https://etherscan.io/address/0xe804eb63547ec966733c30cff0861a2016f6bf3b#code
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: "no"
   admin:
 value:
   usd: 0
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Keep the EIP-7702 delegation, or move to logic with another key, before this account takes real code."
+action: "Keep the EIP-7702 delegation, or move to logic with another key, before the account takes real code."
 evidence_level: bytecode
 checks:
 - id: deleg
@@ -101,12 +101,12 @@ related: []
 
 ## What happens
 
-This account runs logic through an EIP-7702 delegation that claims tokens for it and sends them on. Anyone can submit the call, but only with a signature that recovers to the account itself. If the account takes this logic as real code, that signature stops counting and what is there can't be moved.
+An account runs this logic through an EIP-7702 delegation; it claims tokens for it and sends them on. Anyone can submit the call, but only with a signature that recovers to the account itself. If the account takes this logic as real code, that signature stops counting and nothing can be moved.
 
 ## Evidence
 
 - The [logic](https://etherscan.io/address/0xe804eb63547ec966733c30cff0861a2016f6bf3b#code) compares the recovered signer with the account's own address. A changed signature is refused with "Unauthorized safe".
-- This [account](https://etherscan.io/address/0xad5ed6c064ab7cc91eae43afd2e0b3a30e2fee11) delegates to that logic and [used it](https://etherscan.io/tx/0x577f2ad9a1e1de3aa84c3847e12b9b28a21585e244f342c7cf5de7b5d148f51b) once.
+- The one [account](https://etherscan.io/address/0xad5ed6c064ab7cc91eae43afd2e0b3a30e2fee11) that delegates to this logic [used it](https://etherscan.io/tx/0x577f2ad9a1e1de3aa84c3847e12b9b28a21585e244f342c7cf5de7b5d148f51b) once.
 
 ## Reviewer notes
 
@@ -118,20 +118,15 @@ One account delegates to it. It holds no ETH.
 
 ### Checks
 
-- eth_getCode at block 26,726,393: 23 bytes (an EIP-7702 delegation to 0xe804eb63547ec966733c30cff0861a2016f6bf3b)
-- the delegate 0xe804eb63547ec966733c30cff0861a2016f6bf3b is not a proxy that runs the EIP-1967 slot: the code that runs is the delegate's, and the account's proxy slots are not read
+- eth_getCode at block 26,726,393: 1,678 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,726,393: no answer
-- Sourcify and Etherscan for 0xad5ed6c064ab7cc91eae43afd2e0b3a30e2fee11: not verified
 - Sourcify and Etherscan for 0xe804eb63547ec966733c30cff0861a2016f6bf3b: not verified
 - value at block 26,726,393: 0.00 ETH + 0 priced tokens = $0
-- Read from a disassembly of the logic: no SLOAD, and CALLER only in the metadata.
 - Accounts on the delegate: one, from every EIP-7702 authorization to it between blocks 26,680,000 and the block (Xatu).
-- Ruled out: the delegate's own address as the subject: nothing uses it as an account.
-- Read from a disassembly of the logic: no SLOAD, and CALLER only in the metadata.
-- Accounts on the delegate: one, from every EIP-7702 authorization to it between blocks 26,680,000 and the block (Xatu).
-- Ruled out: the delegate's own address as the subject: nothing uses it as an account.
 
 ### History
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726393.
-- 2026-12-28: #5973: filed as a candidate, from code created between blocks 26,720,600 and 26,726,393.
+- 2026-12-28: #5973, #6024: filed on the delegate, one card per delegate; it replaces the entry on the account that delegates to it.
