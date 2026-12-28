@@ -19,6 +19,7 @@ contract:
   admin: '0x5501ce099aef51b1ec5baf4177678fd9fe788b17'
 value:
   usd: 71
+  whose: mixed
   basis: held
 activity:
   txs_90d: 0
@@ -93,6 +94,7 @@ checks:
   is: 71100000
   says: the contract holds 71.1 USDT
   for:
+  - whose
   - notes
 - id: owner
   call: '0xeb46d489a5e0e75c79587b164f3ec396bf211989'

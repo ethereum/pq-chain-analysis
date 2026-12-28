@@ -25,7 +25,7 @@ contract:
   admin: '0x9ff68454dfe129322dea84266fd1cbba5e6334a1'
 value:
   usd: 31
-  whose: null
+  whose: operator
   basis: held
 activity:
   txs_90d: null
@@ -53,6 +53,7 @@ checks:
   has: (msg.sender == project.eightNap ||
   says: only the payees can call it
   for:
+  - whose
   - what
   - evidence-1
 - id: pay
@@ -64,6 +65,7 @@ checks:
   has: project.eightNap.transfer(eightNapBalance);
   says: the shares go out by transfer in the same call
   for:
+  - whose
   - what
   - evidence-1
   - justification

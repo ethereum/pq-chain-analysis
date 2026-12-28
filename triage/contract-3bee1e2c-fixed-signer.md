@@ -19,6 +19,7 @@ contract:
   admin: '0xa07ae4bdfa7ba8bc0e8a8525bcc768300a8970bb'
 value:
   usd: 6
+  whose: users
   basis: held
 activity:
   txs_90d: 0
@@ -91,6 +92,7 @@ checks:
   has: 61205e826020015183600001518361
   says: the refund sends what is left in the packet's token to the packet's creator
   for:
+  - whose
   - action
 - id: "who-sends"
   tx: "0xe938e6017ecfaf548fd8c8b916ea5313b298357a1d54c082469f52b360a9a187"

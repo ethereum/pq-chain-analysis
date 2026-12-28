@@ -18,6 +18,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 10
+  whose: mixed
   basis: held
 activity:
   txs_90d: 0
@@ -82,6 +83,7 @@ checks:
   is: LOOT
   says: that contract is the LOOT token
   for:
+  - whose
   - evidence-2
 - id: eoa
   code: '0x2362a7e92037b91636e4b6383b9c3fead6da9a96'
@@ -150,6 +152,7 @@ checks:
   is: 10000000
   says: the contract holds 10 USDT
   for:
+  - whose
   - notes
 - id: "who-sends"
   tx: "0xa7234043bf58ac6e319d8a2f61788754bffc03949ddef4f82ff4934c499d5de3"
