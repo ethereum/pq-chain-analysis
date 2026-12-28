@@ -2,7 +2,7 @@
 id: onestepproverhostio-e580c033-fault-proof-blob-opening
 format: 2
 title: Arbitrum-stack chain disputes can be won on a forged blob opening
-status: confirmed
+status: candidate
 severity: LOW
 justification: "The chain has stopped; one Safe ends the path with a setting, removing the poster, and withdrawals still settle."
 category: classical-exposure
@@ -191,19 +191,11 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-26
+- who: "parithosh:01a25a43-beea"
+  date: 2026-12-09
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: KZG word accepted at lines 199-237; chain 2911 stopped posting, nothing pending; the Safe's setIsBatchPoster passes, and I simulated a forced-in message asserted and confirmed without the poster: LOW"
-  claims: "5b38670959eaaaa154d42a7dea5a179ffc2a27c56daab2674509d0fc5c0d21de"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-26
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: KZG word accepted at lines 199-237; chain 2911 stopped posting, nothing pending; the Safe's setIsBatchPoster passes, and I simulated a forced-in message asserted and confirmed without the poster; the card says no node is shown to run: LOW"
-  claims: "d60c3b0db19a49a14acbb15e32699f7a5177849844efbcd3f829cec1f85a29dd"
+  verdict: reported
+reviews: []
 related: []
 ---
 
@@ -242,3 +234,4 @@ executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2)
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5394 (lead, 21:27: file the live copies), as a candidate, MEDIUM by the 19:48 ruling on #5409.
 - 2026-12-26: confirmed for #5490 by a second reader; MEDIUM to LOW: one setting ends the path on a stopped chain, run at the block.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our card onestepproverhostio-0003a96b-fault-proof-blob-opening claims this issue on the same code, before this card was filed (#5918).

@@ -2,7 +2,7 @@
 id: onestepproverhostio-856ea788-fault-proof-blob-opening
 format: 2
 title: Arbitrum-stack chain disputes can be won on a forged blob opening
-status: confirmed
+status: candidate
 severity: LOW
 justification: "The chain has stopped: its one admin can remove the batch poster, which ends the path, and withdrawals still settle."
 category: classical-exposure
@@ -273,19 +273,11 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
+- who: "parithosh:01a25796"
   date: 2026-12-25
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Both rollups walked, 2,617 calldata batches and no blob, guards re-read, the 0.0702 ETH release re-run. A poster key can add a blob; only an owner upgrade refuses blobs: MEDIUM."
-  claims: "9bb02d904cba7a301bf1123206b3c6d4a4c0f3e459b0254dc1d2f09aed7f6354"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: LOW holds: the owner contract's setIsBatchPoster call passes on both inboxes, and with no poster a forced message was asserted and confirmed on both rollups in simulation."
-  claims: "c81d38c65e65f7ba887baacbf33cb08797d0981a2fb2994cf6de8d568eb2aadc"
+  verdict: reported
+reviews: []
 related: []
 ---
 
@@ -311,10 +303,10 @@ Simulated on both rollups at the block: the owner removes the poster; a user's m
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 19,557 bytes
+- code: 19,557 bytes
 - no proxy slot set; no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - Sourcify for 0x856ea788977bc771e8ca87471baec507a0f54771: verified, name OneStepProverHostIo
-- value at block 26,700,000: this address holds $0. As escrow, a won dispute releases the first bridge's 0.0702 ETH ($110 at the block). The gateways of both rollups hold no tokens.
+- value: this address holds $0. As escrow, a won dispute releases the first bridge's 0.0702 ETH ($110 at the block). The gateways of both rollups hold no tokens.
 - Found from the challenge managers whose storage named this prover's entry, each walked at the block through osp(), proverHostIo(), resultReceiver() and the rollup's bridge; a rollup counts only when its bridge names it.
 - Each inbox's SequencerBatchDelivered logs from block 19,000,000: no blob batch, and no batch on any of them after block 23,797,991.
 - Rating: LOW (the lead's test for stopped chains, #209, 21:04, 2026-12-25): one administrator ends the blob path with one setting per rollup, and withdrawals still settle.
@@ -326,3 +318,4 @@ Simulated on both rollups at the block: the owner removes the poster; a user's m
 - 2026-12-25: #5428: confirmed by a second reader: all chains recounted. Valued as escrow (was 0, held), the release simulated, the poster named as a guard; LOW to MEDIUM: a blob path that only an upgrade closes.
 - 2026-12-25: #5428: MEDIUM to LOW by the lead's test for stopped chains (#209, 21:04). Guards corrected.
 - 2026-12-26: LOW kept (the owner, 2026-12-26).
+- 2026-12-28: our stamp removed (#5918).

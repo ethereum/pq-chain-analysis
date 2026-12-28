@@ -2,7 +2,7 @@
 id: wrappedether-66a503a1-dvn-escrow
 format: 2
 title: Native ETH adapter releases its escrow on forgeable DVN signatures
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Forged DVN signatures release the escrow; the delegate can switch DVNs once post-quantum ones exist.
 category: quantum-exposure
@@ -350,13 +350,11 @@ sources:
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-13
+- who: "parithosh:01a257b2-5f1e"
+  date: 2026-12-09
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Node reads settle peer 30326, receive lib 0xc02ab410 (no timeout lib), 5 required DVNs (quorums 1,2,1,2,1), 102.76 ETH held, 4 recent payouts; _credit pays from balance; path live"
-  claims: "0c78470e302581445e6b253eba6a257ee123ff2a400f66d047f929500426eea5"
+  verdict: reported
+reviews: []
 related:
 - dvn-06559ee3-dvn-ecdsa-signers
 - dvn-38027580-dvn-ecdsa-signers
@@ -399,3 +397,4 @@ Who can change it: the owner (setPeer, setDelegate) and the EndpointV2 delegate 
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment written for issue #2291; proposed MEDIUM.
 - 2026-12-13: second reading for #2331: every guard on the release path read at the block; the path is live; MEDIUM kept, as for the other DVN escrow cards.
+- 2026-12-28: a candidate again, our stamp removed (#5918).
