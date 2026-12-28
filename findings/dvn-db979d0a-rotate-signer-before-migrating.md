@@ -1,20 +1,20 @@
 ---
-id: dvn-f4064220-rotate-signer-before-migrating
+id: dvn-db979d0a-rotate-signer-before-migrating
 format: 2
 title: "Tokens on their way to Ethereum lock if this LayerZero verifier's keys take code"
-status: candidate
+status: confirmed
 severity: HIGH
-justification: "If two of its signers take real code, messages to Ethereum lock until each application's owner switches verifier."
+justification: "If one of its signers takes real code, messages to Ethereum lock until each application's owner switches verifier."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
 contract:
-  address: '0xf4064220871e3b94ca6ab3b0cee8e29178bf47de'
+  address: '0xdb979d0a36af0525afa60fc265b1525505c55d79'
   name: DVN
   code: verified
-  code_url: https://etherscan.io/address/0xf4064220871e3b94ca6ab3b0cee8e29178bf47de#code
+  code_url: https://etherscan.io/address/0xdb979d0a36af0525afa60fc265b1525505c55d79#code
   copies: 1
   upgradeable: 'no'
 value:
@@ -27,7 +27,7 @@ action: "Swap each signer key through execute with setSigner before that signer'
 evidence_level: source
 checks:
 - id: ecdsa
-  source: '0xf4064220871e3b94ca6ab3b0cee8e29178bf47de'
+  source: '0xdb979d0a36af0525afa60fc265b1525505c55d79'
   file: contracts/uln/dvn/MultiSig.sol
   line: 104
   has: (address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);
@@ -37,7 +37,7 @@ checks:
   - justification
   - what
 - id: committee
-  source: '0xf4064220871e3b94ca6ab3b0cee8e29178bf47de'
+  source: '0xdb979d0a36af0525afa60fc265b1525505c55d79'
   file: contracts/uln/dvn/MultiSig.sol
   line: 108
   has: if (!isSigner(currentSigner)) return (false, Errors.SignerNotInCommittee);
@@ -45,7 +45,7 @@ checks:
   for:
   - what
 - id: len
-  source: '0xf4064220871e3b94ca6ab3b0cee8e29178bf47de'
+  source: '0xdb979d0a36af0525afa60fc265b1525505c55d79'
   file: contracts/uln/dvn/MultiSig.sol
   line: 94
   has: if (_signatures.length != uint256(quorum) * 65) {
@@ -53,7 +53,7 @@ checks:
   for:
   - what
 - id: exec
-  source: '0xf4064220871e3b94ca6ab3b0cee8e29178bf47de'
+  source: '0xdb979d0a36af0525afa60fc265b1525505c55d79'
   file: contracts/uln/dvn/DVN.sol
   lines:
   - 176
@@ -66,7 +66,7 @@ checks:
   - justification
   - what
 - id: rotate
-  source: '0xf4064220871e3b94ca6ab3b0cee8e29178bf47de'
+  source: '0xdb979d0a36af0525afa60fc265b1525505c55d79'
   file: contracts/uln/dvn/DVN.sol
   line: 104
   has: function setSigner(address _signer, bool _active) external onlySelf {
@@ -77,7 +77,7 @@ checks:
   - justification
   - what
 - id: qca
-  source: '0xf4064220871e3b94ca6ab3b0cee8e29178bf47de'
+  source: '0xdb979d0a36af0525afa60fc265b1525505c55d79'
   file: contracts/uln/dvn/DVN.sol
   lines:
   - 137
@@ -89,23 +89,23 @@ checks:
   - justification
   - what
 - id: quorum
-  call: '0xf4064220871e3b94ca6ab3b0cee8e29178bf47de'
+  call: '0xdb979d0a36af0525afa60fc265b1525505c55d79'
   fn: quorum()(uint64)
-  is: '1'
-  says: quorum 1
+  is: '3'
+  says: quorum 3
   for:
   - justification
   - what
 - id: size
-  call: '0xf4064220871e3b94ca6ab3b0cee8e29178bf47de'
+  call: '0xdb979d0a36af0525afa60fc265b1525505c55d79'
   fn: signerSize()(uint256)
-  is: '2'
-  says: 2 signers
+  is: '3'
+  says: 3 signers
   for:
   - justification
   - what
 - id: paused
-  call: '0xf4064220871e3b94ca6ab3b0cee8e29178bf47de'
+  call: '0xdb979d0a36af0525afa60fc265b1525505c55d79'
   fn: paused()(bool)
   is: 'false'
   says: not paused
@@ -115,42 +115,59 @@ checks:
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0xf4064220871e3b94ca6ab3b0cee8e29178bf47de'
+  - '0xdb979d0a36af0525afa60fc265b1525505c55d79'
   is: '0'
   says: the DVN holds no ETH
   for:
   - notes
 - id: is0
-  call: '0xf4064220871e3b94ca6ab3b0cee8e29178bf47de'
+  call: '0xdb979d0a36af0525afa60fc265b1525505c55d79'
   fn: isSigner(address)(bool)
   args:
-  - '0x598ca3934788fdf2e8dc31a749a45609c54e64f7'
+  - '0x238fc6e3ffa0615925c96b23633f446881978ab5'
   is: 'true'
-  says: 0x598c...64f7 is a signer
+  says: 0x238f...8ab5 is a signer
   for:
   - justification
   - what
 - id: code0
-  code: '0x598ca3934788fdf2e8dc31a749a45609c54e64f7'
+  code: '0x238fc6e3ffa0615925c96b23633f446881978ab5'
   is: empty
-  says: signer 0x598c...64f7 has no code
+  says: signer 0x238f...8ab5 has no code
   for:
   - justification
   - what
 - id: is1
-  call: '0xf4064220871e3b94ca6ab3b0cee8e29178bf47de'
+  call: '0xdb979d0a36af0525afa60fc265b1525505c55d79'
   fn: isSigner(address)(bool)
   args:
-  - '0x86f0f839417da25586832187967fb830b9bc1d75'
+  - '0x9b16cf4574c8e1084a3b38c9d8da3631bb200190'
   is: 'true'
-  says: 0x86f0...1d75 is a signer
+  says: 0x9b16...0190 is a signer
   for:
   - justification
   - what
 - id: code1
-  code: '0x86f0f839417da25586832187967fb830b9bc1d75'
+  code: '0x9b16cf4574c8e1084a3b38c9d8da3631bb200190'
   is: empty
-  says: signer 0x86f0...1d75 has no code
+  says: signer 0x9b16...0190 has no code
+  for:
+  - justification
+  - what
+- id: is2
+  call: '0xdb979d0a36af0525afa60fc265b1525505c55d79'
+  fn: isSigner(address)(bool)
+  args:
+  - '0x03429038953855beec609022284894049746c164'
+  is: 'true'
+  says: 0x0342...c164 is a signer
+  for:
+  - justification
+  - what
+- id: code2
+  code: '0x03429038953855beec609022284894049746c164'
+  is: empty
+  says: signer 0x0342...c164 has no code
   for:
   - justification
   - what
@@ -172,7 +189,7 @@ checks:
   for: [what, evidence-3, notes]
 - id: app-switch
   call: "0x1a44076050125825900e736c501f859c50fe728c"
-  data: "0x6dbd9f900000000000000000000000002bfbe071d928877f5586759d5388a8b96388af13000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000020000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11000000000000000000000000db979d0a36af0525afa60fc265b1525505c55d790000000000000000000000000000000000000000000000000000000000000000"
+  data: "0x6dbd9f900000000000000000000000002bfbe071d928877f5586759d5388a8b96388af13000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000020000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11000000000000000000000000f4064220871e3b94ca6ab3b0cee8e29178bf47de0000000000000000000000000000000000000000000000000000000000000000"
   from: "0x7794de82aa21ce22863102fb07e319daf85dd1c5"
   is: "0x"
   at: 26726400
@@ -180,7 +197,7 @@ checks:
   for: [what, justification, evidence-3, notes]
 - id: app-switch-other
   call: "0x1a44076050125825900e736c501f859c50fe728c"
-  data: "0x6dbd9f900000000000000000000000002bfbe071d928877f5586759d5388a8b96388af13000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000020000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11000000000000000000000000db979d0a36af0525afa60fc265b1525505c55d790000000000000000000000000000000000000000000000000000000000000000"
+  data: "0x6dbd9f900000000000000000000000002bfbe071d928877f5586759d5388a8b96388af13000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000075960000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000020000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11000000000000000000000000f4064220871e3b94ca6ab3b0cee8e29178bf47de0000000000000000000000000000000000000000000000000000000000000000"
   from: "0x7777777777777777777777777777777777777713"
   reverts: true
   at: 26726400
@@ -212,7 +229,7 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: r-f4064220, the row's refuter
+- who: r-db979d0a, the row's refuter
   date: 2026-12-02
   by: ai-assisted
   verdict: confirmed
@@ -223,21 +240,27 @@ reviews:
   verdict: confirmed
   rating: INFORMATIONAL
   note: 're-rated: LayerZero DVN signers must be rotated before their accounts take real code. This LayerZero DVN
-    runs a call only when an admin sends it with the signature of one of its 2 signers, recovered with ECDSA and
-    matched to its signer set. It stops verifying once all 2 of its signers move to real code (an EIP-7702 delegation
+    runs a call only when an admin sends it with 3 of its 3 signers'' signatures, recovered with ECDSA and matched
+    to its signer set. It stops verifying once any one of its 3 signers moves to real code (an EIP-7702 delegation
     keeps working); a quorum can swap a signer first. Replace a signer key through execute with setSigner before
     that signer''s account takes real code. INFORMATIONAL PQ-17 (candidate), re-rated from the old unrated entry.
     Refuter agreed.'
+- who: "skylenet:T-01a2be8d-bbca-72cb-851c-b4f498b01d16, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 /home/user/workspace/.amp/in/orb-backup/pq_reader.py {prompt} {folder}: Claims match checks: quorum 3 of 3, three signers with no code, setSigner only through quorum execute, PG9 requires it and its plain delegate can switch."
+  claims: "aa0a39fdea77507f186cb60add702190a171a5a6d8209853d2e85e68273bfaee"
 related: []
 ---
 
 ## What happens
 
-Applications on LayerZero that require this verifier get a message, or tokens sent to Ethereum, only after it attests. It attests only with ECDSA signatures from one of its two signers. If both take real code, those tokens wait until the application's owner names another verifier.
+Applications on LayerZero that require this verifier get a message, or tokens sent to Ethereum, only after it attests. It attests only with ECDSA signatures from all three signers. If one of them takes real code, those tokens wait until the application's owner names another verifier.
 
 ## Evidence
 
-- [verifySignatures and execute](https://etherscan.io/address/0xf4064220871e3b94ca6ab3b0cee8e29178bf47de#code) recover each signature with ECDSA; setSigner runs only through execute.
+- [verifySignatures and execute](https://etherscan.io/address/0xdb979d0a36af0525afa60fc265b1525505c55d79#code) recover each signature with ECDSA; setSigner runs only through execute.
 - LayerZero's [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#code) takes a message as verified only when every required verifier has attested.
 - [PG9](https://etherscan.io/address/0x2bfbe071d928877f5586759d5388a8b96388af13) is one application that requires it; its delegate, [a plain account](https://etherscan.io/address/0x7794de82aa21ce22863102fb07e319daf85dd1c5), can name another verifier.
 
@@ -245,11 +268,11 @@ Applications on LayerZero that require this verifier get a message, or tokens se
 
 ### Mechanism
 
-execute (admin role) hashes each call and checks verifySignatures: exactly quorum (1) 65-byte signatures, each recovered with ECDSA.tryRecover, ascending, and in the signer set (2 signers at the block). setSigner and setQuorum are onlySelf, so a key change needs a signed execute. quorumChangeAdmin grants the admin role on quorum signatures alone, so the signers do not depend on a live admin. Once 2 signer(s) have real code no quorum can sign, rotation included, and only a new deployment helps. The DVN is not paused and holds no ETH (its tokens were not read); the money at stake sits in the OApps that require it. Signers at the block: 0x598c...64f7, 0x86f0...1d75, none with code.
+execute (admin role) hashes each call and checks verifySignatures: exactly quorum (3) 65-byte signatures, each recovered with ECDSA.tryRecover, ascending, and in the signer set (3 signers at the block). setSigner and setQuorum are onlySelf, so a key change needs a signed execute. quorumChangeAdmin grants the admin role on quorum signatures alone, so the signers do not depend on a live admin. Once 1 signer(s) have real code no quorum can sign, rotation included, and only a new deployment helps. The DVN is not paused and holds no ETH (its tokens were not read); the money at stake sits in the OApps that require it. Signers at the block: 0x238f...8ab5, 0x9b16...0190, 0x0342...c164, none with code.
 
 ### Checks
 
-- Readers (check `readers`): at block 26,726,400, 13 applications need this verifier on an open route. 13 have an owner or delegate, not zero, who can name another. Rated by them: HIGH (the census on #6053).
+- Readers (check `readers`): at block 26,726,400, 9 applications need this verifier on an open route. 9 have an owner or delegate, not zero, who can name another. Rated by them: HIGH (the census on #6053).
 - Who can switch: for the application in the Evidence, its delegate, a plain account (0x7794de82) that has sent transactions. A call from it passes; a stranger's is refused.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path for a signer with code: verifySignatures only recovers with ECDSA.
