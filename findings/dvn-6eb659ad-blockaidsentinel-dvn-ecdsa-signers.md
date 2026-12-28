@@ -1,7 +1,7 @@
 ---
 id: dvn-6eb659ad-blockaidsentinel-dvn-ecdsa-signers
 format: 2
-title: Blockaid's bridge sentinel DVN confirms messages on two forgeable ECDSA keys
+title: "LayerZero verifier confirms messages on two ECDSA keys that can be forged"
 status: confirmed
 severity: MEDIUM
 justification: "Two forged keys approve any message; its users can drop it, but no post-quantum verifier exists to switch to."
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Deploy a verifier that checks post-quantum signatures before applications with funds rely on this one."
+action: "Deploy a verifier that checks post-quantum signatures, and have the applications that use this one switch to it."
 evidence_level: onchain
 checks:
 - id: ecdsa
@@ -172,6 +172,36 @@ checks:
   has: "count++;"
   says: "a received message raises the count"
   for: [what, notes]
+- id: signer-1
+  call: "0x6eb659ad218d42917e9184e9e562e5970651fcc9"
+  fn: "isSigner(address)(bool)"
+  args: ["0x10ac43df4d118c283dd1fdd06224b39952aadf71"]
+  is: true
+  says: "one of the two signers"
+  for: [what, notes]
+- id: signer-2
+  call: "0x6eb659ad218d42917e9184e9e562e5970651fcc9"
+  fn: "isSigner(address)(bool)"
+  args: ["0xbce7e3c5a26aae32570ec8fdff5293d03df1546d"]
+  is: true
+  says: "the other signer"
+  for: [what, notes]
+- id: signer-1-nonce
+  nonce: "0x10ac43df4d118c283dd1fdd06224b39952aadf71"
+  is: 0
+  says: "that account has sent no transaction by the block"
+  for: [notes]
+- id: signer-2-nonce
+  nonce: "0xbce7e3c5a26aae32570ec8fdff5293d03df1546d"
+  is: 0
+  says: "nor has that one"
+  for: [notes]
+- id: config-30101
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa90000000000000000000000000258782692f1985e7daaf8ab5602034cfca26c900000000000000000000000000000000000000000000000000000000000007595"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000006eb659ad218d42917e9184e9e562e5970651fcc90000000000000000000000000000000000000000000000000000000000000000"
+  says: "the message counter's configuration for endpoint 30101 (Ethereum itself) requires the same two verifiers"
+  for: [notes]
 sources:
 - who: "skylenet"
   date: 2026-12-25
@@ -195,12 +225,12 @@ related: []
 
 ## What happens
 
-This LayerZero verifier approves messages when its two ECDSA signers sign. Only one application requires it: a message counter with no token, which needs LayerZero Labs too. An attacker who forges both verifiers can only add false counts there. Nothing can be taken through it today.
+This LayerZero verifier approves messages when its two ECDSA signers sign. A message counter requires it together with LayerZero Labs' verifier. A quantum attacker who recovers both keys can approve a false message in this verifier's name, for any application that relies on it.
 
 ## Evidence
 
 - [verifySignatures](https://etherscan.io/address/0x6eb659ad218d42917e9184e9e562e5970651fcc9#code) recovers two signatures with ECDSA and requires each signer to be in the stored set.
-- [The message counter](https://etherscan.io/address/0x0258782692f1985e7daaf8ab5602034cfca26c90) is the only application that requires it, together with LayerZero Labs.
+- [The message counter](https://etherscan.io/address/0x0258782692f1985e7daaf8ab5602034cfca26c90) requires it for messages from endpoint 30110, together with one other verifier.
 - [The counter's owner](https://etherscan.io/address/0x39f86ecef62c5bce23428d6b7c7050d9ecb0e346) can drop this verifier with one setConfig call.
 
 ## Reviewer notes
@@ -216,14 +246,14 @@ commitVerification passes the payload hash to the endpoint once the receiver's c
 quorum signatures, then grants ADMIN_ROLE to the address in callData. setSigner/setQuorum are onlySelf, reached only via execute.
 At the block: quorum 2, signerSize 2.
 
-LayerZero's registry calls it Blockaid Bridge Sentinel. OmniCounter (0x02587826) requires it and LayerZero Labs (0x589dedbd) from Arbitrum (30110) and from Ethereum itself (30101). The signers, 0x10ac43df and 0xbce7e3c5, have signed nothing on Ethereum yet: no execute call reached this verifier and neither account has sent a transaction. Rated MEDIUM (exposure rubric, step 3; the census ruling on #5863, 2026-12-27): a verifier is rated by design, since any application can require it with one setting. The counter's owner can drop it by a setter call, but there is no post-quantum verifier to switch to yet.
+OmniCounter (0x02587826) requires it and LayerZero Labs (0x589dedbd) for endpoints 30110 (config-0258) and 30101 (config-30101). The signers are 0x10ac43df and 0xbce7e3c5; neither has sent a transaction by the block. Rated MEDIUM (exposure rubric, step 3; the census ruling on #5863, 2026-12-27): a verifier is rated by design, since any application can require it with one setting. The counter's owner can drop it by a setter call, but there is no post-quantum verifier to switch to yet.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,700,000; not a proxy, no upgrade selectors.
 - Ruled out: another signature scheme: verifySignatures only recovers with ECDSA.tryRecover; a signer with code
   never counts.
-- Applications found from the UlnConfigSet and DefaultUlnConfigsSet events of LayerZero's receive libraries, then re-read at the block; no default configuration names this verifier.
+- Applications found from the UlnConfigSet and DefaultUlnConfigsSet events of LayerZero's receive libraries, then re-read at the block.
 
 ### History
 
