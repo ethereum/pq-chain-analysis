@@ -2,7 +2,7 @@
 id: contract-a19c2f82-dvn-signer-key
 format: 2
 title: "LayerZero verifier no application lists rests on one forgeable key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "An application can require this verifier with one setting, and no post-quantum verifier exists yet to choose instead."
 category: quantum-exposure
@@ -158,7 +158,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM by design holds: an unused verifier fixed only by an application's setting, with nothing post-quantum to switch to; the no-application search is named in the notes; every part has a check."
+  claims: "670a8691922eb18d90231381db16e824b2d58659ac0a46e9c9ad292461c4ddfd"
 related: []
 ---
 

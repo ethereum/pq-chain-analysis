@@ -93,7 +93,7 @@ checks:
   says: "the route 0x07c747b0 holds 0.0380 ETH"
   for: [what, justification, notes]
 - id: routes-list
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2db14b0870295c73f61f97aeb92b7c954305eadd/hyperlane-routes/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
   says: "the contracts that reach this module, what they pay out, and who can switch each"
   for: [what, justification, notes]
 - id: route-switch
@@ -198,7 +198,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes messages from Robinhood Chain only when three of its four fixed validators sign. 16 contracts holding or paying out users' tokens rely on it. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
+This Hyperlane module passes messages from Robinhood Chain only when three of its four fixed validators sign. 16 token routes rely on it alone. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
@@ -215,7 +215,7 @@ threshold from the clone's own code, so they cannot change, and it has no owner.
 threshold signatures with ECDSA.recover and requires them in validator order; there is no ERC-1271 path. Under
 EIP-8151 a validator with real code is not recovered, so once fewer than the threshold remain, nothing verifies. Amended text: any account can deliver a message through the Mailbox (Mailbox.sol line 13115), and a relayer does. The recipient loses the message, not the validator, and neither can run the validator's own code to vouch; no function replaces a validator: unfixed third-party (patterns.md PQ-17).
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 20 reach this module. 16 of them hold or pay out tokens and can't pass a message once these validators are gone. For 5 of them, the contract's owner can change its module (5 by a setting of the owner's). For the other 11, coins that can't change their module, Hyperlane's own Safe 0x562dfaac can: it owns the default routing the message passes through (0x10926daa, 0x2446b94d, 0x2d563ac4, 0x35669c24, 0x43461e17, 0x4ec37b68, 0x562569b7, 0x5a83ee23, 0x6f83ad17, 0x9df99d25, 0xb364b9a9). 1 more with tokens can still pass one through a module with other validators. The other 3 hold no tokens; one of them has no switch of its own. Rated HIGH by most of them (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 20 reach this module. 16 are token routes that can't pass a message once these validators are gone, counted by design, empty or not. Each can get another module: 2 by a setting of the owner's, 14 only by Hyperlane's own Safe 0x562dfaac, which owns the default routing the message passes through. 3 more rely on it alone and are other kinds of contract: 1 by a setting of the owner's, 2 only by Hyperlane's own Safe 0x562dfaac, which owns the default routing the message passes through. 1 can still pass a message through a module with other validators. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
 
 ### Checks
 
@@ -232,3 +232,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-10: judged from the verified implementation, as the registry's card for the Base ISM 0x5bdfda33 (task #561).
 - 2026-12-24: moved back from fixed/ with unfixed third-party: the recipient of a message cannot make a validator vouch, and no direct call replaces one (#4920).
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
