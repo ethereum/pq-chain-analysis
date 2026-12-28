@@ -232,6 +232,14 @@ checks:
   reverts_with: "caller is not the owner"
   says: "another account cannot"
   for: [notes]
+- id: "project"
+  source: "0x100dcb8b78c608d148cb207ac3875935dfe6abdc"
+  file: Peggy.sol
+  line: 1549
+  has: "function sendToInjective("
+  says: "users deposit to Injective with sendToInjective: the verified source names the chain it serves"
+  for:
+  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
