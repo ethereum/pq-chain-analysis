@@ -34,6 +34,12 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before its validator moves to real code."
 evidence_level: source
 checks:
+- id: actor
+  code: '0xb3a776bfc1ba98ec9255e091aafe3aeb76d48c6b'
+  is: empty
+  at: 26700000
+  says: "the account that can make this change is a plain key"
+  for: [justification, action, notes]
 - id: path-route-ism
   call: "0xd13d97c537620ed5762343b78534c7581ed3a2fc"
   data: "0xde523cf3"
@@ -233,3 +239,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: second reading: routes named at block 26,690,000; confirmed.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by who can switch the contracts that rely on it (the census on #6118), and moved to triage/ as a candidate, without its old reviews.
+- 2026-12-28: checks show who acts for the owner that can switch the module (#5805, step 7).

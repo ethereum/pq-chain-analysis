@@ -25,6 +25,20 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: actor-threshold
+  call: '0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b'
+  fn: getThreshold()(uint256)
+  is: '1'
+  at: 26700000
+  says: "the account that can make this change is a Safe that acts on 1 of its owners' approvals"
+  for: [justification, action, notes]
+- id: actor-owners
+  call: '0xdbf7e43f1dbde40a67d80658ed4d53b809b5d43b'
+  fn: getOwners()(address[])
+  is: ["0x9c44e853894b16733e21745745b2c05df99afb78", "0x8a5a84a048f14fd8793c97b6005a2e9b54af5716", "0x91e659ab0e4eaec222be7c39f983214b92115771"]
+  at: 26700000
+  says: "the Safe has 3 owners"
+  for: [justification, action, notes]
 - id: path-route-ism
   call: "0x7baa6eb519879fbfd69a54e66b364caa00ba114f"
   data: "0xde523cf3"
@@ -387,3 +401,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
 - 2026-12-26: it was called dormant, but two contracts reach it through a module of their own (#5330). The rating stays.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by who can switch the contracts that rely on it (the census on #6118), and moved to triage/ as a candidate, without its old reviews.
+- 2026-12-28: checks show who acts for the owner that can switch the module (#5805, step 7).

@@ -191,11 +191,11 @@ sources:
   verdict: reported
 related: []
 reviews:
-- who: "skylenet:T-01a2bdbf-3570-7270-af83-b1cc2c0808c3, DeepSeek"
+- who: "CPerezz:census-01a28342-StampE, Claude"
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The MetaProxy fixes 4 validators and threshold 3; verify uses ECDSA.recover (no owner, setter or ERC-1271); the delivered message passes and an altered one reverts."
+  note: "tools/verify_card.py, another model, from --prepare: Record 95092dd lists 2 readers, neither a token route: a gateway (no transfer code, 0 tokens) and a TestRecipient, both switchable by a live account (nonce 205); search named; INFORMATIONAL holds."
   claims: "fc9cd4a2ae229efb382875cd70f947f9dbdd30f0b4619f50452bdf38a2785d0a"
 ---
 

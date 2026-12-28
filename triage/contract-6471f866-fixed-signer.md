@@ -34,6 +34,20 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: actor-threshold
+  call: '0x400e7d720785d2d18c32e65db7133708d2e650a1'
+  fn: getThreshold()(uint256)
+  is: '2'
+  at: 26700000
+  says: "the account that can make this change is a Safe that acts on 2 of its owners' approvals"
+  for: [justification, action, notes]
+- id: actor-owners
+  call: '0x400e7d720785d2d18c32e65db7133708d2e650a1'
+  fn: getOwners()(address[])
+  is: ["0xe8464c60b518e86091a10f9a6c4dd7a5a1c21dbd", "0x1f85aefff38a3f84c563b848fff08c11fd19b16f", "0x930c6193ce6654257b7f8eff613137b077c62d2c"]
+  at: 26700000
+  says: "the Safe has 3 owners"
+  for: [justification, action, notes]
 - id: path-route-ism
   call: "0x2a1a585ee56afab42ca3b92ed136657638949afe"
   data: "0xde523cf3"
@@ -195,3 +209,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-10: judged from the verified implementation, as the registry's card for the Base ISM 0x5bdfda33 (task #561).
 - 2026-12-24: moved back from fixed/ with unfixed third-party: the recipient of a message cannot make a validator vouch, and no direct call replaces one (#4920).
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by who can switch the contracts that rely on it (the census on #6118), and moved to triage/ as a candidate, without its old reviews.
+- 2026-12-28: checks show who acts for the owner that can switch the module (#5805, step 7).
