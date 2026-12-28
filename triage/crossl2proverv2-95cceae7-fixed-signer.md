@@ -269,6 +269,27 @@ checks:
   - what
   - justification
   - notes
+- id: event-view
+  source: '0x95cceae71605c5d97a0ac0ea13013b058729d075'
+  file: CrossL2ProverV2.sol
+  lines: [1463, 1465]
+  has: "function validateEvent(bytes calldata proof)\n        external\n        view"
+  says: "validateEvent changes no state, so no counter can use it up"
+  for: [notes]
+- id: sol-view
+  source: '0x95cceae71605c5d97a0ac0ea13013b058729d075'
+  file: CrossL2ProverV2.sol
+  lines: [1529, 1531]
+  has: "function validateSolLogs(bytes calldata proof)\n        external\n        view"
+  says: "neither does validateSolLogs, the other signed function"
+  for: [notes]
+- id: client-type
+  source: '0x95cceae71605c5d97a0ac0ea13013b058729d075'
+  file: CrossL2ProverV2.sol
+  line: 1422
+  has: "clientType = clientType_;"
+  says: "the stored value they use is written in the constructor"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -301,7 +322,8 @@ Who reads it. Search: every contract's code and storage changes to block 26,700,
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-18, recovering 0x4632…6209; 18,802 transactions called the address in the 90 days before the block.
+- The signed functions can still run: validateEvent and validateSolLogs only read. Beside the signature they test that the proof matches the signed root. The one stored value they use, clientType, is written at deployment, and the contract has no flag, window, cap, pause or owner.
+- The contract last recovered a signature on record on 2026-11-18, recovering 0x4632…6209; 18,802 transactions called the address in the 90 days before the block.
 
 ### History
 
@@ -310,3 +332,4 @@ Who reads it. Search: every contract's code and storage changes to block 26,700,
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
 - 2026-12-28: #6070: its readers were searched and named; each gives its users their own exit.
 - 2026-12-28: #6108: re-rated from INFORMATIONAL to CRITICAL: a solver counts (the census), so five of its six readers lose; moved to triage/ without its old reviews.
+- 2026-12-28: read whether the signed functions can still run (#209).
