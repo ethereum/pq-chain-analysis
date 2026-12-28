@@ -239,6 +239,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setRoot recovers ECDSA only; the test-key root passes and one key fewer is refused, and the role checks show nothing can be taken through it"
   claims: "143938dd56c10a9969e9245ed0ba1a8ed18653a6ddbdd2b8d982c1c36d77ad74"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover/signed checks show ECDSA signers; take moves test LINK and take-refused does not; 0x117ec8ad's bypass at admin timelock 0x44835bbb revokes it, a stranger's reverts"
+  claims: "b8a1b527d062e79632c6d5a880470e7670777aecb3b62a94b6bab6395abb6c44"
 related: []
 ---
 
