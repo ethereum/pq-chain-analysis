@@ -114,11 +114,13 @@ candidate may leave fields empty and keep open questions: judge what it states.
    can"; "A fix" says the fix is made by the contract's own administration. Follow that administration through a
    timelock, Safe, registry or governance body to the actors who can make the change: a timelock's proposer and
    executor (role holders checked with hasRole or role logs), a Safe's threshold and owners, governance's executor.
-   For a Safe, check its guard and modules too: a call from the Safe's address alone does not show that its own
-   execution path allows the change. Check delays and other conditions on the path, and liveness where the card
-   relies on it. A key presumed live under AGENTS.md stays presumed live; executing multi-day governance is not
-   required. Reject as `unproven` when the card names only the body, with nobody shown acting through it, or lacks
-   a check that the named actor can make the change. This judges the actor claim, never the rating itself.
+   A call from a body's address alone does not show who can act through it or whether its own execution path allows
+   the change. For a Safe, check its guard and modules too. A real execTransaction with approvals supplied by state
+   override counts as an actor check, because it runs the Safe's own path and guard. Check delays and other
+   conditions on the path, and liveness where the card relies on it. A key presumed live under AGENTS.md stays
+   presumed live; executing multi-day governance is not required. Reject as `unproven` when the card names only
+   the body, shows only a call from its address, or lacks a check that the named actor can make the change. This
+   judges the actor claim, never the rating itself.
 Stop at the first false or unproven claim. To accept, every claim must be settled.
 
 ## Answer
