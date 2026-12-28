@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Approve a post-quantum account as the only relayer with setRelayerApproval, and keep the relayer check switched on."
+action: "Approve a post-quantum account as relayer with setRelayerApproval, remove both present ones, and keep the relayer check on."
 evidence_level: source
 checks:
 - id: program-key
@@ -231,6 +231,37 @@ checks:
   has: "function setCheckRelayer(bool _checkRelayer) external onlyGuardian {"
   says: "the relayer check is the guardian's to switch"
   for: [justification, notes]
+- id: relayer-2
+  call: "0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae"
+  fn: "approvedRelayers(address)(bool)"
+  args: ["0x3243552f3bcbce720db6f5ad0c1b7cd15458392d"]
+  is: true
+  says: "a second account is an approved relayer too"
+  for: [what, evidence-3, notes]
+- id: relayer-2-plain
+  code: "0x3243552f3bcbce720db6f5ad0c1b7cd15458392d"
+  is: "empty"
+  says: "it has no code"
+  for: [what, evidence-3, notes]
+- id: relayer-2-key
+  nonce: "0x3243552f3bcbce720db6f5ad0c1b7cd15458392d"
+  min: 2
+  says: "it has sent transactions, so its public key is known"
+  for: [what, notes]
+- id: remove-2
+  call: "0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae"
+  data: "0xf62ac70f0000000000000000000000003243552f3bcbce720db6f5ad0c1b7cd15458392d0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x8bf34d8df1ef0a8a7f27fc587202848e528018e6"
+  is: "0x"
+  says: "the guardian can take this second relayer out as well"
+  for: [justification, action, notes]
+- id: relayer-old
+  call: "0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae"
+  fn: "approvedRelayers(address)(bool)"
+  args: ["0x44eb418a966ff47f5af6f48aea6afde0bf193a8d"]
+  is: false
+  says: "the first relayer, 0x44eb418a, is no longer approved"
+  for: [notes]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-09
@@ -255,15 +286,15 @@ This contract records Celestia data roots when an SP1 proof shows that Celestia'
 
 - [commitHeaderRange](https://etherscan.io/address/0x46ebfc399d3913bb9b99e73675722417f9c5d416#code) records a header range when a proof of the pinned program verifies.
 - The [program](https://github.com/succinctlabs/sp1-blobstream/blob/32bfa21071cd20675f90472745ea2ae982ca3fb1/primitives/src/lib.rs#L11-L20) checks validator votes with tendermint's verifier, which uses [Ed25519](https://github.com/cometbft/tendermint-rs/blob/c7025490235ccfae3757a543607baf2d1109123a/tendermint/src/crypto/default/signature.rs#L8-L20).
-- The [guardian](https://etherscan.io/address/0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae#readProxyContract) is a Safe that names the relayers. The relayer check is on, and the approved relayer is a plain account.
+- The [guardian](https://etherscan.io/address/0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae#readProxyContract) is a Safe that names the relayers. The relayer check is on, and both approved relayers are plain accounts.
 
 ## Reviewer notes
 
 ### Mechanism
 
-commitHeaderRange (line 160) verifies an SP1 proof against blobstreamProgramVkey and stores a data commitment for the range. The program's get_header_update_verdict runs tendermint-light-client-verifier's ProdVerifier, whose voting-power check verifies every vote with ed25519_consensus. Celestia validators' Ed25519 keys are public. With their private keys a forger signs headers of its choosing and the proof of them is honest. A post-quantum proof system would not stop it. But only an approved relayer can submit it: the relayer check is on (gate-on, gate-refuses), and the approved relayer 0x9c0b0dbb is a plain account whose key can be forged too.
+commitHeaderRange (line 160) verifies an SP1 proof against blobstreamProgramVkey and stores a data commitment for the range. The program's get_header_update_verdict runs tendermint-light-client-verifier's ProdVerifier, whose voting-power check verifies every vote with ed25519_consensus. Celestia validators' Ed25519 keys are public. With their private keys a forger signs headers of its choosing and the proof of them is honest. A post-quantum proof system would not stop it. But only an approved relayer can submit it: the relayer check is on (gate-on, gate-refuses), and the two approved relayers, 0x9c0b0dbb and 0x3243552f, are plain accounts whose keys can be forged too.
 
-Rated LOW (exposure rubric, step 3; census on #5908, 2026-12-28, and the rule on #209 that a setting can name an account). The guardian Safe 0x8bf34d8d can approve a post-quantum account and remove the present relayer (approve, remove). Forged votes then have no way in, and honest headers still arrive. No other function records a header without the guardian (entry-commit, entry-genesis), and only the guardian can switch the check off (gate-setter, gate-off-stranger). The same Safe holds the timelock role, which upgrades the proxy. Freezing the contract is no fix: it closes it for its readers.
+Rated LOW (exposure rubric, step 3; census on #5908, 2026-12-28, and the rule on #209 that a setting can name an account). The guardian Safe 0x8bf34d8d can approve a post-quantum account and remove both present relayers (approve, remove, remove-2). Forged votes then have no way in, and honest headers can still be brought in. No other account is left approved (all setRelayerApproval calls in the traces, a reading). No other function records a header without the guardian (entry-commit, entry-genesis), and only the guardian can switch the check off (gate-setter, gate-off-stranger). The same Safe holds the timelock role, which upgrades the proxy. Freezing the contract is no fix: it closes it for its readers.
 
 ### Checks
 
@@ -272,7 +303,6 @@ Rated LOW (exposure rubric, step 3; census on #5908, 2026-12-28, and the rule on
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,588,000: no answer
 - Sourcify/Blockscout for 0x7cf3876f681dbb6eda8f6ffc45d66b996df08fae: verified, name ERC1967Proxy
 - Sourcify/Blockscout for 0x46ebfc399d3913bb9b99e73675722417f9c5d416: verified, name SP1Blobstream
-- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Dormant: the last recorded Celestia block is 13,814,400; no log of the contract in the 10,000 blocks to the block (a reading, not a check). Celestia's documentation says Succinct's Blobstream deployments are no longer maintained (a lead).
 - The program source is succinctlabs/sp1-blobstream at commit 32bfa210; the tendermint-rs commit is the v0.40.3 tag its lock file pins.
 
