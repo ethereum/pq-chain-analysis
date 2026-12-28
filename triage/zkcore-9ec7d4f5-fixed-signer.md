@@ -1,10 +1,10 @@
 ---
 id: zkcore-9ec7d4f5-fixed-signer
 format: 2
-title: 'ZKcore depositors can''t be paid out if its fixed signers take real code'
+title: "ZKcore depositors can't be paid out if its fixed signers take real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'Depositors are paid only on listed signers'' signatures; they can''t make one vouch, and no function adds a signer.'
+severity: CRITICAL
+justification: "Depositors' money would be locked for good: every payout needs signers fixed at deployment, and none can be added."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,10 +22,9 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: 'Keep every signer account free of real code, or move to a new deployment first: this signer list cannot
-  be changed.'
+action: "Pay out every depositor before a signer's account takes real code: this signer list cannot be changed."
 evidence_level: bytecode
 checks:
 - id: name
@@ -232,30 +231,12 @@ reviews:
     The refuter agreed with the bytecode draft; verify_card then rejected it because the source is verified, and
     the card was rewritten from the verified source (code, evidence and mechanism) and resubmitted (accepted). Open
     question kept: the signers besides the oracle.'
-- who: "reader-49"
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: signers is assigned only in the constructor loop (zk.sol:934); verifyMultiSig ecrecovers (1241) and requires isSigner (1205); changeOracle (1004-1007) sets only ORACLE and FEE_TAKER"
-  claims: "6da1515e691edb0051e6fd34f6831d3bdee012b45e8b31220123da997493eb2a"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: signers are written only in the constructor and only the oracle sends withdrawals; depositors lose, though one fixed address can take the funds"
-  claims: "d458bb8c1b16afdd1be3fed77986db36e24436a06d6539807fcfa596775631c7"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-27
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
-  claims: "8868f0fe407a2233f59e5c0f1bc6fe2c6fe5658b8fd5ee734b7ac1b9d2bbe868"
 related: []
 ---
 
 ## What happens
 
-Withdrawals here need three ECDSA signatures from a signer list set at deployment, and no function changes the list. If those signers' accounts take real code, depositors can't be paid and can't make a signer vouch; one emergency address could still move the deposits out. It holds no ETH.
+Depositors are paid back only with three ECDSA signatures from a signer list set at deployment, and no function changes the list. If those signers' accounts take real code, no payout passes. One fixed address can take the deposits, but only to itself.
 
 ## Evidence
 
@@ -266,7 +247,7 @@ Withdrawals here need three ECDSA signatures from a signer list set at deploymen
 
 ### Mechanism
 
-WithdrawETH and WithdrawToken (zk.sol 1111-1165 and 1055 on) are onlyEOA and onlyOracle: the caller must have no code and be ORACLE. They check rapidCline, a signature of the caller itself, then loop over three SignatureVerification entries. Each goes through verifyMultiSig (1181-1210): recoverAddressFromSignature (1211-1242) applies the Ethereum Signed Message prefix and calls ecrecover; tryInsertSequenceId is onlySigner, so the oracle itself must also be a signer; line 1205 requires the recovered address in mapping signers. sendMultiSig (1018 on) is onlySigner and requires one more signer's signature (1043). The mapping is written only at line 934, inside the constructor's loop over allowedSigners (925-935); the only other uses read it (917, 1168). changeOracle (1004-1007) is onlyOwner and sets only ORACLE and FEE_TAKER. Under EIP-8151 a signer whose account has real code recovers to nothing and fails line 1205, and no function can add a replacement. DepositEth credits the sender (974-992), but only the oracle sends withdrawals, so a depositor loses and cannot make a signer vouch: third-party. EMG and EMGToken (1294-1314) let one fixed address take all ETH or any token without a signature, so impact stays liveness.
+WithdrawETH and WithdrawToken (zk.sol 1111-1165 and 1055 on) are onlyEOA and onlyOracle: the caller must have no code and be ORACLE. They check rapidCline, a signature of the caller itself, then loop over three SignatureVerification entries. Each goes through verifyMultiSig (1181-1210): recoverAddressFromSignature (1211-1242) applies the Ethereum Signed Message prefix and calls ecrecover; tryInsertSequenceId is onlySigner, so the oracle itself must also be a signer; line 1205 requires the recovered address in mapping signers. sendMultiSig (1018 on) is onlySigner and requires one more signer's signature (1043). The mapping is written only at line 934, inside the constructor's loop over allowedSigners (925-935); the only other uses read it (917, 1168). changeOracle (1004-1007) is onlyOwner and sets only ORACLE and FEE_TAKER. Under EIP-8151 a signer whose account has real code recovers to nothing and fails line 1205, and no function can add a replacement. DepositEth credits the sender (974-992), but only the oracle sends withdrawals, so a depositor loses and cannot make a signer vouch: third-party. EMG and EMGToken (1294-1314) let one fixed address take all ETH or any token without a signature. An owner's own choice to pay is no way out for users (the census on #6055). No update path: CRITICAL.
 
 ### Checks
 
@@ -276,12 +257,6 @@ WithdrawETH and WithdrawToken (zk.sol 1111-1165 and 1055 on) are onlyEOA and onl
 - Ruled out: a setter for the signer list: signers[...] is assigned only at line 934, in the constructor; common setter selectors are absent from the bytecode.
 - Ruled out: the oracle's own check as an EIP-8151 effect: onlyEOA (line 861) already refuses any caller with code, including an EIP-7702 delegation, and the owner can replace the oracle with changeOracle; but a new oracle is not a signer, so tryInsertSequenceId (onlySigner) would refuse it.
 - Ruled out: deposits (DepositEth, DepositToken) check the depositor's own signature against msg.sender through rapidCline; a separate issue, not part of this notice.
-- Ruled out: copies of this code (the family has 4 addresses) were not assessed here.
-
-### Questions
-
-- Which addresses besides the oracle (0xdf449abb60a6d525a2ac883a5ffda5086327496f) are on the signer list? The constructor arguments of the creation transaction show it.
-- Who runs this contract? No team is named in the verified source or on chain.
 
 ### History
 
@@ -289,3 +264,4 @@ WithdrawETH and WithdrawToken (zk.sol 1111-1165 and 1055 on) are onlyEOA and onl
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party: depositors lose and cannot make the key vouch, and no direct call replaces it.
 - 2026-12-27: source facts corrected (#5760).
+- 2026-12-28: INFORMATIONAL to CRITICAL: depositors are paid only on fixed signers' signatures, and the emergency address pays itself (the census's rule on #6055, #6070).

@@ -1,10 +1,10 @@
 ---
 id: enatburnwrapped20-56d06158-fixed-signer
 format: 2
-title: 'eNAT wrapping stops if its fixed operator key takes real code'
-status: confirmed
-severity: INFORMATIONAL
-justification: 'If the key takes real code, users lose the wrapped tokens; they cannot make it vouch, and nothing replaces it.'
+title: "Users lose eNAT fragments sent for wrapping if a fixed key takes real code"
+status: candidate
+severity: CRITICAL
+justification: "Users would lose the fragments they sent: the wrapped tokens need the fixed key's receipt, and nothing replaces it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,9 +23,9 @@ value:
   basis: held
 activity:
   txs_90d: 26340
-impact: liveness
+impact: funds-loss
 unfixed: third-party
-action: 'Clear open receipts before the operator''s account takes real code, or deploy a new wrapper; the key cannot change.'
+action: "Clear open receipts before the operator's account takes real code, or deploy a new wrapper; the key cannot change."
 evidence_level: source
 checks:
 - id: recover
@@ -143,19 +143,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: users hold the key's signature and lose the wrapped tokens for what they sent; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
-  claims: "642551f78c7f1a86571741f39d6fcba2a034263449f92b0a4b54a71ce6939bdf"
+reviews: []
 related: []
 ---
 
 ## What happens
 
-Users send burn fragments to an operator and mint wrapped tokens here with its signed receipt. If the operator key, fixed at deployment, takes real code, they get no wrapped tokens and cannot make it vouch; an EIP-7702 delegation keeps working. The operator can send the fragments back.
+Users send burn fragments to an operator and mint wrapped tokens here with its signed receipt. If the operator key, fixed at deployment, takes real code, no receipt is accepted and nothing replaces the key. The fragments are then gone unless the operator chooses to send them back.
 
 ## Evidence
 
@@ -167,7 +161,7 @@ Users send burn fragments to an operator and mint wrapped tokens here with its s
 
 ### Mechanism
 
-_deposit (src/wrappers/eNATBurnWrapped20.sol, line 207) recovers a signer on line 240 and tests it on line 241 against a signer fixed at deployment (PROTOCOL_OPERATOR() returns 0x342bf88482af5e58c8e2868cd8366d4e571c0a21). Neither isValidSignature selector is in the code, so that account is never asked. _protocolOperator is written on line 113 of src/wrappers/eNATBurnWrapped20.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Amended text: users send the key's signature and lose the wrapped tokens for what they sent when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). The 3 USDT held came from one plain transfer and have no exit whatever the signer does.
+_deposit (src/wrappers/eNATBurnWrapped20.sol, line 207) recovers a signer on line 240 and tests it on line 241 against a signer fixed at deployment (PROTOCOL_OPERATOR() returns 0x342bf88482af5e58c8e2868cd8366d4e571c0a21). Neither isValidSignature selector is in the code, so that account is never asked. _protocolOperator is written on line 113 of src/wrappers/eNATBurnWrapped20.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Amended text: users send the key's signature and lose the wrapped tokens for what they sent when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). The 3 USDT held came from one plain transfer and have no exit whatever the signer does. The operator returning fragments is its own choice, which users can't count on (the census on #6055). No update path: CRITICAL.
 
 ### Checks
 
@@ -181,3 +175,4 @@ _deposit (src/wrappers/eNATBurnWrapped20.sol, line 207) recovers a signer on lin
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-28: INFORMATIONAL to CRITICAL: users hand over their fragments before the receipt counts, and nothing replaces the key (the census's rule on #6055, #6070).

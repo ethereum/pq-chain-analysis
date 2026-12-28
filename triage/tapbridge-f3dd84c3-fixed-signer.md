@@ -1,10 +1,10 @@
 ---
 id: tapbridge-f3dd84c3-fixed-signer
 format: 2
-title: 'TapBridge stops paying bridge-ins if its fixed canister key takes real code'
-status: confirmed
-severity: INFORMATIONAL
-justification: 'If the key takes real code, bridge users lose their tokens; they cannot make it vouch, and nothing replaces it.'
+title: "Tokens bridged through TapBridge never arrive if its fixed key takes real code"
+status: candidate
+severity: CRITICAL
+justification: "Users would lose the tokens they bridged: minting them needs the fixed key's voucher, and nothing replaces it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,9 +23,9 @@ value:
   basis: held
 activity:
   txs_90d: 312
-impact: liveness
+impact: funds-loss
 unfixed: third-party
-action: 'Keep the canister key''s account free of real code, or move the bridge to a new contract with a new key first.'
+action: "Mint every voucher owed and move the bridge to a new contract with a new key before this key's account takes real code."
 evidence_level: source
 checks:
 - id: recover
@@ -136,25 +136,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: bridge users hold the key's signature and lose the tokens for what they bridged in; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the b"
-  claims: "181a6cff3057c37502e53d6df556685ad10bd1041cd1e4ef902407d740579e2b"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: bridge users hold the key's signature and lose the tokens for what they bridged in; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the b"
-  claims: "354fd52e3961f865e347d772815a27575d1103e8046a16a15dbd8780830f99c2"
+reviews: []
 related: []
 ---
 
 ## What happens
 
-TapBridge mints the tokens of a bridge-in only on a voucher signed by one canister key fixed at deployment. If that key's account takes real code, bridge users do not get their tokens and cannot make it vouch; an EIP-7702 delegation keeps working. No function replaces the key.
+TapBridge mints the tokens a user bridged in only on a voucher signed by one canister key fixed at deployment. If that key's account takes real code, no voucher is accepted and nothing replaces the key, so tokens already sent never arrive. An EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -166,7 +154,7 @@ TapBridge mints the tokens of a bridge-in only on a voucher signed by one canist
 
 ### Mechanism
 
-bridgeIn (bridge-final/TapBridge.sol, line 37) recovers a signer on line 55 and tests it on line 56 against a signer fixed at deployment (canister() returns 0xe815aa9f156ca4b03aa0bcaeae0332b92aa1ae7d). Neither isValidSignature selector is in the code, so that account is never asked. canister is written on line 28 of bridge-final/TapBridge.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Amended text: bridge users send the key's signature and lose the tokens for what they bridged in when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). The ETH held is what users overpaid; no function pays it out whatever the signer does.
+bridgeIn (bridge-final/TapBridge.sol, line 37) recovers a signer on line 55 and tests it on line 56 against a signer fixed at deployment (canister() returns 0xe815aa9f156ca4b03aa0bcaeae0332b92aa1ae7d). Neither isValidSignature selector is in the code, so that account is never asked. canister is written on line 28 of bridge-final/TapBridge.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Amended text: bridge users send the key's signature and lose the tokens for what they bridged in when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). The ETH held is what users overpaid; no function pays it out whatever the signer does. No update path: CRITICAL.
 
 ### Checks
 
@@ -180,3 +168,4 @@ bridgeIn (bridge-final/TapBridge.sol, line 37) recovers a signer on line 55 and 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-28: INFORMATIONAL to CRITICAL: users send their tokens before the voucher, and nothing replaces the key (the census's rule on #6055, #6070).
