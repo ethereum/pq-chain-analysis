@@ -353,7 +353,7 @@ related: []
 
 ## What happens
 
-It accepts Polkadot commitments signed with ECDSA by its stored validator set. If a third of them take real code, updates stop, and whoever sends one can't make a validator vouch. Snowbridge's gateway now names another client, so no money waits on this one. A 7702 delegation still works.
+It accepts Polkadot commitments signed with ECDSA by its stored validator set. If a third of them take real code, updates stop, and whoever sends one can't make a validator vouch. Snowbridge's gateway now names another client, and no other reader was found. A 7702 delegation still works.
 
 ## Evidence
 
@@ -375,8 +375,11 @@ submitInitial (src/BeefyClient.sol 250-301) proves proof.account into vset.root 
 - Ruled out: A proxy, upgrade or owner: the tool reads no proxy or delegation and upgradeable no.
 - Ruled out: A live dependency of Snowbridge's gateway: BEEFY_CLIENT() is 0xbcbebc20, another client at block 33,923,005; this client's last write was block 23,582,549.
 
+- Readers: searched, none holds funds. Internal calls to this client since block 20,000,000 came from Snowbridge's gateway (4,376 transactions, the last at block 23,582,509, before it moved to another client) and from three contracts called four times between blocks 25,078,171 and 25,078,436, which hold no ETH. The gateway's address for its client is fixed in its code until the next upgrade.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: says who reads the client, from a search of its callers (#6055).

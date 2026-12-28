@@ -1,10 +1,10 @@
 ---
 id: contract-09beeedf-rotate-signer-before-migrating
 format: 2
-title: Bridge stalls if validators move their accounts to real code unrotated
+title: "Users' tokens stay locked if two of this bridge's validators take real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If two of four validators take real code, users'' payouts stop and they can''t make one vouch; the admin can pay out.'
+severity: CRITICAL
+justification: "Users' deposits would be locked for good: a payout and a new validator set both need the same validators to sign."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,9 +22,9 @@ value:
   basis: held
 activity:
   txs_90d: 136
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Rotate a validator's key out with updateValset before that validator's signing account moves to real code.
+action: "Sign new keys into the set with updateValset before a second validator's account takes real code."
 evidence_level: bytecode
 checks:
 - id: prefix
@@ -217,7 +217,7 @@ related: []
 
 ## What happens
 
-This bridge pays out batches and accepts new validator sets only with ECDSA signatures of validators holding two thirds of the power. If too many take real code, payouts stop and users can't make a validator vouch; the admin Safe can still move the tokens out. A 7702 delegation keeps working.
+This bridge pays users only on ECDSA signatures of validators with two thirds of the power, about three of four. A new set needs the same signatures. If two take real code, both stop for good. The admin Safe can move the tokens, but nothing makes it pay users. A 7702 delegation keeps working.
 
 ## Evidence
 
@@ -228,7 +228,7 @@ This bridge pays out batches and accepts new validator sets only with ECDSA sign
 
 ### Mechanism
 
-Unverified Gravity-bridge code (gravity id oraibridge-1). submitBatch (0x8690ff98), submitLogicCall (0x6941db93) and updateValset (0xaca6b1c1) take the current validator set, check it against the stored checkpoint, and verify signatures over an Ethereum Signed Message hash with ecrecover against each listed validator, summing power until it exceeds 0xaaaaaaaa (two thirds of 2^32). updateValset stores the checkpoint of a new set signed by the current one; the stored valset nonce is 80, so sets have been replaced. No admin function resets the set: the decompiled code shows only updateAdminAddress and withdrawToken (0x9e281a98), both gated on the admin, a Safe 1.3.0 (3 of 5 owners); an eth_call of withdrawToken from the Safe succeeds and from a validator reverts. In the batch of block 26,421,213 the sender 0x10049c...6e09 relays a set of four validators (0x10049c, 0x31ff21, 0xe72623, 0x210359), three of which sign; all four accounts have no code at the block. Each holds about a quarter of the power, so two migrating validators would stop batches and set updates. A relayer brings the validators' signatures; users wait for the payout. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). The way out needs no signature of theirs: the admin Safe's withdrawToken.
+Unverified Gravity-bridge code (gravity id oraibridge-1). submitBatch (0x8690ff98), submitLogicCall (0x6941db93) and updateValset (0xaca6b1c1) take the current validator set, check it against the stored checkpoint, and verify signatures over an Ethereum Signed Message hash with ecrecover against each listed validator, summing power until it exceeds 0xaaaaaaaa (two thirds of 2^32). updateValset stores the checkpoint of a new set signed by the current one; the stored valset nonce is 80, so sets have been replaced. No admin function resets the set: the decompiled code shows only updateAdminAddress and withdrawToken (0x9e281a98), both gated on the admin, a Safe 1.3.0 (3 of 5 owners); an eth_call of withdrawToken from the Safe succeeds and from a validator reverts. In the batch of block 26,421,213 the sender 0x10049c...6e09 relays a set of four validators (0x10049c, 0x31ff21, 0xe72623, 0x210359), three of which sign; all four accounts have no code at the block. Each holds about a quarter of the power, so two migrating validators would stop batches and set updates. A relayer brings the validators' signatures; users wait for the payout. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). No update path: the code is not a proxy, and only the validators' signatures change the set. The admin Safe's withdrawToken pays the Safe's choice. An owner's or guardian's own choice to pay is no way out for users (the census on #6055). CRITICAL.
 
 ### Checks
 
@@ -243,3 +243,4 @@ Unverified Gravity-bridge code (gravity id oraibridge-1). submitBatch (0x8690ff9
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: INFORMATIONAL to CRITICAL: the admin's withdrawToken pays the admin's choice, not users, and nothing else replaces the validators (#6055).
