@@ -339,6 +339,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all 37 checks pass; test-key release passes signature check with switch on; owner is sole witness, admin and proxy-admin owner; LOW kept"
   claims: "60f56515e77e9c5ce29cf500f8b8eb2dab29f8405220211365664ca3cdc6aefc"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open: the switch is the guard, but the cited count of 75 deposits and 11 releases does not show that nobody waits; the fix is the owner's upgrade."
+  claims: "fc346b6f787e7b418977d9a10d52ea4b3570742066d32d3d91770b9d99a015c1"
 related:
 - contract-fdeaf7d9-rotate-signer-before-migrating
 ---

@@ -174,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _verifyContributions recovers with ECDSA (529) and counts stored signers to threshold 2 (531-540); the Reserve's gateway is its owner and it refuses this contract"
   claims: "59d03ef9481bfee5eedc9d63d882c6429a91efd1497a1813f8de0700bb044c54"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open: three accounts keep recorded collateral (recorded-1 to -3) whose claims run through this gateway (claim-path); the owner names only ECDSA signers."
+  claims: "a7b76811847cc4fd82fdc9fcd63d25ec226ce4db38340155df57cd218a3cb6ca"
 related:
 - gateway-5e0218f6-rotate-signer-before-migrating
 ---

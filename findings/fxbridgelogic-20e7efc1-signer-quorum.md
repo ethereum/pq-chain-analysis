@@ -202,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkAssetStatus (FxBridgeLogic.sol 255-260) admits only FX or listed tokens; none is listed and FX refuses the bridge's mint, so nothing leaves at the block"
   claims: "0feefc2bcfa3f0d9ef9e79336da883ca4a98743aec6b3d73ed1ae8ddb9db2465"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open: no token is listed, but nothing shows nobody on the other chain waits (later-bridge names a successor, not a settlement); the fix is the proxy admin's upgrade."
+  claims: "b9b69115a6c24f320067f8a244c273db03b678c1bd68066d84837afa8164aa28"
 related:
 - fxbridgelogic-20e7efc1-rotate-signer-before-migrating
 ---

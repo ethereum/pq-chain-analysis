@@ -304,6 +304,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setRoot recovers ECDSA only; the test-key root passes and one key fewer is refused, and the role checks show nothing can be taken through it"
   claims: "bc92a78f518335ce9a1dc7ecd26abe8e0bf35d962799aa1e44751791df417d13"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM by design, as the census rated canceller multisigs: take shows four keys move funds it receives, and widen shows the admin can add roles; the fix is a new multisig."
+  claims: "3b691da3b3893d1f96ed0cbc63ef583fa9b3e78e236159dc6279c1931377e5b8"
 related: []
 ---
 

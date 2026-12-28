@@ -252,6 +252,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: all checks pass at block 26700000; test-key signature passes checkBlockProducerSignatureInHead and defeats challenge; LOW kept (no consumer shown, relayer bond only); whose set to operator"
   claims: "53449cf7c592486ea693d20d19f59956d2c9cd5e9379123f838b6298820f3719"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM by design, as the census rated light clients on #5908: its code can't change, so the fix is a new client its readers move to."
+  claims: "f3f0ad76f0e73568446afb63c833800810f216f21f7a87db7df73e0a4fa871e9"
 related:
 - contract-7a984235-rotate-signer-before-migrating
 ---

@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Impl bytecode at 0x1490 requires recovered signer == X.e9e974b8() else reverts, then marks nonce; tx 0x4110 (0xf53b9e99) paid 0.746825 USDT; router holds 0 USDT/USDC, allowances 0."
   claims: "53e2b5749bdb8c8494924e4f230eed469fa71b19c523c80ef08da263ba21d4f0"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM: no allowance stands, but a payer's approval is use, not a guard (the census on #5908); the fix is the owner's upgrade of the UUPS router."
+  claims: "da04113246cbd20743887f4840431adc5fda7c78b744baf88148b239c96a4697"
 related: []
 ---
 

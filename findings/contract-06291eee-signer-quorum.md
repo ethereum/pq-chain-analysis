@@ -231,6 +231,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode read: payout reverts while paused, paused at the block, owner key can unpause; 2-of-3 signer keys. LOW per step 1."
   claims: "869459dfc7ad0908de31a15ad176fa41845df0574d56aaded1c80883d7272e93"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open: unpaid-id and the cited count show requests not marked paid, so condition 3 fails; the owner only changes ECDSA signers, so the fix is a new pool."
+  claims: "e820ebf59fc12eeb3be68e351a0cf3d5eb7d6a2778367b98e663d9d81b9bbf4d"
 related:
 - contract-06291eee-rotate-signer-before-migrating
 ---

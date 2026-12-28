@@ -240,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: report recovers two of four stored ECDSA signers; logs show 0x03c4749d is the only receiver since block 25,295,574, storing only a timestamp; the owner RBACTimelock sets the signers"
   claims: "962d43821c744f83ba0864be0bb7996d7b9012d726efe6f76d836c410e829df2"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM, as the other KeystoneForwarders: the sender names the receiver, so today's one receiver is use, not a guard; setConfig only replaces ECDSA signers and the code can't change."
+  claims: "498cb6934d74e596eae64bae02414acc6ca6a3e5633eef5297928a4913a5805c"
 related: []
 ---
 
