@@ -2,7 +2,7 @@
 id: luckystrike-940ef0a2-fixed-gas-recovery
 format: 2
 title: LuckyStrike players wait on Oraclize warming its proof signers
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: The proof check has 3,000 gas; only Oraclize sends the callback, so players cannot warm the proof
   signers.
@@ -231,5 +231,6 @@ The same code family as 0x56c66952a07e8463a9902a31a1ecf1fbd2253d2c (code hash 0x
 - Left out with those parts: check play.
 
 ### History
+- 2026-12-28: back to candidate: a copy card that lacks its parent's `whose` is a candidate (COPIES-FOLLOW-PARENT). It is confirmed again once it carries the parent's `whose` and a new stamp.
 
 - 2026-12-20: Written by script from the reviewed card of the same code (luckystrike-56c66952-fixed-gas-recovery), by tools/copies.py; no reader has read this address.
