@@ -247,6 +247,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 21 checks and the header facts re-ran ok at the card's block (ref checks are written records). Only the signers' own signatures replace the set (setValidators); the checks show no owner, admin, upgrade or trusting contract that can change the verification without them. By the owner's answer of 2026-12-25 the signers' own vote is no update by a live admin or owner, so the CRITICAL row applies: no update path, and people who did nothing lose funds or have them locked for good."
   claims: "657853ae0e5fe08c0d0ea0dde4dcf362a4be8f9e3daac1e27aec840b07366bb6"
+- who: "siriusthemaster:reader-5441, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: the runnable checks pass; vault payouts wait on the operator's validators vouching or signing new keys."
+  claims: "657853ae0e5fe08c0d0ea0dde4dcf362a4be8f9e3daac1e27aec840b07366bb6"
 related: []
 ---
 

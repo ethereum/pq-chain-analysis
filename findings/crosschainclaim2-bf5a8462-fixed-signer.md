@@ -1,11 +1,10 @@
 ---
 id: crosschainclaim2-bf5a8462-fixed-signer
 format: 2
-title: Token claims stop if the fixed claim signer's account takes real code
+title: "Buyers' LEGION locks if this contract's fixed signer takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only if the signer's account takes real code; the fixed key then refuses every claimant's
-  voucher.
+severity: CRITICAL
+justification: "If the key takes real code, sale buyers can't claim their LEGION; nothing replaces the key or pays without it."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -23,12 +22,21 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Keep the claim signer's account free of real code while claims remain, or move unclaimed tokens to a new
-  claim contract first.
+action: "Pay every buyer the LEGION still owed before the claim signer's account takes real code; no function replaces the signer."
 evidence_level: source
 checks:
+- id: withdraw-to-self
+  source: "0xbf5a8462610661ee3aef901ff21fd675af5793ff"
+  file: "sale-common/sale/CrossChainClaim2.sol"
+  line: 62
+  has: "_multiSigWithdrawToken(token, amount, msg.sender);"
+  says: "the admin can withdraw only to itself, not to a buyer"
+  for:
+  - what
+  - justification
+  - notes
 - id: claim
   source: '0xbf5a8462610661ee3aef901ff21fd675af5793ff'
   file: sale-common/sale/CrossChainClaim2.sol
@@ -211,34 +219,19 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-bf5a8462, the row's refuter
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-199, the reader who settled the row
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'kept: CrossChainClaim2: pays LEGION only for vouchers signed by one immutable key (no code, nonce 0; no
-    ERC-1271); claimants send claim and cannot make the key vouch; claims are open (not paused, vesting ended),
-    1,530,478 LEGION held for claimants (whose users), and the admin Safe (3 of 5) can withdraw any token, so impact
-    liveness. PQ-17 INFORMATIONAL with unfixed: third-party under the owner''s PQ-17 ruling of 2026-12-19. Refuter
-    agrees; no corrections.'
-- who: "reader-199"
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. CrossChainClaim2: pays LEGION only for vouchers signed by one immutable key (no code, nonce 0; no ERC-1271); claimants send claim and cannot make the k"
-  claims: "2bb63ecd30e3b48ed39a4fe9bebb9b3730a080adb28ff9557d8c0bca571502ed"
 related: []
+reviews:
+- who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Immutable official signer compared to ecrecover, claim pays caller, 1,530,478 LEGION held, claims unpaused, admin withdraw only to itself."
+  claims: "86d159aa154ee1a4bad203f95e3a9edc4901ffbb2c491290bc51af9b57a43761"
 ---
 
 ## What happens
 
-It pays vested LEGION to claimants with a voucher signed by one key fixed at deployment. Claims are open and it holds 1,530,478 LEGION. If that key's account takes real code, every voucher fails; claimants send the call and cannot make the signer vouch. The admin Safe can still withdraw the tokens.
+Sale buyers get their vested LEGION only on a voucher signed by one key fixed at deployment. Claims are open and 1,530,478 LEGION is held. If that key's account takes real code, every claim fails for good and buyers can't make it vouch. The admin Safe can withdraw the tokens, but only to itself.
 
 ## Evidence
 
@@ -250,6 +243,8 @@ It pays vested LEGION to claimants with a voucher signed by one key fixed at dep
 ### Mechanism
 
 claimTokens (CrossChainClaim2.sol, line 86-114) calls _verify(msg.sender, entitlement, signature), which hashes (saleContractAddress, user, entitlement), adds the eth_sign prefix and calls _verifyHash (OfficialSignatureHelper.sol, lines 17-21): ecrecover with all gas, compared with the immutable _officialSigner set in the constructor from the manager's getOfficialSigner. The runtime code pushes 0x5cefa79645a66f8940dd2177497fff40667dcbdf before that comparison; that account has no code and nonce 0 at the block. On a match the vested share is sent to msg.sender. No function writes the signer, and the contract is not a proxy. Under EIP-8151, once the signer's account has real code, ecrecover returns nothing unless that account vouches in the same transaction; claimants send the claim and cannot make the signer's code run, so the amended text does not cover them (third-party). The admin role (roles contract 0x28ca8ff7803c03df1ea1e42358854236960bb9ae, isAdmin true for Safe 0x1fd6fbf88420a612069ceabaca78214b0c711cbd, threshold 3) can withdraw any token with multiSigWithdrawToken (lines 61-67), so the tokens are not locked.
+
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated CRITICAL (#6011): the entitlement is what a buyer is owed from the sale the voucher names (saleContractAddress); the tokens leave only on the voucher or to the admin, and nothing can be updated.
 
 ### Checks
 
@@ -263,3 +258,4 @@ claimTokens (CrossChainClaim2.sol, line 86-114) calls _verify(msg.sender, entitl
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).

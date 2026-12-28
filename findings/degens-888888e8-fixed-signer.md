@@ -1,11 +1,10 @@
 ---
 id: degens-888888e8-fixed-signer
 format: 2
-title: Degens match falls to its cancel price if a needed grader takes real code
-status: confirmed
-severity: INFORMATIONAL
-justification: If a needed grader moves to real code the quorum fails; bettors get the cancel price and cannot make
-  it vouch.
+title: 'Bettors lose winnings if a match''s graders take real code'
+status: candidate
+severity: CRITICAL
+justification: 'If too many graders take real code, winners get only the cancel price; they can''t make one vouch and none can change.'
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -23,7 +22,7 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-loss
 unfixed: third-party
 action: Submit each open match's graded result with claim before a grader's account takes real code, and name other
   graders for new matches.
@@ -180,6 +179,16 @@ checks:
   says: the recovery calls the precompile directly with all gas
   for:
   - notes
+- id: "who-sends"
+  source: "0x888888e88e027e5585fa504954dad6246271aa81"
+  file: "Degens.sol"
+  line: 329
+  has: "function claim(bytes32 witness, uint256 graderQuorum, uint256 graderFee, address[] calldata graders, uint32 finalPrice, uint256[2][] calldata sigs, uint256[] calldata targets) external {"
+  says: "claim has no gate on its sender: a bettor brings the graders' signatures"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -213,12 +222,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim settles on a quorum of fixed graders' ECDSA signatures; if a needed grader's account has real code the quorum fails and the match settles at cancel price after recovery time; checks pass."
   claims: "69940a63282d84ec45eac6a3440d1d0e8a5e8fd0fe672a19bcdaa21beafeb229"
+- who: "skylenet:T-01a2bcc5-a7da-72ae-b313-1e44bd3df342, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Degens.sol hashes graders into matchId, recovers each with ecrecoverPacked and requires quorum; recoverFunds settles at cancelPrice after recoveryTime, with no setter or upgrade."
+  claims: "1a47dc954ae8c2a8a8b6b877ad7befd1c6f0e8ffa6c429a0906853434c176273"
 related: []
 ---
 
 ## What happens
 
-Degens settles a match when a quorum of the graders fixed in its match id sign the result with ECDSA; a bettor submits them with claim. A grader whose account takes real code stops counting; if the quorum then fails, the match settles at its cancel price after its recovery time.
+Degens pays a match out when enough of the graders named in it sign the result with ECDSA. If too many of them take real code, no result counts, and after its recovery time the match settles at its cancel price: winners lose the rest. Bettors can't make a grader vouch, and none can be replaced.
 
 ## Evidence
 
@@ -230,13 +245,13 @@ Degens settles a match when a quorum of the graders fixed in its match id sign t
 
 ### Mechanism
 
-claim (Degens.sol 329-370) hashes witness, graderQuorum, graderFee and the graders list into matchId (line 330), so a match's graders are fixed when its orders are signed. It recovers each non-empty grader signature over (contract, matchId, finalPrice) with ecrecoverPacked (348) and requires it to equal graders[i] (349), then requires validated >= graderQuorum (355). processClaims pays positions by token transfer (369, 491, 427). If graders whose accounts took real code leave the quorum short, recoverFunds (380-395) lets a caller finalize the match at cancelPrice once recoveryTime has passed (387, 391). The contract has no owner, no upgrade function and no ERC-1271 path.
+claim (Degens.sol 329-370) hashes witness, graderQuorum, graderFee and the graders list into matchId (line 330), so a match's graders are fixed when its orders are signed. It recovers each non-empty grader signature over (contract, matchId, finalPrice) with ecrecoverPacked (348) and requires it to equal graders[i] (349), then requires validated >= graderQuorum (355). processClaims pays positions by token transfer (369, 491, 427). If graders whose accounts took real code leave the quorum short, recoverFunds (380-395) lets a caller finalize the match at cancelPrice once recoveryTime has passed (387, 391). The contract has no owner, no upgrade function and no ERC-1271 path. Rated CRITICAL: people who did nothing would lose money they had won, and no update path exists. What the contract holds today doesn't set the rating. degens-88888888 is the same design.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for graders with code: claim recovers with ecrecoverPacked directly (348) and the code has no isValidSignature selector.
-- Ruled out: funds locked: recoverFunds needs no signature and settles an unfinalized match at cancelPrice after its recovery time (380-395).
+- Ruled out: funds locked for good: recoverFunds needs no signature and settles an unfinalized match at cancelPrice after its recovery time (380-395).
 - Ruled out: a signature others already acted on (PQ-15): the grader signature is used in the same claim call that pays; until then a grader can withhold it without migrating.
 - Ruled out: a setter that replaces a match's graders: matchId commits the graders list (330), no function changes it, and the code has no upgrade function.
 - Ruled out: order makers: unpackOrder requires each order's signature to recover to its maker (170) with no ERC-1271; a maker whose account takes real code loses only the signed order and cannot fill its own order through trade() (534), a separate notice (entry by own signature).
@@ -249,3 +264,4 @@ claim (Degens.sol 329-370) hashes witness, graderQuorum, graderFee and the grade
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL: winners who did nothing lose what they won, and nothing replaces a grader (#6011).

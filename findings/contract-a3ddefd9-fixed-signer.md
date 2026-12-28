@@ -1,10 +1,10 @@
 ---
 id: contract-a3ddefd9-fixed-signer
 format: 2
-title: USDC deposits stop here once one of the fixed signers' keys has real code
+title: "Bridge deposits lock if enough of its fixed signers take real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: Deposits need signatures by fixed keys; with real code there, users cannot vouch for them and nothing replaces them.
+severity: CRITICAL
+justification: "If enough signers take real code, a deposit can't be settled or returned; nobody can replace them or pay it back."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d: null
   last: null
-impact: liveness
-action: Before a signer's account takes real code, deploy the contract with new signers and stop using this one.
+impact: funds-locked
+action: "Settle every deposit before a signer's account takes real code, then deploy the bridge again with new signers."
 evidence_level: bytecode
 sources:
 - study: ecrecover-caller-census
@@ -38,16 +38,42 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2a16b-635e-72fc-9f9d-0e33f6d13ac8, DeepSeek"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The deposit and settlement pass one block before they were sent and fail with one digit changed; the signers are fixed, the bridge is not paused, and no function replaces them."
-  claims: "a629baea54356b84ac3eeb5e522f777a59fc5dee1d9727c26d6da7fc8b04ffc4"
 related: []
 unfixed: third-party
 checks:
+- id: escrow-held
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args:
+  - "0xa3ddefd9a1d38db4715878bb5f623234b3695bd1"
+  at: 26296800
+  is: 3000000
+  says: "after three deposits and before their settlement the bridge held their 3 USDC"
+  for:
+  - what
+  - justification
+  - notes
+- id: escrow-reserved
+  call: "0xa3ddefd9a1d38db4715878bb5f623234b3695bd1"
+  fn: "availableUSDC()(uint256)"
+  at: 26296800
+  is: 0
+  says: "none of it was free for the owner"
+  for:
+  - what
+  - justification
+  - notes
+- id: owner-refused
+  call: "0xa3ddefd9a1d38db4715878bb5f623234b3695bd1"
+  data: "0x939f30e200000000000000000000000071901a9a8fa0a82ceb72acfe1548f1d247fab37c0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x71901a9a8fa0a82ceb72acfe1548f1d247fab37c"
+  at: 26296800
+  reverts_with: "reserved funds"
+  says: "the owner can't take even one unit of a deposit"
+  for:
+  - what
+  - justification
+  - notes
 - id: deposited
   tx: '0x7c3b45f5eb43edc200655d515c379cd035f6df33413ac578ad2a6c8494af9bd5'
   to: '0xa3ddefd9a1d38db4715878bb5f623234b3695bd1'
@@ -150,11 +176,18 @@ checks:
   for:
   - what
   - notes
+reviews:
+- who: "skylenet:T-01a2bd7a-e8a0-70eb-9fba-4af11aa7fb49, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deposit/settle replays and signature-change reverts, escrow balance, owner refusal, absent setters/1271 and unpaused checked; fixed signers, unfixed fits."
+  claims: "802cab7fedb1dafe7c02c099807f0094083d8ee86cd1053c5a3003d107a2ca42"
 ---
 
 ## What happens
 
-This USDC bridge takes a deposit, and later settles it, only with signatures by several signers set at deployment; no function changes them. If too many of their accounts take real code, deposits are refused, and a user cannot make the signers vouch. The path is open.
+This USDC bridge holds a user's deposit until signers fixed at deployment sign its settlement. If too many of their accounts take real code, a deposit already made stays locked for good: no function returns it without them, not even the owner can take it, and users can't make a signer vouch.
 
 ## Evidence
 
@@ -166,7 +199,9 @@ This USDC bridge takes a deposit, and later settles it, only with signatures by 
 
 ### Mechanism
 
-0xcd2db8d2 deposits a user's USDC with a USDC authorisation, 0xafea3c19 with an allowance; both take an EIP-712 quote with an array of signatures, recover each with ecrecover, and want distinct addresses from the signer list in the mapping at slot 6. 0xea9aff6d settles a deposit with the same check. None of the three checks its caller. The owner pauses, cancels (0x5f65130c), withdraws fees and inventory and passes on ownership; no path writes the mapping at slot 6.
+0xcd2db8d2 deposits a user's USDC with a USDC authorisation, 0xafea3c19 with an allowance; both take an EIP-712 quote with an array of signatures, recover each with ecrecover, and want distinct addresses from the signer list in the mapping at slot 6. 0xea9aff6d settles a deposit with the same check. None of the three checks its caller. 0x459eb6b3 and 0x5f65130c, the acts on the destination side, take signatures too. The owner pauses, withdraws fees and free inventory and passes on ownership; no path writes the mapping at slot 6.
+
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated CRITICAL (#6011): a deposit is counted as escrowed until a signed settlement (0xea9aff6d), and the owner's withdrawInventory reaches only the USDC above the escrow. Nothing can be updated. 0x5f65130c, called a cancel here before, is the signed act on the destination side.
 
 ### Checks
 
@@ -186,3 +221,4 @@ This USDC bridge takes a deposit, and later settles it, only with signatures by 
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: read for #4709: the decompiled code, every branch of the signed functions, and calls at the block. Filed: a user can send the signers' quote and loses the service.
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).

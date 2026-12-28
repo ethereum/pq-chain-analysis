@@ -2,7 +2,7 @@
 id: sponsorpaymaster-7cea357b-paymaster-signer
 format: 2
 title: SponsorPaymaster's gas deposit open to a quantum-forged ECDSA sponsor signature
-status: confirmed
+status: candidate
 severity: LOW
 justification: One exposed ECDSA key spends the deposit, but the owner can set an ERC-1271 contract signer, so LOW.
 category: quantum-exposure
@@ -134,13 +134,11 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-15
+- who: "parithosh:01a257b2-46d3"
+  date: 2026-12-09
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Line 74 checks the signature with OpenZeppelin's SignatureChecker against verifyingSigner, a keyless account whose published signature recovers; the owner can replace the signer (line 130) with a contract that the checker asks through ERC-1271; the deposit reads 6.2723 ETH. No other card covers this address."
-  claims: "728bd453e5e4abbef961eb15c9d8ecf5c61b3daddc34e6fd088b4f6ecfc7b62c"
+  verdict: reported
+reviews: []
 related: [sponsorpaymaster-03df76c8-paymaster-signer]
 ---
 
@@ -178,3 +176,4 @@ ERC-1967 proxy to SponsorPaymaster 0x26f77c6455518caf29a5414004c5a2ef441228b1 (U
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26632000.
 - 2026-12-15: confirmed for #2748: payout path read; LOW kept, as the owner can set an ERC-1271 signer.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #325 named the contract as a lead before this card was filed (#5918).

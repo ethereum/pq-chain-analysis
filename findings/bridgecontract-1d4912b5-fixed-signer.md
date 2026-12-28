@@ -1,10 +1,10 @@
 ---
 id: bridgecontract-1d4912b5-fixed-signer
 format: 2
-title: NFT bridge withdrawals stop if its fixed hot wallet takes real code
+title: "Users' Blockparty NFTs lock if the bridge's fixed key takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: Users send the hot wallet's signature and cannot make it vouch; the key is fixed in the code.
+severity: CRITICAL
+justification: "If the key takes real code, users' NFTs held for this bridge lock; no function returns them or replaces the key."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -22,12 +22,20 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Deploy a bridge with a replaceable signer and approve it from the hot wallet before that account takes real
-  code.
+action: "Return users' NFTs, or approve a bridge with a replaceable signer, before the hot wallet's account takes real code."
 evidence_level: source
 checks:
+- id: user-deposit
+  tx: "0xab1613b5f00bfcb661755b993b6e20bbe0aad051862ce430dc73d651c6b0d2e6"
+  to: "0x1d4912b52f7258c559a887228ab9f65004f09333"
+  ok: true
+  says: "a user minted an NFT through the bridge, which passed it on to the hot wallet"
+  for:
+  - what
+  - justification
+  - notes
 - id: const
   source: '0x1d4912b52f7258c559a887228ab9f65004f09333'
   file: BridgeContract.sol
@@ -214,32 +222,19 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-1d4912b5, the row's refuter
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-190, the reader who settled the row
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'kept: kept: a bridge for Blockparty NFTs: withdrawals need a signature of a constant hot-wallet key, and
-    users submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner''s 2026-12-19 ruling). The path is
-    open at the block; no past withdrawal was found. Refuter agreed.'
-- who: "reader-190"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. kept: a bridge for Blockparty NFTs: withdrawals need a signature of a constant hot-wallet key, and users submit it. PQ-17 INFORMATIONAL, liveness, unfi"
-  claims: "f2610e181aa441693bd2d98e4fb282a6a753ca9c4cdcceead25fa28a32244273"
 related: []
+reviews:
+- who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover signer compared to constant hotwallet; withdraw/lazyWithdraw need it, no owner/setter, hotwallet holds 966 and approved the bridge."
+  claims: "5bfdf89814f262406c77d99ddc2400b5a58dc89fe27acd0d4928afd8664385b9"
 ---
 
 ## What happens
 
-Users withdraw Blockparty NFTs from a hot wallet by sending its ECDSA signature to this bridge. The key is fixed in the code. If its account takes real code, withdrawals revert: a warm signer does not help, and users cannot make it vouch. The hot wallet can still send NFTs itself.
+Users hand Blockparty NFTs to a hot wallet and get them back here only on that wallet's signature. The key is fixed in the code. If its account takes real code, withdrawals fail for good and users can't make it vouch. It holds 966. The holder may return them, but doesn't have to.
 
 ## Evidence
 
@@ -252,6 +247,8 @@ Users withdraw Blockparty NFTs from a hot wallet by sending its ECDSA signature 
 ### Mechanism
 
 checkSignature (lines 33-47) hashes the version, expiry, msg.sender, request id and token id, calls ecrecover with all remaining gas, reverts on an empty answer and compares the result with the constant hotwallet (line 15). withdraw (lines 106-117) and lazyWithdraw (lines 119-130) require it, then move an NFT from the hot wallet to msg.sender (lines 96-104); lazyWithdraw first has the collection mint that NFT to the hot wallet. Neither function has a pause or an end date. The signed path is open at the block: the hot wallet has no code, holds 966 NFTs of the collection and has approved this bridge for all of them. The contract has no owner, setter or upgrade path, so the key cannot be replaced here. deposit and the mint functions check no signature and do not depend on the key's code. Amended text: the user sends the withdrawal and is the one who loses; only the hot wallet's own code could vouch. Impact is liveness: the NFTs sit in the hot wallet, not in this contract, and the hot wallet can send them itself or approve another bridge.
+
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated CRITICAL (#6011): the NFTs users handed in come back only on the key's signature, nothing can be updated, and the wallet's holder sending them by hand is its own choice, no way out for users.
 
 ### Checks
 
@@ -268,3 +265,4 @@ checkSignature (lines 33-47) hashes the version, expiry, msg.sender, request id 
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).

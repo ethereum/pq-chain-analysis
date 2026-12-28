@@ -2,7 +2,7 @@
 id: contract-91f335b6-rotate-signer-before-migrating
 format: 2
 title: "Paymaster accepts only a signer key fixed in its code"
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: "A signer key fixed in code validates sponsorship; if that account takes real code, sponsorship stops."
 category: migration-notice
@@ -82,19 +82,11 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
+- who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-19
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: 0xf465c77e dispatches to 0xcb; recovery STATICCALL to address 1 at 0x36a; key fixed in code, no setter among owner functions; paymaster signer is not the sender: no-vouch"
-  claims: "ac53c743a5a749dd7362a57473214debf9bcabdaffa74ec46ee76b59765de29a"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-27
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Re-read at the block: the signer can't be replaced by a direct call, so no-vouch stays under the ruling on #5704"
-  claims: "f3c90caf758ddbb89ffc8690cc153c354e87aeb78590e44273ce0d827ecdc2d5"
+  verdict: reported
+reviews: []
 related: []
 ---
 
@@ -127,3 +119,4 @@ The decompiled validatePaymasterUserOp at selector 0xf465c77e reaches the ecreco
 - 2026-12-19: filed from the bytecode-only ERC-4337 family scan.
 - 2026-12-19: confirmed by a second reader (#3777); named the dispatch and recovery offsets; added that no function sets the signer.
 - 2026-12-27: read again under the ruling on #5704; `no-vouch` stays.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #3706 named the contract as a lead before this card was filed (#5918).

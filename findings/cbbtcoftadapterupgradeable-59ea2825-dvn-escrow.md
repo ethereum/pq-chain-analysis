@@ -2,7 +2,7 @@
 id: cbbtcoftadapterupgradeable-59ea2825-dvn-escrow
 format: 2
 title: cbBTC lockbox adapter releases its escrow on forgeable DVN signatures
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Forged DVN signatures release the escrow; the delegate can switch DVNs once post-quantum ones exist.
 category: quantum-exposure
@@ -233,13 +233,11 @@ sources:
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-13
+- who: "parithosh:01a257b2-5f1e"
+  date: 2026-12-09
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Escrow release settled: _credit pays from balance (OFTAdapterUpgradeable.sol:115), peer and ULN302 set, 3 required ECDSA DVNs quorum 1, no optional, no pause: path live"
-  claims: "86711c819a2ab9ca9a9f350546c38cc68d45b6c5a0561510b831f82c43c6f867"
+  verdict: reported
+reviews: []
 related:
 - dvn-06559ee3-dvn-ecdsa-signers
 - dvn-373a6e5c-dvn-ecdsa-signers
@@ -278,3 +276,4 @@ An OFT adapter locks on send and pays out of its balance in _credit, called from
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment written for issue #2291; proposed MEDIUM.
 - 2026-12-13: second reading for #2331 by another participant: peer, receive library, ULN config, DVN quorums, owner, delegate, proxy admin and Safe re-read at the block; MEDIUM kept; confirmed.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #404 named the contract as a lead before this card was filed (#5918).

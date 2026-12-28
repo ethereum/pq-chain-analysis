@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x3b31f5ecc7b20620cb1406382096d27320822381"
-  name: "Avocado"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x3b31f5ecc7b20620cb1406382096d27320822381#code
   proxy_of:
   copies: 1
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: Add a post-quantum contract signer and raise required signers to two, or move the funds to a post-quantum wallet.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: impl
   call: '0x3b31f5ecc7b20620cb1406382096d27320822381'
@@ -148,6 +148,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the owner's single ECDSA key moves the wallet, the owner cannot be removed, and it can add a contract signer or move out"
   claims: "2451f782d75523abfda04dca966c040f5587c592636f19dea1843e7445efa5c8"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "ec25f5cbb1f7e67a84fc62e79efe5247669b7b15999bcd1e379820c08f5040f9"
 related:
 - avocado-1c48892f-wallet-owner-keys
 - avocado-5c797d28-wallet-owner-keys
@@ -176,6 +182,7 @@ cast, castChainAgnostic and castAuthorized build an EIP-712 digest and call _ver
 
 ### Checks
 
+- Etherscan shows source for 0x3b31f5ecc7b20620cb1406382096d27320822381 only as a Similar Match of 0xe95ec44a32cfca82cd9b88e267c4c0d68ec5127a (Avocado), so this address has no verified source of its own.
 - eth_getCode at block 26,590,000: 327 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
@@ -191,3 +198,4 @@ cast, castChainAgnostic and castAuthorized build an EIP-712 digest and call _ver
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment filled from the verified source of the logic and the secondary, and the wallet's signer events.
 - 2026-12-09: confirmed at block 26,590,000: every check and header fact re-read on the archive node.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

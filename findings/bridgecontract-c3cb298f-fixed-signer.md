@@ -1,11 +1,10 @@
 ---
 id: bridgecontract-c3cb298f-fixed-signer
 format: 2
-title: Bridge withdrawals stop if its fixed hot-wallet signer takes real code
+title: "Users' CHORD NFTs lock if the bridge's fixed key takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: Nothing breaks until the signer's account takes real code; then withdrawals revert and no function
-  replaces the key.
+severity: CRITICAL
+justification: "If the key takes real code, users' NFTs held for this bridge lock; no function returns them or replaces the key."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -23,12 +22,20 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Keep the hot-wallet account an EOA or an EIP-7702 delegation, or deploy a new bridge with a new signer,
-  before it takes real code.
+action: "Return users' NFTs, or approve a bridge with a replaceable signer, before the hot wallet's account takes real code."
 evidence_level: source
 checks:
+- id: user-deposit
+  tx: "0x6780fb4e857609d49705c48d8718db737db1906c5c273030141db5e44ee47e14"
+  to: "0xc3cb298f39765c7356a918eda1b20a5b1bd26616"
+  ok: true
+  says: "a user minted an NFT through the bridge, which passed it on to the hot wallet"
+  for:
+  - what
+  - justification
+  - notes
 - id: hotwallet
   source: '0xc3cb298f39765c7356a918eda1b20a5b1bd26616'
   file: contracts/Bridge.sol
@@ -415,36 +422,19 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-c3cb298f, the row's refuter
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-200, the reader who settled the row
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'kept: CHORD bridge 0xc3cb298f: withdraw and lazyWithdraw take an ECDSA signature that must recover to a
-    fixed hot-wallet constant; no function replaces the key, no ERC-1271 path exists, and the bridge has no owner,
-    setter or upgrade. Migration notice (PQ-17, INFORMATIONAL, impact liveness, unfixed third-party): if the hot
-    wallet''s account takes real code both functions revert, and users who submit its signed vouchers lose while
-    the signer keeps its tokens; the hot wallet has not approved the bridge, so withdraw already reverts today.
-    Fix: keep the hot-wallet account an EOA or an EIP-7702 delegation, or deploy a new bridge with a new signer,
-    before it takes real code. Author and refuter agree; no correction.'
-- who: "reader-200"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: checks pass: isSigned recovers ecrecover to the constant hot wallet, no setter, owner, upgrade or ERC-1271; bridge holds no ETH or CHORD and has no approval, so the migration notice stands"
-  claims: "a251de9b54311e1a8f4adba0c19f3c9a0211f194992bbb27650fb4569318ac4b"
 related: []
+reviews:
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover must equal the constant hot wallet; it is code-less and holds all 8 CHORD NFTs, the bridge holds none, and no setter, upgrade or ERC-1271 exists."
+  claims: "2d2691e0c6fe21b59e83766ab9314df08faf0fb52157d842f4a63326ed8d5bc1"
 ---
 
 ## What happens
 
-This bridge moves or mints NFTs to the caller on a fixed hot wallet's ECDSA signature; no function replaces the key. The hot wallet has not approved it, so withdraw reverts; if its account takes real code, withdraw and lazyWithdraw revert; users submitting its signatures cannot make it vouch.
+Users hand CHORD NFTs to a hot wallet and get them back here only on that wallet's signature. The key is fixed in the code. If its account takes real code, withdrawals fail for good and users can't make it vouch. It holds all 8. The holder may return them, but doesn't have to.
 
 ## Evidence
 
@@ -458,19 +448,15 @@ This bridge moves or mints NFTs to the caller on a fixed hot wallet's ECDSA sign
 
 BridgeContract (verified contracts/Bridge.sol, 6,995 bytes, no proxy) fixes hotwallet 0x1B933949Ff99A9ce9f0Fe43a3C5Bf6a56c9eA705 (line 15) and contr 0x69Db89ceb4a4c3f4240349d5CE98C16debC047e8 (line 16), the CHORD NFT contract. The isSigned modifier (lines 29-42) hashes keccak256(abi.encodePacked(_prefix, msg.sender, _requestID, _tokenID)) and requires ecrecover to return hotwallet (bad-signer otherwise). withdraw (lines 94-104) calls contr.transferFrom(hotwallet, msg.sender, tokenID); lazyWithdraw (lines 106-116) calls contr.mint(msg.sender, tokenURI). hotwallet is a PUSH20 constant; there is no owner, setter or upgrade function, the EIP-1967 slots are zero, and the signers mapping and isSigners (lines 19, 44-52) are unused. The hot wallet is an EOA (nonce 4), owns contr and holds all 8 CHORD NFTs; contr has approved the bridge for no token, so withdraw reverts at transferFrom, and the hot wallet can call setApprovalForAll (token.sol 404-408) to open it. contr.mint (token.sol 504-507) is open, so a CHORD NFT can be minted directly.
 
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated CRITICAL (#6011): the NFTs users handed in come back only on the key's signature, nothing can be updated, and the wallet's holder sending them by hand is its own choice, no way out for users.
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path: the runtime has no isValidSignature selector and isSigned calls ecrecover directly (lines 37-40).
 - Ruled out: a way to replace the signer: hotwallet is a runtime constant; owner(), setSigner(address) and upgradeTo(address) are absent, the EIP-1967 slots are zero, and the signers mapping is never read by isSigned.
-- Ruled out: a fixed gas amount: Solidity's ecrecover forwards all remaining gas, so the price change does not stop the check.
-- Ruled out: an empty answer taken as a match: require(hotwallet == signer) compares with the non-zero constant, so an empty recovery reverts bad-signer.
 - Ruled out: a direct call without the signature: both signed functions call isSigned, and no other function moves an NFT from the hot wallet out.
 - Ruled out: a closed path: the hot wallet is an EOA with nonce 4 and can call contr.setApprovalForAll to open withdraw; lazyWithdraw is callable.
-- Ruled out: a signature another party already relied on: it is checked in the same call that transfers or mints; nothing re-checks it later.
 - Ruled out: an EIP-7702 delegation at the hot wallet: it still recovers; only real code at the hot wallet stops the check.
 - Ruled out: coverage by the amended vouch: only the hot wallet's own code can vouch and users submit its signatures; the signer does not lose, so unfixed: third-party (#3442, #3437).
-- Ruled out: a rated issue that breaks by itself: no fixed gas, no signature re-checked later, and the dossier lists no replay.
 - Ruled out: a public mint on the NFT contract: contr.mint (token.sol 504-507) is open; an unrelated address's call returns token id 8.
 - Ruled out: other copies: the dossier lists none; this address alone runs the code.
 
@@ -478,3 +464,4 @@ BridgeContract (verified contracts/Bridge.sol, 6,995 bytes, no proxy) fixes hotw
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).

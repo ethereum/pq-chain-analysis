@@ -125,6 +125,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds: the keeper entry point reverts INVALID_ATTESTATION unless the recovered address is the fixed attestor; no code takes position tokens in; the path is live."
   claims: "da0ac1b5ed729d269f1e0e4d77a2be19b6cb363534ce4a084c590f3a462143d4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: only the operator's own keeper 0xdae373b2, a constant, can send the signed call: CALLER must equal it, else NOT_AUTHORIZED (0x10e2 to 0x112b; decompiled in code/50b7757f7a09063eb8d15f7503ee0655aa3fad7fdce08cb36594f620dd94d521.sol). The operator takes 5% (FEE_BPS 500), so the sender loses by a failure and can make its attestor vouch first. Users keep their positions. Answers the census's question on #6011."
 related: []
 ---
 

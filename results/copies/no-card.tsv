@@ -20,34 +20,81 @@ family	address	why
 0x085a61fa56c395af909e9baf80db6a2ed49225743d583aa1f9ceda57e2460a81	0xa390a927d0ea7438cf8f3409791b540d56a6ddcd	check registry gives FAIL: 0x7430d9d142d811f61b4a2d90d6f3a70a8500bbb7 here, and the card's what rest on it
 0x09803f9756191c61b9049fe96e6db312169c12dcd1f79a2349fa7e7773a8dc54	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x09f1ad2e6f96099a33e959e2912165bca3b9d385	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x0cff501cdb93e72221231ca5b6b1a3321a338b14	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x0f56ddaa6271a68614c11384776b2c1651e69bc0	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x162e623ae08f38fbea2f28e3d32e30efb66867ef	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x177a2884d8d3f78d9b4c758a7ea7f86d42920c2d	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x195e3bdc1f3359e70a10caddc44b0dc8196f5795	check proposer-sibling gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x1b805597718d8b3b58f4e6cd1320d10f2c68ca0e	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x20d64e2a787f8264238c2bccba81dc19665cca62	check proposer-sibling gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x21c1abb59b9a0830abfe28f5d0a4dc2d7ab2969a	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x23c4eaf090630dd69efa9470921c13eb2ff19763	check proposer-sibling gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x28617b6210a18483fa28e485b4f38060d033b99e	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x2eca6d5f62f33806e13b4bfbb74d71ac632417c3	check proposer-sibling gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x3769bafb88875bef2c4d024fdc73e78210b052a7	check proposer-sibling gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x38ffb921c565bbab07cabaa0d6184b7ae8eb9828	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x3d54ff2fd088bfb8aad30cc408273ed641abda91	check proposer-sibling gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x3d9886f1c98fcf9915b0db211db78dd9125868fb	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x3e909a8eee982c1dfd20ac1aa0253f17d6e02cc0	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x3ea32a7d7fbe5844bc19f879d6095167455a0a14	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x41fc582a6b36416484781256be389eed57375ce5	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x42e83f35e8f32056884311c07cb195547785efa9	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x442fae4851ad8c4a1b8ce8fc92d248378781b56a	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x480fce9a5c1a0bc5da886130931b2153a8f3cd5c	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x5112d3a93614f4dd87c948880a8e81210c0bac29	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x58f2983abb68d93c4dde6cf375e2c9738378a920	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x5e5d14d824daac917e2209010d9ed97d8d604558	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x5ea3aff49f7e248de127f2891890e23e519e05b1	check proposer-sibling gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x615bf9f64c9aa883077fb2b1c8448411b0e851c8	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x697bd9462f86d54f5d6718a67d0a9d5ee65c9994	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x6dfb38ae79478160354c2405148bc4d2f41ea5df	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x6fb9f5708b423d7c5c24b2e6d9fb0d9736a73c04	check proposer-sibling gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x75fdce0c6fabcaaa2b392010ce1c711dcf8afadd	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x7664e71156d45c20d4e6c894398b928afb8dbc42	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x783da47943a4fdebe9b54138df1a2a1c5c2700c3	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x79bc82f3931a7d017719146a822e4ad8152b157e	check proposer-sibling gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x7a07a474d8c33e25327b4beb659b9be65012e852	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x7e125a02dae377c95589d7b2582166ee01249ff1	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x806659842cfeee3cbef35f8ad2ea42460574b413	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x80b199415acb5c736090304e8f982208fca747ad	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x823f6858d76139fef9cfa15261ab0ad6422dcc94	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x85cd52c4a96b2534e47ee6b692072ca99de1432e	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x87187d1e373bc47b4b5a751df90ccc292e99c781	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x88b9e3723310b05f9e5d023cb98d36d179819857	check proposer-sibling gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x89b92ac249891e57e15ce69dafed36ce509607e0	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x8c00cc7cc37396e88bbfe66371341a59d1b5771f	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x8f8a78abff2e94797416d41c0986a316c5e3075d	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x95176427a9555fca942828f3d22b665be36b718b	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x958e8db2a494124e6a6ad9259aa8960d5d96f511	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x9e584f557d1b533dfbdbde4a4a5f49185a35b1b0	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0x9eca13529c7395c1089bbde3b253be9b25674d86	check proposer-sibling gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xa25989c2255559f35c53723842555b5a122d792d	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xa4fc4966a92780f8fc501d32b199a34f2651b0eb	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xb00ad140ab962d0444246ba9be6e347cc0986324	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xb1652103c9462769cf9ec2a3f9d05983cc97cf1a	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xb25b9d4216ab3d7795adf1da4d22948992490314	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xb4886021f8ef9e7445f741e363bddd1aefb94894	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xb8487cba63b5d3f2cfc4be74df2016f6d7bd0153	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xbc8353de02ca5dc7f0064b030eace040089af224	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xc5dfc8c6acbaadbcdccfc49ef536b4321456be15	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xc8dcfddf8d6d8c0ee90611bd7046d0d2e5933195	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xcb4f2ad2215e2c04885005e4a1c14dce53afd317	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xd550f29c833f473e67abc3041c4b2b2aeaf4000e	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xd7bffc6b0649965c58d51e282b68b2f746084ecd	check proposer-sibling gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xd87e033f92ad8a50ccc585033c88100ed758d1fb	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xda91ce7ad92a20815d467e02d4f24b7797600926	check proposer-sibling gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xdd62bc02d0a7d22d49f16da2fae72f5cf2b99a2a	check proposer-sibling gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xdd9813900b0944d164b4ce228b702528468a30a0	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xde5c4f5793f2dbabf132d13fc51cc2e9c6d09b53	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xdee67170b3f03ea3e58218cc04085581feae6920	check proposer-sibling gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xe38c6f3e33d7226b1969f050e6bf0699b3046595	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xe512b06488c771cab004f1db207d43514ca85b5c	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xeb016193ca8c99cdf1c45a6409b2870de1e553f8	check proposer-self gives FAIL: the answer does not decode as (bool): Tried to read 32 here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xec6ac7f0b99d6b51ae5c92cfb6812857d78e04dd	check proposer-sibling gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xecd4d3e14f9f5f3f17f5db9243f948a4a5cff0b7	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xef8c2bd4dba6db7aff8aa482e43320b2f79f3d11	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xf8cedcb201da4ddd163cb845ae5220624e96d1b0	check proposer-self gives FAIL: False here, and the card's what rest on it
+0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e	0xf99af744ccfb0b2cbf776feb9f50d1b502d94a69	check proposer-self gives FAIL: False here, and the card's what rest on it
 0x0a1a48995fd263ac66fed41b128462c1ee8b4f1e0a21df8f182949a4611465c1	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x0a1a48995fd263ac66fed41b128462c1ee8b4f1e0a21df8f182949a4611465c1	0x3e0eb7207fb4a2ab42a9e1128a9b1b1660b34a3f	check forge gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
 0x0a1a48995fd263ac66fed41b128462c1ee8b4f1e0a21df8f182949a4611465c1	0xc68c4f5b04c34234c184e3044f60e32a57111a23	check forge gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
@@ -102,7 +149,11 @@ family	address	why
 0x2683f4eb6579e6049a3af0936918ec2260a8052818e9a0c240a877ecd8f754c3	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x278e6c2ecc62d7472656cac91853fb77ca01d22e189415f3f9b10dab780af99a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x27da48764aac00a50e54a962d15d4ea06d639fc6ce70bdd8703d0d35bf20ebad	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x28687d81f4683f5513683351f83d3a8ef7c053251648e3efe53b44f54894c63e	0x54840551a760f78b11f97c95350f9af1018afa1a	check registry gives FAIL: 0x9c5ab31cc5bc59e070934ea0a463f0d46b976849 here, and the card's what rest on it
 0x28bc973adcb810ecd53639ce2a04650464fba556b76d56b1ea1e1c9ca9e08c5c	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x28f677481b07c38fa00be13cdf717266e94940ff1ce58e4f1fbeeb615da0d17d	0x08f60d9af69e0b57cef88df2f7b916560c8a125f	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0x28f677481b07c38fa00be13cdf717266e94940ff1ce58e4f1fbeeb615da0d17d	0x370c4f269d679e44238f29be7836d40091314356	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0x28f677481b07c38fa00be13cdf717266e94940ff1ce58e4f1fbeeb615da0d17d	0xfabb1bab6c58b4d9ef72f0bfc1991289dbbfcdcf	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
 0x29b85536f17a6093c0f16445551ec03ba771248e723d34d01a6ceebec30c4200	0x1c839fd542563182bfd0c337c8aad1be412f0fd2	holds nothing at block 26,709,000
 0x29b85536f17a6093c0f16445551ec03ba771248e723d34d01a6ceebec30c4200	0x44863f5b7aab7cee181c0d84e244540125ef7af7	holds nothing at block 26,709,000
 0x29b85536f17a6093c0f16445551ec03ba771248e723d34d01a6ceebec30c4200	0x464c84c41f3c25ba5a75b006d8b20600a8777306	holds nothing at block 26,709,000
@@ -152,8 +203,11 @@ family	address	why
 0x44853dbfcc2bc0146ee75b579d5369a74612ec5c24b7e699b2d3fe4e168d18a5	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x44bc09dfe30d52faf6e4fb176ca4410c624ed0855fee8a9e137269d3128f29e5	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x45bb1563ab298795268c6e59a189f3e24067049120e3ae7c1827b1ff704658a2	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x45e1fa5635d63cb3d7561223f30390e1dd022c9cf29551b561c5f5579fb02c9d	0xf992dd7245056e88427922b0b8525ff0dbbf07a8	check registry gives FAIL: 0xf077771c2a09ab77678e3945b07db8586d205340 here, and the card's what rest on it
 0x46304659cfd01342249b886ff7d86e54c91775cef3c93d832ea4875376ab3e33	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x46c14d554c18ae267f60979127d8b9944ed871cc2f7f31ce925de6cf6471f8c6	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x4790c8e11cc7e446dcf6c471d8d94d5185dd2c5017a49e8e8b58528e372d3563	0xc6c3c39fb71b7fa105aca56862a6d236f0817422	check held gives FAIL: 100000000000000 here, and the card's what rest on it
+0x4790c8e11cc7e446dcf6c471d8d94d5185dd2c5017a49e8e8b58528e372d3563	0xd58e8c1c83d598ad76b5f0e26b4a25cdb885d190	check held gives FAIL: 999961932 here, and the card's what rest on it
 0x47c548d0056c49e530cdbc355f43568a03f093f760a51d357489c1f4dc129fc5	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x4911f8ad82e68f2128c61e80a75dd0571481f13caa87998589efb8db27ef7283	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x4a539eb7ef141af1713e1a9d03db5d224809fbc20295a4b083031637356c4bb5	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -161,6 +215,8 @@ family	address	why
 0x4c209d7e0942a85d135b2a1799fde8927d1f3030fd2b497b15891db2445c3130	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x4c388b7e04702bca81a6a486988451e1412cfbbb48a471c17efaefb17b8605a4	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x4d19aa6ac72fe4e4d1595529a85ed7f17b73a4b2a63fc488a676d86e1c06f544	0x622277d4dcc7b9b01f35e029557d0b4c1eb936fe	check sale-plain gives FAIL: reverted (eth_call: {'message': 'execution reverted',  here, and the card's what, justification rest on it
+0x4ddae7d3a32594ea44b93812f4b04565dd535a4440f0ba1930dcba2fa1894bf9	0x02464373893d9127a267bb20957328f9fb733af5	check registry gives FAIL: 0x16fbcca1b84ac2c6cb21c589d063c113c44388c5 here, and the card's what rest on it
+0x4ddae7d3a32594ea44b93812f4b04565dd535a4440f0ba1930dcba2fa1894bf9	0x7d767f24b925b55688cd37fab07fa231383de3c3	check registry gives FAIL: 0x16fbcca1b84ac2c6cb21c589d063c113c44388c5 here, and the card's what rest on it
 0x4ea5a5ab2ea418358960c4e65e3705170bcb637e6e7235078da07c5ec6697883	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x4f1f84b3d68168b8f943f61bd39114001f7107674ab7921892b8c072e1f118e3	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x4fc15d097900f1b9145dd047ee827770680b75ed1947fbc98fbaa6e577af9006	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -194,8 +250,10 @@ family	address	why
 0x5e4eca665ded63e18354870ebe209be6b47780e5642d66b9418c313aac06656b	0xe969b08a8e63f7707f365b5340fd9ba9b18d7e7b	stopped; the code can't restart a stopped game; holds nothing
 0x5f02e4a2f3bde824e70c591a6ccc53a0f7ef917a68dda255bbcb496de556cddb	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x5f34981b1ca6843d8273c12230e6d209fe1b3d79cba8112ec174e6850d64cc39	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x5f51f1d8b4909e3ad3d99ce25801f7f8f535112ea0f0a396981c1969b6ac21c9	0xb622425ac05ee5b05ab8fd9a4fecb70ff8d9bd40	check registry gives FAIL: 0x7f8189a226093f76aec663c9c5bf8eea9ad0cb71 here, and the card's what rest on it
 0x5f71d5fd38eb0ee82546d72c266dfdc2aa97d88db987fb014ba0de814f5bf07c	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x5f8ebb2bd0da0572a2f9bb1b71096518bf0ef5017b7aa8db825a77af16bad076	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x60442aebf9a42be2caac83c13fa68befbb418993c3aa89e67295c4049a10d547	0xcf9873d4e711c2a0445e7b116c7f0d4f1abbc0e5	check allowed-outbox gives FAIL: False here, and the card's what rest on it
 0x60d01af859971c4d02a30d848fa3af9d836ea6427008186bc0bcd6da9d9b68dc	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x61a771c1f55cd5182e2b41a3f8492452c051534a744093e2d97235aca93b0411	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x61af4e664549bbad92c0335f8ada1c71370870c2f879f86956390b25fd531286	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -218,10 +276,41 @@ family	address	why
 0x6b0d8eaadac1bf459cf62586b2c1aa9434772a79777dd1c22f4e4895030e65a8	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x6b6cfca518e75750052d002a9c3f92a2279ac12a1932c5045be830e5ec78f598	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x6b8ea8f6a27209430608c6c6cf29c6766f28f3c921ae395b0cbd7f600601c230	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0x045727896c945aa8c61af08ec3efc08b4e796569	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0x149e3df73d9d48cb6573555de9256cc1456f50b5	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0x54504f3f4304394bede5420a565b79d41e3060bc	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0x5625d2a46fc582b3e6de5288d9c5690b20ebdb8d	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0x6eb9240d4add111d5fc81b10ff12eecabcf9752d	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0x7870d5398db488c669b406fbe57b8d05b6a35e42	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0xb56eccc2a1a666dc1bc6e474cc79e0deb86cd453	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0xd117f93c458bed69fceeb8edd4babbce89db0d67	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0xffb821ca61e823a884d79226b0fcd7a99a4d48aa	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
 0x6cbf409b167141282bec5655636a364d4041d4ed3379f6c221821af3a9fffcb1	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x6ce79744c84f0b54d4063167d62921b4cee8675bfe3443b473319f9c6b75d9c7	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x6d09e074c6aa55748d65808f2910da99cdd013949bc1c42e5735d0197560e0bf	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x6d25938d9144a6d494c4d4a23d38a20dfc589c5483f54c9628b4f513b803b7e7	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0x0f444e93e51291ab2f35529c93c235194f11a833	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0x479083b5343ab89bb39608e3176d750c8a6957b5	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0x4a9f8e73b3c4c9d7fa0210b9de457b1c493a3ada	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0x535d9f29920ea64287c3d44900b6b00ba0dd5624	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0x5583adedcf1bad7bbcadf608b82cac1b161278de	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0x6e31d83b0c696f7d57241d3dffd0f2b628d14c67	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0x6e8379f3bf1d95865e46eb88f2ae039923a2d6bb	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0x7ecffaa0247227a29d613adb3b1b47e44f0f53cb	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0x828037a3d5bd753b3d3bb2e58fa590855711b73e	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0x911e1148c6d3dbae850182517173e22cf5e2c7ec	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0x9a34360623b2f005134bcf3ba9fbbfcf35036599	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0x9ac04ccb73eb23f6555bca28cd967196fd30d101	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0xb79b610bb8e5e26e5b93b8d45cdb34858afeb190	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0xc7f0c3d58ef1a0a51a8bb2f1c349c072b197016f	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0xc8bd00b4003faa00a9f8b29b0f7cd7bdfa7325f2	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0xce8cf71f6a2cb59e3af9608bb4921080823c5764	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0xd30be748cd55242e2134383aecd1af010a3d17e7	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0xda03509bb770061a61615ad8fc8e1858520ebd86	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0xea2396bd88396b30007f21a57782e0a7d21c6b64	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0xfc405435bd3245145b6c8107223bbab56f5ee0c2	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6e9e7ce9003a73a71c851cdb193517f8d442fc5455663df315809aa80c579550	0xfcbce90f50a5abaa8e7e9d76dda6d78bb3e8fe43	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
 0x70919874ee87410736e3936d3c4d2c4e86b09ea50ae68e88c4f8efb1c65ba62b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x714e0900cfa1ac832317e779487459c593e6460b3425897f90693caa7b70f25c	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x715c8330fb5f0f53b4ecb455920cff3eae5dadda6e27186101774a0707a368cd	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -235,6 +324,13 @@ family	address	why
 0x7a0f40ce8e7f28dc9a09b709907cf17804885f3fe6221e0ca9cdb945ee14507b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x7a6a0c5d47c1acfde82a94722f6c9f513c82ebfaac7c1fd0b57fada697aa0da5	0x8560428b750093e570497c9ed18b1d08ec176933	check registry gives FAIL: 0xd00557c8636a7c3482a042ef8af62016a85582f9 here, and the card's what rest on it
 0x7a6a0c5d47c1acfde82a94722f6c9f513c82ebfaac7c1fd0b57fada697aa0da5	0xda610215a638ab2e3229470454aa8c1fb460e94e	check registry gives FAIL: 0xd00557c8636a7c3482a042ef8af62016a85582f9 here, and the card's what rest on it
+0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x06bdd8280365882d1a4da5d24b4eb9a0ba42f096	check keyset-live gives FAIL: False here, and the card's what rest on it
+0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x2fccc2de02dd598e14403c4151f192d962e646ba	check keyset-live gives FAIL: False here, and the card's what rest on it
+0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x325acf46079d3f750d5d7e6182e094b1fd0ac2f4	check keyset-live gives FAIL: False here, and the card's what rest on it
+0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x37c6a6d9986542844d156f852a0047f7592b06fa	check keyset-live gives FAIL: False here, and the card's what rest on it
+0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0xa80dd081b83399614fa0bb497174bdcb3ef4efe6	check keyset-live gives FAIL: False here, and the card's what rest on it
+0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0xca41f7c81b1055f058d9e6e0a2360696798f4fd9	check keyset-live gives FAIL: False here, and the card's what rest on it
+0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0xda1f352bfda7b1b25be08835bd058b294112d2ff	check keyset-live gives FAIL: False here, and the card's what rest on it
 0x7aebd22a3d6e702259c56a56e42fcb588867390ba249867c11d71e5cada5687a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x7b578a9513f284c2f491b9133b3ebaa050e80781217a472ffdc41fa2d378201d	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x7b578a9513f284c2f491b9133b3ebaa050e80781217a472ffdc41fa2d378201d	0x1e0fae2d6ca225903b81b742813e98cdbad20037	check entry-hostio gives FAIL: 0x231173cc90cb8486a7dbd1733b5105254316d50a here, and the card's what rest on it
@@ -262,6 +358,15 @@ family	address	why
 0x8030962c58e9577d2918c7260bf05a72cbd056fc0ced46bbf5164a930e2be041	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x821f4bfb41e50e89e85d5fadeb285ed9ce65f9ade8f2a014561b6238f54925dd	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x828386f9d6efdb334c4ee0549b123edf00e03d0579dc1a06f5d90ecb1bb27e6a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0x54ee6b884b1f7b0ef2ae3bb4805ab3dc6667aabb	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0x6c520bcbc9f40019c09eeef6051065ce1595d692	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0x74115db99cf34f2f746bd6d8ce8d68870e8e1e96	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0x84db318e59f5611c49ff37b9504673642ee61410	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0x994cb89c62b154265419233dd6afc85eacdc1e49	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0xba9938c0b96a70e6479661b915e7e481fe435ab2	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0xeb06ffa16011b5628bab98e29776361c83741dd3	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0xfc0920cc516c85a9fed9326244fd9f7a3743b97b	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
+0x8352c8b920e2d04c4d91ca0607b4ebd7346f6219f040958ed8b431c00ff5ac14	0xfc1d560eb01443e31b0eb56620703e80e42a7e4e	check factory-owner gives FAIL: 0x56121a8612474c3eb65d69a3b871f284705b9bc4 here, and the card's justification rest on it
 0x83b1dda1da5e683041745f53f8198918297b2a9dd1defe53759c0779be679646	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x83baa4b265772664a88dcfc8be0e24e1fe969a3c66f03851c6aa2f5da73cd7fd	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x84738e7be124dde6f9cf2400eb19a2e659e4e19a9d5fa4561916063b03e03ea2	0x93b54b7c0e0f98fd976e4827f5f29538b21278d1	check registry gives FAIL: 0x72a0203b731edece2ddaa506a048c0378c44366a here, and the card's what rest on it
@@ -273,6 +378,23 @@ family	address	why
 0x85d3da95f88daf21ea7a6681c6800a4d8ea4d87c005269e07e52b1af42403c4b	0x2a6d9192a0788e1b9fb6d8eab9b35dae25eefce4	check registry gives FAIL: 0xb114e0e00622ffe5800004a98c8e01cd2c0c393b here, and the card's what rest on it
 0x85d3da95f88daf21ea7a6681c6800a4d8ea4d87c005269e07e52b1af42403c4b	0x3690367edd22ede1fe827258352f900fbd05b8dc	check registry gives FAIL: 0xb114e0e00622ffe5800004a98c8e01cd2c0c393b here, and the card's what rest on it
 0x85d3da95f88daf21ea7a6681c6800a4d8ea4d87c005269e07e52b1af42403c4b	0x4640a8bf08d5917dcaef42edb14d3e06e1b23f39	check registry gives FAIL: 0xb114e0e00622ffe5800004a98c8e01cd2c0c393b here, and the card's what rest on it
+0x863b660da978d59787d8368fa822d4c42446f2a3e9dff60d97c4d52a0b0ff4c5	0x02925336df23e53736eae4ce47ac655656708ed0	check held gives FAIL: 475000002540714841920000000 here, and the card's what rest on it
+0x863b660da978d59787d8368fa822d4c42446f2a3e9dff60d97c4d52a0b0ff4c5	0x0ae8a421d9574b3775da0d0b7d19df75b069f7ab	check held gives FAIL: 550318436481400000000 here, and the card's what rest on it
+0x863b660da978d59787d8368fa822d4c42446f2a3e9dff60d97c4d52a0b0ff4c5	0x0be7e6a47c3878e067d0e7515466b0cfa06d6133	check held gives FAIL: 1390124708400000000000 here, and the card's what rest on it
+0x863b660da978d59787d8368fa822d4c42446f2a3e9dff60d97c4d52a0b0ff4c5	0x1d2dd75174f833dfd656cc63a0f5486b7fea2239	check held gives FAIL: 0 here, and the card's what rest on it
+0x863b660da978d59787d8368fa822d4c42446f2a3e9dff60d97c4d52a0b0ff4c5	0x1e9efa0ec6a2fbbf51a570ab9aeba74103e8eba2	check held gives FAIL: 129908400000000000 here, and the card's what rest on it
+0x863b660da978d59787d8368fa822d4c42446f2a3e9dff60d97c4d52a0b0ff4c5	0x2325252548c23eb557f7661afd030ddc1beb18f8	check held gives FAIL: 129908400000000000 here, and the card's what rest on it
+0x863b660da978d59787d8368fa822d4c42446f2a3e9dff60d97c4d52a0b0ff4c5	0x247a51f4e4013874a008b5a2fcd99c976fa4bb81	check held gives FAIL: 100001130908400000000000 here, and the card's what rest on it
+0x863b660da978d59787d8368fa822d4c42446f2a3e9dff60d97c4d52a0b0ff4c5	0x29786f674ed06684c5493aa5071b8b6f235ba411	check held gives FAIL: 559501670405286412000 here, and the card's what rest on it
+0x863b660da978d59787d8368fa822d4c42446f2a3e9dff60d97c4d52a0b0ff4c5	0x577dae1f00430d0013bf0b0383c460f41d3e8a8f	check held gives FAIL: 31617755504212039280035821 here, and the card's what rest on it
+0x863b660da978d59787d8368fa822d4c42446f2a3e9dff60d97c4d52a0b0ff4c5	0x5d9a594c51b615634274b5297115f4e11647da62	check held gives FAIL: 129908400000000000 here, and the card's what rest on it
+0x863b660da978d59787d8368fa822d4c42446f2a3e9dff60d97c4d52a0b0ff4c5	0x624bae9046d7412457a9a4c289e26000569e53d3	check held gives FAIL: 129908400000000000 here, and the card's what rest on it
+0x863b660da978d59787d8368fa822d4c42446f2a3e9dff60d97c4d52a0b0ff4c5	0x6c644f549bba13b829f48380b6ba83b167406a90	check held gives FAIL: 1088419970000000000 here, and the card's what rest on it
+0x863b660da978d59787d8368fa822d4c42446f2a3e9dff60d97c4d52a0b0ff4c5	0x8beb07a789844f8807fe365bbb5554ca60a7aab4	check held gives FAIL: 100001130908400000000000 here, and the card's what rest on it
+0x863b660da978d59787d8368fa822d4c42446f2a3e9dff60d97c4d52a0b0ff4c5	0x8dc7a5602ab985709f16ce06de8cd71fd842ac3b	check held gives FAIL: 124708400000000000 here, and the card's what rest on it
+0x863b660da978d59787d8368fa822d4c42446f2a3e9dff60d97c4d52a0b0ff4c5	0x96239b09d7500465c917f45da0b9bd3383d42654	check held gives FAIL: 0 here, and the card's what rest on it
+0x863b660da978d59787d8368fa822d4c42446f2a3e9dff60d97c4d52a0b0ff4c5	0xaaef76d1b5b8c1631859d3ddac16d9f0e924fbd9	check held gives FAIL: 0 here, and the card's what rest on it
+0x863b660da978d59787d8368fa822d4c42446f2a3e9dff60d97c4d52a0b0ff4c5	0xd08c6104ccdfefe7539e284ab67bcbef04d2decd	check held gives FAIL: 8040000274708400000000000 here, and the card's what rest on it
 0x87535f24735f4779b21d90feb93b05686114c177f2011acc47307131294e3803	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x8810d4261d66978ae3df873ec259489dec1eef464b84ecd28ff79bee5ef6373c	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x893a9dd745297c706f5768245b85bd77fa041df9860f98e9ab3af765305072ad	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -281,6 +403,7 @@ family	address	why
 0x89b7d619d78500d0610484da0ed0da116db53754c48b37e5cc259051abbe534d	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x8a6a125d70e0cc4addd4da632135ad3f7b054abd630398d7eeccd0e951892bf2	0x58aa3d34631a3246c5f314dab59b30d67132a90c	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it
 0x8b9db205cf887b8ca94b037492c9c4965e3befd5a77efd4129e3716891a9f62e	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x8c272e4ba4e9d7960538d60f737c91e693f4f7c00f287b11fc2060d0b0af8933	0x291b079cfeb16de397be079338c43ea21239d085	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
 0x8c352448225aea4cb40f0bddb46d2d26bc383a362a83fb4acc0ad5d6c7bac22b	0xb8abc1490c4fd684015354d04c34a33c73536db3	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it
 0x8c84db13deb5107e22e88af5b9d7d8df713ccd25100ae59a01f1e8336b3ec54b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x8cb52bc09d17d186477de573962cec1bcbfa54c7bc258a7fe653679aafe67c29	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -341,6 +464,9 @@ family	address	why
 0x9631d8add6328564b7886606ad0ba04af3db3d593b8f51f1913864c121fbcd0b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x9689df479a1d6e2f2069235ddab335b6f5ce871458caa12182a4a3ff0e6cac1e	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x97e3eaa81529bbfbf9326a78b46365ef6cd1da66e3bca15bb61b54b6166ad766	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x9825bda64224aabe6249a408d91356f00c159e697417ed547760a4b88a51a90d	0x1b56377e7b04f65f28714fedcc4a36c7e54f9a6c	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0x9825bda64224aabe6249a408d91356f00c159e697417ed547760a4b88a51a90d	0x1e22bf986617160a3bbf99fff1d8d8863eccc74f	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0x9825bda64224aabe6249a408d91356f00c159e697417ed547760a4b88a51a90d	0xe7b873031e2abbecc89f782cd84a76b37c8f68da	check push-plain gives FAIL: reverted (eth_call: {'data': '0x669567ea', 'code': 3,  here, and the card's what, justification rest on it
 0x98321453c3cd60bc9302f3932892d32a55a917acf4fb10e10a07b276e052d673	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x989ec417b73fdc2dab921034a4aad6f9058f38cbecc877dea468527fbb40d468	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x98ada5572921588627f48fefb3729272ce32d7f3a3e8c35ea44b6f2a83024f90	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -357,6 +483,7 @@ family	address	why
 0x9f5674d82542fa9e50beb5f4e20652609952c3cecd4a674ddb83a99e2d0f78e7	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x9fcb6d93a1f4d1a4d201fe0a1d4a32f9c528d9f92042aa810c869663b0e856bf	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xa094d5bc6a1e71e494fafc04e9ccb064dadc1bf1a65ffb879d173ae208887873	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xa17014574d692d3a82f43b178cef1df105f7384626b4073befdb03c8bce1f4fe	0xb894f7d040fe2c3da073f4950d69947e9eaa611d	check registry gives FAIL: 0xbd09e8846b9dbda54ef386bd9ef3bbd15add50ee here, and the card's what rest on it
 0xa22e947e0f6fb37244b7495eca4e3a6edefbf8275d9b818b1be2d839aae0ebba	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xa269e72864698406faa623a1840ada5c922347d5936584c40024da46f157e51a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xa2b7fa2a30125d6ef85b84a1470db9b36de9400a28c7affaa1c5e98f8665a0f8	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -400,6 +527,8 @@ family	address	why
 0xb6f489ff9a7eea74c2775e89c4cb7bec204d73d3a0361a5961a8a6303c96e327	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0xb85c9f14978fd950458a0a2eaf9d7eec582a317bf6e766e9868a25689fe3ea1a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xb9c850641d166559480b4251d6dad648fdc793fa90c7ba915d2f6ff9e5f20fc3	0x2dc29c87162354289cc2a1c585bb20eada0b382d	check last gives FAIL: 5 here, and the card's what rest on it
+0xb9c850641d166559480b4251d6dad648fdc793fa90c7ba915d2f6ff9e5f20fc3	0x7dbfdc0a2d18f690d35f38e66dfab795c0175dac	check last gives FAIL: 34 here, and the card's what rest on it
 0xb9e7abae940cf4a9a4ba890477d4e16272c6adf7a308cb7c04884bf5cb7de2c1	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xba9225fdb45d0a7ea8285a861cdf0320b48d9c214e30043dd958bc861b53c936	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xbb334e8a5b1222c0242f2fea01a00a232643e0b6a48625f710a3dd6dba085d84	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -434,7 +563,32 @@ family	address	why
 0xce89cd82cf6995b8d2866e9703a12c3da7aa0d0e251ba88ccf92ac44b84f9376	0xc99cc92d34aafd6064fc8a72ad0739872d641100	check activated gives FAIL: False here, and the card's what rest on it
 0xcf37cded067377ecfddafd8fb5efb159bce401e62f97e0eaf89b24248fc79a6f	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xcf3a0fc35d6af8888e8259649d5dfdaa4aa6c4668c842874bc3b768ac72d6ec9	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xcffe629ecaf11ec6092cd560a050d9be54d3788a9aa89ca5662a03071d583f08	0x1252b46318c66e05a7680f8546ea5d043c16ea79	check registry gives FAIL: 0x08bbd75ddee988090900e106ee248165a5416a65 here, and the card's what rest on it
 0xd0b2d0e366a6e94f8c60277b027201e08397aa674a901e7b1f78040103c480b9	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0x1e129c36bc3afc3f0d46a42c9d9cab7586bda94c	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0x28abf64947496a34dcbd1e65983f445e0d6d6e09	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0x2c97f92eb72dcb3cf1b13d8a14b9d599482fc90d	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0x2d3e95b9190dcfb8a2998df199cf4221678ed3b6	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0x2fdbb1e2419e13a7e043d07eaf412934b73ad7a8	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0x3a283ed6bcce8d9dfb673fbfba6e644c9d02e9ab	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0x3d68029e411b181fefa1a8ba60aaf27dbe68636c	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0x45c09dc691b0ad798e10d38b97e9dfd917d4b680	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0x46fbeb7d24ac5fda7e75266a33a4b3cecc34eabf	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-4
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0x487b3900b03e66d6171e3f8573544fb478be8dc2	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0x5d93bb673d001498e515617ade09904d71929334	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-4
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0x7c42f598d22e8711998bac7c3360a7b3a514863d	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0x7cae7e3e6b29325907f438ac19aa5d50ca0e6f0f	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0x815b887be022000f7ea71e5ecc24e23b0559cbd3	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0x98bd662127e795eaa893ba0030c920643a0d94f3	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0x9a676ea2b41815defa3a9583cdc41c726ea13122	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-4
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0xa19c2f82c178006a5e5eeb4bb746fedb168df5c2	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0xa1c89b61921fa62dcbd27d3e03931851969f4df6	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0xc81f832841b11ea2a3f20792fae897bb3420ba20	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0xcd0ca0619fc8db4d47b19a1f04105312952e5f6d	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0xd91a5fbdcdb0e3479f02c657f6bee2f842454c7a	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0xdd907f5af01a829cd65c99a132e8720d3e990d02	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-4
+0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0xe8f6f1955b6d0283cd49d006e4d07b7a403cf743	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
 0xd109529c5c4fcdd2a500eb4f355b98b066413a5b3bc8d083304e828bc02175a8	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xd137e258eb425e72a0d99b59535838c177dc4d41d01e030949703f092e91e605	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xd27228c0a85cb9cd852c869ce96ae988e1be361e7898197074df3ca1567cf103	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -443,6 +597,19 @@ family	address	why
 0xd4404d65ed0563a7ccb3a149b9c392baf480b0fe9315a9ef754e0e53cfd517d8	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xd4cd8f3250bbf9e0d687f3a0ec639d82a354a367f2e8adb75295e633e63c697a	0xe708c153d55f946ab0cf8c565db1472c37d3a714	check held gives FAIL: 0 here, and the card's what rest on it
 0xd527a5b437a8166c2010c5c4d72f7ee0bf9e37acd2a847dadefefbfbd9ac61eb	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xd58fdf61a86d3a0c4956c2e5da8b59f491df437de48c340806802f96c4bce210	0x10abb881add1de70d4a9b2c712b9a8ac8853418b	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xd58fdf61a86d3a0c4956c2e5da8b59f491df437de48c340806802f96c4bce210	0x3d636cfd4c9b395bcedd3da4a6e96535269a6e12	check push-plain gives FAIL: reverted (eth_call: {'message': 'execution reverted: B here, and the card's what, justification rest on it
+0xd58fdf61a86d3a0c4956c2e5da8b59f491df437de48c340806802f96c4bce210	0x4166924fefdef6d1df9769118cf0cd5a1fde41b7	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xd58fdf61a86d3a0c4956c2e5da8b59f491df437de48c340806802f96c4bce210	0x43bf691da198b5d43d500768957a7660707a6531	check push-plain gives FAIL: reverted (eth_call: {'data': '0x08c379a000000000000000 here, and the card's what, justification rest on it
+0xd58fdf61a86d3a0c4956c2e5da8b59f491df437de48c340806802f96c4bce210	0x46adfadad1434745617c4bc2592a28a2e634602d	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xd58fdf61a86d3a0c4956c2e5da8b59f491df437de48c340806802f96c4bce210	0x6d076421cee80a1453c3c0267986c9c699b77d73	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xd58fdf61a86d3a0c4956c2e5da8b59f491df437de48c340806802f96c4bce210	0x74a146f35204ca0d839c0f1ebf953311feecdae5	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xd58fdf61a86d3a0c4956c2e5da8b59f491df437de48c340806802f96c4bce210	0x7bcde03d10038a712adc1f254189ce470b36d4ba	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xd58fdf61a86d3a0c4956c2e5da8b59f491df437de48c340806802f96c4bce210	0x7ef98fea6fb32e612dd4e5ad6af8b56d23468978	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xd58fdf61a86d3a0c4956c2e5da8b59f491df437de48c340806802f96c4bce210	0x86427bce68b3927192ef7f06fee1b6773ba41ba9	check push-plain gives FAIL: reverted (eth_call: {'message': 'execution reverted: B here, and the card's what, justification rest on it
+0xd58fdf61a86d3a0c4956c2e5da8b59f491df437de48c340806802f96c4bce210	0xa1979d3fec5aec467094f274550dd5e2f41c1830	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xd58fdf61a86d3a0c4956c2e5da8b59f491df437de48c340806802f96c4bce210	0xcd7c00cc8dd5dd4a0dae48ccd692edbd6223e375	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xd58fdf61a86d3a0c4956c2e5da8b59f491df437de48c340806802f96c4bce210	0xe3b8adac61b4f63cbd8db126f49550f4904a2034	check push-plain gives FAIL: reverted (eth_call: {'data': '0x08c379a000000000000000 here, and the card's what, justification rest on it
 0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0x11d23021da6312198c413fd4f68ce6724ba1312f	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
 0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0x2ad649dad6919f4bed1381f40d98873b4e16679e	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
 0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0x34da361b71484f3f6b459531852ff4a60c36fe55	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
@@ -456,6 +623,7 @@ family	address	why
 0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0xc6ba1932d5ae613c266154771e230626554d63e9	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
 0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0xe427ddacd5975fee51764980a47acb5f328df76f	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
 0xd6174045e5e462ae30be92f8b1825ef27525da96c03f05246daca9cf0ed8680e	0xf2d894c2b6c12371b37a712f28de54387192c81a	check entry-hostio gives FAIL: 0x17e7f68ce50a77e55c7834ddf31aef86403b8010 here, and the card's what rest on it
+0xd632d0ca9fa2aec251eee6d03f6c260d3597d7ac16e60727b161f890646956ed	0x52d942f5f9c47971499946d83657700ccd2d708a	check push-plain gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
 0xd6d49957ea906dad7af2dfd4990dda59d0374d3447e5ce4d31f3e083abf4b1e3	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xd7485cf542b80db30cefde6629929b2c14f5206333b0eb17c12fdb8014549274	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	*	not yet asked: tools/copies.py has not asked this family's other addresses
@@ -506,6 +674,14 @@ family	address	why
 0xe4562775ec429326d96706e082ab1cdafe5962eea0ca6944e2d09d39f3aacf24	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe4de7a1d45fce6898b029f6640254b0bbe8c60fbce9f0003570ed51cae108501	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe4f7253226d2967d487ffd3241218d826ab30fc5a6b66207a92b4c6170b896d0	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x000000036c471650c3e09c928932004a63b397a0	check members gives FAIL: ('0xdb1b4f78bcaeba07e1c81b226a2071dbb1f8f43e', '0x58bc here, and the card's what rest on it
+0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x00000004a103d62111f1224b0ad012f7e5e7d7a0	check members gives FAIL: ('0xaa0a22a57d932a2b0f80e31d812942dbb135d637', '0x0933 here, and the card's what rest on it
+0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x0000000631e3d9cd5fb2232b3b240d22715257a0	check members gives FAIL: ('0xab321f52de8cba70882d2e556a6688f136e2b4e4', '0xd4b3 here, and the card's what rest on it
+0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x000000063b3cdb07b951ae87f8caefb9770f17a0	check members gives FAIL: ('0x24a0cf46e93a8957aabfad89ab01a66c0e76df51', '0xcb36 here, and the card's what rest on it
+0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x0000000769caf90a25712ded5d320fe62e1017a0	check members gives FAIL: ('0x9f4e60606c6b3aee752666a287de4fd3d3bc6647', '0x7009 here, and the card's what rest on it
+0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x00000008199415b94ffa764ee031dddaa4da07a0	check members gives FAIL: ('0xb67b8bc64d8df735cf6ca649a1f05652d67a7307', '0xe8bb here, and the card's what rest on it
+0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x0000000b75def754901e892592a04e6cd89627a0	check members gives FAIL: ('0xcc7b54ee26649b44a8cf1f75c69d5edb3bc26c21', '0xd930 here, and the card's what rest on it
+0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x0000000e6da6579130f64e2416a6d9bec39567a0	check members gives FAIL: ('0xd2308c2dd7ddcf27b3316844b1867c8dbe72fee2', '0x79e0 here, and the card's what rest on it
 0xe5897fd78dedd0c51af61edb9e0f0483139d59d0240a5d93abd299d78692c239	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe621751c734c1f7592a98400d98b54f60d521af35301e609ec0bff6542d7b42a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	*	not yet asked: tools/copies.py has not asked this family's other addresses
@@ -554,7 +730,43 @@ family	address	why
 0xf85efe98ae27c84c8ac0b3dfa306a530bb2480cb932863169cd1d81f8baf82f5	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xf89ccc4b2b6bc4d66571744cd67461578dee4f6ae421048188a291827a2e835a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xf8ce7caa731ce6c59a351313c4091ff0b53ee0d09bdc991c4b4553398758579a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x0280eb8c305e414d56bf2e396859c27415ba54fc	check eth-held gives FAIL: 134651149664397499073 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x0665f74e013b7fccfda6daf8951baf3c982a3864	check respected gives FAIL: 5 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x14ea6add7fa61001bd2e38100bfdf2cd710e44d9	check eth-held gives FAIL: 520944602613350170822 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x1a0ad011913a150f69f6a19df447a0cfd9551054	check eth-held gives FAIL: 1917611877988164413158 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x2527fe62421da1e8dc16c919e0ab55225286f7bb	check respected gives FAIL: 5 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x3f37abde2c6b5b2ed6f8045787df1ed1e3753956	check eth-held gives FAIL: 98766519966577027464 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x52759c07a759c81baab28ae1be5a19e6450959bd	check eth-held gives FAIL: 15205049388615218221 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x652cd53ecf9466e5fb00d0e11d6cbf6469a56d77	check eth-held gives FAIL: 0 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x8b34b14c7c7123459cf3076b8cb929be097d0c07	check eth-held gives FAIL: 1522747164872839957280 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x91493a61ab83b62943e6dcaa5475dd330704cc84	check eth-held gives FAIL: 112892618297524755815 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0x96b124841eff4ab1b3c1f654d60402a1405ff51a	check eth-held gives FAIL: 1622731714002323037 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0xd5f5be40a3ebc78240a74ab8060af86649d99cb5	check respected gives FAIL: 5 here, and the card's what rest on it
+0xfa4b463e4752a7ba51c244c04e3574e796f023c361bf0a6f8673e53bdbd03f6e	0xf573a6da7a5b5de9fbadfc26cffc595ad04dc7d4	check eth-held gives FAIL: 622400546400000000 here, and the card's what rest on it
 0xfa91b68b182bacf73d99f0f18d477c53af90de54d275e70b6d7e6092a618119b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0x0063909b6f053ad90535147686db3bbd1696b3b0	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0x08ce5f33d97ea73fbbc706ccb9a5c3b7e48253a8	check push-plain gives FAIL: reverted (eth_call: {'message': 'execution reverted',  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0x094c3a92615971fd591ac49e117cc336cea4b968	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0x11c25d34ed78399bb98700a745f44c3cfba2f40d	check push-plain gives FAIL: reverted (eth_call: {'data': '0x669567ea', 'code': 3,  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0x1bb39bddcc6090d390980cda907a4d7d6fb8051c	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0x320bb67556f3f8c56c3f1160095fe3684efba2f2	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0x41f07100d5c2c1eb16221da5e67ffdf8c6055565	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0x53f448ff6284da70c156b447a6a722712e686e30	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0x651004ad492bd4eeb1bc125f1c1a1fc8da8a2f38	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0x7291011be0afccf1d0222208eebb25a7a5e88864	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0x82c7879c328547c335cd70b872545d949624abda	check push-plain gives FAIL: reverted (eth_call: {'message': 'execution reverted',  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0x89edf1f94fee4bcf1f576d290bcc2a2e6719c1c4	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0x9094027624e53087d0ec86bd7d7a982acce8de2c	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0x981d98e2478f72fd73fbbffd2369f016743c1f5c	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0xa16ee0a28a81aae51e68cae3fcf5caf8559e5255	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0xad4571c9022c2cfd0152f2c4a00a46cdacde829b	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0xb2edc70812f966ad91a789657d3e1a47954a4fe0	check push-plain gives FAIL: reverted (eth_call: {'message': 'execution reverted',  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0xbafab54e24a55d56813c8a1b1550d387413f996b	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0xd29baf5f27d6079e32401068bb09712a0122fa27	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0xd7631b691645a54554bdfda60ba999490de52ca0	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0xe256c179a6432c131efb59ba3229c913965d4aee	check push-plain gives FAIL: reverted (eth_call: {'data': '0x669567ea', 'code': 3,  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0xe450a079c9ad264411b40ea183666e2b29bcb332	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
+0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f	0xf6db971c80a7251b441244c086352708d5137cc8	check push-plain gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution  here, and the card's what, justification rest on it
 0xfd86d4db6b02c39a8cbe59822ebb74ff84b29ecc9151b078386a61156004d12a	0x54664173f1a34f40bfaebe6d83f26465889024a2	check registry gives FAIL: 0x194e4c58ded42b35ed984c8e8f85e854bd1e62b4 here, and the card's what rest on it
 0xfd87106b6a67fa7747aec6332f4189ebf8c4bb10ce450ca0e0d8784cab7b496b	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xfe59ca3bb7f6e07a5e68d5ed30ddbf2372c389b8e5801d70f31dde807f5071f9	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)

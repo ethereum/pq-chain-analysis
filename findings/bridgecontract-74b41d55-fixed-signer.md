@@ -1,11 +1,10 @@
 ---
 id: bridgecontract-74b41d55-fixed-signer
 format: 2
-title: Bridge withdrawals stop if its fixed signer's account takes real code
+title: "ONFT holders' NFTs lock if this bridge's fixed key takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only if the signer's account takes real code; its key is fixed in the code, and users cannot
-  make it vouch.
+severity: CRITICAL
+justification: "If the key takes real code, NFTs users deposit here lock; no function returns them or replaces the key."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -22,12 +21,21 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Keep the signer account free of real code, or deploy a new bridge with a new signer, before that account
-  takes real code.
+action: "Keep the signer's account free of real code, or tell users to use a new bridge with another signer before it moves."
 evidence_level: source
 checks:
+- id: deposit-open
+  source: "0x74b41d551aa205ad02eaeb9ebfeab81242409989"
+  file: "contracts/bridge.sol"
+  line: 92
+  has: "IERC721(contr).transferFrom(msg.sender, hotwallet, tokenID);"
+  says: "deposit sends the caller's NFT to the hot wallet"
+  for:
+  - what
+  - justification
+  - notes
 - id: hotwallet-const
   source: '0x74b41d551aa205ad02eaeb9ebfeab81242409989'
   file: contracts/bridge.sol
@@ -236,33 +244,19 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-74b41d55, the row's refuter
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-195, the reader who settled the row
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'kept: BridgeContract releases ONFT tokens from a hotwallet fixed in the code, on a signature that must
-    recover to it; the signer account holds an EIP-7702 delegation at the block (still recovers) and the contract
-    holds no ETH or ONFT. PQ-17 INFORMATIONAL liveness notice, unfixed third-party: users send the voucher and cannot
-    make the signer vouch; the signer loses nothing. Refuter agreed; no corrections.'
-- who: "reader-195"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,438,999: checkSignature recovers with ecrecover, rejects a zero answer and requires the constant hotwallet, which holds an EIP-7702 delegation that still recovers; withdrawals are bound to msg.sender; the bridge and hotwallet hold no ETH or ONFT; users send and cannot make the hotwallet vouch; unfixed third-party."
-  claims: "3d2052a293c83aa237abaca2f76056fe8ab299d190cc9e7644b5cecf13a656d6"
 related: []
+reviews:
+- who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover signer compared to constant hotwallet; withdraw/lazyWithdraw need it, no setter or upgrade, hotwallet holds no ONFT and approved the bridge."
+  claims: "222f5af2e346c0b3780bc503726719016680b337832ddbdf78068d5eb3d3d83b"
 ---
 
 ## What happens
 
-Withdrawals release ONFT tokens from a hotwallet fixed in the code, on a signature that must recover to it. The signer account has an EIP-7702 delegation, which still recovers; if it takes real code, recovery returns nothing and withdrawals revert. Users send the voucher and cannot make it vouch.
+Users deposit ONFT tokens with a hot wallet and get them back through this bridge only on that wallet's signature. The key is fixed in the code. If its account takes real code, withdrawals fail for good and users can't make it vouch. It holds none now; deposits are open.
 
 ## Evidence
 
@@ -276,14 +270,12 @@ Withdrawals release ONFT tokens from a hotwallet fixed in the code, on a signatu
 
 checkSignature (contracts/bridge.sol 33-47) requires the timestamp to be at or after the current block time, hashes CONTRACT_VERSION 3, the timestamp, msg.sender, the request ID and the token ID, recovers the signer with ecrecover (line 43), rejects a zero answer (line 44), and returns true only when the signer equals the constant hotwallet 0xF2054f0361EFB713047ab7bB748FCF049AbE3A55 (line 15). withdraw (106-117) and lazyWithdraw (119-130) require checkSignature and move the token from the hotwallet to the caller through the ONFT contract 0xa6829Bb72b66df93D5a1059123b10ff35A7bcbb4 (lines 101, 129). The hotwallet is a constant; the address is not a proxy and no function sets it or upgrades the code. At block 26,438,999 the hotwallet account holds an EIP-7702 delegation to 0x00a109589193f935ed65c882619d18af6dbe3bbe, which EIP-8151 still accepts, has sent 20 transactions, is approved on ONFT, and holds no ONFT; the bridge holds no ETH. If the hotwallet takes real code, ecrecover returns nothing, line 44 reverts with signature-invalid, and both withdrawal functions stop. The voucher names msg.sender, so the user sends the transaction and the hotwallet's code does not run there to vouch: third-party. The census records 1 caller and 2 recoveries, the last at block 13,831,362 (2022); nothing pauses or closes the bridge.
 
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated CRITICAL (#6011): deposit is open to anyone and sends the NFT to the hot wallet; only a signed withdrawal brings it back, and nothing can be updated. What it holds today does not change the rating.
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: No ERC-1271 path: the contract calls ecrecover directly and neither isValidSignature selector is in the runtime code.
 - Ruled out: A way to replace the key: no setHotwallet or setSigner selector, no upgradeTo, and the EIP-1967 implementation slot is empty.
-- Ruled out: No fixed gas to the precompile: Solidity's ecrecover forwards all gas.
 - Ruled out: A path closed for good: neither withdrawal function has a pause, cap or caller check, and the hotwallet is approved on ONFT.
-- Ruled out: A signature checked after another party relied on it: the voucher is checked in the same call that uses it, and the hotwallet can withhold it, so this is a migration notice.
 - Ruled out: An empty recovery taken as a match: line 44 rejects a zero signer, and a v=0 withdrawal reverts with signature-invalid.
 - Ruled out: A signer account with real code at the block: it holds an EIP-7702 delegation, which keeps recovering; only real code stops it.
 - Ruled out: Other addresses running this code: none; the address is the only copy and is not a proxy.
@@ -293,3 +285,4 @@ checkSignature (contracts/bridge.sol 33-47) requires the timestamp to be at or a
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).

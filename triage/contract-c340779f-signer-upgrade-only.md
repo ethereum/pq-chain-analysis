@@ -111,6 +111,18 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: "ecrecover returns nothing for an account with real code unless that account's own code vouched earlier in the transaction"
   for: [what, justification]
+- id: usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc340779f373bc6fcb72f3c82fe275464a5beb742"]
+  is: 0
+  says: "the vault holds no USDC at the block"
+  for: [what, notes]
+- id: gov-code
+  code: "0xc4e5bb484f97a99169732931fcc0b5ab503a798d"
+  is: "empty"
+  says: "governance is a plain account with no code"
+  for: [justification, evidence-3, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -122,7 +134,7 @@ related: []
 
 ## What happens
 
-This vault holds what users deposit and pays out only on the signatures of two of its three signers, checked with ecrecover only. Once two signers' accounts take real code, payouts stop: users can't make a signer vouch, and only an upgrade by the vault's governance would free the funds.
+This vault takes users' deposits and pays out only on two of its three signers' signatures, checked with ecrecover only. Once two of them take real code, payouts stop: users can't make a signer vouch, and only an upgrade by the vault's governance frees the money. It held no USDC at the block.
 
 ## Evidence
 
@@ -147,12 +159,10 @@ A proxy (EIP-1967) of 0xe547ca30e06f7a8c5ea45560dd949cfeeeb1bc71, unverified, re
 - An abstract run of the whole runtime code, every branch: which functions reach ecrecover, what the recovered address is compared with, and which functions write state without a signature. Between blocks 26,603,413 and 26,688,079 it logged 13 deposits and nine signed payments.
 - HIGH, not CRITICAL: the governance is live and its upgrade call passes at the block.
 - 0x0c654db9 sets the first signers and has already run, from the creation transaction; which of the four settings functions changes them later is not established.
+- Upgradeable: yes. The implementation's upgradeToAndCall passes when governance calls it and reverts for anyone else (`upgrade`, `upgrade-other`).
+- Use: 28 USDC transfers up to the block, and as much went out as came in.
 
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
-
-### Questions
-
-- Is the implementation 0xe547ca30e06f7a8c5ea45560dd949cfeeeb1bc71 upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
-- 2026-12-27: filed for #5740; the same design as the vault skylenet named there.
+- 2026-12-28: filed for #5740, the same design as the vault skylenet named there. The question on the upgrade path is answered by the two upgrade checks (#6034).

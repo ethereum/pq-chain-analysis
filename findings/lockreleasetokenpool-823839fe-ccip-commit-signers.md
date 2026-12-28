@@ -31,10 +31,10 @@ activity:
   last:
 impact: funds-loss
 action: Move CCIP commit reports to post-quantum signatures, or point the pool at a router whose off-ramps check them.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: release
-  source: '0x823839fe57d4c594bf9500c60c9551352a19d89d'
+  source: "0xede803b34b30c8de6a128de57b855263cd8c55bc"
   file: .sol
   line: 2476
   has: getToken().safeTransfer(releaseOrMintIn.receiver, localAmount);
@@ -45,7 +45,7 @@ checks:
   - justification
   - whose
 - id: validate
-  source: '0x823839fe57d4c594bf9500c60c9551352a19d89d'
+  source: "0xede803b34b30c8de6a128de57b855263cd8c55bc"
   file: .sol
   line: 2467
   has: _validateReleaseOrMint(releaseOrMintIn);
@@ -53,7 +53,7 @@ checks:
   for:
   - what
 - id: onlyramp
-  source: '0x823839fe57d4c594bf9500c60c9551352a19d89d'
+  source: "0xede803b34b30c8de6a128de57b855263cd8c55bc"
   file: .sol
   line: 1354
   has: _onlyOffRamp(releaseOrMintIn.remoteChainSelector);
@@ -160,6 +160,24 @@ checks:
   for:
   - name
   - notes
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000823839fe57d4c594bf9500c60c9551352a19d89d00000000000000000000000000000000000000000000000000000000000002ce000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000003230000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000077f000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000008510000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000094500000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001b8800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002dc70000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000301c0000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x747e8b4427c11f7435098ba59e54aa14e0f1a9c583805362150e69d22893a3ce"
+  says: "this contract's code, its 8 immutable words zeroed, hashes to this"
+  for: [evidence-1, evidence-2, justification, what, whose]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000ede803b34b30c8de6a128de57b855263cd8c55bc00000000000000000000000000000000000000000000000000000000000002ce000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000003230000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000077f000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000008510000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000094500000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001b8800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002dc70000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000301c0000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x747e8b4427c11f7435098ba59e54aa14e0f1a9c583805362150e69d22893a3ce"
+  says: "so does the code of the contract the source lines are read at: the same code but for that"
+  for: [evidence-1, evidence-2, justification, what, whose]
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -178,6 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Lane limits match: one lane, limit off; holds 6.65M ARCA; owner a plain account 0x98136248 (nonce 62); setRouter is owner-only (node); MEDIUM holds"
   claims: "02f75fb352e40f8c93562544dc129d74c841347000ad421d938bc69e36ef1ddb"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "2b9e0f0acf85986b6ea03249fd736000e0734c66cdface8949172c9154c141ed"
 related:
 - commitstore-e4167750-ocr-don-ecdsa-signers
 ---
@@ -188,8 +212,8 @@ This pool holds the ARCA that CCIP users send from Ethereum and pays it out when
 
 ## Evidence
 
-- [releaseOrMint](https://etherscan.io/address/0x823839fe57d4c594bf9500c60c9551352a19d89d#code) pays only for an off-ramp the router lists, such as [Ronin's](https://etherscan.io/address/0x9a3ed7007809cfd666999e439076b4ce4120528d#code), whose [commit store](https://etherscan.io/address/0xe41677500b425999cb4133950ca3ab79ea7470a6#code) checks signers with ECDSA.
-- It then [sends the amount](https://etherscan.io/address/0x823839fe57d4c594bf9500c60c9551352a19d89d#code) in the message to its receiver.
+- [releaseOrMint](https://etherscan.io/address/0xede803b34b30c8de6a128de57b855263cd8c55bc#code) pays only for an off-ramp the router lists, such as [Ronin's](https://etherscan.io/address/0x9a3ed7007809cfd666999e439076b4ce4120528d#code), whose [commit store](https://etherscan.io/address/0xe41677500b425999cb4133950ca3ab79ea7470a6#code) checks signers with ECDSA.
+- It then [sends the amount](https://etherscan.io/address/0xede803b34b30c8de6a128de57b855263cd8c55bc#code) in the message to its receiver.
 - The pool's [owner](https://etherscan.io/address/0x98136248735933385819236398e2ab75852485eb) can set its router; the router's off-ramps decide what a valid message is.
 
 ## Reviewer notes
@@ -200,6 +224,7 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 
 ### Checks
 
+- Etherscan shows source for 0x823839fe57d4c594bf9500c60c9551352a19d89d only as a Similar Match of 0xede803b34b30c8de6a128de57b855263cd8c55bc (LockReleaseTokenPool), which is verified. The two codes are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
 - eth_getCode at block 26,600,000: 18,717 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -213,3 +238,4 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

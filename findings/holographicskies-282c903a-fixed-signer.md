@@ -94,6 +94,56 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0x282c903ac19d4c0a253417eaeef44a50468f984b'
+  data: '0x3f288cb80000000000000000000000007e57000000000000000000000000000000000abc00000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000001b000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000027a7a000000000000000000000000000000000000000000000000000000000000'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  value: 1000000000000000000
+  reverts_with: "Not authorized to mint"
+  says: "a mint with a wrong signature passes the pause, the price and the cap and stops at the signature"
+  for: [notes]
+- id: state-1
+  call: '0x282c903ac19d4c0a253417eaeef44a50468f984b'
+  fn: getPause()(bool)
+  is: false
+  says: "the pause is off"
+  for: [notes]
+- id: guard-1
+  source: '0x282c903ac19d4c0a253417eaeef44a50468f984b'
+  file: "HolographicSkies.sol"
+  line: 56
+  has: "function setPause(bool _pause) public onlyOwner {"
+  says: "the owner sets the pause"
+  for: [notes]
+- id: guard-2
+  source: '0x282c903ac19d4c0a253417eaeef44a50468f984b'
+  file: "HolographicSkies.sol"
+  line: 52
+  has: "function setMaxSupply(uint256 _maxSupply) public onlyOwner {"
+  says: "the owner sets the cap"
+  for: [notes]
+- id: guard-3
+  source: '0x282c903ac19d4c0a253417eaeef44a50468f984b'
+  file: "HolographicSkies.sol"
+  line: 97
+  has: "require(_timestamp >= block.timestamp - 300, \"Out of time\");"
+  says: "a signature works for 300 seconds"
+  for: [notes]
+- id: owner-now
+  call: '0x282c903ac19d4c0a253417eaeef44a50468f984b'
+  fn: owner()(address)
+  is: '0x9c3acbbafe6b7feeb2d05d200cb8215dad0cccb1'
+  says: "the owner at the block"
+  for: [notes]
+- id: owner-key
+  code: '0x9c3acbbafe6b7feeb2d05d200cb8215dad0cccb1'
+  is: empty
+  says: "the owner is a plain account"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -108,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters need the key's signature and lose the mint; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "989119eab1b496abdd90bec93813afc97ada372417bf43b5431f20bdef43c6f0"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block, and the new reading of whether the signed function can still run holds against the source and the state."
+  claims: "63d30fb58a7300f9e6f68130b7f837ea13db2bc44871b695dff5785ac1e13294"
 related: []
 ---
 
@@ -131,10 +187,12 @@ mint (HolographicSkies.sol, line 88) recovers a signer on line 94 and tests it o
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2025-08-20, recovering 0x4aea…5775; 14 transactions called the address in the 90 days before the block.
+- The signed function can still run: mint needs the pause off, as it is now, and room under maxSupply, which the run shows. A signature works for 300 seconds after its timestamp. Only the owner, the plain account 0x9c3acbba, can change that (setPause, setMaxSupply). With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2025-08-20, recovering 0x4aea…5775; 14 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

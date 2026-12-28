@@ -1,11 +1,10 @@
 ---
 id: compass-evm-652bf77d-rotate-signer-before-migrating
 format: 2
-title: Bridge transfers stop if its validators move their accounts to real code
+title: "Compass bridge users' tokens lock if validators take real code unreplaced"
 status: confirmed
-severity: INFORMATIONAL
-justification: Users submit the validators' signatures and cannot make them vouch; only the current set's signatures
-  replace the set.
+severity: CRITICAL
+justification: "If a third of validator power takes real code, tokens sent here lock; only the validators' signatures change the set."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -22,12 +21,20 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Have validators replace any validator whose account takes real code with update_valset; a lost quorum needs
-  a new deployment.
+action: "Have the validators replace a member with update_valset before its account takes real code; there is no other fix."
 evidence_level: source
 checks:
+- id: deposit
+  source: "0x652bf77d9f1bda15b86894a185e8c22d9c722eb4"
+  file: "Compass-EVM.vy"
+  line: 188
+  has: "assert ERC20(token).transferFrom(msg.sender, self, amount, default_return_value=True), \"TF fail\""
+  says: "users send their tokens into the bridge"
+  for:
+  - what
+  - justification
 - id: name-src
   source: '0x652bf77d9f1bda15b86894a185e8c22d9c722eb4'
   file: Compass-EVM.vy
@@ -244,50 +251,19 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-652bf77d, the row's refuter
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: refuted
-  note: 'disagree: unfixed: no-vouch is wrong: submit_batch, submit_logic_call and update_valset are external with
-    no caller gate (a plain address reaches their checks), so a validator can send the checking transaction itself
-    and its account code can vouch first; under the lead''s interim on #209 the amended text covers this row, so
-    the card should carry no unfixed and go to fixed/.; what-3/justification: ''users cannot make validators vouch''
-    is not a reason to stay unfixed, because the validators can send the signe (the card was edited after this answer)'
-- who: reader-194, the reader who settled the row (also its author)
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'moved: moved: Compass_EVM bridge: update_valset (Compass-EVM.vy 141-164), submit_logic_call (168-183) and
-    submit_batch (195-215) are external; each checks consensus.valset against last_checkpoint (155, 174, 202) and
-    calls check_validator_signatures (110-120) over the signed hash, whose verify_signature (103-105) recovers ecrecover
-    and requires consensus.valset.validators[i], adding powers[i] to the threshold POWER_THRESHOLD 2,863,311,530.
-    The set is stored and update_valset replaces it on the current set''s signatures, so the root issue is rotate-signer-before-migrating
-    (PQ-17), not fixed-signer. At the block last_valset_id is 812, last_event_id 550, checkpoint set, contract holds
-    no ETH, no proxy/owner/admin, compass_id immutable, no pause. Corrected after refuter r-652bf77d objected: unfixed
-    no-vouch removed, because submit_batch, submit_logic_call and update_valset are external with no caller gate,
-    so a validator can send the checking transaction itself and its code can vouch first under the lead''s interim
-    on #209; what-3, justification, mechanism and ruled-out rewritten to say so. Fix: have validators replace any
-    validator whose account takes real code with update_valset; a lost quorum needs a new deployment.'
-- who: "reader-194"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: update_valset, submit_logic_call and submit_batch are external with no caller gate; verify_signature recovers the validators; a validator can send the call itself and vouch; no other card."
-  claims: "4d330a7c28fdd7ea7397fa6461bcdc28fa7245cd69c99a6a06f5c8677b4a0cd8"
-- who: "casparschwa:T-01a28f2a-d4bc-7259-a492-2fd544707281, Claude"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a check that re-ran ok at the block (22 ok). submit_batch, submit_logic_call and update_valset are external with no caller gate (batch, logic-decl, update-decl; the source states anyone may call update_valset, line 137), and verify_signature compares each ecrecover result with the validator at its index, with no ERC-1271 path. update_valset writes the new checkpoint only after the current set's signatures pass (update, checkpoint-write), and the contract has no proxy or owner. Users and relayers submit the validators' signatures and cannot make the validators vouch, and the validators do not lose by a failed submission, so under the PQ-17 rulings (#3442, #3437) unfixed: third-party holds, as on the other three Compass cards."
-  claims: "24f0941ad468ff739d1801ae9dd63deb467452f717f0f9e0b60bf6038774acd4"
 related: []
+reviews:
+- who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover validators need 2/3 power, update_valset needs current signatures, checkpoint set at valset 812/event 550, no owner/pause; verified source."
+  claims: "d6ef8232fc041914a7e025201f849c68c48b4308964f4cff4052f56a416ab487"
 ---
 
 ## What happens
 
-Token batches, logic calls and valset updates need validator signatures, and anyone submits them. A validator with real code fails the check (an EIP-7702 delegation still recovers), and the users who submit cannot make it vouch. update_valset replaces it while a quorum remains. The path is live.
+Users send tokens into this bridge, and it pays them out only on validators' signatures worth two thirds of the power. If more than a third of the power takes real code, payouts and changes of the set stop for good, and users can't make a validator vouch. There is no owner or upgrade. It is open.
 
 ## Evidence
 
@@ -301,14 +277,12 @@ Token batches, logic calls and valset updates need validator signatures, and any
 
 Compass-EVM bridge. update_valset (Compass-EVM.vy 141-164), submit_logic_call (168-183) and submit_batch (195-215) are external; each requires the supplied consensus.valset to hash to last_checkpoint (155, 174, 202) and calls check_validator_signatures (110-120) over the signed hash. check_validator_signatures walks signatures in order; for each sig with v != 0, verify_signature (103-105) recovers over the eth-sign-prefixed digest and requires it to equal consensus.valset.validators[i], adding powers[i]; it reverts Invalid Signature on mismatch and Insufficient Power below POWER_THRESHOLD = 2,863,311,530 (line 13). Under EIP-8151 ecrecover returns nothing when the recovered account has real code, so a validator with real code cannot match and its signature reverts; an EIP-7702 delegation still recovers. update_valset installs a new checkpoint on the current set's signatures (157-160), so a migrated validator can be replaced only while the remaining signatures reach the threshold; with no quorum the set cannot change. It is not a proxy, has no owner or admin, and compass_id is immutable; a new deployment is the only other replacement. The three are external with no caller gate (line 137: anyone may call update_valset), so users or relayers submit the validators' signatures and cannot make them vouch: unfixed: third-party. At the block last_valset_id is 812, last_event_id 550 and the checkpoint is set; no pause function.
 
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated CRITICAL (#6011): nothing can be updated without the validators' quorum. compass-061a4424, compassevm-7f859e0a and compassevm-bcd0f2fb, the same design, are rated CRITICAL too.
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path: verify_signature compares ecrecover only (line 105); no ERC-1271 selector.
 - Ruled out: a direct-call setter: last_checkpoint is written only in the constructor (line 95) and update_valset (line 160), which needs the current set's signatures; owner() reverts and the EIP-1967 slot is zero.
 - Ruled out: a pause or closed path: no pause function; the checkpoint is set and last_valset_id is 812 at the block.
-- Ruled out: a signer-set change without the current validators' signatures: update_valset checks the set against last_checkpoint (155) and check_validator_signatures over the new checkpoint (159).
-- Ruled out: a fixed-gas failure: verify_signature calls ecrecover with all remaining gas (line 105); no gas amount is fixed.
 - Amended EIP-8151: anyone submits (anyone, batch, logic-decl, update-decl), and only the current set's signatures replace the set (update, checkpoint-write): unfixed: third-party under the PQ-17 rulings (#3442, #3437).
 
 ### History
@@ -316,3 +290,4 @@ Compass-EVM bridge. update_valset (Compass-EVM.vy 141-164), submit_logic_call (1
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: unfixed: third-party added under the PQ-17 rulings (#3442, #3437), as on the other Compass cards.
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).

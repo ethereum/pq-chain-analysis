@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Have both listed signers hand the signer list to a contract that checks a post-quantum signature for each payout."
+action: "Have both signers hand the list to a contract that checks a post-quantum signature and the one-time key's code per payout."
 evidence_level: source
 checks:
 - id: "recover"
@@ -137,6 +137,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/8ae11e676f178e34766380c8be089b355617ace6/README.md"
   says: "the record of the fork run, with the contract that takes over, its script and its output"
   for: [justification, action, evidence-3, notes]
+- id: code-check-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f5aadfad5476addceb362704622b84c794d8abc0/delegation-swap/README.md"
+  says: "the record of the second run: swapped code keeps the one-time key listed and loses the rest, unless the new contract checks it"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -161,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw (46-47) pays on one listed signer's ecrecover; addSigner onlySigner, renounce removes caller only; owner has only withdrawETH; two signers' handover route is the fix"
   claims: "f8b8143728c480e8842726a849e01b3a95b7225cf27ddf36c8b77dc6586ab5bc"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover and test-signer show one listed signer's ecrecover pays a withdrawal; add-gate and owner-eth show only signers change the list and the owner moves no token; runs at 8ae11e67 and f5aadfad show both signers' handover paying out all MINTYS and the one-time key's code check refusing a swapped account: MEDIUM, and the action names that check."
+  claims: "83d8b18355b3739bb0d0680a43893e90fe9cd1860d8215af3dd7dc4a95dcb1c4"
 related:
 - tokenbridge-884edd76-rotate-signer-before-migrating
 ---
@@ -179,7 +189,7 @@ This bridge pays a withdrawal when one of the two keys on its signer list has si
 
 ### Mechanism
 
-withdraw (TokenBridge.sol lines 43-50) hashes the bridge, caller, token, amount, chains and source transaction, refuses a hash already paid, and requires isSigner(ecrecover(...)) (line 46), then transfers the token to the caller. No pause guards it. addSigner (SignerRole.sol line 61) is onlySigner; renounceSigner removes only the caller. The owner can only take the contract's ETH (withdrawETH). The signers are the deployer, a key with nonce 1, and a key that has sent no transaction. Rated MEDIUM (exposure rubric, R1; the one-time-signer route, the owner, 2026-12-26; the lead's ruling on #5479). A withdrawal of everything that a signer signs is an ordinary payout and not a fix. Handing over the list is one: one signer adds the new contract, then both remove themselves. The contract then lists a throwaway key, withdraws and drops it in one transaction. Both signers must act, before their own ECDSA keys can be derived.
+withdraw (TokenBridge.sol lines 43-50) hashes the bridge, caller, token, amount, chains and source transaction, refuses a hash already paid, and requires isSigner(ecrecover(...)) (line 46), then transfers the token to the caller. No pause guards it. addSigner (SignerRole.sol line 61) is onlySigner; renounceSigner removes only the caller. The owner can only take the contract's ETH (withdrawETH). The signers are the deployer, a key with nonce 1, and a key that has sent no transaction. Rated MEDIUM (exposure rubric, R1; the one-time-signer route, the owner, 2026-12-26; the lead's ruling on #5479). A withdrawal of everything that a signer signs is an ordinary payout and not a fix. Handing over the list is one: one signer adds the new contract, then both remove themselves. The contract then lists a throwaway key, withdraws, and calls that key's account, whose delegated code (EIP-7702) takes it off the list, all in one transaction. The contract must first compare that account's code hash with the approved delegation: without this, a forger who recovers the throwaway key while the transaction is pending can swap the code, keep the key on the list and take what is left. Both signers must act, before their own ECDSA keys can be derived.
 
 ### Checks
 
@@ -199,3 +209,4 @@ withdraw (TokenBridge.sol lines 43-50) hashes the bridge, caller, token, amount,
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed at MEDIUM; corrected who adds signers (the signers, not the owner), rewrote the mechanism and added the test-key, signer and holding checks.
 - 2026-12-26: read for #5330: MEDIUM kept, because the signers can hand their list to a contract with another check (the lead, #5479).
+- 2026-12-27: names the check on the one-time key's code, after a second fork run (#5330). MEDIUM unchanged.

@@ -2,7 +2,7 @@
 id: stakingpool-ee91a4c9-withdraw-needs-no-code
 format: 2
 title: 'Stakers whose account has code cannot claim this pool''s rewards'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'Nothing breaks unless a staker moves its account to code; then the claim refuses it until the governor allows it.'
 category: migration-notice
@@ -295,13 +295,11 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
+- who: "parithosh:01a25a43-beea"
   date: 2026-12-23
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every check reads as stated at the block; one account is owed, by the pool total. With the allowance raised its claim passes, and with code it reverts with No allowContract. The third bullet rests on approvePool and setConfig, both governance functions."
-  claims: "bca54c4731d8d386c8b1f7defbf839366032b0dbc1dc85455e8626c98293bde6"
+  verdict: reported
+reviews: []
 related:
 - stakingpool-67f6740f-claim-needs-no-code
 ---
@@ -337,3 +335,4 @@ This is a proxy; it runs the code at 0xe7499c93. getReward() and getReward(addre
 
 ### History
 - 2026-12-24: #5097: at 26,690,000, 3 accounts; at 26,699,774, 1 has an EIP-7702 delegation: 0x790a6c3c8f66bf7b10ef183eb587842c12b3af7c.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our card stakingpool-67f6740f-claim-needs-no-code claims this issue on the same code, before this card was filed (#5918).

@@ -107,6 +107,26 @@ candidate may leave fields empty and keep open questions: judge what it states.
    the guards read at the block (AGENTS.md, rule 7). Reject it as `unproven` when its text says it did not read whether
    the signed function can still run (a sale that ended, a cap reached, a window), or when a guard you can read says
    the path is not running and the card does not say so. A card that states the state it read is not rejected for this.
+7. Who can make the fix. Apply this step only where the rating rests on a fix: exposure MEDIUM or LOW,
+   protocol-change LOW for a simple update, or protocol-change HIGH resting on "a live admin or owner".
+   When the action, justification or rating counts on someone changing the verification or signers, the card must
+   name who acts and back it with a check that they can at the block.
+   For a plain-key owner, a source check of the owner gate and a code check showing that owner has no code at the
+   block are enough; no execution run is required. Require a run only when a contract body's own execution path
+   remains unproven by the checks below.
+   AGENTS.md, "Severity", step 4 says "if it is not established who can change the verification, rate as if nobody
+   can"; "A fix" says the fix is made by the contract's own administration. Follow that administration through a
+   timelock, Safe, registry or governance body to the actors who can make the change: a timelock's proposer and
+   executor (role holders checked with hasRole or role logs), a Safe's threshold and owners, governance's executor.
+   A call from a body's address alone does not show who can act through it or whether its own execution path allows
+   the change. For a Safe, read its owners and threshold; presume liveness unless shown otherwise. These suffice
+   without guard or module reads or an execution run. A guard or module matters only when evidence shows it is set
+   and blocks the change or changes who can act. A real execTransaction with approvals supplied by state override
+   also counts as an actor check, because it runs the Safe's own path and guard. Check delays and other conditions
+   on the path. Under AGENTS.md, presume an admin can act unless shown unable: a zero or dead address, renounced,
+   or a contract with no way to call. A key presumed live stays presumed live; executing multi-day governance is
+   not required. Reject as `unproven` when the card names only the body, shows only a call from its address, or
+   lacks a check that the named actor can make the change. This judges the actor claim, never the rating itself.
 Stop at the first false or unproven claim. To accept, every claim must be settled.
 
 ## Answer

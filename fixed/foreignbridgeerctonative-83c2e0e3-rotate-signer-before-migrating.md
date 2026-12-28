@@ -268,3 +268,4 @@ The address runs ForeignBridgeErcToNative directly (no proxy). isInitialized() r
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: initialize is genuinely open to any caller while uninitialized, exactly as this card's title and evidence already state (dormant, not closed); the mechanical pass's "a stranger's call passes too" reading matches this card's own finding. Holds.

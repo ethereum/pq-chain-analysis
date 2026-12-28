@@ -141,3 +141,4 @@ Unverified handler set as fallback handler of maker Safe 0xb7131fc8. Its isValid
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132 (the rotate-signer pass's "both callers refused" bucket): the mechanical pass's probed caller was the authorized signer (0x95649074), not the fixed admin Safe (0x11f0d081) the setter checks against (check hsetter); properly gated. Holds.

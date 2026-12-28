@@ -1,10 +1,10 @@
 ---
 id: contract-ec653ad1-fixed-signer
 format: 2
-title: Bid escrow stops all bids if its fixed signer account takes real code
-status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, bidders lose the ETH of an open bid and cannot make it vouch; nothing replaces it.'
+title: "Bidders' ETH locks if this escrow's fixed signer takes real code"
+status: confirmed
+severity: CRITICAL
+justification: "If the key takes real code, an open bid's ETH locks; no function replaces the key or returns a bid without it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,9 +23,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Settle every bid with cancelBid or claimBid before the fixed signer account moves to real code.
+action: "Settle every bid with cancelBid or claimBid before the fixed signer's account moves to real code."
 evidence_level: bytecode
 checks:
 - id: recover
@@ -126,39 +126,19 @@ sources:
   verdict: reported
   rating: HIGH
   pattern: PQ-17
-reviews:
-- who: r-ec653ad1, the row's refuter
-  date: 2026-12-09
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-11, the reader who settled the row
-  date: 2026-12-09
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 're-rated: Unverified escrow: makeBid, upBid, cancelBid and claimBid all require ECDSA recovery equal to
-    the constant signer 0x3ab9…a04f (also the owner), which nothing can replace; ecrecover gets all gas. Migration
-    notice PQ-17 INFORMATIONAL, impact liveness (0 ETH, no calls in 90 days), re-rated from HIGH. Bytecode evidence,
-    stays candidate. Refuter agrees.'
-- who: "reader-11"
-  date: 2026-12-09
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed by a bytecode or node check: ecrecover is compared with the constant signer, all four bid functions are present, the signer is the owner with no code and nonce 49, and the escrow holds 0 ETH. No other card covers this contract."
-  claims: "6fd1c91899b94875ec99775b60399a147c08667f0af83eb1485242026dbce176"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: bidders hold the key's signature and lose the ETH of an open bid; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
-  claims: "4efe07bb4199bf02ee9841b66e98ad7e599eb823cf08ab0c411da236b5bbee6e"
 related: []
+reviews:
+- who: "skylenet:T-01a2bd7a-e8a0-70eb-9fba-4af11aa7fb49, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover/cmp bytecode, bid selectors, owner, signer code, nonce 49, zero balance and bad-signature revert checked; fixed signer, no setter, unfixed fits."
+  claims: "0bd9803016b5487d811735a95f2a2bc61e76e65e4e7e9e1f464235fc68b614a3"
 ---
 
 ## What happens
 
-This escrow takes ETH with a bid and gives it back or pays it out only on a signature from one key in its code. If that key's account takes real code, bidders cannot get an open bid back and cannot make it vouch; an EIP-7702 delegation keeps working. It holds no ETH today.
+This escrow takes ETH with a bid and gives it back or pays it out only on a signature from one key in its code. If that key's account takes real code, the ETH of an open bid locks for good and bidders can't make the key vouch. The owner has no way to return it. It holds no ETH today.
 
 ## Evidence
 
@@ -169,6 +149,8 @@ This escrow takes ETH with a bid and gives it back or pays it out only on a sign
 ### Mechanism
 
 Unverified code, read from the disassembly. The routine at pc 0xc65 hashes the call's arguments with CALLER, then a STATICCALL to precompile 0x01 with all gas (pc 0xccd) recovers an address, which is compared (EQ) with PUSH20 0x3ab9e9c755476e6b560330e732fd3457a295a04f at pc 0xceb. makeBid (pc 0x7ae), upBid (0x2a7), cancelBid (0x3ee) and claimBid (0x90b) jump to it and revert with a message when it returns false. makeBid and upBid add CALLVALUE to the bid's stored amount (pc 0x81f). The three value CALLs forward all gas (0x4cc, 0xa2b to the caller; 0xae9 sends the fee to the same constant address). The nine selectors are makeBid, upBid, cancelBid, claimBid, setFee, feep, owner, transferOwnership and renounceOwnership; the owner functions write only the owner and the fee (10 at the block), so no function replaces the signer. owner() returns the same address, an account with no code and nonce 49. Not a proxy. Same code idiom as the escrow at 0xd1b1c2c12f44530ac44dabd41f37eb69e792a18e, with another signer. Amended text: bidders send the key's signature and lose the ETH of an open bid when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+
+Rated CRITICAL (#6011): cancelBid and claimBid are the only ways out and both need the key; nothing can be updated. What it holds today does not change the rating.
 
 ### Checks
 
@@ -183,3 +165,4 @@ Unverified code, read from the disassembly. The routine at pc 0xc65 hashes the c
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).

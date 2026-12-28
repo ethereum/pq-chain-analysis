@@ -175,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2 registered relayers' ECDSA sigs unlock tokens (291-314); paused, owner unpauses; about $1 matches PAXG 0.000277 x $3762.79 = $1.04 at block; one-time-signer route per #5330"
   claims: "e4408565d3bc3f709044258cc2fe6e99a2fb69614ce58c6b31390e1565f628e6"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM kept: the owner key moves to a contract with its own check; each payout unpauses and re-pauses in that contract's transaction, so the six listed relayers never act alone."
+  claims: "b3e5c7a3d8d46eba30dc24be5093ab35aa5f8d5a255b7e07f4ed881bf6df81da"
 related: []
 ---
 
@@ -194,22 +200,22 @@ Users lock tokens in this gateway, and claimTokens unlocks them to a recipient w
 
 claimTokens (ZagrosBridgeGateway.sol 275-317, whenNotPaused) requires a supported token, an unprocessed source hash and at least requiredSignatures (2) signatures (291), each recovered with OpenZeppelin ECDSA (300), ascending, a relayer (302) active past its activation delay; then it sends the token to the recipient (314). lockTokens takes users' tokens in (243). The gateway is paused, so the path is dormant; unpause (206), setRelayer (169) and setRequiredSignatures are onlyOwner, and no owner function moves locked tokens, so users get them back only through a signed claim once unpaused. Six relayers are registered, and the owner 0x00000005 is a live account (nonce 106). The contract inherits ReentrancyGuard, Ownable, Pausable and EIP712, with no upgrade. Rated MEDIUM (exposure rubric, step 3; the owner, 2026-12-26, #5330): no upgrade, but the owner can make the check unforgeable with a new contract.
 
-The fix: the owner hands its role to a contract that first checks a post-quantum signature, then approves a made-up ECDSA signer for one payout and removes it. Nobody holds that signer's key. Run on a fork at block 26,700,000: it registered two made-up relayers and, a day later, unpaused, paid the whole balance out, paused and removed them. The post-quantum check itself was run on paradoxbridgeeth-7dfb4c9d. It helps only while the owner still controls its key: 0x00000005 is a key-held account with 106 transactions, so its public key is known, and a forger who recovers it first takes the role.
+The fix: the owner hands its role to a contract that first checks a post-quantum signature, then approves a made-up ECDSA signer for one payout and removes it. Nobody holds that signer's key. Run on a fork at block 26,700,000: it registered two made-up relayers and, a day later, unpaused, paid the whole balance out, paused and removed them. The present six relayers stay listed in that run, so between payouts only the pause keeps their forged keys out; the owner contract can take them off. The post-quantum check itself was run on paradoxbridgeeth-7dfb4c9d. It helps only while the owner still controls its key: 0x00000005 is a key-held account with 106 transactions, so its public key is known, and a forger who recovers it first takes the role.
 
 ### Checks
 
-- onlyOwner functions in ZagrosBridgeGateway.sol: addSupportedToken (151), setSupportedToken (157), setRelayer (169), setRequiredSignatures (193), pause (202), unpause (206); none moves tokens
+- onlyOwner functions (ZagrosBridgeGateway.sol 151-206): token, relayer and quorum setters, pause and unpause; none moves tokens
 - eth_getCode at block 26,600,000: 14,288 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,600,000: 0x00000005668becb40d7eaafdae73ed6347932d49
 - Sourcify/Blockscout for 0xd4c3e452a13fe2fd2b1fde65adf17d101eb42d25: verified, name ZagrosBridgeGateway
 - value at block 26,600,000: 0.00 ETH + 1 priced token = $1
-- Project left empty: no check names the team.
-- Run on a fork at block 26,700,000: the owner's and a stranger's calls moved nothing, paused or not. With test keys as relayers past their activation delay, two signatures took the whole balance; one signature, unlisted keys, or a paused gateway were refused.
+- On a fork at block 26,700,000 the owner's and a stranger's calls moved nothing. With test keys as relayers past their activation delay, two signatures took the whole balance; one signature, unlisted keys, or a paused gateway were refused.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked by a second reader (task #1578): relayer count and owner liveness read; MEDIUM kept, confirmed.
 - 2026-12-26: read again for R1; MEDIUM kept by the owner's answer (#5330): the one-time-signer route is a fix. Exits, a signed payout and the route run on a fork.
+- 2026-12-28: the notes say what keeps the present keys out once the fix is in place: the pause (#5908).

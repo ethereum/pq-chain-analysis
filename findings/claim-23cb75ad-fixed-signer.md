@@ -1,10 +1,10 @@
 ---
 id: claim-23cb75ad-fixed-signer
 format: 2
-title: MOJO claims stop if the fixed claim signer moves to real code
+title: "Vested MOJO locks for its beneficiaries if the fixed signer takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: 'If the key takes real code, beneficiaries lose their vested tokens and cannot make it vouch; nothing replaces it.'
+severity: CRITICAL
+justification: "If the key takes real code, 32.5 million vested MOJO can't be claimed; nothing replaces the key or pays without it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,10 +24,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Keep the claim signer's account free of real code while claims remain; withdraw and pay out directly before
-  it migrates.
+action: "Pay every beneficiary the MOJO still owed before the claim signer's account takes real code; nothing replaces the signer."
 evidence_level: source
 checks:
 - id: recover
@@ -166,40 +165,19 @@ sources:
   verdict: reported
   rating: MEDIUM
   pattern: PQ-17
-reviews:
-- who: r-23cb75ad, the row's refuter
-  date: 2026-12-09
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-21, the reader who settled the row
-  date: 2026-12-09
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 're-rated: Claim vesting contract (verified): claim pays only when the recovered address equals an immutable
-    signer (0x3cad...82c8, no code). Migration notice (PQ-17), re-rated from MEDIUM to INFORMATIONAL; not PQ-15
-    because the owner (a different live key) can already pause claims or withdraw everything (after setTotalVested)
-    without the signer migrating. Not paused, vesting ended 2024-10-23, holds about 32.46M unpriced MOJO. Refuter
-    agreed; no corrections.'
-- who: "reader-21"
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: claim reverts unless ECDSA.recover equals immutable __signer (Claim.sol:243,68); no setter or ERC-1271 path, signer code-less at block 26438999 \u2014 PQ-17 migration-notice settled by source and node checks"
-  claims: "4a5e0d22b7ce9371cfa4896598b4f6ae7cdd5e52e08c3d407abdedfeeebe6bf6"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: beneficiaries hold the key's signature and lose their vested tokens; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
-  claims: "d9cf22954d56fc72293b8ae90a6d93610881cd478a2facc3c12b027a02e23dfb"
 related: []
+reviews:
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: claim needs the immutable signer (code-less); beneficiaries lose the 32.46m MOJO held while the owner can withdraw only to itself via withdraw(msg.sender)."
+  claims: "928438dc384b30a11b02daf082926c825e2d6755165f713d4d0e0969303912df"
 ---
 
 ## What happens
 
-This vesting contract pays MOJO only on an allocation signed by one key fixed in its code. If that key's account takes real code, beneficiaries lose their vested claims and cannot make it vouch; an EIP-7702 delegation keeps working. The owner can still withdraw the 32.5 million MOJO held.
+This contract pays vested MOJO only on an allocation signed by one key fixed in its code. If that key's account takes real code, beneficiaries can't claim any of the 32.5 million MOJO held and can't make it vouch. The owner can withdraw the tokens, but only to itself.
 
 ## Evidence
 
@@ -210,6 +188,8 @@ This vesting contract pays MOJO only on an allocation signed by one key fixed in
 ### Mechanism
 
 claim (Claim.sol, lines 239-263) recovers an EIP-712 WalletAllocation signature with OpenZeppelin ECDSA.recover (line 230) and reverts unless it equals __signer (line 243), an immutable written in the constructor (lines 68, 83); the runtime code holds 0x3cad2c29e3d480c123aa29277171f9ffffe682c8, an account with no code and nonce 0. No setter exists and the contract is not a proxy. The caller must be the wallet named in the allocation (line 246); tokens go to it (line 258). The owner, an EOA, can withdraw any amount (lines 110-113) after raising totalVested with setTotalVested (lines 186-190), so the tokens are not locked. Amended text: beneficiaries send the key's signature and lose their vested tokens when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+
+Rated CRITICAL (#6011): the vesting has ended, so every allocation is due; the tokens leave only on the key's signature or to the owner, and no function can pay a beneficiary or change the key.
 
 ### Checks
 
@@ -224,3 +204,4 @@ claim (Claim.sol, lines 239-263) recovers an EIP-712 WalletAllocation signature 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).

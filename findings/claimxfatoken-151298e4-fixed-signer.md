@@ -1,11 +1,10 @@
 ---
 id: claimxfatoken-151298e4-fixed-signer
 format: 2
-title: XFA token claims stop if the fixed signer's account takes real code
+title: "Buyers' XFA locks if this contract's fixed signer takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only if the signer's account takes real code; the key is fixed and claimants cannot make it
-  vouch.
+severity: CRITICAL
+justification: "If the key takes real code, buyers can't claim the XFA they paid for; nothing replaces the key or pays without it."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -23,9 +22,9 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Before the signer's account takes real code, withdraw the XFA as owner and open claims with a new signer.
+action: "Pay every buyer the XFA still owed before the signer's account takes real code; no function replaces the signer."
 evidence_level: source
 checks:
 - id: immutable
@@ -181,32 +180,19 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-151298e4, the row's refuter
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-190, the reader who settled the row (also its author)
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'kept: kept: ClaimXFAToken: claims of bought XFA need a signature of one immutable key, and claimants submit
-    it. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner''s 2026-12-19 ruling). Claims are open; the owner
-    can withdraw the tokens, so they do not lock. Refuter agreed.'
-- who: "reader-190"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. kept: ClaimXFAToken: claims of bought XFA need a signature of one immutable key, and claimants submit it. PQ-17 INFORMATIONAL, liveness, unfixed third-"
-  claims: "1dd951ef63375c99597a53bf0f90fb9dbdb2b46cf2cdd5766ae7722132ace2cd"
 related: []
+reviews:
+- who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Immutable signer compared to ecrecover, claim pays the named user, 865,070 XFA held, claims open since 2022, owner can withdraw only to itself."
+  claims: "50743f4dfa3762685c1f79e736f9f8c91ed5d799f56530e55b72dba50ee06828"
 ---
 
 ## What happens
 
-This contract pays bought XFA on claims signed by one key, fixed at deployment. Claims are open and it holds about 865,000 XFA. If the signer's account takes real code, claims revert: claimants cannot make it vouch. The owner can still withdraw the tokens. An EIP-7702 delegation keeps working.
+Buyers get the XFA they paid for only on a claim signed by one key fixed at deployment. Claims are open, and about 865,000 XFA is held. If that key's account takes real code, claims fail for good and buyers can't make it vouch. The owner can take the tokens out, but only to itself.
 
 ## Evidence
 
@@ -222,6 +208,8 @@ claimTokens (lines 25-67) takes the encoded user and bought balance with a signa
 
 State: open. The listing date is 23 February 2022, so the whole bought balance is vested, and nothing pauses claims. The signer, 0x8b05...d7a4, is named in the bytecode and holds an EIP-7702 delegation, not real code. The latest claim found is of October 2023 (a lead from XATU).
 
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated CRITICAL (#6011): the balance signed for is what buyers bought; it leaves only on the signature or to the owner, and nothing can be updated.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -236,3 +224,4 @@ State: open. The listing date is 23 February 2022, so the whole bought balance i
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).

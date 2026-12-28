@@ -3,8 +3,8 @@ id: contract-fa67abfd-operator-signature
 format: 2
 title: Payment router executes payments signed by a key it looks up, with ECDSA
 status: confirmed
-severity: LOW
-justification: A forged key signs payments from payers' approvals; the owner can upgrade, and no allowance to it stands today.
+severity: MEDIUM
+justification: "A forged key signs payments from payers' approvals, which anyone can give; the owner can upgrade the router."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Have the owner upgrade the signer check to a post-quantum scheme, and keep allowances to the router at zero.
+action: "Have the owner upgrade the signer check to a post-quantum scheme."
 evidence_level: bytecode
 checks:
 - id: impl
@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Impl bytecode at 0x1490 requires recovered signer == X.e9e974b8() else reverts, then marks nonce; tx 0x4110 (0xf53b9e99) paid 0.746825 USDT; router holds 0 USDT/USDC, allowances 0."
   claims: "53e2b5749bdb8c8494924e4f230eed469fa71b19c523c80ef08da263ba21d4f0"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM: no allowance stands, but a payer's approval is use, not a guard (the census on #5908); the fix is the owner's upgrade of the UUPS router."
+  claims: "da04113246cbd20743887f4840431adc5fda7c78b744baf88148b239c96a4697"
 related: []
 ---
 
@@ -161,7 +167,7 @@ This router pays out stablecoins on requests that carry a signature. It recovers
 
 ### Mechanism
 
-The signed function builds a digest (internal 0x1edd, which also returns a contract address X), reads X.e9e974b8(), recovers the signature (OZ tryRecover, pc 10920) and requires equality (error 0x1164832a), then marks a nonce. PAYMENT_GAS per token (USDT 0x8900, USDC 0x8642 at initialisation). UUPS; owner is read from another contract (ecb709c1). One payment, 0.746825 USDT, at block 26,565,131. At the block the router held 0 ETH, 0 USDT and 0 USDC (other tokens were not read). The implementation is not verified, so its exits were not read; the fix is an owner upgrade.
+The signed function builds a digest (internal 0x1edd, which also returns a contract address X), reads X.e9e974b8(), recovers the signature (OZ tryRecover, pc 10920) and requires equality (error 0x1164832a), then marks a nonce. PAYMENT_GAS per token (USDT 0x8900, USDC 0x8642 at initialisation). UUPS; owner is read from another contract (ecb709c1). One payment, 0.746825 USDT, at block 26,565,131. At the block the router held 0 ETH, 0 USDT and 0 USDC (other tokens were not read). The implementation is not verified, so its exits were not read. Rated MEDIUM (exposure rubric, step 3): no allowance stands at the block, but any payer can give one, so that is use, not a guard (the census on #5908); the fix is an owner upgrade.
 
 ### Checks
 
@@ -178,3 +184,4 @@ The signed function builds a digest (internal 0x1edd, which also returns a contr
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judgment written from decompiled code, disassembly and Blockscout reads for issue #562.
 - 2026-12-10: checked again and confirmed for issue #961, every check re-run at block 26,590,000.
+- 2026-12-28: LOW to MEDIUM for #5908 (the census ruling on closed paths, 2026-12-28): LOW had rested on no allowance standing today.
