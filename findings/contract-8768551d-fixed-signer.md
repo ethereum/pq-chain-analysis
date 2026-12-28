@@ -178,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: admin call 0x148b9557 checks admin flag, nonce, deadline and ecrecover == slot-0x14 signer; only the factory sets it; exit repays contributors; signer has no code; admins lose, unfixed third-party"
   claims: "ef13025f227fd32b58e81922979111a9b91937bda31dd907272ad7c8e85d273e"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: admin call 0x148b9557 checks admin flag, nonce, deadline and ecrecover == slot-0x14 signer; only the factory sets it; exit repays contributors; signer has no code; admins lose, unfixed third-party"
+  claims: "4acc9b9c0a84f09409920da3e9df62fd0dc4ee8ef86a8e12390832742b5ac3ed"
 related: []
 ---
 
@@ -204,7 +210,7 @@ The pool delegatecalls every entry to the unverified library 0x201c56d3…eaa2 o
 - Ruled out: Signed deposits: the pool's deposit (0xd0e30db0 -> library 0xcc135813) checks a whitelist flag, not a signature; the recovery helper is called from 0x148b9557 alone (one PUSH2 0x2b12 at 0x8b3).
 - Ruled out: Rotation through the admin call itself: it calls out from the pool, so the setter sees the pool, not the factory, as caller.
 - Ruled out: Fixed gas: the precompile gets all remaining gas.
-- Which accounts hold the admin flag is not read; the card holds whether one does or not, since anyone can pay contributors back.
+- Which accounts hold the admin flag is not read; the card holds whether one does or not, since the refund to contributors needs no admin flag.
 
 ### History
 
