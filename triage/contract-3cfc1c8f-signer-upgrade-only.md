@@ -4,7 +4,7 @@ format: 2
 title: Sandwich RFQ quotes stop if its quote key's account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Works until the quote key moves to real code; only an upgrade of the proxy can then set another key.
+justification: 'If the key takes real code, takers lose the quote and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Upgrade the proxy to code that trusts a new quote key before the current key's account moves to real code.
 evidence_level: bytecode
 checks:
@@ -145,6 +146,15 @@ checks:
   says: a real signed fill through this address succeeded
   for:
   - notes
+- id: "who-sends"
+  tx: "0xce458a75e6b6a38f8da7d1ca6dbbf8181dc6c26f0389b415747db0042f8fdb4f"
+  to: "0x3cfc1c8f3ab1ebd58a5174d8020c6a015363f057"
+  ok: true
+  says: "an account other than the key sent this signed call, and it succeeded"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -180,7 +190,7 @@ related: []
 
 ## What happens
 
-This Sandwich RFQ swap contract fills a trade from its own reserve only when the quote carries a signature from one key written into its code. If that key's account takes real code, every quote is refused until the proxy is upgraded; an EIP-7702 delegation keeps working.
+This Sandwich RFQ swap contract fills a trade from its own reserve only on a quote signed by one key written into its code. If that key's account takes real code, every quote is refused until its owner upgrades, and takers can't make it vouch; a 7702 delegation keeps working.
 
 ## Evidence
 
@@ -191,7 +201,7 @@ This Sandwich RFQ swap contract fills a trade from its own reserve only when the
 
 ### Mechanism
 
-Unverified implementation 0xcc49...42c7 behind a transparent proxy. Two payable swap entry points (selectors 0x73f9d110 and 0x2873a10a, the latter for allow-listed Kyber callers) hash the quote under the EIP-712 domain "Sandwich RFQ", recover it through the ecrecover precompile with all gas forwarded (PUSH1 1, GAS, STATICCALL), compare the result with the constant 0x651ed4cc2557d2956f1e98e2dbe57c755403ce26 (PUSH20 then EQ, twice) and revert "bad sig" otherwise. The constant is also returned by selector 0x1d4e8900. On success the contract pays from its own balance ("reserve" check) and marks the quote used. No storage slot holds the signer, so only a new implementation can change it; the ProxyAdmin 0xfc88...8721 (OZ 5.0.0, upgradeAndCall onlyOwner) is owned by the same key, which is an EOA with nonce 902 and no code at the block. That key also owns the implementation (owner()) and can sweep tokens and ETH. If it moved to real code it could still call upgradeAndCall directly, if its new code can make calls.
+Unverified implementation 0xcc49...42c7 behind a transparent proxy. Two payable swap entry points (selectors 0x73f9d110 and 0x2873a10a, the latter for allow-listed Kyber callers) hash the quote under the EIP-712 domain "Sandwich RFQ", recover it through the ecrecover precompile with all gas forwarded (PUSH1 1, GAS, STATICCALL), compare the result with the constant 0x651ed4cc2557d2956f1e98e2dbe57c755403ce26 (PUSH20 then EQ, twice) and revert "bad sig" otherwise. The constant is also returned by selector 0x1d4e8900. On success the contract pays from its own balance ("reserve" check) and marks the quote used. No storage slot holds the signer, so only a new implementation can change it; the ProxyAdmin 0xfc88...8721 (OZ 5.0.0, upgradeAndCall onlyOwner) is owned by the same key, which is an EOA with nonce 902 and no code at the block. That key also owns the implementation (owner()) and can sweep tokens and ETH. If it moved to real code it could still call upgradeAndCall directly, if its new code can make calls. Amended text: takers need the key's signature and lose the quote when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -206,3 +216,4 @@ Unverified implementation 0xcc49...42c7 behind a transparent proxy. Two payable 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).

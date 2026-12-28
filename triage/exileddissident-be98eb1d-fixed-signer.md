@@ -2,10 +2,9 @@
 id: exileddissident-be98eb1d-fixed-signer
 format: 2
 title: Exiled Dissident allowlist signer is fixed and must not take real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
-justification: Only the ten-free allowlist mint stops if the fixed signer takes real code; the public mint needs
-  none.
+justification: 'If the key takes real code, allowlisted buyers lose the ten-free mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,6 +25,7 @@ value:
 activity:
   txs_90d: 3
 impact: liveness
+unfixed: third-party
 action: Keep the allowlist signer's account free of real code while allowlist mints are still offered.
 evidence_level: source
 checks:
@@ -134,6 +134,16 @@ checks:
   says: the owner can reset the window with setTime
   for:
   - what
+- id: "who-sends"
+  source: "0xbe98eb1dfc252d231305ca44ded8e5560e0703d0"
+  file: "contracts/ExiledDissident.sol"
+  line: 106
+  has: "_mint(msg.sender, MAX_MINT_PER_ACCOUNT_WB);"
+  says: "allowListTenFreeMint acts for its sender: allowlisted buyers send it with the signature"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -161,7 +171,7 @@ related: []
 
 ## What happens
 
-Exiled Dissident's open ten-free allowlist mint accepts only a signature from a signer fixed at deployment. If that account takes real code, the ten-free mint is refused; an EIP-7702 delegation keeps working. The one-free mint skips the signature after its end time, unless the owner resets it.
+Exiled Dissident's open ten-free allowlist mint needs an ECDSA signature from a signer fixed at deployment. If that account takes real code, the ten-free mint is refused and allowlisted buyers can't make it vouch; public minting needs no signature. A 7702 delegation still works.
 
 ## Evidence
 
@@ -172,7 +182,7 @@ Exiled Dissident's open ten-free allowlist mint accepts only a signature from a 
 
 ### Mechanism
 
-checkSignature (lines 61-67) recovers an EIP-712 digest with ecrecover and reverts unless it equals allowListSigner, an immutable set in the constructor (lines 123, 148). allowListTenFreeMint (lines 103-107) always checks it; it has no end time, the start time has passed and supply is below the cap, so it is open at the block. allowListOneFreeMint checks it only before endTime while free allowlist mints remain (none remain at the block); otherwise it mints as the public mint. publicMint needs no signature. No function changes the signer and the code holds no isValidSignature selector.
+checkSignature (lines 61-67) recovers an EIP-712 digest with ecrecover and reverts unless it equals allowListSigner, an immutable set in the constructor (lines 123, 148). allowListTenFreeMint (lines 103-107) always checks it; it has no end time, the start time has passed and supply is below the cap, so it is open at the block. allowListOneFreeMint checks it only before endTime while free allowlist mints remain (none remain at the block); otherwise it mints as the public mint. publicMint needs no signature. No function changes the signer and the code holds no isValidSignature selector. Amended text: allowlisted buyers need the key's signature and lose the ten-free mint when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -185,3 +195,4 @@ checkSignature (lines 61-67) recovers an EIP-712 digest with ecrecover and rever
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
