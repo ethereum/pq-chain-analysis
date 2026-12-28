@@ -28,6 +28,10 @@ unfixed: third-party
 action: Deploy a new adapter with RedStone's current signer keys before three of these five keys move to real code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: author
   source: '0xfb8f044995655fef33a49f3ff39ca33e5eefc14a'
   file: dependencies/euler-price-oracle-1/src/adapter/redstone/RedstoneCoreOracle.sol
@@ -213,12 +217,6 @@ reviews:
   rating: INFORMATIONAL
   note: 're-rated: Settled as before, after the refuter agreed; re-submitted for the rule that a team name carries
     a check: project kept as euler with the source check naming Euler Labs as the adapter''s author'
-- who: "reader-21"
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: signers/threshold/recover/count checks and source confirm 3-of-5 fixed ecrecover signers with no setter or proxy; cache (0,0) plus the stale check settle the dormant state"
-  claims: "fb1682a7e3fbcad853b8597f021086dedbebd120b5396bee5e9e3388556bd7eb"
 related: []
 ---
 
@@ -239,6 +237,7 @@ updatePrice (RedstoneCoreOracle.sol lines 78-103) calls getOracleNumericValueFro
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): 0x07307c77 holds the address in its code. It has never stored a price, so nothing can rely on one. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 5 addresses run this code.
 - Ruled out: an ERC-1271 or code-size branch for signers with code: recoverSignerAddress (SignatureLib lines 11-31) uses ecrecover only and getAuthorisedSignerIndex compares the result with constants.
 - Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which forwards the remaining gas.
@@ -251,3 +250,4 @@ updatePrice (RedstoneCoreOracle.sol lines 78-103) calls getOracleNumericValueFro
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).
