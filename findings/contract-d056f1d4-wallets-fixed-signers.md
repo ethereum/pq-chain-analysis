@@ -2,7 +2,7 @@
 id: contract-d056f1d4-wallets-fixed-signers
 format: 2
 title: User's wallet locks if its fixed enclave co-signer key takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: Spends carry the enclave's co-signature; its code cannot vouch in a client's transaction, and nothing
   replaces it.
@@ -263,6 +263,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 25 checks and the header facts re-ran ok, no other card covers it; the loser is not the key holder and no update, rescue or exit frees the funds: CRITICAL by R3/R4."
   claims: "da3d42024a485279293ae6539d668a7f17ee61142faef59891b811b8c96cf132"
+- who: "skylenet:T-01a2beb5-2054-7614-ad3f-c6f76f2acea5, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks re-read at its block: enclave key 0x58d0\u202630e0 has no code, client-only/delay off, initializer closed, EIP-8151 replay fails with code at signer and passes with delegation; unfixed third-party CRITICAL"
+  claims: "097bfa4c27103779693207750b4e654fcccdd3ff19a8e3ad685e77f0e14d46c9"
 related: []
 ---
 
