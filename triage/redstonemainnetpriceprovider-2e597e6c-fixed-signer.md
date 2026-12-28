@@ -28,6 +28,10 @@ action: Before a third signer account moves to real code, move any reader of thi
   signers' new keys.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: ecdsa
   source: '0x2e597e6c827a8527413c19065ec0725e03eeac6e'
   file: '@redstone-finance/evm-connector/contracts/libs/SignatureLib.sol'
@@ -328,12 +332,6 @@ reviews:
     Unused at the block (price caches empty, no aggregator slot names it), but anyone can post signed prices, so
     dormant, not closed. Open question on which contracts read it keeps whose empty and the card a candidate. Refuter
     agreed; no corrections.'
-- who: "reader-21"
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: every claim settled: source and node show ecrecover against five fixed code-less signers, threshold 3, no signer setter or upgrade path, empty cache, no aggregator slot"
-  claims: "8ac63690fc65ab6e4ba8270c83bb4dcdee745931cc6bbda633d7c85fefac77a0"
 related: []
 ---
 
@@ -353,6 +351,7 @@ updatePrice (RedstonePriceProvider.sol line 48) has no access check and passes t
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): MainAndFallbackOracle 0xe0af15b4 holds the address in its code; no call to it was found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: breaks by itself (gas): ecrecover is the Solidity builtin, which forwards all gas (SignatureLib line 25).
 - Ruled out: an ERC-1271 or second path for signers with code: getAuthorisedSignerIndex reverts for any address but the five constants, and updatePrice is the only function that writes the price cache.
@@ -366,3 +365,4 @@ updatePrice (RedstonePriceProvider.sol line 48) has no access check and passes t
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

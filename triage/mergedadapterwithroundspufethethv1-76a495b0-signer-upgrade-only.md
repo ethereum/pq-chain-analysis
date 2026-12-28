@@ -30,6 +30,10 @@ unfixed: third-party
 action: Upgrade both feeds to a new signer list before any of their five oracle keys moves its account to real code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: team
   source: '0xa41107f9259bb835275eacaad8048307b80d7c00'
   file: contracts/ethereumPufetheth/MergedAdapterWithRoundsPufethethV1.sol
@@ -376,10 +380,9 @@ updateDataFeedsValues (RedstoneAdapterBase, line 93) checks the caller (MergedAd
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): two Morpho oracles (0x7a5628d0, 0x0bc6fae2), Venus's price oracle 0x0fc8001b and 18 other price contracts; borrowers can repay and leave, and lenders can withdraw, without this price. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
-- Ruled out: an ERC-1271 or code-size path for signers with code: none in the verified sources (no isValidSignature, SignatureLib line 25 is the only recovery).
 - Ruled out: a setter for the signer list: getAuthorisedSignerIndex is pure code (lines 12-23), no storage; no function writes signers.
-- Ruled out: unused implementation: this address is the proxy users call; the dossier shows 32 recoveries by it in the two-week window, and latestRound is 1,201 at the block.
 - Ruled out: a way to set the price without signatures: the only writer is updateDataFeedsValues, which always runs the signed-package extraction.
 - Ruled out: whose stays empty: the feeds hold $0; funds behind the 16 dependents not traced.
 
@@ -388,3 +391,4 @@ updateDataFeedsValues (RedstoneAdapterBase, line 93) checks the caller (MergedAd
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).
