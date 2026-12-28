@@ -2,7 +2,7 @@
 id: ribbits-81a92d11-fixed-signer
 format: 2
 title: Ribbits mints stop if its fixed notary key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -150,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds against the source and the checks at the block: the signed path recovers with ECDSA and compares with the stated key, role or owner, no ERC-1271 path exists, and the stated party can replace the key, act directly or reopen the path as the calls show; no other card covers this address."
   claims: "89ef8dba414181747bb804566297e7d0e6f9e71ca8d23e70a04d785c7e8a7a38"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed spinWheel mint only; notary set in the declaration, no function writes it, not a proxy; no funds behind it; 11 checks ok."
+  claims: "c94dc67ebe734c34517aea095897806a45847d0b75dcd4a70f9832cc221b57ce"
 related: []
 ---
 

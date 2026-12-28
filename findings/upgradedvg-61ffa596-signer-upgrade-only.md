@@ -2,7 +2,7 @@
 id: upgradedvg-61ffa596-signer-upgrade-only
 format: 2
 title: DVG to DVD swap stops if its signer account moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, holders lose the swap and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -211,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignature (UpgradeDVG.sol:100-107) compares ECDSA.recover with signer, set only in initialize (line 40), no setter; upgradeDVG and airdropDVD both need it; admin Safe 2-of-3 can upgrade"
   claims: "0324f8db44f94d0b77afac24d0c293ed6461a7bd6322269ff587b65d55b3449a"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Swap needs the stored signer, replaced only by the Safe's upgrade; the DVD behind it is the signer-vault's own (operator), not users'; holders keep their DVG if refused"
+  claims: "632ae99bd66451b3c83f22a382b23cc1a98394135c846527974a98aa60463c42"
 related: []
 ---
 

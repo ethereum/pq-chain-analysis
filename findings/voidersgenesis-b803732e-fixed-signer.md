@@ -2,7 +2,7 @@
 id: voidersgenesis-b803732e-fixed-signer
 format: 2
 title: Voiders Genesis presale stops if its fixed whitelist key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, presale buyers lose the presale mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presaleMint requires recover(signature) == immutable whitelistChecker (lines 67-73, 20); window ended 2022-11-20, changePresaleTime is onlyOwner, owner live"
   claims: "76e03c882b7147146d02558dec6c41a146e210f92bb204fb3be1524f3bc85175"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; presale mint pays 0.25 ETH in the same call, the contract holds 0 ETH, the owner can reopen the window or mint unsigned; buyers cannot make the key vouch."
+  claims: "d20ad863dde84489e6c65c613dcde49b23e4fad41bc31c33d8d49f4cc25b0207"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: splitfiplatform-1932d192-fixed-signer
 format: 2
 title: SplitFiPlatform's fixed signing key stops counting once it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, deal makers lose the discount or sale approval and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -234,6 +234,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the signer is a source constant checked in openPosition (optional) and sellPosition (const-signer, open-sig, sell-sig); the library uses ecrecover with no ERC-1271 (lib-ecrecover-src, no-1271-lib)"
   claims: "ecb954112c43660217b93e44ebcb3b6a6fe523104aaa12c3e05a581d1fa9c413"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Constant platform signer tied in the source line, codeless; no deal opened, nothing held; a deal maker repays without a signature (checked): a path out; INFORMATIONAL and third-party hold"
+  claims: "97c142436e389a7f4fa069de31cb7a918c7d4e513c47aad1ebd6d7b249700578"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: storybits-d387b80b-fixed-signer
 format: 2
 title: StoryBits mints stop if its fixed signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: checks settle it: ecrecover at StoryBits.sol:1256 vs constant at 1257, no signer setter, not upgradeable, sale active, 0 ETH held, signer only 7702-delegated"
   claims: "0f6482f86dedd3364920ad9280f32111aeae33cd2af48fd8bd65f37160cbb64c"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed mint only, sale open, contract holds 0 ETH; signer is a constant and the owner's functions don't touch it; 11 checks ok."
+  claims: "5d8dcc7342fddcf5aa6f2e0f13c98aaf205fb4ae5fdef61f0e6495074e716d17"
 related: []
 ---
 

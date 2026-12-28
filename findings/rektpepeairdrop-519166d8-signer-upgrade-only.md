@@ -2,7 +2,7 @@
 id: rektpepeairdrop-519166d8-signer-upgrade-only
 format: 2
 title: RektPepe airdrop claims stop if the constant signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the airdrop and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -168,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim (Airdrop.sol 37) requires the recovered signature to equal the constant signer (44, declared at 17); no function writes it, and _authorizeUpgrade is onlyOwner (33, 35), so only an upgrade can replace the key"
   claims: "56c1a23b9444490f5b10e57d2029960cf382f6a49db10b3756c41de1af5b87e9"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only airdrop claims stop; no deposits (0.486 rektPepe is the airdrop's own stock); signer is a constant, only an owner upgrade replaces it, so third-party holds."
+  claims: "a8452d8099df5659c957fa692dd9e74267ce477df55a5d6e3a341cf996471538"
 related: []
 ---
 

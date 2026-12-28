@@ -2,7 +2,7 @@
 id: tob-56484f54-fixed-signer
 format: 2
 title: Whitelist mints stop if the fixed signing key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the whitelist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -164,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The Original Bat NFT (verified): the whitelist mint accepts signatures only from the constant 0xA964...0Af9 (no code, nonce 0), no setter, no ERC-1271; stage 2, not paused, 164 of 10,000 minted; th..."
   claims: "f3ab325886e74c9a24c797e67c8990615c91e17f9202a9972517d91ce2505cc9"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Whitelist mints are a refused act; the public mint needs no signature and neither mint is payable; the signer is a constant with no code; all 13 checks pass."
+  claims: "88bab7cda146944687c7f49673ee8ad44dc71d352969c1cdd3ec069aaae973e0"
 related: []
 ---
 
