@@ -4,8 +4,7 @@ format: 2
 title: Guardian key must be replaced before its account moves to real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until the guardian key's account takes real code; a new set signed by that key can replace
-  it first.
+justification: 'If the one guardian takes real code, messages stop and users can''t make it vouch; it signs its own successor.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -13,8 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x3378932e90dbf0724edfd470f5b2ead2333d89eb'
-  name: Implementation
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xf7c74241c02e649e206838cce6d16b9ba4509021#code
   proxy_of: '0xf7c74241c02e649e206838cce6d16b9ba4509021'
   copies: 4
@@ -25,13 +23,14 @@ value:
 activity:
   txs_90d: 2
 impact: liveness
+unfixed: third-party
 action: Replace the guardian key through a new guardian set before moving that key's account to real code.
 evidence_level: source
 checks:
 - id: ecrecover
   source: '0xf7c74241c02e649e206838cce6d16b9ba4509021'
-  file: contracts/Messages.sol
-  line: 116
+  file: Implementation.sol
+  line: 959
   has: address signatory = ecrecover(hash, sig.v, sig.r, sig.s);
   says: each signature is recovered with ecrecover
   for:
@@ -40,8 +39,8 @@ checks:
   - what
 - id: compare
   source: '0xf7c74241c02e649e206838cce6d16b9ba4509021'
-  file: contracts/Messages.sol
-  line: 134
+  file: Implementation.sol
+  line: 977
   has: if(signatory != guardianSet.keys[sig.guardianIndex]){
   says: the recovered address is compared with the stored guardian key
   for:
@@ -50,8 +49,8 @@ checks:
   - what
 - id: setter
   source: '0xf7c74241c02e649e206838cce6d16b9ba4509021'
-  file: contracts/Governance.sol
-  line: 79
+  file: Implementation.sol
+  line: 1708
   has: function submitNewGuardianSet(bytes memory _vm) public {
   says: a new guardian set can be submitted
   for:
@@ -61,8 +60,8 @@ checks:
   - what
 - id: currentset
   source: '0xf7c74241c02e649e206838cce6d16b9ba4509021'
-  file: contracts/Governance.sol
-  line: 198
+  file: Implementation.sol
+  line: 1827
   has: if (vm.guardianSetIndex != getCurrentGuardianSetIndex()) {
   says: governance messages must be signed by the current guardian set
   for:
@@ -96,6 +95,16 @@ checks:
   for:
   - justification
   - what
+- id: "who-sends"
+  source: "0xf7c74241c02e649e206838cce6d16b9ba4509021"
+  file: "Implementation.sol"
+  line: 859
+  has: "function parseAndVerifyVM(bytes calldata encodedVM) public view"
+  says: "anyone can have a signed message checked"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -127,7 +136,7 @@ related: []
 
 ## What happens
 
-Messages are accepted when signatures recovered with ecrecover match the keys of the current guardian set, which holds one key. If that key's account takes real code, its signatures stop counting. A new guardian set signed by the current set replaces the key.
+Messages are accepted when signatures recovered with ecrecover match the keys of the current guardian set, which holds one key. If that key's account takes real code, no message passes, nor a new guardian set, and whoever waits for one can't make it vouch; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -138,7 +147,7 @@ Messages are accepted when signatures recovered with ecrecover match the keys of
 
 ### Mechanism
 
-ecrecover and compare show the recovery and the match against the stored key, with no ERC-1271 branch in those lines. setter and currentset show the replacement path. set0 and index show the stored set; keycode shows the key's account has no code at the block.
+ecrecover and compare show the recovery and the match against the stored key, with no ERC-1271 branch in those lines. setter and currentset show the replacement path. set0 and index show the stored set; keycode shows the key's account has no code at the block. Any contract or user brings the guardian's signature. No contract holding money was found that relies on this core: only relayer code 0xcc65caf8 names it. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). 
 
 ### Checks
 
@@ -149,3 +158,4 @@ ecrecover and compare show the recovery and the match against the stored key, wi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).

@@ -4,7 +4,7 @@ format: 2
 title: Rarimo state mirror signer must rotate before its account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless the signer's account takes real code; changeSigner can replace the key first.
+justification: 'If the signer takes real code, identity states stop and users can''t make it vouch; only it can sign in a new key.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Replace the validators' signer key with changeSigner before that key's account takes real code.
 evidence_level: source
 checks:
@@ -201,6 +202,16 @@ checks:
   says: the implementation has no ERC-1271 entry point
   for:
   - notes
+- id: "who-sends"
+  source: "0x18d87b64aa5d6076635455cc3aa0d75ece889090"
+  file: "contracts/LightweightStateV2.sol"
+  lines: [55, 62]
+  has: "function signedTransitState("
+  says: "signedTransitState has no gate on its sender"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -236,7 +247,7 @@ related: []
 
 ## What happens
 
-This proxy mirrors identity states signed by the Rarimo validators' key, stored as one ECDSA signer. The same key signs key changes and upgrades. If its account takes real code, its signatures are refused and all three stop; an EIP-7702 delegation still works.
+This proxy mirrors identity states signed by the Rarimo validators' key, stored as one ECDSA signer. The same key signs key changes and upgrades. If its account takes real code, all three stop, and users who rely on new states can't make it vouch; an EIP-7702 delegation still works.
 
 ## Evidence
 
@@ -248,7 +259,7 @@ This proxy mirrors identity states signed by the Rarimo validators' key, stored 
 
 ### Mechanism
 
-The proxy delegates to LightweightStateV2 0x18d87b64. Signers.sol keeps signer in storage (line 16); _checkSignature (lines 58-62) recovers with OpenZeppelin ECDSA (ecrecover, ECDSA.sol line 152) and requires the address to equal signer. signedTransitState (LightweightStateV2.sol line 62) checks a Merkle root signed by that key (Signers.sol line 72). changeSigner (lines 30-37) checks the current signer's signature over the new public key and stores the derived address. changeSourceStateContract (lines 45-50) and upgradeToWithSig (UUPSSignableUpgradeable.sol line 16, _authorizeUpgrade lines 146-151) use the same key. The unsigned upgradeTo reverts (line 155). Rotation and signed upgrades both need that key's signature.
+The proxy delegates to LightweightStateV2 0x18d87b64. Signers.sol keeps signer in storage (line 16); _checkSignature (lines 58-62) recovers with OpenZeppelin ECDSA (ecrecover, ECDSA.sol line 152) and requires the address to equal signer. signedTransitState (LightweightStateV2.sol line 62) checks a Merkle root signed by that key (Signers.sol line 72). changeSigner (lines 30-37) checks the current signer's signature over the new public key and stores the derived address. changeSourceStateContract (lines 45-50) and upgradeToWithSig (UUPSSignableUpgradeable.sol line 16, _authorizeUpgrade lines 146-151) use the same key. The unsigned upgradeTo reverts (line 155). Rotation and signed upgrades both need that key's signature. signedTransitState has no gate on its sender. It moves no money. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). 
 
 ### Checks
 
@@ -264,3 +275,4 @@ The proxy delegates to LightweightStateV2 0x18d87b64. Signers.sol keeps signer i
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).

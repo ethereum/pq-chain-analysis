@@ -4,8 +4,7 @@ format: 2
 title: Gateway withdrawals stop if its only validator takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless the single validator's account takes real code; its holder can rotate the key
-  first.
+justification: 'If the one validator takes real code, users'' withdrawals stop and they can''t make it vouch; the admin can pay out.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,10 +21,12 @@ contract:
   admin: '0x01bf1d7c5e192313c26414e134584275f46271cf'
 value:
   usd: 3004
+  whose: users
   basis: held
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Sign a replacement key into the validator set with addValidator before the current key's account takes real
   code.
 evidence_level: executed
@@ -236,6 +237,8 @@ checks:
   is: 0x
   says: 'withdrawEther() succeeds from the admin in simulation: the whole ETH balance leaves with no signature'
   for:
+  - justification
+  - notes
   - what
 - id: sweeptok
   call: '0x784e6df1490ee2b49a293405e443e2f72279cb25'
@@ -244,7 +247,18 @@ checks:
   is: 0x
   says: 'withdrawToken(WETH) succeeds from the admin in simulation: the token balance leaves with no signature too'
   for:
+  - justification
+  - notes
   - what
+- id: "who-sends"
+  tx: "0xc6bc8d15f8eb73c186510f52f09d07bb2e339d7289add703c3c19ebd0ea6f8f6"
+  to: "0x784e6df1490ee2b49a293405e443e2f72279cb25"
+  ok: true
+  says: "an account other than the validator sent a signed withdrawal, and it succeeded"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -290,7 +304,7 @@ related: []
 
 ## What happens
 
-Withdrawals pay only on signatures recovering to the stored validator, quorum one. The key is unchanged since deployment; if its account takes real code, withdrawals and key changes fail for good (7702 still recovers). Idle since May 2021; the admin can sweep the balance, so nothing locks.
+Withdrawals pay only on signatures recovering to one stored validator. If its account takes real code, withdrawals and key changes fail for good, and users can't make it vouch; the admin can still sweep the balance and pay them. Idle since May 2021; a 7702 delegation keeps working.
 
 ## Evidence
 
@@ -301,19 +315,18 @@ Withdrawals pay only on signatures recovering to the stored validator, quorum on
 
 ### Mechanism
 
-The runtime stores an admin (slot 0, with a paused flag), an address map (slot 1), a validators mapping (slot 2), used withdrawal ids (slot 3), a quorum (slot 4) and a rotation nonce (slot 5). withdrawEth, withdrawERC20 and withdrawERC721 require the id unused, split the signature bytes into 66-byte chunks ([type][r][s][v]; v below 27 gets 27 added; it must then be 27 or 28), hash a message named after the function ('withdrawEth' + recipient + id + value; 'withdrawERC20' + token + id + value; 'withdrawERC721' + token + id + tokenIds), prefix type 1 with '\x19Ethereum Signed Message:\n32', recover each signature with ecrecover (all remaining gas forwarded), require every recovered address in the validators mapping and at least quorum signatures, then pay the recipient and mark the id used. addValidator, removeValidator and modifyQuorum verify signatures through the same helper over messages named after themselves that include the slot-5 nonce, require the named signers to be validators, then write the set or quorum and increment the nonce; no other function writes slots 2 or 4. The deployment transaction set one validator, 0x968d0cd7343f711216817e617d3f92a23dc91c07, with quorum 1. The admin can pause, change or remove itself, map addresses and sweep the whole ETH or token balance to itself, but cannot touch the validator set. Under the change, a recovery of an account with real code returns nothing, so validators[0x0] decides, and that is false.
+The runtime stores an admin (slot 0, with a paused flag), an address map (slot 1), a validators mapping (slot 2), used withdrawal ids (slot 3), a quorum (slot 4) and a rotation nonce (slot 5). withdrawEth, withdrawERC20 and withdrawERC721 require the id unused, split the signature bytes into 66-byte chunks ([type][r][s][v]; v below 27 gets 27 added; it must then be 27 or 28), hash a message named after the function ('withdrawEth' + recipient + id + value; 'withdrawERC20' + token + id + value; 'withdrawERC721' + token + id + tokenIds), prefix type 1 with '\x19Ethereum Signed Message:\n32', recover each signature with ecrecover (all remaining gas forwarded), require every recovered address in the validators mapping and at least quorum signatures, then pay the recipient and mark the id used. addValidator, removeValidator and modifyQuorum verify signatures through the same helper over messages named after themselves that include the slot-5 nonce, require the named signers to be validators, then write the set or quorum and increment the nonce; no other function writes slots 2 or 4. The deployment transaction set one validator, 0x968d0cd7343f711216817e617d3f92a23dc91c07, with quorum 1. The admin can pause, change or remove itself, map addresses and sweep the whole ETH or token balance to itself, but cannot touch the validator set. Under the change, a recovery of an account with real code returns nothing, so validators[0x0] decides, and that is false. Users brought the signature themselves: 21 accounts sent 6,004 withdrawals on record. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). The way out needs no signature of theirs: the admin's sweep.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: An ERC-1271 path for a validator whose account has code: the shared verification helper's only external call is a staticcall to the ecrecover precompile, so there is none.
 - Ruled out: A fixed 3,000-gas recovery: the helper forwards all remaining gas to the precompile, and the study's scan recorded no fixed gas constant for this code.
-- Ruled out: A second copy of the code (0x6a85dbe8fa5e55abfb0f3e0db7745deebaf89d36, deployed by the same account two blocks earlier, block 8,083,009) held no ETH at the block; this card is about 0x784e6df1490ee2b49a293405e443e2f72279cb25 alone.
 - Ruled out: The admin restoring payouts after the key fails: pause, unpause, changeAdmin, removeAdmin, updateMapping, withdrawEther and withdrawToken write no validator or quorum slot, so a live admin cannot replace the key or pay a recipient of its choosing except itself.
-- Ruled out: The gateway being closed: paused() is false at the block and the withdrawal paths are reachable; it is idle only because nobody has called it since May 2021.
 - Ruled out: Funds are not stuck behind the signature: the live admin (the deployer) sweeps any balance with withdrawEther and withdrawToken, no signature; both simulations succeed from the admin and revert from anyone else.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).

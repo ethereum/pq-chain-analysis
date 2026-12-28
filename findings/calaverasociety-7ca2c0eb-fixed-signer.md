@@ -4,8 +4,7 @@ format: 2
 title: Allowlist vouchers fail once the signer's account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless that key's account takes real code, and the contract has no way to replace
-  the key.
+justification: 'If the key takes real code, listed buyers can lose the allowlist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Keep the voucher signer's account free of real code; an EIP-7702 delegation still works, and no function
   can change this key.
 evidence_level: source
@@ -178,6 +178,15 @@ checks:
   says: an allowlist mint paid 0.0249 ETH and succeeded at block 15,868,799, 31 October 2022
   for:
   - evidence-2
+- id: "who-sends"
+  tx: "0xf39fd08248b1b6da0ec9f2dda631c80188f199873c2c4fbdedc0da9563da09b6"
+  to: "0x7ca2c0eb5c19b0b76a0dca7e36dbc90587ce977c"
+  ok: true
+  says: "an account other than the key sent an allowlist mint, and it succeeded"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -213,7 +222,7 @@ related: []
 
 ## What happens
 
-Allowlist mints need a voucher from one signer key set at deployment. No function can replace that key: once its account takes real code, vouchers verify only if that code answers for them. A 7702 delegation still works; the public mint needs no voucher. The sale is still on, 217 of 666 minted.
+Allowlist mints need a voucher from one signer key set at deployment, and no function replaces it. If its account takes real code, a voucher counts only if that code answers for it, and buyers can't make it. A 7702 delegation works; the public mint needs no voucher. 217 of 666 are minted.
 
 ## Evidence
 
@@ -224,7 +233,7 @@ Allowlist mints need a voucher from one signer key set at deployment. No functio
 
 ### Mechanism
 
-whitelistmint requires _verify(_whitelistHash(msg.sender, _nftIndex), _signature) to pass. _verify asks SignatureChecker.isValidSignatureNow with the stored whitelist_signer: it first recovers the voucher with ECDSA and compares the recovered address with that key; if that fails, it staticcalls the key's account and accepts only its final ERC-1271 answer for the same digest. whitelist_signer is a state variable assigned only at its declaration (Calavera Society.sol, line 56); no function of the verified source writes it and the contract has no proxy, so only a new deployment could change it. At block 26,438,999 the key slot still holds the deployment value (slot 9, packed with the two sale flags), the key's account holds no code, both flags are on, and 217 of 666 tokens are minted, so the path is armed though no transaction called the contract in the 90 days before the block. The key signed the allowlist vouchers of the 31 October 2022 mint: every recovery the study's table records for that day (80, blocks 15,868,799-15,869,596) recovered to it, and an accepted mint requires that match. Under EIP-8151, once that account takes real code the recovery yields nothing (an EIP-7702 delegation still recovers), so a voucher verifies only if the account's code answers the final ERC-1271 selector for that project-specific EIP-712 digest (domain 'CLS', version '1.0.0').
+whitelistmint requires _verify(_whitelistHash(msg.sender, _nftIndex), _signature) to pass. _verify asks SignatureChecker.isValidSignatureNow with the stored whitelist_signer: it first recovers the voucher with ECDSA and compares the recovered address with that key; if that fails, it staticcalls the key's account and accepts only its final ERC-1271 answer for the same digest. whitelist_signer is a state variable assigned only at its declaration (Calavera Society.sol, line 56); no function of the verified source writes it and the contract has no proxy, so only a new deployment could change it. At block 26,438,999 the key slot still holds the deployment value (slot 9, packed with the two sale flags), the key's account holds no code, both flags are on, and 217 of 666 tokens are minted, so the path is armed though no transaction called the contract in the 90 days before the block. The key signed the allowlist vouchers of the 31 October 2022 mint: every recovery the study's table records for that day (80, blocks 15,868,799-15,869,596) recovered to it, and an accepted mint requires that match. Under EIP-8151, once that account takes real code the recovery yields nothing (an EIP-7702 delegation still recovers), so a voucher verifies only if the account's code answers the final ERC-1271 selector for that project-specific EIP-712 digest (domain 'CLS', version '1.0.0'). Buyers send the mint and bring the voucher. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). 
 
 ### Checks
 
@@ -233,10 +242,9 @@ whitelistmint requires _verify(_whitelistHash(msg.sender, _nftIndex), _signature
 - Ruled out: The ERC-1271 fallback already exists: when the recovery fails, the check staticcalls the signer's account, so code at the signer is asked, not refused outright; the mint still stops unless that code answers for the project's vouchers.
 - Ruled out: Not a signed shortcut beside an equal direct path: the public mint is on at the block and mints without any voucher, but the per-spot allowlist allowance exists only through a voucher, and the owner has no function to mint or to re-key.
 - Ruled out: Nothing fails with nobody migrating: the recovery is the precompile called with all gas, not a fixed gas amount, and the voucher signer's account holds no code at the block; a probe call to the mint at the block passes the sale and spot checks and fails only at the voucher check.
-- Ruled out: The row's old reading was wrong: the voucher key is not the owner (the owner is 0xe034e081b0c4a9ce9b471c25c171ded941444e78 at the block) and transferOwnership cannot change the voucher key, so there is nothing to rotate; the key is fixed.
-- Ruled out: The tx.origin == msg.sender gate on mints already rejects contract callers today and the change does not alter it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).

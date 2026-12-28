@@ -4,7 +4,7 @@ format: 2
 title: This escrow's quoted orders and settlements stop if a signer key takes code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if a fixed signer key takes real code; refund still returns a pending order's tokens after its delay.
+justification: 'If a key takes real code, users lose orders or settlements and can''t make it vouch; refund returns their tokens later.'
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,6 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
+unfixed: third-party
 action: Deploy an escrow with other signer keys before either signer key takes real code; pending orders refund after the delay.
 evidence_level: bytecode
 checks:
@@ -122,6 +123,25 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: "who-sends"
+  tx: "0xa42677050f0ed4de340d75a4b4f338e661e53d40fd77864eaf2663e70e2a7634"
+  to: "0x5ebd78c0feae1b9527ef9ead14caba290c554cb5"
+  ok: true
+  says: "an account other than the keys placed an order with a signed quote"
+  for:
+  - what
+  - justification
+  - notes
+- id: "refund-open"
+  call: "0x5ebd78c0feae1b9527ef9ead14caba290c554cb5"
+  data: "0x7249fbb60000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x8888888888888888888888888888888888888888"
+  reverts_with: "Refund unavailable"
+  says: "refund refuses an unknown order by its state, not by who asks: any account may call it"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - who: "skylenet:01a26141-773e-73fc-8448-f1b9387575c2"
   date: 2026-12-10
@@ -139,7 +159,7 @@ related: []
 
 ## What happens
 
-This escrow takes an order only with a quote its fixed quote signer signed, and settles one only with its fixed settlement signer's signature, each recovered with ecrecover. If either key's account takes real code, new orders or settlements stop; refund still returns a pending order's tokens later.
+This escrow takes an order only with its fixed quote signer's signature, and settles one only with its fixed settlement signer's. If either key's account takes real code, new orders or settlements stop and users can't make it vouch; anyone can refund a pending order after seven days, unsigned.
 
 ## Evidence
 
@@ -151,7 +171,7 @@ This escrow takes an order only with a quote its fixed quote signer signed, and 
 
 ### Mechanism
 
-Both keys are immutables in code; no function changes them. 0x8677ad83 builds a quote digest, recovers it through the shared tryRecover helper (pc 0x1c90, ecrecover at 0x1d63) and requires the quote signer (pc 0x504, else Invalid quote signature) before it pulls the order's tokens with transferFrom. 0x789feea0 recovers a settlement signature and requires the settlement signer (pc 0xc47, else Invalid settlement signature) before it pays out by transfer. refund(bytes32), open to any caller, marks a pending order refunded once block.timestamp passes its stored refund time and transfers its amount back through the same transfer helper. Under EIP-8151 a signer with real code recovers nothing: orders or settlements revert, and pending orders wait for refund.
+Both keys are immutables in code; no function changes them. 0x8677ad83 builds a quote digest, recovers it through the shared tryRecover helper (pc 0x1c90, ecrecover at 0x1d63) and requires the quote signer (pc 0x504, else Invalid quote signature) before it pulls the order's tokens with transferFrom. 0x789feea0 recovers a settlement signature and requires the settlement signer (pc 0xc47, else Invalid settlement signature) before it pays out by transfer. refund(bytes32), open to any caller, marks a pending order refunded once block.timestamp passes its stored refund time and transfers its amount back through the same transfer helper. Under EIP-8151 a signer with real code recovers nothing: orders or settlements revert, and pending orders wait for refund. Users send orders with the quote. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Their way out needs no signature: refund, open to anyone once the delay passes.
 
 ### Checks
 
@@ -165,3 +185,4 @@ Both keys are immutables in code; no function changes them. 0x8677ad83 builds a 
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: second reading (#1506): both signer comparisons read in bytecode; refund is a timed exit without a signature; confirmed.
+- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).

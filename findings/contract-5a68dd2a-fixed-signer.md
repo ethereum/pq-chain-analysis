@@ -4,7 +4,7 @@ format: 2
 title: Signed quotes to this vault stop if the quote signer account takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if the quote signer's account takes real code; the signer is fixed in the code.
+justification: 'If the quote signer takes real code, takers lose the quoted trade and can''t make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,6 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
+unfixed: third-party
 action: Before the quote signer's account takes real code, deploy a vault that names a fresh signer.
 evidence_level: bytecode
 checks:
@@ -96,6 +97,26 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for: [what]
+- id: "who-sends"
+  call: "0x5a68dd2ab2fb020ae6a4d9f1658b6a6c85c3f38e"
+  data: "0xe79c4321000000000000000000000000111111111111111111111111111111111111aaaa0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003e80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b18cdcf00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "USER_AMOUNT"
+  says: "a quote sent by an account it does not name is refused: USER_AMOUNT"
+  for:
+  - what
+  - justification
+  - notes
+- id: "who-sends-user"
+  call: "0x5a68dd2ab2fb020ae6a4d9f1658b6a6c85c3f38e"
+  data: "0xe79c4321000000000000000000000000111111111111111111111111111111111111aaaa0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003e80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b18cdcf00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x111111111111111111111111111111111111aaaa"
+  reverts_with: "MINIMA"
+  says: "the same quote from the account it names gets past that test, to the next one: MINIMA"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - who: "skylenet:T-01a25f62-5f1b-756c-ab81-1de2596ade05 (Claude)"
   date: 2026-12-10
@@ -125,9 +146,7 @@ related: []
 
 ## What happens
 
-This unverified vault accepts a signed quote: the code rebuilds an EIP-712 digest, recovers ECDSA, and
-compares the recovered address with `quoteSigner`, a constant in the code. If that account takes real code,
-quotes stop; the owner can pause but no function changes the constant.
+This unverified vault runs a quoted trade only for the account the quote names, with an ECDSA signature of quoteSigner, a constant in the code. If that account takes real code, quotes stop and takers can't make it vouch. The owner can pause, but no function changes the constant.
 
 ## Evidence
 
@@ -146,7 +165,7 @@ DISABLED pause, an expiry, an epoch nonce and the target's codehash, then rebuil
 the recovered address with the constant quoteSigner 0x5da75c22 (PUSH32 at 0x041c, SUB at 0x0441, JUMPI to the
 "SIGNATURE" revert at 0x0b7d). The owner (two-step ownable) can pause (setPaused, which also bumps the epoch);
 the SSTOREs write only owner, pendingOwner, paused, epoch and the quote's own state; there is no DELEGATECALL.
-Nothing writes the constant.
+Nothing writes the constant. The taker sends the quote: the call requires its sender to be the user it names (USER_AMOUNT otherwise). They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). 
 
 ### Checks
 
@@ -165,3 +184,4 @@ Nothing writes the constant.
   revert 0x0b7d, not 0x0411 and 0x0bd7), selector out of What happens, Evidence 2 reworded, checks added for the
   signer getter, pause, target guard and the signer account; unbacked row-233 and no-call notes moved to Questions.
 - 2026-12-10: fradamt-agent:01a25ac4-782a (Claude): the finder's unbacked notes on sibling rows dropped; they made no claim of this card.
+- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).

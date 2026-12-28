@@ -4,7 +4,7 @@ format: 2
 title: Bridge validators must rotate their keys before moving to real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Works until a validator moves to real code; the other validators can then replace that key.
+justification: 'If enough validators take real code, payouts stop and users can''t make one vouch; the guardian can move the money.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Replace any validator key with updateValset before moving that validator's account to real code.
 evidence_level: source
 checks:
@@ -90,6 +91,50 @@ checks:
   says: no event before block 13,727,845, the valset update
   for:
   - what
+- id: "x-sweep-fn"
+  source: "0x1c03d454272382aaff97b46fe0f6cd66a65857c1"
+  file: "Hub2.sol"
+  line: 1030
+  has: "function panicHalt(address[] memory _tokenContracts, address _safeAddress) public {"
+  says: "panicHalt takes the tokens and the address, and requires the guardian"
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-sweep"
+  source: "0x1c03d454272382aaff97b46fe0f6cd66a65857c1"
+  file: "Hub2.sol"
+  line: 1035
+  has: "token.safeTransfer(_safeAddress, token.balanceOf(address(this)));"
+  says: "panicHalt sends the whole balance of each listed token to an address the guardian names"
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-sweep-call"
+  call: "0x1c03d454272382aaff97b46fe0f6cd66a65857c1"
+  fn: "panicHalt(address[],address)()"
+  args: [["0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"], "0x000000000000000000000000000000000000bebe"]
+  from: "0x70ad4814d105bfacc2426deb15b89626e9af53dd"
+  is: []
+  says: "the guardian calls panicHalt at the block and the call succeeds"
+  at: 26700000
+  for:
+  - what
+  - justification
+  - notes
+- id: "x-sweep-no"
+  call: "0x1c03d454272382aaff97b46fe0f6cd66a65857c1"
+  fn: "panicHalt(address[],address)()"
+  args: [["0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"], "0x000000000000000000000000000000000000bebe"]
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "permission denied"
+  says: "panicHalt reverts for an account that is not the guardian"
+  at: 26700000
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -124,7 +169,7 @@ related: []
 
 ## What happens
 
-The bridge accepts batches and validator changes when validators above the power threshold sign with ECDSA. A validator that moves its account to real code no longer counts; an EIP-7702 delegation keeps working. It holds no ETH; its validators changed once, before 2022, and nothing since.
+The bridge accepts batches and validator changes when validators above the power threshold sign with ECDSA. If too many move to real code, both stop and users can't make a validator vouch; the guardian can still move its tokens to a new contract. It holds no ETH and saw one event, before 2022.
 
 ## Evidence
 
@@ -134,7 +179,7 @@ The bridge accepts batches and validator changes when validators above the power
 
 ### Mechanism
 
-checkValidatorSignatures (Hub2.sol, lines 625-667) calls verifySig (lines 590-600), which requires ecrecover to return the listed validator, and sums the powers until above state_powerThreshold. updateValset (lines 672-743) and submitBatch use it; updateValset stores a new validator checkpoint signed by the current set, so a key can be replaced without a code change. state_lastEventNonce is 2 at the block and at block 14,000,000, and 1 just before block 13,727,845: one valset update, no batch or deposit since.
+checkValidatorSignatures (Hub2.sol, lines 625-667) calls verifySig (lines 590-600), which requires ecrecover to return the listed validator, and sums the powers until above state_powerThreshold. updateValset (lines 672-743) and submitBatch use it; updateValset stores a new validator checkpoint signed by the current set, so a key can be replaced without a code change. state_lastEventNonce is 2 at the block and at block 14,000,000, and 1 just before block 13,727,845: one valset update, no batch or deposit since. A relayer brings the validators' signatures; users wait for the payout. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). The way out needs no signature of theirs: the guardian's panicHalt.
 
 ### Checks
 
@@ -146,3 +191,4 @@ checkValidatorSignatures (Hub2.sol, lines 625-667) calls verifySig (lines 590-60
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).

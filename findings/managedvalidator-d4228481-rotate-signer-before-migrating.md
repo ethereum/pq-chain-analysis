@@ -4,8 +4,7 @@ format: 2
 title: Validator signatures stop passing if its one validator takes real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Nothing breaks unless the validator's account takes real code; a new validator set can be installed
-  first.
+justification: 'If the one validator takes real code, anchoring stops and its readers can''t make it vouch; only it signs a new one in.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Install a new validator key with updateValidators before validator 0x7E87…2CA8 moves its account to real
   code.
 evidence_level: source
@@ -140,6 +140,16 @@ checks:
   says: contract 0x2792...8401 names this address as its validator
   for:
   - what
+- id: "who-sends"
+  source: "0x27925011c2b08ddef233dda44958876e8a4d8401"
+  file: "contracts/anchoring/Anchoring.sol"
+  line: 22
+  has: "public {"
+  says: "the contract that asks this one takes anchored blocks from any sender"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -170,7 +180,7 @@ related: []
 
 ## What happens
 
-Contract 0x2792…8401 uses this contract to check ECDSA signatures from a validator set. At the block the set has one validator, whose signature alone is enough. Once that account takes real code, no check passes; an EIP-7702 delegation keeps working.
+Anchoring contract 0x2792…8401 uses this contract to check ECDSA signatures from a validator set, one validator at the block. Once that account takes real code, no check passes, no new set can be signed in, and whoever relies on it can't make it vouch; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -181,7 +191,7 @@ Contract 0x2792…8401 uses this contract to check ECDSA signatures from a valid
 
 ### Mechanism
 
-isValidSignatures (BaseManagedValidator, lines 86-101) requires each listed signer to be in the stored validator set, recovers its signature with ECDSA (line 111, both the eth-signed and the raw hash) and counts the matches; it needs total - (total-1)/3 of them (line 105). The EC library reverts when ecrecover returns zero (ECDSA.sol line 61), so under EIP-8151 a signature from a validator whose account has real code reverts the whole call, and leaving it out drops one from the count. At block 26,438,999 the set is one EOA, 0x7E87...2CA8 (nonce 57, no code), so the quorum is 1. updateValidators (lines 26-60) replaces the set from a directory-chain block header whose signatures are checked by directoryChainValidator 0x18d8...9122 (ManagedValidator.sol line 22); this contract's blockchainRid differs from the directory's, so that check is never skipped. The directory validator's set is also the single address 0x7E87...2CA8. There is no owner and no other setter; setBlockchainRid is one-shot.
+isValidSignatures (BaseManagedValidator, lines 86-101) requires each listed signer to be in the stored validator set, recovers its signature with ECDSA (line 111, both the eth-signed and the raw hash) and counts the matches; it needs total - (total-1)/3 of them (line 105). The EC library reverts when ecrecover returns zero (ECDSA.sol line 61), so under EIP-8151 a signature from a validator whose account has real code reverts the whole call, and leaving it out drops one from the count. At block 26,438,999 the set is one EOA, 0x7E87...2CA8 (nonce 57, no code), so the quorum is 1. updateValidators (lines 26-60) replaces the set from a directory-chain block header whose signatures are checked by directoryChainValidator 0x18d8...9122 (ManagedValidator.sol line 22); this contract's blockchainRid differs from the directory's, so that check is never skipped. The directory validator's set is also the single address 0x7E87...2CA8. There is no owner and no other setter; setBlockchainRid is one-shot. anchorBlock in 0x27925011 has no gate on its sender. No money depends on it. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). 
 
 ### Checks
 
@@ -196,3 +206,4 @@ isValidSignatures (BaseManagedValidator, lines 86-101) requires each listed sign
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).

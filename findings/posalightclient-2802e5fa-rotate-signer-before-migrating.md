@@ -4,7 +4,7 @@ format: 2
 title: Darwinia light client relayers must rotate keys before moving to real code
 status: confirmed
 severity: INFORMATIONAL
-justification: Breaks only if relayers move their accounts to real code; three of the five can swap a key first.
+justification: 'Imports and set changes stop if three relayers take real code; users can''t make a relayer vouch.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Swap out a relayer key with swap_relayer, signed by three relayers, before that relayer's account moves
   to real code.
 evidence_level: source
@@ -212,6 +213,16 @@ checks:
   says: relayer 0x2eabe5c6818731e282b80de1a03f8190426e0dd9 has no code
   for:
   - justification
+- id: "who-sends"
+  source: "0x2802e5fa6251b1d0be2ae57cd1e17422b5b35839"
+  file: "POSALightClient.sol"
+  line: 501
+  has: "function import_message_commitment("
+  says: "anyone can send an import with the relayers' signatures"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -246,7 +257,7 @@ related: []
 
 ## What happens
 
-This light client imports Darwinia message roots signed with ECDSA by three of its five stored relayers. A relayer whose account moves to real code stops counting; an EIP-7702 delegation keeps working. Its last import was in March 2024.
+This light client imports Darwinia message roots signed with ECDSA by three of its five stored relayers; they also sign set changes. If three take real code, both stop, and whoever waits for a message can't make a relayer vouch; a 7702 delegation keeps working. Its last import was in March 2024.
 
 ## Evidence
 
@@ -257,7 +268,7 @@ This light client imports Darwinia message roots signed with ECDSA by three of i
 
 ### Mechanism
 
-import_message_commitment (lines 501-516) requires the commitment's nonce to equal the stored nonce, then _check_relayer_signatures (409-419) builds an EIP-712 hash and _check_n_signatures (426-441) recovers threshold signatures with ECDSA.recover (ecrecover, all gas forwarded) and requires each recovered address to be a stored relayer, in ascending order. The relayer set changes only through add_relayer, remove_relayer, swap_relayer and change_threshold, each approved by threshold relayer signatures through the same check (387-403). There is no owner, admin or upgrade path. At the block the threshold is 3 and the count is 5; the five relayers added at deployment (block 17,129,468) are all still relayers and are plain accounts with no code. The relayer nonce is 0, so the set was never changed. If three relayers move their accounts to real code before a swap, neither imports nor rotation can pass again.
+import_message_commitment (lines 501-516) requires the commitment's nonce to equal the stored nonce, then _check_relayer_signatures (409-419) builds an EIP-712 hash and _check_n_signatures (426-441) recovers threshold signatures with ECDSA.recover (ecrecover, all gas forwarded) and requires each recovered address to be a stored relayer, in ascending order. The relayer set changes only through add_relayer, remove_relayer, swap_relayer and change_threshold, each approved by threshold relayer signatures through the same check (387-403). There is no owner, admin or upgrade path. At the block the threshold is 3 and the count is 5; the five relayers added at deployment (block 17,129,468) are all still relayers and are plain accounts with no code. The relayer nonce is 0, so the set was never changed. If three relayers move their accounts to real code before a swap, neither imports nor rotation can pass again. Like posalightclient-f46349a3: import_message_commitment has no gate on its sender. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). 
 
 ### Checks
 
@@ -272,3 +283,4 @@ import_message_commitment (lines 501-516) requires the commitment's nonce to equ
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).

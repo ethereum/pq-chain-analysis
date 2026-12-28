@@ -4,8 +4,7 @@ format: 2
 title: Workspace factory refuses all creations once its signer takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the signing key's account moves to real code; the proxy admin's owner can then upgrade
-  to a new key.
+justification: 'If the key takes real code, creators lose the new workspace and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Upgrade the factory to a new signing key through its proxy admin before key 0xf0d8...5041 moves its account
   to real code.
 evidence_level: bytecode
@@ -136,6 +136,14 @@ checks:
   says: the signing key's account holds no code today
   for:
   - justification
+- id: "who-sends"
+  bytecode: "0x24d2eb5a4aff03715dae837ca14f049fc01a9721"
+  has: "33620007fc60a08501608086016200127256"
+  says: "the create function takes its sender and the request apart for its sender test"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -171,7 +179,7 @@ related: []
 
 ## What happens
 
-This factory creates a workspace access contract for a caller who shows a signature of one key fixed in its code. It has created none so far. If that key's account takes real code, every creation is refused until an upgrade sets a new key; an EIP-7702 delegation keeps working.
+This factory creates a workspace access contract for a caller who shows a signature of one key fixed in its code. It has created none so far. If that key's account takes real code, creations are refused until an upgrade sets a new key, and callers can't make it vouch; a 7702 delegation still works.
 
 ## Evidence
 
@@ -182,7 +190,7 @@ This factory creates a workspace access contract for a caller who shows a signat
 
 ### Mechanism
 
-Implementation 0x24d2...9721 (unverified; disassembled). The create function (selector 0xe49d0045, args id, x, fee, nonce, sender, signature) checks the id is new (mapping 0x9a) and the nonce unused (0x9c), then the verify routine at 0x446 hashes (typehash 0x1bec..., id, x, fee, nonce, sender), applies the eth-signed prefix, recovers with OpenZeppelin ECDSA and compares the result with the immutable PUSH32 0xf0d8...5041 (bytes at 0x4ee-0x51c); on mismatch it reverts INVALID_SIGNATURE. It then requires msg.sender == sender and msg.value >= fee, CREATEs a beacon proxy (0x96b), stores it in 0x9a, pushes it to the array at slot 0x99, and forwards the fee to the fee collector. The signer is an immutable of the implementation, so only an upgrade through ProxyAdmin 0x1dd1...d766 (owner 0xe74c...f213, an account with 42 transactions) can change it. The signer 0xf0d8...5041 has sent no transaction and holds no code at the block; a key that never sent is presumed live.
+Implementation 0x24d2...9721 (unverified; disassembled). The create function (selector 0xe49d0045, args id, x, fee, nonce, sender, signature) checks the id is new (mapping 0x9a) and the nonce unused (0x9c), then the verify routine at 0x446 hashes (typehash 0x1bec..., id, x, fee, nonce, sender), applies the eth-signed prefix, recovers with OpenZeppelin ECDSA and compares the result with the immutable PUSH32 0xf0d8...5041 (bytes at 0x4ee-0x51c); on mismatch it reverts INVALID_SIGNATURE. It then requires msg.sender == sender and msg.value >= fee, CREATEs a beacon proxy (0x96b), stores it in 0x9a, pushes it to the array at slot 0x99, and forwards the fee to the fee collector. The signer is an immutable of the implementation, so only an upgrade through ProxyAdmin 0x1dd1...d766 (owner 0xe74c...f213, an account with 42 transactions) can change it. The signer 0xf0d8...5041 has sent no transaction and holds no code at the block; a key that never sent is presumed live. The caller brings the signature, which names it. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). 
 
 ### Checks
 
@@ -197,3 +205,4 @@ Implementation 0x24d2...9721 (unverified; disassembled). The create function (se
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to findings/: someone other than the signer loses and can't make it vouch (#6011).
