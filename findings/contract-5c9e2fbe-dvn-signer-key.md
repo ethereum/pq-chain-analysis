@@ -243,6 +243,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: forge and forge-refused show one signer's signature accepted and refused without it; five tokens require this verifier alone and mint on delivery."
   claims: "b4f25c16717f15468df00c60fa82e441bf19ce44ec62ee242198a6ccb8a67dd2"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows the one-time-signer route: the owner sets the signer and replaces the keeper (stop, owner-sets-keeper), others are refused, and the pinned run covers this card."
+  claims: "dd3279c1cb78cb16295622ef1fcfe1bb20629bcdba1edfe2a21d55cc59f60a52"
 related: []
 ---
 
