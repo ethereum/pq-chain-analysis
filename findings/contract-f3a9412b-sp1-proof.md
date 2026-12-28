@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode holds the gateway address and STATICCALLs it with 0x020a49e3<<229 (verifyProof); route 0x4388a21c goes to a BN254 Groth16 verifier; consumer slot 17 and relayer-only reverts confirmed"
   claims: "3ed15012b4a7742dedf6243391368b2c6b962e72e679c5ae7de40c6d4dc3e4bb"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both the proof and settle calls refuse anyone but relayer 0xca153dd5, an account with no code; the consumer's owner names a new relayer in one call"
+  claims: "c3ebe902ce1a97f335852623827ab12ab5250e74cb3fd74fd281acb8bc70190b"
 related: []
 ---
 
