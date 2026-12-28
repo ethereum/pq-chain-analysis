@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x06b2e39bff129fe54fc08eb4076d3404fc340604"
-  name:
+  name: BullBearSettlement
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0x06b2e39bff129fe54fc08eb4076d3404fc340604#code
   proxy_of:
   copies: 1
@@ -32,7 +32,7 @@ activity:
 impact: liveness
 unfixed: third-party
 action: Deploy a router whose attestor can be replaced, and move to it before the attestor key's account takes real code.
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: getter
   call: "0x06b2e39bff129fe54fc08eb4076d3404fc340604"
@@ -107,11 +107,11 @@ checks:
   says: the core swap's maker-leg decision reads the immutable attestor before it jumps to the MakerLegNotAttested revert
   for: [what, evidence-3, notes, justification]
 - id: "who-sends"
-  call: "0x06b2e39bff129fe54fc08eb4076d3404fc340604"
-  data: "0x4bb708e40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
-  from: "0x1111111111111111111111111111111111111111"
-  reverts_with: "0x70f65caa"
-  says: "an account with no role gets as far as the swap's own checks (DeadlinePassed): any account can swap"
+  source: "0x06b2e39bff129fe54fc08eb4076d3404fc340604"
+  file: "contracts/BullBearSettlement.sol"
+  line: 764
+  has: "if (order.relayer != address(0) && msg.sender != order.relayer) revert RelayNotAuthorised(msg.sender, order.relayer);"
+  says: "a relayed swap is sent by the relayer the order names, or by anyone; the trader and the attestor only sign"
   for:
   - what
   - justification
@@ -143,15 +143,14 @@ On this swap router two entries and every maker leg need a route attestation sig
 
 ### Mechanism
 
-0x4bb708e4 and 0x9a7e7e3e first check the permit2DirectPaused flag (slot 6, low byte), then require Permit2 and the attestor to be set (else a revert at 0x134c), recover the attestation through the helper at 0x4312/0x43b5 (ecrecover at pc 0x444a) and revert RouteNotAttested (pc 0x1201) when the result is not the attestor (pc 0x1006 to 0x1046). The four other swap entries (0x1b2039f7, 0x35813824, 0x3de14dfd, 0xda0d9bb6) call the benchmark check at pc 0x3967, which returns true when no attestor is set; the result feeds the core swap's maker-leg decision (pc 0x2d37 to 0x2d49, and 0x2e84 to 0x2ebc, which reads the attestor), whose failure is MakerLegNotAttested (pc 0x19eb, error 0x4afb288c). The attestor is an immutable; nothing replaces it but a new deployment. Amended text: swappers need the key's signature and lose the swap that needs an attestation when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+The code is BullBearSettlement, verified since this card was filed. 0x4bb708e4 and 0x9a7e7e3e first check the permit2DirectPaused flag (slot 6, low byte), then require Permit2 and the attestor to be set (else a revert at 0x134c), recover the attestation through the helper at 0x4312/0x43b5 (ecrecover at pc 0x444a) and revert RouteNotAttested (pc 0x1201) when the result is not the attestor (pc 0x1006 to 0x1046). The four other swap entries (0x1b2039f7, 0x35813824, 0x3de14dfd, 0xda0d9bb6) call the benchmark check at pc 0x3967, which returns true when no attestor is set; the result feeds the core swap's maker-leg decision (pc 0x2d37 to 0x2d49, and 0x2e84 to 0x2ebc, which reads the attestor), whose failure is MakerLegNotAttested (pc 0x19eb, error 0x4afb288c). The attestor is an immutable; nothing replaces it but a new deployment. Amended text: swappers need the key's signature and lose the swap that needs an attestation when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
 - eth_getCode at block 26,590,000: 23,460 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- Sourcify/Blockscout for 0x06b2e39bff129fe54fc08eb4076d3404fc340604: not verified
 - Third reading, from the runtime at block 26,590,000; RouteNotAttested found among the runtime's selectors and its revert walked back to the two Permit2-direct entries.
-- Fourth reading (#1599), on a fork of block 26,590,000: the ETH entry 0x35813824 takes (bytes32[] legs, Params p) with a ten-word p; with no legs, no attestation and minOut 1 it reverts InsufficientOutput(0, 1) (0x2c19b8b8), so an unattested swap passes the attestation gate there. A maker-leg route was not encoded; that maker legs need the attestation rests on the error name and its place after the benchmark check. The router has no transaction, trace or log since its deployment at block 26,566,985 (XATU), so no past swap exists to run, and its source is unverified on Sourcify and Blockscout.
+- Fourth reading (#1599), on a fork of block 26,590,000: the ETH entry 0x35813824 takes (bytes32[] legs, Params p) with a ten-word p; with no legs, no attestation and minOut 1 it reverts InsufficientOutput(0, 1) (0x2c19b8b8), so an unattested swap passes the attestation gate there. A maker-leg route was not encoded; that maker legs need the attestation rests on the error name and its place after the benchmark check. The router has no transaction, trace or log since its deployment at block 26,566,985 (XATU), so no past swap exists to run.
 
 ### History
 

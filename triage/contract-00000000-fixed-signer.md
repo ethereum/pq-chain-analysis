@@ -12,7 +12,8 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x00000000ef64c31453965d72589da97597c70f62'
-  code: bytecode
+  name: O2Settler
+  code: verified
   code_url: https://etherscan.io/address/0x00000000ef64c31453965d72589da97597c70f62#code
   copies: 1
   upgradeable: 'no'
@@ -24,7 +25,7 @@ activity:
 impact: liveness
 unfixed: third-party
 action: Deploy a new contract with a fresh solver key before the solver account moves to real code.
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: ecdsa
   bytecode: '0x00000000ef64c31453965d72589da97597c70f62'
@@ -115,11 +116,11 @@ checks:
   for:
   - evidence-2
 - id: "who-sends"
-  call: "0x00000000ef64c31453965d72589da97597c70f62"
-  data: "0xbfdf05d5000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
-  from: "0x1111111111111111111111111111111111111111"
-  reverts_with: "0x442dd415"
-  says: "an account with no role gets as far as the quote's own checks (BadPayload): any account can bring a quote"
+  source: "0x00000000ef64c31453965d72589da97597c70f62"
+  file: "contracts/O2Settler.sol"
+  line: 73
+  has: "function fillQuote(bytes calldata payload) external payable {"
+  says: "fillQuote doesn't limit who sends it: a taker brings the solver's signed quote"
   for:
   - what
   - justification
@@ -171,7 +172,7 @@ This contract fills a quote only when an address holding its solver role signed 
 
 ### Mechanism
 
-Unverified code, read from bytecode and a decompile. The fill function (selector 0xbfdf05d5) checks chain id, this address, a deadline and that the quote hash is unused, then recovers the signer with a STATICCALL to precompile 1 forwarding all gas, requires the recovered address to hold SOLVER_ROLE (else error 0x5cd5d233), marks the quote filled and moves ETH or tokens. addSolver and removeSolver, grantRole and revokeRole require DEFAULT_ADMIN_ROLE. The constructor granted DEFAULT_ADMIN_ROLE to 0x4e59b448...956c, the deterministic CREATE2 deployer, whose 69-byte code only deploys contracts, and SOLVER_ROLE to the EOA 0x6bd48d7e...a89b. Both roles' admin role is DEFAULT_ADMIN_ROLE, so no new admin or solver can be added; the solver can only renounce its own role. Amended text: takers need the key's signature and lose the fill when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+The code is O2Settler, verified since this card was filed. fillQuote (selector 0xbfdf05d5, line 73) checks chain id, this address, a deadline and that the quote hash is unused, then recovers the signer with a STATICCALL to precompile 1 forwarding all gas, requires the recovered address to hold SOLVER_ROLE (else error 0x5cd5d233), marks the quote filled and moves ETH or tokens. addSolver and removeSolver, grantRole and revokeRole require DEFAULT_ADMIN_ROLE. The constructor granted DEFAULT_ADMIN_ROLE to 0x4e59b448...956c, the deterministic CREATE2 deployer, whose 69-byte code only deploys contracts, and SOLVER_ROLE to the EOA 0x6bd48d7e...a89b. Both roles' admin role is DEFAULT_ADMIN_ROLE, so no new admin or solver can be added; the solver can only renounce its own role. Amended text: takers need the key's signature and lose the fill when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 

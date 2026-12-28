@@ -72,10 +72,10 @@ checks:
   - what
 - id: "who-sends"
   source: "0x53fcdb21e73a461cfe6c64b19855204384b91ba3"
-  file: "npm/@interfold/contracts@local/contracts/test/MockE3Program.sol"
-  line: 58
-  has: "emit InputPublished(e3Id, msg.sender, data);"
-  says: "publishInput acts for its sender: voters send it with the signature"
+  file: "project/contracts/CRISPProgram.sol"
+  line: 642
+  has: "function publishInput(uint256 e3Id, bytes memory data) external {"
+  says: "publishInput doesn't limit who sends it: any account can bring the signature"
   for:
   - what
   - justification
