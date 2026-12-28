@@ -4,7 +4,7 @@ format: 2
 title: "ALEX bridge endpoint would release on four validators' ECDSA keys"
 status: confirmed
 severity: LOW
-justification: "The registry has not approved this endpoint, so signed orders fail; its 3-of-6 owner can approve it."
+justification: "The registry refuses this endpoint; only its 3-of-6 owner can approve it. A newer endpoint serves the bridge now."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -121,6 +121,51 @@ checks:
   for:
   - justification
   - notes
+- id: "approve-owner"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  data: "0x2f2ff15d4a0c3698e72495f6d49f6ef074f2b34cac5b153c817a7cc37789cccbb873cf5d00000000000000000000000084254da34abe4678017a5bf78506b48490ce4547"
+  from: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  is: "0x"
+  says: "the owner multisig can approve this endpoint again"
+  for: [justification, action]
+- id: "approve-other"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  data: "0x2f2ff15d4a0c3698e72495f6d49f6ef074f2b34cac5b153c817a7cc37789cccbb873cf5d00000000000000000000000084254da34abe4678017a5bf78506b48490ce4547"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "another account cannot"
+  for: [justification, notes]
+- id: "new-endpoint"
+  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
+  fn: "isApproved(address)(bool)"
+  args: ["0xb1c34a9f630edb880f289683cfac2f923b31c94d"]
+  is: true
+  says: "the multisig approves a newer endpoint, 0xb1c34a9f"
+  for: [justification, notes]
+- id: "new-registry"
+  call: "0xb1c34a9f630edb880f289683cfac2f923b31c94d"
+  fn: "registry()(address)"
+  is: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
+  says: "the newer endpoint uses the same registry"
+  for: [justification, notes]
+- id: "none-waiting"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/67e896d501ab281303b64babf8043bfd1f55e4e9/closed-paths/README.md"
+  says: "the record of the count: 110 orders accepted here, none waiting"
+  for: [justification, notes]
+- id: "new-pays-in"
+  source: "0xb1c34a9f630edb880f289683cfac2f923b31c94d"
+  file: "contracts/BridgeEndpoint.sol"
+  lines: [282, 295]
+  has: "function transferToUnwrap("
+  says: "the newer endpoint has the function that pays an order from the other chain"
+  for: [justification, notes]
+- id: "new-pays-validated"
+  source: "0xb1c34a9f630edb880f289683cfac2f923b31c94d"
+  file: "contracts/BridgeEndpoint.sol"
+  lines: [310, 328]
+  has: "_validateOrder(orderHash, proofs);"
+  says: "it checks the validators' signatures, then pays the order at once or stores it to be paid"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -150,7 +195,7 @@ This bridge endpoint releases tokens when 4 registry validators sign an order wi
 
 ### Mechanism
 
-transferToUnwrap (BridgeEndpoint.sol lines 191-205) requires the relayer role and the token's approved-token role, then calls _validateOrder (lines 308-337): it needs registry.requiredValidators() proofs (lines 312-315); each proof's signer must hold VALIDATOR_ROLE (lines 324-327) and equal ECDSA.recover(orderHash, signature) (lines 328-332). OZ ECDSA.recover uses ecrecover (ECDSA.sol line 139) and reverts when it returns address(0) (line 27). BridgeRegistry stores the 10-member VALIDATOR_ROLE set and requiredValidators 4; its owner, the 0x65df... MultisigWallet (3-of-6), can call onlyOwner grantValidators (BridgeRegistry.sol lines 161-165), revokeValidators (167-171) and setRequiredValidators (97-107). The multisig can call grantRole(APPROVED_ROLE, endpoint) through executeTransaction (lines 96-105, 161-187) to restart it. Rated LOW (exposure rubric): nothing can be released through the endpoint at the block.
+transferToUnwrap (BridgeEndpoint.sol lines 191-205) requires the relayer role and the token's approved-token role, then calls _validateOrder (lines 308-337): it needs registry.requiredValidators() proofs (lines 312-315); each proof's signer must hold VALIDATOR_ROLE (lines 324-327) and equal ECDSA.recover(orderHash, signature) (lines 328-332). OZ ECDSA.recover uses ecrecover (ECDSA.sol line 139) and reverts when it returns address(0) (line 27). BridgeRegistry stores the 10-member VALIDATOR_ROLE set and requiredValidators 4; its owner, the 0x65df... MultisigWallet (3-of-6), can call onlyOwner grantValidators (BridgeRegistry.sol lines 161-165), revokeValidators (167-171) and setRequiredValidators (97-107). The multisig can call grantRole(APPROVED_ROLE, endpoint) through executeTransaction (lines 96-105, 161-187) to restart it. Rated LOW (exposure rubric; the three conditions for a closed path, the census on #5908): the registry refuses the endpoint, only its owner multisig can approve it again, and nobody is stranded, since the multisig moved its approval to a newer endpoint, 0xb1c34a9f, on the same registry. An order from the other chain is checked against that registry, so its validators can have the newer endpoint pay it (transferToUnwrap, BridgeEndpoint.sol 282-329 there). Whoever waits on the other chain has that way out. Here none waits: of 110 accepted orders, 68 are marked sent and 42 were minted to the receiver or the time lock.
 
 ### Checks
 
@@ -166,3 +211,5 @@ transferToUnwrap (BridgeEndpoint.sol lines 191-205) requires the relayer role an
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: confirmed by a second reader.
+- 2026-12-28: LOW kept under the three conditions for a closed path (the census on #5908): the reason now names the guard, who can lift it, and why nobody waits behind it.
+- 2026-12-28: LOW kept by the census's ruling of 04:31 UTC on #5908: added the source lines by which the approved newer endpoint pays orders from the other chain.
