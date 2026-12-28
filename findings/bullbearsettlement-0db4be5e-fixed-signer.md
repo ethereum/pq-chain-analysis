@@ -207,12 +207,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check and replay re-runs as stated; an INFORMATIONAL migration notice"
   claims: "10805489add13a8443211f610518dd3215cbf82d7da3b101edc68c184c8412b2"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Swappers bring the key's signature and lose the relayed swap; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "314e3e1add482055cffe901c0bcea769412a15cdf8743d7f5a8beaf6ed85ec72"
 related: []
 ---
 

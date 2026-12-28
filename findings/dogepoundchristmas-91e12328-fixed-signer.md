@@ -134,12 +134,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimDPC is shut at the block (isSale() read; DogePoundChristmas.sol:153); the owner can reopen it with setSaleStatus (line 87); recovery against the signer, no 1271 selector."
   claims: "5c1df48123f53d5a3e120906037ff6a79ee7d871836eae5269bc729fb51d1280"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the claim; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "eb2799541995739e9da633534c0d6c8dfa7bb4564f8202e749032f2403f9ba6d"
 related: []
 ---
 

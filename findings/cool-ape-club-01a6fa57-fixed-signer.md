@@ -115,12 +115,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: privateMint is shut at the block (privateLive() read; Cool_Ape_Club.sol:1429); the owner can reopen it with togglePrivateMintStatus (line 1455); recovery against the signer, no 1271 selector."
   claims: "49d075d527089cb4834be49c318b650fdf5d616c2d0763114b50b28d2f66be9c"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the private mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "3a15fd3fcfdb4d46d714cf0d0fe6258235b8c0290ec7611a06f5eba35f97e170"
 related: []
 ---
 

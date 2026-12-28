@@ -186,12 +186,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: claim needs an ECDSA signature equal to the slot-0 signing key, set only in the constructor-run _initialize with no replacement function"
   claims: "8f37ac0adb8e2cc2f9cbed004f2b7b3eedaa17059ed0a8a66aafbe8945a91bde"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the claim; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "177bee5a5919e1854322bcb14f6e0a350dfe42a2cb5700fcb08aff8396a79c38"
 related: []
 ---
 

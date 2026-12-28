@@ -136,12 +136,6 @@ reviews:
     whose claims need a signature from one stored key. The owner set that key once; initialize cannot run again.
     If that account takes real code, claims revert; an EIP-7702 delegation keeps working. The owner can still mint
     with devMint; 820 of 10,000 are minted. INFORMATIONAL PQ-17 (confirmed), moved from the old entry. Refuter agree.'
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the claim; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "d107153f22421bb308ad5587cbcb8905b1aedfd87cb6421f9b71b94b81480b75"
 related: []
 ---
 

@@ -134,12 +134,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: preSaleMint is shut at the block (mintState() read; Samurai2088.sol:126); the owner can reopen it with setMintState (line 74); recovery against the signer, no 1271 selector."
   claims: "b5514de6409f0761fda9648957ff0d247ff30b161efcbf8730919b383147af36"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Presale buyers bring the key's signature and lose the presale mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "07a9ba06d200a0acc87a5a1f97909012f4be3794949e788346cd120d57db4dfe"
 related: []
 ---
 

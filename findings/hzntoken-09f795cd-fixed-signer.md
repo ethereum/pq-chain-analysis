@@ -118,12 +118,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both mint times read 1920736800 (2030) via whitelistBatchTime and waitlistBatchTime checks; SIGNER is a constant (HZN.sol:44, 218), no setter or ERC-1271 path; setMintTime is owner-only."
   claims: "98f15d5e77afd76afc9eaaf1657c3db3ef6a3d68b257589b771c50d504ff97df"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Minters bring the key's signature and lose the mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "6fcdcf9d5d2cb1c5e3078dfb57188e22d85c855a42597e15281fcbe95e9202d9"
 related: []
 ---
 

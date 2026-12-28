@@ -110,13 +110,7 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the claim; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "0f0ae02f2ddfa12d1c9db3f09f5d0c23e963d48c59d3498a770b94c04e993b94"
+reviews: []
 related: []
 ---
 

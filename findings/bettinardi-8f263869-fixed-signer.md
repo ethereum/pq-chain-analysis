@@ -196,12 +196,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim settles from the re-run checks: the signed mint is sold out (totalSupply 777 at max_nft 777) with the sale flag on, and the owner without code can raise the cap with setMaxSupply, so the path is dormant, not closed."
   claims: "d267c43791834136a8dc0104ca3860d7d2383882e388b82a2262727f712687b1"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Minters bring the key's signature and lose the mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "2d8b80a80e4a0a92ab8679ceb92c2ce24e50101bf2c0ca9e1e8ebf73ab7150b5"
 related: []
 ---
 

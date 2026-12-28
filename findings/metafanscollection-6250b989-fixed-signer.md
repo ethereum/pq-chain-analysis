@@ -148,12 +148,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: presaleMint requires block.timestamp < _launchAt (line 122) and launchAt is November 2021; changeLaunchAt is onlyAdmin, and changeAdmin succeeds from the owner. Every claim is backed."
   claims: "12f3d1d29d6051a82886b583e57cc2ea3c21522697759a08589c953a7b78d387"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Presale buyers bring the key's signature and lose the presale mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "f0b7f36284a8d748c492acaa13f0adc35c1c2031d6e7032f2b4d6538af43e10e"
 related: []
 ---
 

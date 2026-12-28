@@ -183,12 +183,6 @@ reviews:
     now; the owner can switch it on. Keep the whitelist signer''s account free of real code while the presale may
     reopen; adminMint needs no signature. INFORMATIONAL PQ-17 (confirmed), moved from the old entry. Refuter agree.
     Reader (overnight rule): whose set to null (no check shows whose money it is).'
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Presale buyers bring the key's signature and lose the presale mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "abe617f7daae9ce208a66ef847a5764eece6de9d349353721ada203fbb4ef05c"
 related: []
 ---
 

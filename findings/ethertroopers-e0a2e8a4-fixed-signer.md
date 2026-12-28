@@ -124,12 +124,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintWithWhitelist is shut at the block (presaleActive() read; Ethertroopers.sol:58); the owner can reopen it with togglePresale (line 118); recovery against the signer, no 1271 selector."
   claims: "4e04c218fe04de18d3de77219981b356b347fee67d689d7a914da8b0adf21977"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the whitelist mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "39ddce71b0d8d56a92e4b35930ea8d44ab21a3ae58b7c04cadee5cf771e60a9e"
 related: []
 ---
 

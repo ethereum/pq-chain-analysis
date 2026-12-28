@@ -134,12 +134,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whitelistMint is shut at the block (saleStatus() read; gotfrenchie.sol:210); the owner can reopen it with setSaleStatus (line 127); recovery against the signer, no 1271 selector."
   claims: "5ba47a8fa2f23d6cd4a4708176c39cde52ab800709b4c2607501bf3b9532c665"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the whitelist mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "9f5e26d654914e3a06e19bc8c56be54539620a20ad62743c0deffd4ced028c39"
 related: []
 ---
 

@@ -134,12 +134,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whitelistMintNFT is shut at the block (salePaused() read; RemarkableWomen.sol:136); the owner can reopen it with setSalePaused (line 231); recovery against the signer, no 1271 selector."
   claims: "f06f6e25ab7c0200638e3ddc88c9f4a20014fce6c3df829b330b1a9644906c6b"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the whitelist mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "1a79dd525d08311c78c512df372239538a8c8455fd79f3c4baf7374d3ec56010"
 related: []
 ---
 

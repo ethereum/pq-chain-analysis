@@ -179,12 +179,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(isSale, \"Sale must be active to mint\");') that fails at the block ( fn: 'isSale()(bool)'  is: false ); the owner, an account without code, can reopen it ('function setSaleStatus(bool _isSale) external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "ec67b937244082ecc51eaa6ab03b3f59192ed7cbe16bebf8b998b167b61e7490"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Presale buyers bring the key's signature and lose the presale mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "4d25cdbe19f44643663172d5a9361fdfc1e5956a7f84e89eadf2506368898b66"
 related: []
 ---
 

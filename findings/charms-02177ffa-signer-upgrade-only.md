@@ -153,12 +153,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setMetadata requires ecrecover == immutable metadataSigner (Charms.sol:301,586,33); only the live admin (nonce 46) can upgrade it (CharmsAuth.sol:22-31)"
   claims: "b5ccc4ba3aae009f0ddd8de77f2404929279300563fd76baaa97103e99fffddc"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Token owners bring the key's signature and lose the published name; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
-  claims: "be7128c26a6c8c1e8d1fbd8144b723c4e9598d04ea5c75ae52c1406c817ad866"
 related: []
 ---
 

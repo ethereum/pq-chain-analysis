@@ -152,12 +152,6 @@ reviews:
   note: 're-rated: Landz: mints and free mints need a coupon from a signer fixed in the code; the contract holds
     no ETH and withdrawal and transfers need no signature: a migration notice. Re-rated MEDIUM to INFORMATIONAL,
     PQ-17. Refuter agreed (settled late: the row was missed at 19:20 UTC).'
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Minters bring the key's signature and lose the coupon mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "cb9c767e3c8ca446173ca3ca01c77ad05e7ad2ad6698bc3c3e0ed56ef723aa28"
 related: []
 ---
 

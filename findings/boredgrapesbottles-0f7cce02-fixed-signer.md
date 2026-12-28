@@ -265,12 +265,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers set only in the constructor (lines 2470-2471), compared via ECDSA at 2501/2520 with no 1271; path dormant: step 2, supply 5555 = cap, reopened by burn or setStep, as stated"
   claims: "86e3da580dd3eec63b3626ac73c46d7f436090f11be1379124498a9d1160ce60"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the winelist or presale mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "fd9cf6ac9ac4b132afd8617667b027fc08cc668db4bb805fde1684d8d7510549"
 related: []
 ---
 

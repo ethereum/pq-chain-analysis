@@ -196,12 +196,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MorphBlack.sol 191-195 compares the ECDSA-recovered address with signer, written only in initialize (line 67); nextTokenId 3,001 over maxSupply 3,000 states the sold-out mint"
   claims: "c8044107cd2d76397de634c298f3e43074222cbbaabca65ec4f46f8067d97d7a"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Minters bring the key's signature and lose the mint; the who-sends check shows the sender; only an upgrade replaces the key; nothing of theirs is locked"
-  claims: "5ae77110f7b80f75f4fae26710a51e943a64c00df0248d877e06f08d78c5c4a5"
 related: []
 ---
 

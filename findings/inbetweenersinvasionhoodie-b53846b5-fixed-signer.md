@@ -134,12 +134,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (mintEndAt() read; InBetweenersInvasionHoodie.sol:1095); the owner can reopen it with setMintDates (line 1132); recovery against the signer, no 1271 selector."
   claims: "1a2e2e4ed3bcc110c087488acfc92d64ddb71df39c92e488fa37c8e0dba55587"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "3fb402a30a7edfee7e59a4d4c0c80431391b8320b86401f077b740ea4cf9c988"
 related: []
 ---
 

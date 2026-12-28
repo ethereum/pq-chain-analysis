@@ -159,12 +159,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(_isSaleActive, \"Sale must be active to mint OnionMetas\");') that fails at the block ( fn: '_isSaleActive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function flipSaleActive() public onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "f03ec432fafa4fdbab0fbca787e3318cff6356dfa99d3437ed4a47c35338b961"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the sale or auction mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "7e39ad4f26c9e2518639ae9c0187b8832dc70def51d9e8f4bd7771bf6d3eeb8a"
 related: []
 ---
 

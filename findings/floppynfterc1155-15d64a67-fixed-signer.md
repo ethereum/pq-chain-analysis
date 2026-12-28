@@ -146,12 +146,6 @@ reviews:
   note: 're-rated: FloppyNFTERC1155: the mint signer is written into the code, so minting stops in the five open
     collections if its account takes code; the live owner can close those sales first: a migration notice. Re-rated
     MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Minters bring the key's signature and lose the mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "3409e5ec4fddd127a6354cc5acb1b567ca6b3b07f154a5bd3a3a6b8d77cc53f7"
 related: []
 ---
 

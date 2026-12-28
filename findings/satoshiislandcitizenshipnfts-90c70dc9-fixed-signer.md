@@ -133,12 +133,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint is shut at the block (active() read; Collection.sol:194); the owner can reopen it with setSaleState (line 264); recovery against the signer, no 1271 selector."
   claims: "2940428107a9d65ee61f687e8d319a858bf1e03ee10e739b15b314ce6d53e3db"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Minters bring the key's signature and lose the mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "dfcab209978ef6b7fb148845fcc5e26623fc5b3dc844c75789496a8d3f6b0467"
 related: []
 ---
 

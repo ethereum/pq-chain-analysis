@@ -145,12 +145,6 @@ reviews:
     one address written into the contract''s source. If that address moved its account to real code, its signatures
     would stop counting; an EIP-7702 delegation keeps working. Today the presale is off and public minting is open
     at price 0. INFORMATIONAL PQ-17 (confirmed), moved from the old entry. Refuter agree.'
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Presale buyers bring the key's signature and lose the presale mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "38b3aed820ba0c8e9d1693baf826e4d112d0bbce3c6bbd38e9be12ee492f2c33"
 related: []
 ---
 

@@ -144,12 +144,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks hold: freeMint needs isFreeMintActive (weart.sol:62), off; owner without code can toggle it; signer is a constant (line 33)"
   claims: "6e6e00b3a8d2cc88858839fca6bccaa5fdb2d6855bd132c387063495809dc67b"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the free mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "49d25148c64ba4a3431e2adef270528757de954003a8a2bc92e856af169866a2"
 related: []
 ---
 

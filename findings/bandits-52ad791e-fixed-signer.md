@@ -205,12 +205,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bandits.sol 161-162 requires ecrecover to return admin, written only in the constructor (line 44); priv and supply read the private sale off and its cap reached"
   claims: "05008b05d3b02f847e76ffa58f0aff91d1529a418a2768e0dc94d4c14415b57d"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the private mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "fca111bb1c083b422f582674276caa42705412cfff640a2985b6070f340f5b34"
 related: []
 ---
 

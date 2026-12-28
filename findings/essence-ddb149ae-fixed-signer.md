@@ -349,12 +349,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claims recover with ECDSA against the stored signing address, written once in the initializer with no setter or proxy; the claim window is closed and the owner can reopen it; the owner's premint is the only unsigned path, admin-gated and needing the sale inactive"
   claims: "fbb1f13241d8d40e30127df9a5599dc60b652ac7fb958f6f3a92e923e071657a"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Claimants bring the key's signature and lose the claim; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "7aa17e0d6ed53b2812e465f033c4d52bd16bac175eff48b64d398d45f16d573e"
 related: []
 ---
 

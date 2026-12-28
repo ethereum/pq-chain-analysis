@@ -138,12 +138,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(mintLive, \"MINT_CLOSED\");') that fails at the block ( fn: 'mintLive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function toggleMintStatus() external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "79c5294e5b205aea71cc3735eab66b60e3338baf75786e9928150c31d4ef8209"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Minters bring the key's signature and lose the signed mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "4dd67d71f17f75ecf35c6317498091c45612ede3e3a4fd01fbfcc38c1690774d"
 related: []
 ---
 

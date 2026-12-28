@@ -187,12 +187,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintAllowlist requires ecrecover==signerAccount (RoyalGoats.sol:151-153), written only at deployment (:36); allowlist start 0, owner EOA can setMintingTime"
   claims: "7f2b3e28515c808769f569d845f700123dd559afed6451dd0e786614ef2b6233"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Allowlisted buyers bring the key's signature and lose the allowlist mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "fc91684d58f43a72bbb0b6ccb7322b7f5f65cd53bf70094af7e3bbb00d4baddd"
 related: []
 ---
 

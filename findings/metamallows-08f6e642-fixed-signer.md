@@ -139,12 +139,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(saleState == State.PRESALE, \"PRESALE unavailable\");') that fails at the block ( fn: 'saleState()(uint8)'  is: 0 ); the owner, an account without code, can reopen it ('function setSale(uint8 _saleState) external onlyOwner(){'). Every claim is backed by a check that passed on the node."
   claims: "50ff15b45d3bf4ac4b4fde4b92820e744745c73b789711eeac15770132810054"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Presale buyers bring the key's signature and lose the presale mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "97d6b2d04e9665577382da5f6d0b011930ca7161b304550700ccc9bd70762c79"
 related: []
 ---
 

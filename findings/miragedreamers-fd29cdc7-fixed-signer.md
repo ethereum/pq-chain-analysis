@@ -148,12 +148,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(phase >= salePhase.memberSale && phase < salePhase.publicSale, \"Not in mem) that fails at the block ( fn: 'phase()(uint8)'  is: 4 ); the owner, an account without code, can reopen it ('function updateMintStatus(salePhase phase_) external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "ffcf385415e9bdf75f6c6e18feed753f71b1871e0420c291d2d1a9317363b852"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the coupon mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "6d71fce82b1a1215ad9fec144c8f63d49fb06846542c69de4b35c561856adcf0"
 related: []
 ---
 

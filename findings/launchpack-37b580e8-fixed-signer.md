@@ -172,12 +172,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: brief checks hold: SignerAddress is a constant (line 23), maxSupply equals counter 490, owner (no code) can setMaxSupply to reopen mint"
   claims: "4504be2f6482030d05055a0896a8ac2e8c69c0763763f383442e10f625bfb20e"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Minters bring the key's signature and lose the mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "b82b4208b46c9530176801d972203472624df2f46875929daf4234589d954c9f"
 related: []
 ---
 

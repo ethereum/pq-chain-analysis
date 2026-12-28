@@ -332,12 +332,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: both mints require the recovery to equal a constructor-set signer, both signer accounts hold no code, and the sale is live (step 1, supply 5,360 of 10,000)."
   claims: "ea0ff165fa69e00fb427f458d68ccdf6f8223ffc067efa592ee5cc5d10455694"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Buyers bring the key's signature and lose the mint; the who-sends check shows the sender; nothing replaces the key; nothing of theirs is locked"
-  claims: "19361b16c0578a8b77d87baa7aef05c76e03af2f664015bba2c87b59300f0538"
 related: []
 ---
 
