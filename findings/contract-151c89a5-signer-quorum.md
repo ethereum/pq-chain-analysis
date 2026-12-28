@@ -87,6 +87,13 @@ checks:
   for:
   - notes
   - justification
+- id: "admin-key"
+  code: "0x5a95b0c7186fa515579358c6f3a4bfc894740552"
+  is: empty
+  says: "the admin is a plain key: its account has no code"
+  for:
+  - notes
+  - justification
 - id: "admin-live"
   nonce: "0x5a95b0c7186fa515579358c6f3a4bfc894740552"
   min: 29
