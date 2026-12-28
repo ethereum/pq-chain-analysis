@@ -2,9 +2,9 @@
 id: contract-2e8ec51f-signer-quorum
 format: 2
 title: "Kore's mint bridge trusts forgeable signatures behind a relayer role"
-status: confirmed
+status: candidate
 severity: LOW
-justification: "Once a relayer is named, a forger needs its key too; the admin can name one with post-quantum authorisation."
+justification: "A forger needs a relayer's key too, and the admin can give that role to a post-quantum account by one call."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -12,11 +12,11 @@ as_of: 2026-12-27
 block: 26724900
 contract:
   address: "0x2e8ec51f3f7b230bc211a06fc51a8be4b0a15a23"
-  name: "LockMintBridge"
+  name:
   project:
   label:
-  code: verified
-  code_url: https://routescan.io/address/0x2e8ec51f3f7b230bc211a06fc51a8be4b0a15a23#code
+  code: bytecode
+  code_url: https://etherscan.io/address/0x2e8ec51f3f7b230bc211a06fc51a8be4b0a15a23#code
   proxy_of:
   copies: 1
   family:
@@ -89,12 +89,6 @@ checks:
   is: false
   says: "the admin does not hold the relayer role"
   for: ["notes", "action"]
-- id: "admin-delegated"
-  code: "0xf20c7a7ec13b326736dd34aeb036d4978f17ffc4"
-  is: delegation
-  target: "0x3ae1f70cf6da80955936f5599d103fcf62162d10"
-  says: "the admin has an EIP-7702 delegation but still signs with its own ECDSA key"
-  for: ["notes"]
 - id: "threshold"
   call: "0x2e8ec51f3f7b230bc211a06fc51a8be4b0a15a23"
   fn: "threshold()(uint256)"
@@ -138,13 +132,7 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "CPerezz:helper-01a2b9b9, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: every claim is backed and re-read ok: payout/relayer-only/recover/threshold on the twin's verified source, same-code/same-code-twin match the hash, header facts (now verified/LockMintBridge) match."
-  claims: "89ad9fb5dfb627ec8fc87011d4d96178784564b41e8d607cf8e8fabd06d81d9c"
+reviews: []
 related: []
 ---
 
@@ -163,7 +151,7 @@ This bridge mints wrapped coins when two federation signers approve a lock with 
 
 mintFromLock (LockMintBridge.sol lines 208-247) requires RELAYER_ROLE (219), then two distinct holders of SIGNER_ROLE over mintDigest (298-318), and mints the registered wrapped asset. Two signers are listed, 0xf20c7a7e (the admin itself) and 0x1bdcf255.
 
-Rated LOW (exposure rubric, step 3; the census rule on #209, 2026-12-26: a setting that can name an account is LOW). No account holds the relayer role at this block, so nobody can call mintFromLock until the admin names one; once a relayer is named, a forger needs its key too, which can be recovered once that account has sent a transaction, so a forger with two signer keys and a relayer's takes everything. One grantRole call gives the role to any account, one revokeRole call takes it away, and nothing in the code limits which: the admin can give it, and its own role, to accounts with post-quantum authorisation. The signers' keys may then be forged without effect. The admin is one key: it has an EIP-7702 delegation (to 0x3ae1f70c…) but still signs with its own ECDSA key, so it has to act before that key can be forged.
+Rated LOW (exposure rubric, step 3; the census rule on #209, 2026-12-26: a setting that can name an account is LOW). The relayer role is a second lock that opens with an account's ECDSA key too, which can be recovered once that account has sent a transaction; so a forger with two signer keys and a relayer's takes everything. One grantRole call gives the role to any account, one revokeRole call takes it away, and nothing in the code limits which: the admin can give it, and its own role, to accounts with post-quantum authorisation. The signers' keys may then be forged without effect. The admin is a plain account, so it has to act before its key can be forged.
 
 ### Checks
 
@@ -176,10 +164,8 @@ Rated LOW (exposure rubric, step 3; the census rule on #209, 2026-12-26: a setti
 - Etherscan shows source for this address only as a Similar Match of 0x47ab5ce1fba3b429634bfd51c35cdccf51ffe8c4, which is verified. The two codes are the same (`same-code`, `same-code-twin`), so the source lines are read there.
 - Role grants from creation to block 26,725,000 (XATU): the admin and pauser roles went to 0xf20c7a7e, and nobody was given the relayer role.
 - Three assets are registered; Wrapped Amitis (0x35754624) has no supply, and the bridge may mint it.
-- Routescan now verifies 0x2e8ec51f…a23 itself as LockMintBridge (contract.code: verified).
 
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26724900.
 - 2026-12-28: MEDIUM to LOW at step 3: first rated for the relayer's key being forgeable too, which the fork run shows; the admin can give that role to a post-quantum account by one call (the census rule on #209, 2026-12-26).
-- 2026-12-28: second reading for #5935. Corrected: no account holds the relayer role at this block (parithosh), so a forger needs it only once one is named; the admin carries an EIP-7702 delegation to 0x3ae1f70c… but still signs with its own key. contract.code/name set to verified/LockMintBridge (Routescan). Confirmed LOW.
