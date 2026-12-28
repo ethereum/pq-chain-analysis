@@ -2,7 +2,7 @@
 id: contract-94e2c68a-price-signer-key
 format: 2
 title: "One forged price signature makes this manager spend its reserve"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Any sender can use the signature; the admin can turn that function off and leave one for a named account."
 category: quantum-exposure
@@ -259,7 +259,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds: the plain-key admin turns the open path off and moves the roles (a setting naming an account, #209); the role-log scan starts at the proxy's creation block, so the holders are complete."
+  claims: "d9145fa8db134e5bef30c16d62b42b6485ee347c6cc94dd4d57f33a35a1f5e1f"
 related: []
 ---
 
