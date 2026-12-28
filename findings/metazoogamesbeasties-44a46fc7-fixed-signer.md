@@ -2,7 +2,7 @@
 id: metazoogamesbeasties-44a46fc7-fixed-signer
 format: 2
 title: MetaZoo Beasties claim signer cannot be replaced if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -186,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every check re-runs ok at block 26438999: claim needs an ECDSA signature equal to the slot-0 signing key, set only in the constructor-run _initialize with no replacement function"
   claims: "8f37ac0adb8e2cc2f9cbed004f2b7b3eedaa17059ed0a8a66aafbe8945a91bde"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signing key set only in the constructor (init, setkey checks); the sold-out claim window is shut and a refused claim mints nothing, so no funds sit behind it."
+  claims: "177bee5a5919e1854322bcb14f6e0a350dfe42a2cb5700fcb08aff8396a79c38"
 related: []
 ---
 
