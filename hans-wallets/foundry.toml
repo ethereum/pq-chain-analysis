@@ -1,0 +1,9 @@
+[profile.default]
+src = "test"
+test = "test"
+libs = []
+solc = "0.8.30"
+evm_version = "prague"
+optimizer = true
+via_ir = true
+isolate = true

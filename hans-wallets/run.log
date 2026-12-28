@@ -1,0 +1,62 @@
+Compiling 2 files with Solc 0.8.30
+Solc 0.8.30 finished in 2.56s
+Compiler run successful!
+
+Ran 1 test for test/Base.t.sol:B
+[PASS] test_base() (gas: 18130442)
+Logs:
+  wallet: 0x3Dd8907218C44D74E7F240EB8E1e70496bEDb2b2
+  HANS Wallet Base: 0x31
+  before: enroll two guardians: 1
+  guardian1: 0xC889731fCfEdE5E993862cF62cC57B5B80b14750
+  hans has code on Base: any wallet transaction: 0
+     reverts: 0x8360baf2
+  hans has code: guardians request a recovery: 1
+  finalize at once: 0
+     reverts: 0xf7eb744d
+  finalize after seven days: 1
+  owner: 0x8dAf3ebbB795Cd46270fBE42a9c89f29e9E710dc
+  owner: 0xA8bDD977abCb5ed2338F476a96A56754c5B742E0
+  exited: 1
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 460.71ms (460.51ms CPU time)
+
+Ran 2 tests for test/Ethereum.t.sol:H
+[PASS] test_exit() (gas: 19467269)
+Logs:
+  wallet: 0x3Dd8907218C44D74E7F240EB8E1e70496bEDb2b2
+  USDC: 5000
+  resumeExit before a handover from Base: 0
+     reverts: 0x2bff5fc4
+  resumeExit after it: 1
+  owner: 0x8dAf3ebbB795Cd46270fBE42a9c89f29e9E710dc
+  owner: 0xA8bDD977abCb5ed2338F476a96A56754c5B742E0
+  exited: 1
+  new owners move the USDC: 1
+  USDC at a new owner: 5000
+
+[PASS] test_ways() (gas: 20152701)
+Logs:
+  wallet: 0x3Dd8907218C44D74E7F240EB8E1e70496bEDb2b2
+  USDC: 5000
+  before: pay 10 USDC: 1
+  before: register a personal exit address: 1
+  before: withdrawEther 0.01: 1
+  hans has code: pay: 0
+     reverts: 0x8360baf2
+  hans has code: withdrawEther: 0
+     reverts: 0x8360baf2
+  hans has code: useFeature: 0
+     reverts: 0x8360baf2
+  hans has code: remove the guard: 0
+     reverts: 0x8360baf2
+  hans has code: plain ETH transfer: 0
+     reverts: 0x8360baf2
+  hans has code: policy called by the passkey owner: 0
+     reverts: 0xd7fed6bd
+  hans has code: module call by the passkey owner: 0
+     reverts: 0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000054753313034000000000000000000000000000000000000000000000000000000
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 57.27ms (57.10ms CPU time)
+
+Ran 2 test suites in 522.77ms (517.98ms CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)
