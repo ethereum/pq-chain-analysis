@@ -20,6 +20,7 @@ contract:
   admin: '0xcec009f44c3d3074a20094ee5188cd918fc768a0'
 value:
   usd: 13
+  whose: users
   basis: held
 activity:
   txs_90d: 36
@@ -111,6 +112,7 @@ checks:
   has: "(bool success, ) = payable(commitment.submitter).call{value: bondToReturn}(\"\");"
   says: "revealAndAttest returns the bond, after the price payload is checked"
   for:
+  - whose
   - what
   - justification
   - notes
@@ -157,6 +159,7 @@ checks:
   is: "7000000000000000"
   says: "the contract holds 0.007 ETH, seven bonds of 0.001 ETH"
   for:
+  - whose
   - what
   - notes
 sources:

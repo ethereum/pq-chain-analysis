@@ -25,7 +25,7 @@ contract:
   admin: null
 value:
   usd: 58
-  whose: null
+  whose: operator
   basis: held
 activity:
   txs_90d: null
@@ -53,6 +53,7 @@ checks:
   has: (msg.sender == eightNap ||
   says: only the payees can call it
   for:
+  - whose
   - what
   - evidence-1
   - notes
@@ -65,6 +66,7 @@ checks:
   has: eightNap.transfer(eightNapBalance);
   says: the shares go out by transfer in the same call
   for:
+  - whose
   - what
   - evidence-1
   - justification
