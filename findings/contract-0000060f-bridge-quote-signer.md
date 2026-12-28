@@ -69,6 +69,18 @@ checks:
   reverts_with: "0xe2517d3f"
   says: "the same upgrade from another account is refused"
   for: [notes]
+- id: fix-gate
+  source: "0x410a6bb0b070781cbb249031afce7cc1f92ec650"
+  file: src/SmartBridgeRouter.sol
+  line: 606
+  has: "function _authorizeUpgrade(address) internal override onlyRole(UPGRADER_ROLE) {}"
+  says: "only a holder of the upgrader role can upgrade the router"
+  for: [action, justification, notes]
+- id: fix-admin-key
+  code: "0x000081ae0ed43d39b2dc585f77c07ad0a87adba0"
+  is: empty
+  says: "the admin is an account without code, held by a key"
+  for: [action, justification, notes]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
   date: 2026-12-09
@@ -107,10 +119,11 @@ The address is a minimal-proxy-style account of SmartBridgeRouter 0x410a6bb0b070
 
 ### Checks
 
-- Header facts: this address alone, at block 26,590,000; it holds nothing.
+- Header facts: this address alone, at block 26,590,000.
 - Rating: MEDIUM (exposure rubric, step 3). The quote is recovered with ECDSA, so a role holder can only be an ECDSA key, and the fix is an upgrade by the admin, one plain account.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-28: LOW to MEDIUM (step 3; the owner's census session on #6124): no setting replaces the ECDSA check. The fix is an upgrade, simulated from the admin.
+- 2026-12-28: step 7: the upgrade gate and the admin key are checked (#6194).

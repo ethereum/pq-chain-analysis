@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Give the timelock's proposer role to a new governor that counts no ECDSA-signed ballots or delegations, and take it from this one."
+action: "Give the proposer role to a new governor that counts ENS locked in an escrow taking no ECDSA signatures, and take it from this one."
 evidence_level: source
 checks:
 - id: sigvote
@@ -318,6 +318,13 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000000"
   says: "nor does it name an implementation: it is no proxy"
   for: [action, notes]
+- id: fix-executor
+  call: "0xfe89cc7abb2c4183683ab71653c4cdc9b02d44b7"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x0000000000000000000000000000000000000000"]
+  is: true
+  says: "the timelock's executor role is open to anyone, so a proposal the governor queued runs after the delay"
+  for: [action, justification, notes]
 sources:
 - who: skylenet:T-01a2781b-9496-77ed-8ad4-3c8820201e5c
   date: 2026-12-15
@@ -353,21 +360,22 @@ The governor counts a ballot the voter sends or one signed with ECDSA, and the t
 
 ### Mechanism
 
-The governor is a standalone OpenZeppelin Governor (no proxy) with GovernorVotesQuorumFraction(100) over a 10,000 denominator (quorum 1% of the votable supply) and GovernorTimelockControl over the timelock. castVoteBySig (Governor.sol 291-305) rebuilds the typed digest of (proposalId, support) and recovers the voter with ECDSA.recover; _castVote (313-328) takes the weight from getVotes at the vote start. The token's delegateBySig (ERC20Votes.sol 143-159) recovers the holder with ECDSA.recover and _delegate moves their whole voting power to the delegatee the signature names.
+The governor is a standalone OpenZeppelin Governor (no proxy) with a quorum of 1% of the votable supply and GovernorTimelockControl over the timelock. castVoteBySig (Governor.sol 291-305) recovers the voter with ECDSA.recover; _castVote (313-328) takes the weight from getVotes at the vote start. The token's delegateBySig (ERC20Votes.sol 143-159) recovers the holder with ECDSA.recover and _delegate moves their whole voting power to the delegatee the signature names.
 
-A proposal passes when its votes for reach the quorum and exceed the votes against; the quorum at the block is 1,000,000 ENS (quorumval) and proposing needs 100,000 ENS (pthresh). Six delegates, each an account without code, held 214,227, 200,000, 190,755, 179,935, 144,876 and 138,225 votes at the block (top1-top6, code1-code6): 1,068,018 together, above the quorum, and any of them can propose. Forging those six keys passes a proposal that fewer votes oppose.
+A proposal passes when its votes for reach the quorum and exceed the votes against; the quorum at the block is 1,000,000 ENS (quorumval) and proposing needs 100,000 ENS (pthresh). Six delegates, each an account without code, held 1,068,018 votes together at the block (top1-top6, code1-code6), above the quorum, and any of them can propose. Forging those six keys passes a proposal that fewer votes oppose.
 
 The escrow is what the timelock holds in ETH and priced tokens: 4,499.79 ETH at 1,442.19 (tl-eth, ethprice) and 2,435,008.16 USDC counted at one dollar (tl-usdc), 8,924,571 dollars. Its 8,704,326.60 ENS (treasury) is on top and unpriced: the registry has no ENS feed.
 ### Checks
 
 - Header facts: this address alone, at block 26,630,000.
-- Ruled out: an ERC-1271 step on the vote path: castVoteBySig recovers with ECDSA.recover and no isValidSignature call (Governor.sol 291-305).
+- Ruled out: an ERC-1271 step on the vote path: castVoteBySig recovers with ECDSA.recover alone (Governor.sol 291-305).
 - Ruled out: a veto: the governor has no public cancel (gov-cancel), and the timelock cancels only for a proposer-role holder (tl-cancel). The Security Council's veto went through that role; it expired in July 2026 (council-exp) and the council no longer holds the role (council-role).
-- The delegates were named by the token's full DelegateVotesChanged history on an explorer and each read back at the block.
-- Who can change the rules: the voting constants live in the deployed implementation's code and storage; the governor can change the quorum through its own proposal path, which an attacker who forges the delegate keys also controls. Neither the governor nor the token is a proxy, so the fix is a new governor. The timelock gives it the proposer role and takes that from this one (fix-grant, fix-revoke). The token's delegateBySig stays forgeable, so the new governor must take voting power from somewhere else.
+- The delegates come from the token's DelegateVotesChanged history, each read back at the block.
+- Who can change the rules: the governor itself, by a proposal, which a forger of the delegate keys also controls. Neither the governor nor the token is a proxy, so the fix is a new governor. The timelock gives it the proposer role and takes that from this one (fix-grant, fix-revoke). The token's delegateBySig stays forgeable, so the new governor can't read votes from the token. It can count ENS that holders lock in a new vote escrow, where ballots and delegations are direct calls or post-quantum signatures. Who acts: ENS voters, through a proposal this governor queues (proposer) and anyone executes (fix-executor).
 
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26630000.
 - 2026-12-15: second reading (casparschwa): the delegate figures corrected from getVotes at the block (four delegates held more than the earlier largest), the escrow priced from the timelock's ETH and USDC, the lapsed Security Council veto recorded; question settled.
 - 2026-12-28: the action no longer asks to change the ENS token, which has no upgrade path; the timelock's change of proposer simulated (#6124). MEDIUM kept.
+- 2026-12-28: step 7: the action names the votes the new governor counts, and the open executor role is checked (#6194).

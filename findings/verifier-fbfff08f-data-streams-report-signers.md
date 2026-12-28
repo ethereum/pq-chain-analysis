@@ -219,6 +219,18 @@ checks:
   reverts_with: "Only callable by owner"
   says: "the same call from another account is refused"
   for: [notes]
+- id: safe-owners
+  call: "0x5c4785fdb3252a6fa2a05873c80af23ee0996aac"
+  fn: getOwners()(address[])
+  is: ["0x8bdb066eb1f74327c77b43bf73d1cb8323765f7d", "0x3f7ddd3b34d69365ad6ccf4814de6cc9af52ac85", "0x0c7371171de0bc72f808e146cb9d171ab190994f", "0x92630216aa63e2051f0e6e314c016e97b1fff8e5", "0xb65b6d224351cd61f856c227b2d5cfc611e9b2d8", "0xe77a08d69ee098e36a8ab3e05ba5517dedb27e22", "0xf3ed8b1c6cf66f4e215a0da0d8096eb3e9ff9b17", "0x7c12a50da11f8a03e47ba21fb4e25cf3f74af764"]
+  says: "eight accounts own the Safe, and any four act for it"
+  for: [action, justification, notes]
+- id: safe-version
+  call: "0x5c4785fdb3252a6fa2a05873c80af23ee0996aac"
+  fn: VERSION()(string)
+  is: "1.3.0"
+  says: "the Safe is version 1.3.0"
+  for: [notes]
 sources:
 - who: skylenet:T-01a27852-1b27-7258-bd6b-48687906d27c
   date: 2026-12-15
@@ -248,12 +260,12 @@ Chainlink's Data Streams verifier accepts a report only with f+1 signatures, eac
 
 ### Mechanism
 
-VerifierProxy._verify reads the first 32 bytes of the payload as the config digest, looks up the verifier for it (VerifierProxy.sol 159-165) and calls Verifier.verify. verify decodes reportContext, reportData, rs, ss and rawVs (Verifier.sol 158-176); _validateReport requires rs.length == config.f + 1 (200-203); _verifySignatures hashes keccak256(hashedReport, reportContext), recovers each signature with ecrecover (231), requires Role.Signer (233) and a distinct index, and returns reportData. setConfig and updateConfig are onlyOwner (243, 274). The owner is a Safe 1.3.0 with threshold 4. Every ConfigSet event read names 16 signers and f=5, so six keys pass a report. The FeedVerifier at 0xdf4ab20f calls proxy.verify and stores the returned report as a price. The owner can initialize a new verifier and the new verifier registers its config digest in the proxy, so the fix is a new deployment, not a signer rotation.
+VerifierProxy._verify reads the first 32 bytes of the payload as the config digest, looks up the verifier for it (VerifierProxy.sol 159-165) and calls Verifier.verify. verify decodes reportContext, reportData, rs, ss and rawVs (Verifier.sol 158-176); _validateReport requires rs.length == config.f + 1 (200-203); _verifySignatures hashes keccak256(hashedReport, reportContext), recovers each signature with ecrecover (231), requires Role.Signer (233) and a distinct index, and returns reportData. setConfig and updateConfig are onlyOwner (243, 274). The owner is a Safe 1.3.0 with threshold 4. Every ConfigSet event read names 16 signers and f=5, so six keys pass a report. The FeedVerifier at 0xdf4ab20f calls proxy.verify and stores the returned report as a price. So the fix is a new deployment, not a signer rotation.
 
 ### Checks
 
 - eth_getCode at block 26,600,000: 7,285 bytes; not a proxy (no EIP-1967 slot, no DELEGATECALL, no upgrade selector).
-- owner() at block 26,600,000: 0x5c4785fdb3252a6fa2a05873c80af23ee0996aac, a Safe 1.3.0 with threshold 4.
+- owner() at block 26,600,000: 0x5c4785fdb3252a6fa2a05873c80af23ee0996aac, a Safe 1.3.0 that acts on four of its eight owners (safe, safe-owners).
 - The proxy's getVerifier for config digest 0x0006c24e71afca1e27b4023c09d04ec89fa52f74daf5655fd7b37d7d5644db56 is this verifier.
 - ConfigSet at block 21,789,881: f=5, 16 signers. ReportVerified at block 26,408,014 names 0xdf4ab20f as the requester.
 - The signed path is live at the block: the proxy routes config digest 0x0006c24e71afca1e27b4023c09d04ec89fa52f74daf5655fd7b37d7d5644db56 to this verifier, and the FeedVerifier verified a report in block 26,408,014.
@@ -268,3 +280,4 @@ VerifierProxy._verify reads the first 32 bytes of the payload as the config dige
 - 2026-12-15: written from the verified source, the ConfigSet and ReportVerified logs, and the proxy route.
 - 2026-12-15: second reading (casparschwa): the digest's signer count, f and active flag read from storage at the block; the consumer proxy named.
 - 2026-12-28: the action also takes the old digests off, since a new verifier leaves them in place; both calls simulated (#6124). MEDIUM kept: a new verifier has to be built first.
+- 2026-12-28: step 7: the Safe's owners are read (#6194).
