@@ -147,7 +147,7 @@ checks:
   file: "MetaZoo/ERC721CollectionBase.sol"
   line: 151
   has: "function claim(uint16 amount, bytes32 message, bytes calldata signature, bytes32 nonce) external virtual override {"
-  says: "claim doesn't limit who sends it: any account can bring the signature"
+  says: "any account can call claim, each with a signature that names it"
   for:
   - what
   - justification
@@ -223,3 +223,4 @@ claim (ERC721CollectionBase.sol 151-160) checks _validateClaimRestrictions (Coll
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: #6034: the check on who sends the signature now says that it names the caller.

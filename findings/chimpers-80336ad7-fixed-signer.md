@@ -180,7 +180,7 @@ checks:
   file: "contracts/ERC721CollectionBase.sol"
   line: 145
   has: "function claim(uint16 amount, bytes32 message, bytes calldata signature, string calldata nonce) external virtual override {"
-  says: "claim doesn't limit who sends it: any account can bring the signature"
+  says: "any account can call claim, each with a signature that names it"
   for:
   - what
   - justification
@@ -251,3 +251,4 @@ claim and purchase (ERC721CollectionBase.sol, lines 145-195) call _validatePurch
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: #6034: the check on who sends the signature now says that it names the caller.
