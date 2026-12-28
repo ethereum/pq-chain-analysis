@@ -4,7 +4,7 @@ format: 2
 title: "Idle bridge pays vouchers one fixed ECDSA key signs"
 status: confirmed
 severity: LOW
-justification: "No token is listed, so a voucher pays nothing; the admin could list one, and the fixed key would then decide."
+justification: "No token is listed, so no voucher passes; only the admin can list one. It was never used, so nobody waits on it."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -117,6 +117,26 @@ checks:
   for:
   - notes
   - justification
+- id: "list-other"
+  call: "0x04a8d6aec65a336e9ba637122215f84c799e15e3"
+  data: "0xa8bf7356000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000087461702d75736474000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "another account cannot list a token"
+  for: [justification, notes]
+- id: "count"
+  call: "0x04a8d6aec65a336e9ba637122215f84c799e15e3"
+  fn: "curatedTokenCount()(uint256)"
+  is: 0
+  says: "no token is listed"
+  for: [what, justification, notes]
+- id: "no-bridge-out"
+  call: "0x04a8d6aec65a336e9ba637122215f84c799e15e3"
+  data: "0xea265928000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000017800000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "0x961c9a4f"
+  says: "bridging out an unlisted token is refused as well, so nothing can leave for the other chain"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -146,7 +166,7 @@ This bridge pays tokens to a user who brings a voucher signed by one key, fixed 
 
 ### Mechanism
 
-Unverified code; selectors match bridgeIn(address,uint256,address,uint256,bytes) (0x89ca0f2f) and CANISTER() (0xaa024ad1). bridgeIn first refuses a token that is not listed (revert 0x961c9a4f with the token, seen for USDT). The constant is not in storage and the contract has no DELEGATECALL, so nothing can replace it. So the bridge is idle but a live admin can restart it. Rated LOW (exposure rubric, step 1): no token is listed, so bridgeIn reverts before the signature check and nothing can be taken; only the admin, a live key account, can list one.
+Unverified code; selectors match bridgeIn(address,uint256,address,uint256,bytes) (0x89ca0f2f) and CANISTER() (0xaa024ad1). bridgeIn first refuses a token that is not listed (revert 0x961c9a4f with the token, seen for USDT). The constant is not in storage and the contract has no DELEGATECALL, so nothing can replace it. So the bridge is idle but a live admin can restart it. Rated LOW (exposure rubric; the three conditions for a closed path, the census on #5908): no token is listed, so bridgeIn reverts before the signature check; only the admin, a live key account, can list one; and nobody is stranded, since the bridge was never used (Etherscan lists no transaction but the deployment). That covers the other chain too: with no token ever listed, nothing was bridged out from here that could come back. The code's token functions only add or update an entry, so a count of zero means none was ever listed.
 
 ### Checks
 
@@ -164,3 +184,4 @@ Unverified code; selectors match bridgeIn(address,uint256,address,uint256,bytes)
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
 - 2026-12-24: confirmed by a second reader: the fixed signer, the empty token list, a refused USDT bridge-in, the ETH held and the admin read at the block; re-rated MEDIUM to LOW (exposure rubric, step 1): no token is listed, so nothing can be taken at the block; impact set to liveness.
+- 2026-12-28: LOW kept under the three conditions for a closed path (the census on #5908): the reason now names the guard, who can lift it, and why nobody waits behind it.

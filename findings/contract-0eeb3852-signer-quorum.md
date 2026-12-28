@@ -4,7 +4,7 @@ format: 2
 title: "HelloBridge copy with no withdraw signer set yet"
 status: confirmed
 severity: LOW
-justification: "Both signers are unset, so no claim passes; the owner can set them, and their ECDSA keys would then decide."
+justification: "No signer is set, so no claim passes; only the owner can set one. It was never used, so nobody waits on it."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -104,6 +104,47 @@ checks:
   for:
   - justification
   - notes
+- id: "set2-owner"
+  call: "0x0eeb3852f67e6391454df07c7ebda9b30da444e3"
+  data: "0xa717640b000000000000000000000000cccccccccccccccccccccccccccccccccccccccc"
+  from: "0xd2d63724c69cd40d16ef6503a00a79702b3e2df0"
+  is: "0x"
+  says: "the owner can set the second withdraw signer"
+  for: [justification, action]
+- id: "set2-other"
+  call: "0x0eeb3852f67e6391454df07c7ebda9b30da444e3"
+  data: "0xa717640b000000000000000000000000cccccccccccccccccccccccccccccccccccccccc"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "another account cannot"
+  for: [justification, notes]
+- id: "no-deposit"
+  call: "0x0eeb3852f67e6391454df07c7ebda9b30da444e3"
+  data: "0x08eebf9000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000038"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "0x8ebb6aa5"
+  says: "sending HELLO to another chain is refused: no chain is supported"
+  for: [justification, notes]
+- id: "fee-wallet"
+  call: "0x0eeb3852f67e6391454df07c7ebda9b30da444e3"
+  fn: "treasuryWallet()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the fee wallet a deposit needs is unset"
+  for: [justification, notes]
+- id: "never-zero"
+  call: "0x0eeb3852f67e6391454df07c7ebda9b30da444e3"
+  data: "0xa8602fea0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xd2d63724c69cd40d16ef6503a00a79702b3e2df0"
+  reverts_with: "0xd92e233d"
+  says: "even the owner cannot set it back to zero, so it was never set and no deposit was ever possible"
+  for: [justification, notes]
+- id: "signer-never-zero"
+  call: "0x0eeb3852f67e6391454df07c7ebda9b30da444e3"
+  data: "0x7ccbfe7c0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xd2d63724c69cd40d16ef6503a00a79702b3e2df0"
+  reverts_with: "0xd92e233d"
+  says: "nor can a signer be set back to zero, so this bridge never had one"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -132,7 +173,7 @@ This bridge pays HELLO claims on the ECDSA signatures of two stored signers. Nei
 
 ### Mechanism
 
-Verified source, HelloBridge.sol. claimFromChain (selector 0xebc6ff9d, four arguments: two numbers and two signatures) checks a pause flag in slot 5, calls the store address in slot 3, hashes the caller, the arguments, the chain id and this address, recovers the first signature with the ecrecover precompile (PUSH1 1, GAS, STATICCALL at 0x1630) and reverts unless it equals the address in slot 1 (0x12cf-0x12f3), then does the same for the second signature against slot 2 (0x1305-0x1320), then calls the store (0x97b6cb91) and transfers a token to the caller. The setters 0x7ccbfe7c and 0xa717640b overwrite slots 1 and 2 (SSTORE at 0x0e3a and 0x0f76) and 0x1a82bd59 sets slot 3; each is guarded by the Ownable check (OwnableUnauthorizedAccount 0x118cdaa7 for any other caller). At the block only the constructor state is set: owner in slot 0, 0xdead in slot 7, 200 in slot 8. Rated LOW (exposure rubric): no key can sign at the block, and one known operator decides whether one can.
+Verified source, HelloBridge.sol. claimFromChain (selector 0xebc6ff9d, four arguments: two numbers and two signatures) checks a pause flag in slot 5, calls the store address in slot 3, hashes the caller, the arguments, the chain id and this address, recovers the first signature with the ecrecover precompile (PUSH1 1, GAS, STATICCALL at 0x1630) and reverts unless it equals the address in slot 1 (0x12cf-0x12f3), then does the same for the second signature against slot 2 (0x1305-0x1320), then calls the store (0x97b6cb91) and transfers a token to the caller. The setters 0x7ccbfe7c and 0xa717640b overwrite slots 1 and 2 (SSTORE at 0x0e3a and 0x0f76) and 0x1a82bd59 sets slot 3; each is guarded by the Ownable check (OwnableUnauthorizedAccount 0x118cdaa7 for any other caller). At the block only the constructor state is set: owner in slot 0, 0xdead in slot 7, 200 in slot 8. Rated LOW (exposure rubric; the three conditions for a closed path, the census on #5908): both signer slots are empty, only the owner can fill them, and nobody is stranded, since the contract that would keep its records was never set and Etherscan lists no transaction but the deployment. The other chain's side can't wait on this copy either: a claim is signed for one bridge's address, and this one never had a signer or a record store that could accept it. Its own state proves both: the setters refuse zero, so what is unset was never set.
 
 ### Checks
 
@@ -149,3 +190,4 @@ Verified source, HelloBridge.sol. claimFromChain (selector 0xebc6ff9d, four argu
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by the lead (#5272), as a reader of the finder's family while no reader of another family was free (the owners, 2026-12-09); the rating holds under R1/R2 (the owner, 2026-12-25).
+- 2026-12-28: LOW kept under the three conditions for a closed path (the census on #5908): the reason now names the guard, who can lift it, and why nobody waits behind it.
