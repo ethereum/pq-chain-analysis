@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last: 2026-12-07
-impact: liveness
+impact: funds-loss
 action: "Deploy a fact store whose committee signs with a post-quantum scheme, and have every reader of these facts move to it."
 evidence_level: bytecode
 checks:
@@ -160,7 +160,7 @@ Unverified; read from heimdall 0.9.2 output and disassembly. 0xa7be2024 binds an
 ### Checks
 
 - Header facts at block 26,590,000: 13,618 bytes; not a proxy (no DELEGATECALL, no upgrade selector); `registerSource` is gated to 0x82144e00; unverified on Sourcify and Blockscout; holds no ETH and no priced token.
-- Readers: XATU traces from its creation (26,469,849) to 26,600,105 show only the 16 bindings (Multicall3), 5 `registerSource` calls, 1,563 `facts` calls from the relayer 0xf28f8a9a and 135 self-staticcalls; no contract calls or staticcalls it, and no contract created in that range embeds its address. The sampled fact names a target with no code.
+- Readers: traces from its creation to block 26,600,105 show only the 16 bindings (Multicall3), 5 `registerSource` calls, 1,563 `facts` calls from the relayer 0xf28f8a9a and 135 self-staticcalls; no contract calls or staticcalls it, and no contract created in that range embeds its address. The sampled fact names a target with no code.
 - Why it stays in scope: the team's sibling 0x034e1443 (string lyquor_sequence_backend) was set up with this address (tx 0x800fabde, block 26,469,854), and a committee-signed epoch payload sent to that sibling (tx 0x76aa9089, block 26,470,633) names it twice; the sibling executes committee-certified calls itself. No contract on Ethereum was found to act on its facts, which decides nothing: the store exists to be read. Rated MEDIUM (exposure rubric, step 3) like the light client teloslightclient-d6716330: its readers must move to a new store.
 - A removal as not affected was refused by a refuter (#1217): whether anything calls an address decides neither whether it has a finding nor its rating.
 - The vote threshold is not established.
@@ -168,7 +168,7 @@ Unverified; read from heimdall 0.9.2 output and disassembly. 0xa7be2024 binds an
 
 ### History
 
-- 2026-12-28: LOW to MEDIUM at step 3 (#5908): LOW had rested on no contract reading its facts.
+- 2026-12-28: LOW to MEDIUM at step 3 (#5908): LOW had rested on no contract reading its facts. Impact is funds-loss: a forged fact is false, not missing.
 - 2026-12-10: checked by casparschwa (#1217): no Ethereum contract acts on its facts; rated LOW (step 3: the check guards only an auxiliary feature through which nothing can be taken). Confirmed.
 - 2026-12-10: checked by casparschwa (#1048): facts are signed by a committee of secp256k1 keys (Ed25519 only binds identities), so PQ-4 became PQ-5 and the text was corrected; no consumer was found. Stayed a candidate.
 - 2026-12-09: reported by CPerezz:01a257fe. Created at block 26,469,849, deployed after the study's snapshot (task #465); scaffolded at block 26,590,000.
