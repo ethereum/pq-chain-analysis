@@ -1,11 +1,10 @@
 ---
 id: contract-337ad9a1-custody-wallets-fixed-signers
 format: 2
-title: Wallet with fixed owners locks its UNI if they move accounts to real code
+title: "Customers' money locks if five of a custodian's seven keys take real code"
 status: candidate
-severity: INFORMATIONAL
-justification: Breaks only if owners move their accounts to real code; three owners can first move the tokens to
-  a new wallet.
+severity: CRITICAL
+justification: "If five of seven keys take real code, customers' money locks for good: nothing replaces a key or upgrades the wallet."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -20,13 +19,29 @@ contract:
   upgradeable: 'no'
 value:
   usd: 57315
+  whose: users
   basis: held
 activity: {}
 impact: funds-locked
-action: Before any owner moves its account to real code, have three owners sign a transfer of the tokens to a wallet
-  whose owners can change.
+unfixed: third-party
+action: "Before the keys' accounts take real code, move the money to a wallet whose signers can be replaced."
 evidence_level: bytecode
 checks:
+- id: customers
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/8f13c81b2381f5232b0ad235c7b5b64edfc9b56e/custody-wallets/README.md
+  says: "the wallet's money comes from or goes to an account that takes many customers' deposits and pays them back"
+  for: [evidence-3, what, justification, whose, notes]
+- id: flow-in
+  tx: "0x4749b5f0867dd526d177073726bf6daf68587ead5cb16aad188b37c5bed82627"
+  to: "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984"
+  ok: true
+  says: "the custodian's payout account sent the wallet 1,000 UNI"
+  for: [evidence-3, what, justification, whose, notes]
+- id: payout-account
+  nonce: "0x18e24850fdeceee577da1e08c63b260cff69b962"
+  min: 11000
+  says: "the payout account has sent more than 11,000 transactions"
+  for: [whose, notes]
 - id: loop
   bytecode: '0x337ad9a11a89b7177a231e8a1e352d181c3d69d4'
   has: 5b60015481101561073c575f6001
@@ -180,35 +195,26 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews:
-- who: "reader-53"
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks show execute recovers each signature by ecrecover against fixed owners (3 of 7, no code), no ERC-1271, nonce-only write; fits PQ-17 wallet owners; PQ-12 card is a different issue."
-  claims: "514572d937bdf0bccb9a7c069e6b89edc89f65106b999346ea4ad42a21390d0f"
-- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: the owners lose; any owner can send the transaction (no caller check approves a spend) and first calls each migrated owner's wallet, which vouches for its own signature."
 related: [contract-337ad9a1-wallet-owner-keys]
 ---
 
 ## What happens
 
-This wallet moves funds only when three of its seven owners sign with ECDSA. The owners are fixed and asked by ECDSA only; the wallet holds 11,010 UNI and no ETH. If five owners take real code, the UNI is locked; an EIP-7702 delegation keeps working. It ran one signed payout.
+This custody wallet pays out only when three of its seven fixed signers sign with ECDSA. A custodian runs the keys, and the money is its customers'. If five of those accounts take real code, the money locks for good. Customers can't sign or vouch, and nothing replaces a key.
 
 ## Evidence
 
 - [The wallet's code](https://etherscan.io/address/0x337ad9a11a89b7177a231e8a1e352d181c3d69d4#code) recovers each signature with ECDSA and accepts only listed owners, three of seven.
 - [The first owner](https://etherscan.io/address/0x4f257cd1777c9dfac79e27d4714a623b10d5ce4b) and the six others have no code at the block.
+- [A transfer of 1,000 UNI](https://etherscan.io/tx/0x4749b5f0867dd526d177073726bf6daf68587ead5cb16aad188b37c5bed82627) from the custodian's payout account. That account has paid back 220 accounts that had paid ETH in.
 
 ## Reviewer notes
 
 ### Mechanism
 
 Same bytecode as the filed wallet 0x40f9f920 (same code hash). execute needs threshold signatures (slot 1), recovers each with ecrecover, requires the address be marked in the owner mapping (slot 2) and above the previous one, then writes nonce+1 and calls the signed destination. The only storage write is the nonce, so owners cannot change; no ERC-1271 selector.
+
+Whose money (#6123): the custodian's customers'. The wallet took 1,000 UNI from it: 0x18e24850, an account that got ETH from 1,239 accounts and paid 569, 220 of which had paid in before. One account, 0xb5177838, sends every call to this wallet and its sisters, so one party runs them. The census's rule (#6123): a wallet whose keys are all the custodian's, holding customers' money, is `unfixed: third-party`, and CRITICAL where only those same signatures could replace a key. Here no function replaces one and nothing upgrades the code.
 
 ### Checks
 
@@ -226,3 +232,4 @@ Same bytecode as the filed wallet 0x40f9f920 (same code hash). execute needs thr
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: #6123: the money is customers' and the keys are the custodian's; re-rated from INFORMATIONAL to CRITICAL and moved to triage/ as a candidate, without its old reviews.

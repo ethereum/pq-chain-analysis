@@ -1,11 +1,10 @@
 ---
 id: contract-d871c03d-custody-wallets-fixed-signers
 format: 2
-title: Wallet locks if five of its eight fixed signers move to real code
+title: "Customers' money locks if five of a custodian's eight keys take real code"
 status: candidate
-severity: INFORMATIONAL
-justification: Nothing breaks unless signers move to real code; the signers are fixed, so the funds must move out
-  first.
+severity: CRITICAL
+justification: "If five of eight keys take real code, customers' money locks for good: nothing replaces a key or upgrades the wallet."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -20,14 +19,25 @@ contract:
   upgradeable: 'no'
 value:
   usd: 36271805
+  whose: users
   basis: held
 activity:
   txs_90d: 9
 impact: funds-locked
-action: Have four signers move the funds to a wallet whose signers can be replaced, before any signer's account
-  takes real code.
+unfixed: third-party
+action: "Before the keys' accounts take real code, move the money to a wallet whose signers can be replaced."
 evidence_level: bytecode
 checks:
+- id: customers
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/8f13c81b2381f5232b0ad235c7b5b64edfc9b56e/custody-wallets/README.md
+  says: "the wallet's money comes from or goes to an account that takes many customers' deposits and pays them back"
+  for: [evidence-3, what, justification, whose, notes]
+- id: flow-in
+  tx: "0xc4f1135436da3d159f9d89b8efb39cabd5b5b7ce0799c1802b2208a630b0b5d8"
+  to: "0x0892eca88e3967fe1148b982df1376a8c6367815"
+  ok: true
+  says: "the custodian's other reserve sent this wallet LINK"
+  for: [evidence-3, what, justification, whose, notes]
 - id: signers
   call: '0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e'
   fn: getSigners()(address[])
@@ -43,7 +53,7 @@ checks:
   says: the wallet's stored signer list has eight addresses
   for:
   - action
-  - evidence-3
+  - notes
   - justification
   - what
 - id: threshold
@@ -152,49 +162,49 @@ checks:
   is: empty
   says: signer 1 has no code
   for:
-  - evidence-3
+  - notes
 - id: sig2
   code: '0xc6108297b1f8e48afcd1bf72f3ca90e278097617'
   is: empty
   says: signer 2 has no code
   for:
-  - evidence-3
+  - notes
 - id: sig3
   code: '0x9d526d948f3ccd4af716485cc2806d5062466e61'
   is: empty
   says: signer 3 has no code
   for:
-  - evidence-3
+  - notes
 - id: sig4
   code: '0x5032281fee2bbf5c1422f75cd726135aff468f23'
   is: empty
   says: signer 4 has no code
   for:
-  - evidence-3
+  - notes
 - id: sig5
   code: '0x28b8221798bc0db33555cfc6c31aa7c3ee5a698c'
   is: empty
   says: signer 5 has no code
   for:
-  - evidence-3
+  - notes
 - id: sig6
   code: '0x031fbe1a0e4dc88e1bf797355293fb217d0ff111'
   is: empty
   says: signer 6 has no code
   for:
-  - evidence-3
+  - notes
 - id: sig7
   code: '0x14da72f479481e9548078800623884ce45436ed9'
   is: empty
   says: signer 7 has no code
   for:
-  - evidence-3
+  - notes
 - id: sig8
   code: '0x3a4f9ec5748f095792489a65c5ddd33a3c141c18'
   is: empty
   says: signer 8 has no code
   for:
-  - evidence-3
+  - notes
 - id: eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
@@ -218,40 +228,18 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews:
-- who: r-d871c03d, the row's refuter
-  date: 2026-11-22
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: claude-main, the reader who settled the row
-  date: 2026-11-22
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 're-rated: An unverified 4-of-8 ECDSA wallet holding 20,100 ETH with no function that replaces a signer.
-    INFORMATIONAL, PQ-17, candidate (bytecode evidence, read with a decompiler''s help; was HIGH): nothing breaks
-    unless five of the eight signers move their accounts to real code, and the funds can be moved first; the same
-    reading as the two wallets of this kind settled before. Author A-d871c03d asked for the signer comparison to
-    be re-derived; refuter R-d871c03d made its 12 attempts against the code and agreed with no objection. The reader
-    changed nothing. Whose funds stay not established.'
-- who: "vs77bb:bc-359c56e1-feab-522e-aa5b-67ecb16b0717"
-  date: 2026-12-17
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: The transfer submitter can call the four distinct signers' wallets to vouch in the same transaction before submitting their signatures. A failed check reverts the transfer."
 related: []
 ---
 
 ## What happens
 
-This multisig wallet sends ETH or tokens only when exactly four of its eight signers sign the transfer with ECDSA. No function changes the signer list. Signers whose accounts take real code (not an EIP-7702 delegation) stop counting; if five do, the funds lock for good.
+This custody wallet pays out only when four of its eight fixed signers sign with ECDSA. A custodian runs the keys, and the money is its customers'. If five of those accounts take real code, the money locks for good. Customers can't sign or vouch, and nothing replaces a key.
 
 ## Evidence
 
 - Its [code](https://etherscan.io/address/0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e#code) recovers each signature with ECDSA; exactly four must come from different stored signers.
 - The other [functions](https://etherscan.io/address/0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e#code) manage nonces and nonce-blocking keys; none rewrites the signers or asks a signer contract.
-- None of the [eight signers](https://etherscan.io/address/0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e#readContract) has real code yet.
+- [A LINK transfer](https://etherscan.io/tx/0xc4f1135436da3d159f9d89b8efb39cabd5b5b7ce0799c1802b2208a630b0b5d8) from the custodian's other reserve, which also feeds the account its customers are paid from. That account has paid 31,638 accounts.
 
 ## Reviewer notes
 
@@ -259,20 +247,18 @@ This multisig wallet sends ETH or tokens only when exactly four of its eight sig
 
 Unverified code, read from its disassembly. Dispatcher: eight selectors (blockNonce, isNonceUsed, THRESHOLD, getSigners, a transfer 0x92e2d31b(address,address,uint256,uint8,bytes,uint256,bytes[]), add/remove of nonce-blocking authorities 0x3bb4d99e/0x248876ef, their getter 0xf54b5f6a); empty calldata logs a deposit, other calldata reverts. The transfer needs an unused nonce, a signature count equal to the immutable THRESHOLD (4), a non-zero recipient, then loops the signatures (pc 0x0fd9): each is recovered via precompile 0x01 with all remaining gas (pc 8567-8568), a failed recovery reverts, the address must equal an entry of the signer array at slot 1 (getSigners, 8 entries), and a bitmap rejects the same signer twice. It then marks the nonce and sends ETH or, after a symbol/decimals check, a token. The runtime's only SSTOREs write slot 2 (used nonces) and slot 3 (authorities); slot 1 is written by no function. No DELEGATECALL, CALLCODE, CREATE or SELFDESTRUCT exists; its two CALLs (pc 2885, 6132) are the ETH and token sends. Adding or removing an authority needs the same four signatures. A signer with real code recovers to nothing under EIP-8151, so its signature reverts; with five such signers no four remain.
 
+Whose money (#6123): the custodian's customers'. The wallet took its LINK from 0x0892eca8 and pays only to it. That reserve pays 0x0b0f7ebf, an account that got ETH from 25,902 accounts and paid 31,638. One party deployed and funded both reserves. The census's rule (#6123): a wallet whose keys are all the custodian's, holding customers' money, is `unfixed: third-party`, and CRITICAL where only those same signatures could replace a key. Here no function replaces one and nothing upgrades the code.
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-size path for signers: neither 0x1626ba7e nor 0x20c13b0b is in the code; the one EXTCODESIZE (pc 6165) is in the token-send helper, not on the signer path.
-- Ruled out: a setter, owner, upgrade or rescue: no selector writes slot 1, no DELEGATECALL or SELFDESTRUCT; owner() and admin() do not answer (tool facts).
-- Ruled out: a direct path: signers have no on-chain approval function; funds leave only through the signed transfer (the two CALL sites).
 - Ruled out: path closed or unused: holds 20,100.0109 ETH; deposited 10,000+10,000+100 ETH in the 90 days before the block by 0x3262f13a39efaca789ae58390441c9ed76bc658a (txs 0xff50847b, 0x4e7d19ba, 0x2c01341e). blockNonce authority 0xde3ac2e250ce4a2b0c1f1b31d6ed9a69b1f8c1ba only burns single nonces.
 - Ruled out: rechecked-later: each signature is checked once, when the transfer executes; nobody relies on it before, so this is not a voided voucher.
-- Ruled out: breaks by itself: recovery forwards all remaining gas; four recoveries cost ~12,400 gas more, a sender gas-limit matter with no replay in the dossier to cite.
 - Ruled out: key state: all eight signers have no code and nonce 0 at the block (keys used only off-chain), presumed live.
 - Ruled out: whose money: not shown; the deposits came from a multisig that is not identified, so whose is left empty.
-- Ruled out: copies: the row counts 2 addresses with this code; the dossier names no other copy, and its state was not read.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: #6123: the money is customers' and the keys are the custodian's; re-rated from INFORMATIONAL to CRITICAL and moved to triage/ as a candidate, without its old reviews.
