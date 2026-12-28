@@ -2,7 +2,7 @@
 id: safe-8795c32b-owner-ecdsa-keys
 format: 2
 title: "Two of three forged owner keys control the XAUSD stablecoin vault"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys hand out every role of the vault; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -224,7 +224,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixes landed: vault-name, allocate, twin-owners and twin-threshold checks ok; the unbacked 'no signature check' sentence is dropped; PQ-12 and MEDIUM hold; forge runs ok, no relay fault"
+  claims: "5249e3af9108192e14ed49080ddf529ab88730529dc5a7d1ac0283223153a950"
 related:
 - safe-aefb371f-owner-ecdsa-keys
 ---

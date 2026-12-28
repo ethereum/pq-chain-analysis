@@ -2,7 +2,7 @@
 id: safe-4b55fa10-owner-ecdsa-keys
 format: 2
 title: "Three of five forged owner keys take a Safe's funds and run its voting system"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys take its funds and its roles; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -232,7 +232,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both fixes landed: the unaddressed AddressSet/Regen sentence is dropped and the payout now rests on source checks (tally-gate, pool-shares, pool-pays). All 30 checks ok; MEDIUM as one wallet stands."
+  claims: "a6d65b08c5c7489dfd50f202f8105dfbf863d977e6958160a50c9f5fe50760a6"
 related: []
 ---
 

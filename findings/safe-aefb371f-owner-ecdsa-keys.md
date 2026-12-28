@@ -2,7 +2,7 @@
 id: safe-aefb371f-owner-ecdsa-keys
 format: 2
 title: "Two of three forged owner keys run the XAUSD vault's strategy"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys run the vault's strategy; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -225,7 +225,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both fixes landed: allocate is checked as onlyRole(STRATEGY_ROLE) at line 318, and the twin Safe 0x8795c32b has checks for the same owners, threshold 2 and vault admin. All 28 checks ok; MEDIUM holds."
+  claims: "668b041e6f70b4d07ac8e4b6e497af32936c09dbaaf2cfedf5947188d4d894f7"
 related:
 - safe-8795c32b-owner-ecdsa-keys
 ---

@@ -2,7 +2,7 @@
 id: bridgeendpointwithswap-b1c34a9f-signer-quorum
 format: 2
 title: "Four forged validator keys mint a bridge's tokens to anyone"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four validator keys and the relayer's key mint its tokens at will; the owner multisig can approve a new endpoint."
 category: quantum-exposure
@@ -378,7 +378,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 46 checks pass; the registry owner, the onlyApproved gate on both registry writers and the signers' nonces are now checked, so the revoke-and-approve fix is backed; MEDIUM holds."
+  claims: "088d8d174db6d71daada7574fa10d81933cfb16f3a0277f61066e2bcc02b07fb"
 related:
 - bridgeendpoint-84254da3-signer-quorum
 - bridgeendpointwithswap-2df927f8-signer-quorum
