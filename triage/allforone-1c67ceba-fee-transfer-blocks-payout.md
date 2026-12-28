@@ -1,10 +1,10 @@
 ---
 id: allforone-1c67ceba-fee-transfer-blocks-payout
 format: 2
-title: "No round of this betting game can end if its owner's wallet takes real code"
+title: "Players' bets stay locked if the owner's wallet takes code refusing its share"
 status: candidate
-severity: INFORMATIONAL
-justification: "The bet that ends a round must also pay the owner by transfer; the owner can hand the role to a plain account."
+severity: HIGH
+justification: "Up to 99 players' bets would be locked for good; only the owner prevents it, by handing the role to a plain account."
 category: migration-notice
 pattern: PQ-41
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-locked
 action: "Transfer ownership to an account that stays plain before the owner's wallet takes real code."
 evidence_level: source
 checks:
@@ -54,6 +54,20 @@ checks:
   has: "_winningAddress.transfer(currentBet * 99);"
   says: "the prize is 99 bets"
   for: [what, notes]
+- id: once
+  source: "0x1c67ceba2f78e8af111279dc6d59fa5ef1707781"
+  file: "AllForOne.sol"
+  line: 63
+  has: "require (playerRegistrationStatus[msg.sender] < currentGame[contractAddress]);"
+  says: "a player bets once per round, so those already in can't send the last bet"
+  for: [notes]
+- id: handover-src
+  source: "0x1c67ceba2f78e8af111279dc6d59fa5ef1707781"
+  file: "AllForOne.sol"
+  lines: [28, 32]
+  has: "function transferOwnership(address newOwner) public onlyOwner {"
+  says: "only the owner can name the next owner, the wallet that gets the share"
+  for: [justification, action, evidence-2, notes]
 - id: hundred
   call: "0x1c67ceba2f78e8af111279dc6d59fa5ef1707781"
   fn: "currentPlayersRequired(address)(uint256)"
@@ -110,20 +124,22 @@ related: []
 
 ## What happens
 
-AllForOne takes equal bets until 100 players have joined. The last bet then pays the winner 99 bets and the owner one, each by a 2,300-gas transfer. If the owner's wallet takes code that needs more gas, that last bet always reverts, and the other 99 bets stay in the contract.
+AllForOne takes equal bets until 100 players have joined. The last bet then pays the winner 99 bets and the owner one, each by a transfer that carries 2,300 gas. If the owner's wallet takes code that can't run on that, the last bet always reverts, and the other players' 99 bets stay in the contract.
 
 ## Evidence
 
 - The [bet that fills a round](https://etherscan.io/address/0x1c67ceba2f78e8af111279dc6d59fa5ef1707781#code) pays the owner with transfer in the same call, so the round can't end if that payment fails.
-- The [owner's wallet](https://etherscan.io/address/0x38349ab77efc329bfd751387497de3bcae6a775f) has no code today, and the owner can hand the role to another account.
+- The [owner's wallet](https://etherscan.io/address/0x38349ab77efc329bfd751387497de3bcae6a775f) has no code today, and only the owner can hand the role to another account.
 
 ## Reviewer notes
 
 ### Mechanism
 
-placeBet counts the bet, and when the count reaches 100 it sends the prize (line 82) and the owner's share (line 83) before it resets the round. Both are Solidity transfers, so either failure reverts the whole call. Bettors have no refund function, so a round that can't end keeps their bets.
+placeBet counts the bet, and when the count reaches 100 it sends the prize (line 82) and the owner's share (line 83) before it resets the round. Both are Solidity transfers, so either failure reverts the whole call.
 
-transferOwnership is the way out, also once a round is stuck: a new plain owner lets the last bet through. That is why this is a notice.
+The players already in the round lose by it. They can't send the last bet themselves (line 63 allows one bet per round), and the source has no refund. A new player who sends the last bet only sees it revert.
+
+transferOwnership (lines 28-32) is the only way out, before or after a round is stuck: a plain new owner lets the last bet through. It is a setting that only the live owner can change, hence HIGH.
 
 At the block no bet is waiting and the contract holds no ETH. A new bet can still be placed.
 
@@ -135,10 +151,11 @@ At the block no bet is waiting and the contract holds no ETH. A new bet can stil
 - owner() at block 26,726,393: 0x38349ab77efc329bfd751387497de3bcae6a775f
 - Sourcify for 0x1c67ceba2f78e8af111279dc6d59fa5ef1707781: verified, name AllForOne
 - value at block 26,726,393: 0.00 ETH + 0 priced tokens = $0
-- The last bet of a round was not run: it would need 99 other bettors at the block. The reading rests on the source lines.
-- Ruled out: another function that pays bettors: the whole source has none.
+- The last bet was simulated at the block, with 99 bets waiting set by a state override: it goes through with the owner as it is, and reverts with code at the owner's address that writes storage on receipt.
+- Ruled out: another function that pays players: the whole source has none, and placeBet is its only payable function.
 
 ### History
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726393.
 - 2026-12-28: #5973: filed as a candidate, from the 2,300-gas pushes in code called from block 26,720,600 on.
+- 2026-12-28: #6041: INFORMATIONAL to HIGH after two readings outside parithosh: the players lose, not the owner, and only the owner's setting prevents it. $0 at the block does not change that.
