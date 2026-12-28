@@ -1,10 +1,10 @@
 ---
 id: tokenrouter-70287c79-rotate-signer-before-migrating
 format: 2
-title: Wormhole Liquidity Layer fills stop if seven guardians take real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Redeemers submit guardian signatures; guardians with code cannot vouch, and only an upgrade changes the verifier.
+title: "USDC sent to Wormhole's token router is stuck if seven guardians take real code"
+status: candidate
+severity: HIGH
+justification: "If seven guardians' accounts take real code, USDC on its way here is stuck unless the live owner upgrades the router."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -31,8 +31,7 @@ activity:
   last: null
 impact: funds-locked
 unfixed: third-party
-action: Plan an upgrade to another verifier, or have the guardians rotate, before any Wormhole guardian's account takes real
-  code.
+action: "Plan an upgrade to another verifier, or have the guardians rotate, before seven Wormhole guardians' accounts take real code."
 evidence_level: source
 checks:
 - id: core
@@ -199,19 +198,7 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: verify (WormholeCctpTokenMessenger.sol 302), immutable core (55), with-caller/t-caller and owner upgrade (Admin.sol 83) settle it"
-  claims: "e7f83b6b47f31c269ccef1a3c3958b62647f24c5faf2a116ee3cf19509efc217"
-- who: "CPerezz:lead-01a252b1.TeamNames4199, Claude"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the fill, verify and upgrade checks re-run ok, and the project claim (wormhole) is now backed by a re-run source check: the router's verified State contract inherits Wormhole's own CCTP token messenger. No other finding here covers this issue."
-  claims: "d2c174ead9ff044fa0e3609b142bf64f362814c2a066d4ddda5fb39f62fc5602"
+reviews: []
 related:
 - tokenrouter-70287c79-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -219,7 +206,7 @@ related:
 
 ## What happens
 
-This router pays a fill in USDC only after the Wormhole core verifies 13 of 19 guardians' ECDSA signatures, which the redeemer submits; Circle lets only it receive those transfers. Its verifier is fixed in its code, so seven guardians with real code strand fills until its owner upgrades it.
+This router pays out USDC burned for it on other chains only when 13 of Wormhole's 19 guardians signed the message, and Circle lets only this router receive it. Once seven guardians' accounts take real code, that USDC is stuck until the router's owner upgrades it.
 
 ## Evidence
 
@@ -230,7 +217,7 @@ This router pays a fill in USDC only after the Wormhole core verifies 13 of 19 g
 
 ### Mechanism
 
-redeemFill (RedeemFill.sol 26-70) calls verifyVaaAndMint (51): the immutable Wormhole core (WormholeCctpTokenMessenger.sol 55) verifies the message (302) and Circle's transmitter receives the matching transfer (356); the router then pays the redeemer (70). Sending routers burn with this router as Circle's destination caller (124), and the transmitter lets only that caller receive (3420). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch, and new guardian sets need the current set (Governance.sol 79, 197-199). Redeemers submit, so a guardian's code never runs to vouch. Seven guardians with code leave 12, below 13: fills stay burned until the owner upgrades the router (Admin.sol 83).
+redeemFill (RedeemFill.sol 26-70) calls verifyVaaAndMint (51): the immutable Wormhole core (WormholeCctpTokenMessenger.sol 55) verifies the message (302) and Circle's transmitter receives the matching transfer (356); the router then pays the redeemer (70). Sending routers burn with this router as Circle's destination caller (124), and the transmitter lets only that caller receive (3420). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch, and new guardian sets need the current set (Governance.sol 79, 197-199). Redeemers submit, so a guardian's code never runs to vouch. Seven guardians with code leave 12, below 13: fills stay burned until the owner upgrades the router (Admin.sol 83). An update exists, the live owner's upgrade, and only it prevents the lock: HIGH.
 
 ### Checks
 
@@ -248,3 +235,4 @@ redeemFill (RedeemFill.sol 26-70) calls verifyVaaAndMint (51): the immutable Wor
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-22: team name backed by a re-run check (#4199).
+- 2026-12-28: INFORMATIONAL to HIGH: USDC already burned needs the guardians' signatures, and only an upgrade frees it (the census's rule on #6055, #6070).

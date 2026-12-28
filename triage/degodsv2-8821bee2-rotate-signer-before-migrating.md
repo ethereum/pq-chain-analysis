@@ -1,10 +1,10 @@
 ---
 id: degodsv2-8821bee2-rotate-signer-before-migrating
 format: 2
-title: Bridged DeGods stop arriving if seven Wormhole guardians take real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade changes the verifier.
+title: "DeGods sent from Solana never arrive if seven Wormhole guardians take real code"
+status: candidate
+severity: HIGH
+justification: "If seven guardians' accounts take real code, NFTs on their way here are stuck unless the live owner upgrades it."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -31,8 +31,7 @@ activity:
   last: null
 impact: funds-locked
 unfixed: third-party
-action: Plan an upgrade to another verifier, or have the guardians rotate, before any Wormhole guardian's account takes real
-  code.
+action: "Plan an upgrade to another verifier, or have the guardians rotate, before seven Wormhole guardians' accounts take real code."
 evidence_level: source
 checks:
 - id: core
@@ -166,13 +165,7 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: verify (BaseWormholeBridgedNft.sol 140), core immutable in bytecode, upgrade onlyOwner (94) and owner Safe settle it; receiveAndMint has no pause, so the path is live"
-  claims: "91f03ad25036684aef3a67a7becc360ee1d61c6e0e81db74adb4bc74872b4f4c"
+reviews: []
 related:
 - degodsv2-8821bee2-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -180,7 +173,7 @@ related:
 
 ## What happens
 
-This DeGods collection mints an NFT bridged from Solana once the Wormhole core verifies 13 of 19 guardians' ECDSA signatures; relayers or holders submit them. Its verifier is fixed in its code, so after seven guardians take real code only its owner's upgrade lets bridged NFTs arrive.
+This DeGods collection mints an NFT bridged from Solana only when 13 of Wormhole's 19 guardians signed the transfer with ECDSA. Once seven guardians' accounts take real code, no bridged NFT arrives. Its verifier is fixed in the code, so only the owner's upgrade frees them.
 
 ## Evidence
 
@@ -191,7 +184,7 @@ This DeGods collection mints an NFT bridged from Solana once the Wormhole core v
 
 ### Mechanism
 
-receiveAndMint (BaseWormholeBridgedNft.sol 139-165) has the immutable Wormhole core verify the message (140), requires Solana and the collection's emitter (145-147) and mints the token to the recipient (154). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch, and new guardian sets need the current set (Governance.sol 79, 197-199). Relayers or holders submit, so a guardian's code never runs to vouch. The owner Safe authorizes upgrades (94). Seven guardians with code leave 12, below 13: NFTs sent from Solana are not minted until an upgrade.
+receiveAndMint (BaseWormholeBridgedNft.sol 139-165) has the immutable Wormhole core verify the message (140), requires Solana and the collection's emitter (145-147) and mints the token to the recipient (154). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch, and new guardian sets need the current set (Governance.sol 79, 197-199). Relayers or holders submit, so a guardian's code never runs to vouch. The owner Safe authorizes upgrades (94). Seven guardians with code leave 12, below 13: NFTs sent from Solana are not minted until an upgrade. An update exists, the live owner's upgrade, and only it prevents the lock: HIGH.
 
 ### Checks
 
@@ -209,3 +202,4 @@ receiveAndMint (BaseWormholeBridgedNft.sol 139-165) has the immutable Wormhole c
 
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
+- 2026-12-28: INFORMATIONAL to HIGH: NFTs already sent need the guardians' signatures, and only an upgrade frees them (the census's rule on #6055, #6070).

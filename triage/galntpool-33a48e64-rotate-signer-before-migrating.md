@@ -1,10 +1,10 @@
 ---
 id: galntpool-33a48e64-rotate-signer-before-migrating
 format: 2
-title: GallantPool releases stop if Wormhole guardians take real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade can replace the verifier.
+title: "Transfers into this pool stay unpaid if seven Wormhole guardians take real code"
+status: candidate
+severity: HIGH
+justification: "If seven guardians' accounts take real code, transfers on their way here are stuck unless the live owner upgrades it."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -29,21 +29,15 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: Upgrade the implementation to a replaceable verifier before any Wormhole guardian account takes real code.
+impact: funds-locked
+action: "Upgrade to a replaceable verifier before seven Wormhole guardians' accounts take real code."
 evidence_level: source
 sources:
 - who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-20
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: unlocks verify through the Wormhole core with its 13-of-19 guardian quorum, submitted by anyone; only an owner upgrade replaces the verifier, named in the action; providers withdraw liquidity directly, so impact is liveness; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
-  claims: "9a8fabbbbb972fbb2c472747a771d3df18501bb849698c22ee4a0adff6920fae"
+reviews: []
 related: []
 unfixed: third-party
 checks:
@@ -153,7 +147,7 @@ checks:
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. Only an implementation upgrade could replace the Wormhole verifier.
+Users' transfers from other chains are paid out here only when a Wormhole message says so. Once seven of the 19 guardians' accounts take real code, no message passes, and only the owner's upgrade can bring another verifier. Liquidity providers can still withdraw their own money.
 
 ## Evidence
 
@@ -165,12 +159,11 @@ This contract verifies Wormhole messages before it acts. Relayers submit the gua
 
 ### Mechanism
 
-The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. Only an implementation upgrade could replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
+The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. Only an implementation upgrade could replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum. An update exists, the live owner's upgrade, and only it prevents the lock: HIGH.
 
 ### Checks
 
-- Not locked: the pool's tokens are its liquidity providers', who withdraw them with removeLiquidity (line 125)
-  without a message; only inbound transfers wait (impact liveness).
+- What waits is inbound transfers; the pool's tokens are its liquidity providers', who withdraw them with removeLiquidity (line 125) without a message.
 - The verifier and verification path are read on chain.
 - The Wormhole core's ecrecover path and 13-of-19 quorum are read from the core implementation.
 - The verifier setting is checked for a replacement path: Only an implementation upgrade could replace the Wormhole verifier.
@@ -179,3 +172,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed; quorum wording corrected, and impact liveness, since providers withdraw directly.
+- 2026-12-28: INFORMATIONAL to HIGH: transfers on their way need the guardians' signatures, and only an upgrade frees them (the census's rule on #6055, #6070).

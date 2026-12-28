@@ -1,10 +1,10 @@
 ---
 id: securitizebridge-e9d419d6-rotate-signer-before-migrating
 format: 2
-title: Securitize bridge stops issuing BUIDL if seven Wormhole guardians take real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and only an upgrade changes the verifier.
+title: "BUIDL sent through Securitize's bridge is stuck if 7 guardians take real code"
+status: candidate
+severity: HIGH
+justification: "If seven guardians' accounts take real code, users' transfers here are stuck unless the live owner upgrades it."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -31,8 +31,7 @@ activity:
   last: null
 impact: funds-locked
 unfixed: third-party
-action: Plan an upgrade to another verifier, or have the guardians rotate, before any Wormhole guardian's account takes real
-  code.
+action: "Plan an upgrade to another verifier, or have the guardians rotate, before seven Wormhole guardians' accounts take real code."
 evidence_level: source
 checks:
 - id: core
@@ -188,19 +187,7 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: verify (SecuritizeBridge.sol 330), core-set only in initialize (189), upgrade onlyOwner (BaseContract.sol 38) and owner read settle it"
-  claims: "302395d30d081fd7e89e85de2dc192b95cb34033dae4e169cf9653a459fa6316"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: verify (SecuritizeBridge.sol 330), core-set only in initialize (189), onlyOwner _authorizeUpgrade (BaseContract.sol 38) with upgradeToAndCall present, and owner read settle it"
-  claims: "1409a8524af6cee27bf7eec4b800f6e6e2353a5b210a0ad0bc93634b73124014"
+reviews: []
 related:
 - securitizebridge-e9d419d6-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -208,7 +195,7 @@ related:
 
 ## What happens
 
-Securitize's bridge issues BUIDL on Ethereum for a transfer from another chain once the Wormhole core verifies 13 of 19 guardians' ECDSA signatures; relayers submit them. Its verifier is set only at initialization, so after seven guardians take real code only an owner upgrade lets transfers arrive.
+Securitize's bridge issues BUIDL on Ethereum for a transfer from another chain only when 13 of Wormhole's 19 guardians signed it with ECDSA. Once seven guardians' accounts take real code, no transfer arrives. Its verifier is set only at initialization, so only the owner's upgrade frees them.
 
 ## Evidence
 
@@ -219,7 +206,7 @@ Securitize's bridge issues BUIDL on Ethereum for a transfer from another chain o
 
 ### Mechanism
 
-executeVAAv1 (SecuritizeBridge.sol 328-400) has the Wormhole core verify the message (330), checks the source emitter and target chain, and issues the DS token to the destination wallet (397). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch, and new guardian sets need the current set (Governance.sol 79, 197-199). Relayers submit, so a guardian's code never runs to vouch. wormholeCore is written only in initialize (189); the owner authorizes upgrades (BaseContract.sol 38). Seven guardians with code leave 12, below 13: transfers from other chains are not issued until an upgrade.
+executeVAAv1 (SecuritizeBridge.sol 328-400) has the Wormhole core verify the message (330), checks the source emitter and target chain, and issues the DS token to the destination wallet (397). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch, and new guardian sets need the current set (Governance.sol 79, 197-199). Relayers submit, so a guardian's code never runs to vouch. wormholeCore is written only in initialize (189); the owner authorizes upgrades (BaseContract.sol 38). Seven guardians with code leave 12, below 13: transfers from other chains are not issued until an upgrade. An update exists, the live owner's upgrade, and only it prevents the lock: HIGH.
 
 ### Checks
 
@@ -238,3 +225,4 @@ executeVAAv1 (SecuritizeBridge.sol 328-400) has the Wormhole core verify the mes
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: review settled the upgrade question: SecuritizeBridge inherits BaseContract, whose _authorizeUpgrade is the only one in its chain and is onlyOwner, and its code has upgradeToAndCall.
+- 2026-12-28: INFORMATIONAL to HIGH: transfers already sent need the guardians' signatures, and only an upgrade frees them (the census's rule on #6055, #6070).

@@ -1,11 +1,10 @@
 ---
 id: upgradebeaconproxy-07b5b57b-signer-upgrade-only
 format: 2
-title: Replica stops accepting Celo updates if its updater account takes real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Nothing breaks unless the updater account takes real code; then only a governance upgrade restores
-  updates.
+title: "Transfers from Celo stay locked if this bridge's one updater key takes real code"
+status: candidate
+severity: HIGH
+justification: "Transfers on their way from Celo would be stuck: only the updater's key confirms them, unless governance upgrades."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,10 +23,9 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Upgrade the replica through governance so its updater key can be replaced, before that key's account moves
-  to real code.
+action: "Upgrade the replica through governance so its updater key can be replaced, before that key's account takes real code."
 evidence_level: source
 checks:
 - id: beaconimm
@@ -240,18 +238,12 @@ reviews:
     under a 3-of-7 Safe, not in recovery) changes it. PQ-17 INFORMATIONAL, unfixed: third-party (relayers submit
     updates). Refuter agreed with no objection; no correction by the reader. This card also carries the address''s
     signature-rechecked row.'
-- who: "reader-172"
-  date: 2026-12-20
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: update is open (Replica.sol:119-123), compares ECDSA.recover with an updater set only in the initializer, no setUpdater; upgrade via controller/router/3-of-7 Safe; unfixed: third-party fits the ruling"
-  claims: "8864e4b59f505b719a5402b61d2062268830909c80adaa89727542702e1c02ef"
 related: []
 ---
 
 ## What happens
 
-This replica accepts new message roots from Celo only with an ECDSA signature of one stored updater key, which only an upgrade can replace. Anyone may relay an update, so if the updater account takes real code, a relayer cannot make it vouch: updates fail and inbound messages stall.
+This replica confirms messages from Celo, including token transfers, only on the ECDSA signature of one stored updater key. If that key's account takes real code, no new message is confirmed and no function replaces the key. Transfers then wait until governance upgrades the replica.
 
 ## Evidence
 
@@ -263,7 +255,7 @@ This replica accepts new message roots from Celo only with an ECDSA signature of
 
 ### Mechanism
 
-The address is an UpgradeBeaconProxy whose immutable beacon 0x10a4…29ee returns implementation 0xfc40…9e04, an Optics Replica (Celo Labs) for remote domain 1667591279 (Celo) on local domain 6648936 (Ethereum). update(oldRoot,newRoot,signature) has no caller check (only notFailed); it requires oldRoot == committedRoot and Common._isUpdaterSignature, which hashes homeDomainHash, oldRoot and newRoot as an eth-signed message and compares OpenZeppelin ECDSA.recover with the stored updater (0xDB20…dd81). The updater is written only in __Common_initialize (an initializer); the implementation has no setUpdater. OZ recover reverts on a zero result, so an empty recovery under EIP-8151 makes update revert rather than pass. The beacon's immutable controller 0xbb6d…9d1b changes the implementation through upgrade(), onlyOwner; its owner is the GovernanceRouter 0x4230…A052, whose callLocal is open to the governor (a 3-of-7 Safe 0x5Fa9…ad37) while not in recovery (recoveryActiveAt 0). confirmAt[committedRoot] = 1,790,015,615, minus optimisticSeconds 10,800 gives the last update at 1,790,004,815 (2026-09-21 UTC).
+The address is an UpgradeBeaconProxy whose immutable beacon 0x10a4…29ee returns implementation 0xfc40…9e04, an Optics Replica (Celo Labs) for remote domain 1667591279 (Celo) on local domain 6648936 (Ethereum). update(oldRoot,newRoot,signature) has no caller check (only notFailed); it requires oldRoot == committedRoot and Common._isUpdaterSignature, which hashes homeDomainHash, oldRoot and newRoot as an eth-signed message and compares OpenZeppelin ECDSA.recover with the stored updater (0xDB20…dd81). The updater is written only in __Common_initialize (an initializer); the implementation has no setUpdater. OZ recover reverts on a zero result, so an empty recovery under EIP-8151 makes update revert rather than pass. The beacon's immutable controller 0xbb6d…9d1b changes the implementation through upgrade(), onlyOwner; its owner is the GovernanceRouter 0x4230…A052, whose callLocal is open to the governor (a 3-of-7 Safe 0x5Fa9…ad37) while not in recovery (recoveryActiveAt 0). confirmAt[committedRoot] = 1,790,015,615, minus optimisticSeconds 10,800 gives the last update at 1,790,004,815 (2026-09-21 UTC). An update exists, governance's upgrade of the beacon, and only it prevents the lock: HIGH.
 
 ### Checks
 
@@ -279,3 +271,4 @@ The address is an UpgradeBeaconProxy whose immutable beacon 0x10a4…29ee return
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: INFORMATIONAL to HIGH: transfers from Celo wait on one fixed key, and only governance's upgrade frees them (the census's rule on #6055, #6070).

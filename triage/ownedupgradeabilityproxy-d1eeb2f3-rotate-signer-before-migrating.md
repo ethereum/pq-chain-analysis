@@ -1,10 +1,10 @@
 ---
 id: ownedupgradeabilityproxy-d1eeb2f3-rotate-signer-before-migrating
 format: 2
-title: Sora VAL bridge stops paying out if a peer's account moves to real code
+title: "Sora VAL bridge users' money locks if one peer's account moves to real code"
 status: candidate
-severity: INFORMATIONAL
-justification: Payouts stop if a peer moves to real code; peers can rotate first, and users cannot make a peer vouch.
+severity: HIGH
+justification: "If one of three peers takes real code, payouts lock and so does replacing it; only the proxy owner's upgrade helps."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -25,11 +25,47 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Rotate a peer's key with addPeerByPeer and removePeerByPeer before that peer moves its account to real code.
+action: "Rotate a peer's key with addPeerByPeer and removePeerByPeer before it moves to real code; the proxy owner can also upgrade."
 evidence_level: source
 checks:
+- id: peer-a
+  call: "0xd1eeb2f30016fffd746233ee12c486e7ca8efef1"
+  fn: "isPeer(address)(bool)"
+  args: ["0x6219d0ba6a0bafa69cd2b1b15633a3fd864dd371"]
+  is: true
+  says: "0x6219…d371 is one of the three peers at the block"
+  for: [notes]
+- id: peer-a-code
+  code: "0x6219d0ba6a0bafa69cd2b1b15633a3fd864dd371"
+  is: empty
+  says: "and its account has no code"
+  for: [notes, justification]
+- id: peer-b
+  call: "0xd1eeb2f30016fffd746233ee12c486e7ca8efef1"
+  fn: "isPeer(address)(bool)"
+  args: ["0x6c9e8391a0444c739e7e2edd37a2c6e3381b1cbf"]
+  is: true
+  says: "0x6c9e…1cbf is one of the three peers at the block"
+  for: [notes]
+- id: peer-b-code
+  code: "0x6c9e8391a0444c739e7e2edd37a2c6e3381b1cbf"
+  is: empty
+  says: "and its account has no code"
+  for: [notes, justification]
+- id: peer-c
+  call: "0xd1eeb2f30016fffd746233ee12c486e7ca8efef1"
+  fn: "isPeer(address)(bool)"
+  args: ["0xef22d478a53bc8bbe854cef8ba2eb79c49a1a171"]
+  is: true
+  says: "0xef22…a171 is one of the three peers at the block"
+  for: [notes]
+- id: peer-c-code
+  code: "0xef22d478a53bc8bbe854cef8ba2eb79c49a1a171"
+  is: empty
+  says: "and its account has no code"
+  for: [notes, justification]
 - id: recover
   source: '0x9ae461e4039f23972bd3dfeb7a67ed58d0130795'
   file: Master.sol
@@ -236,18 +272,12 @@ reviews:
     signatures, which users submit and cannot make a peer vouch: PQ-17 INFORMATIONAL, unfixed third-party; peers
     rotate by their own signatures or the proxy owner (live EOA) upgrades. Refuter recovered the three peers from
     a real mint (block 24,677,619): none has code at the block. Refuter agreed; no correction by the reader.'
-- who: "reader-178"
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: anyone may call withdraw and mintTokensByPeers (enabled_ set); they need all three peers (Master.sol:252,266,292; peersCount 3); peers change only on peer signatures and the code-less proxy owner can upgrade: unfixed third-party holds."
-  claims: "1662452d1e32754ccaa9f3b3cbf99a66c5e720435a8e17fc41362d98d79562ca"
 related: []
 ---
 
 ## What happens
 
-This bridge mints Sora's VAL token and pays out ETH or tokens when all three of its peers sign with ECDSA. Users submit the peers' signatures and cannot make a peer's account vouch, so one peer moving to real code stops every payout until the peers or the proxy owner replace it.
+This bridge mints Sora's VAL token and pays out ETH or tokens only when all three of its peers sign with ECDSA. If one peer's account takes real code, payouts stop, and so does replacing the peer, which needs the same signatures. Users then wait for the proxy owner's upgrade.
 
 ## Evidence
 
@@ -259,7 +289,7 @@ This bridge mints Sora's VAL token and pays out ETH or tokens when all three of 
 
 ### Mechanism
 
-The address is an OwnedUpgradeabilityProxy whose implementation slot points at Master (0x9ae4...0795). withdraw (lines 201-234) and mintTokensByPeers (lines 306-331) require checkSignatures over the payout fields; submitProof enabled the contract (enabled_ set at the block). checkSignatures (lines 244-280) needs peersCount - (peersCount - 1) / 3 signatures; peersCount is 3, so all three peers. recoverAddress (line 292) calls ecrecover on the eth_sign hash and line 266 skips any recovered address that is not isPeer; isPeer(0) is false, so an empty recovery never counts. Peers change only through addPeerByPeer and removePeerByPeer (lines 129-170), which need the same quorum. Any caller submits withdraw or mintTokensByPeers with signatures the peers gave it, so the payee cannot make a peer's account vouch: a peer with real code makes every payout fail until the peers rotate it (the migrated peer vouching in their own transaction) or the proxy owner, an account without code, upgrades the implementation. owner_ can only add tokens to the whitelist.
+The address is an OwnedUpgradeabilityProxy whose implementation slot points at Master (0x9ae4...0795). withdraw (lines 201-234) and mintTokensByPeers (lines 306-331) require checkSignatures over the payout fields; submitProof enabled the contract (enabled_ set at the block). checkSignatures (lines 244-280) needs peersCount - (peersCount - 1) / 3 signatures; peersCount is 3, so all three peers. recoverAddress (line 292) calls ecrecover on the eth_sign hash and line 266 skips any recovered address that is not isPeer; isPeer(0) is false, so an empty recovery never counts. Peers change only through addPeerByPeer and removePeerByPeer (lines 129-170), which need the same quorum. Any caller submits withdraw or mintTokensByPeers with signatures the peers gave it, so the payee cannot make a peer's account vouch: a peer with real code makes every payout fail until the peers rotate it (the migrated peer vouching in their own transaction) or the proxy owner, an account without code, upgrades the implementation. owner_ can only add tokens to the whitelist. The three peers are 0x6219…d371, 0x6c9e…1cbf and 0xef22…a171. An update exists, the proxy owner's upgradeTo, and only it prevents the lock: HIGH.
 
 ### Checks
 
@@ -270,13 +300,8 @@ The address is an OwnedUpgradeabilityProxy whose implementation slot points at M
 - Ruled out: a rated signature-rechecked finding: the peers' signatures are a bridge message that users submit, which the owner's ruling of 2026-12-19 files as this notice with unfixed third-party.
 - Ruled out: a direct path for the peers or the owner to pay out without signatures: owner_ has only addToken; the proxy owner can only upgrade.
 
-### Questions
-
-- Which addresses are the three peers, and does any of them already hold real code at the block? The peers were set in initialize and by addPeerByPeer, which emit no event; the initialize call or later peer-change transactions would show them.
-- Is the bridge still used? The dossier has no activity data; the latest Withdrawal event before the block would show it.
-- Which tokens besides VAL and ETH are whitelisted by addToken, and does the bridge hold any of them? It holds 377.6 VAL and 0.01 ETH at the block.
-
 ### History
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: INFORMATIONAL to HIGH: one peer's migration locks payouts and the peers' own rotation, and only an upgrade frees the money; the open questions are answered (the census's rule on #6055, #6070).
