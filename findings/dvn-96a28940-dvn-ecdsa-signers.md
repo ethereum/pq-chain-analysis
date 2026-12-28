@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their two owners would each have to switch verifiers."
   claims: "ba32ca37144100acbcb6119b4544d4968d363e55841e9a7a2aaa4b393415fd03"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 14 checks and the header facts hold at 26,700,000; the old-block activity sentence is gone and two applications with two owners are checked; MEDIUM stands: two owners must switch verifiers."
+  claims: "bdb0135614d9f4cca218bf4807c341cabdb20205bb4618d2d904b584ba083690"
 related: []
 ---
 

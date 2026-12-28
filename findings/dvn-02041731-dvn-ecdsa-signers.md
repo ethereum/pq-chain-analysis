@@ -148,6 +148,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. No application's settings name it."
   claims: "512cf827516153ba8b8dc5a9a73f56c4bbcde8f9d5ce01ea239ca6de79f31df8"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Header-facts line now names 26,700,000; all 11 checks ok incl. the no-default checks; MEDIUM follows by the census ruling (one setting by any application, nothing post-quantum to switch to)"
+  claims: "47b793bbfacf02b872691d68b873d8bf5b645e4347f048620d7d1c90e7710e82"
 related: []
 ---
 

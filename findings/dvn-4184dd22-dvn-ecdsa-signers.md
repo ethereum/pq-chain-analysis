@@ -227,6 +227,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: LayerZero DVN 2-of-3 ecrecover signer set; one application's owner can switch with one setConfig (checked, other refused) but only to an ECDSA verifier kind, so MEDIUM follows under the ruling."
   claims: "2175e78c3c83460f5382ebd1073e0e4fcab9ecb65a7f527a9cdb2a088cee4eef"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass at 26,700,000; the header-facts line names that block, the old-block activity sentences are gone, and MEDIUM follows (an application owner can switch; no post-quantum verifier yet)."
+  claims: "00c24c60c9ed322d7e743e66500e3f33ba09370afc716af6dfc9319db16fe015"
 related: []
 ---
 
