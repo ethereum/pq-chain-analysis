@@ -27,5 +27,5 @@ for l in T.split('\n'):
         x=[y for y in cs if y[0].lower()==w][0]; c={'input':'0x'+x[2].hex(),'from':t['to']}
     def call(f,data=None,ov=None):
         x=rpc('eth_call',[{'to':w,'data':data or c['input'],'from':f},hex(b-1)]+([ov] if ov else [])); return 'ok' if 'result' in x else 'REV '+str(x['error'].get('data'))[:20]
-    d=c['input']; bad=d[:10+64*7+60]+('0' if d[10+64*7+60]!='0' else '1')+d[10+64*7+61:]
-    print(w[:10],c['input'][:10],b,'txfrom',t['from'][:10],'via',c['from'][:10],'| operator',call(c['from']),'| stranger',call(ST),'| client',call(K[w]['client']),'| stranger, calldata changed',call(ST,bad),'| nested error',c.get('error'),flush=True)
+    d=c['input']; i=10+64+63; bad=d[:i]+('0' if d[i]!='0' else '1')+d[i+1:]
+    print(w[:10],c['input'][:10],b,'txfrom',t['from'][:10],'via',c['from'][:10],'| operator',call(c['from']),'| stranger',call(ST),'| client',call(K[w]['client']),'| stranger, ETH amount changed',call(ST,bad),flush=True)
