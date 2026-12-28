@@ -125,30 +125,6 @@ checks:
   says: the code has no setSigner function
   for:
   - notes
-- id: still-runs
-  call: '0x6a6b7f6012ee5bef1cdf95df25e5045c7727c739'
-  data: '0x52b7512c0000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000038d7ea4c68000000000000000000000000000f977814e90da44bfa03b6295a0616a897441acec000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000002400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b56a6b7f6012ee5bef1cdf95df25e5045c7727c739000000000000000000000000000186a0000000000000000000000000000186a000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
-  from: '0x0000000071727de22e5e9d8baf0edac6f37da032'
-  is: '0x000000000000000000000000000000000000000000000000000000000000004000000000000080000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
-  says: 'called by the EntryPoint, the validation runs, and reports a wrong signature by a 1 at the end of its second word'
-  for: [notes]
-- id: state-1
-  call: '0x6a6b7f6012ee5bef1cdf95df25e5045c7727c739'
-  fn: getDeposit()(uint256)
-  is: "24161413220742654"
-  says: "its deposit in the EntryPoint, 24,161,413,220,742,654 wei"
-  for: [notes]
-- id: guard-1
-  source: '0x6a6b7f6012ee5bef1cdf95df25e5045c7727c739'
-  file: "contracts/samples/VerifyingPaymaster.sol"
-  line: 84
-  has: "if (verifyingSigner != ECDSA.recover(hash, signature)) {"
-  says: "the signature is the only test besides its length"
-  for: [notes]
-- id: full-run
-  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
-  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
-  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -192,8 +168,7 @@ _validatePaymasterUserOp (contracts/samples/VerifyingPaymaster.sol, line 73) rec
 
 - Header facts: this address alone, at block 26,438,999; 9 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- The signed function can still run: validatePaymasterUserOp has no flag, cap or pause of its own, and takes calls from the EntryPoint only. The signed data sets the time a sponsorship is valid. It pays from its EntryPoint deposit, 0.0242 ETH at the block; anyone can add to it. With the signature test answered as the signer would, a call passes at the block (check `full-run`).
-- The contract last recovered a signature on record on 2026-11-10, recovering 0xff29…e570; 16 transactions called the address in the 90 days before the block.
+- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-10, recovering 0xff29…e570; 16 transactions called the address in the 90 days before the block.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
@@ -203,4 +178,3 @@ _validatePaymasterUserOp (contracts/samples/VerifyingPaymaster.sol, line 73) rec
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
 - 2026-12-27: stays no-vouch under the census ruling of #5704: the key is fixed in code and no setter selector is in the contract (checked); only a new deployment replaces it.
-- 2026-12-28: read whether the signed function can still run (#209).
