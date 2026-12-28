@@ -160,8 +160,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: fillQuote recovers via precompile 1 and requires SOLVER_ROLE (bytecode bfdf05d5, 5cd5d233); role admin is the 69-byte CREATE2 deployer (no addSolver); solver EOA has no code; takers lose, unfixed third-party"
-  claims: "c02e1ca31580f57c02c7010da13d96945980cee4a6876027bfcfa52088c1a124"
+  note: "tools/verify_card.py, another model, from --prepare: fillQuote recovers the signer by ecrecover and requires SOLVER_ROLE (ecdsa/notsolver); solver is an EOA, admin is the deployer that cannot call addSolver; takers lose, unfixed third-party"
+  claims: "b54b517f3189a2bba8ba3f06e06274fbc9c150d15abdebfc00c2a7d809612432"
 related: []
 ---
 
@@ -186,7 +186,7 @@ The code is O2Settler, verified since this card was filed. fillQuote (selector 0
 - Ruled out: an ERC-1271 path: the decompile shows only the ecrecover check before the role check.
 - Ruled out: a fixed gas amount: the STATICCALL forwards GAS.
 - Ruled out: a direct path for the solver: fill takes the solver's signature from the caller; no function lets the solver fill a quote without it.
-- The signed path is live: fillQuote checks only chain id, this address, a deadline and an unused quote hash; no pause or end exists in the source.
+- Whether a quote was ever filled is not read; takers' tokens leave their wallets only in a fill.
 
 ### History
 

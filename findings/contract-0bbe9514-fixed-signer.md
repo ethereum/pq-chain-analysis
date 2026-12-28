@@ -24,7 +24,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
-action: Keep the signer's account free of real code, or deploy a replacement presale with a new signer first.
+action: "Keep the signer's account free of real code (an EIP-7702 delegation still works), or deploy a new contract with another signer first."
 evidence_level: bytecode
 checks:
 - id: signer
@@ -121,8 +121,14 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: deposit recovers with ecrecover and requires constant 0x3f053c55 (bytecode), no proxy or setter; sold() is 0 and signer has no code; buyers lose, unfixed third-party"
-  claims: "11105c9c61e5c390f41bf91be09ff3f99fb4936070ce1e7952995b226bf87aa6"
+  note: "tools/verify_card.py, another model, from --prepare: deposit recovers with ecrecover and compares to the PUSH20 constant signer (signer, badsig); signer has no code, no proxy; sold() is 0 and it holds nothing; buyers lose, unfixed third-party"
+  claims: "9c1f3589a242bb6e80a81a96f7d840beafe4ef382dcba967fb73a1d716f7c27f"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: deposit recovers with ecrecover and compares to the PUSH20 constant signer (signer, badsig); signer has no code, no proxy; sold() is 0 and it holds nothing; buyers lose, unfixed third-party"
+  claims: "b3bf3db4686b56e772d946a684bb45fbff2b97df68a32acb739b594cf0715e2c"
 related: []
 ---
 

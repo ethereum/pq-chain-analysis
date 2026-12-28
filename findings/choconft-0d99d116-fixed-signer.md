@@ -25,7 +25,7 @@ activity:
   txs_90d: 0
 impact: liveness
 unfixed: third-party
-action: Keep the signer's account free of real code, or deploy a replacement with a new signer first.
+action: "Keep the signer's account free of real code (an EIP-7702 delegation still works), or deploy a new contract with another signer first."
 evidence_level: source
 checks:
 - id: open-header
@@ -217,8 +217,14 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: open requires the token owner and verifyOpenSignature compares tryRecover to signer set in constructor (lines 56, 229-231), no setter or ERC-1271; diff-pass shows open live; signer has no code; owners lose, unfixed third-party"
-  claims: "b19df8c5d71fc80bd8b5da941690943cf6a7672de007702afe8d9a811a7112e2"
+  note: "tools/verify_card.py, another model, from --prepare: verifyOpenSignature compares tryRecover to the signer set in ctor (lines 56, 229-231); diff-pass shows open live at block; no setter or ERC-1271; owners lose, unfixed third-party"
+  claims: "0e658c0994252f8419a5a4a4457281c7a07ece4519ea3fe2943c1c8a21f97748"
+- who: "skylenet:T-01a2bc68-3b36-7624-afa5-d343a0a58ce7, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyOpenSignature compares tryRecover to the signer set in ctor (lines 56, 229-231); diff-pass shows open live at block; no setter or ERC-1271; owners lose, unfixed third-party"
+  claims: "839f25f5f5007e78ea311540a58649281af3127952526a0eebf900063c257fd8"
 related: []
 ---
 
@@ -240,7 +246,7 @@ open-header and verify-call show open passes the signature to the verifier; reco
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: no-1271: the selector of isValidSignature(bytes32,bytes) is absent from the runtime code.
-- Ruled out: only token 1's owner: open requires ownerOf(_id) == msg.sender (owner-line), so any token's owner can call it for their token; the differential ran from token 1's owner.
+- The run was made from the owner of token 1; every holder's call goes through the same check. No money is behind it.
 
 ### History
 

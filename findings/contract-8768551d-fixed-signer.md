@@ -150,36 +150,6 @@ checks:
   - notes
   - what
   - whose
-- id: admin-flag
-  storage: '0x8768551d4dfc099577c6871e424b0d771c7b2328'
-  slot: '0x92c07cbeee382ae09dc2b2bb3bf476e9e97f6dfa75629f84c5d70b23ca07d24f'
-  is: '0x0000000000000000000000000000000000000000000000000000000000010101'
-  says: the pool creator 0x96ba…b9e3 holds the admin flag (low byte 1)
-  for:
-  - what
-  - notes
-- id: creator
-  logs: '0x8768551d4dfc099577c6871e424b0d771c7b2328'
-  topic: '0xad6de4452a631e641cb59902236607946ce9272b9b981f2f80e8d129cb9084ba'
-  from: 5797195
-  to: 5797195
-  has: '00000000000000000000000096ba1adc9b76f6e9b30866284e24f06d9cb8b9e3'
-  says: the pool was created in a transaction from 0x96ba…b9e3
-  for:
-  - what
-  - notes
-- id: creator-code
-  code: '0x96ba1adc9b76f6e9b30866284e24f06d9cb8b9e3'
-  is: empty
-  says: the pool creator is an EOA
-  for:
-  - notes
-- id: creator-nonce
-  nonce: '0x96ba1adc9b76f6e9b30866284e24f06d9cb8b9e3'
-  min: 1
-  says: the creator has sent transactions
-  for:
-  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -206,8 +176,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: library 0x148b9557 requires admin caller and recovered signature == slot-0x14 key (bytecode), only factory sets it; state 3, 7.40 ETH exits via unsigned 0xfffe58a2; key no code; admins lose, unfixed third-party"
-  claims: "838756be5e2bae24552266aa6eca49b407126aa3d59070c64d7884bba04810d2"
+  note: "tools/verify_card.py, another model, from --prepare: admin call 0x148b9557 checks admin flag, nonce, deadline and ecrecover == slot-0x14 signer; only the factory sets it; exit repays contributors; signer has no code; admins lose, unfixed third-party"
+  claims: "ef13025f227fd32b58e81922979111a9b91937bda31dd907272ad7c8e85d273e"
 related: []
 ---
 
@@ -234,7 +204,7 @@ The pool delegatecalls every entry to the unverified library 0x201c56d3…eaa2 o
 - Ruled out: Signed deposits: the pool's deposit (0xd0e30db0 -> library 0xcc135813) checks a whitelist flag, not a signature; the recovery helper is called from 0x148b9557 alone (one PUSH2 0x2b12 at 0x8b3).
 - Ruled out: Rotation through the admin call itself: it calls out from the pool, so the setter sees the pool, not the factory, as caller.
 - Ruled out: Fixed gas: the precompile gets all remaining gas.
-- The admin call is live: the pool creator 0x96ba…b9e3 holds the admin flag (admin-flag), and the pool was created from that account (creator); the creator is an EOA with nonce 23 (creator-code, creator-nonce).
+- Which accounts hold the admin flag is not read; the card holds whether one does or not, since anyone can pay contributors back.
 
 ### History
 
