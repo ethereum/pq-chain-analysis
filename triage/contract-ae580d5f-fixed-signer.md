@@ -165,7 +165,7 @@ Selector 0xa007a3f6 (unverified bytecode, entry at offset 0x101f) takes a messag
 - Ruled out: a fixed gas amount on the recovery: the call forwards GAS (bytes 5afa), so nothing fails with nobody migrating.
 - Ruled out: replacing the key: it is a constant in code that is not a proxy (EIP-1967 slot empty) and has no upgradeTo or upgradeToAndCall selector; the owner 0x5756…a245 can only transfer ownership and set a rescuer.
 - Ruled out: the state of the contract: floorPrice() is 0 and lastUpdatedAt() is 1665445811 (October 2022) at the block.
-- No contract called it in the 2.4 million blocks to the block (execution traces from block 24,000,000), so nobody is known to rely on it.
+- Readers. Searched, none found: no transaction, call or static call reached this address in blocks 24,000,000 to 26,438,999 (execution traces of the archive, which list contracts' internal reads too), so nothing on chain reads prices here.
 
 ### History
 
@@ -173,3 +173,4 @@ Selector 0xa007a3f6 (unverified bytecode, entry at offset 0x101f) takes a messag
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.
+- 2026-12-28: census reading: readers searched in the execution traces, none found (#6058 to #6061).

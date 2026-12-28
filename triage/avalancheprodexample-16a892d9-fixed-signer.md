@@ -219,9 +219,9 @@ getLatestPrice and getLatestPricesForManyAssets (view) parse RedStone data packa
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: breaks by itself under the gas change: ecrecover is called through Solidity and forwards all gas (SignatureLib line 27).
 - Ruled out: an ERC-1271 or second path for a node with real code: none; the signer must be one of the five constants.
-- Ruled out: funds at stake here: the contract has only view and pure functions and holds no ETH; the dossier lists no copies and no dependents.
+- Ruled out: funds at stake here: the contract has only view and pure functions and holds no ETH; the dossier lists no copies.
 - Ruled out: unused-implementation: the contract is not a proxy implementation and needs no initialization; anyone can call its view functions.
-- It is a public example; view calls from outside a transaction leave no trace, and no transaction called it in the 90 days to the block.
+- Readers. Searched, none found: no transaction, call or static call reached this address in blocks 24,000,000 to 26,438,999 (execution traces of the archive, which list contracts' internal reads too), so nothing on chain reads prices here.
 
 ### History
 
@@ -229,3 +229,4 @@ getLatestPrice and getLatestPricesForManyAssets (view) parse RedStone data packa
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.
+- 2026-12-28: census reading: readers searched in the execution traces, none found (#6058 to #6061).

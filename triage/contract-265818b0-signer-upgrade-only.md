@@ -29,6 +29,19 @@ unfixed: third-party
 action: Upgrade the contract to replace the stored operator key before that key's account moves to real code.
 evidence_level: bytecode
 checks:
+- id: pay-out
+  tx: "0x2d82809ad5000eea89bd399e22903c4fbf138fd83e1fe38fe88da6ff2a668553"
+  to: "0x265818b054e8413bab870e0ce0d8ab68400cf0f9"
+  ok: true
+  says: "withdrawFor paid a player's 0.0054 ETH balance; the call carries only the player's address"
+  for:
+  - notes
+- id: withdraw-sel
+  selector: "0x4164a3dd96a7dc345829de2acb3f46f9766b4cec"
+  fn: "withdraw()"
+  says: "a player can also take its own balance out by a direct call"
+  for:
+  - notes
 - id: impl-slot
   storage: '0x265818b054e8413bab870e0ce0d8ab68400cf0f9'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
@@ -233,12 +246,10 @@ The proxy delegates to implementation 0x4164a3dd96a7dc345829de2acb3f46f9766b4cec
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: A fixed gas amount: the recovery precompile is called with the call's whole remaining gas (a bytecode check shows the sequence), so the change does not fail it for price.
 - Ruled out: A second operator-signed path: the compare is reached from one place; the other signed function verifies a signature the call names an address for (a player's own), a different pattern and row.
 - Ruled out: Not in use: the owner upgraded the proxy to the current implementation days before the block and a season is running (the counter stands at 2).
 - Ruled out: Funds locked: the address holds no ETH at the block (a balance check).
-- Not named: the code is unverified, so the card says 'step' for the player's signed action. No player money is behind it: it only writes game state.
+- Whose money: the signed step (0xfa3184df) opens a game and takes its stake from the player's balance in the same call. A refused step leaves the balance, and withdraw or withdrawFor pays it out unsigned. Joining, playing, the timeout, the prize claim (a Merkle proof) take no operator signature. All five games were read.
 
 ### History
 
@@ -246,3 +257,4 @@ The proxy delegates to implementation 0x4164a3dd96a7dc345829de2acb3f46f9766b4cec
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.
+- 2026-12-28: census reading: the money paths were read: stakes and winnings leave without the operator's signature (#6059).

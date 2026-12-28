@@ -189,14 +189,12 @@ Unverified code, read from the disassembly. Selector 0x281431df (payable) runs t
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for an owner with code: the final isValidSignature selector 0x1626ba7e is absent and the verify routine only compares the ecrecover result.
 - Ruled out: a setter for the owner key: the only SSTORE to slot 0x66 is in initialize, which reverts with already initialized at the block.
 - Ruled out: an upgrade at this address: upgradeTo reverts with Function must be called through delegatecall, and the EIP-1967 implementation slot here is empty.
 - Ruled out: a fixed gas amount: the recovery STATICCALL passes all remaining gas (GAS before STATICCALL at 0x39dd), so nothing breaks with nobody migrating.
-- Ruled out: not in use: the address was initialized on its own (owner and treasury 0x2c97...8f65 in slots 0x65 and 0x66) and its nonce is 4, so it has created three contracts itself; the old note's empty slots 0 and 1 are not where this code keeps its state.
 - Ruled out: the seller's own signature (userSign) is a separate signed-shortcut matter and is not folded into this notice.
-- Its use at the block is not shown; buyers' money leaves their wallets only in a purchase, and it holds none.
+- Proxies and use. Searched, none found: no transaction, call or delegatecall reached this address in blocks 24,000,000 to 26,438,999 (execution traces), so no proxy ran this code then. Buyers' money leaves their wallets only in a purchase, and it holds none.
 
 ### History
 
@@ -204,3 +202,4 @@ Unverified code, read from the disassembly. Selector 0x281431df (payable) runs t
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.
+- 2026-12-28: census reading: proxies and use searched in the execution traces, none found (#6060).
