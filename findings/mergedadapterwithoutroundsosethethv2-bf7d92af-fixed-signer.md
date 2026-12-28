@@ -27,6 +27,10 @@ unfixed: third-party
 action: Deploy a new adapter with signer keys that stay plain accounts, and move this feed's readers to it.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: list
   source: '0xbf7d92afdf01c8370e0b164338fdef105a7c8dbb'
   file: '@redstone-finance/on-chain-relayer/contracts/price-feeds/data-services/MergedPriceFeedAdapterWithoutRoundsPrimaryProd.sol'
@@ -190,6 +194,7 @@ updateDataFeedsValues (RedstoneAdapterBase line 93) first requires msg.sender to
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): the osETH price feed 0x66ac817f until block 22,723,861; that feed was upgraded to another source then. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 path for signers with code: the recovered address only goes through getAuthorisedSignerIndex (RedstoneConsumerBase line 224).
 - Ruled out: a fixed gas amount: SignatureLib calls the ecrecover builtin, which forwards all gas.
@@ -205,3 +210,4 @@ updateDataFeedsValues (RedstoneAdapterBase line 93) first requires msg.sender to
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

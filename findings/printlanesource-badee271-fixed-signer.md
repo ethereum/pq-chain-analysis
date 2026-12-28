@@ -34,6 +34,10 @@ unfixed: third-party
 action: 'Have Pyth list a replacement signing key in its verifier before its current key takes real code.'
 evidence_level: bytecode
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: ecrecover
   source: "0x4a36d583406f59b75b9c921fa197c7079434feed"
   file: src/propamm/libraries/PythProCheck.sol
@@ -212,6 +216,7 @@ post(bytes,bool) (0xde015fde) calls PythProCheck.check, which recovers the print
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Etherscan shows source for 0xbadee271948d69a009d63d9ed70471c52a1e64df only as a Similar Match of 0x4a36d583406f59b75b9c921fa197c7079434feed (PrintLaneSource), which is verified. The two codes are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
 - eth_getCode at block 26,590,000: 3,477 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
@@ -229,3 +234,4 @@ post(bytes,bool) (0xde015fde) calls PythProCheck.check, which recovers the print
 - 2026-12-10: second reading (#1506): same verified code as printlanesource-1e6af43d; config, the verifier's listing of the pin and the pin's code read at the block; confirmed.
 - 2026-12-24: #4903: moved back from fixed/ with unfixed third-party: another key is listed only by a message signed by the Wormhole guardians, which is no direct replacement (the lead on #4989).
 - 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

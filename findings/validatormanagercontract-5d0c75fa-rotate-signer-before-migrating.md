@@ -27,6 +27,10 @@ unfixed: third-party
 action: Replace the validator key with rotateValidators before moving that validator's account to real code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: name
   source: '0x5d0c75fa055549ff4fe9e38928c8b1d82ffff895'
   file: ValidatorManagerContract.sol
@@ -196,6 +200,7 @@ ecdsa and whole show checkThreshold recovering each signature with ECDSA and req
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: An ERC-1271 branch: whole covers the whole checkThreshold body and has none.
 
@@ -204,3 +209,4 @@ ecdsa and whole show checkThreshold recovering each signature with ECDSA and req
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

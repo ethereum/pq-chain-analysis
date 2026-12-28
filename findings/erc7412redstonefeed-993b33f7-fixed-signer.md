@@ -28,6 +28,10 @@ action: Deploy a new feed with RedStone's current signer keys before a third of 
   code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: signers
   source: '0x993b33f7bdd6b60fa3b09e4cf32c72868cce3c82'
   file: contracts/redstone-lib/ERC7412RedstoneFeed.sol
@@ -225,6 +229,7 @@ fulfillOracleQuery (no caller check, requireAuthorisedUpdater is empty) calls up
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for signers with code: the recovered address is only compared with the five constants (ERC7412RedstoneFeed.sol 49-58).
 - Ruled out: a fixed gas amount: recovery uses the ecrecover builtin, which forwards all gas (flatten line 973).
@@ -240,3 +245,4 @@ fulfillOracleQuery (no caller check, requireAuthorisedUpdater is empty) calls up
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

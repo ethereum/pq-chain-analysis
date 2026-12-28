@@ -28,6 +28,10 @@ action: Keep the five primary-prod signer keys in accounts without real code, or
   a new list.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: ecrecover
   source: '0xf8325847c7c80e51449d3a7b4a83d3ddeca05abf'
   file: '@redstone-finance/evm-connector/contracts/libs/SignatureLib.sol'
@@ -177,6 +181,7 @@ getLatestPrice and getLatestPricesForManyAssets call the RedStone connector, whi
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for signers with code: the connector recovers with ecrecover only (SignatureLib line 27).
 - Ruled out: a setter for the signer list or threshold: both are constant returns in code; the tool found no proxy and no upgrade path.
@@ -191,3 +196,4 @@ getLatestPrice and getLatestPricesForManyAssets call the RedStone connector, whi
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

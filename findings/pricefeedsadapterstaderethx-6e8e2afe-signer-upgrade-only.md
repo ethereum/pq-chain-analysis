@@ -30,6 +30,10 @@ action: Upgrade the proxy to new signer keys before four of the five listed sign
   code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: rec
   source: '0xeb9cdd70f7a6827808595394fb4f2d22394c34b2'
   file: '@redstone-finance/evm-connector/contracts/core/RedstoneConsumerBase.sol'
@@ -207,10 +211,10 @@ The proxy delegates to PriceFeedsAdapterStaderEthx 0xeb9cdd70 (EIP-1967 slot). u
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. It has never stored a price, so nothing can rely on one. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: a replaceable signer set (rotate-signer-before-migrating): the five signers are constants in getAuthorisedSignerIndex (adapter lines 34-45) and no setter exists; only an upgrade through the ProxyAdmin replaces them.
 - Ruled out: an ERC-1271 or code-size path for signers with code: the recovered address is only compared with the constants.
-- Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which forwards the gas it needs.
 - Ruled out: the old row's name PriceFeedsAdapterSwell: at the block the proxy runs PriceFeedsAdapterStaderEthx (ETHx feed); the card describes that code.
 - Ruled out: closed for good: the feed was never updated, but the updater key is live (nonce 5,683) and the ProxyAdmin's Safe is active (nonce 69).
 - Ruled out: other copies: the study counted two addresses with this code, but the dossier names no other copy and none could be listed without logs.
@@ -225,3 +229,4 @@ The proxy delegates to PriceFeedsAdapterStaderEthx 0xeb9cdd70 (EIP-1967 slot). u
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

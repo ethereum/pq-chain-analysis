@@ -30,6 +30,10 @@ unfixed: third-party
 action: Upgrade the proxy to code with a new signer list before any listed signer moves its account to real code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: push
   source: '0x26dc62470d4fa7f9cbcd597f9862345a2b3515aa'
   file: contracts/ethereumPufStaking/MergedAdapterWithoutRoundsPufStakingV1.sol
@@ -215,6 +219,7 @@ updateDataFeedsValues (RedstoneAdapterBase, line 93) reads the signed data packa
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): a keeper, 0xcd6bfda4; it writes daily numbers for a ticket pricer and holds no users' money. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for signers with code: the recovery path (RedstoneConsumerBase lines 235-239, SignatureLib line 25) has none.
 - Ruled out: signers already with code: all five listed signers have empty code at the block.
@@ -225,3 +230,4 @@ updateDataFeedsValues (RedstoneAdapterBase, line 93) reads the signed data packa
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

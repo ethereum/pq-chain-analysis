@@ -32,6 +32,10 @@ action: Replace a validator's key through a signed update carrying new validator
   moves to real code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: recover
   source: '0xbcba1f21ca212f63f71536128d9e574dc3ae28d9'
   file: contracts/ValidatorsRegistry.sol
@@ -295,6 +299,7 @@ verifyUpdate (lines 74-99) hashes the update with msg.sender, recovers each sign
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): UpdateManager 0x9a59b249, for the bridge 0xb903716b; the bridge counts as dead and users take their balances out by proof alone. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-size path for validators with code: verifyUpdate has none (lines 81-89).
 - Ruled out: a direct path: the registry's owner is UpdateManager 0x9a59, whose only call to setValidators is inside update after verifyUpdate (lines 49-72); its AccessControl roles only set heartbeat, fees and the monitor (lines 99-125).
@@ -304,3 +309,4 @@ verifyUpdate (lines 74-99) hashes the update with msg.sender, recovers each sign
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

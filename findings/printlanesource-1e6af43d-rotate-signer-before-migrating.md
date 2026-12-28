@@ -34,6 +34,10 @@ unfixed: third-party
 action: 'Have Pyth list a replacement signing key in its verifier before its current key takes real code.'
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: ecrecover
   source: '0x1e6af43d1f3ad8a38a9efc06021f48058df60616'
   file: src/propamm/libraries/PythProCheck.sol
@@ -176,6 +180,7 @@ PythProCheck.check recovers the print's signer with the ecrecover precompile (14
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,590,000; it holds nothing.
 - Ruled out: an ERC-1271 path for a signer with code: the check calls the ecrecover precompile only.
 - Ruled out: a fixed-signer card: the pin is fixed, but any key Pyth's verifier lists also passes, so Pyth can replace its key there.
@@ -187,3 +192,4 @@ PythProCheck.check recovers the print's signer with the ecrecover precompile (14
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000 and judged from verified source.
 - 2026-12-10: checked by skylenet:T-01a261d8 (Claude), task #1427: comparison of the recovered signer re-read, facts re-run at the block; confirmed.
 - 2026-12-24: #4903: moved back from fixed/ with unfixed third-party: another key is listed only by a message signed by the Wormhole guardians, which is no direct replacement (the lead on #4989).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

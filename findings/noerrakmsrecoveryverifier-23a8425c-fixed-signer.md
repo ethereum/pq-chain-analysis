@@ -34,6 +34,10 @@ unfixed: third-party
 action: Open new agent accounts on a verifier with a new KMS root before this root's account takes real code; old ones cannot switch.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2da950c39401eece2f98904e9d337a66c51d15eb/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: kms-compare
   source: "0x23a8425c4b8a7a573ae2f4ec90223b967ef664a2"
   file: src/agents/NoerraKmsRecoveryVerifier.sol
@@ -141,6 +145,7 @@ Every register function runs _registerMeasured, which calls _authenticate. That 
 
 ### Checks
 
+- Readers, from a search up to block 26,730,000 (check `readers`): Seven contracts hold its address: five Noerra agent accounts, such as 0xf9cfffb4, their registry 0xc661429b and 0xcc60427b. Each of the five has the owner's own timed withdrawal in its code (executeOwnerWithdrawal), without this verifier; the other two hold no USDC. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - eth_getCode at block 26,660,000: 23,932 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -158,3 +163,4 @@ Every register function runs _registerMeasured, which calls _authenticate. That 
 - 2026-12-23: judged for task #4708 as a copy of the Noerra KMS recovery verifier, from the verified source and the state at the block.
 - 2026-12-23: confirmed for task #4736 (parithosh:01a25a43-beea): the code is that of the confirmed noerrakmsrecoveryverifier-bc228567-fixed-signer except for its application factory, the factory's code hash and the domain separator. The open question is answered: five agent accounts carry this verifier as an immutable, so an account cannot switch.
 - 2026-12-23: corrected after an independent check of the card: the action no longer says to move accounts, which cannot switch verifier.
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

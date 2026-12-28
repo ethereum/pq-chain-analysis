@@ -32,6 +32,10 @@ action: Ask Wormhole to replace a guardian's key before that guardian's account 
   can upgrade the vault.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: anyone
   source: '0xebcf4e782f06f36a1568867ad6951addc72ce060'
   file: src/machine/Machine.sol
@@ -266,6 +270,7 @@ updateSpokeCaliberAccountingData (Machine.sol 469-483) has no caller gate (only 
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): the vault's own depositor, redeemer and accounting contracts, such as 0x76e53a34; redeem prices shares from the stored total (Machine.sol 437-462) and doesn't ask for a fresh one. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for guardians with code: _failsVerification compares the ecrecover result with the key only (CoreBridge.sol 332-351).
 - Ruled out: a guardian already with code: the 19 keys of set 7 have no code at the block.
@@ -278,3 +283,4 @@ updateSpokeCaliberAccountingData (Machine.sol 469-483) has no caller gate (only 
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

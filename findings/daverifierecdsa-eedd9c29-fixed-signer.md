@@ -27,6 +27,10 @@ action: Have the DA prover keep its account free of real code, or deploy a new v
   migrates.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: rec
   source: '0xeedd9c29d597b378108483bd46eadc65044713f1'
   file: src/verification/da/DAVerifierECDSA.sol
@@ -121,6 +125,7 @@ verifyDA (DAVerifierECDSA.sol lines 28-30) recovers the assertion id's signature
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): Phylax's 0xbfbc833f, and 0xcd5fd8b8, which holds the address in its code; they check assertions, and neither holds any ETH. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a prover with code: verifyDA uses ECDSA recovery only (line 29).
 - Ruled out: a dead key: the prover has no code and has never sent a transaction; it only signs, so it is presumed live.
@@ -134,3 +139,4 @@ verifyDA (DAVerifierECDSA.sol lines 28-30) recovers the assertion id's signature
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

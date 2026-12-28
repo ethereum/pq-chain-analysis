@@ -31,6 +31,10 @@ action: Before a transmitter account takes real code, replace it through the End
   key signs in its place.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: rec1
   source: '0x23298a30a3adfb9fc002a1fd013e59ac9c2124c1'
   file: contracts/PullOracle.sol
@@ -374,6 +378,7 @@ Both entries (getLastPrice, updateMultipleAssets) recover each signature with ec
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 path for a transmitter with code: neither entry asks the signer's account, and the implementation's code does not contain the ERC-1271 selector (noerc1271).
 - Ruled out: A way to store a price without the signatures: the stored mapping is written only inside the two entries; setFeePerUpdate and withdrawFees touch only the fee.
@@ -388,3 +393,4 @@ Both entries (getLastPrice, updateMultipleAssets) recover each signature with ec
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

@@ -29,6 +29,10 @@ unfixed: third-party
 action: Upgrade the adapter to replace a data-signer key before that signer moves its account to real code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: ecrecover
   source: '0x564d81b839573761b38ceeb4c0142d1222c588b5'
   file: contracts/__C0/@redstone-finance/evm-connector/contracts/libs/SignatureLib.sol
@@ -237,6 +241,7 @@ updateDataFeedsValues (RedstoneAdapterBase.sol lines 66-77) is the only path tha
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): the price feed 0xe8482324. The feed keeps its last price, and its updates had already stopped, so a key's move changes nothing for a reader. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for signers with real code: getAuthorisedSignerIndex compares the recovered address with constants only (lines 34-45).
 - Ruled out: a fixed gas budget for the recovery: SignatureLib calls ecrecover in Solidity, which forwards all gas (line 25).
@@ -253,3 +258,4 @@ updateDataFeedsValues (RedstoneAdapterBase.sol lines 66-77) is the only path tha
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

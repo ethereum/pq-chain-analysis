@@ -28,6 +28,10 @@ action: Replace this source in the checked price oracle before the account of Co
   code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: imm
   source: '0xf4ca93c70a00032856e6d942be2eb1cea54b4aa5'
   file: TrustedSignerPriceOracle.sol
@@ -251,6 +255,7 @@ State: open. A new price needs only a fresh message of the signer; there is no p
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): Gyroscope's CheckedPriceOracle 0x2a18f596; it skips a stale source and has another. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: only the recovered address is compared.
 - Ruled out: a setter or upgrade for the key: trustedPriceSigner is immutable; not a proxy.
@@ -262,3 +267,4 @@ State: open. A new price needs only a fresh message of the signer; there is no p
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

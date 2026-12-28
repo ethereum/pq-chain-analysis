@@ -29,6 +29,10 @@ unfixed: third-party
 action: Upgrade the adapter to new signer addresses before any of its five signer keys' accounts moves to real code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: ecdsa
   source: '0x2a9e09ede0e569223f05737f846b51591a04e5cf'
   file: contracts/__C0/@redstone-finance/evm-connector/contracts/libs/SignatureLib.sol
@@ -282,10 +286,9 @@ updateDataFeedsValues (RedstoneAdapterBase, lines 66-78) first requires msg.send
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): three price feeds: 0x5a74cef7, 0x123a29f3 and 0x9ac25252. The feed keeps its last price, and its updates had already stopped, so a key's move changes nothing for a reader. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: an ERC-1271 or code-size path for signers with code: getAuthorisedSignerIndex compares only the recovered address with five constants (lines 34-45), and the only recovery is ecrecover (SignatureLib line 25).
 - Ruled out: a setter for the signers or the threshold (a live key that could rotate them): both are view functions returning constants (PriceFeedsAdapterStaderEthxWithRounds lines 18-20, 34-45), so the root issue is signer-upgrade-only, not rotate-signer-before-migrating.
-- Ruled out: a fault under EIP-8151 alone: the recovery is Solidity's ecrecover with no fixed gas amount, and the dossier lists no replay or transaction.
 - Ruled out: the updater gate: it compares msg.sender with constants (V2 lines 13-23), no signature, so an updater with real code is not refused by the change.
 - Ruled out: the signers' state: all five have no code and nonce 0 at the block, so none is refused today.
 - Ruled out: the earlier row named the code PriceFeedsAdapterSwellWithRoundsV5; at the block this proxy runs PriceFeedsAdapterStaderEthxWithRoundsV2 (ProxyAdmin getProxyImplementation), with one feed, ETHx; this card describes that code.
@@ -295,3 +298,4 @@ updateDataFeedsValues (RedstoneAdapterBase, lines 66-78) first requires msg.send
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

@@ -37,6 +37,10 @@ action: Install a new guardian set, signed by three of the five guardians, befor
 evidence_level: source
 primitive: ecrecover
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: ecdsa
   source: "0x8d289cdd60e7f73f352f42c8524a06ef1ad746f8"
   file: contracts/wormhole-receiver/ReceiverMessages.sol
@@ -259,11 +263,9 @@ Pyth Core (0x4305fb66) and its companion contract (0x14b9932c) name this receive
 
 ### Checks
 
-- Header facts at block 26,669,000: the proxy's implementation is 0x8d289cdd, the EIP-1967 admin slot is empty, and the receiver holds 0.00 ETH and no priced tokens.
+- Readers, from a search (check `readers`): both Pyth contracts, 0x4305fb66 and 0x14b9932c, which hold nothing. 246 contracts have called those since block 18,000,000, mostly price adapters and updaters; lending markets behind them let borrowers repay and lenders withdraw without a price. The USDN protocol 0x656cb8c6 needs one for withdrawals; its admin can set another source. By most readers: INFORMATIONAL (the census on #6070).
 - All five guardians of set 1 have no code at the block; the set index stands at 1, so one rotation has happened since deployment.
 - Ruled out: a second verifier or an administrator path: both Pyth contracts answer `wormhole()` with this receiver, and the receiver's implementation has no upgradeTo selector.
-- Ruled out: a break with nobody migrating: a message with signatures from three unmodified guardians still passes.
-- The same issue on the Wormhole core verifier is carded (`implementation-98f3c9e6-rotate-signer-before-migrating`); this receiver's quantum-exposure side is the PQ-5 card it is related to.
 - Both Pyth contracts have owner() zero at the block, so neither can be switched to another verifier except by a
   governance message this receiver verifies. The receiver's source is verified on Routescan only; Etherscan, which
   the links name, shows its bytecode.
@@ -275,3 +277,4 @@ Pyth Core (0x4305fb66) and its companion contract (0x14b9932c) name this receive
 - 2026-12-20: confirmed by a second reader (#3928): anyone submits price updates, the guardian set and both Pyth
   contracts change only through this receiver's quorum, and the source is verified on Routescan only.
 - 2026-12-22: team name backed by a re-run check (#4199).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

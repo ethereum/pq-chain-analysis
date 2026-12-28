@@ -30,6 +30,10 @@ unfixed: third-party
 action: Upgrade the adapter to accept a node's new key before that node's account moves to real code.
 evidence_level: executed
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: ecdsa
   source: '0xf3b68c9f8ea997c60bf4f3a03b271c5ee02d985c'
   file: '@redstone-finance/evm-connector/contracts/libs/SignatureLib.sol'
@@ -213,6 +217,7 @@ updateDataFeedsValuesPartial (MultiFeedAdapterWithoutRounds line 56) extracts da
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): two price feeds, 0xd308867e (PAXG) and 0xa908a8a0 (USDC/USDT); a lending market's adapter 0xebe2a245 reads the first; borrowers can repay and leave, and lenders can withdraw, without this price. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or second path for nodes with code: getAuthorisedSignerIndex only compares the recovered address with constants (lines 12-23), and the recovery reverts on a zero result.
 - Ruled out: a setter for the node list or threshold: both are pure constants in the code; only an upgrade of the proxy changes them.
@@ -230,3 +235,4 @@ updateDataFeedsValuesPartial (MultiFeedAdapterWithoutRounds line 56) extracts da
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

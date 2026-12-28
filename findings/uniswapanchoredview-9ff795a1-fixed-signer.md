@@ -28,6 +28,10 @@ action: Keep the reporter account free of real code, or deploy a new price feed 
   reporter migrates.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: reporter-getter
   call: '0x9ff795a1fb46f869b9158ef0579a613177d68b26'
   fn: reporter()(address)
@@ -194,6 +198,7 @@ UniswapAnchoredView stores its reporter in an immutable set in the constructor (
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): Compound's Comptroller, last in August 2021; it uses another price oracle now. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: the verified source has no isValidSignature path; source() calls ecrecover directly.
 - Ruled out: A reporter setter: reporter is immutable and assigned only in the constructor (lines 658, 726); no setter selector exists.
@@ -204,3 +209,4 @@ UniswapAnchoredView stores its reporter in an immutable set in the constructor (
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: its readers named from a search; the rating stays (#6070).
