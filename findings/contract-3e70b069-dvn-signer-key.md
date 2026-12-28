@@ -102,6 +102,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode has ecrecover and the compare with the slot-0 signer; the one collection requiring it names no sender (peers 0); its delegate's setConfig without it passes"
   claims: "e36dacc4b22dbe2be9f2a5bb4dc06908c32efa3b08a151641098ccdd805ed559"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: one ECDSA signer approves packets (0x6c64cbfc, 0x3bf8d626 recover slot 0); a verifier is rated by design, as any app can require it (#5863): MEDIUM"
+  claims: "04d8fdc246d305a4443793556eef6f1d484f0373f821d4a0f044e4bd3dc45a80"
 related: [contract-3e70b069-rotate-signer-before-migrating]
 ---
 

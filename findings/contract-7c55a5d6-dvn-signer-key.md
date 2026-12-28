@@ -174,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Quorum 1 of 1 with signer 0x9f4feeac and ECDSA.tryRecover at MultiSig.sol:104; the OmniCounter alone names it, its owner 0x45813da6 can setConfig without it, value $0."
   claims: "15468732e410a355d69e1cc4fdee3529bbf9dfa92c56427ee0d4ec27247b440f"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: one ECDSA signer approves packets (DVN.sol:137,176; MultiSig.sol:104); a verifier is rated by design, as any app can require it (#5863): MEDIUM"
+  claims: "7a983f9e350f411f92028e6dd5301c9b0452226cceb446f670fb3cba1ea77423"
 related: []
 ---
 
