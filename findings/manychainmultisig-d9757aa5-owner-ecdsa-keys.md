@@ -2,7 +2,7 @@
 id: manychainmultisig-d9757aa5-owner-ecdsa-keys
 format: 2
 title: "CCIP governance proposes on four of 39 forgeable signer keys"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Four forged keys propose any change to CCIP's contracts; the current signers can hand the role to a new multisig."
 category: quantum-exposure
@@ -461,13 +461,12 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2aa0d-0604-7747-9986-f02e06d1ac33, DeepSeek"
-  date: 2026-12-24
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
+  date: 2026-12-20
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Signer set and quorum read at the block; a root signed by four test keys set in two groups is accepted, three refused; timelock roles, delay, cancellers, router and off-ramp read."
-  claims: "80184750efc456f71a5df2f5655c01f606e63e5ff93b2b5a54be3b97af0e5d3c"
+  verdict: reported
+  pattern: PQ-12
+reviews: []
 related:
 - manychainmultisig-d9757aa5-rotate-signer-before-migrating
 - manychainmultisig-e53289f3-owner-ecdsa-keys
@@ -508,4 +507,5 @@ setRoot (ManyChainMultiSig.sol 195) checks ECDSA signatures over a Merkle root o
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-24: confirmed by a second reader: signer set, quorum, timelock roles and delay read at the block; a root signed by four test keys in two groups is accepted.
+- 2026-12-24: confirmed by a second reader: a root signed by test keys is accepted.
+- 2026-12-28: skylenet's #3904 record added as a source; its stamp removed (#5918).

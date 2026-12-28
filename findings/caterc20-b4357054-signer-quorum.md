@@ -2,7 +2,7 @@
 id: caterc20-b4357054-signer-quorum
 format: 2
 title: "PORT3 token mints on forgeable Wormhole guardian signatures"
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: "Forged guardian keys mint PORT3 with nothing behind it; the token has no owner and no way to change its check."
 category: quantum-exposure
@@ -206,13 +206,12 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2ae21-638c-76a3-a0b8-560b4ccab351, DeepSeek"
-  date: 2026-12-25
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
+  date: 2026-12-20
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: bridgeIn verifies a Wormhole message through the immutable core and mints; the token has no owner, upgrade or verifier setter, and its 952.35 USDT came in six direct transfers."
-  claims: "eaf1fa623a0c789521665a1da0157e1cb2484361fd7bcc39a7219e28028880d3"
+  verdict: reported
+  pattern: PQ-5
+reviews: []
 related:
 - caterc20-b4357054-rotate-signer-before-migrating
 ---
@@ -250,3 +249,4 @@ bridgeIn calls parseAndVerifyVM on the core bridge 0x98f3c9e6, checks the regist
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: #5330: MEDIUM to CRITICAL under R1/R2 (the owner, 2026-12-25): nothing on this contract's own side can change the check, and the Wormhole guardians' keys are no longer counted as its fix.
 - 2026-12-25: confirmed for #5399 at CRITICAL by a reader other than its finder: no owner, upgrade or verifier setter; the rating holds under R1/R2.
+- 2026-12-28: skylenet's #3904 record added as a source; its stamp removed (#5918).

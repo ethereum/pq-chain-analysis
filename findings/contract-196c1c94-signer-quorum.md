@@ -2,7 +2,7 @@
 id: contract-196c1c94-signer-quorum
 format: 2
 title: Old bridge pays ETH on three fixed peers' forgeable ECDSA signatures
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: Three forged peer keys take the ETH held; nobody can change the peers, and their own payout isn't a fix.
 category: quantum-exposure
@@ -328,31 +328,12 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews:
-- who: skylenet:T-01a2aa7a-cd07-71d6-b57b-3b3222bc13d2, DeepSeek
-  date: 2026-12-25
+- who: "skylenet:T-01a2a021-da13-7727-97af-f6a0ab72548e"
+  date: 2026-12-23
   by: ai-assisted
-  verdict: confirmed
-  note: 'tools/verify_card.py, another model, from --prepare: Checks hold: three fixed peers, quorum 3, adding disabled, no proxy; test-key withdrawal passes with slots set; 0.0459 ETH held; whose mixed.'
-  claims: 5589e8be004c12c9254b8045c47cbf5d27b3d0808a0e0542680a6cdbe7fecf87
-- who: "skylenet:T-01a2aa7a-cd07-71d6-b57b-3b3222bc13d2, DeepSeek"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks hold: three fixed peers; a Multicall3 call withdraws the whole 0.045884706654546455 ETH to a fresh payee with their slots set and reverts with the deployed peers; rated MEDIUM."
-  claims: "e03297af8e47cd65abe0faf84174ba050121fbcbfb3115c4d1c6b1fcc8d5b395"
-- who: "skylenet:T-01a2aca1-578f-77c1-9bc8-b12b279626e9, Claude"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: withdraw needs the three peers' ecrecover signatures; adding is closed; no proxy; owner only adds tokens; a Multicall3 test pays the whole balance"
-  claims: "80c2d5811556fa02a21001cfdbd38847ed28e0f100295b85113e462e5d93112a"
-- who: "skylenet:T-01a2acd2-5a17-7158-8b52-a99a52c26cc1, DeepSeek"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: three fixed peers' ecrecover signatures pay the whole 0.0459 ETH; adding is closed, no unmark or upgrade; CRITICAL under R1/R2."
-  claims: "80c2d5811556fa02a21001cfdbd38847ed28e0f100295b85113e462e5d93112a"
+  verdict: reported
+  pattern: PQ-5
+reviews: []
 related:
 - contract-196c1c94-fixed-peers
 ---
@@ -390,3 +371,4 @@ Unverified. withdraw (0xeea29e3e) requires the adding-disabled flag and an unspe
 - 2026-12-24: second reading; checks re-run at block 26,700,000.
 - 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): one signed withdrawal pays the whole balance to any address; the three peers can move it to a new vault.
 - 2026-12-25: re-rated MEDIUM to CRITICAL (R1/R2, the owner, 2026-12-25): the signers paying out the pool is not a fix.
+- 2026-12-28: skylenet's #4673 record added as a source; its stamp removed (#5918).

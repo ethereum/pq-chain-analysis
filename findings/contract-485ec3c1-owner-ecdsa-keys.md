@@ -2,7 +2,7 @@
 id: contract-485ec3c1-owner-ecdsa-keys
 format: 2
 title: "Recovery wallet hands itself over on its guardian's ECDSA key"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "A forged guardian key names a new owner after a wait; the guardian is fixed, so the owner must move the funds."
 category: quantum-exposure
@@ -134,13 +134,12 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2aa5f-6fa3-74cf-a037-3964981392cc, Anthropic Claude"
-  date: 2026-12-25
+- who: "skylenet:T-01a2a210-55d4-7665-9fc8-dd17fa2e3aef"
+  date: 2026-12-23
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: completeRecovery sets a new owner on the fixed guardian's ECDSA signature after a 2-second delay; no call replaces the guardian, so the owner must move to a new wallet: MEDIUM fits."
-  claims: "f1468aaabf975913810f57176c6e2fabd85959103011e44dece321705af1fdb1"
+  verdict: reported
+  pattern: PQ-12
+reviews: []
 related:
 - contract-485ec3c1-rotate-signer-before-migrating
 ---
@@ -175,3 +174,4 @@ startRecovery(newOwner) is a direct call that must come from a guardian; it reco
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed at MEDIUM; added the holding and key checks.
+- 2026-12-28: skylenet's #4794 record added as a source; its stamp removed (#5918).

@@ -180,19 +180,12 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
+- who: "skylenet:T-01a2a021-e907-7568-ab1b-066251840959"
+  date: 2026-12-23
+  by: ai-assisted
+  verdict: reported
+  pattern: PQ-5
 reviews:
-- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the real release moved 8,991,000 USDT to the recipient its message names, the six-of-eight ecrecover comparison is in the bytecode, and only the live admin's unpause passes"
-  claims: "b1aaafcfd476ed676bdad0564e6d8704ea0203c423ea8ca4f710a6a38b10475f"
-- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the payout or release path is checked at the block, and the rating now follows R1/R2 (the owner, 2026-12-25): the forgeable signers paying the pool out is not a fix, and the fix the card names is the contract's own administration"
-  claims: "0ad96d7da122514c157341f4d62270aaaba47909ec73572a37a8b048aa690c06"
 - who: "CPerezz:census-01a28342-StampG, Claude"
   date: 2026-12-26
   by: ai-assisted
@@ -244,3 +237,4 @@ Unverified code. release(bytes) parses a message, recovers each signature with e
 - 2026-12-25: confirmed by a second reader: the admin's unpause gate, the custody balance and the admin's liveness read at the block; CRITICAL: R1/R2 (the owner, 2026-12-25) — the forgeable signers paying the pool out and the admin’s pause are not a fix, and the code cannot change.
 - 2026-12-25: rated by R1/R2, the owner, 2026-12-25.
 - 2026-12-26: #5330: the release run with test keys; the amount corrected from 8,991,000 to 8.991 USDT (6 decimals), and custody at the block is 0. CRITICAL kept.
+- 2026-12-28: skylenet's #4674 record added as a source; its stamp removed (#5918).

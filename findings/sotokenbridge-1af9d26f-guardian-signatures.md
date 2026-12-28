@@ -2,7 +2,7 @@
 id: sotokenbridge-1af9d26f-guardian-signatures
 format: 2
 title: "Solana token bridge mints on forgeable Wormhole signatures"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Forged guardian signatures mint any amount; the owner can pause the bridge and drop its tokens."
 category: quantum-exposure
@@ -131,13 +131,12 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2ab11-ece8-73f9-b015-e8cbd3a15c0e, GLM"
-  date: 2026-12-25
+- who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
+  date: 2026-12-20
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the release or pricing path is source or decompile checked, the consumer has no switch away from the core verifier, and the rating case under the ruling on live signers is stated with the card's checks"
-  claims: "091b33d0ac956e08a263b95f1d9602c1366d81c9ddf3e92c9c89adcd1e14140f"
+  verdict: reported
+  pattern: PQ-5
+reviews: []
 related:
 - wormhole-98f3c9e6-guardian-signatures
 - sotokenbridge-1af9d26f-rotate-signer-before-migrating
@@ -174,3 +173,4 @@ bridgeIn calls wormhole.parseAndVerifyVM, requires the Solana emitter and calls 
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: confirmed by a second reader: the fix and the case under the ruling on live signers stated with the checks the card has; MEDIUM kept (exposure rubric, step 3).
+- 2026-12-28: skylenet's #3904 record added as a source; its stamp removed (#5918).
