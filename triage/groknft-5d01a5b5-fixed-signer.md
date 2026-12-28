@@ -2,10 +2,9 @@
 id: groknft-5d01a5b5-fixed-signer
 format: 2
 title: GROK NFT minting stops if its oracle account moves to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
-justification: Nothing breaks unless the oracle account takes real code; its key is fixed, so only a new deployment
-  replaces it.
+justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,6 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Keep the oracle account free of real code; a new oracle key needs a new deployment that minters move to.
 evidence_level: source
 checks:
@@ -122,6 +122,16 @@ checks:
   says: the highest token id minted is 52
   for:
   - what
+- id: "who-sends"
+  source: "0x5d01a5b57494df6d1c51fe1b9b1f5b00f9ac21b4"
+  file: "contracts/GrokNFT.sol"
+  line: 171
+  has: "_safeMint(msg.sender, tokenId);"
+  says: "mint acts for its sender: minters send it with the signature"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -156,7 +166,7 @@ related: []
 
 ## What happens
 
-This NFT contract mints a token only with an ECDSA signature from one oracle key, fixed when it was deployed. Its capsule is still open, with 52 as the highest token id. If the oracle account takes real code, every mint fails; an EIP-7702 delegation keeps working.
+This NFT contract mints a token only with an ECDSA signature from one oracle key, fixed when it was deployed. Its capsule is still open, with 52 as the highest token id. If the oracle account takes real code, every mint fails. Minters cannot make it vouch; an EIP-7702 delegation keeps working.
 
 ## Evidence
 
@@ -167,7 +177,7 @@ This NFT contract mints a token only with an ECDSA signature from one oracle key
 
 ### Mechanism
 
-mint (lines 119-186) and mintBatch through _mintSingle (lines 247-293) build an EIP-712 TokenIdAssignment hash over the token id, burn rate, nonce, caller and expiry, recover it with OpenZeppelin ECDSA.recover (the ecrecover precompile, line 139 of ECDSA.sol) and require the result to equal oracle, an immutable set in the constructor (line 107). There is no other way to mint. The minter's GROK is sent to the dead address or drawn from a burn registered by the oracle (registerBurnTx, a direct call by the oracle, which keeps working with real code). The contract is not a proxy, so the oracle cannot change.
+mint (lines 119-186) and mintBatch through _mintSingle (lines 247-293) build an EIP-712 TokenIdAssignment hash over the token id, burn rate, nonce, caller and expiry, recover it with OpenZeppelin ECDSA.recover (the ecrecover precompile, line 139 of ECDSA.sol) and require the result to equal oracle, an immutable set in the constructor (line 107). There is no other way to mint. The minter's GROK is sent to the dead address or drawn from a burn registered by the oracle (registerBurnTx, a direct call by the oracle, which keeps working with real code). The contract is not a proxy, so the oracle cannot change. Amended text: minters need the key's signature and lose the mint when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -182,3 +192,4 @@ mint (lines 119-186) and mintBatch through _mintSingle (lines 247-293) build an 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).

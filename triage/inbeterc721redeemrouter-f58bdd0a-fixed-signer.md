@@ -2,9 +2,9 @@
 id: inbeterc721redeemrouter-f58bdd0a-fixed-signer
 format: 2
 title: Redeem router's fixed signer stops counting if its account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the signer's account takes real code; no function or upgrade can replace that key.
+justification: 'If the key takes real code, holders lose the redemption and can''t make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Keep the redemption signer's account free of real code while redemption can reopen; an EIP-7702 delegation
   is fine.
 evidence_level: source
@@ -162,6 +163,16 @@ checks:
   says: the redeemed collection lets this router mint
   for:
   - what
+- id: "who-sends"
+  source: "0xf58bdd0ae562494076dd700fcfb8e822455e4a95"
+  file: "InbetDG/InbetERC721RedeemRouter.sol"
+  line: 59
+  has: "require(verify(msg.sender, _amount, _seed, signature), \"invalid signature\");"
+  says: "redeemBatchWithVerification acts for its sender: holders send it with the signature"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -200,7 +211,7 @@ related: []
 
 ## What happens
 
-The router burns a token and mints its redeemed copy only with a signature from one key, set at deployment. Redemption closed on 2023-06-16; the owner can reopen it. If that key's account takes real code, redemption cannot run again; an EIP-7702 delegation keeps working.
+The router burns a token and mints its redeemed copy only with a signature from one key, set at deployment. Redemption closed on 2023-06-16; the owner can reopen it. If that key's account takes real code, redemption cannot run again. Holders cannot make it vouch; a 7702 delegation still works.
 
 ## Evidence
 
@@ -211,7 +222,7 @@ The router burns a token and mints its redeemed copy only with a signature from 
 
 ### Mechanism
 
-redeemBatchWithVerification (lines 54-82) requires startTime < block.timestamp < endTime (line 55), an unused signature, and verify(msg.sender, _amount, _seed, signature) (line 59). verify (lines 92-102) hashes the caller, amount, seed and the router's address with the eth_sign prefix, recovers the signer with ecrecover (line 111) and compares it with verifyAddress (line 101). verifyAddress is written only in the constructor (line 40); no other function in the source assigns it, and the address is not a proxy (no upgrade path). For each token id the router then calls token.burn and mirrorToken.mint; at the block the token's burnable address is this router and the redeemed collection lists it as an operator, so both calls would still pass. redeemBatch, the unsigned path, always reverts with "inactive" (line 51). At the block endTime is 1686934800 (2023-06-16) and the block's timestamp is 1794969479, so the signed path is dormant; the owner, an account without code that has sent 148 transactions, can reopen it with update (lines 44-48). verifyAddress is 0x2b347850926bbeac92270d08771085e1a2f9af17, an account without code. Under EIP-8151 a signer account with real code recovers to nothing, verify fails, and only a new deployment (with the token's burnable address and the collection's operator moved to it) restores redemption.
+redeemBatchWithVerification (lines 54-82) requires startTime < block.timestamp < endTime (line 55), an unused signature, and verify(msg.sender, _amount, _seed, signature) (line 59). verify (lines 92-102) hashes the caller, amount, seed and the router's address with the eth_sign prefix, recovers the signer with ecrecover (line 111) and compares it with verifyAddress (line 101). verifyAddress is written only in the constructor (line 40); no other function in the source assigns it, and the address is not a proxy (no upgrade path). For each token id the router then calls token.burn and mirrorToken.mint; at the block the token's burnable address is this router and the redeemed collection lists it as an operator, so both calls would still pass. redeemBatch, the unsigned path, always reverts with "inactive" (line 51). At the block endTime is 1686934800 (2023-06-16) and the block's timestamp is 1794969479, so the signed path is dormant; the owner, an account without code that has sent 148 transactions, can reopen it with update (lines 44-48). verifyAddress is 0x2b347850926bbeac92270d08771085e1a2f9af17, an account without code. Under EIP-8151 a signer account with real code recovers to nothing, verify fails, and only a new deployment (with the token's burnable address and the collection's operator moved to it) restores redemption. Amended text: holders need the key's signature and lose the redemption when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -227,3 +238,4 @@ redeemBatchWithVerification (lines 54-82) requires startTime < block.timestamp <
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).

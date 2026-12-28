@@ -4,8 +4,7 @@ format: 2
 title: Signed redeem path trusts a stored key that must stay a plain account
 status: candidate
 severity: INFORMATIONAL
-justification: Recovered ECDSA signers are compared with an address set in the constructor; an account with real
-  code stops matching.
+justification: 'If the key takes real code, holders lose the redemption and can''t make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 evidence_level: source
 checks:
 - id: name
@@ -156,6 +156,16 @@ checks:
   says: the owner's transaction count
   for:
   - what
+- id: "who-sends"
+  source: "0x03bfa2abac786dd59bd92c31c0d9c9573ef3403f"
+  file: "InbetERC721RedeemRouter.sol"
+  line: 158
+  has: "require(verify(msg.sender, _amount, _seed, signature), \"invalid signature\");"
+  says: "redeemBatchWithVerification acts for its sender: holders send it with the signature"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -188,7 +198,7 @@ related: []
 
 ## What happens
 
-redeemBatchWithVerification needs a signature that recovers with ECDSA to the stored verification address. The constructor assigns the signer, which has no code. It needs block time below endTime, 1685859185; block time is 1794969479. The owner, no code, nonce 148, can change endTime via update.
+The router burns tokens and mints their redeemed copies only with an ECDSA signature from one key set at deployment. If its account takes real code, redemption can't run again and holders can't make it vouch. It closed in June 2023; the owner can reopen it.
 
 ## Evidence
 
@@ -198,7 +208,7 @@ redeemBatchWithVerification needs a signature that recovers with ECDSA to the st
 
 ### Mechanism
 
-req requires the signature check; cmp compares the recovered address with the stored one; ecdsa shows the recovery; ctor shows the constructor assignment; end and start guard the function.
+req requires the signature check; cmp compares the recovered address with the stored one; ecdsa shows the recovery; ctor shows the constructor assignment; end and start guard the function. Amended text: holders need the key's signature and lose the redemption when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -213,3 +223,4 @@ req requires the signature check; cmp compares the recovered address with the st
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).

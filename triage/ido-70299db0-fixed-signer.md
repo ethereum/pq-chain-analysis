@@ -2,9 +2,9 @@
 id: ido-70299db0-fixed-signer
 format: 2
 title: Private buys depend on an operator signer set in the constructor
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
-justification: The signing key is set in the constructor, so it must stay an account without real code.
+justification: 'If the key takes real code, allowlisted buyers lose the private purchase and can''t make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 evidence_level: source
 checks:
 - id: name
@@ -168,6 +169,16 @@ checks:
   says: the owner address has sent 9 transactions
   for:
   - what
+- id: "who-sends"
+  source: "0x70299db05a25fe9421a6c6f8b071b9ba5bef93ed"
+  file: "contracts/IDO.sol"
+  line: 110
+  has: "keccak256(abi.encode(_TYPEHASH, msg.sender, amount))"
+  says: "privateBuy acts for its sender: allowlisted buyers send it with the signature"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -200,7 +211,7 @@ related: []
 
 ## What happens
 
-privateBuy compares an ECDSA-recovered address with the operator address set in the constructor. The operator reads as an address with no code that has sent no transaction. The whitelist flag reads false; flipWhitelistPhase is onlyOwner and toggles it. The owner has no code and nonce 9.
+privateBuy sells to listed buyers on an ECDSA signature from the operator set at deployment. If that account takes real code, private purchases fail and allowlisted buyers can't make it vouch; an EIP-7702 delegation keeps working. The private phase is off; the owner can turn it on.
 
 ## Evidence
 
@@ -210,7 +221,7 @@ privateBuy compares an ECDSA-recovered address with the operator address set in 
 
 ### Mechanism
 
-Checks recover and compare show privateBuy recovering a signer and requiring it to equal operator; checks declared and ctor show where operator is declared and assigned; operator-slot, operator-code and operator-nonce read the operator; phase-read and phase-guard read the whitelist flag and the line that requires it.
+Checks recover and compare show privateBuy recovering a signer and requiring it to equal operator; checks declared and ctor show where operator is declared and assigned; operator-slot, operator-code and operator-nonce read the operator; phase-read and phase-guard read the whitelist flag and the line that requires it. Amended text: allowlisted buyers need the key's signature and lose the private purchase when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -221,3 +232,4 @@ Checks recover and compare show privateBuy recovering a signer and requiring it 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).

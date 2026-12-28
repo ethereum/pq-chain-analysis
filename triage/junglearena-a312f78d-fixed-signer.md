@@ -4,7 +4,7 @@ format: 2
 title: Whitelist minting stops for good if its signer account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the whitelist signer's account takes real code; no function can replace that key.
+justification: 'If the key takes real code, allowlisted buyers lose the whitelist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Keep the whitelist signer's account free of real code while whitelist mints are wanted, or open the public
   sale instead.
 evidence_level: source
@@ -240,6 +241,16 @@ checks:
   says: whitelist mints stop at MAX_PUBLIC plus MAX_WL tokens
   for:
   - what
+- id: "who-sends"
+  source: "0xa312f78d56f088ca8f0ae2b451679f005e723590"
+  file: "JungleArena.sol"
+  line: 2423
+  has: "_mint(msg.sender, _quantity);"
+  says: "WLMint acts for its sender: allowlisted buyers send it with the signature"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -272,7 +283,7 @@ related: []
 
 ## What happens
 
-Whitelist mints need an ECDSA signature from one stored signer key that no function can replace. The sale is shut; the owner can reopen it with setStep, and 909 of 999 tokens remain. If the signer takes real code, whitelist mints fail; the owner can open the unsigned public sale instead.
+Whitelist mints need an ECDSA signature from one stored signer key that nothing replaces. If its account takes real code, they fail and allowlisted buyers can't make it vouch; the owner can open the unsigned public sale. The sale is shut now, with 909 of 999 tokens left.
 
 ## Evidence
 
@@ -283,7 +294,7 @@ Whitelist mints need an ECDSA signature from one stored signer key that no funct
 
 ### Mechanism
 
-WLMint (lines 2407-2424) checks a price above 0, sellingStep equal to WhitelistSale, total supply plus quantity at most 999 and msg.value at least price times quantity, then recovers the EIP-191 signature over the caller's address with OpenZeppelin ECDSA.recover and reverts unless it equals signerAddressWL (storage slot 16, 0x6d5cffbcbef82b9e7e302a195ffdb282c188addb, an account with no code). The constructor (line 2384) sets that slot; calls of likely setter selectors revert. At the block sellingStep is 0 (Before), so WLMint reverts with WL Mint not live; with sellingStep overridden to WhitelistSale a signature from another key reverts with You are not in WL whitelist. setStep (lines 2442-2444, onlyOwner) sets the step; the owner 0x5434...c45f has no code and setStep(2) from it succeeds, while from another account it reverts. publicSaleMint (lines 2394-2405) mints without a signature while sellingStep is PublicSale, up to 666 tokens in all. Total supply is 90.
+WLMint (lines 2407-2424) checks a price above 0, sellingStep equal to WhitelistSale, total supply plus quantity at most 999 and msg.value at least price times quantity, then recovers the EIP-191 signature over the caller's address with OpenZeppelin ECDSA.recover and reverts unless it equals signerAddressWL (storage slot 16, 0x6d5cffbcbef82b9e7e302a195ffdb282c188addb, an account with no code). The constructor (line 2384) sets that slot; calls of likely setter selectors revert. At the block sellingStep is 0 (Before), so WLMint reverts with WL Mint not live; with sellingStep overridden to WhitelistSale a signature from another key reverts with You are not in WL whitelist. setStep (lines 2442-2444, onlyOwner) sets the step; the owner 0x5434...c45f has no code and setStep(2) from it succeeds, while from another account it reverts. publicSaleMint (lines 2394-2405) mints without a signature while sellingStep is PublicSale, up to 666 tokens in all. Total supply is 90. Amended text: allowlisted buyers need the key's signature and lose the whitelist mint when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -300,3 +311,4 @@ WLMint (lines 2407-2424) checks a price above 0, sellingStep equal to WhitelistS
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
