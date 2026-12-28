@@ -2,7 +2,7 @@
 id: dominiumowner-91b96315-rotate-signer-before-migrating
 format: 2
 title: Dominium owner multisig refuses owners that move their accounts to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Breaks only if an owner moves its account to real code; two of three owners can replace that key
   first.
@@ -248,9 +248,13 @@ verifyHash (ImmutableQuorumGovernanceGroup.sol, lines 65-94) recovers each signa
 - Ruled out: the owners already having code: all three owner accounts are empty of code and have nonce 0 at the block.
 - Ruled out: an upgrade path or proxy: the tool read no proxy slots and no upgrade selector.
 
+### Questions
+
+- Is the money this wallet governs its owners' own? It holds no ETH and sends no value at the block, but its propositions call other contracts, and nothing yet shows whose funds those hold. Only that returns it to fixed/ (the census's ruling on #6162 (8156439433)); the owners' 2-of-3 signatures alone replace the keys.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its managers' own signatures change the set.
-- 2026-12-28: re-read under the census's ruling on #6162 (8156439433): the money is the operator's own (the nocall and eth checks: it holds no ETH and sends no value), so covered.
+- 2026-12-28: re-read under the census's ruling on #6162 (8156439433): stays out of fixed/ until the money it governs is shown to be the owners' own.
