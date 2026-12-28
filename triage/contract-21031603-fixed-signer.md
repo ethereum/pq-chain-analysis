@@ -1,11 +1,10 @@
 ---
 id: contract-21031603-fixed-signer
 format: 2
-title: Admin keys that sign payouts cannot be replaced before moving to real code
+title: 'Users'' deposited MSV locks if the contract''s admin keys take real code'
 status: candidate
-severity: INFORMATIONAL
-justification: Works until every admin moves to real code; no function can add a new admin, so signed payouts would
-  stop.
+severity: CRITICAL
+justification: 'If the admin keys take real code, users can''t withdraw MSV they sent in; nothing adds an admin or makes one vouch.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,8 +22,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
-action: Keep at least one admin key off real code; this contract cannot add or replace an admin.
+impact: funds-locked
+unfixed: third-party
+action: 'Pay users out before both admin keys'' accounts take real code, or move to a contract whose signers can be replaced.'
 evidence_level: bytecode
 checks:
 - id: disp
@@ -153,6 +153,25 @@ checks:
   for:
   - action
   - evidence-3
+- id: "who-sends"
+  tx: "0xec6cf9e6d5af2c409d9f2cab02bd2eda960c19e6941631172051d14bd222e89f"
+  to: "0x21031603e69468f439a83f5c4eb893c03c3f866e"
+  ok: true
+  says: "a user, not an admin, sent this signed withdrawal"
+  for:
+  - what
+  - justification
+  - notes
+- id: "user-in"
+  logs: "0x3d3ab800d105fbd2f97102675a412da3dc934357"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 10607227
+  to: 10607227
+  has: "21031603e69468f439a83f5c4eb893c03c3f866e"
+  says: "users transferred MSV into the contract at block 10,607,227"
+  for:
+  - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -184,7 +203,7 @@ related: []
 
 ## What happens
 
-Payouts of this contract's token need a redeem or withdraw order signed by an address flagged as admin in its storage. No function adds or replaces an admin: if every admin moves to real code, signed payouts stop. An EIP-7702 delegation keeps working.
+Users send MSV tokens into this contract and take them out only with an order signed by a key flagged as admin. Two keys are flagged, and no function adds one. If both accounts take real code, users can't withdraw and can't make a key vouch. An admin can move the tokens, but only all at once.
 
 ## Evidence
 
@@ -196,7 +215,7 @@ Payouts of this contract's token need a redeem or withdraw order signed by an ad
 
 ### Mechanism
 
-Dispatcher (runtime 0x1d-0x5b) has five selectors: setMSVToken 0x43931e7a, redeemOrder 0x58855f36, burnOrder 0x5a4ea53f, assetTransfer 0xf7e54c99, withdraw 0xfe55892d; else revert. redeemOrder and withdraw build an EIP-712 hash of RedeemOrder/WithdrawOrder (orderid, caller, amounts), call precompile 1 with all gas (0x0702, 0x0f5d) and require the recovered address to have flag 1 in mapping slot 4 ('Invalid Signature!'), then transfer the token at slot 0 and mark the order in mapping slot 3. The runtime has three SSTOREs: slot 0 (setMSVToken, admin-only, 0x0460) and the order mapping (0x08ea, 0x123f). Mapping slot 4 has no runtime writer; at the block 0x5dce3649... and 0x9f641a78... are flagged. Admin-only direct calls: setMSVToken, burnOrder (token burn) and assetTransfer (sends the whole token balance to an address).
+Dispatcher (runtime 0x1d-0x5b) has five selectors: setMSVToken 0x43931e7a, redeemOrder 0x58855f36, burnOrder 0x5a4ea53f, assetTransfer 0xf7e54c99, withdraw 0xfe55892d; else revert. redeemOrder and withdraw build an EIP-712 hash of RedeemOrder/WithdrawOrder (orderid, caller, amounts), call precompile 1 with all gas (0x0702, 0x0f5d) and require the recovered address to have flag 1 in mapping slot 4 ('Invalid Signature!'), then transfer the token at slot 0 and mark the order in mapping slot 3. The runtime has three SSTOREs: slot 0 (setMSVToken, admin-only, 0x0460) and the order mapping (0x08ea, 0x123f). Mapping slot 4 has no runtime writer; at the block 0x5dce3649... and 0x9f641a78... are flagged. Admin-only direct calls: setMSVToken, burnOrder (token burn) and assetTransfer (sends the whole token balance to an address). Who loses: users who sent MSV in, at least 987 accounts. assetTransfer, the admin's direct call, sends the whole balance to one address, so it can't pay users what each is owed. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated CRITICAL: others' funds would lock for good, and no update path exists.
 
 ### Checks
 
@@ -211,3 +230,4 @@ Dispatcher (runtime 0x1d-0x5b) has five selectors: setMSVToken 0x43931e7a, redee
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).

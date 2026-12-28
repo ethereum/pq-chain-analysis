@@ -1,11 +1,10 @@
 ---
 id: hqstaking-07044291-signer-upgrade-only
 format: 2
-title: HQStaking stops staking and unstaking if its signer takes real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only when the signer's account moves to real code; an admin can then upgrade to code with
-  a new signer.
+title: 'Staked tokens lock if HQStaking''s signer takes real code'
+status: candidate
+severity: HIGH
+justification: 'If the signer takes real code, users can''t unstake their tokens or make it vouch; only the live admin''s upgrade helps.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,8 +23,9 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
-action: Upgrade HQStaking to set a new signer, with a setter, before signer 0xa46e4c74's account takes real code.
+impact: funds-locked
+unfixed: third-party
+action: 'Upgrade the proxy so that users can unstake without the signer, before its account takes real code.'
 evidence_level: source
 checks:
 - id: recover
@@ -302,6 +302,25 @@ checks:
   says: the recovery uses Solidity's ecrecover, which passes all remaining gas
   for:
   - notes
+- id: "who-sends"
+  source: "0xd850897e26b7b77061b9c97b2d6bd8340d57b92c"
+  file: "contracts/HQStaking/HQStaking.sol"
+  line: 74
+  has: "token.transfer(msg.sender, amount);"
+  says: "unstakeToken pays its sender: a user brings the signature"
+  for:
+  - what
+  - justification
+  - notes
+- id: "sweep-self"
+  source: "0xd850897e26b7b77061b9c97b2d6bd8340d57b92c"
+  file: "contracts/HQStaking/HQStaking.sol"
+  line: 93
+  has: "token.transfer(msg.sender, amount);"
+  says: "adminWithdraw pays the admin that calls it"
+  for:
+  - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -341,7 +360,7 @@ related: []
 
 ## What happens
 
-HQStaking lets a user stake or unstake a token only with a signature from one stored signer, checked by ECDSA. If that account takes real code, both fail until an admin upgrades the code; an EIP-7702 delegation keeps working. It holds no ETH and no HQ at the block.
+HQStaking gives staked tokens back only on an ECDSA signature from one stored signer. If that account takes real code, nobody can stake or unstake until an admin upgrades the code, and users can't make it vouch. The admin can take tokens out, but only to itself. It holds no HQ at the block.
 
 ## Evidence
 
@@ -352,7 +371,7 @@ HQStaking lets a user stake or unstake a token only with a signature from one st
 
 ### Mechanism
 
-The ERC-1967 proxy 0x07044291 runs HQStaking 0xd850897e (implementation slot). stakeToken (lines 24-47) and unstakeToken (lines 49-75) hash the action, the caller, the token, the amount, the caller's nonce, the contract and the chain id, recover the signer through _getSigner (lines 96-100, OpenZeppelin ECDSA.recover of the eth-signed hash) and revert InvalidSignature unless it equals the stored signer (lines 40, 68). Only initialize writes signer (lines 18-22); the proxy's initialized version is 1, so it cannot run again, and the code has no setter. At block 26,438,999 signer() is 0xa46e4c74, an account with no code and nonce 0. Under EIP-8151, once that account has real code ecrecover returns zero, tryRecover reports InvalidSignature (ECDSA lines 139-141) and recover reverts (lines 26-27), so every stake and unstake reverts. _authorizeUpgrade (line 102) requires DEFAULT_ADMIN_ROLE; 0xa9eabb6f, the account with no code and nonce 155 that deployed the proxy in block 21,932,735, holds it, so an upgrade can install a new signer. adminWithdraw (lines 77-94) lets an admin move any token to itself with no signature.
+The ERC-1967 proxy 0x07044291 runs HQStaking 0xd850897e (implementation slot). stakeToken (lines 24-47) and unstakeToken (lines 49-75) hash the action, the caller, the token, the amount, the caller's nonce, the contract and the chain id, recover the signer through _getSigner (lines 96-100, OpenZeppelin ECDSA.recover of the eth-signed hash) and revert InvalidSignature unless it equals the stored signer (lines 40, 68). Only initialize writes signer (lines 18-22); the proxy's initialized version is 1, so it cannot run again, and the code has no setter. At block 26,438,999 signer() is 0xa46e4c74, an account with no code and nonce 0. Under EIP-8151, once that account has real code ecrecover returns zero, tryRecover reports InvalidSignature (ECDSA lines 139-141) and recover reverts (lines 26-27), so every stake and unstake reverts. _authorizeUpgrade (line 102) requires DEFAULT_ADMIN_ROLE; 0xa9eabb6f, the account with no code and nonce 155 that deployed the proxy in block 21,932,735, holds it, so an upgrade can install a new signer. adminWithdraw (lines 77-94) lets an admin move any token to itself with no signature. Who loses: users with tokens staked. adminWithdraw pays its caller, so it returns nothing to a user. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH: others' funds would lock for good, and an upgrade by the live admin prevents it. What it holds at the block doesn't set the rating.
 
 ### Checks
 
@@ -368,3 +387,4 @@ The ERC-1967 proxy 0x07044291 runs HQStaking 0xd850897e (implementation slot). s
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).

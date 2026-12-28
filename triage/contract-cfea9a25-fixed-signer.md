@@ -1,10 +1,10 @@
 ---
 id: contract-cfea9a25-fixed-signer
 format: 2
-title: TAP pool locks unreleased deposits if its fixed signer takes real code
+title: 'Deposited TAP locks if the pool''s fixed governance signer takes real code'
 status: candidate
-severity: INFORMATIONAL
-justification: Breaks only if the governance signer moves its own account to real code.
+severity: CRITICAL
+justification: 'If the fixed signer takes real code, no payout root passes; depositors can''t make it vouch and nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,8 +24,8 @@ value:
 activity:
   txs_90d: 23
 impact: funds-locked
-action: Before signer 0x199e54a7... moves to real code, post claim roots that release the deposits; a rescue takes
-  only the surplus.
+unfixed: third-party
+action: 'Pay depositors out before the governance signer''s account takes real code, and move to a pool whose signer can be replaced.'
 evidence_level: bytecode
 checks:
 - id: sigcmp
@@ -108,6 +108,23 @@ checks:
   says: 'the owner cannot even propose a 1-wei rescue: the surplus is 0 at the block'
   for:
   - action
+- id: "who-sends"
+  tx: "0x7bd1e2f9abd6ede5d4a02ca7666e01379723d8a851cf22ae69e0fe29dd4ed956"
+  to: "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28"
+  ok: true
+  says: "the owner, not the key, sent this root proposal with the signature"
+  for:
+  - what
+  - justification
+  - notes
+- id: "user-in"
+  tx: "0x05a65c7c1238b42731b725271eb9a2b8c7ed633bfd17e05f2d042257d45fdd7d"
+  to: "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28"
+  ok: true
+  says: "an account that is not the owner deposited TAP"
+  for:
+  - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -144,7 +161,7 @@ related: []
 
 ## What happens
 
-The owner can post a claim root, change the epoch cap or rescue tokens only with an ECDSA signature of a signer fixed in the code. If that signer takes real code, none pass: of 2,207 TAP held, all beyond the 62.4 posted roots cover stays locked. An EIP-7702 delegation keeps working.
+This pool pays deposited TAP out only against roots the owner posts with an ECDSA signature of a signer fixed in the code. If that signer takes real code, no root, cap change or rescue passes: of 2,207 TAP held, all but what posted roots cover stays locked. Nobody can make it vouch.
 
 ## Evidence
 
@@ -154,7 +171,7 @@ The owner can post a claim root, change the epoch cap or rescue tokens only with
 
 ### Mechanism
 
-Unverified code read from the runtime and decompiler. The root proposal (0x1f27734a), the epoch-cap change (0x4d15c753) and the rescue proposal (0xa01ed07e) require the owner as caller and a signature that a shared routine recovers with the precompile (all gas) and compares with the constant 0x199e54a7... (bytes at 0x1d3e), reverting with 'bad governance signature'. Executions (0x51303620, 0xa104045e, 0x94c12786) apply them after a delay. Roots record cumulative spend, which must stay at or below total deposited; claims pay against posted roots, and withdrawOperator is capped at 15% of cumulative spend. transferOwnership refuses the governance signer as owner. The signer is a code constant; the contract is not a proxy.
+Unverified code read from the runtime and decompiler. The root proposal (0x1f27734a), the epoch-cap change (0x4d15c753) and the rescue proposal (0xa01ed07e) require the owner as caller and a signature that a shared routine recovers with the precompile (all gas) and compares with the constant 0x199e54a7... (bytes at 0x1d3e), reverting with 'bad governance signature'. Executions (0x51303620, 0xa104045e, 0x94c12786) apply them after a delay. Roots record cumulative spend, which must stay at or below total deposited; claims pay against posted roots, and withdrawOperator is capped at 15% of cumulative spend. transferOwnership refuses the governance signer as owner. The signer is a code constant; the contract is not a proxy. Who loses: whoever deposited the TAP or is owed it. The owner sends the call and can't replace the signer. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated CRITICAL: others' funds would lock for good, and no update path exists.
 
 ### Checks
 
@@ -171,3 +188,4 @@ Unverified code read from the runtime and decompiler. The root proposal (0x1f277
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).

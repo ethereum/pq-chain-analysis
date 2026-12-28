@@ -1,11 +1,10 @@
 ---
 id: contract-fc383f14-signer-upgrade-only
 format: 2
-title: Signed actions stop if the fixed signer key's account takes real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only if the signer key's account takes real code; the admin can then point the proxy at new
-  code.
+title: 'Traders'' margin locks if a gateway''s fixed signer takes real code'
+status: candidate
+severity: HIGH
+justification: 'If the signer takes real code, traders can''t get margin back or make it vouch; only new code set by the admin helps.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,8 +24,9 @@ value:
   basis: held
 activity:
   txs_90d: 7
-impact: liveness
-action: Point the proxy at new code with a new signer key before the current signer's account takes real code.
+impact: funds-locked
+unfixed: third-party
+action: 'Install gateway code whose event signer can be replaced, before that key''s account takes real code.'
 evidence_level: executed
 checks:
 - id: impl
@@ -196,6 +196,55 @@ checks:
   for:
   - evidence-2
   - what
+- id: "who-sends"
+  tx: "0x8c382b2958a44a2334060ac952394def7efe1a2758399076f809ddf46f1c5139"
+  to: "0xfc383f148f221eb72e17d9a1a2f198ce90f9b46c"
+  ok: true
+  says: "a trader deposited USDC as margin with a call that needs no signature"
+  for:
+  - what
+  - justification
+  - notes
+- id: "pays-back"
+  tx: "0x372da6defb848fa39a3b6c6cb7c33cd56a8f62dd434c589baa4c58df474813bf"
+  to: "0xfc383f148f221eb72e17d9a1a2f198ce90f9b46c"
+  ok: true
+  says: "finishRemoveMargin, with the signature, paid that trader back"
+  for:
+  - what
+  - justification
+  - notes
+- id: "paid"
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000fc383f148f221eb72e17d9a1a2f198ce90f9b46c"]
+  from: 25792175
+  to: 25792175
+  has: "bf0169"
+  says: "USDC went from the gateway to the trader in that block"
+  for:
+  - notes
+  - what
+- id: "admin-sets"
+  call: "0xfc383f148f221eb72e17d9a1a2f198ce90f9b46c"
+  data: "0xd784d426000000000000000000000000efe3196220114336035e63cb59f66d731476f2e4"
+  from: "0x716ca912728505438eeb118db014104cc74e6f0d"
+  is: "0x"
+  says: "the admin can install new code"
+  for:
+  - notes
+  - what
+  - justification
+  - action
+- id: "admin-only"
+  call: "0xfc383f148f221eb72e17d9a1a2f198ce90f9b46c"
+  data: "0xd784d426000000000000000000000000efe3196220114336035e63cb59f66d731476f2e4"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "nobody else can"
+  for:
+  - notes
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -229,7 +278,7 @@ related: []
 
 ## What happens
 
-This proxy runs unverified code whose signed functions run only when a message is signed by one key written into that code. If that key's account takes real code, those functions revert until the admin points the proxy at new code with another key; an EIP-7702 delegation keeps working.
+Traders deposit margin through this gateway, and it pays them back only in calls that carry an ECDSA signature of one key written into its code. If that key's account takes real code, margin stays in the gateway's vaults until the admin installs new code, and traders can't make it vouch.
 
 ## Evidence
 
@@ -241,7 +290,7 @@ This proxy runs unverified code whose signed functions run only when a message i
 
 ### Mechanism
 
-The address is a 613-byte proxy: admin in slot 0, implementation in slot 1; its fallback delegate-calls the implementation, and setImplementation (0xd784d426) and setAdmin (0x704b6c02) are open only to the admin. The implementation (0xefe3...f2e4, unverified) has five functions that share one check (offset 0x2d1d): it hashes a per-function constant with the chain id, this address and the payload, applies the Ethereum signed-message prefix, recovers the signer through the precompile with all remaining gas, and reverts with InvalidSignature (0x8baa579f) unless the result equals a constant compiled into the code (0x4c35...a55b). The constant appears only there and in the config getter 0xc323acb6. The selectors behind the check are 0x1c58d9c1, 0x3ae01726, 0x53264eda (which also needs the admin as caller), 0x9b1a2e94 and 0xcd18dde3. Replacing the key needs new implementation code set by the admin.
+The address is a 613-byte proxy: admin in slot 0, implementation in slot 1; its fallback delegate-calls the implementation, and setImplementation (0xd784d426) and setAdmin (0x704b6c02) are open only to the admin. The implementation (0xefe3...f2e4, unverified) has five functions that share one check (offset 0x2d1d): it hashes a per-function constant with the chain id, this address and the payload, applies the Ethereum signed-message prefix, recovers the signer through the precompile with all remaining gas, and reverts with InvalidSignature (0x8baa579f) unless the result equals a constant compiled into the code (0x4c35...a55b). The constant appears only there and in the config getter 0xc323acb6. The selectors behind the check are 0x1c58d9c1, 0x3ae01726, 0x53264eda (which also needs the admin as caller), 0x9b1a2e94 and 0xcd18dde3. Replacing the key needs new implementation code set by the admin. Who loses: traders. 0xbf0169 put in 2,200.83 USDC at block 25,791,804 and got 2,199.83 back at 25,792,175, in finishRemoveMargin, which a relayer sent with the key's signature. The proxy itself holds nothing: deposits sit in vaults it draws on. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH: others' funds would lock for good, and an upgrade by the admin prevents it. Its admin is a contract, 0x716ca912.
 
 ### Checks
 
@@ -257,3 +306,4 @@ The address is a 613-byte proxy: admin in slot 0, implementation in slot 1; its 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
