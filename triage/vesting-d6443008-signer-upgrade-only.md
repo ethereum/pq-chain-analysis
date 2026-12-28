@@ -397,7 +397,7 @@ checks:
   file: "contracts/Vesting.sol"
   line: 174
   has: "function addVesterCryptography("
-  says: "addVesterCryptography doesn't limit who sends it: any account can bring the signature"
+  says: "any account can call addVesterCryptography, each with a signature that names it"
   for:
   - what
   - justification
@@ -467,3 +467,4 @@ The address is an EIP-1967 proxy whose admin contract reports implementation 0xc
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: INFORMATIONAL to HIGH: a vester who hasn't joined needs the signature, and the manager's own addition is no way out (the census on #6088).
+- 2026-12-28: #6034: the check on who sends the signature now says that it names the caller.

@@ -29,6 +29,11 @@ unfixed: third-party
 action: "Upgrade the strategy and its vault to a price check whose signers the owner can replace, before the signers' keys migrate."
 evidence_level: executed
 checks:
+- id: actor
+  code: '0x8fa9aa69a6e94c1cd49fbf214c833b2911d02553'
+  is: empty
+  says: "the proxy admin's owner is a plain key"
+  for: [justification, notes]
 - id: key1
   bytecode: '0x108a0cc4f56f8b9bb3a3db96bb88b7a8185fc749'
   has: 738bb8f32df04c8b654987daaed53d6b6091e3b774

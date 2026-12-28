@@ -34,6 +34,31 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xfcb5e07cb29ea6840ef01852113bfba6b556bbda']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/6beb819cd450e54b23c6e3532ff151d4e80eae27/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
+- id: actor-threshold
+  call: '0x64f6c20eaeaf8418f73e1d399d8b86b9ea26e6f2'
+  fn: getThreshold()(uint256)
+  is: '3'
+  at: 26700000
+  says: "the account that can make this change is a Safe that acts on 3 of its owners' approvals"
+  for: [justification, action, notes]
+- id: actor-owners
+  call: '0x64f6c20eaeaf8418f73e1d399d8b86b9ea26e6f2'
+  fn: getOwners()(address[])
+  is: ["0x74643ea165f3bd9c5a77a09534f3d6b7a82c43bf", "0xbb619449cff5b92e2b015f36e7ec0e93ff77221e", "0xa74ef9155b578c0b00b388ac10304fa14ff363d3", "0x3929cf510cb9cb40ad18af8f79cf24c0c9634ce0", "0x6810a7e5c2ab3fb8c406309590af8b4b93602c3e", "0xfa9ccce21c8f5e5c00a19ebe2674b22e5f5c04d4", "0x0c65e69fdd89b607114455a77fe93c4977c3238c", "0x47b668b880a003465d0d33161a02067680ba3df2"]
+  at: 26700000
+  says: "the Safe has 8 owners"
+  for: [justification, action, notes]
 - id: path-route-ism
   call: "0x8918b0186136130fe8e02bfb221f23cbbbcdde07"
   data: "0xde523cf3"
@@ -254,7 +279,7 @@ This Hyperlane module passes messages from six chains only when two of its three
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0xd4dacca08737d2a910b4ad401f805f83d0c170f3 (StaticMerkleRootMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by merkle root: it recovers two signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 24101 for recipient 0xaccd04ac22bddc7e262d507d6f2ffca540dadd42. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 5 reach this module. 5 are token routes that can't pass a message once these validators are gone, counted by design, empty or not. Each can get another module: 5 by a setting of the owner's. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 5 reach this module. 5 are token routes that can't pass a message once these validators are gone, counted by design, empty or not. Each can get another module: 5 by a setting of the owner's. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds no ETH and was never sent a token.
 
 ### Checks
 

@@ -199,3 +199,4 @@ This contract keeps a list of users (43 entries in the array at slot 1). Its ora
 
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-21: adduser-tx lost `ok: true` (the sample tx is from before Byzantium, whose receipts have no status); isuser carries the effect, and the evidence bullet now says what the checks show.
+- 2026-12-28: re-read for issue #6132: configure is gated to the oracle and, unless oracle equals tenant, also needs the tenant's own ECDSA signature over the new tenant; a placeholder-signature probe reverts for any caller, which is consistent, not a gap. Holds.

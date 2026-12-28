@@ -28,6 +28,18 @@ unfixed: third-party
 action: "Hand the token to a new minter with new keys before the approver's or the notary's account takes real code."
 evidence_level: source
 checks:
+- id: actor-threshold
+  call: '0x90cf5721a285e71425752b86df434aafe7b259a5'
+  fn: getThreshold()(uint256)
+  is: '2'
+  says: "the owner is a Safe that acts on 2 of its owners' approvals"
+  for: [justification, action, notes]
+- id: actor-owners
+  call: '0x90cf5721a285e71425752b86df434aafe7b259a5'
+  fn: getOwners()(address[])
+  is: ["0x79c26e23c8a7749e2fe6006258488485f71c9a50", "0x003d46b2808c13a2354887112654e4e5aa41c0f0"]
+  says: "the Safe has 2 owners"
+  for: [justification, action, notes]
 - id: recover
   source: '0xd8878a2ec434d1661940d4b2591b03cbef486ca8'
   file: BridgeMinterTL.sol

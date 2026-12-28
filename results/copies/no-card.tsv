@@ -276,6 +276,16 @@ family	address	why
 0x6b0d8eaadac1bf459cf62586b2c1aa9434772a79777dd1c22f4e4895030e65a8	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x6b6cfca518e75750052d002a9c3f92a2279ac12a1932c5045be830e5ec78f598	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x6b8ea8f6a27209430608c6c6cf29c6766f28f3c921ae395b0cbd7f600601c230	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0x045727896c945aa8c61af08ec3efc08b4e796569	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0x149e3df73d9d48cb6573555de9256cc1456f50b5	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0x54504f3f4304394bede5420a565b79d41e3060bc	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0x5625d2a46fc582b3e6de5288d9c5690b20ebdb8d	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0x6eb9240d4add111d5fc81b10ff12eecabcf9752d	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0x7870d5398db488c669b406fbe57b8d05b6a35e42	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0xb56eccc2a1a666dc1bc6e474cc79e0deb86cd453	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0xd117f93c458bed69fceeb8edd4babbce89db0d67	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
+0x6c408106003091bf9ce3be6900c7ecc8832b9dc7db51ae2209c01355d0a3a85d	0xffb821ca61e823a884d79226b0fcd7a99a4d48aa	check payout-uni gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it
 0x6cbf409b167141282bec5655636a364d4041d4ed3379f6c221821af3a9fffcb1	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x6ce79744c84f0b54d4063167d62921b4cee8675bfe3443b473319f9c6b75d9c7	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x6d09e074c6aa55748d65808f2910da99cdd013949bc1c42e5735d0197560e0bf	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -317,20 +327,10 @@ family	address	why
 0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x06bdd8280365882d1a4da5d24b4eb9a0ba42f096	check keyset-live gives FAIL: False here, and the card's what rest on it
 0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x2fccc2de02dd598e14403c4151f192d962e646ba	check keyset-live gives FAIL: False here, and the card's what rest on it
 0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x325acf46079d3f750d5d7e6182e094b1fd0ac2f4	check keyset-live gives FAIL: False here, and the card's what rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x357b846f75c0aaf643f94c9b26f050eae843cb28	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
 0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x37c6a6d9986542844d156f852a0047f7592b06fa	check keyset-live gives FAIL: False here, and the card's what rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x37deb412fdc68e53f1d5940c40335e63ef1f018b	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x4ad144ea249a98f77e0b78104d3b6eb6cd3a76da	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x702a220581cf53344b76d75dfbb257044cf818b7	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x8d99372612e8cfe7163b1a453831bc40eaeb3cf3	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x903af716aa8c7c27fd785f453d5a59c20e06bdec	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x93ca3db0df3e78e798004bbe14e1ade222b14dfa	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
 0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0xa80dd081b83399614fa0bb497174bdcb3ef4efe6	check keyset-live gives FAIL: False here, and the card's what rest on it
 0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0xca41f7c81b1055f058d9e6e0a2360696798f4fd9	check keyset-live gives FAIL: False here, and the card's what rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0xcc9d715090d841d8430af8f3ae847cb898d2af62	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
 0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0xda1f352bfda7b1b25be08835bd058b294112d2ff	check keyset-live gives FAIL: False here, and the card's what rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0xf15c3b4532ec8f1de270e8b4fa41833f463818ae	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0xf9c3ee18cf03b74600349539d173254c25519044	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
 0x7aebd22a3d6e702259c56a56e42fcb588867390ba249867c11d71e5cada5687a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x7b578a9513f284c2f491b9133b3ebaa050e80781217a472ffdc41fa2d378201d	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x7b578a9513f284c2f491b9133b3ebaa050e80781217a472ffdc41fa2d378201d	0x1e0fae2d6ca225903b81b742813e98cdbad20037	check entry-hostio gives FAIL: 0x231173cc90cb8486a7dbd1733b5105254316d50a here, and the card's what rest on it

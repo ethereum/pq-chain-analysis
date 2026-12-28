@@ -291,3 +291,4 @@ mint (line 191) needs MINTER_ROLE and redeem (line 225) needs REDEEMER_ROLE; bot
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132 (the rotate-signer pass's "a stranger's call passes too" bucket): setDelegatedSigner is self-scoped, each caller only writes its own delegatedSigner[_][msg.sender] entry; no authorization bypass. Holds.
