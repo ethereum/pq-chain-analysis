@@ -1,18 +1,18 @@
 ---
-id: contract-0e3a77e6-7702-own-key-only
+id: stealthsweep7702-006419cd-7702-own-key-only
 format: 2
-title: "Stealth account's sweeps stop if it moves to real code with no recovery set"
+title: "Stealth sweeps stop if the account takes real code with no recovery set"
 status: candidate
 severity: INFORMATIONAL
-justification: "Breaks only if this account takes this logic as real code before it names a recovery address; it has named none."
+justification: "Breaks only if an account takes this logic as real code before it names a recovery address; its one user named none."
 category: migration-notice
 pattern: PQ-20
 study:
 as_of: 2026-12-28
 block: 26726393
 contract:
-  address: "0x0e3a77e62da12c97063a68e532cd9f1cc59f852e"
-  name:
+  address: "0x006419cd2b8fd041ec5c0b77206be43437b9e433"
+  name: "StealthSweep7702"
   project:
   label:
   code: verified
@@ -20,7 +20,7 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable:
+  upgradeable: "no"
   admin:
 value:
   usd: 0
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Call setRecovery with a post-quantum account before this account takes real code, or keep the EIP-7702 delegation."
+action: "Call setRecovery with a post-quantum account before the account takes real code, or keep the EIP-7702 delegation."
 evidence_level: source
 checks:
 - id: deleg
@@ -103,12 +103,12 @@ related: []
 
 ## What happens
 
-This account runs sweep logic through an EIP-7702 delegation. The logic moves its tokens and ETH on the account's own signature, or on a call from a recovery address. None is set here. If the account takes this logic as real code first, no signature counts and nothing can be swept.
+An account runs this sweep logic through an EIP-7702 delegation. The logic moves the account's tokens and ETH on its own signature, or on a recovery address's call. The one account that uses it has set none. If it takes this logic as real code first, no signature counts and nothing can be swept.
 
 ## Evidence
 
 - [sweep](https://etherscan.io/address/0x006419cd2b8fd041ec5c0b77206be43437b9e433#code) accepts the account itself, a signature that recovers to it, or its recovery address, and nobody else.
-- This [account](https://etherscan.io/address/0x0e3a77e62da12c97063a68e532cd9f1cc59f852e) delegates to that logic, was [used once](https://etherscan.io/tx/0xdd2d4229124a682eaf37dbf8c5f46f7a718d529a664a4473969d8b708c72d11b), and has no recovery address.
+- The one [account](https://etherscan.io/address/0x0e3a77e62da12c97063a68e532cd9f1cc59f852e) that delegates to this logic was [used once](https://etherscan.io/tx/0xdd2d4229124a682eaf37dbf8c5f46f7a718d529a664a4473969d8b708c72d11b), and has no recovery address.
 
 ## Reviewer notes
 
@@ -120,18 +120,15 @@ The logic was written with EIP-8151 in mind and gives a way out, so the notice i
 
 ### Checks
 
-- eth_getCode at block 26,726,393: 23 bytes (an EIP-7702 delegation to 0x006419cd2b8fd041ec5c0b77206be43437b9e433)
-- the delegate 0x006419cd2b8fd041ec5c0b77206be43437b9e433 is not a proxy that runs the EIP-1967 slot: the code that runs is the delegate's, and the account's proxy slots are not read
+- eth_getCode at block 26,726,393: 5,691 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,726,393: no answer
-- Sourcify and Etherscan for 0x0e3a77e62da12c97063a68e532cd9f1cc59f852e: not verified
 - Sourcify for 0x006419cd2b8fd041ec5c0b77206be43437b9e433: verified, name StealthSweep7702
 - value at block 26,726,393: 0.00 ETH + 0 priced tokens = $0
 - Accounts on the delegate: one, from every EIP-7702 authorization to it between blocks 26,680,000 and the block (Xatu).
-- Ruled out: the delegate's own address as the subject: nothing uses it as an account.
-- Accounts on the delegate: one, from every EIP-7702 authorization to it between blocks 26,680,000 and the block (Xatu).
-- Ruled out: the delegate's own address as the subject: nothing uses it as an account.
 
 ### History
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726393.
-- 2026-12-28: #5973: filed as a candidate, from code created between blocks 26,720,600 and 26,726,393.
+- 2026-12-28: #5973, #6024: filed on the delegate, one card per delegate; it replaces the entry on the account that delegates to it.
