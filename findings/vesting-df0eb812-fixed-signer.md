@@ -2,7 +2,7 @@
 id: vesting-df0eb812-fixed-signer
 format: 2
 title: 'Buyers'' tokens lock if a project''s signing key takes real code'
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'Tokens leave only with a project key''s signature; nobody can replace the key or make it vouch, and no owner can pay.'
 category: migration-notice
@@ -218,6 +218,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every sentence is backed: tge-check/recover (Vesting.sol 67-71,146-151) show ecrecover against projects[id].signer; signer/signer-code/signer-nonce, parts/limit and token reads and guards state purchase/claim closed."
   claims: "0e93ab71fc6c791692f0bf1745fd6915abae70e341d187d62a47b3afedb6955b"
+- who: "skylenet:T-01a2bdbf-3570-7270-af83-b1cc2c0808c3, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: TGE and claimIDO compare ecrecover with the project signer; only registerProject writes it; project 0 has no deposit yet (token = 0), and claimIDO is the only token exit."
+  claims: "51b30c6be6dfda0fabfc3bc103a225fc5c913b030a123b273e82c5c838333f9b"
 related: []
 ---
 
