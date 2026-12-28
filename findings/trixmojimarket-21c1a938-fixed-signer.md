@@ -100,6 +100,20 @@ checks:
   - what
   - justification
   - notes
+- id: guard-1
+  source: '0x21c1a938d06f87a039abfc48d1ccb459f55b1685'
+  file: "trixmoji/contracts/TrixmojiMarket.sol"
+  line: 83
+  has: "require(a.deadline >= block.timestamp && a.deadline <= block.timestamp + 5 minutes, \"approval expired\");"
+  says: "the deadline of an approval"
+  for: [notes]
+- id: guard-2
+  source: '0x21c1a938d06f87a039abfc48d1ccb459f55b1685'
+  file: "trixmoji/contracts/TrixmojiMarket.sol"
+  line: 106
+  has: "require(offer.price > 0 && offer.price == a.amount && offer.nonce == a.nonce && msg.value == a.amount, \"listing changed\");"
+  says: "a purchase needs a standing listing"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -114,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: buyers and sellers need the key's signature and lose the signed sale; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "4e12946e6e79dd6d34f7d49e3bf3379bec79012afed06c9f3a4f3276351d0154"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the cited transaction ran the signed function; _approve tests only the 5-minute deadline and the deposit block, and the source has no owner or pause"
+  claims: "1c0229be0f2be716a712e498dce02d9e73d9d4ae64c8ed54a6341e1bc91609a4"
 related: []
 ---
 
@@ -137,10 +157,12 @@ _approve (trixmoji/contracts/TrixmojiMarket.sol, line 82) recovers a signer on l
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-09, recovering 0x5f5d…72c4; 18 transactions called the address in the 90 days before the block.
+- The signed function can still run: it did in the transaction cited (check `signed-tx`). Beside the signature, _approve tests only a deadline at most 5 minutes ahead and the block of the deposit it is for. buy also needs a standing listing, startAuction an item without a running auction. The contract has no flag, cap, pause or owner.
+- The contract last recovered a signature on record on 2026-11-09, recovering 0x5f5d…72c4; 18 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).
