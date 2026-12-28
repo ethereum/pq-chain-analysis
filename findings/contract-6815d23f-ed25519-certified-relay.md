@@ -139,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signer-check, bindings and facts-call show a secp256k1 committee check; it moves no value and target-empty shows no consumer, so LOW holds"
   claims: "7b7a5595f9611382f6d1ff00ae99d13b3137f13cad6a2636a1b74c5fd19938c2"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Forged committee keys write false facts; the code has no upgrade path, so readers must move to a new store: MEDIUM. Impact funds-loss fits a false fact."
+  claims: "7cf4da8722f771241c307341c23b29c7360d7e252bdc1a47f1099a96a74e2e43"
 related: []
 ---
 
