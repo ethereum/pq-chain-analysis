@@ -2,7 +2,7 @@
 id: multivers3-ff003b43-fixed-signer
 format: 2
 title: 'multivers3: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the free mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -138,12 +138,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(isFreeMintActive, \"Free mint is not active\");') that fails at the block ( fn: 'isFreeMintActive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function toggleFreeMintStatus() external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "c1b5917ff5a131e88e8081f5c49e48786e2f3d43356ee4f8d4b0398d17528dde"
-- who: "CPerezz:census-01a28342-StampE, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Free mint only, currently off; signer written once; no funds behind it; checks back signer and refused mint."
-  claims: "4eceda1febf1fc556622ed760dc2074795378a386801269717e0f8140bdf5781"
 related: []
 ---
 

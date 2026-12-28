@@ -2,7 +2,7 @@
 id: metavists-666cfdbd-fixed-signer
 format: 2
 title: 'Metavists: its signer cannot be replaced and must not take real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, presale buyers lose the presale mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -139,12 +139,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(contractState != ContractState.PUBLIC && contractState != ContractState.OF) that fails at the block ( fn: 'contractState()(uint8)'  is: 2 ); the owner, an account without code, can reopen it ('function setContractState(uint contractState_) external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "b71ab10104ac3aa4d3bf2675155b2cfaa2b68cd3f6f17126bf55f70d31157900"
-- who: "CPerezz:census-01a28342-StampF, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Presale mint needs a deployment-fixed signer; stage over, owner can reopen; closed-path checks ok; nothing held behind the signature"
-  claims: "d2ef854b2bdc5863e4a1b6d208a5e9b7ad030a30245f22454d409fd198193fa3"
 related: []
 ---
 
