@@ -21,7 +21,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 268
-  whose: null
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -40,6 +40,7 @@ checks:
   has: stakedAmount[msg.sender] += _amount;
   says: stake credits WETH to the caller's channel
   for:
+  - whose
   - what
 - id: start
   source: '0x42182b2a508e08fa23154a26ae63e77f9a583720'
