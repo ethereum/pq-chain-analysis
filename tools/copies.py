@@ -101,7 +101,7 @@ def addr_of(v) -> str | None:
 def swap(v, m: dict):
     """V with every mapped address (0x form or bare hex, as in calldata) and every mapped amount replaced."""
     if isinstance(v, dict):
-        return {k: (x if k in ("says", "for", "id", "file", "has", "fn") else swap(x, m)) for k, x in v.items()}
+        return {swap(k, m): (x if k in ("says", "for", "id", "file", "has", "fn") else swap(x, m)) for k, x in v.items()}
     if isinstance(v, list):
         return [swap(x, m) for x in v]
     if isinstance(v, bool):
@@ -1357,6 +1357,14 @@ def selftest() -> int:
         bad.append("a copy with no verified source of its own was written as verified, like its card")
     if swap({"call": P, "args": [P], "data": "0x1234" + P[2:].upper()}, {P: a}) != {"call": a, "args": [a], "data": "0x1234" + a[2:]}:
         bad.append("swap() missed an address")
+    slot, mapped_slot = "0x" + "00" * 12 + owner[2:].upper(), "0x" + "00" * 12 + other[2:]
+    check = {"call": P, "override": {P: {"stateDiff": {slot: owner}}, owner: {"code": "0x00"}, MULTICALL: {"code": "0x01"}},
+             "says": owner, "for": ["what"], "id": owner, "file": owner, "has": owner, "fn": owner}
+    expected = {"call": a, "override": {a: {"stateDiff": {mapped_slot: other}}, other: {"code": "0x00"}, MULTICALL: {"code": "0x01"}},
+                "says": owner, "for": ["what"], "id": owner, "file": owner, "has": owner, "fn": owner}
+    before = copy.deepcopy(check)
+    if swap(check, {P: a, owner: other}) != expected or check != before:
+        bad.append("COPIES-SWAP-KEYS: mapped override keys must move with values, leaving metadata and the input unchanged")
     fetch = verify.sources_of
     verify.sources_of = lambda *_: {"flat/W.sol": "x\nrequire(ok);\ny\nfoo(a,\n  b);\nz"}
     try:
