@@ -105,6 +105,11 @@ checks:
   - evidence-3
   - justification
   - what
+- id: signer-const
+  bytecode: "0x035af03665ce78817a1bf9d46d3aae4b21d75b65"
+  has: "ee878e655eea8bb93240e39e2852aacc74c11115"
+  says: the signer address is a constant in the runtime code
+  for: [what, justification, notes]
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -133,6 +138,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All cited checks re-ran on the node and the source supports every claim; no other card covers this contract."
   claims: "5bb0b1095be5b617f33606e755c51b786f1cb2e355c39ede9d25fb44c63bfa9d"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Re-read at the block: the signer can't be replaced by a direct call, so no-vouch stays under the ruling on #5704"
+  claims: "f7d0d839374aeddd1eda01b174c43321e791957826160a9ec04d2762d326a611"
 related: []
 ---
 
@@ -160,8 +171,10 @@ Unverified code at 0x035af036 (4,685 bytes), an ERC-4337 v0.6 verifying paymaste
 - Ruled out: Re-checked signature (PQ-15): the signature is checked in the same call that validates the user operation.
 - Ruled out: Fixed gas (PQ-14): the ecrecover call forwards all remaining gas (ecrecover).
 - Ruled out: Replacing the signer: verifyingSigner() is a pure getter and the selector list has no setter; the owner only controls other settings (owner).
+- Stays `no-vouch`: the signer is fixed in the code (`signer-const`), so the owner cannot replace it.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-27: read again under the ruling on #5704; `no-vouch` stays.

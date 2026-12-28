@@ -165,6 +165,30 @@ checks:
   says: "the same call from an account without code passes"
   for:
   - notes
+- id: signer-no-setowner
+  selector: '0xbadb54a46fd7ca7a6f0030d3cef70eccdf463d26'
+  fn: setOwner(address)
+  absent: true
+  says: the logic has no setOwner function
+  for:
+  - notes
+- id: signer-no-changeowner
+  selector: '0xbadb54a46fd7ca7a6f0030d3cef70eccdf463d26'
+  fn: changeOwner(address)
+  absent: true
+  says: the logic has no changeOwner function
+  for:
+  - notes
+- id: signer-no-reinit
+  call: '0xfbd54886b8b5d242f9da8cd3c9e8a5fa09088450'
+  fn: initialize(address)()
+  args:
+  - '0x000000000000000000000000000000000000dEaD'
+  from: '0x71b05a078a24c3ca33f93ee02e9689365341f9f4'
+  reverts_with: '0xf92ee8a9'
+  says: initialize reverts even for the owner, so it cannot reset the owner key
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -206,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass. An account without code sends the call and the entry point refuses any other sender, so the signer's wallet has no turn to vouch: no-vouch stays."
   claims: "b2f5bd6ced18f93a60facf0a730ad5f580591a6d3e3c6ae486c41ac83efdfdd6"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: no-vouch stands: no setOwner/changeOwner/transferOwnership, initialize reverts for the owner, only upgradeToAndCall changes the owner key; entry point refuses handleOps from code."
+  claims: "5d33e82eb7414866adb1dda4dc1df03d2b865590025120d4ec143dffeacca084"
 related: []
 ---
 
@@ -239,3 +269,4 @@ The address is an EIP-1967 proxy to unverified ERC-4337 account logic (SimpleAcc
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
 - 2026-12-24: #5010: re-judged by the owner's sender ruling of 2026-12-23: an account without code sends the call and the entry point refuses any other sender, so it stays no-vouch.
+- 2026-12-27: stays unfixed: no-vouch under the census ruling of 2026-12-27 (#5704): no function replaces the owner key; only upgradeToAndCall does (replaced only by an upgrade), and initialize reverts.

@@ -130,6 +130,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode has one ecAdd and one ecMul STATICCALL, none to ecPairing, ETH-only (no transferFrom/transfer selectors), immutable with an EOA admin; no dollar figure beyond header $14 (0.01 ETH)."
   claims: "1d788db32fcb44cbc81e4146d7b3cad8b701cda119f298dd1d282127f88306b0"
+- who: "siriusthemaster:reader-5441, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH holds: all 15 checks pass; the pool verifies BN254 proofs with ecAdd and ecMul, and six admin setters do not replace that proof system."
+  claims: "1d788db32fcb44cbc81e4146d7b3cad8b701cda119f298dd1d282127f88306b0"
 related: []
 ---
 

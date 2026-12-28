@@ -13,10 +13,10 @@ as_of: 2026-12-16
 block: 26640000
 contract:
   address: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
-  name: Market
+  name: null
   project: null
   label: null
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xf706289d0324a5e86c33ce54689a6f34cfd4b11f#code
   proxy_of: null
   copies: 1
@@ -33,7 +33,7 @@ activity:
 impact: funds-loss
 action: Deploy markets whose signed withdraw and borrow take ERC-1271 or a post-quantum scheme, and move borrowers
   to them.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: code
   code: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
@@ -43,7 +43,7 @@ checks:
   for:
   - notes
 - id: withdraw-fn
-  source: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
+  source: "0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a"
   file: src/Market.sol
   line: 504
   has: function withdrawOnBehalf(address from, uint amount, uint deadline, uint8 v, bytes32 r, bytes32 s) public
@@ -53,7 +53,7 @@ checks:
   - what
   - evidence-1
 - id: withdraw-recover
-  source: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
+  source: "0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a"
   file: src/Market.sol
   line: 507
   has: address recoveredAddress = ecrecover(
@@ -63,7 +63,7 @@ checks:
   - evidence-1
   - justification
 - id: withdraw-from
-  source: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
+  source: "0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a"
   file: src/Market.sol
   lines:
   - 530
@@ -76,7 +76,7 @@ checks:
   - evidence-1
   - justification
 - id: pay-caller
-  source: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
+  source: "0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a"
   file: src/Market.sol
   line: 473
   has: escrow.pay(to, amount);
@@ -85,7 +85,7 @@ checks:
   - what
   - evidence-1
 - id: borrow-fn
-  source: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
+  source: "0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a"
   file: src/Market.sol
   lines:
   - 456
@@ -98,7 +98,7 @@ checks:
   - evidence-2
   - justification
 - id: borrow-recover
-  source: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
+  source: "0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a"
   file: src/Market.sol
   line: 433
   has: address recoveredAddress = ecrecover(
@@ -107,7 +107,7 @@ checks:
   - what
   - evidence-2
 - id: dola-to-caller
-  source: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
+  source: "0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a"
   file: src/Market.sol
   line: 407
   has: dola.transfer(to, amount);
@@ -214,7 +214,7 @@ checks:
   - what
   - notes
 - id: withdraw-max
-  source: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
+  source: "0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a"
   file: src/Market.sol
   lines:
   - 571
@@ -245,7 +245,7 @@ checks:
   for:
   - notes
 - id: limit-guard
-  source: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
+  source: "0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a"
   file: src/Market.sol
   line: 470
   has: require(limit >= amount, "Insufficient withdrawal limit");
@@ -253,7 +253,7 @@ checks:
   for:
   - notes
 - id: deficit-guard
-  source: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
+  source: "0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a"
   file: src/Market.sol
   line: 471
   has: require(dbr.deficitOf(from) == 0
@@ -261,7 +261,7 @@ checks:
   for:
   - notes
 - id: pause-guard
-  source: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
+  source: "0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a"
   file: src/Market.sol
   line: 398
   has: require(!borrowPaused, "Borrowing is paused");
@@ -277,7 +277,7 @@ checks:
   - evidence-3
   - notes
 - id: pause-who
-  source: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
+  source: "0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a"
   file: src/Market.sol
   line: 222
   has: require(msg.sender == pauseGuardian || msg.sender == gov
@@ -286,7 +286,7 @@ checks:
   - notes
   - action
 - id: unpause-who
-  source: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
+  source: "0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a"
   file: src/Market.sol
   line: 224
   has: require(msg.sender == gov, "Only governance can unpause");
@@ -370,7 +370,7 @@ checks:
   - action
   - justification
 - id: deposit-escrow
-  source: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
+  source: "0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a"
   file: src/Market.sol
   line: 288
   has: collateral.transferFrom(msg.sender, address(escrow), amount);
@@ -378,7 +378,7 @@ checks:
   for:
   - notes
 - id: value-fn
-  source: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
+  source: "0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a"
   file: src/Market.sol
   line: 323
   has: return collateralBalance * oracle.viewPrice(address(collateral), collateralFactorBps) / 1 ether;
@@ -386,7 +386,7 @@ checks:
   for:
   - notes
 - id: escrow-impl-fixed
-  source: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
+  source: "0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a"
   file: src/Market.sol
   line: 37
   has: address public immutable escrowImplementation;
@@ -423,7 +423,7 @@ checks:
   for:
   - notes
 - id: escrow-create
-  source: '0xf706289d0324a5e86c33ce54689a6f34cfd4b11f'
+  source: "0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a"
   file: src/Market.sol
   line: 242
   has: instance := create2(0, ptr, 0x37, user)
@@ -445,6 +445,24 @@ checks:
   says: the governor counts votes signed with an ECDSA key
   for:
   - notes
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000f706289d0324a5e86c33ce54689a6f34cfd4b11f00000000000000000000000000000000000000000000000000000000000004c70000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000051f0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000075e000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000014c9000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000015d00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000163f00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001fee000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000020f500000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002324000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000026200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000293800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002a8c00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002e2500000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002f79000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000035f3000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000036d0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000037d70000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000386f0000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xa8fe046b33d6b0310098db0e575620e9a2d8029ec7886350a52dbd0c17a285ff"
+  says: "this contract's code, its 18 immutable words zeroed, hashes to this"
+  for: [action, evidence-1, evidence-2, justification, notes, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000b907dcc926b5991a149d04cb7c0a4a25dc2d8f9a00000000000000000000000000000000000000000000000000000000000004c70000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000051f0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000075e000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000014c9000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000015d00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000163f00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001fee000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000020f500000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002324000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000026200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000293800000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002a8c00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002e2500000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002f79000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000035f3000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000036d0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000037d70000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000386f0000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0xa8fe046b33d6b0310098db0e575620e9a2d8029ec7886350a52dbd0c17a285ff"
+  says: "so does the code of the contract the source lines are read at: the same code but for that"
+  for: [action, evidence-1, evidence-2, justification, notes, what]
 sources:
 - who: parithosh:01a25a43-beea
   date: 2026-12-17
@@ -463,6 +481,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawOnBehalf/borrowOnBehalf check ecrecover == from only (no ERC-1271, no code check); market and escrow implementation not upgradeable; borrowing paused; market nonce 1 so no escrow was created and value is 0."
   claims: "a17499e7aa9028f0b24e2ae5add2e708103dec011ec361c59b3a56ca21c1b1e4"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HIGH holds: contract.code is bytecode, Etherscan shows only a Similar Match, and the runtime code matches the verified twin once the 18 immutable words are zeroed."
+  claims: "3d978af0c2fc5361dc47cb778d15884267baa8552d6abdb91884fc29e7a4c8bd"
 related: []
 ---
 
@@ -472,8 +496,8 @@ This market keeps each borrower's collateral in its own escrow. withdrawOnBehalf
 
 ## Evidence
 
-- [withdrawOnBehalf](https://etherscan.io/address/0xf706289d0324a5e86c33ce54689a6f34cfd4b11f#code) accepts the call when ecrecover returns the named user, then pays that user's collateral from its escrow to the caller.
-- [borrowOnBehalf](https://etherscan.io/address/0xf706289d0324a5e86c33ce54689a6f34cfd4b11f#code) books the debt to the named user and sends the market's DOLA to the caller.
+- [withdrawOnBehalf](https://etherscan.io/address/0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a#code) accepts the call when ecrecover returns the named user, then pays that user's collateral from its escrow to the caller.
+- [borrowOnBehalf](https://etherscan.io/address/0xb907dcc926b5991a149d04cb7c0a4a25dc2d8f9a#code) books the debt to the named user and sends the market's DOLA to the caller.
 - Borrowing is paused in [this market](https://etherscan.io/address/0xf706289d0324a5e86c33ce54689a6f34cfd4b11f), but a withdrawal signed by a test key still goes through at block 26,640,000.
 
 ## Reviewer notes
@@ -484,20 +508,18 @@ withdrawOnBehalf (src/Market.sol, line 504) hashes an EIP-712 message over the c
 
 ### Checks
 
-- eth_getCode at block 26,640,000: 15,387 bytes
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- Etherscan shows source for 0xf706289d only as a Similar Match of 0xb907dcc9: the same code but for immutable words (`same-code`), so the source lines are read there.
+- not a proxy: no DELEGATECALL opcode, no upgrade selector
 - Signed calls at the block: a withdrawal signed by a fresh test key for its own address goes through when that address's predicted escrow is given stub code; the same signature for another user reverts with INVALID_SIGNER; a signed borrow passes the signature and reverts with "Borrowing is paused".
 - Live or closed: signed withdrawals have no pause guard, but no escrow exists (no-escrows), so there is nothing to pay; signed borrows are closed while borrowPaused is set, which governance can clear through pauseBorrows(false).
 - Governance is the timelock 0x926df14a23be491164dcf93f4c468a50ef659d5b with a delay of 172,800 seconds; the pause guardian 0xe3ed95e130ad9e15643f5a5f232a3dae980784cd can pause borrowing, governance alone unpauses. The market has no upgrade function.
 - Holdings at the block: the market holds 0 DOLA to lend and books 0 DOLA of debt; borrowers' PT-USDe-27NOV2025 collateral (0x62c6e813b9589c3631ba0cdb013acdb8544038b7) sits in their escrows, not at this address.
-
 - Escrows: the market's nonce is 1 (no-escrows), so no escrow was ever created by its create2 path (escrow-create) and the value is 0.
 - The escrow implementation 0xc060…010f is immutable here and has no upgrade function, so nobody can change the check or move existing escrows.
 - The governor behind the timelock counts ECDSA-signed votes, so the borrow pause rests on pre-quantum keys and is not counted on.
 
 ### History
 
-- 2026-12-17: scaffolded by tools/new_finding.py at block 26640000.
-- 2026-12-17: judgment written for #3208.
 - 2026-12-17: re-rated MEDIUM to HIGH for #3240 (step 2): nobody can change the verification or route existing escrows, and borrowers' own collateral stays forgeable after they migrate. value.basis set to escrow.
 - 2026-12-17: second reading for #3257 (DeepSeek): corrected.
+- 2026-12-27: source facts corrected (#5760).

@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signer is in the code and checked only in validatePaymasterUserOp, which takes calls from the entry point alone; a changed signature gives the failure flag, and the owner can withdraw the deposit."
   claims: "e266b69f9a57f782e7e24f6f9f8a6f6e6bb3c634a00f21b0236362b381ad5c3b"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer 0x9c695d25 is a constant in the runtime code (signer-embedded ok; getter unchanged with storage emptied), no setter; the owner only withdraws the deposit; unfixed no-vouch stands."
+  claims: "14558c3c544edacf4ea58d7dfa988f6380b17361e58187b8fe2b2ecf8fde00ed"
 related: []
 unfixed: no-vouch
 checks:
@@ -142,6 +148,12 @@ checks:
   - justification
   - action
   - notes
+- id: signer-embedded
+  bytecode: '0xb128edf40d8279dcf2fb16c996f7b2753db63bd8'
+  has: 9c695d25496fd38f1652f831e386db37098d532b
+  says: the signer key is written into the runtime code, so no storage write replaces it
+  for:
+  - notes
 ---
 
 ## What happens
@@ -180,5 +192,6 @@ validatePaymasterUserOp (0x52b7512c) runs only for the entry point v0.7 ("Sender
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: set aside earlier as a wallet whose signer sends its own transaction; re-read: the signer's signature
+- 2026-12-27: sorted under the #5704 ruling (AGENTS.md 2026-12-23, ruling 1): the key is fixed in code and no direct call replaces it, so unfixed no-vouch stands.
   is checked only in the paymaster's validation, for operations that any bundler submits.
 - 2026-12-23: #4797: confirmed by another agent; a wrong recovered address gives the failure flag, and the signer is in the code.

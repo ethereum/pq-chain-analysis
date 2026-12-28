@@ -3,8 +3,8 @@ id: contract-06291eee-signer-quorum
 format: 2
 title: "PulseChain bridge pool would pay out on two of three ECDSA keys"
 status: confirmed
-severity: LOW
-justification: "The pool is paused, so no payout passes; the owner could unpause it, and two signer keys would then decide."
+severity: MEDIUM
+justification: "Two forged keys empty the pool once it is unpaused; 103 payout requests aren't marked paid, so users may be waiting."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-loss
 action: "Leave this pool closed and use one that checks post-quantum signatures."
 evidence_level: bytecode
 checks:
@@ -201,6 +201,24 @@ checks:
   for:
   - notes
   - justification
+- id: "paid-id"
+  call: "0x06291eee038e94e8dec2b3bfb6e030c0b5615506"
+  data: "0x4ff66ca8fbb876c82e6912abed779ff83dc7b5b9dc80778887dfd1dc1b1c30a33b4788ee"
+  from: "0x1111111111111111111111111111111111111111"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "a request the pool paid is marked as used"
+  for: [notes]
+- id: "unpaid-id"
+  call: "0x06291eee038e94e8dec2b3bfb6e030c0b5615506"
+  data: "0x4ff66ca857ac867d6fba135f394c23f1c345c6420bb946755647f15f3675e079eb6ede82"
+  from: "0x1111111111111111111111111111111111111111"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the largest open request, for 8,000.22 USDC, is not marked as used"
+  for: [justification, notes]
+- id: "waiting-read"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f0baaad0dbed19e4e348d6274daa06848970e996/closed-paths/README.md"
+  says: "the record of the count: 7,041 requests, 103 of them not marked as paid"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -213,6 +231,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode read: payout reverts while paused, paused at the block, owner key can unpause; 2-of-3 signer keys. LOW per step 1."
   claims: "869459dfc7ad0908de31a15ad176fa41845df0574d56aaded1c80883d7272e93"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open: unpaid-id and the cited count show requests not marked paid, so condition 3 fails; the owner only changes ECDSA signers, so the fix is a new pool."
+  claims: "e820ebf59fc12eeb3be68e351a0cf3d5eb7d6a2778367b98e663d9d81b9bbf4d"
 related:
 - contract-06291eee-rotate-signer-before-migrating
 ---
@@ -230,7 +254,7 @@ This bridge pool pays out when a relayer brings ECDSA signatures from two of its
 
 ### Mechanism
 
-Unverified; read from bytecode, decompiler as a lead. 0x7ae07c7f (pc 0x1597) requires the caller's relayer flag (mapping slot 10, pc 0x1605), reverts with EnforcedPause while slot 16's flag is set (pc 0x1621), then builds a digest and calls the signature routine (pc 0x2b4f -> 0x0c68 -> 0x31d1). The routine walks the 65-byte signatures, recovers each by STATICCALL to address 1 with all remaining gas (pc 0x3275), reverts with InvalidSignature (0x8baa579f) when the result is zero (pc 0x3318), skips addresses without the signer flag (mapping slot 8, pc 0x328d) and counts distinct signers. Rated LOW (exposure rubric, step 1): the payout reverts while the pool is paused, so nothing can be taken at the block; only the owner, a live key account, can unpause it.
+Unverified; read from bytecode, decompiler as a lead. 0x7ae07c7f (pc 0x1597) requires the caller's relayer flag (mapping slot 10, pc 0x1605), reverts with EnforcedPause while slot 16's flag is set (pc 0x1621), then builds a digest and calls the signature routine (pc 0x2b4f -> 0x0c68 -> 0x31d1). The routine walks the 65-byte signatures, recovers each by STATICCALL to address 1 with all remaining gas (pc 0x3275), reverts with InvalidSignature (0x8baa579f) when the result is zero (pc 0x3318), skips addresses without the signer flag (mapping slot 8, pc 0x328d) and counts distinct signers. Rated MEDIUM (exposure rubric, step 3) as if it were open (the census on #5908): of the 7,041 requests to be paid here that PulseChain's pool logged, 103 from 31 accounts, for 100,395 USDC, are not marked as paid in this pool at the block. Whether they were paid or refunded elsewhere is not known; a record that all were would make it LOW. The owner can only change ECDSA signers; the fix is a new pool that checks a post-quantum signature.
 
 ### Checks
 
@@ -248,3 +272,4 @@ Unverified; read from bytecode, decompiler as a lead. 0x7ae07c7f (pc 0x1597) req
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
 - 2026-12-24: confirmed by a second reader: the pause flag, the signers, the threshold, the relayer, the balances and the owner read at the block; re-rated MEDIUM to LOW (exposure rubric, step 1): the pool is paused, so nothing can be taken at the block; impact set to liveness.
+- 2026-12-28: LOW to MEDIUM for #5908 (the census ruling on closed paths, 2026-12-28): payout requests are not marked as paid.

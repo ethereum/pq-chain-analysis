@@ -105,6 +105,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Confirmed as the checker of another model family (Zhipu GLM vs Claude finder). Every check re-ran ok on the archive node at block 26588000: the unshield path pays on the BN254 Groth16 verifier, the key is fixed in immutable code, and there is no proxy, admin or upgrade path. Severity CRITICAL matches the confirmed peers of this shape (fixed-key verifier, pooled funds, only a new deployment fixes it)."
   claims: "09c47b97468e5021698f85f924fae56adb5873b4c60468f5fc2a591e6d15388e"
+- who: "siriusthemaster:reader-5441, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: all 9 checks pass; unshield pays only if the immutable Groth16 verifier accepts a BN254 pairing proof."
+  claims: "09c47b97468e5021698f85f924fae56adb5873b4c60468f5fc2a591e6d15388e"
 related: []
 ---
 

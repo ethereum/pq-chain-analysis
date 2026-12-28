@@ -2,7 +2,7 @@
 id: wbtcoftadapter-a55688c2-dvn-escrow
 format: 2
 title: WBTC lockbox adapter releases its escrow on forgeable DVN signatures
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Forged DVN signatures release the escrow; the delegate can switch DVNs once post-quantum ones exist.
 category: quantum-exposure
@@ -242,13 +242,11 @@ sources:
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-13
+- who: "parithosh:01a257b2-5f1e"
+  date: 2026-12-09
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Live escrow release on 3 required ECDSA DVNs: peer set for 30325, own receive lib 0xc02ab410, getConfig 3 required/0 optional, 1.32 WBTC held, OFTReceived at 26,548,688"
-  claims: "6f0006ae46facb7321ae0fc7e4c35ebb9eea2285d3d3b4ec40adc5e3aaa104bb"
+  verdict: reported
+reviews: []
 related:
 - dvn-06559ee3-dvn-ecdsa-signers
 - dvn-38027580-dvn-ecdsa-signers
@@ -288,3 +286,4 @@ An OFT adapter locks on send and pays out of its balance in _credit, called from
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment written for issue #2291; proposed MEDIUM.
 - 2026-12-13: checked by a second reader for #2331: every guard on the release path read at the block, path live; MEDIUM kept (step 2: the delegate Safe switches DVNs only after their operators ship post-quantum ones).
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #404 named the contract as a lead before this card was filed (#5918).

@@ -3,8 +3,8 @@ id: stealthnameresolver-9556d898-signer-key
 format: 2
 title: "Stealth name resolver accepts answers on a listed key's forgeable signature"
 status: confirmed
-severity: LOW
-justification: "A forged answer moves nothing here; the owner can replace the key by a direct call."
+severity: MEDIUM
+justification: "A false answer sends a name's payments to an attacker; no function here can bring a post-quantum check."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: "Deploy a resolver that checks a post-quantum gateway signature."
+impact: funds-loss
+action: "Deploy a resolver that checks post-quantum signatures, and point no name at this one."
 evidence_level: source
 checks:
 - id: "recover"
@@ -113,13 +113,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: resolveWithProof (43-54) recovers with ECDSA, needs a registry-listed signer and an unexpired answer, and only returns data; the registry's owner sets signers"
   claims: "b390fbf9c0bd624cb7ad4213affc79edd4bcbc9578a62fbd7cc9e6a0e5c8c7e2"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,700,000; answers are ECDSA-only; no known name uses it, so MEDIUM by design (the census session's #2876 ruling, 2026-12-27)."
+  claims: "b01d39c4d38493686a5ec44f78711262c27506b35b8733faf55bd797e270dcfc"
 related:
 - stealthnameresolver-9556d898-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-This ENS resolver for private payment names accepts a gateway's answer that a listed key signed with ECDSA. A quantum attacker who derives that key can sign false answers, but must also get a wallet to fetch them instead of the gateway's.
+This ENS resolver for private payment names accepts a gateway's answer that a listed key signed with ECDSA. A quantum attacker who derives that key and gets a wallet to take a false answer sends the payment meant for the name to their own address.
 
 ## Evidence
 
@@ -130,7 +136,7 @@ This ENS resolver for private payment names accepts a gateway's answer that a li
 
 ### Mechanism
 
-resolve reverts with OffchainLookup; the client fetches from the gateway and calls resolveWithProof (StealthNameResolver.sol 43-54), which recovers the signer with ECDSA, checks the expiry and requires a key its registry lists. The registry owner adds and removes keys. Rated LOW (exposure rubric): an auxiliary check through which nothing the contract holds can be taken.
+resolve reverts with OffchainLookup; the client fetches from the gateway and calls resolveWithProof (StealthNameResolver.sol 43-54), which recovers the signer with ECDSA, checks the expiry and requires a key its registry lists. The registry owner adds and removes keys. Rated MEDIUM (exposure rubric): the registry's owner can list other signers, but every answer is recovered as plain ECDSA, so no function here brings a post-quantum check. The fix is a new resolver. No name we know of uses it at the block (the registry's NewResolver logs in blocks 9,380,000 to 26,700,000, Xatu), so it is rated by design: the fix belongs to whoever points a name at it. Not shown on chain: the attacker must deliver the false answer to the wallet that asks.
 
 ### Checks
 
@@ -147,3 +153,4 @@ resolve reverts with OffchainLookup; the client fetches from the gateway and cal
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: read again for #5237 (skylenet): LOW stands. Dropped a holdings sentence no balance check backed.
+- 2026-12-27: LOW to MEDIUM for #2876 (the owner's census session, 2026-12-27: the fix is each name's owner choosing a new resolver, counted per resolver); impact funds-loss, as the payment follows the answer.

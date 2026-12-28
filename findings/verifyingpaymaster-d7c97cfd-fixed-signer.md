@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: VerifyingPaymaster.sol:83 compares the recovery with verifyingSigner, an immutable set only in the constructor (:25, :32); the signer has no code and checks re-ran on the node"
   claims: "94842d59bb261669ada0b320fe5d4ae8aec9b0601b17a4b5df3e55e0ce0fd00d"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: no-vouch holds: verifyingSigner is an immutable; owner-read plus three absent setter selectors and the owner's reverting setter call show no direct call replaces it"
+  claims: "c0ee2c23f6d13c48f953f2ab67944dd892ff83dd4fd07aa83825f1763a1de97e"
 related: []
 unfixed: no-vouch
 checks:
@@ -125,6 +131,42 @@ checks:
   for:
   - what
   - justification
+- id: owner-read
+  call: '0xd7c97cfdc5268fcc19cb4e92309275ff4a1ece96'
+  fn: owner()(address)
+  is: '0x51eb756d37cb6aa68d2c38ef1687d6bf9c863b5d'
+  says: the owner of the paymaster at the block
+  for:
+  - notes
+- id: no-setter-verifying-signer
+  selector: '0xd7c97cfdc5268fcc19cb4e92309275ff4a1ece96'
+  fn: setVerifyingSigner(address)
+  absent: true
+  says: the runtime code has no setVerifyingSigner selector
+  for:
+  - notes
+- id: no-setter-verifier
+  selector: '0xd7c97cfdc5268fcc19cb4e92309275ff4a1ece96'
+  fn: setVerifier(address)
+  absent: true
+  says: the runtime code has no setVerifier selector
+  for:
+  - notes
+- id: no-setter-signer
+  selector: '0xd7c97cfdc5268fcc19cb4e92309275ff4a1ece96'
+  fn: setSigner(address)
+  absent: true
+  says: the runtime code has no setSigner selector
+  for:
+  - notes
+- id: signer-setter-refused
+  call: '0xd7c97cfdc5268fcc19cb4e92309275ff4a1ece96'
+  data: '0xf5cba98c000000000000000000000000000000000000000000000000000000000000dead'
+  from: '0x51eb756d37cb6aa68d2c38ef1687d6bf9c863b5d'
+  reverts: true
+  says: even the owner's direct call to a signer setter reverts, no such function
+  for:
+  - notes
 ---
 
 ## What happens
@@ -158,3 +200,4 @@ _validatePaymasterUserOp (contracts/samples/VerifyingPaymaster.sol) recovers the
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26716700.
 - 2026-12-26: #5644: found by reading the validation calls of blocks 26,660,000 to 26,716,700; judged and executed.
 - 2026-12-27: #5704: confirmed by a second reader.
+- 2026-12-27: #5744: stays unfixed: no-vouch under the 2026-12-27 ruling (#5704): the signer is immutable and no direct call replaces it.

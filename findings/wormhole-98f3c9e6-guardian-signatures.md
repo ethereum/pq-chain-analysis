@@ -3,9 +3,8 @@ id: wormhole-98f3c9e6-guardian-signatures
 format: 2
 title: A quantum attacker with 13 guardian keys can forge Wormhole messages
 status: confirmed
-severity: MEDIUM
-justification: Forged guardian keys fake every message, upgrades included; the fix is a governance upgrade the guardians
-  sign.
+severity: HIGH
+justification: "Forged guardian keys fake every message, upgrades included; only 13 of the 19 guardians can sign the fix."
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
@@ -158,6 +157,15 @@ checks:
   for:
   - what
   - whose
+- id: "fix-quorum"
+  call: "0x98f3c9e6e3face36baad05fe09d375ef1464288b"
+  fn: "quorum(uint256)(uint256)"
+  args: ["19"]
+  is: "13"
+  says: "any message that changes the check needs 13 of the 19 guardians"
+  for:
+  - justification
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -194,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the token bridge holds 48,661 WETH, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "990e80be28127de18c677df158ba998f6362140aa037a950008019785b3685b4"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 12 checks re-ran ok at block 26,438,999: parseAndVerifyVM needs quorum 13 of 19 guardian ECDSA signatures; upgrades and guardian-set changes run only on governance VAAs the current set signs."
+  claims: "ed8ed44492b93483002870ac11984f5bd852e03c6be154013e12bf751ce57804"
 related: []
 ---
 
@@ -211,7 +225,7 @@ Wormhole's core bridge accepts a message when 13 of its 19 guardians sign it wit
 
 ### Mechanism
 
-Proxy 0x98f3c9e6 (EIP-1967) runs implementation 0x3c3d457f. parseAndVerifyVM -> verifyVM (Messages.sol 28-66) loads the guardian set named by the VAA, rejects an expired non-current set, requires quorum(n) = 2n/3+1 signatures (line 175; 13 of 19), then verifySignatures (74-100) requires ecrecover(hash, v, r, s) == guardianSet.keys[index] for every signature, indices strictly ascending. There is no other way to validate a VAA. Governance (Governance.sol) acts on VAAs that pass verifyVM, are signed by the current set (line 198) and come from governance chain 1, contract 0x04: submitContractUpgrade (27-49) swaps the implementation, submitNewGuardianSet (79-112) installs a new key set. So 13 recovered guardian keys forge both transfer messages consumed by integrators (the token bridge 0x3ee18b22 has wormhole() = this proxy) and the governance messages that would fix it. Current set index 7, 19 keys, all without code at the block; sets 0-6 have expiration times before the block timestamp (1794969479).
+Proxy 0x98f3c9e6 (EIP-1967) runs implementation 0x3c3d457f. parseAndVerifyVM -> verifyVM (Messages.sol 28-66) loads the guardian set named by the VAA, rejects an expired non-current set, requires quorum(n) = 2n/3+1 signatures (line 175; 13 of 19), then verifySignatures (74-100) requires ecrecover(hash, v, r, s) == guardianSet.keys[index] for every signature, indices strictly ascending. There is no other way to validate a VAA. Governance (Governance.sol) acts on VAAs that pass verifyVM, are signed by the current set (line 198) and come from governance chain 1, contract 0x04: submitContractUpgrade (27-49) swaps the implementation, submitNewGuardianSet (79-112) installs a new key set. So 13 recovered guardian keys forge both transfer messages consumed by integrators (the token bridge 0x3ee18b22 has wormhole() = this proxy) and the governance messages that would fix it. Rated HIGH (step 3; the owner's census session, 2026-12-26): only a message signed by 13 of the 19 independent guardians can fix it, and more than ten is many. Current set index 7, 19 keys, all without code at the block; sets 0-6 have expiration times before the block timestamp (1794969479).
 
 ### Checks
 
@@ -228,3 +242,4 @@ Proxy 0x98f3c9e6 (EIP-1967) runs implementation 0x3c3d457f. parseAndVerifyVM -> 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-26: MEDIUM to HIGH (the owner's census session, 2026-12-26): only 13 of the 19 guardians together can sign the fix.

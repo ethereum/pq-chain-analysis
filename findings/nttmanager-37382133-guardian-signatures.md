@@ -12,10 +12,10 @@ as_of: 2026-12-09
 block: 26590000
 contract:
   address: "0x373821335a7ff64d9768aeda7c47a25db7ac0221"
-  name: "NttManager"
+  name:
   project: maiv
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x373821335a7ff64d9768aeda7c47a25db7ac0221#code
   proxy_of: "0x7b2781380730dc59d92969ee28710987446a7950"
   copies: 1
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: Add a post-quantum transceiver and raise the threshold, once one exists, or move Wormhole to post-quantum guardian keys.
-evidence_level: source
+evidence_level: bytecode
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -94,7 +94,7 @@ checks:
   for:
   - what
 - id: approved
-  source: '0x7b2781380730dc59d92969ee28710987446a7950'
+  source: "0x28103bece9019b14d317ab166ddaa19daccb0f60"
   file: ManagerBase.sol
   line: 165
   has: if (!isMessageApproved(digest)) {
@@ -102,7 +102,7 @@ checks:
   for:
   - what
 - id: unlock
-  source: '0x7b2781380730dc59d92969ee28710987446a7950'
+  source: "0x28103bece9019b14d317ab166ddaa19daccb0f60"
   file: NttManager.sol
   line: 634
   has: IERC20(token).safeTransfer(recipient, untrimmedAmount);
@@ -111,7 +111,7 @@ checks:
   - what
   - evidence-1
 - id: upgrade
-  source: '0x7b2781380730dc59d92969ee28710987446a7950'
+  source: "0x28103bece9019b14d317ab166ddaa19daccb0f60"
   file: ManagerBase.sol
   lines: [323, 326]
   has: function upgrade( address newImplementation ) external onlyOwner {
@@ -226,7 +226,7 @@ checks:
   - what
   - evidence-2
 - id: set-transceiver
-  source: '0x7b2781380730dc59d92969ee28710987446a7950'
+  source: "0x28103bece9019b14d317ab166ddaa19daccb0f60"
   file: ManagerBase.sol
   lines: [353, 356]
   has: function setTransceiver( address transceiver ) external onlyOwner {
@@ -241,6 +241,24 @@ checks:
   says: the token's verified source names MAIV
   for:
   - project
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000007b2781380730dc59d92969ee28710987446a7950000000000000000000000000000000000000000000000000000000000000028d0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000050f0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000055b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001c1d0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000284400000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002f0e000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000039bf00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000003af600000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000003d3f00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000003ff5000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000043d20000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x639c3ed1d334d592c8f53b341a490d854e5a9d2c965cacc5c07ea29af147e1df"
+  says: "this contract's code, its 11 immutable words zeroed, hashes to this"
+  for: [action, admin, evidence-1, notes, upgradeable, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x00000000000000000000000028103bece9019b14d317ab166ddaa19daccb0f60000000000000000000000000000000000000000000000000000000000000028d0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000050f0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000055b00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001c1d0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000284400000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000002f0e000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000039bf00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000003af600000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000003d3f00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000003ff5000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000043d20000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x639c3ed1d334d592c8f53b341a490d854e5a9d2c965cacc5c07ea29af147e1df"
+  says: "so does the code of the contract the source lines are read at: the same code but for that"
+  for: [action, admin, evidence-1, notes, upgradeable, what]
 related:
 - wormhole-98f3c9e6-guardian-signatures
 reviews:
@@ -250,6 +268,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: locking mode safeTransfers from the manager balance once one Wormhole transceiver approves, and the core bridge takes 13 of 19 ecrecover signatures; the owner can upgrade, so MEDIUM fits."
   claims: "32ea7306721913ee8fb5b449cc32a9f78097f37ee11b36fba756bb678a8d1d60"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: In locking mode with threshold 1 and one Wormhole transceiver, a message 13 of 19 guardians sign pays from the manager's 248.3M MAIV (NttManager.sol:634, Messages.sol:93)"
+  claims: "3fe91fd67e354ebf97be2e2ac70dbd0369ddcdfcbd39c8fa27aa1b940daf4960"
 ---
 
 ## What happens
@@ -258,7 +282,7 @@ This Wormhole NTT manager holds MAIV users locked to bridge to other chains and 
 
 ## Evidence
 
-- The [manager](https://etherscan.io/address/0x373821335a7ff64d9768aeda7c47a25db7ac0221#code) holds about 248.3 million MAIV, some 2.5% of the [supply](https://etherscan.io/address/0x39903a1a6f289a67e0de94096915c4ccd506ab2a#code), and [pays](https://etherscan.io/address/0x7b2781380730dc59d92969ee28710987446a7950#code) a verified message from its own balance.
+- The [manager](https://etherscan.io/address/0x373821335a7ff64d9768aeda7c47a25db7ac0221#code) holds about 248.3 million MAIV, some 2.5% of the [supply](https://etherscan.io/address/0x39903a1a6f289a67e0de94096915c4ccd506ab2a#code), and [pays](https://etherscan.io/address/0x28103bece9019b14d317ab166ddaa19daccb0f60#code) a verified message from its own balance.
 - Its [transceiver](https://etherscan.io/address/0x6b79cf00f45ee7e2ca0ad616b515118055969821#code) accepts a message only after the [core bridge](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) recovers 13 of 19 guardian signatures with ecrecover.
 
 ## Reviewer notes
@@ -269,8 +293,10 @@ MAIV holders call `transfer` on the manager, which locks the token. On the way b
 
 ### Checks
 
+- Etherscan shows source for 0x7b2781380730dc59d92969ee28710987446a7950 only as a Similar Match of 0x28103bece9019b14d317ab166ddaa19daccb0f60, which is verified. The two codes are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
 Read all state at block 26,590,000 with one eth_call per check. getMode() 0 (locking), token() MAIV (the proxy the verified MaivToken backs; MAIV's gitbook bridging guide names this token address), symbol MAIV, balanceOf 248283702023649310000000000, totalSupply 10000000000000000000000000000 (about 2.5% of supply held; unpriced), getThreshold() 1, getTransceivers() the one Wormhole transceiver, isPaused false. The transceiver's wormhole() is the core bridge and nttManager() points back; the core bridge's implementation storage is 0x3c3d457f, whose Messages.sol recovers each signature with ecrecover; guardian set 7 is current, holds 19 keys, and quorum(19) is 13. The manager's owner is 0x2e7510be, and ManagerBase.sol lets the owner upgrade and add transceivers. Project: the token's verified source names MAIV; MAIV's docs describe bridging USDMAIV from Base. Rated MEDIUM like the other NTT managers: the owner's setting is the fix, but it needs a post-quantum verifier that does not exist yet.
 
 ### History
 
 - 2026-12-11: filed by parithosh:01a25f3a-cd7a from the Wormhole NTT pass of the discover task (#1891).
+- 2026-12-27: code facts corrected (#5760): the implementation has no verified source of its own. Nothing else changes.

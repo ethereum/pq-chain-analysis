@@ -13,9 +13,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xd71ddc9956781bf07dbfb9fca891f971dbe9868a'
-  name: DualVerifier
+  name:
   project: zksync
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xd71ddc9956781bf07dbfb9fca891f971dbe9868a#code
   copies: 1
   upgradeable: 'no'
@@ -27,10 +27,10 @@ activity:
   txs_90d: 0
 impact: funds-loss
 action: Repoint chains to a post-quantum (STARK/FRI) verifier through a ZKsync protocol upgrade.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: src-route
-  source: '0xd71ddc9956781bf07dbfb9fca891f971dbe9868a'
+  source: "0x53f5de9de3b2da90633a2c74beb3b9912cdd1579"
   file: contracts/state-transition/verifiers/DualVerifier.sol
   has: uint256 verifierType = _proof[0];
   line: 51
@@ -39,7 +39,7 @@ checks:
   - evidence-1
   - what
 - id: src-fflonk
-  source: '0xd71ddc9956781bf07dbfb9fca891f971dbe9868a'
+  source: "0x53f5de9de3b2da90633a2c74beb3b9912cdd1579"
   file: contracts/state-transition/verifiers/DualVerifier.sol
   has: return FFLONK_VERIFIER.verify(_publicInputs, _extractProof(_proof));
   line: 53
@@ -49,7 +49,7 @@ checks:
   - justification
   - what
 - id: src-plonk
-  source: '0xd71ddc9956781bf07dbfb9fca891f971dbe9868a'
+  source: "0x53f5de9de3b2da90633a2c74beb3b9912cdd1579"
   file: contracts/state-transition/verifiers/DualVerifier.sol
   has: return PLONK_VERIFIER.verify(_publicInputs, _extractProof(_proof));
   line: 55
@@ -59,7 +59,7 @@ checks:
   - justification
   - what
 - id: src-immut
-  source: '0xd71ddc9956781bf07dbfb9fca891f971dbe9868a'
+  source: "0x53f5de9de3b2da90633a2c74beb3b9912cdd1579"
   file: contracts/state-transition/verifiers/DualVerifier.sol
   has: IVerifierV2 public immutable FFLONK_VERIFIER;
   line: 18
@@ -238,6 +238,24 @@ checks:
   says: Pinned ETH / USD round; positive answer and at most two days old, as new_finding.Value requires.
   for:
   - notes
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000d71ddc9956781bf07dbfb9fca891f971dbe9868a000000000000000000000000000000000000000000000000000000000000006d000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000be0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000012f0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000021e000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000002d30000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000035b000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000003f60000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x01f944ad97533e11fdd7e7771e6a1ab782cd2fbf59b2ed09ee5099bcaa926717"
+  says: "this contract's code, its 7 immutable words zeroed, hashes to this"
+  for: [action, evidence-1, evidence-2, evidence-3, justification, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x00000000000000000000000053f5de9de3b2da90633a2c74beb3b9912cdd1579000000000000000000000000000000000000000000000000000000000000006d000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000be0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000012f0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000021e000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000002d30000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000035b000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000003f60000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x01f944ad97533e11fdd7e7771e6a1ab782cd2fbf59b2ed09ee5099bcaa926717"
+  says: "so does the code of the contract the source lines are read at: the same code but for that"
+  for: [action, evidence-1, evidence-2, evidence-3, justification, what]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -264,6 +282,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: A withdrawal from a chain is paid by the vault and charged to that chain's balance., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "0eccffa17517b9465afd3080ff76ac9c07db1ad0df87a8f70c09ee5e8b6c4df5"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "d555992eca137e00b6a0fd1b86197802ed262072b962299d6d912d34c6da128a"
 related: []
 ---
 
@@ -273,9 +297,9 @@ This DualVerifier routes ZK Stack batch proofs to a fixed FFLONK or PLONK verifi
 
 ## Evidence
 
-- [verify](https://etherscan.io/address/0xd71ddc9956781bf07dbfb9fca891f971dbe9868a#code) reads _proof[0] to pick the verifier type.
-- [verify](https://etherscan.io/address/0xd71ddc9956781bf07dbfb9fca891f971dbe9868a#code) returns FFLONK_VERIFIER.verify for type 0.
-- [verify](https://etherscan.io/address/0xd71ddc9956781bf07dbfb9fca891f971dbe9868a#code) returns PLONK_VERIFIER.verify for type 1; both legs are immutable.
+- [verify](https://etherscan.io/address/0x53f5de9de3b2da90633a2c74beb3b9912cdd1579#code) reads _proof[0] to pick the verifier type.
+- [verify](https://etherscan.io/address/0x53f5de9de3b2da90633a2c74beb3b9912cdd1579#code) returns FFLONK_VERIFIER.verify for type 0.
+- [verify](https://etherscan.io/address/0x53f5de9de3b2da90633a2c74beb3b9912cdd1579#code) returns PLONK_VERIFIER.verify for type 1; both legs are immutable.
 
 ## Reviewer notes
 
@@ -285,6 +309,7 @@ ExecutorFacet of each chain's diamond calls getVerifier() and then verify(_publi
 
 ### Checks
 
+- Etherscan shows source for 0xd71ddc9956781bf07dbfb9fca891f971dbe9868a only as a Similar Match of 0x53f5de9de3b2da90633a2c74beb3b9912cdd1579 (DualVerifier), which is verified. The two codes are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Contract is not upgradeable and has no owner; the fix is repointing at the chain-type-manager level.
 - Escrow: chains 1217 and 375 return this address from getVerifier() and settle on Ethereum; vault 0xbed1eb54 charges each withdrawal to its chain's balance in tracker 0x7fd8b995 and reverts above it. Each chain counts at its own chainBalance: 2.93 ETH and no priced token, $5,294 at pinned Chainlink prices, all held by the vault. Base tokens and unpriced tokens are left out.
@@ -295,3 +320,4 @@ ExecutorFacet of each chain's diamond calls getVerifier() and then verify(_publi
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued by escrow: its chains' balances in the shared vault, $5,294.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

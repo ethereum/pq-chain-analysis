@@ -12,10 +12,10 @@ as_of: 2026-12-08
 block: 26588000
 contract:
   address: "0x13dddaf776b4ed72eafe2b2f7dd540c8b28b14d6"
-  name: "RoboraAdapter"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x13dddaf776b4ed72eafe2b2f7dd540c8b28b14d6#code
   proxy_of:
   copies: 1
@@ -111,6 +111,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node: adapter holds 75.9M GAIA; BNB config needs 4 required DVNs, 0 optional, each an ECDSA MultiSig DVN; no other card."
   claims: "d2d6b204cfd079a8746bd2666fbc36a588fce6a54b0fae3466c92462aa87a228"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
+  claims: "f14d402e2ec4bc7c2125ae18ef27db0a6330f2703384cd64cb52c2e41c4de93a"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -139,7 +145,7 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,588,000: 0x4fc553d6bb4235cb1419801b2304aaa96238d716
-- Sourcify/Blockscout for 0x13dddaf776b4ed72eafe2b2f7dd540c8b28b14d6: verified, name RoboraAdapter
+- Etherscan shows source for 0x13dddaf776b4ed72eafe2b2f7dd540c8b28b14d6 only as a Similar Match of 0xd715cc968c288740028be20685263f43ed1e4837 (RoboraAdapter), so this address has no verified source of its own.
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
 - Found from XATU traces: the endpoint called lzReceive on it, and it called GAIA.transfer in 288 transactions, blocks 25,940,000 to 26,588,000.
 - Config read for eid 30102 only; owner() is 0x4fc553d6bb4235cb1419801b2304aaa96238d716.
@@ -149,3 +155,4 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #377; proposed MEDIUM.
 - 2026-12-09: checked the named inbound pathway, its peer and every configured DVN's source and quorum; other pathways are outside this claim.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

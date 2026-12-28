@@ -4,8 +4,7 @@ format: 2
 title: Zircuit's retired Halo2 verifier accepts forgeable BN254 proofs
 status: confirmed
 severity: LOW
-justification: 'LOW: a forged proof passes the BN254 checks, but no Zircuit contract calls this verifier, so nothing
-  is released.'
+justification: "Zircuit's portal takes withdrawals from games that call no proof verifier; only its upgrade Safe can change that."
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
@@ -82,6 +81,69 @@ checks:
   says: Line 1810 calls ecAdd (0x06) to accumulate points.
   for:
   - evidence-2
+- id: game-type
+  call: "0x17bfafa932d2e23bd9b909fd5b4d2e2a27043fb1"
+  fn: "respectedGameType()(uint32)"
+  is: 1
+  says: "Zircuit's portal accepts permissioned dispute games (type 1)"
+  for: [justification, what, notes]
+- id: game-factory
+  call: "0x17bfafa932d2e23bd9b909fd5b4d2e2a27043fb1"
+  fn: "disputeGameFactory()(address)"
+  is: "0x6b9e81504e961a9cdf81a06e916720fb4c273e90"
+  says: "the portal reads games from this factory"
+  for: [justification, notes]
+- id: game-impl
+  call: "0x6b9e81504e961a9cdf81a06e916720fb4c273e90"
+  fn: "gameImpls(uint32)(address)"
+  args: ["1"]
+  is: "0xe1dffcbe4e22b813f26d2106d943c102e7cab87e"
+  says: "the factory's type 1 game"
+  for: [justification, notes]
+- id: no-type-0
+  call: "0x6b9e81504e961a9cdf81a06e916720fb4c273e90"
+  fn: "gameImpls(uint32)(address)"
+  args: ["0"]
+  is: "0x0000000000000000000000000000000000000000"
+  says: "the factory has no permissionless game"
+  for: [notes]
+- id: not-in-game
+  bytecode: "0xe1dffcbe4e22b813f26d2106d943c102e7cab87e"
+  has: "c25d093d3a3f58952252d2e763beaf2559dc9737"
+  absent: true
+  says: "that game's code does not hold this verifier's address"
+  for: [justification, what, notes]
+- id: portal-admin
+  storage: "0x17bfafa932d2e23bd9b909fd5b4d2e2a27043fb1"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x0000000000000000000000003a317fcee068868be7628efb233170df2dd5b71d"
+  says: "the portal's proxy admin"
+  for: [justification, notes]
+- id: portal-admin-owner
+  call: "0x3a317fcee068868be7628efb233170df2dd5b71d"
+  fn: "owner()(address)"
+  is: "0x4a4962275df8c60a80d3a25faec5aa7de116a746"
+  says: "its owner, who alone can upgrade the portal, is the Safe 0x4a496227"
+  for: [justification, notes]
+- id: factory-owner
+  call: "0x6b9e81504e961a9cdf81a06e916720fb4c273e90"
+  fn: "owner()(address)"
+  is: "0x4a4962275df8c60a80d3a25faec5aa7de116a746"
+  says: "the same Safe sets the factory's games"
+  for: [justification, notes]
+- id: pairing
+  source: "0x5d4f36e70ab3ccd8ca898a06c2d725b22a1d57f0"
+  file: "src/L1/VerifierV2.sol"
+  line: 2159
+  has: "eq(staticcall(gas(), 0x8, 0x4fc0, 0x180, 0x4fc0, 0x20), 1),"
+  says: "the last step is a call to the BN254 pairing precompile"
+  for: [what, notes]
+- id: not-in-oracle
+  bytecode: "0xf243bed163251380e78068d317ae10f26042b292"
+  has: "c25d093d3a3f58952252d2e763beaf2559dc9737"
+  absent: true
+  says: "the code of Zircuit's output oracle does not hold this verifier's address"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -95,7 +157,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Zircuit's portal takes withdrawals from permissioned games that name no proof verifier; only the upgrade Safe can change that; withdrawals run without this contract."
+  claims: "58cdbb85559b64e8354e3ae046ce078626d93a03d44a23ea92c7e7d84125fd1a"
 related: []
 ---
 
@@ -112,15 +180,14 @@ This contract is Zircuit's Halo2-KZG proof verifier and accepts a proof when its
 
 ### Mechanism
 
-VerifierV2 is a generated snark-verifier contract that has only a fallback. It accumulates proof and verifying-key points with ecMul (0x07, lines 1772, 1787, 1802, 1817) and ecAdd (0x06, lines 1780, 1795, 1810, 1825) staticcalls. Each result is ANDed into `success`, and a final ecPairing (0x08) call, per kev at line 2159, reverts on failure. Its former consumer, L2OutputOracle v3.0.0 `proposeL2OutputV2`, staticcalled it. That consumer was upgraded to v3.1.0 (SP1 only) and then to v1.8.0, which has no verifier. OptimismPortal2 now proves withdrawals against PermissionedDisputeGame outputs, so a forged pairing proof accepted here releases nothing. Only an upgrade by the owning Safe, which controls the ProxyAdmins, could put the verifier back on the withdrawal path.
+VerifierV2 is a generated snark-verifier contract that has only a fallback. It accumulates proof and verifying-key points with ecMul (0x07, lines 1772, 1787, 1802, 1817) and ecAdd (0x06, lines 1780, 1795, 1810, 1825) staticcalls. Each result is ANDed into `success`, and a final ecPairing (0x08) call stands at line 2159. Zircuit's portal proves withdrawals against permissioned dispute games (game-type, game-impl), whose code does not name this verifier (not-in-game); neither does the older output oracle (not-in-oracle). Only the Safe 0x4a496227 can upgrade the portal or set another game.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: Bridge escrow: secured by the PermissionedDisputeGame, not by this verifier
-- Ruled out: Staking pool: does not depend on VerifierV2
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: LOW kept under the closed-path ruling (#5908): the portal's games call no proof verifier, only the upgrade Safe can change them, and withdrawals run without this contract. Portal, game and Safe are now checked.

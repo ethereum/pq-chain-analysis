@@ -2,7 +2,7 @@
 id: dvn-f10ea2c0-dvn-signer-key
 format: 2
 title: "LayerZero verifier counted by a test token rests on one forgeable key"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "The key forges one of five approvals a token needs; its owner can switch only to other ECDSA verifiers today."
 category: quantum-exposure
@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xf10ea2c0d43bc4973cfbcc94ebafc39d1d4af118#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 11
+  family: '0x7f3322c27435e1b60bd551276e6e8b868108344fe29a8a5427057f822c203f9a'
   upgradeable: "no"
   admin:
 value:
@@ -60,13 +60,11 @@ sources:
   date: 2026-12-26
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-27
+- who: "parithosh:01a257b2-46d3"
+  date: 2026-12-25
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: One signer, quorum one: the forge pair makes a new administrator by its key alone. Only MyOFT lists it, and its owner can name only ECDSA verifiers, so MEDIUM."
-  claims: "baa21cd7c72a2211eb3a8b66ac037865c3d806c79c49ba2428f6b70692384985"
+  verdict: reported
+reviews: []
 related: []
 ---
 
@@ -104,3 +102,4 @@ Rated MEDIUM (exposure rubric, "A setting with nothing to switch to"): MyOFT's o
 - 2026-12-26: judgment written for issue #5637; proposed LOW.
 - 2026-12-27: read again for #5637; the question on the signer's public key answered in Mechanism.
 - 2026-12-27: LOW to MEDIUM: no post-quantum verifier exists to switch to (AGENTS.md, since #5481; #5634 did the same for 20 cards).
+- 2026-12-28: a candidate again, our stamp removed (#5918).
