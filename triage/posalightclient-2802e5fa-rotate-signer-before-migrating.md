@@ -1,10 +1,10 @@
 ---
 id: posalightclient-2802e5fa-rotate-signer-before-migrating
 format: 2
-title: Darwinia light client relayers must rotate keys before moving to real code
-status: confirmed
-severity: INFORMATIONAL
-justification: 'Imports and set changes stop if three relayers take real code; users can''t make a relayer vouch.'
+title: "Tokens sent from Darwinia are stuck if three bridge relayers take real code"
+status: candidate
+severity: HIGH
+justification: "If three relayers take real code, tokens on their way from Darwinia lock, unless the token bridge's owner switches."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -21,14 +21,71 @@ contract:
   upgradeable: 'no'
 value:
   usd: 0
+  whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Swap out a relayer key with swap_relayer, signed by three relayers, before that relayer's account moves
-  to real code.
+action: "Swap each relayer key with swap_relayer, signed by three relayers, before that relayer's account moves to real code."
 evidence_level: source
 checks:
+- id: reader-verifier
+  call: "0x1829ee0c5e556d50cb4c11791777afd7ff00019a"
+  fn: "LIGHT_CLIENT()(address)"
+  is: "0x2802e5fa6251b1d0be2ae57cd1e17422b5b35839"
+  says: "the message verifier reads this light client"
+  for: [what, justification, notes]
+- id: reader-lane
+  call: "0x9bd2f907b33e25126cd4e4342a75de8f8eff76bf"
+  fn: "VERIFIER()(address)"
+  is: "0x1829ee0c5e556d50cb4c11791777afd7ff00019a"
+  says: "the inbound message lane uses that verifier"
+  for: [what, justification, notes]
+- id: reader-endpoint
+  call: "0xe420ae2e32bd218f240fd52176267e669c0622a4"
+  fn: "inboundLane()(address)"
+  is: "0x9bd2f907b33e25126cd4e4342a75de8f8eff76bf"
+  says: "the message endpoint takes messages from that lane"
+  for: [what, justification, notes]
+- id: reader-bridge
+  call: "0xfbad806bdf9cec2943be281fb355da05068de925"
+  fn: "messageEndpoint()(address)"
+  is: "0xe420ae2e32bd218f240fd52176267e669c0622a4"
+  says: "the token bridge trusts that endpoint"
+  for: [what, evidence-1, justification, notes]
+- id: bridge-open
+  call: "0xfbad806bdf9cec2943be281fb355da05068de925"
+  fn: "paused()(bool)"
+  is: false
+  says: "the token bridge is not paused"
+  for: [what, justification, notes]
+- id: bridge-mints
+  source: "0x1928c29b8ecd6c877a2e6bef01bd50c72e1be0cc"
+  file: "Erc20Sub2EthMappingTokenFactory.sol"
+  line: 2437
+  has: ') public onlyMessageEndpoint whenNotPaused {'
+  says: "a transfer is paid out only when the endpoint calls"
+  for: [what, justification, notes]
+- id: bridge-switch
+  source: "0x1928c29b8ecd6c877a2e6bef01bd50c72e1be0cc"
+  file: "Erc20Sub2EthMappingTokenFactory.sol"
+  line: 2353
+  has: 'function setMessageEndpoint(address _messageEndpoint) external onlyAdmin {'
+  says: "the token bridge's admin can name another endpoint"
+  for: [what, justification, notes]
+- id: bridge-admin
+  call: "0xfbad806bdf9cec2943be281fb355da05068de925"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x9729b62c1a280a968a683045fd5bbd60b97be4a6b7b0a5b624c9bbc54d6f3b59", "0x4710573b853fdd3561cb4f60ec9394f0155d5105"]
+  is: true
+  says: "a multisig holds that admin role"
+  for: [what, justification, notes]
+- id: bridge-admin-owners
+  call: "0x4710573b853fdd3561cb4f60ec9394f0155d5105"
+  fn: "required()(uint256)"
+  is: 2
+  says: "the multisig needs two signatures"
+  for: [what, justification, notes]
 - id: recover
   source: '0x2802e5fa6251b1d0be2ae57cd1e17422b5b35839'
   file: POSALightClient.sol
@@ -246,35 +303,23 @@ reviews:
     the relayers can swap a key with swap_relayer; last import March 2024. Correction: dropped the author''s open
     question (who still reads merkle_root), since the card claims nothing about use and an INFORMATIONAL notice
     does not depend on it'
-- who: "reader-109"
-  date: 2026-12-15
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Relayer signatures are recovered with ECDSA.recover and matched to stored relayers (lines 437-438); swap_relayer rotates via 3-of-5 signatures, and the node confirms threshold 3, count 5, plain-account relayers."
-  claims: "7e3391c57616e71f2f03db19ceca34d8a5aa3802bd0ce7bf381a6e16cb2e52b2"
-- who: "CPerezz:census-01a28342-StampD, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: the light client holds nothing and only imports and set changes stop; relayers are the five deployment keys (no code), no owner or upgrade; same as sibling f46349a3."
-  claims: "45862b87e05ac7bc53b314f8fcd61589ef9a7882d626726b3defbde35f58c8cf"
 related: []
 ---
 
 ## What happens
 
-This light client imports Darwinia message roots signed with ECDSA by three of its five stored relayers; they also sign set changes. If three take real code, both stop, and whoever waits for a message can't make a relayer vouch; a 7702 delegation keeps working. Its last import was in March 2024.
+A token bridge pays out transfers from the Darwinia chain only on message roots that three of this light client's five relayers signed with ECDSA. If three relayers' accounts take real code, no root and no relayer change passes. Transfers then wait until its owners switch to another client.
 
 ## Evidence
 
-- [_check_n_signatures](https://etherscan.io/address/0x2802e5fa6251b1d0be2ae57cd1e17422b5b35839#code) recovers each signature and requires a stored relayer; 3 of 5 must sign.
+- [_check_n_signatures](https://etherscan.io/address/0x2802e5fa6251b1d0be2ae57cd1e17422b5b35839#code) recovers each signature and requires a stored relayer; 3 of 5 must sign; the [token bridge](https://etherscan.io/address/0xfbad806bdf9cec2943be281fb355da05068de925#code) reads it.
 - [Last import](https://etherscan.io/tx/0x09ef2aa32b2e0203db4d3a739f70c5d36060e86835611bfdcf1bc15985cbd08e), block 19,437,736 (March 2024); the stored root is still the one it set.
 
 ## Reviewer notes
 
 ### Mechanism
 
-import_message_commitment (lines 501-516) requires the commitment's nonce to equal the stored nonce, then _check_relayer_signatures (409-419) builds an EIP-712 hash and _check_n_signatures (426-441) recovers threshold signatures with ECDSA.recover (ecrecover, all gas forwarded) and requires each recovered address to be a stored relayer, in ascending order. The relayer set changes only through add_relayer, remove_relayer, swap_relayer and change_threshold, each approved by threshold relayer signatures through the same check (387-403). There is no owner, admin or upgrade path. At the block the threshold is 3 and the count is 5; the five relayers added at deployment (block 17,129,468) are all still relayers and are plain accounts with no code. The relayer nonce is 0, so the set was never changed. If three relayers move their accounts to real code before a swap, neither imports nor rotation can pass again. Like posalightclient-f46349a3: import_message_commitment has no gate on its sender. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). 
+import_message_commitment (lines 501-516) requires the commitment's nonce to equal the stored nonce, then _check_relayer_signatures (409-419) builds an EIP-712 hash and _check_n_signatures (426-441) recovers threshold signatures with ECDSA.recover (ecrecover, all gas forwarded) and requires each recovered address to be a stored relayer, in ascending order. The relayer set changes only through add_relayer, remove_relayer, swap_relayer and change_threshold, each approved by threshold relayer signatures through the same check (387-403). There is no owner, admin or upgrade path. At the block the threshold is 3 and the count is 5; the five relayers added at deployment (block 17,129,468) are all still relayers and are plain accounts with no code. The relayer nonce is 0, so the set was never changed. If three relayers move their accounts to real code before a swap, neither imports nor rotation can pass again. Like posalightclient-f46349a3: import_message_commitment has no gate on its sender. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Readers, from a search of internal calls in blocks 11,000,000 to 26,730,000: only DarwiniaMessageVerifier 0x1829ee0c. It serves SerialInboundLane 0x9bd2f907, which serves the endpoint 0xe420ae2e, which calls the Helix token bridge 0xfbad806b (Erc20Sub2EthMappingTokenFactory). That bridge mints what was locked on Darwinia. Its admin, the 2-of-3 multisig 0x4710573b, can set another endpoint: HIGH.
 
 ### Checks
 
@@ -283,10 +328,10 @@ import_message_commitment (lines 501-516) requires the commitment's nonce to equ
 - Ruled out: a fixed gas amount: ECDSA.recover calls ecrecover through Solidity, which forwards all gas (line 166).
 - Ruled out: an owner or upgrade path: the contract has no owner, no admin and no DELEGATECALL; the tool read it as not upgradeable.
 - Ruled out: relayers already with code: all five relayers added at deployment are plain accounts at the block.
-- Ruled out: copies: the code-copies table lists only this address for its code.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: INFORMATIONAL to HIGH: rated by its reader, a token bridge whose users wait on these signatures and whose admin can switch (the census on #6070, 11:59).

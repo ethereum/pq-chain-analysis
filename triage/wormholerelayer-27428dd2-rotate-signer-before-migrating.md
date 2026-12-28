@@ -1,11 +1,10 @@
 ---
 id: wormholerelayer-27428dd2-rotate-signer-before-migrating
 format: 2
-title: Wormhole's standard relayer stops delivering if seven guardians take real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch there, and only guardians change the
-  set.
+title: "Transfers through Wormhole's relayer are stuck if seven guardians take real code"
+status: candidate
+severity: HIGH
+justification: "If seven guardians take real code, transfers on their way lock, unless each receiving contract's owner switches."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -30,11 +29,15 @@ value:
 activity:
   txs_90d: null
   last: null
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Install a new Wormhole guardian set, signed by 13 guardians, before any guardian's account takes real code.
+action: "Install a new Wormhole guardian set, signed by 13 guardians, before seven guardians' accounts take real code."
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e5c0f9f841785e37e277bf17f16f6d2bca3b0752/feed-readers/standard-relayer.md"
+  says: "the 118 contracts this relayer has delivered to, and what can change each"
+  for: [what, justification, notes]
 - id: verify
   source: '0x90995dbd1aae85872451b50a569de947d34ac4ee'
   file: contracts/relayer/wormholeRelayer/WormholeRelayerDelivery.sol
@@ -179,19 +182,7 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: verify (WormholeRelayerDelivery.sol 67), immutable core, governance-only upgrade (104, 198-199) and empty admin slot settle it"
-  claims: "ca388b1d344f422515d24d769d756feb0b1ec22daca0469d51fcaa5e5822f00e"
-- who: "CPerezz:lead-01a252b1.TeamNames4199, Claude"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the delivery and governance checks re-run ok, and the project claim (wormhole) is now backed by a re-run source check citing the Wormhole Foundation's own repository in the verified implementation. No other finding here covers this issue."
-  claims: "8851297d2890c35ef53f53d3b126886fd6ff73d45911b4f9e307a4e37178dfd9"
+reviews: []
 related:
 - wormholerelayer-27428dd2-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
@@ -199,7 +190,7 @@ related:
 
 ## What happens
 
-Wormhole's standard relayer delivers a message to its receiver only after the Wormhole core verifies 13 of 19 guardians' ECDSA signatures, sent by delivery providers. A guardian with real code recovers nothing there and upgrades need the same signatures, so seven such guardians stop every delivery.
+Bridges receive messages through this relayer only when 13 of Wormhole's 19 guardians signed them with ECDSA. If seven guardians' accounts take real code, no message arrives, and the relayer can't change without their signatures. Transfers on their way wait for each bridge's own owner to switch.
 
 ## Evidence
 
@@ -210,7 +201,7 @@ Wormhole's standard relayer delivers a message to its receiver only after the Wo
 
 ### Mechanism
 
-deliver (WormholeRelayerDelivery.sol 58-132) has the immutable Wormhole core (WormholeRelayerBase.sol 39) verify the delivery message (67), checks the registered relayer emitter, then calls receiveWormholeMessages on the target (312-332). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch. Governance, upgrades included, runs only on a message from the core's governance emitter (WormholeRelayerGovernance.sol 104, 198-199); new guardian sets need the current set (Governance.sol 79, 197-199). Delivery providers submit, so a guardian's code never runs to vouch; seven guardians with code leave 12, below 13, and no delivery, set change or upgrade passes again.
+deliver (WormholeRelayerDelivery.sol 58-132) has the immutable Wormhole core (WormholeRelayerBase.sol 39) verify the delivery message (67), checks the registered relayer emitter, then calls receiveWormholeMessages on the target (312-332). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch. Governance, upgrades included, runs only on a message from the core's governance emitter (WormholeRelayerGovernance.sol 104, 198-199); new guardian sets need the current set (Governance.sol 79, 197-199). Delivery providers submit, so a guardian's code never runs to vouch; seven guardians with code leave 12, below 13, and no delivery, set change or upgrade passes again. Readers (check `readers`): 118 contracts have received messages through it since block 17,000,000. 113 still have code: 60 are upgradeable proxies, 27 have an owner, and for 26 nobody was found who can change them; the record names those. Rated by most of them (the census on #6070): HIGH.
 
 ### Checks
 
@@ -228,3 +219,4 @@ deliver (WormholeRelayerDelivery.sol 58-132) has the immutable Wormhole core (Wo
 - 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-22: team name backed by a re-run check (#4199).
+- 2026-12-28: INFORMATIONAL to HIGH: rated by the contracts that receive through it, most of which their owners can change (the census on #6070, 11:59).
