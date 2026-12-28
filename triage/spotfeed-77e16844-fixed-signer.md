@@ -172,7 +172,7 @@ submitAttestation (src/SwarmFeed.sol, line 262) recovers a signer on line 273 an
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-18, recovering 0x5598…2982; 823 transactions called the address in the 90 days before the block.
+- The signed function still runs: it last recovered a signature on record on 2026-11-18, the day of the block, recovering 0x5598…2982; 823 transactions called the address in the 90 days before the block.
 
 ### History
 
@@ -180,3 +180,4 @@ submitAttestation (src/SwarmFeed.sol, line 262) recovers a signer on line 273 an
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
 - 2026-12-28: INFORMATIONAL to CRITICAL: the imdUSD vault holds this feed as an immutable, and its holders can't redeem while it is stale (#6070, #6092).
+- 2026-12-28: #6034: the line on whether the signed function can still run now says what the record shows (a reader's objection, batch 6).
