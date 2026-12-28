@@ -2,9 +2,9 @@
 id: contract-543bc68d-signed-release-ecdsa-only
 format: 2
 title: An order escrow releases a seller's deposit on an ECDSA signature alone
-status: candidate
-severity: HIGH
-justification: A forged seller signature pays the escrow to the buyer, and nothing in the code can change that check.
+status: confirmed
+severity: MEDIUM
+justification: A forged seller signature pays an open order to its buyer; a new deployment users move to is the fix.
 category: quantum-exposure
 pattern: PQ-1
 study:
@@ -43,7 +43,7 @@ checks:
   has: "1626ba7e"
   absent: true
   says: the code never calls ERC-1271 isValidSignature, so a signer's account code is never asked
-  for: [what, evidence-1, justification]
+  for: [what, evidence-1, justification, action]
 - id: test-release-seller
   call: "0x543bc68d256d7123e78c2f3dd749064b1c4a7947"
   data: "0x9198a77700000000000000000000000019e7e376e7c213b7e7e7e46cc70a5dd086daff2a00000000000000000000000000000000000000000000000000000000000000aa0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b30e718000000000000000000000000000000000000000000000000000000006b30eb0000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000041c2ad8be85d9561b563cb035a89aec1d2d0625207649d61beeb83791af3758c167ec67cb7206edd649e7479b4e6f86552f5d5ead8d70d3e6deb7a5db9594b8a821c00000000000000000000000000000000000000000000000000000000000000"
@@ -112,7 +112,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: test-release-seller/no-erc1271: a forged seller signature alone pays an open order to its buyer; no-proxy/no-upgrade show only a new deployment fixes it."
+  claims: "5c45ceaf1f75c9c4588532e9bf99f460f292330ada69761cb73ca2cde8c0bae6"
 related: []
 ---
 
@@ -157,9 +163,9 @@ seller after the buyer has paid off chain.
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26721100; filed HIGH (exposure rubric: a user's funds stay
   forgeable after the user migrates, in a contract nobody can change).
-
-### Questions
-
-- HIGH or MEDIUM: an order lives at most a day and a seller can always act by direct call; does that make the fix
-  "users moving to a new deployment" (MEDIUM) rather than HIGH?
-- Who deployed it and whether anyone will use it: the team (`contract.project`) is not established.
+- 2026-12-28: settled MEDIUM. The HIGH clause is for pooled funds whose fix needs many independent parties, or a
+  user's own funds that stay forgeable after that user's own account migrates; neither holds here. Each order is one
+  seller and one buyer, not a shared pool, closes within at most a day (`valid-from`/`deadline`), and the seller can
+  always act by a direct call or `revokeSignatures()` instead of the signed path. The only fix is a new deployment
+  that accepts ERC-1271 or a post-quantum scheme, which users move to for new orders: AGENTS.md's MEDIUM clause.
+  `contract.project` stays unestablished (no verified source, no caller yet): that does not block confirming a card.

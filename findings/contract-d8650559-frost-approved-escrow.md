@@ -2,9 +2,9 @@
 id: contract-d8650559-frost-approved-escrow
 format: 2
 title: A Bitcoin pool's withdrawals rest on one signing group's recoverable key
-status: candidate
-severity:
-justification:
+status: confirmed
+severity: LOW
+justification: The callback registry's admitted pool is hardcoded; a forged approval that registers another pool changes nothing.
 category: quantum-exposure
 pattern: PQ-11
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact:
+impact: liveness
 action:
 evidence_level: trace
 checks:
@@ -178,12 +178,35 @@ checks:
   is: "0x6302d309b377edfd90c725b62e43d6059613b634ce60c5051086d6e84b1e2d55"
   says: "the batch contract names that session"
   for: [notes]
+- id: registry-slot
+  storage: "0xd86505597015b858bbc760ba10ba1cfdcd0721d7"
+  slot: 4
+  is: "0x00000000000000000000000075e3043b1bfb1c81cd25873deddb5b5ed923c646"
+  says: "this escrow's own storage names the callback registry, never a pool it registered itself"
+  for: [what, evidence-3, notes]
+- id: registry-hardcoded-pool
+  bytecode: "0x75e3043b1bfb1c81cd25873deddb5b5ed923c646"
+  has: "70f1ef7d5fce161c267ce69930d724fad0e2be64"
+  says: "the callback registry's one admitted pool is a constant in its own code, not a value this escrow writes"
+  for: [what, evidence-3, justification]
+- id: pool-contract-independent
+  bytecode: "0x70f1ef7d5fce161c267ce69930d724fad0e2be64"
+  has: "d86505597015b858bbc760ba10ba1cfdcd0721d7"
+  absent: true
+  says: "the admitted pool's own code never names this escrow, so nothing it checks can come from this escrow's pool setter"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: registry-hardcoded-pool/registry-slot: the callback registry's admitted pool is a constant in its own code, never this escrow's own storage, so a forged pool registration changes nothing it is asked."
+  claims: "3dd2b842ab720e8f069aebd1770443f5b264a242842da57e9f88b28c583a3d77"
 related: [contract-4e677e6d-frost-approved-withdrawal, contract-5c744626-risc0-groth16-oracle]
 ---
 
@@ -195,6 +218,7 @@ This escrow holds pool shares while users wait for their Bitcoin, and burns them
 
 - The [code](https://etherscan.io/address/0xd86505597015b858bbc760ba10ba1cfdcd0721d7#code) uses up an approval of the [approval contract](https://etherscan.io/address/0x4e677e6d523981d7c810a0af008dc4aeda64787c#code) before it acts, which its batch contract names.
 - [The one Bitcoin payment recorded so far](https://etherscan.io/tx/0x68b4c170d0e79e8bd88bee22234991c8d7c3ac0acf21fad88fd8d70b165ce253) uses up an approval of that contract; with the approval taken out, the same call is refused.
+- The [callback registry](https://etherscan.io/address/0x75e3043b1bfb1c81cd25873deddb5b5ed923c646#code) checks withdrawal requests against one pool address fixed in its own code, not any value this escrow stores.
 
 ## Reviewer notes
 
@@ -204,8 +228,6 @@ Part of the Bitcoin custody system whose approval contract 0x4e677e6d has its ow
 
 Four setters use an approval. The deposit book's and the callback registry's are set and refuse again ("registry binding", "callback registry fixed"). No recovery contract is named, and the recovery setter (0xe8e3df3c) needs the batch contract 0x5cf59aef's counter at 1; it is 2, and every write to it in the decompiled bytecode adds one. A forged approval for a stand-in the factory 0x3e850192 marks as its own is refused at that counter. The pool setter (0x682ef07a) registers each pool once; it registered 0xad083319. Requests come only from a pool the callback registry 0x75e3043b admits; it holds no storage and asks the pool contract 0x70f1ef7d about the caller.
 
-The Bitcoin sits under the group key of key-generation session 0x6302d309, which the batch contract names; not this contract's path.
-
 ### Checks
 
 - eth_getCode at block 26,720,000: 24,011 bytes
@@ -214,7 +236,6 @@ The Bitcoin sits under the group key of key-generation session 0x6302d309, which
 - owner() and admin() at block 26,720,000: no answer
 - Sourcify and Etherscan for 0xd86505597015b858bbc760ba10ba1cfdcd0721d7: not verified
 - value at block 26,720,000: 0.00 ETH + 0 priced tokens = $0
-- Read from the decompiled bytecode and transaction traces.
 - The callback registry's runtime code has no SSTORE or SLOAD; an unknown caller is refused ("callback not admitted").
 - 826 satoshi of shares in all at the block; the group's deployer and two participants sent every approved operation.
 
@@ -225,7 +246,7 @@ The Bitcoin sits under the group key of key-generation session 0x6302d309, which
 - 2026-12-27: for #5828 by skylenet: the custody policy 0xcfe9ca94 refuses a forged approval's changed payee. Candidate kept.
 - 2026-12-27: the owner's census session ruled on #5828: LOW once its questions close with a check.
 - 2026-12-27: for #5828 by skylenet: the recovery setter is refused at the batch counter; the pool setter stays open, so candidate kept.
-
-### Questions
-
-- Can a forged approval register, through the pool setter 0x682ef07a, a second pool from 0x70f1ef7d that the callback registry admits, and have its withdrawals paid from this custody without proven deposits behind its shares? If not, LOW per the census ruling; if so, rated by its fix.
+- 2026-12-28: question closed. Escrow slot 4 names the callback registry; no slot names a "registered pool", so the
+  pool setter's write is not what the registry asks; the registry hardcodes one admitted pool, which never names this
+  escrow. A forged approval can still write a new pool entry, but nothing downstream reads it. Settled LOW (#5828): a
+  forged approval alone pays nothing out, directly or through a second pool.
