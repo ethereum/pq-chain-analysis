@@ -267,8 +267,7 @@ No fix can be counted on. The owner can only install another BLS key, and only w
 ### History
 
 - 2026-12-09: filed from issue #415 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
-- 2026-12-09: both questions answered from the source and the chain: the group is the Gonka chain's validators. The contract is WGNK, "Wrapped Gonka", with GONKA_CHAIN_ID and ETHEREUM_CHAIN_ID fixed in the constructor; epoch 1's key is set by the owner through setGroupKey in admin-control mode, and later epochs are accepted on the previous group's transition signature. At block 26,588,000 every one of the four copies holds 0 ETH and has totalSupply 0, and at the head (26,595,831) still 0 ETH and 0 supply.
-- 2026-12-09: confirmed at block 26,588,000: the signed withdraw and mint paths, the pairing marker, no implementation slot, no proxy and no WGNK supply; wording read for a classical BLS12-381 attacker.
+- 2026-12-09: confirmed at block 26,588,000 after both questions were answered: the group is the Gonka chain's validators, and later epochs are accepted on the previous group's signature.
 - 2026-12-26: MEDIUM kept (the owner's census session, 2026-12-26: rate by design); the reason is now the owner's one-time-key route, run on a fork. Etherscan has the source of a contract with the same bytecode (0x972a7a92), so the code is marked bytecode.
 - 2026-12-26: the census reader doubted the owner's route (#5633). Run again from the owner's real position, no time skipped: the owner can close the bridge today, and only while no epoch comes in. MEDIUM kept on that.
 - 2026-12-26: MEDIUM to CRITICAL (step 3): the owner's one-time-key route counts only where nothing can block it, and a forger's own epochs block it (the owner's census session, #5633).
