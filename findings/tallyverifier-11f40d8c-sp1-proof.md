@@ -4,7 +4,7 @@ format: 2
 title: TallyVerifier accepts vote tallies on SP1 proofs a quantum computer could forge
 status: confirmed
 severity: LOW
-justification: 'A forged tally could misstate a round''s payout, but only an allowlisted prover submits and the owner can pause.'
+justification: "A forger also needs one of two provers' ECDSA keys, and the owner can put a new account in their place by simple calls."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: 'Prove tallies on a post-quantum SP1 route of the gateway, and pause submitTallyProof until one exists.'
+action: "Make a post-quantum account the prover, take both present ones off the list, and move the owner to such an account too."
 evidence_level: source
 checks:
 - id: not-paused
@@ -103,7 +103,7 @@ checks:
   line: 77
   has: 'function pause() external onlyOwner {'
   says: the owner can pause submissions
-  for: [what, justification, action]
+  for: [notes]
 - id: registry
   call: '0x11f40d8c061c10661577d47eccefb5a153ce0190'
   fn: registry()(address)
@@ -138,6 +138,88 @@ checks:
   has: 'function voidTally(bytes32 roundId) external onlyRole(GUARDIAN_ROLE) {'
   says: a guardian can void a recorded tally
   for: [notes]
+- id: "prover-1"
+  call: "0x11f40d8c061c10661577d47eccefb5a153ce0190"
+  fn: "isProver(address)(bool)"
+  args: ["0xb265ea1b2d7a7a85bf7d60244922da384687a2cb"]
+  is: true
+  says: "0xb265ea1b is an allowlisted prover"
+  for: [what, justification, action, notes]
+- id: "prover-1-code"
+  code: "0xb265ea1b2d7a7a85bf7d60244922da384687a2cb"
+  is: "empty"
+  says: "it has no code"
+  for: [justification, notes]
+- id: "prover-1-key"
+  nonce: "0xb265ea1b2d7a7a85bf7d60244922da384687a2cb"
+  min: 5
+  says: "it has sent transactions, so its public key is known"
+  for: [justification, notes]
+- id: "prover-2"
+  call: "0x11f40d8c061c10661577d47eccefb5a153ce0190"
+  fn: "isProver(address)(bool)"
+  args: ["0x8899d7f5d4237cedd58edf59a4e4cc9e4e9819ba"]
+  is: true
+  says: "0x8899d7f5 is an allowlisted prover"
+  for: [what, justification, action, notes]
+- id: "prover-2-code"
+  code: "0x8899d7f5d4237cedd58edf59a4e4cc9e4e9819ba"
+  is: "empty"
+  says: "it has no code"
+  for: [justification, notes]
+- id: "prover-2-key"
+  nonce: "0x8899d7f5d4237cedd58edf59a4e4cc9e4e9819ba"
+  min: 4
+  says: "it has sent transactions, so its public key is known"
+  for: [justification, notes]
+- id: "provers-all"
+  logs: "0x11f40d8c061c10661577d47eccefb5a153ce0190"
+  topic: "0x56638d7a1c8c7dc19f7ef3988ea75da589ae5d168c8837098b31d62bc2ebeb20"
+  from: 26143271
+  to: 26588000
+  count: 2
+  says: "from its deployment to the block the prover list was changed twice, once for each of the two"
+  for: [what, notes]
+- id: "prover-new"
+  call: "0x11f40d8c061c10661577d47eccefb5a153ce0190"
+  data: "0x5490b818000000000000000000000000cccccccccccccccccccccccccccccccccccccccc0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x31abec2d5727fcf21ea55b6ad773e273180c65cd"
+  is: "0x"
+  says: "the owner can allowlist another account"
+  for: [justification, action, notes]
+- id: "prover-new-other"
+  call: "0x11f40d8c061c10661577d47eccefb5a153ce0190"
+  data: "0x5490b818000000000000000000000000cccccccccccccccccccccccccccccccccccccccc0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "0x118cdaa7"
+  says: "another account cannot"
+  for: [notes]
+- id: "prover-drop-1"
+  call: "0x11f40d8c061c10661577d47eccefb5a153ce0190"
+  data: "0x5490b818000000000000000000000000b265ea1b2d7a7a85bf7d60244922da384687a2cb0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x31abec2d5727fcf21ea55b6ad773e273180c65cd"
+  is: "0x"
+  says: "the owner can take 0xb265ea1b off the list"
+  for: [action, notes]
+- id: "prover-drop-2"
+  call: "0x11f40d8c061c10661577d47eccefb5a153ce0190"
+  data: "0x5490b8180000000000000000000000008899d7f5d4237cedd58edf59a4e4cc9e4e9819ba0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x31abec2d5727fcf21ea55b6ad773e273180c65cd"
+  is: "0x"
+  says: "the owner can take 0x8899d7f5 off the list"
+  for: [action, notes]
+- id: "owner-code"
+  code: "0x31abec2d5727fcf21ea55b6ad773e273180c65cd"
+  is: delegation
+  says: "the owner is an account with an EIP-7702 delegation, which keeps its ECDSA key"
+  for: [action, notes]
+- id: "owner-hands"
+  call: "0x11f40d8c061c10661577d47eccefb5a153ce0190"
+  data: "0xf2fde38b000000000000000000000000cccccccccccccccccccccccccccccccccccccccc"
+  from: "0x31abec2d5727fcf21ea55b6ad773e273180c65cd"
+  is: "0x"
+  says: "the owner can hand its role on"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -161,7 +243,7 @@ related: []
 
 ## What happens
 
-TallyVerifier records voting tallies in its VoteRegistry, which pays out each round's matching pool by them, once an SP1 proof passes Succinct's gateway, whose v6.1.0 route runs Groth16 on BN254. A quantum computer could forge it, but only an allowlisted prover may submit and the owner can pause.
+TallyVerifier records vote tallies in its VoteRegistry, which pays out each round's matching pool by them, once an SP1 proof passes Succinct's gateway (Groth16 on BN254). A quantum computer could forge the proof. Only two allowlisted accounts may submit, so a forger needs an ECDSA key of one too.
 
 ## Evidence
 
@@ -172,7 +254,9 @@ TallyVerifier records voting tallies in its VoteRegistry, which pays out each ro
 
 ### Mechanism
 
-submitTallyProof (105-145) is open only to allowlisted provers while not paused (109), checks the round's status, calls the immutable gateway (122), validates the public values against the round and forwards the tally to the VoteRegistry (129). The registry accepts tallies only from this contract (registry 546) and pays a round's matching pool and voters' deposits to its splitters by the recorded amounts (781-784); a guardian can void a tally (630). With a forged proof the prover could record a tally the votes do not support; nobody else can submit one. The owner can pause (77), and the gateway's route is chosen by the proof, so a post-quantum route on the gateway serves this contract. One known operator: LOW.
+submitTallyProof (105-145) is open only to allowlisted provers while not paused (109), checks the round's status, calls the immutable gateway (122), validates the public values against the round and forwards the tally to the VoteRegistry (129). The registry accepts tallies only from this contract (registry 546) and pays a round's matching pool and voters' deposits to its splitters by the recorded amounts (781-784); a guardian can void a tally (630). A forged proof records a tally the votes do not support, but only a prover can submit it. Two are listed, 0xb265ea1b and 0x8899d7f5, both plain accounts whose keys are public: either key opens this lock for a quantum attacker, not for a classical one who breaks only BN254.
+
+Rated LOW (exposure rubric, step 3; the census on #5908, 2026-12-28: a role that one call gives to a new account). The owner allowlists a post-quantum account (prover-new) and removes both present ones (prover-drop-1, prover-drop-2); a forged proof then has no way in. The owner is itself an ECDSA key that can list a prover again, so it moves too (owner-hands), before its key can be forged. Pausing (77) is no fix: it stops the payouts. A post-quantum route of the gateway would also serve this contract, but none exists yet.
 
 ### Checks
 
@@ -188,3 +272,4 @@ submitTallyProof (105-145) is open only to allowlisted provers while not paused 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #388 from #350's list; left a candidate with its questions.
 - 2026-12-09: rated LOW (step 2): submission is limited to allowlisted provers and the owner can pause; the registry's guardian can void a tally.
+- 2026-12-28: LOW kept for another reason (#5908): the card named no prover, and there are two. The old fix waited for a proof route that does not exist.
