@@ -2,7 +2,7 @@
 id: contract-93776ad3-fixed-signer
 format: 2
 title: WETH price feed stops updating once either fixed signer key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "If either of its two keys takes real code, readers lose the fresh price and can't make it vouch; nothing replaces it."
 category: migration-notice
@@ -32,21 +32,50 @@ checks:
   bytecode: "0xbe81dfb3c8c7be4464cec6aafba34839bd816262"
   has: "02317ed9"
   absent: true
-  says: "the launched market's code never asks the registry for launch prices"
+  at: 26627778
+  says: "the launched market's code holds no selector of the registry's launch-price function"
   for:
   - notes
 - id: market-no-economics
   bytecode: "0xbe81dfb3c8c7be4464cec6aafba34839bd816262"
   has: "69ce342d"
   absent: true
-  says: "nor for its other price function"
+  at: 26627778
+  says: "nor of its other price function"
   for:
   - notes
 - id: market-no-read
   bytecode: "0xbe81dfb3c8c7be4464cec6aafba34839bd816262"
   has: "a087a87e"
   absent: true
-  says: "nor any feed's read function"
+  at: 26627778
+  says: "nor of the feed's read function"
+  for:
+  - notes
+- id: launch
+  tx: "0x0c2bf9668c7515ef06d1a0eae517d327cdf037350536cf1ea3fa17578a8696a5"
+  to: "0x133291c1fd67b94def49458b7ed032b0e7d82a22"
+  ok: true
+  says: "the token factory's one launch, at block 26,627,778, which reads the feed and creates the market"
+  for:
+  - notes
+- id: registry-holds
+  storage: "0x3ad48113c5b152aeffe39fe4bd5569cbc8562c61"
+  slot: "0x2a11cb67ca5c7e99dba99b50e02c11472d0f19c22ed5af42a1599a7f57e1c7a4"
+  is: "0x00000000000100120001518093776ad37af2c9eb25f42024963563caf8846169"
+  says: "the launch registry keeps the feed's address in one of its storage slots, packed with other settings"
+  for:
+  - notes
+- id: market-trade
+  tx: "0x5ad42841af44fbb028eb9d193907eee5b55d9994cca76c46b2311a2ee714591e"
+  to: "0xb0aa15d1ac4f3b26fedd87ce3949b42f678ca837"
+  ok: true
+  says: "the market's one transaction with logs after the launch, to block 26,700,000"
+  for:
+  - notes
+- id: readers-record
+  ref: https://github.com/skylenet/pq-chain-analysis/blob/b21041f928cea4798b0f75c89a04f0cbf6f1f8aa/feed-readers-6117/calls.json
+  says: call trees of the launch, which reads the feed once, and of the market's one later transaction, which reads neither feed nor registry
   for:
   - notes
 - id: sig-a
@@ -162,6 +191,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the feed needs both of two constant keys, so either one with real code stops it; readers lose the price, can not make it vouch, and no function changes the signers"
   claims: "ae1968c74b739c94f80e3596ff0a9f52a3bc08bf489ebcb6586b0d5acfb0a02f"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both signers are code constants with no setter; senders are not the keys; the launch trace shows the factory's one read, and the market's later transaction reads no price"
+  claims: "78b816a32367e0d2fb052cdf47838da84dbd1fba7f5f1b639da82c765670f5ab"
 related: []
 ---
 
@@ -179,7 +214,7 @@ This WETH/USD feed takes a new price only with signatures from two keys fixed in
 
 Unverified. Selector 0xb9b00d50 (no CALLER opcode anywhere in the runtime) checks chain id, deadline, observation time, sequence, price bounds and deviation, then recovers signatures with a STATICCALL to 0x01 forwarding all gas (offset 4081) and compares the results with PUSH32 constants 0xd477e076... (offsets 931, 2510) and 0x7b3d934d... (offsets 1261, 2703); on success it writes price, time and sequence (SSTOREs at 994-1061). The only SSTOREs are on that path, so no function changes the signers; there is no owner, proxy slot or upgrade. read(address) returns the price, its time and a stale flag (older than one day) for WETH only. Amended text: readers of the feed send the key's signature and lose the fresh price when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
-Who reads it. Search: every contract's code and storage changes to block 26,700,000, and the calls it received. No contract holds this address in its code or in a storage slot of its own. Four calls of read(address) are on record, none in a trade: two by the launch registry 0x3ad48113, one by its successor 0x3bf9ef11, one by the token factory 0x2dc4f507 at its one launch (block 26,627,778). A launch fixes the opening price once; the market it creates never asks for the price again. A stale feed stops new launches and locks no funds (the census on #6070).
+Who reads it. Search: every contract's code and storage changes to block 26,700,000, and the calls it received. No contract holds this address in its code; the launch registry 0x3ad48113 keeps it in a storage slot packed with other settings and hands it to each launch. Four calls of read(address) are on record, none in a trade: two by the launch registry 0x3ad48113, one by its successor 0x3bf9ef11, one by the token factory 0x2dc4f507 at its one launch (block 26,627,778). A launch fixes the opening price once: the factory reads the feed, then creates the market, and the market's one transaction since, to block 26,700,000, asks neither the feed nor the registry. A stale feed stops new launches and locks no funds (the census on #6070).
 
 ### Checks
 
@@ -196,3 +231,4 @@ Who reads it. Search: every contract's code and storage changes to block 26,700,
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
 - 2026-12-24: justification corrected: the feed needs two keys, and either one stops it.
 - 2026-12-28: #6070: its readers were searched and named; only token launches read it, and no funds wait on it.
+- 2026-12-28: confirmed; the checks of the launched market now read its code at its launch block, the notes say the launch registry keeps the feed's address in its storage, and the market's one later transaction is traced.
