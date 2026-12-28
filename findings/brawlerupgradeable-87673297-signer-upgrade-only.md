@@ -2,7 +2,7 @@
 id: brawlerupgradeable-87673297-signer-upgrade-only
 format: 2
 title: Brawler minting stops if its signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, users lose the signed mint and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -315,6 +315,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: createNft and createNfts compare ecrecover's result with the stored _signer in slot 406 (0x395f..., no code, nonce 0); only an implementation upgrade can change it, authorized by the admin role held by 0x88bc...5492; initialize is locked; no ERC-1271 path; checks all re-ran green at block 26,438,999. Correctly moved to signer-upgrade-only (PQ-17)."
   claims: "47b8151dc53b2d596c3ff66a337e6c2e8a604fb6a627813eb2b40e617a65826b"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A signed mint is a refused act: the contract holds no ETH or USDT, payments go to the withdraw address; the signer is initialize-only and a live admin role holder authorizes upgrades; 28 checks pass."
+  claims: "8aedb61c147a3504173cefcb76dca218236ac1659711ab246f490c6d96ff3bbf"
 related: []
 ---
 

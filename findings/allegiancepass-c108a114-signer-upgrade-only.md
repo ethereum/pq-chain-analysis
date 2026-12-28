@@ -2,7 +2,7 @@
 id: allegiancepass-c108a114-signer-upgrade-only
 format: 2
 title: Pass mint signer can only change by upgrade before moving to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the free pass and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateSignature (FragmentSignedRedeemerUpgradeable.sol:26-31) is plain ecrecover vs stored signer, _setSigner never called; phases off and both types at constant 2,500 cap: dormant as stated"
   claims: "d05dd4414686ce5f0b51667f858fa7ee2292f6a6e601b2ecfc10e94b75d1c2db"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Free-pass mints only, both phases off and capped at 2,500 per type (constant); signer has no setter (selector absent), replaced only by an operator upgrade; no funds behind it; 17 checks ok."
+  claims: "86157497d01141ade10b06a3d5bf02d6d0f700224066c9d8495ba4c9c1bbbc0a"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: archetype-02517d51-fixed-signer
 format: 2
 title: BTM Pass referral mints stop if its fixed affiliate signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the referral mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -222,6 +222,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: affiliate signature checked against a signer written only in initialize; clone target fixed, empty 1967 slot, no upgrade selectors; owner sets lists"
   claims: "bdb7d6009df72e89756372d487c8b5980fa0f1814715acd2ad8b874277c3f2fe"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 16 checks re-ran ok; referral mints are a refused act on a signer fixed in initialize (clone, no upgrade, no setter); no funds held (usd 0); public list needs no signature."
+  claims: "3509a1db63d36f2f2af9f881906f83103e4fb7c73851f9ab948bc3c8d83ce197"
 related: []
 ---
 

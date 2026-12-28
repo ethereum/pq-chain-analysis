@@ -2,7 +2,7 @@
 id: bank-4d8c1158-fixed-signer
 format: 2
 title: Token claims stop if their fixed signer's account moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the token claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -220,6 +220,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claims require immutable trustedSigner; paused, and the deployer holds DEFAULT_ADMIN_ROLE with no code and 18 transactions"
   claims: "042c1baac1a9c7edc7edd08eb9f84876e779d89471ac559efe694a295bc2a79e"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Immutable trustedSigner (checked); claims pay from the operator's wallet, the contract holds no SUPER, and a refused claim loses no deposit. Paused with a live admin."
+  claims: "9c5272ea35cc168a8c87732419beb1e92773dfcc7d8f7c6860aeba9f6974eb97"
 related: []
 ---
 

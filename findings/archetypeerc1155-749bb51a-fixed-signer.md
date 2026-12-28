@@ -2,7 +2,7 @@
 id: archetypeerc1155-749bb51a-fixed-signer
 format: 2
 title: Referral mints fail if the affiliate signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the referral mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -166,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateAffiliate recovers with ECDSA and reverts unless the stored affiliate signer matches; that signer is written only in initialize, the clone has no upgrade base, and the signer has no code. INFORMATIONAL under fixed-signer fits, and the action follows from the code."
   claims: "0414b8cdf9b9548ea51cad73a27019a8d71d92242921afa4027eac5bb0fb3944"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; referral mints pay in the same call, the 0.0001 ETH held is the owner's proceeds, nothing sits behind the signature; buyers send, another key signs, so third-party holds."
+  claims: "de4ed2605de7898da8dec67c16fdb8bda5fc8bf2851bda0f509c8a0ed88db16b"
 related: []
 ---
 

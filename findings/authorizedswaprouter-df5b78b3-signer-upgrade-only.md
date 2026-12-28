@@ -2,7 +2,7 @@
 id: authorizedswaprouter-df5b78b3-signer-upgrade-only
 format: 2
 title: Only an upgrade can replace the swap authority key before it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, swappers lose the swap and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -262,6 +262,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, codex: Source and pinned checks establish a live ECDSA-only swap path, initialized authority with no setter, and owner-controlled upgrade; the other finding covers a different proxy."
   claims: "8848c07573ed2c04a48099ec2a0e6d0bbca7dffc2d19c2dd765e9cce16b3423a"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Authority read by call and slot, codeless, written only by initialize; the swap pulls and returns the caller's own tokens, no custody; live ProxyAdmin owner upgrades; INFORMATIONAL holds"
+  claims: "d39af33dcb05e7d5fd40118d5b2937e25c595d399f946ab15fb61d0dbfc46b34"
 related: []
 ---
 

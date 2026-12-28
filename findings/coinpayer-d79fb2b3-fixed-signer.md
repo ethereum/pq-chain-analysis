@@ -2,7 +2,7 @@
 id: coinpayer-d79fb2b3-fixed-signer
 format: 2
 title: Payments stop if the fixed hot wallet key moves its account to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the payment and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -174,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: purchase requires an ECDSA signature from the constant hot wallet, with no setter; the contract holds 0 ETH and forwards payments in the same call"
   claims: "9680267160c01ffc0bf688dbe58cd9b6b6d5f6773f03c74658b86213223207bd"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: A purchase passes the buyer's ETH through in one call, nothing is held; the hot-wallet signer is a constant with no setter; buyers can't make it vouch; 14 checks ok."
+  claims: "520f15aeeabb076292f407ff28275cc2a227ef017f56bc140a50a569f26a777e"
 related: []
 ---
 

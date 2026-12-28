@@ -2,7 +2,7 @@
 id: bibtransfer-cb4196f9-fixed-signer
 format: 2
 title: NFT sale stops if its fixed whitelist key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the purchase and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whitelistMintNFT requires recoverSigner == constant WHITELIST_SIGNER (lines 22, 129, 134, 149); sale unpaused, 6 of 150 sold; withdraw is owner-only"
   claims: "a71bcd81b5b69a8c8a119300ccf0c6807ca176716a190cd7a457ef0a44a9ebac"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 12 checks re-ran ok; purchases are refused if the constant whitelist key takes real code; the contract holds no ETH and the owner withdraws without a signature, so nothing sits behind it."
+  claims: "6caa61b8281df105f64dc59314142284c3976a9f313d54e651c2f121b09a57b9"
 related: []
 ---
 
