@@ -3,8 +3,8 @@ id: operatorwhitelist-e03d2dfb-eip2537-preconf
 format: 2
 title: Mezo vault's operator whitelist checks BLS proofs of possession on chain
 status: confirmed
-severity: LOW
-justification: 'Its five operator BLS keys gate the vault verifier; their secrets follow from the public keys. The fix is a new stack.'
+severity: MEDIUM
+justification: "Its five operator BLS keys gate the vault's verifier, and only BLS keys can join, so the fix is a new operator stack."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last: 2026-09-23
 impact: funds-loss
-action: Move the operator set to post-quantum keys in a new whitelist and verifier before the vault holds more.
+action: "Move the operator set to post-quantum keys in a new whitelist and verifier."
 evidence_level: source
 checks:
 - id: pop-constructor
@@ -46,7 +46,7 @@ checks:
   line: 185
   has: if (!BLS.verifyProofOfPossession(p.pubkeyG1, p.popG2)) revert InvalidProofOfPossession();
   says: a proposed key rotation also needs a fresh on-chain proof of possession
-  for: [notes]
+  for: [justification, notes]
 - id: pairing-precompiles
   source: "0xe03d2dfb535662d2835210db5909291c8ccd78f9"
   file: BLS.sol
@@ -59,13 +59,13 @@ checks:
   fn: operatorCount()(uint256)
   is: 5
   says: 5 operators are enrolled
-  for: [notes]
+  for: [justification, what, notes]
 - id: ops-threshold
   call: "0xe03d2dfb535662d2835210db5909291c8ccd78f9"
   fn: threshold()(uint256)
   is: 4
   says: 4 keys are the quorum the verifier asks for
-  for: [notes, justification]
+  for: [what, notes]
 - id: ops-active
   call: "0xe03d2dfb535662d2835210db5909291c8ccd78f9"
   fn: activeBitmap()(uint256)
@@ -92,6 +92,18 @@ checks:
   has: Two-org guardian base (ratified whitelist model, plan v4
   says: the guardian base names the two orgs, Ditto and Mezo
   for: [project]
+- id: no-upgrade
+  selector: "0xe03d2dfb535662d2835210db5909291c8ccd78f9"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the whitelist has no upgrade function"
+  for: [justification, action, notes]
+- id: no-proxy
+  storage: "0xe03d2dfb535662d2835210db5909291c8ccd78f9"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "and is no EIP-1967 proxy"
+  for: [justification, action, notes]
 sources:
 - who: "skylenet:T-01a27d0b-3716-73e5-a3da-fda4420b6c14"
   date: 2026-12-16
@@ -136,3 +148,4 @@ The constructor and the propose-confirm pair (`proposeOperator` line 105, `confi
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-16: confirmed (parithosh:01a25f3a-cd7a, Zhipu (GLM)): every check re-run at block 26438999; pattern (PQ-6) and LOW rating re-judged against the classical-exposure rubric (the PoP checks guard joining and rotation; through this registry nothing can be taken, and the funds impact is carried by the BLSVerifier card it feeds).
+- 2026-12-28: LOW to MEDIUM at step 3 (#5908): the fix is a new stack, as on its verifier's card blsverifier-c0dd691e. That another card carries the funds is no reason for LOW.
