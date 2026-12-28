@@ -19,6 +19,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 1993
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -180,6 +181,7 @@ checks:
   is: "0x"
   says: "the owner can pay the whole balance to any address, with no signature from the signer"
   for:
+  - whose
   - notes
   - what
   - justification
