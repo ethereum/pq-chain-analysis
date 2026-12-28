@@ -78,7 +78,7 @@ signer's wallet vouches ([`AGENTS.md`](AGENTS.md), "Severity").
 uv run tools/build.py --selftest                     # the rules, and proof that they reject what they should
 uv run tools/gate.py --selftest && uv run tools/verify_card.py --selftest && uv run tools/lead.py --selftest   # the gate's rules; the recorded checks; the lead's report
 uv run tools/golden.py --selftest && uv run tools/golden.py --check --fetch      # the golden set's scoring; its cards, read from git (CI runs both)
-uv run python -m review.rows check                   # the queue's files: no row with two holders, a lane's files only about its rows
+uv run --with pyyaml --with eth-abi --with pycryptodome python -m review.rows check   # the queue's files: no row with two holders, a lane's files only about its rows
 uv run --with pyyaml python tools/ingest.py . /tmp/registry.db && uv run tools/site_data.py /tmp/registry.db /tmp/site
 ETH_RPC_URL=<archive node> uv run tools/verify.py findings/<id>.md       # re-run a card's facts and checks
 ETH_RPC_URL=<archive node> uv run tools/verify_card.py --card FILE       # what whoever files a card runs first
