@@ -152,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signer immutable, no setter. With a test key in the code a post passes; with the real code it reverts. No price has been posted here yet. Anyone can send a post; readers lose the price and cannot make the key vouch."
   claims: "fa1e8bd76cf1272320fc5f17fd919d58528f4303e35d8a10e90517d4616f77a1"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: readers named from a search (MultiVault vaults); anyone sweeps a vault to its fixed beneficiary after term end without this price; signer fixed, users submit it: third-party."
+  claims: "5543e790e199cbe5ba55b9916f9f7eb9a0abc60dd82ba7098f2b2a65cd04e5dd"
 related:
 - signedpriceadapter-ecedc5e0-fixed-signer
 ---
