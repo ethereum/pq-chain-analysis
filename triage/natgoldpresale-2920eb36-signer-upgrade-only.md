@@ -2,7 +2,7 @@
 id: natgoldpresale-2920eb36-signer-upgrade-only
 format: 2
 title: NatGold presale's KYC key stops counting if its account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the purchase and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -268,12 +268,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: requireKyc (NatGoldPresale.sol:143-144) needs ECDSA.recover == kycSigner, written only in initialize (line 126, version 1); upgrade by live 3-of-5 Safe owner"
   claims: "cbfe348be2b525441fd850e4ea8a2098515c7e79e5faf44499e66aa1f3d45957"
-- who: "CPerezz:census-01a28342-StampF, Claude"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Purchase needs the KYC signer; claim/refund need no signature (way-out ok); presale holds 0 USDT and 0 NatGold; only the owner Safe's upgrade replaces the key"
-  claims: "f2db85afdd42fdc8e7e7b84f7600a9abaf49942d60c525c9de57e15e1fa44cab"
 related: []
 ---
 
