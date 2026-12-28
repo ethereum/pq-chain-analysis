@@ -2,9 +2,9 @@
 id: contract-f3bc6fc9-signer-quorum
 format: 2
 title: "Kore's escrow vault trusts forgeable signatures behind a relayer role"
-status: candidate
+status: confirmed
 severity: LOW
-justification: "A forger needs a relayer's key too, and the admin can give that role to a post-quantum account by one call."
+justification: "Once a relayer is named, a forger needs its key too; the admin can name one with post-quantum authorisation."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -89,6 +89,12 @@ checks:
   is: false
   says: "the admin does not hold the relayer role"
   for: ["notes", "action"]
+- id: "admin-delegated"
+  code: "0xf20c7a7ec13b326736dd34aeb036d4978f17ffc4"
+  is: delegation
+  target: "0x3ae1f70cf6da80955936f5599d103fcf62162d10"
+  says: "the admin has an EIP-7702 delegation but still signs with its own ECDSA key"
+  for: ["notes"]
 - id: "threshold"
   call: "0xf3bc6fc90a2c1d1cf2e8c7f255474152c23fa38e"
   fn: "threshold()(uint256)"
@@ -132,7 +138,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim is backed and re-read ok: payout/relayer-only/recover/threshold on the twin's verified source, same-code/same-code-twin match the hash, header facts match (bytecode holds for this address)."
+  claims: "ce2626b4f9ca9a8e086430a2d7a91563e95393f6b494e42b02cb3a27b6a89806"
 related: []
 ---
 
@@ -151,7 +163,7 @@ This vault releases locked coins when two federation signers approve with ECDSA,
 
 releaseFromBurn (EscrowVault.sol lines 235-267) requires RELAYER_ROLE (246), then two distinct holders of SIGNER_ROLE over releaseDigest (270-290), and sends ETH or tokens. No signer is listed at the block (signerCount is 0), and nothing was ever locked (nextLockId is 0).
 
-Rated LOW (exposure rubric, step 3; the census rule on #209, 2026-12-26: a setting that can name an account is LOW). The relayer role is a second lock that opens with an account's ECDSA key too, which can be recovered once that account has sent a transaction; so a forger with two signer keys and a relayer's takes everything. One grantRole call gives the role to any account, one revokeRole call takes it away, and nothing in the code limits which: the admin can give it, and its own role, to accounts with post-quantum authorisation. The signers' keys may then be forged without effect. The admin is a plain account, so it has to act before its key can be forged.
+Rated LOW (exposure rubric, step 3; the census rule on #209, 2026-12-26: a setting that can name an account is LOW). No account holds the relayer role at this block, so nobody can call releaseFromBurn until the admin names one; once a relayer is named, a forger needs its key too, which can be recovered once that account has sent a transaction, so a forger with two signer keys and a relayer's takes everything. One grantRole call gives the role to any account, one revokeRole call takes it away, and nothing in the code limits which: the admin can give it, and its own role, to accounts with post-quantum authorisation. The signers' keys may then be forged without effect. The admin is one key: it has an EIP-7702 delegation (to 0x3ae1f70c…) but still signs with its own ECDSA key, so it has to act before that key can be forged.
 
 ### Checks
 
@@ -169,3 +181,4 @@ Rated LOW (exposure rubric, step 3; the census rule on #209, 2026-12-26: a setti
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26724900.
 - 2026-12-28: MEDIUM to LOW at step 3: first rated for the relayer's key being forgeable too, which the fork run shows; the admin can give that role to a post-quantum account by one call (the census rule on #209, 2026-12-26).
+- 2026-12-28: second reading for #5935. Corrected: no account holds the relayer role at this block (parithosh), so a forger needs it only once one is named; the admin carries an EIP-7702 delegation to 0x3ae1f70c… but still signs with its own key. Rating/action unchanged. Confirmed LOW.
