@@ -2,7 +2,7 @@
 id: delegator-71518580-rotate-signer-before-migrating
 format: 2
 title: "Verus bridge users' money locks if six of 13 active notaries take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Users' transfers would lock with no notarization; only the notaries' own vote can upgrade the bridge first."
 category: migration-notice
@@ -351,6 +351,12 @@ reviews:
     and installs new keys with its recovery key''s signature, so the holder can rotate first: PQ-17 INFORMATIONAL
     with no unfixed. Two notaries are already revoked; a fourth revocation halts imports, so notaries rotate one
     at a time. Refuter agreed; no correction by the reader.'
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setLatestData needs 8 of 15 notary keys, notaries 10 and 13 are revoked leaving 13 active, and the notaries' vote is the only upgrade path."
+  claims: "21b08477afe75f3b45dadba19b6829099046f6f12726ffd09fa77edc1efacba2"
 related: []
 ---
 

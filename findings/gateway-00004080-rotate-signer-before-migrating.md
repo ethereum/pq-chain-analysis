@@ -2,7 +2,7 @@
 id: gateway-00004080-rotate-signer-before-migrating
 format: 2
 title: "Transfers through this gateway are stuck if its vault key moves to real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If the vault's account takes real code, transfers on their way are stuck; only the gateway's own admin can upgrade it."
 category: migration-notice
@@ -187,6 +187,12 @@ reviews:
   note: 're-rated: Gateway proxy (verified): bridgeIn pays incoming orders only on an ECDSA signature recovering
     to the stored vault address (no code, nonce 0), no ERC-1271; the current vault can install a new key by signing
     a MIGRATE order. PQ-17, INFORMATIONAL (re-rated from LOW), confirmed. Refuter agrees.'
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridgeIn recovers the order hash to the stored active vault key and only a vault-signed MIGRATE order or the AccessManager role-0 upgrade replaces it; the vault has no code."
+  claims: "f6053c500da128a6cad11afc71f4cdaa6a341d6128d458183321f3b1da0b5309"
 related: []
 ---
 

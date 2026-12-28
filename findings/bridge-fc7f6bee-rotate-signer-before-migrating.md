@@ -2,7 +2,7 @@
 id: bridge-fc7f6bee-rotate-signer-before-migrating
 format: 2
 title: "HASHI bridge users' tokens lock if two of its four peers take real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "If two peers take real code, tokens sent here lock for good; only the peers can replace a peer's key, and only before."
 category: migration-notice
@@ -190,6 +190,13 @@ sources:
   rating: LOW
   pattern: PQ-17
 related: []
+reviews:
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkSignatures needs 3 of 4 peers; two with code leave 2, slot 0 is initialized and not prepared for migration, and only peer-signed add/remove replaces the set."
+  claims: "d9be290c90ae27e98c9fb598a0f8eb9c38153cb4379c3e60b79f59bc4699f5d8"
 ---
 
 ## What happens

@@ -2,7 +2,7 @@
 id: atomicmintcontract-17e1709c-rotate-signer-before-migrating
 format: 2
 title: "Merlin BTC sent to Ethereum is stuck if two of three executors take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If two of three executors take real code, what users sent here is never minted, unless the live admin upgrades first."
 category: migration-notice
@@ -238,6 +238,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: executeMint and executeBurn need 2 of the 3 stored executors, all code-less; index 1 does not exist and the admin can upgrade the proxy."
+  claims: "23ab32f6afbe1cad3729e2e6c998e24b1bd3e9aba12d578499bdb9eff32d4d38"
 ---
 
 ## What happens
