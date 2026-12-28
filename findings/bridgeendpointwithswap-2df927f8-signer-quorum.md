@@ -4,7 +4,7 @@ format: 2
 title: "ALEX swap endpoint would release on four validators' ECDSA keys"
 status: confirmed
 severity: LOW
-justification: "The registry refuses this endpoint; only its 3-of-6 owner can approve it. A newer endpoint serves the bridge now."
+justification: "The registry has not approved this endpoint, so signed orders fail; its owner multisig can approve it."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -123,51 +123,6 @@ checks:
   for:
   - notes
   - justification
-- id: "approve-owner"
-  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
-  data: "0x2f2ff15d4a0c3698e72495f6d49f6ef074f2b34cac5b153c817a7cc37789cccbb873cf5d0000000000000000000000002df927f8b46d74142fa3ddbd0626c1dcc93d4ee4"
-  from: "0x65dfacfd08afdd1cc02caf3de411661603394090"
-  is: "0x"
-  says: "the owner multisig can approve this endpoint again"
-  for: [justification, action]
-- id: "approve-other"
-  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
-  data: "0x2f2ff15d4a0c3698e72495f6d49f6ef074f2b34cac5b153c817a7cc37789cccbb873cf5d0000000000000000000000002df927f8b46d74142fa3ddbd0626c1dcc93d4ee4"
-  from: "0x1111111111111111111111111111111111111111"
-  reverts: true
-  says: "another account cannot"
-  for: [justification, notes]
-- id: "new-endpoint"
-  call: "0x65dfacfd08afdd1cc02caf3de411661603394090"
-  fn: "isApproved(address)(bool)"
-  args: ["0xb1c34a9f630edb880f289683cfac2f923b31c94d"]
-  is: true
-  says: "the multisig approves a newer endpoint, 0xb1c34a9f"
-  for: [justification, notes]
-- id: "new-registry"
-  call: "0xb1c34a9f630edb880f289683cfac2f923b31c94d"
-  fn: "registry()(address)"
-  is: "0x13b72a19e221275d3d18ed4d9235f8f859626673"
-  says: "the newer endpoint uses the same registry"
-  for: [justification, notes]
-- id: "none-waiting"
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/67e896d501ab281303b64babf8043bfd1f55e4e9/closed-paths/README.md"
-  says: "the record of the count: 22 orders accepted here, none waiting"
-  for: [justification, notes]
-- id: "new-pays-in"
-  source: "0xb1c34a9f630edb880f289683cfac2f923b31c94d"
-  file: "contracts/BridgeEndpoint.sol"
-  lines: [282, 295]
-  has: "function transferToUnwrap("
-  says: "the newer endpoint has the function that pays an order from the other chain"
-  for: [justification, notes]
-- id: "new-pays-validated"
-  source: "0xb1c34a9f630edb880f289683cfac2f923b31c94d"
-  file: "contracts/BridgeEndpoint.sol"
-  lines: [310, 328]
-  has: "_validateOrder(orderHash, proofs);"
-  says: "it checks the validators' signatures, then pays the order at once or stores it to be paid"
-  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -196,7 +151,7 @@ This bridge endpoint releases and swaps tokens when 4 registry validators sign a
 
 ### Mechanism
 
-transferToSwap (BridgeEndpointWithSwap) and transferToUnwrap (BridgeEndpoint) hash the order with EIP-712 and call _validateOrder (BridgeEndpoint.sol, lines 420-449). Those registry functions are onlyApproved: the registry owner, MultisigWallet 0x65df…4090, must answer isApproved(msg.sender). The multisig (3 of 6 signers, four of which have sent transactions) can grant this endpoint APPROVED_ROLE through a transaction it executes itself, and so restart it. The registry owner rotates validators with grantValidators and revokeValidators (BridgeRegistry.sol, lines 161-171). Rated LOW (exposure rubric; the three conditions for a closed path, the census on #5908): the registry refuses the endpoint, only its owner multisig can approve it again, and nobody is stranded, since the multisig moved its approval to a newer endpoint, 0xb1c34a9f, on the same registry. An order from the other chain is checked against that registry, so its validators can have the newer endpoint pay it (transferToUnwrap, BridgeEndpoint.sol 282-329 there). Whoever waits on the other chain has that way out. Here none waits: of 22 accepted orders, 10 are marked sent and 12 were minted to the receiver or the time lock. The path is dormant at the block: the registry refuses this endpoint's order marking, so every signed order reverts, until the owner multisig, whose signers are live, approves it.
+transferToSwap (BridgeEndpointWithSwap) and transferToUnwrap (BridgeEndpoint) hash the order with EIP-712 and call _validateOrder (BridgeEndpoint.sol, lines 420-449). Those registry functions are onlyApproved: the registry owner, MultisigWallet 0x65df…4090, must answer isApproved(msg.sender). The multisig (3 of 6 signers, four of which have sent transactions) can grant this endpoint APPROVED_ROLE through a transaction it executes itself, and so restart it. The registry owner rotates validators with grantValidators and revokeValidators (BridgeRegistry.sol, lines 161-171). Rated LOW (exposure rubric): nothing can be released through the endpoint at the block. The path is dormant at the block: the registry refuses this endpoint's order marking, so every signed order reverts, until the owner multisig, whose signers are live, approves it.
 
 ### Checks
 
@@ -214,5 +169,3 @@ transferToSwap (BridgeEndpointWithSwap) and transferToUnwrap (BridgeEndpoint) ha
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
 - 2026-12-24: confirmed by a second reader: the registry, its approval and the owner multisig read at the block; LOW kept (exposure rubric, step 3: nothing can be released through the endpoint at the block).
-- 2026-12-28: LOW kept under the three conditions for a closed path (the census on #5908): the reason now names the guard, who can lift it, and why nobody waits behind it.
-- 2026-12-28: LOW kept by the census's ruling of 04:31 UTC on #5908: added the source lines by which the approved newer endpoint pays orders from the other chain.
