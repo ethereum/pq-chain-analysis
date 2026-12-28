@@ -186,6 +186,29 @@ checks:
   at: 26726400
   says: "any other account is refused"
   for: [notes]
+- id: switch-vote
+  call: "0x40907540d8a6c65c637785e8f8b742ae6b0b9968"
+  data: "0xb61d27f6000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xe478de485ad2fe566d49342cbd03e49ed7db3356"
+  is: "0x"
+  at: 26726400
+  says: "the delegate, Curve's agent, runs any call its ownership vote sends"
+  for: [justification, evidence-3, notes]
+- id: switch-vote-other
+  call: "0x40907540d8a6c65c637785e8f8b742ae6b0b9968"
+  data: "0xb61d27f6000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x7777777777777777777777777777777777777713"
+  reverts: true
+  at: 26726400
+  says: "the agent refuses another account"
+  for: [justification, evidence-3, notes]
+- id: switch-vote-token
+  call: "0xe478de485ad2fe566d49342cbd03e49ed7db3356"
+  fn: "token()(address)"
+  is: "0x5f3b5dfeb7b28cdbd7faba78963ee202a494e2a2"
+  at: 26726400
+  says: "that vote counts vote-escrowed CRV"
+  for: [justification, evidence-3, notes]
 - id: all-required
   source: "0xc02ab410f0734efa3f14628780e6e695156024c2"
   file: "ReceiveUlnBase.sol"
@@ -236,20 +259,20 @@ Applications on LayerZero that require this verifier get a message, or tokens se
 
 - [verifySignatures and execute](https://etherscan.io/address/0xcc35923c43893cc31f2815e216afd7efb60f1fb0#code) recover each signature with ECDSA; setSigner runs only through execute.
 - LayerZero's [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#code) takes a message as verified only when every required verifier has attested.
-- [A messenger that mints vault shares](https://etherscan.io/address/0x15945526b5c32d963391343e9bc080838fe3e6d9) is one application that requires it; its delegate can name another verifier.
+- [A messenger that mints vault shares](https://etherscan.io/address/0x15945526b5c32d963391343e9bc080838fe3e6d9) is one application that requires it; its delegate, Curve's DAO, by [ownership vote](https://etherscan.io/address/0xe478de485ad2fe566d49342cbd03e49ed7db3356), can name another verifier.
 
 ## Reviewer notes
 
 ### Mechanism
 
-execute (admin role) hashes each call and checks verifySignatures: exactly quorum (1) 65-byte signatures, each recovered with ECDSA.tryRecover, ascending, and in the signer set (2 signers at the block). setSigner and setQuorum are onlySelf, so a key change needs a signed execute. quorumChangeAdmin grants the admin role on quorum signatures alone, so the signers do not depend on a live admin. Once 2 signer(s) have real code no quorum can sign, rotation included, and only a new deployment helps. The DVN is not paused and holds no ETH; the money at stake sits in the OApps that require it. Signers at the block: 0x1681...0ec6, 0xa05d...8580, none with code.
+execute (admin role) hashes each call and checks verifySignatures: exactly quorum (1) 65-byte signatures, each recovered with ECDSA.tryRecover, ascending, and in the signer set (2 signers at the block). setSigner and setQuorum are onlySelf, so a key change needs a signed execute. quorumChangeAdmin grants the admin role on quorum signatures alone, so the signers do not depend on a live admin. Once 2 signer(s) have real code no quorum can sign, rotation included, and only a new deployment helps. The DVN is not paused and holds no ETH (its tokens were not read); the money at stake sits in the OApps that require it. Signers at the block: 0x1681...0ec6, 0xa05d...8580, none with code.
 
 ### Checks
 
 - Readers (check `readers`): at block 26,726,400, 4 applications need this verifier on an open route. 4 have an owner or delegate, not zero, who can name another. Rated by them: HIGH (the census on #6053).
+- Who can switch: for the application in the Evidence, its delegate, Curve's agent (0x40907540), which runs what the DAO's ownership vote 0xe478de48 passes, a vote of locked CRV. A call from it passes; a stranger's is refused.
 - Header facts: this address alone, at block 26,438,999. Etherscan shows the source only as a Similar Match, so `code` is bytecode.
 - Ruled out: An ERC-1271 path for a signer with code: verifySignatures only recovers with ECDSA.
-- Ruled out: Funds locked here: the DVN holds no ETH at the block.
 
 ### History
 
@@ -257,3 +280,4 @@ execute (admin role) hashes each call and checks verifySignatures: exactly quoru
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, which their owners can switch (#6053).
+- 2026-12-28: names who can switch the example application.
