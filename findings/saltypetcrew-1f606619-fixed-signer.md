@@ -2,7 +2,7 @@
 id: saltypetcrew-1f606619-fixed-signer
 format: 2
 title: SaltyPetCrew signed mints stop if its signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: unlockPet (Pets.sol:70-89) mints only on recover == _signer set in constructor (line 36); slot 9 signer has no code; currentState 0, owner live can reopen: dormant"
   claims: "673ecf37314f60199ee930d1bd156b812f619b7cc0e13dfbe0d2b669fb68d5e8"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer set in the constructor with no setter; minting is paused with 1 of 1,000 minted and a refused mint holds nothing. The owner's reopen route is checked."
+  claims: "dee3a30aeb6e4082767c70df989d5e255cc2b361187181faa5145ecc2fc86873"
 related: []
 ---
 

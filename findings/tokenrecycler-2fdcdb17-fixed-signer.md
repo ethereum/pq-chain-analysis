@@ -2,7 +2,7 @@
 id: tokenrecycler-2fdcdb17-fixed-signer
 format: 2
 title: PERQ recycling stops for good if its oracle moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, holders lose the recycling and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -219,6 +219,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks back each claim: ECDSA recover then ORACLE_ROLE, no ERC-1271, oracle role admin is an unheld default admin so the key is fixed; INFORMATIONAL PQ-17 fits."
   claims: "e2f63ac61ec21e5977466d535d97f29f49b8804c0fd7ea3bd53e2b9189f68327"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: only recycling stops; rewards are a ledger credit with no on-chain payout, and holders keep their tokens; no one can grant the oracle role again, so third-party holds."
+  claims: "d043754b6b453173c7bbc543acac5128d45e958bd25c855d12c0c8142fa61d50"
 related: []
 ---
 

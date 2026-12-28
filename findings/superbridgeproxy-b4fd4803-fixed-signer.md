@@ -2,7 +2,7 @@
 id: superbridgeproxy-b4fd4803-fixed-signer
 format: 2
 title: Bridge forwarder stops if its fixed signing key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, bridge users lose the bridge call and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -145,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Unverified Superbridge forwarder (not a proxy, initialized, live owner): callErc20 and callEth accept only a signature recovered to the constant 0xd410...ca3d in a pure check, no setter, upgrade or..."
   claims: "6e79a0054c06c98709fd2097e614e117b73234b125ebcc4c91df3ee62c73a6b9"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Constant signer, no upgrade or setter (checked); each call checks the signature before moving anything, the contract holds 0 ETH, and owner sweeps need no signature."
+  claims: "e166631cb8ec8df712ca772e1e0b47ff17d061c79bde9597a536beca23480a39"
 related: []
 ---
 

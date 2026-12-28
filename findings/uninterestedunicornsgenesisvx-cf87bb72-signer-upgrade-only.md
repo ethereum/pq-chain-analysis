@@ -2,7 +2,7 @@
 id: uninterestedunicornsgenesisvx-cf87bb72-signer-upgrade-only
 format: 2
 title: UU Genesis VX free mints stop if its claim signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the free mint and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -212,6 +212,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The open free mint recovers with ECDSA against a claim key written only at initialization; the slots, the open flag and the ProxyAdmin owner's upgrade right are read on chain. INFORMATIONAL under signer-upgrade-only fits."
   claims: "feff6c70ab7112d49c48e9eb0896bffca6524ba9fbfab2eac9c5f0c71656b45d"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed free mint only; claim and mint signers written once in initialize, replaced only by a ProxyAdmin upgrade; paid mint is shut; no funds behind it; 19 checks ok."
+  claims: "c7acf0a8a06d0d45c285405efe5a601ac12d137769e102211350e1cd91e09c0a"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: ztldevilsauctionhouse-56ce7eff-signer-upgrade-only
 format: 2
 title: Devils auction refuses bids and sales once its signer key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, bidders lose the bid or purchase and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -242,6 +242,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bid and purchase need recover == signer (ZtlDevilsAuctionHouse.sol:374-375); signer is set only in initialize (line 117, slot 0 = 1), so only the live ProxyAdmin owner's upgrade can replace it"
   claims: "2113a0dbf582ac7f8dece4fb658b228e396fe91ad1b11c285e7e3cef0a029bed"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bids and sales are refused, but placed bids settle by settleAuction with no signature (way-out check); holds no ETH now; signer set once, upgrade-only; 20 checks ok."
+  claims: "9ec21e74193f1c4b5f42b53620f07d444d7fee977ce75e52aa26981744f2d1cc"
 related: []
 ---
 

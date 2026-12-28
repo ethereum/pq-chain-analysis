@@ -2,7 +2,7 @@
 id: spacekidmint-2f988cbf-signer-upgrade-only
 format: 2
 title: SpaceKid signed mint stops if its signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mintByOg requires an ECDSA recovery equal to the signer (SpaceKidMint.sol:69,212-213), set only in initialize (line 46); slot 0 and the proxy admin read as stated."
   claims: "aa5b89d1e2bdfce6b20eb31d108c82d7ac11dbb2ddaa724d64c93a7620c39d71"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; mintByOg is a free, unpayable mint, the contract holds $0, the proxy admin can upgrade the signer; minters cannot make it vouch: third-party holds."
+  claims: "6c45947147c0d7c6f4f074de9f01444f4f68f20ace1ec5ff831ab28067b38cc0"
 related: []
 ---
 
