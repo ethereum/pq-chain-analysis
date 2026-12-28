@@ -1,10 +1,10 @@
 ---
 id: contract-82eace5d-fixed-signer
 format: 2
-title: Account co-signer stops if its fixed key's account moves to real code
+title: 'Smart accounts lock if their co-signer''s fixed key takes real code'
 status: candidate
-severity: INFORMATIONAL
-justification: Breaks only if the operator moves key 0x5e028b8c to real code; nobody can replace that key.
+severity: CRITICAL
+justification: 'If the key takes real code, accounts that rely on it can''t move anything; nobody can replace the key or make it vouch.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -21,8 +21,9 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
-action: Keep key 0x5e028b8c off real code (an EIP-7702 delegation is fine), or move accounts to a new module first.
+impact: funds-locked
+unfixed: third-party
+action: 'Keep key 0x5e028b8c off real code (an EIP-7702 delegation is fine), and give each account another module first.'
 evidence_level: bytecode
 checks:
 - id: ecr
@@ -103,6 +104,26 @@ checks:
   says: account 0x3571aab8 has an EOA owner stored here
   for:
   - whose
+- id: "only-module"
+  call: "0x3571aab86a72f65ca27b12a6997b23f23372b256"
+  fn: "getModulesPaginated(address,uint256)(address[],address)"
+  args: ["0x0000000000000000000000000000000000000001", 10]
+  is: [["0xba418fa699622de824b258c61eb150ed7a13967b"], "0x0000000000000000000000000000000000000001"]
+  says: "a real account has this module enabled and no other"
+  for:
+  - what
+  - justification
+  - notes
+- id: "owner-refused"
+  call: "0x3571aab86a72f65ca27b12a6997b23f23372b256"
+  data: "0xb61d27f60000000000000000000000009999999999999999999999999999999999999999000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xd23ed73ce22fd6794ef5b16a3262127e8ad33c26"
+  reverts_with: "0xe6fce6a5"
+  says: "the account refuses its owner's direct call: operations go through the module"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -131,7 +152,7 @@ related: []
 
 ## What happens
 
-This co-signer approves smart-account operations for module 0xba418fa6 only when its stored ECDSA key, 0x5e028b8c…, signs; its owner is renounced, so the key is fixed. If that key's account takes real code, the co-signer refuses every operation, and the module rejects them for each account using it.
+This contract co-signs smart accounts' operations through a module that asks it each time. It answers yes only on an ECDSA signature of one key that nobody can replace. If that key's account takes real code, accounts with only this module can't move their funds or change modules.
 
 ## Evidence
 
@@ -141,7 +162,7 @@ This co-signer approves smart-account operations for module 0xba418fa6 only when
 
 ### Mechanism
 
-isValidSignature (0x1626ba7e) branches on a stored mode; in mode 0 (active) it recovers the signature with ecrecover and compares it with the stored verifying signer 0x5e028b8c (an account without code). The signer and mode setters are owner-only and owner() is zero. Module 0xba418fa6 holds this address as a constant, static-calls it in validation and fails when it answers false.
+isValidSignature (0x1626ba7e) branches on a stored mode; in mode 0 (active) it recovers the signature with ecrecover and compares it with the stored verifying signer 0x5e028b8c (an account without code). The signer and mode setters are owner-only and owner() is zero. Module 0xba418fa6 holds this address as a constant, static-calls it in validation and fails when it answers false. Who loses: the holders of accounts that rely on module 0xba418fa6. Account 0x3571aab8 has that module and no other, and its owner's direct call to execute is refused, so it can't leave the module without the co-signer. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated CRITICAL: others' funds would lock for good, and no update path exists. The module's own card, contract-ba418fa6-fixed-signer, is still rated INFORMATIONAL.
 
 ### Checks
 
@@ -158,3 +179,4 @@ isValidSignature (0x1626ba7e) branches on a stored mode; in mode 0 (active) it r
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).

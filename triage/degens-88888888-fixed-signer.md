@@ -1,11 +1,10 @@
 ---
 id: degens-88888888-fixed-signer
 format: 2
-title: Degens open matches must be graded on chain before graders move to real code
-status: confirmed
-severity: INFORMATIONAL
-justification: A migrated grader stops counting; without a quorum a match pays only its cancel price once its recovery
-  time passes.
+title: 'Bettors lose winnings if a match''s graders take real code'
+status: candidate
+severity: CRITICAL
+justification: 'If too many graders take real code, winners get only the cancel price; they can''t make one vouch and none can change.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,7 +24,8 @@ value:
   basis: held
 activity:
   txs_90d: 1
-impact: liveness
+impact: funds-loss
+unfixed: third-party
 action: Submit graded results of open matches with claim before a grader's account takes real code, and name other
   graders for new matches.
 evidence_level: source
@@ -131,6 +131,16 @@ checks:
   says: after the recovery time anyone finalizes the match at its cancel price
   for:
   - justification
+- id: "who-sends"
+  source: "0x8888888883585b9a8202db34d8b09d7252bfc61c"
+  file: Degens.sol
+  line: 344
+  has: "function claim(bytes32 witness, uint256 graderQuorum, uint256 graderFee, address[] calldata graders, uint32 finalPrice, uint256[2][] calldata sigs, uint256[] calldata targets) external {"
+  says: "claim has no gate on its sender: a bettor brings the graders' signatures"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -172,7 +182,7 @@ related: []
 
 ## What happens
 
-Degens holds bettors' stakes and pays a match out when a quorum of the graders fixed in its match id sign the result with ECDSA. A grader whose account takes real code no longer counts; if the quorum fails, the match settles at its cancel price after its recovery time.
+Degens holds bettors' stakes and pays a match out when enough of the graders named in it sign the result with ECDSA. If too many of them take real code, no result counts, and after a while the match settles at its cancel price: winners lose the rest. Bettors can't make a grader vouch.
 
 ## Evidence
 
@@ -183,7 +193,7 @@ Degens holds bettors' stakes and pays a match out when a quorum of the graders f
 
 ### Mechanism
 
-claim (Degens.sol 344-387) hashes witness, graderQuorum, graderFee and the graders list into the matchId (line 347), so a match's graders are fixed when its orders are signed and no function changes them. It recovers each non-empty grader signature over (contract, matchId, finalPrice) and requires it to equal graders[i] (365-366), then requires validated >= graderQuorum (372). processClaims pays positions out by transfer (448). If graders that moved to real code leave the quorum short, recoverFunds (399-417) lets anyone finalize the match at cancelPrice once recoveryTime has passed. The contract has no owner and no upgrade path. It held 39,681.57 DAI at the block.
+claim (Degens.sol 344-387) hashes witness, graderQuorum, graderFee and the graders list into the matchId (line 347), so a match's graders are fixed when its orders are signed and no function changes them. It recovers each non-empty grader signature over (contract, matchId, finalPrice) and requires it to equal graders[i] (365-366), then requires validated >= graderQuorum (372). processClaims pays positions out by transfer (448). If graders that moved to real code leave the quorum short, recoverFunds (399-417) lets anyone finalize the match at cancelPrice once recoveryTime has passed. The contract has no owner and no upgrade path. It held 39,681.57 DAI at the block. A bettor brings the graders' signatures. The graders are part of the match id, so no function replaces one: unfixed third-party (patterns.md, PQ-17). Rated CRITICAL: people who did nothing lose money they had won, and no update path exists. degens-888888e8 is the same design, still rated INFORMATIONAL.
 
 ### Checks
 
@@ -198,3 +208,4 @@ claim (Degens.sol 344-387) hashes witness, graderQuorum, graderFee and the grade
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).

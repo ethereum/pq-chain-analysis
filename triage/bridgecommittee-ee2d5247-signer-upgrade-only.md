@@ -1,11 +1,10 @@
 ---
 id: bridgecommittee-ee2d5247-signer-upgrade-only
 format: 2
-title: Sui bridge committee members moving to real code stop counting until an upgrade
-status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only if members move their accounts to real code unprepared; a committee-signed upgrade can
-  replace them first.
+title: 'Sui bridge money locks if enough committee members take real code'
+status: candidate
+severity: HIGH
+justification: 'Users can''t make a member vouch; if enough move, the bridge''s money locks unless the members sign an upgrade first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,7 +25,8 @@ value:
   basis: held
 activity:
   txs_90d: 2869
-impact: liveness
+impact: funds-locked
+unfixed: third-party
 action: Replace a member's key through an upgrade the committee signs before that member moves its account to real
   code.
 evidence_level: source
@@ -484,6 +484,15 @@ checks:
   says: address 0 passes the blocklist test and reaches the no-stake revert
   for:
   - what
+- id: "vault-usdt"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x312e67b47a2a29ae200184949093d92369f80b53"]
+  is: 6255332620926
+  says: "the bridge's vault holds 6,255,332 USDT"
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -523,7 +532,7 @@ related: []
 
 ## What happens
 
-The Sui bridge has this committee check signatures: each member's ECDSA signature adds stake; transfers need 3,334. A signature from a member account with real code reverts the check unless left out; EIP-7702 still counts. Members are fixed at setup; only an upgrade the committee signs replaces any.
+The Sui bridge pays out of its vault, 6.26 million USDT and 3,244 WETH among other tokens, only on ECDSA signatures of committee members with enough stake. If enough members take real code, nothing pays out, nor can an upgrade pass. Users can't make a member vouch; a 7702 delegation still works.
 
 ## Evidence
 
@@ -535,7 +544,7 @@ The Sui bridge has this committee check signatures: each member's ECDSA signatur
 
 ### Mechanism
 
-The Sui bridge (0xda3b…92fd) calls committee() and gets this proxy to BridgeCommittee. verifySignatures recovers each signature with ECDSA.tryRecover, requires the recovered address not blocklisted and with stake, refuses duplicates by index bitmap, and sums the stake against the message type's threshold (3,334 for a transfer, 5,001 for an upgrade). Under EIP-8151 a member with real code does not recover, so including its signature reverts the check; the relayer must leave it out and find other stake. committeeStake is written only in initialize, which has run, so no function adds or replaces a member; updateBlocklistWithSignatures only disables members. upgradeWithSignatures (5,001 stake) sets the one-shot flag _authorizeUpgrade requires; the UPGRADE nonce is 0, so no upgrade has run. The 17 signers recovered offline from transfer 0x042a…b48e hold 3,470 stake units, none blocklisted, all with empty code. The bridge-owned vault 0x312e…0b53 holds 3,243.9 WETH.
+The Sui bridge (0xda3b…92fd) calls committee() and gets this proxy to BridgeCommittee. verifySignatures recovers each signature with ECDSA.tryRecover, requires the recovered address not blocklisted and with stake, refuses duplicates by index bitmap, and sums the stake against the message type's threshold (3,334 for a transfer, 5,001 for an upgrade). Under EIP-8151 a member with real code does not recover, so including its signature reverts the check; the relayer must leave it out and find other stake. committeeStake is written only in initialize, which has run, so no function adds or replaces a member; updateBlocklistWithSignatures only disables members. upgradeWithSignatures (5,001 stake) sets the one-shot flag _authorizeUpgrade requires; the UPGRADE nonce is 0, so no upgrade has run. The 17 signers recovered offline from transfer 0x042a…b48e hold 3,470 stake units, none blocklisted, all with empty code. The bridge-owned vault 0x312e…0b53 holds 3,243.9 WETH. Relayers bring the members' signatures, and users of the bridge lose when too few count. A transfer needs 3,334 stake units and an upgrade 5,001. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Like bridgeimplementation-3ee18b22, rated HIGH: users' funds would lock for good, and only an upgrade the members sign first prevents it.
 
 ### Checks
 
@@ -551,3 +560,4 @@ The Sui bridge (0xda3b…92fd) calls committee() and gets this proxy to BridgeCo
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
