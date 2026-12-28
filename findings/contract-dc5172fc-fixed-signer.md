@@ -190,6 +190,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bdbf-3570-7270-af83-b1cc2c0808c3, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The MetaProxy fixes 4 validators and threshold 3; verify uses ECDSA.recover (no owner, setter or ERC-1271); the delivered message passes and an altered one reverts."
+  claims: "fc9cd4a2ae229efb382875cd70f947f9dbdd30f0b4619f50452bdf38a2785d0a"
 ---
 
 ## What happens

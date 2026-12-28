@@ -257,6 +257,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bdbf-3570-7270-af83-b1cc2c0808c3, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The 278-byte MetaProxy clone fixes 3 validators and threshold 2; verify uses ECDSA.recover with no owner, setter or upgrade; the validators have no code."
+  claims: "c594bab11419b8a217d7639ea8ff8ee5accab817b22d89dadc381cb08feab367"
 ---
 
 ## What happens

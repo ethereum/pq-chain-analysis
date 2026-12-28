@@ -317,6 +317,13 @@ sources:
   rating: LOW
   pattern: PQ-19
 related: []
+reviews:
+- who: "skylenet:T-01a2bdbf-3570-7270-af83-b1cc2c0808c3, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The MetaProxy fixes one validator and threshold 1; no ERC-1271; the Mailbox default and routes name it; the owner can re-point them, and the routes hold no collateral or ETH."
+  claims: "bcb290df140320f25a741ba8250952ef5f71fe80859e6cdde2afacd2ac293b54"
 ---
 
 ## What happens
