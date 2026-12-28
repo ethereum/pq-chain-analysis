@@ -12,7 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xa7e55efa7177699544a11adc6c51b846c3bdc48f'
-  name: OwnbitMultiSigProxy
+  name:
   project: ownbit
   code: bytecode
   code_url: https://etherscan.io/address/0xa7e55efa7177699544a11adc6c51b846c3bdc48f#code

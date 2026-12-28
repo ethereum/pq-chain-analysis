@@ -13,7 +13,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x6dd5bdfd7684cf365d3d858be98b08f799d8ae62'
-  name: DeltaFeeds
+  name:
   project: multidata
   code: bytecode
   code_url: https://etherscan.io/address/0x6dd5bdfd7684cf365d3d858be98b08f799d8ae62#code
