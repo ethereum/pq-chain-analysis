@@ -263,7 +263,6 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 
 ### Checks
 
-- owner() and admin() at block 26,690,000: no answer
 - Sourcify and Routescan for 0x24f474222fa2324797a6e6208dc1bf89ef659078: not verified
 - value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: ERC-1271: verify only calls ecrecover.
@@ -276,4 +275,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: confirmed; the routes that name it at block 26,690,000 are in Checks.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by who can switch the contracts that rely on it (the census on #6118), and moved to triage/ as a candidate, without its old reviews.
-- 2026-12-28: the number of origin chains, which no check read, is dropped (a reader's objection, batch 10, #6034).
+- 2026-12-28: origin-chain count dropped: no check read it (#6034).
