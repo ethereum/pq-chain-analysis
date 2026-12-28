@@ -24,6 +24,8 @@ value:
   basis: held
 activity: {}
 impact: liveness
+action: None; owner() is zero and unreachable, since only Owned's constructor or its own onlyOwner setter can
+  set it.
 evidence_level: source
 checks:
 - id: name
@@ -112,6 +114,30 @@ checks:
   says: owner() returns the zero address
   for:
   - what
+- id: init-noop
+  source: '0xb5afafd799c7fbe90821cfba7c9250e2bf5aee21'
+  file: OffchainResolver.sol
+  line: 58
+  has: Owned(owner);
+  says: initialize's only owner-related line is a bare contract-type conversion of the owner parameter, not an
+    assignment; it writes nothing
+  for:
+  - action
+  - justification
+  - what
+- id: no-other-set
+  source: '0xb5afafd799c7fbe90821cfba7c9250e2bf5aee21'
+  file: lib/solmate/src/auth/Owned.sol
+  lines:
+  - 30
+  - 40
+  has: owner = _owner;
+  says: the only two owner assignments are Owned's constructor (the implementation's own deploy, not a clone's)
+    and transferOwnership (onlyOwner)
+  for:
+  - action
+  - justification
+  - what
 - id: log
   logs: '0x004c187acb63152d6bfa86b1463cc788fb095c7e'
   topic: '0xab0b9cc3a46b568cb08d985497cde8ab7e18892d01f58db7dc7f0d2af859b2d7'
@@ -194,10 +220,15 @@ hdr and cmp: resolveWithProof compares the address verify returns with the signe
 ### Questions
 
 - Whether a signature's expiry value lets the path run is a caller input and was not read.
-- Who holds the key of the signer account, and how setSigners could be reached with owner() reading zero, were not read.
 - Whether any name resolves through this clone was not read here.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: setSigners cannot be reached on this clone. initialize's `Owned(owner);`
+  line is a type conversion, not an assignment (no `owner =` on it); the only two assignments to owner in the
+  whole source tree are Owned's constructor (the implementation's own deployment, never a clone's) and
+  transferOwnership (onlyOwner, which needs owner already set). This clone's signer can never be replaced; the
+  pattern's migration-notice rule still rates it INFORMATIONAL since the break needs the signer's own migration.
+  Likely true of all 83 copies, not re-checked here. Holds.
