@@ -25,6 +25,24 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: bytecode
 checks:
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/6beb819cd450e54b23c6e3532ff151d4e80eae27/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
+- id: actor-threshold
+  call: '0xde94dd1289dbde810b46b8ea46068178d52dc68a'
+  fn: numConfirmationsRequired()(uint256)
+  is: '5'
+  at: 26700000
+  says: "the owner is a multisig wallet that acts on 5 confirmations, given by direct calls"
+  for: [justification, action, notes]
+- id: actor-owners
+  call: '0xde94dd1289dbde810b46b8ea46068178d52dc68a'
+  fn: getOwners()(address[])
+  is: ["0x4962a685ce08804281ada0cdaf2306e9423ad6d4", "0x6238818c8bb8dd3fb5d9f961f686fbd81de7938f", "0xc61ddb3ca3960f875d487bed39cc17c71e0df960", "0xcbc304a0eb13c570ed6b482477bde8e40837418a", "0xc96daf36133c3c2492f21aa2a92c287815a1aa9e", "0xef7f6e45b9e786196fda901bedae705191957d1b", "0x34cbbdaadd84ee9de39c009f32dddd556c4bae37", "0xdae98eeb1709b899e8cab4b118e71e1d8a95ed25"]
+  at: 26700000
+  says: "the multisig has 8 owners"
+  for: [justification, action, notes]
 - id: path-route-ism
   call: "0x3e911cb18a09e4bb81330c17271a13d3e9fa815e"
   data: "0xde523cf3"
@@ -287,7 +305,7 @@ This Hyperlane module passes messages from chain 14508 only when four of its sev
 
 The 406-byte code at 0xc6af1195587ae082d0b9a3e072c7e41ff32f1e20 is a Hyperlane MetaProxy: a 54-byte prefix pushes implementation 0x6580bd05a5eb816440020a42c97eff49cd54f982 and delegatecalls it with the call's calldata and the code tail appended. The tail is abi.encode(address[] validators, uint8 threshold) plus its own length; validatorsAndThreshold returns 7 validators and threshold 4, and moduleType() is 5. The implementation (3425 bytes) carries verify(bytes,bytes) 0xf7e83aee, the ecrecover pattern, and the !threshold revert string; it has no owner, setValidators, upgradeTo or ERC-1271 selector. The validators have no code at the block; the clone holds 0 ETH.
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. 1 is a token route that can't pass a message once these validators are gone, counted by design, empty or not. It can get another module: 1 by a setting of the owner's. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. 1 is a token route that can't pass a message once these validators are gone, counted by design, empty or not. It can get another module: 1 by a setting of the owner's. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds no ETH and was never sent a token.
 
 ### Checks
 

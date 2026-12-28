@@ -26,6 +26,17 @@ unfixed: third-party
 action: Install a new validator set with updateValidators before any validator moves its account to real code.
 evidence_level: source
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x988414f24040429e0c0a595fc62ce5eabcdf767f']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/118ace45042b21fd0e748db4dd0ded719c92117c/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
 - id: cmp
   source: '0x988414f24040429e0c0a595fc62ce5eabcdf767f'
   file: contracts/validatorupdate/BaseManagedValidator.sol
@@ -349,11 +360,12 @@ Anchoring 0xeb6915f7 names this address as validator; anchorBlock reverts unless
 
 ### Checks
 
+- Holds at the block: no ETH; no token was ever sent to it.
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: An ERC-1271 or code-size branch for a validator with code: line 111 compares only recovered addresses; the runtime code holds neither 1626ba7e nor 0b135d3f.
-- Ruled out: A way past the signatures: isValidSignatures has no caller check; Anchoring.sol (lines 8-40) has no owner, no validator setter and no other function that records a block.
+- Ruled out: An ERC-1271 or code-size branch for a validator with code: line 111 compares only recovered addresses.
+- Ruled out: A way past the signatures: isValidSignatures has no caller check; Anchoring.sol (lines 8-40) has no owner, no validator setter and no other way to record a block.
 - Ruled out: An owner, admin or upgrade path that replaces the validators: none in the source; not a proxy.
-- Ruled out: A closed, unset or unused state: twelve keys are stored, Anchoring names this address and its height rose in the 30,767 blocks before the block.
+- Ruled out: A closed or unused state: twelve keys are stored, Anchoring names this address and its height rose in the 30,767 blocks before the block.
 - Ruled out: A signature another party holds and has acted on: anchorBlock records only a height and a block RID (lines 29-31). 
 
 - Readers: searched, none holds funds. Every internal call to this validator since block 20,275,335 comes from Anchoring 0xeb6915f7 (12,256 transactions). Anchoring itself is called by one account and by no contract, and no function of it holds or pays money.
@@ -364,3 +376,4 @@ Anchoring 0xeb6915f7 names this address as validator; anchorBlock reverts unless
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: says who reads the validator, from a search of its callers (#6055).
+- 2026-12-28: #6034: a check reads what it holds.
