@@ -4,7 +4,7 @@ format: 2
 title: An intent verifier accepts SP1 proofs that a BN254 attacker could forge
 status: confirmed
 severity: LOW
-justification: "Only the consumer's authorized relayer can submit a proof, and Succinct, the gateway's owner, can freeze its route."
+justification: "A forger also needs the relayer's ECDSA key, and the consumer's owner can name a new relayer account in one call."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Ask Succinct to freeze route 0x4388a21c and add a post-quantum one; this verifier cannot change its own."
+action: "Name a post-quantum account as the consumer's relayer, and ask Succinct to add a post-quantum route to the gateway."
 evidence_level: onchain
 checks:
 - id: gateway-in-code
@@ -142,6 +142,32 @@ checks:
   has: "function freezeRoute(bytes4 selector) external onlyOwner {"
   says: only the gateway's owner can freeze a route, which stops every proof through it
   for: [justification, action]
+- id: "relayer-now"
+  call: "0x3edb03e11a5595037bab56eab11547a06ef79ac6"
+  fn: "relayers(address)(bool)"
+  args: ["0xca153dd568b648031aebb1e3b9aefa9358001c70"]
+  is: true
+  says: "0xca153dd5 is an authorized relayer"
+  for: [what, justification, notes]
+- id: "relayer-code"
+  code: "0xca153dd568b648031aebb1e3b9aefa9358001c70"
+  is: empty
+  says: "the relayer is an account with no code, one ECDSA key"
+  for: [what, justification, notes]
+- id: "new-relayer"
+  call: "0x3edb03e11a5595037bab56eab11547a06ef79ac6"
+  data: "0xecd8dc3a000000000000000000000000cccccccccccccccccccccccccccccccccccccccc0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x4b7ccecc46a7466fcf20bebff9e396b294afd7d6"
+  is: "0x"
+  says: "the consumer's owner can authorize a new account as relayer"
+  for: [justification, action, notes]
+- id: "new-relayer-owner-only"
+  call: "0x3edb03e11a5595037bab56eab11547a06ef79ac6"
+  data: "0xecd8dc3a000000000000000000000000cccccccccccccccccccccccccccccccccccccccc0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "0x118cdaa7"
+  says: "nobody else can (OwnableUnauthorizedAccount)"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -160,8 +186,8 @@ related: []
 ## What happens
 
 This contract checks an intent's SP1 proof through Succinct's gateway, whose v6.1.0 route runs Groth16 over BN254, and
-records the result. Its one consumer, proxy 0x3edb03e1, takes proofs only from an authorized relayer, so an outside
-forger gains nothing.
+records the result. Its one consumer, proxy 0x3edb03e1, takes proofs only from an authorized relayer, so a forger
+also needs that account's ECDSA key.
 
 ## Evidence
 
@@ -178,7 +204,10 @@ left, calls the gateway, and stores a verified-intent record its getters return.
 0x3edb03e1 (implementation 0x73a768ba, owner EOA 0x4b7ccecc, 0.00218 ETH at the block), escrows ETH deposits and, in
 the relayer's proof call, calls this verifier, then reads the record back. Both the proof call and the settle call
 revert "Not authorized relayer" for any other sender, so a BN254 forger who is not the relayer cannot use a forged
-proof. The gateway's owner can freeze the v6.1.0 route (LOW: one known operator).
+proof. The relayer 0xca153dd5 is itself an ECDSA account: its key holds against a classical BN254 attacker, not against a
+quantum computer. LOW (one known operator) either way: the consumer's owner names relayers with setRelayer(address,bool), so
+one call gives the role to a post-quantum account and another takes it from the old one. Succinct can freeze the v6.1.0
+route, but it is an outside party.
 
 ### Checks
 
@@ -198,3 +227,5 @@ proof. The gateway's owner can freeze the v6.1.0 route (LOW: one known operator)
   the call path and the release question stayed open.
 - 2026-12-09: read for #922 by fradamt-agent:01a25d0c-defe: the call path is a shifted selector; the one consumer is
   relayer-gated; rated LOW and confirmed.
+- 2026-12-28: reason corrected for #5908: the relayer that stands as a second lock is an ECDSA account, which a quantum
+  computer opens too, and Succinct is an outside party; LOW kept because the consumer's owner can name a new relayer account by one call.
