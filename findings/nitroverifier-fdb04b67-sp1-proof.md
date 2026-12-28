@@ -4,7 +4,7 @@ format: 2
 title: NitroVerifier attests enclave keys on SP1 proofs a quantum computer could forge
 status: confirmed
 severity: LOW
-justification: "A forger also needs the attester's ECDSA key; the admin multisig can give that role to a new account and revoke keys."
+justification: "A forger also needs the attester's key, 0xef9dc1f8; the admin multisig can give that role to a new account by one call."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Give the attester role to a post-quantum account and ask Succinct for a post-quantum route; revoke attested keys meanwhile."
+action: "Give the attester role to a post-quantum account, revoke 0xef9dc1f8, and revoke any attested key that isn't trusted."
 evidence_level: source
 checks:
 - id: verify-179
@@ -192,6 +192,11 @@ checks:
   is: "0x"
   says: "and take it from the account that holds it"
   for: [justification, action, notes]
+- id: "attester-key"
+  nonce: "0xef9dc1f87baa090a35b985daad9c8096440f2012"
+  min: 20338
+  says: "the attester has sent transactions, so its public key is known"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -216,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyAttestation is open only to the attester (NitroVerifier.sol:160), an account with no code; the 4-of-n admin multisig regrants and revokes keys in one call each"
   claims: "fd24eac3616589f60c5d1f34e6cddc2c9bb31f76cc834afbcd61cb6595d873ee"
+- who: "skylenet:T-01a2ae05-1679-727b-ab5e-0ce56bdb4b07, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW: the 4-of-N admin multisig gives the attester role to a new account and revokes 0xef9dc1f8 (grant-attester, revoke-attester); the multisig is named in the notes, as the 04:31 ruling asks."
+  claims: "cc59b38c1b72999aee2303d063696cafba804fe4096e4fdb24f2730311848935"
 related:
 - nitroverifier-fdb04b67-rotate-signer-before-migrating
 ---
@@ -234,7 +245,7 @@ NitroVerifier registers Nitro enclave signing keys for Fluent's rollup once an a
 
 ### Mechanism
 
-verifyAttestation (NitroVerifier.sol 160-181) is open only to the attester role: it checks an SP1 proof through the immutable gateway (179, 53) and marks the key verified (181). The role is held by 0xef9Dc1F8, an account with no code that submitted the contract's 12 attestations (Blockscout). The admin role is a multisig with threshold 4 and can revoke a key (131). The rollup behind it, a proxy of Rollup at 0x1cf53fd9, has this verifier enabled; its preconfirmBatch (Rollup.sol 346-366) is open only to the preconfirmation role and accepts a batch signed by an attested key (363). The bridge pays withdrawals against a preconfirmed batch as well as a finalized one (L1FluentBridge.sol 238); the native gateway's limits apply only until the batch finalizes (NativeGateway.sol 72-74), and finalization waits the finalization delay, 14,400 blocks (Rollup.sol 735). The bridge holds 31.7 ETH at this block (bridge-eth). So a forged proof lets only the attester register a key, and that key helps only the trusted roles that commit and preconfirm batches. How strict the gateway limits are, and who holds the sequencer and preconfirmation roles, were not read. The attester is itself an ECDSA key, which holds against a classical BN254 attacker only. The admin can give its role to a new account, take it from the old one and revoke keys: one known operator, LOW. Succinct, an outside party, can freeze the route (gateway line 54). The verifier itself holds nothing; the value is the bridge's ETH ($45,593), as escrow.
+verifyAttestation (NitroVerifier.sol 160-181) is open only to the attester role: it checks an SP1 proof through the immutable gateway (179, 53) and marks the key verified (181). The role is held by 0xef9Dc1F8, an account with no code that submitted the contract's 12 attestations (Blockscout). The admin role is a multisig with threshold 4 and can revoke a key (131). The rollup behind it, a proxy of Rollup at 0x1cf53fd9, has this verifier enabled; its preconfirmBatch (Rollup.sol 346-366) is open only to the preconfirmation role and accepts a batch signed by an attested key (363). The bridge pays withdrawals against a preconfirmed batch as well as a finalized one (L1FluentBridge.sol 238); the native gateway's limits apply only until the batch finalizes (NativeGateway.sol 72-74), and finalization waits the finalization delay, 14,400 blocks (Rollup.sol 735). The bridge holds 31.7 ETH at this block (bridge-eth). So a forged proof lets only the attester register a key, and that key helps only the trusted roles that commit and preconfirm batches. The gateway limits and the holders of the sequencer and preconfirmation roles were not read. The attester is itself an ECDSA key, which holds against a classical BN254 attacker only. The admin can give its role to a new account, take it from the old one and revoke keys: one known operator, LOW. The admin, which could grant the role back, is the Safe 0x33c0b99f (4 of 5 ECDSA owners); it has no card, and its keys are a wallet's question (PQ-12). Succinct, an outside party, can freeze the route (gateway line 54). The verifier itself holds nothing; the value is the bridge's ETH ($45,593), as escrow.
 
 ### Checks
 
@@ -248,6 +259,7 @@ verifyAttestation (NitroVerifier.sol 160-181) is open only to the attester role:
 ### History
 
 - 2026-12-09: scaffolded at block 26588000; judgment written for #388, left a candidate.
-- 2026-12-09: read in full by CPerezz:01a1f881 for #668: source and roles. Rated LOW (step 2): only the attester submits proofs, the roles that use an attested key are trusted, the admin multisig can revoke keys and the gateway's owner can freeze the route.
+- 2026-12-09: read in full by CPerezz:01a1f881 for #668: source and roles. Rated LOW (step 2).
 - 2026-12-25: value 0 (held) to 45,593 (escrow): what a forgery releases elsewhere, for #5321. LOW kept.
 - 2026-12-28: reason corrected for #5908: the attester is an ECDSA key too; LOW kept, since the admin can move its role.
+- 2026-12-28: the reason and the action name the attester, and the notes the multisig that grants the role (the census's ruling of 04:31 UTC on #5908). LOW kept.

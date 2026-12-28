@@ -1,10 +1,10 @@
 ---
 id: contract-34699696-rotate-signer-before-migrating
 format: 2
-title: Bridge gateway stops if two signers move their accounts to real code
-status: candidate
-severity: INFORMATIONAL
-justification: 'If two signers take real code, users lose unwraps; only the signers'' signatures or an upgrade replace the set.'
+title: "Bridge gateway users' ETH locks if two of its five signers take real code"
+status: confirmed
+severity: HIGH
+justification: "If two of five signers take real code, users can't unwrap; only the live owner's upgrade prevents a lock."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,9 +25,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Rotate a signer's key with updateSigners before that signer moves its account to real code.
+action: "Rotate a signer's key with updateSigners, or upgrade the gateway, before a second signer's account takes real code."
 evidence_level: bytecode
 checks:
 - id: signers
@@ -216,39 +216,19 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-34699696, the row's refuter
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-30, the reader who settled the row
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 're-rated: An unverified bridge gateway: unwrap, updateSigners and upgrade need ECDSA signatures from 4
-    of its 5 stored signers (plain keys), no ERC-1271 path; the quorum can replace signers with updateSigners, or
-    the owner can upgrade: migration notice, INFORMATIONAL (PQ-17), down from the study''s LOW. It holds 1.4767
-    ETH, exactly what users locked. Bytecode evidence, a candidate; the refuter agreed. Reader: no correction.'
-- who: "reader-30"
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: signers lists 5, quorum(5)=4, the invalid call shows recovered addresses must match the list, rotate and unwrap need quorum, owner-only upgradeTo works; header facts match the re-read"
-  claims: "b2cc597d22a9457ed9f30e50cbddd47f9553da241efd3cf310412d969029bb04"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: bridge users send the key's signature and lose the unwrap; only the signers' quorum or an upgrade replaces the set; they cannot make the key vouch"
-  claims: "a6ceb26f813fe4c5db3790c8d470b1a34babd7ceffb84fa4f14bacb6b6e3977d"
 related: []
+reviews:
+- who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4-of-5 signers (quorum(5)=4); two migrating leave 3<4; owner upgradeTo onlyOwner (live nonce 5); holds 1.4767 ETH; HIGH."
+  claims: "f549bda0b6afab33cb46612c83c3acdef65aca3eb2ec78c7287d64f2312cb7ae"
 ---
 
 ## What happens
 
-This bridge gateway runs signed actions, such as unwrap and updateSigners, only with ECDSA signatures from 4 of its 5 stored signers. If two signers' accounts take real code, users lose their unwraps and cannot make them vouch; only the signers' own signatures or an upgrade replace the set.
+This bridge gateway holds users' ETH, 1.48 ETH at the block, and returns it only on signatures from four of its five signers. If two signers' accounts take real code, users can't get it back or make a signer vouch, and the signer list can't change either. Only the owner's upgrade can still help.
 
 ## Evidence
 
@@ -261,21 +241,19 @@ This bridge gateway runs signed actions, such as unwrap and updateSigners, only 
 
 Unverified UUPS implementation behind an EIP-1967 proxy. Every signed function (updateSigners, unwrap, upgrade(bytes), registerGateway, registerAsset and others) parses one message: a count byte, then 66-byte signatures (signer index, r, s, v-27) in ascending index order, then a body (uint32 nonce, 32-byte target chain that must equal netChainId, payload). It hashes the body twice with keccak, refuses a hash already used, requires at least quorum(n) = 2n/3+1 signatures (4 of the 5 stored signers), adds the Ethereum signed-message prefix and calls ecrecover with all remaining gas, reverting with 'signature is invalid' when a recovered address differs from signers[index]. updateSigners' payload is a count byte and 32-byte words of addresses; a local fork simulation at the block, with the stored list set to five test keys, replaced the list after a 5-signature message. upgradeTo and upgradeToAndCall are onlyOwner; the owner is a plain account that has sent 5 transactions. Amended text: users of the bridge send the key's signature and lose their unwrap when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). The owner can also upgrade the gateway: that is an update path, not a direct replacement of the keys.
 
+Rated HIGH (#6011): the ETH counted as locked is what users wrapped on the other chain, and only a signed unwrap returns it. The owner is live and can upgrade.
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 path for signers with code: neither 0x1626ba7e nor 0x20c13b0b appears in the implementation's bytecode, and the recovered address is compared directly with the stored list.
 - Ruled out: a gas amount fixed in the code: the ecrecover staticcall forwards all remaining gas (GAS before STATICCALL at offset 0x390f), so the price change alone breaks nothing.
 - Ruled out: an owner function that sets signers directly: the owner functions are pause, unpause, fee settings, fee recipient, ownership and upgrade; the initializer reverts as already initialized.
-- Ruled out: the address not in use: it holds 1.48 ETH that lockedAmount counts as locked, and is not paused; nothing called it in the 90 days to the block, and its last known recovery is at block 21,290,427.
 - Ruled out: the signers already moved: all five signer addresses have no code at the block.
-
-### Questions
-
-- Which team runs this gateway and holds the five signer keys? Neither the code nor a label names it.
+- The team: neither the code nor a label names who runs the gateway or holds the five signer keys; the action does not depend on it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
