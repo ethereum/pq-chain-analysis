@@ -140,6 +140,56 @@ checks:
   is: 1797860711
   says: "the last price posted here is dated 2026-12-21"
   for: [what, notes]
+- id: vault-price
+  call: "0xef5c08463ada80f8e093a0723a46100d014e9036"
+  data: "0x73d62b46"
+  is: "0x0000000000000000000000008d6a9df69d57cc2c5ba1d02c89c4b785f27a0eb9"
+  at: 26730000
+  says: "the vault takes its prices from the price reader 0x8d6a9df6"
+  for: [what, justification, notes]
+- id: price-source
+  storage: "0x8d6a9df69d57cc2c5ba1d02c89c4b785f27a0eb9"
+  slot: "0xb44bbecda099fd792ad1186ba7188175fa34487c6b4356c7c1321bb4922290c3"
+  is: "0x0000000000000000000000786f8d95864f2bddb6fef198918369c9a6f7e60430"
+  at: 26730000
+  says: "that reader names this adapter as a price source"
+  for: [what, justification, notes]
+- id: vault-beneficiary
+  call: "0xef5c08463ada80f8e093a0723a46100d014e9036"
+  fn: "beneficiary()(address)"
+  is: "0x3c5ab0647265a5d9ba4304cda13bd1f95b92e076"
+  at: 26730000
+  says: "the account the vault pays"
+  for: [what, justification, notes]
+- id: vault-ends
+  call: "0xef5c08463ada80f8e093a0723a46100d014e9036"
+  fn: "termEnd()(uint256)"
+  is: 1798835987
+  at: 26730000
+  says: "the vault's term ends on 2027-01-01"
+  for: [what, justification, notes]
+- id: sweep-early
+  call: "0xef5c08463ada80f8e093a0723a46100d014e9036"
+  data: "0xf4d1e0cb"
+  from: "0x000000000000000000000000000000000000dead"
+  override: {"0xdac17f958d2ee523a2206206994597c13d831ec7": {"stateDiff": {"0x65830caf19e00be45ee7f33fc37a3694ff213999d867327013b334de420b366f": "0x00000000000000000000000000000000000000000000000000000000004c4b40"}}}
+  reverts_with: "0xb7205159"
+  at: 26730000
+  says: "before that, with 5 USDT put in the vault, a sweep is refused (NotTerminal)"
+  for: [what, justification, notes]
+- id: sweep-usdt
+  call: "0xef5c08463ada80f8e093a0723a46100d014e9036"
+  data: "0xf4d1e0cb"
+  from: "0x000000000000000000000000000000000000dead"
+  override: {"0xdac17f958d2ee523a2206206994597c13d831ec7": {"stateDiff": {"0x65830caf19e00be45ee7f33fc37a3694ff213999d867327013b334de420b366f": "0x00000000000000000000000000000000000000000000000000000000004c4b40"}}, "0xef5c08463ada80f8e093a0723a46100d014e9036": {"stateDiff": {"0x0000000000000000000000000000000000000000000000000000000000000006": "0x00000000000000000000000000000001000000006b000000000000006ae00000"}}}
+  is: "0x"
+  at: 26730000
+  says: "with the term's dates moved into the past, an unrelated account's sweep passes"
+  for: [what, justification, notes]
+- id: sweep-fork
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/30029d564c6a5cd4bc8261ac5fb633a22e73f9a8/feed-readers/vault-sweep/README.md"
+  says: "on a fork one second after the end, an unrelated account's sweep sends the vault's USDT to the beneficiary"
+  for: [what, justification, notes]
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
@@ -174,7 +224,7 @@ The same verified SignedPriceAdapter as the card signedpriceadapter-ecedc5e0-fix
 
 ### Checks
 
-- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): vault factories and price adapters of the time-limited trading vaults (MultiVault, MultiVaultTV); a vault pays out by sweep once its term ends, without this price. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): the price reader of the unverified trading vault 0xef5c0846. Its term ends on 2027-01-01. From then on anyone can call its sweep, which pays the vault's beneficiary without this price (`sweep-early`, `sweep-usdt`, `sweep-fork`). So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - eth_getCode at block 26,690,000: 1,920 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -189,3 +239,4 @@ The same verified SignedPriceAdapter as the card signedpriceadapter-ecedc5e0-fix
 - 2026-12-24: a copy of the code of signedpriceadapter-ecedc5e0-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: confirmed by a second reader (#5109), who read the code and the signer, and posted a price with a test key in the code at the block.
 - 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: shows on the vault itself that anyone can sweep it after its term (#6194).

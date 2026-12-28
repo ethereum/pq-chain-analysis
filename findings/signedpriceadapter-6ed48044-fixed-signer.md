@@ -140,6 +140,59 @@ checks:
   is: 1791518987
   says: "the last price posted here is dated 2026-10-09"
   for: [what, notes]
+- id: vault-price
+  call: "0x5f12e5ae714db7cbee7145ad9fcbb7d7f3fdd23b"
+  data: "0x73d62b46"
+  is: "0x0000000000000000000000000a724223eeed92ce8cd43d2e631648c66bfe10ee"
+  at: 26152268
+  says: "the vault takes its prices from the price reader 0x0a724223"
+  for: [what, justification, notes]
+- id: price-source
+  storage: "0x0a724223eeed92ce8cd43d2e631648c66bfe10ee"
+  slot: "0xb44bbecda099fd792ad1186ba7188175fa34487c6b4356c7c1321bb4922290c3"
+  is: "0x0000000000000000000000786ed4804462eddbdb96222f527ae18c2117d9658b"
+  at: 26152268
+  says: "that reader names this adapter as a price source"
+  for: [what, justification, notes]
+- id: vault-beneficiary
+  call: "0x5f12e5ae714db7cbee7145ad9fcbb7d7f3fdd23b"
+  fn: "beneficiary()(address)"
+  is: "0x3c5ab0647265a5d9ba4304cda13bd1f95b92e076"
+  at: 26152268
+  says: "the account the vault pays"
+  for: [what, justification, notes]
+- id: vault-ended
+  call: "0x5f12e5ae714db7cbee7145ad9fcbb7d7f3fdd23b"
+  fn: "termEnd()(uint256)"
+  is: 1791510287
+  at: 26152268
+  says: "the vault's term ended on 2026-10-09, before the block of the next checks"
+  for: [what, justification, notes]
+- id: sweep-usdc
+  call: "0x5f12e5ae714db7cbee7145ad9fcbb7d7f3fdd23b"
+  data: "0xf4d1e0cb"
+  from: "0x000000000000000000000000000000000000dead"
+  is: "0x"
+  at: 26152268
+  says: "one block before the vault's first real payout, an unrelated account's sweepUSDC passes"
+  for: [what, justification, notes]
+- id: sweep-asset
+  call: "0x5f12e5ae714db7cbee7145ad9fcbb7d7f3fdd23b"
+  data: "0xa2cb7b100000000000000000000000000000000000000000000000000000000000000002"
+  from: "0x000000000000000000000000000000000000dead"
+  is: "0x"
+  at: 26152268
+  says: "so does its sweepAsset, which pays out a token the vault holds"
+  for: [what, justification, notes]
+- id: sweep-paid
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000005f12e5ae714db7cbee7145ad9fcbb7d7f3fdd23b", "0x0000000000000000000000003c5ab0647265a5d9ba4304cda13bd1f95b92e076"]
+  from: 26152269
+  to: 26152374
+  min: 1
+  says: "the vault's real sweeps sent its USDC to the beneficiary"
+  for: [what, justification, notes]
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
@@ -174,7 +227,7 @@ The same verified SignedPriceAdapter as the card signedpriceadapter-ecedc5e0-fix
 
 ### Checks
 
-- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): vault factories and price adapters of the time-limited trading vaults (MultiVault, MultiVaultTV); a vault pays out by sweep once its term ends, without this price. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): the price readers of two unverified trading vaults. 0x5f12e5ae ended its term and paid out; 0xa8385bda never started. Once a term ends, anyone can call sweepUSDC and sweepAsset, which pay the vault's beneficiary without this price (`sweep-usdc`, `sweep-asset`). So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - eth_getCode at block 26,690,000: 1,920 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -189,3 +242,4 @@ The same verified SignedPriceAdapter as the card signedpriceadapter-ecedc5e0-fix
 - 2026-12-24: a copy of the code of signedpriceadapter-ecedc5e0-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: confirmed by a second reader (#5109), who read the code and the signer, and posted a price with a test key in the code at the block.
 - 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: shows on the vault itself that anyone can sweep it after its term (#6194).
