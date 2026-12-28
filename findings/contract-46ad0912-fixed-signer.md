@@ -2,7 +2,7 @@
 id: contract-46ad0912-fixed-signer
 format: 2
 title: 'Phancy Pets: its claim signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -239,6 +239,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-ran ok at the block: the claim recovers with ECDSA and requires the address in slot 16 (a real claim with that key succeeds, a tampered one reverts 'unable to verify signature'), no code path stores to slot 16 and the setSigner selectors are absent, the key's account has no code, and the owner keeps the airdrop path (50 of 10,000 minted, not paused)."
   claims: "43f03d32525a4529f6fe027f74218a5a8adde0de029f78b46cf6afaf6f88adcb"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 23 checks re-ran ok; the claim needs the key in slot 16, which nothing writes; no funds held (usd 0), the owner can airdrop, and claimants cannot make it vouch."
+  claims: "03554a7754f8426fda60e740fc5f72300ec1f5bb5d058bb7a5430a5c272ace93"
 related: []
 ---
 

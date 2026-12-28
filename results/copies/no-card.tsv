@@ -317,20 +317,10 @@ family	address	why
 0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x06bdd8280365882d1a4da5d24b4eb9a0ba42f096	check keyset-live gives FAIL: False here, and the card's what rest on it
 0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x2fccc2de02dd598e14403c4151f192d962e646ba	check keyset-live gives FAIL: False here, and the card's what rest on it
 0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x325acf46079d3f750d5d7e6182e094b1fd0ac2f4	check keyset-live gives FAIL: False here, and the card's what rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x357b846f75c0aaf643f94c9b26f050eae843cb28	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
 0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x37c6a6d9986542844d156f852a0047f7592b06fa	check keyset-live gives FAIL: False here, and the card's what rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x37deb412fdc68e53f1d5940c40335e63ef1f018b	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x4ad144ea249a98f77e0b78104d3b6eb6cd3a76da	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x702a220581cf53344b76d75dfbb257044cf818b7	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x8d99372612e8cfe7163b1a453831bc40eaeb3cf3	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x903af716aa8c7c27fd785f453d5a59c20e06bdec	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0x93ca3db0df3e78e798004bbe14e1ade222b14dfa	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
 0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0xa80dd081b83399614fa0bb497174bdcb3ef4efe6	check keyset-live gives FAIL: False here, and the card's what rest on it
 0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0xca41f7c81b1055f058d9e6e0a2360696798f4fd9	check keyset-live gives FAIL: False here, and the card's what rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0xcc9d715090d841d8430af8f3ae847cb898d2af62	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
 0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0xda1f352bfda7b1b25be08835bd058b294112d2ff	check keyset-live gives FAIL: False here, and the card's what rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0xf15c3b4532ec8f1de270e8b4fa41833f463818ae	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
-0x7a8f768a25771016f8e5bc7388d36d171213387007da63f1e43bfe3eb691f2f8	0xf9c3ee18cf03b74600349539d173254c25519044	check keyset-log gives FAIL: 0 logs in blocks 26,237,106 to 26,237,197 here, and the card's what, justification rest on it
 0x7aebd22a3d6e702259c56a56e42fcb588867390ba249867c11d71e5cada5687a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x7b578a9513f284c2f491b9133b3ebaa050e80781217a472ffdc41fa2d378201d	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0x7b578a9513f284c2f491b9133b3ebaa050e80781217a472ffdc41fa2d378201d	0x1e0fae2d6ca225903b81b742813e98cdbad20037	check entry-hostio gives FAIL: 0x231173cc90cb8486a7dbd1733b5105254316d50a here, and the card's what rest on it

@@ -2,7 +2,7 @@
 id: contract-497ad12d-signer-upgrade-only
 format: 2
 title: Signed claims stop once the signer key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -193,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Upgradeable claim contract (unverified, bytecode): claims need an ECDSA signature of one stored signer that only the initializer writes (used); only an upgrade replaces it. Signer and owner are the..."
   claims: "9894a0f420af1a2df305bd305541b90b6a6198d3866e12fa283490c4c081b28c"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; claims are dormant (nothing minted, the token reverts the transfer), the live owner-signer can upgrade, and no one holds funds behind the signature; third-party holds."
+  claims: "b2541dffd11b4199cdff50bbbb6e43a70c51b31558635a7fdd24fd950c496478"
 related: []
 ---
 
