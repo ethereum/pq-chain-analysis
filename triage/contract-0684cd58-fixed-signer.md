@@ -100,7 +100,7 @@ checks:
   says: "M0's HubPortal holds 156,312,609.51 M"
   for: [what, justification, notes]
 - id: routes-list
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2db14b0870295c73f61f97aeb92b7c954305eadd/hyperlane-routes/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
   says: "the contracts that reach this module, what they pay out, and who can switch each"
   for: [what, justification, notes]
 - id: route-switch
@@ -264,7 +264,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes messages from Solana only when three of its four fixed validators sign. 29 contracts holding or paying out users' tokens rely on it. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
+This Hyperlane module passes messages from Solana only when three of its four fixed validators sign. 40 token routes rely on it alone. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
@@ -278,7 +278,7 @@ This Hyperlane module passes messages from Solana only when three of its four fi
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420 (StaticMessageIdMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by message id: it recovers three signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 1399811149 for recipient 0xa9c9a8fb36ce3e5ffbac3757da7141262723541f. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 59 reach this module. 29 of them hold or pay out tokens and can't pass a message once these validators are gone. For 28 of them, the contract's owner can change its module (26 by a setting of the owner's, 2 by an upgrade). For the other 1, a coin that can't change its module, Hyperlane's own Safe 0x562dfaac can: it owns the default routing the message passes through (0x1e54ac56). 2 more with tokens can still pass one through a module with other validators. The other 28 hold no tokens; 24 of them have no switch of their own. Rated HIGH by most of them (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 60 reach this module. 40 are token routes that can't pass a message once these validators are gone, counted by design, empty or not. Each can get another module: 40 by a setting of the owner's. 17 more rely on it alone and are other kinds of contract, 9 of them provers that pay solvers back: 2 by a setting of the owner's, 1 by an upgrade, 14 only by Hyperlane's own Safe 0x562dfaac, which owns the default routing the message passes through. 3 can still pass a message through a module with other validators. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
 
 ### Checks
 
@@ -289,3 +289,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: confirmed; the routes that name it at block 26,690,000 are in Checks.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).

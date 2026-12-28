@@ -49,7 +49,7 @@ checks:
   says: "the route 0x6d785ea3 holds 84,004.2229 USDT"
   for: [what, justification, notes]
 - id: routes-list
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2db14b0870295c73f61f97aeb92b7c954305eadd/hyperlane-routes/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
   says: "the contracts that reach this module, what they pay out, and who can switch each"
   for: [what, justification, notes]
 - id: route-switch
@@ -319,7 +319,7 @@ related: []
 
 ## What happens
 
-This Hyperlane module passes messages from chain 777178 only when its one fixed validator signs. Seven contracts holding or paying out users' tokens rely on it. If it takes real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
+This Hyperlane module passes messages from chain 777178 only when its one fixed validator signs. Seven token routes rely on it alone. If it takes real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
@@ -333,17 +333,14 @@ This Hyperlane module passes messages from chain 777178 only when its one fixed 
 
 The 214-byte code at 0xc9ecf5cd64f77205e7af54e44ee62b82b2037db6 is a Hyperlane MetaProxy: a 54-byte prefix pushes implementation 0x36b25e1fe5e517bf126e677098b02ac23dd82c99 and delegatecalls it with the calldata and code tail appended. The tail is abi.encode(address[] validators, uint8 threshold) plus its own length; validatorsAndThreshold returns one validator (0x534b282f945db7cc203e25f5237ed768f533daa8) and threshold 1, and moduleType() is 5 (message-id multisig). The implementation (3,856 bytes) has five functions: moduleType, PACKAGE_VERSION, verify, signatureCount and validatorsAndThreshold. verify computes the checkpoint digest from the message origin, the metadata's merkle tree hook, root and index, and the message id; reads the signature at offset 68; recovers it with ECDSA (STATICCALL to 0x01, all remaining gas); and requires the recovered address to equal the validator, else reverts !threshold. It has no owner, setValidators, upgradeTo or isValidSignature selector. The validator has no code at the block; the clone holds 0 ETH. Mailbox 0xa9abc828378c9decd6268e6ddf298914ecba59cb (domain 1) has defaultIsm() = this address, and a real process transaction at block 26,438,372 succeeded; its setDefaultIsm(address) is callable by the owner (EOA 0xDBb266197dd3Dbc8bd6dec05F261Ff07F437C4e1; non-owner reverts Ownable).
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 11 reach this module. 7 of them hold or pay out tokens and can't pass a message once these validators are gone. Each can change its module (7 by a setting of the owner's). The other 4 hold no tokens. Rated HIGH by most of them (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 11 reach this module. 7 are token routes that can't pass a message once these validators are gone, counted by design, empty or not. Each can get another module: 7 by a setting of the owner's. 4 more rely on it alone and are other kinds of contract: 4 by another call of a live account. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
 
 ### Checks
 
-- Ruled out: A set not fixed: validatorsAndThreshold decodes the clone tail, which is part of the code at this address.
-- Ruled out: Locked funds: the ISM holds no ETH and no priced token; its functions are view or pure and move no value.
-- Ruled out: The mailbox owner can replace the default module: setDefaultIsm(address) is present, the owner is an EOA, the owner's call succeeds and a non-owner's reverts.
-- Ruled out: The validator is not already a contract: it has no code at the block, so its signatures work today.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
