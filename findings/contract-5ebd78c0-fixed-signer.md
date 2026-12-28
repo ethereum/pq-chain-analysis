@@ -2,7 +2,7 @@
 id: contract-5ebd78c0-fixed-signer
 format: 2
 title: This escrow's quoted orders and settlements stop if a signer key takes code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If a key takes real code, users lose orders or settlements and can''t make it vouch; refund returns their tokens later.'
 category: migration-notice
@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: orders need the embedded quote signer (pc 0x504) and settlements the settlement signer (pc 0xc47), with revert strings; refund pays pending orders after the delay"
   claims: "f552f9f13be20486050da94aea5d1339b769b941176e7c55dfeee6a955eecfcb"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both keys are fixed in code; if one takes code, new orders and settlements are refused, and any pending order refunds unsigned after 7 days (delay checked). Nothing is locked."
+  claims: "dc6b645b402bde8625c2369931f804b018b3c52c3469138768a666a44ad61cfa"
 related: []
 ---
 

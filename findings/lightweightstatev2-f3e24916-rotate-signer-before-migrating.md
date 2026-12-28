@@ -2,7 +2,7 @@
 id: lightweightstatev2-f3e24916-rotate-signer-before-migrating
 format: 2
 title: Rarimo state mirror signer must rotate before its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the signer takes real code, identity states stop and users can''t make it vouch; only it can sign in a new key.'
 category: migration-notice
@@ -242,6 +242,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: changeSigner, signedTransitState and upgrade checks all compare ecrecover to stored signer (Signers.sol:58-62; LightweightStateV2.sol:34,62,146); signer 0xFBCC has no code at the block"
   claims: "8980ecec1be66ac5a76d506d42a1f436a65721adee7db8f004a4993ea4357160"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 20 checks re-ran ok; only identity-state updates, key changes and signed upgrades stop; no funds held (usd 0); users cannot make the validators' key vouch; action is set, no open question."
+  claims: "8749a5835878fec79bb99e0eeb99d48398c4675ac08f659bc05af01baa7c5655"
 related: []
 ---
 
