@@ -183,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds: withdraw refuses a caller with code and pays only the player's own earnings; the bytecode's other ETH sends are the exits named."
   claims: "54417b5d6e0e02d06cfb876257da2cc2139292f338f3337d0cd6304ef633fb36"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gate and caller-with-code show withdraw refuses a caller with code; player-10 and player-12 checks show both contracts are players refused today with the vaults named"
+  claims: "289e37473d5f8a8f55f94e181d9d02899436fdd85981eb3205a4f4f796b84af3"
 related: []
 ---
 
