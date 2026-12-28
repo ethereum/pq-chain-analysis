@@ -2,7 +2,7 @@
 id: dvn-6eb659ad-blockaidsentinel-dvn-ecdsa-signers
 format: 2
 title: Blockaid's bridge sentinel DVN confirms messages on two forgeable ECDSA keys
-status: confirmed
+status: candidate
 severity: LOW
 justification: "Its two keys approve messages only to a test counter that holds nothing; its owner can drop it with one call."
 category: quantum-exposure
@@ -177,13 +177,11 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-25
+- who: "parithosh:01a257b2-5f1e"
+  date: 2026-12-09
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Re-read here: OmniCounter is the only application whose settings name it, with LayerZero Labs; it holds no token and only counts messages; its owner's setConfig drops this verifier, others are refused."
-  claims: "86734c6c73bb1b7c7aa1bb154be1f16f18a247217f5f8945df5d835411a81933"
+  verdict: reported
+reviews: []
 related: []
 ---
 
@@ -223,3 +221,4 @@ LayerZero's registry calls it Blockaid Bridge Sentinel. OmniCounter (0x02587826)
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: corrected and confirmed for issue #5270: the one application that requires it is a test counter; MEDIUM to LOW, and impact to liveness.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our card dvn-8bd47cbd-dvn-ecdsa-signers claims this issue on the same code, before this card was filed (#5918).
