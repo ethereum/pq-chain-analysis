@@ -2,7 +2,7 @@
 id: charms-02177ffa-signer-upgrade-only
 format: 2
 title: Charms metadata signer must be replaced before its key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, token owners lose the published name and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
@@ -153,6 +153,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setMetadata requires ecrecover == immutable metadataSigner (Charms.sol:301,586,33); only the live admin (nonce 46) can upgrade it (CharmsAuth.sol:22-31)"
   claims: "b5ccc4ba3aae009f0ddd8de77f2404929279300563fd76baaa97103e99fffddc"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Open setMetadata needs the immutable signer (metadataSigner() read, codeless); only the live admin upgrades; metadata publishing only, nothing held; INFORMATIONAL and third-party hold"
+  claims: "be7128c26a6c8c1e8d1fbd8144b723c4e9598d04ea5c75ae52c1406c817ad866"
 related: []
 ---
 

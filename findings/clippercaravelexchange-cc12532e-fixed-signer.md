@@ -2,7 +2,7 @@
 id: clippercaravelexchange-cc12532e-fixed-signer
 format: 2
 title: ClipperDirect pool's quote signer is fixed at deployment
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, traders lose the swap, deposit or one-asset exit and can''t make it vouch.'
 category: migration-notice
@@ -149,6 +149,12 @@ reviews:
   note: 're-rated: ClipperDirect pool: swaps need a quote from a signer set once at deployment, no setter; liquidity
     providers exit unsigned through burnToWithdraw and unlockDeposit: liveness. Re-rated MEDIUM to INFORMATIONAL,
     PQ-17. Refuter agreed.'
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed swaps and deposits stop, but burnToWithdraw (checked, runs for a plain account) and unlockDeposit need no signature, so LP funds are not locked."
+  claims: "9788d5ea74b943f76fe0465ca7ab614c0f65cb955fcd3e4b32863a61dccae800"
 related: []
 ---
 

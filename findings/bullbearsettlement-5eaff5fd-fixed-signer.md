@@ -2,7 +2,7 @@
 id: bullbearsettlement-5eaff5fd-fixed-signer
 format: 2
 title: BullBear settlement attestor is fixed at deployment and must not take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, swappers lose the relayed swap and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -147,6 +147,12 @@ reviews:
   note: 're-rated: BullBearSettlement: the immutable BENCHMARK_ATTESTOR gates the relayed route and the fee benchmark;
     execute() is live and needs no attestor; it holds no ETH, so the lost fee is the operator''s: a migration notice,
     as its three siblings. Re-rated MEDIUM to INFORMATIONAL, PQ-17. Refuter agreed.'
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Relayed swaps need an immutable attestor's signature; direct swaps need none; swappers lose only the relayed route, no funds held behind it"
+  claims: "b3d7151f277e2215e5963bf815d3899cf0a07334badc38b8e07e9e669b09ba72"
 related: []
 ---
 

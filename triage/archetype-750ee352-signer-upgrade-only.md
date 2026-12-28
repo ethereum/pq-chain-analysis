@@ -338,7 +338,7 @@ related: []
 
 ## What happens
 
-Mondo Megabits, an NFT collection, accepts a mint that names a referrer only if its affiliate signer, set once at initialization, signed that referrer. If that signer's account takes real code, referral mints revert until an upgrade, and so do plain mints. Buyers cannot make it vouch.
+Mondo Megabits, an NFT collection, accepts a mint that names a referrer only if its affiliate signer, set once at initialization, signed that referrer. If that signer's account takes real code, referral mints revert until an upgrade; plain mints go on. Buyers cannot make it vouch.
 
 ## Evidence
 
@@ -350,7 +350,7 @@ Mondo Megabits, an NFT collection, accepts a mint that names a referrer only if 
 
 ### Mechanism
 
-The proxy (EIP-1967, admin 0xcaf4…c0cd) runs Archetype 0x6aad…f339, which calls the linked library ArchetypeLogic 0x3651…32f0. mint/mintTo call validateMint; when the affiliate argument is non-zero, validateMint calls validateAffiliate(affiliate, signature, config.affiliateSigner), which recovers the signer of the eth-signed hash of the affiliate address with solady ECDSA.recover (all remaining gas to the precompile) and reverts InvalidSignature unless it equals config.affiliateSigner. initialize (initializer, already run: slot 0 is 1) is the only writer of config.affiliateSigner and requires it non-zero, so an empty recovery never matches. No setter writes it; only an upgrade by the ProxyAdmin (owner EOA 0x8e94…e86b, nonce 68) can change it. At the block the affiliate signer 0x1f28…9383 is an EOA with nonce 1; public invite key 0 is open (0.15 ETH, start 2023-10-09, no end, list supply 414 of 1,836; total supply 1,361 of 3,000). With a referrer, the buyer gets a 10% discount and the referrer 20% of the price, credited to its balance. The contract holds owner and platform balances (1.275 ETH) plus affiliate credits; each withdraws its own with withdrawTokens, with no signature. Owner is the platform constant 0x86b8…847b. Amended text: buyers need the key's signature and lose the referral mint when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+The proxy (EIP-1967, admin 0xcaf4…c0cd) runs Archetype 0x6aad…f339, which calls the linked library ArchetypeLogic 0x3651…32f0. mint/mintTo call validateMint; when the affiliate argument is non-zero, validateMint calls validateAffiliate(affiliate, signature, config.affiliateSigner), which recovers the signer of the eth-signed hash of the affiliate address with solady ECDSA.recover (all remaining gas to the precompile) and reverts InvalidSignature unless it equals config.affiliateSigner. initialize (initializer, already run: slot 0 is 1) is the only writer of config.affiliateSigner and requires it non-zero, so an empty recovery never matches. No setter writes it; only an upgrade by the ProxyAdmin (owner EOA 0x8e94…e86b, nonce 68) can change it. At the block the affiliate signer 0x1f28…9383 is an EOA with nonce 1; public invite key 0 is open (0.15 ETH, start 2023-10-09, no end, list supply 414 of 1,836; total supply 1,361 of 3,000). A referrer earns 20% of the price, credited to its balance. The contract holds owner and platform balances (1.275 ETH) plus affiliate credits; each withdraws its own with withdrawTokens, with no signature.. Amended text: buyers need the key's signature and lose the referral mint when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -368,3 +368,4 @@ The proxy (EIP-1967, admin 0xcaf4…c0cd) runs Archetype 0x6aad…f339, which ca
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
 - 2026-12-28: added the check that shows the way out that needs no signature (#6011).
+- 2026-12-28: #6036: What happens no longer says that plain mints stop.

@@ -2,7 +2,7 @@
 id: bullbearsettlement-0db4be5e-fixed-signer
 format: 2
 title: BullBear fees and relayed swaps stop if its fixed attestor takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, swappers lose the relayed swap and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -207,6 +207,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check and replay re-runs as stated; an INFORMATIONAL migration notice"
   claims: "10805489add13a8443211f610518dd3215cbf82d7da3b101edc68c184c8412b2"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Relayed-swap attestation only: execute still works directly, fees go to a fixed recipient; replay checks show the break with code at the attestor; no funds held behind the signature."
+  claims: "314e3e1add482055cffe901c0bcea769412a15cdf8743d7f5a8beaf6ed85ec72"
 related: []
 ---
 

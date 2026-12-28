@@ -2,7 +2,7 @@
 id: chimpers-80336ad7-fixed-signer
 format: 2
 title: 'Chimpers: its mint signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim or purchase and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -211,6 +211,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified source: claim and purchase recover with ECDSA against _signingAddress, written only in the constructor, no 1271; sold out and claim window shut, reopenable by the live owner. PQ-17 INFORMATIONAL notice fits."
   claims: "2796401e6ed703b68124f26033f7ec3c4f849a043a61a83833db98b3c8ee0f47"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: sold out and the claim window is shut, so only a possible later claim or purchase is refused; nothing is held; signer fixed in the constructor, so third-party."
+  claims: "a02ee9b3f8782a79f008485d15a7d6bda15481dbb86df3798192e0e9595033ff"
 related: []
 ---
 

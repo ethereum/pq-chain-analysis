@@ -2,7 +2,7 @@
 id: blockclock-495fb448-fixed-signer
 format: 2
 title: BlockClock gift claims stop if its fixed signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, gift holders lose the free clock and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -189,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimGift requires ECDSA recover == _allowancesSigner (SignedAllowance.sol:64), set only by the constructor (BlockClock.sol:97); signer = owner, delegated, 247 minted, all checks ok"
   claims: "34fdbb1ada37ae1011d87920eee11d4399b42316fdb479dda6e1aab0c029c806"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold; claimGift is a free gift mint, the ETH goes to the team splitter, no deposit waits behind the signature; gift holders send, the owner's key signs: third-party holds."
+  claims: "fdd55e89119af62d950ef65f73b4fea222b4a30d86a14f9fe77adfbc58de80d7"
 related: []
 ---
 

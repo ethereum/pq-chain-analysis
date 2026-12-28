@@ -2,7 +2,7 @@
 id: archetype-0b121cce-fixed-signer
 format: 2
 title: Merikuri referral mints stop if its fixed signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the referral mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -269,6 +269,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: validateAffiliate requires ECDSA.recover == config.affiliateSigner (Archetype.sol:642-646), written only by initialize (line 165, flag set) in a fixed EIP-1167 clone"
   claims: "d28603c1cc4ff7c12c9f76914223535a0667ade1d2e378252eedea3d7fb35c50"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 22 checks re-ran ok; the referral mint is a refused act, no funds held (fee 0), and the signer has no setter, no re-init and no upgrade, so the loser cannot make it vouch."
+  claims: "94c3fba0c6b20ab8489c56ff24174bb54861a56b1f49887fa2dc591f4ed83687"
 related: []
 ---
 

@@ -1,10 +1,10 @@
 ---
 id: contract-bf7fe109-fixed-signer
 format: 2
-title: eNAT router and Burn token stop if their fixed claim key takes real code
+title: "eNAT deposits can't be claimed once the router's fixed key takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, bridge users lose the deposit claim and can''t make it vouch; nothing replaces it.'
+severity: CRITICAL
+justification: "Users who already paid in would lose the tokens due to them: the key is fixed, and nothing here replaces it or pays."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -21,9 +21,9 @@ value:
   basis: held
 activity:
   txs_90d: 17945
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Deploy a new router and eNAT Burn token with a replaceable signer before 0x342b…0a21 takes real code.
+action: "Send back or settle every open eNAT deposit and deploy a replacement with another key before 0x342b…0a21 takes real code."
 evidence_level: executed
 checks:
 - id: signer
@@ -150,14 +150,24 @@ checks:
   - what
   - justification
   - notes
-- id: "deposit"
-  tx: "0xb1cb132a5c131d75a835f8534791088d95aae5470adea29c1bfc0cd1138134a9"
+- id: deposit
+  tx: "0x273c7abd0c626213cbddef85069919517c6a906bd34a4544167b9e169a5a03ac"
   to: "0x342bf88482af5e58c8e2868cd8366d4e571c0a21"
   ok: true
-  says: "a claimer's deposit went to the operator's own account, not to this contract"
+  says: "a user's eNAT deposit to the operator, 41 blocks before the replayed claim, which names this transaction's hash"
   for:
-  - notes
   - what
+  - justification
+  - evidence-3
+  - notes
+- id: payout
+  tx: "0xc25d38926103f2688df4095f99af84652fa8aa298a422af1f4e43f679ffee7cc"
+  to: "0x342bf88482af5e58c8e2868cd8366d4e571c0a21"
+  ok: true
+  says: "the operator moves eNAT only by a transaction of its own that carries the transfer as data"
+  for:
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -186,18 +196,19 @@ related: []
 
 ## What happens
 
-The router forwards each deposit claim to the eNAT Burn token, which mints bENAT; both check an ECDSA signature against one key fixed in their code. If that key's account takes real code, every claim reverts and neither can replace the key. Bridge users cannot make it vouch.
+Users send eNAT to the operator's account, then claim tokens for it here with the operator's signature. The router and the token both check one key fixed in their code. If that account takes real code, every claim reverts, nothing replaces the key, and no function gives the deposits back.
 
 ## Evidence
 
 - [Replay](https://etherscan.io/tx/0x55f6ae3e90eaa01cbdf0c2ec05fa6d58ab29dd17ad4fcc5cc1616a52d1faf595) of a real claim succeeds under EIP-8151 and reverts once the signer has real code.
 - [Token bytecode](https://etherscan.io/address/0x56d06158bb8d2e42a6c5994a9a12a5c6d642f064#code) compares the recovered address with the same constant key.
+- A user's [eNAT deposit](https://etherscan.io/tx/0x273c7abd0c626213cbddef85069919517c6a906bd34a4544167b9e169a5a03ac) goes to the operator's own account first; the replayed claim names its hash.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified code. The router pushes the constant 0x342bf884…0a21 and compares the address the ecrecover precompile returns with it. claimDeposit calls the eNAT Burn token 0x56d0…f064 with selector 2b681307 and batchClaimDeposit with f7568d1a. The token dispatches 2b681307 to its own claim function, recovers a signature itself, compares it with the same constant and reverts 2e53e0ff otherwise; each claim mints bENAT (Transfer from zero). Neither contract has an ERC-1271 selector, a setter or a proxy. Claims are sent by relayers. The router holds no ETH and no bENAT. Amended text: bridge users need the key's signature and lose the deposit claim when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). A claimer first sends the eNAT to the operator's own account, which can send it back by a plain transfer, with or without code: a refused claim leaves the deposit with the operator, not locked here.
+Unverified code. The router pushes the constant 0x342bf884…0a21 and compares the address the ecrecover precompile returns with it. claimDeposit calls the eNAT Burn token 0x56d0…f064 with selector 2b681307 and batchClaimDeposit with f7568d1a. The token dispatches 2b681307 to its own claim function, recovers a signature itself, compares it with the same constant and reverts 2e53e0ff otherwise; each claim mints bENAT (Transfer from zero). Neither contract has an ERC-1271 selector, a setter or a proxy. Claims are sent by relayers. The router holds no ETH and no bENAT. Amended text: bridge users need the key's signature and lose the deposit claim when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Money behind the signature: a user first sends eNAT to the operator's account, by a transaction that carries the transfer as data, and the operator then signs. The replayed claim names the hash of its deposit, 0x273c…03ac. So a refused signature leaves a deposit with the operator that no function here pays out or returns. The operator can send eNAT back only by a transaction of its own, which nobody can count on and an account with real code can't start today. No setter, admin or upgrade exists: CRITICAL.
 
 ### Checks
 
@@ -213,3 +224,4 @@ Unverified code. The router pushes the constant 0x342bf884…0a21 and compares t
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
 - 2026-12-28: said where a claimer's deposit sits when the claim is refused (#6011).
+- 2026-12-28: #6037: INFORMATIONAL to CRITICAL after the census reading: users pay in before they get the signature, and nothing replaces the key. The deposit check now names one from before the block, and "with or without code" was wrong and is gone.

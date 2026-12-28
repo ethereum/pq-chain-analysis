@@ -2,7 +2,7 @@
 id: boredgrapesbottles-0f7cce02-fixed-signer
 format: 2
 title: 'Bored Grapes Bottles: its two mint signers cannot be replaced before real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the winelist or presale mint and can''t make it vouch.'
 category: migration-notice
@@ -265,6 +265,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers set only in the constructor (lines 2470-2471), compared via ECDSA at 2501/2520 with no 1271; path dormant: step 2, supply 5555 = cap, reopened by burn or setStep, as stated"
   claims: "86e3da580dd3eec63b3626ac73c46d7f436090f11be1379124498a9d1160ce60"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Allowlist mints are a refused act; the contract holds no ETH and both signers are constructor-only; owner can open the public phase; all 23 checks pass."
+  claims: "fd9cf6ac9ac4b132afd8617667b027fc08cc668db4bb805fde1684d8d7510549"
 related: []
 ---
 
