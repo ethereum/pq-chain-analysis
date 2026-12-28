@@ -1,10 +1,10 @@
 ---
 id: enatburnwrapped20taxrouter-6f620839-fixed-signer
 format: 2
-title: 'This contract: its signer cannot be replaced and must not take real code'
+title: "Handed-in eNAT is lost if this router's fixed operator key takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, bridge users lose the wrapped tokens and can''t make it vouch; nothing replaces it.'
+severity: CRITICAL
+justification: "Users who handed in eNAT get the wrapped token only on this fixed key's signature; nothing else pays them."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,9 +22,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Keep the signer's account free of real code, or deploy a replacement with a new signer first.
+action: "Sign and settle every open claim before the operator key's account takes real code, and move to a router whose key can be replaced."
 evidence_level: source
 checks:
 - id: recover
@@ -93,16 +93,6 @@ checks:
   - evidence-3
   - justification
   - what
-- id: "who-sends"
-  source: "0x6f6208392bc229344f87b954e53463122ba20303"
-  file: "src/wrappers/eNATBurnWrapped20TaxRouter.sol"
-  line: 99
-  has: "function claimDeposit("
-  says: "claimDeposit doesn't limit who sends it: any account can bring the signature"
-  for:
-  - what
-  - justification
-  - notes
 - id: "deposit"
   tx: "0xd6b3dbfd48b78fe98d9631562dbfe166e8d21b6ed02897212ab2890a9f40e2e8"
   to: "0x342bf88482af5e58c8e2868cd8366d4e571c0a21"
@@ -110,6 +100,42 @@ checks:
   says: "a claimer's deposit went to the operator's own account, not to this contract"
   for:
   - notes
+  - what
+- id: receipt-tx
+  source: "0x6f6208392bc229344f87b954e53463122ba20303"
+  file: "src/wrappers/eNATBurnWrapped20TaxRouter.sol"
+  line: 148
+  has: "_depositOldBurn(receipt.grossAmount, receipt.transferTxHash, burnDepositReceipt);"
+  says: "a claim pays for an eNAT transfer already made, named by its hash"
+  for:
+  - what
+  - justification
+- id: claimer
+  source: "0x6f6208392bc229344f87b954e53463122ba20303"
+  file: "src/wrappers/eNATBurnWrapped20TaxRouter.sol"
+  line: 131
+  has: "if (receipt.recipient != msg.sender) {"
+  says: "the user who made the transfer claims for itself"
+  for:
+  - what
+  - justification
+  - notes
+- id: claim-once
+  source: "0x6f6208392bc229344f87b954e53463122ba20303"
+  file: "src/wrappers/eNATBurnWrapped20TaxRouter.sol"
+  line: 139
+  has: "if (_claimedKeys[replayKey]) revert ReceiptReplayed();"
+  says: "each deposit can be claimed once"
+  for:
+  - notes
+- id: pays-user
+  source: "0x6f6208392bc229344f87b954e53463122ba20303"
+  file: "src/wrappers/eNATBurnWrapped20TaxRouter.sol"
+  line: 166
+  has: "IERC20(BURN_TOKEN).safeTransfer(receipt.recipient, userAmount);"
+  says: "only a claim sends the user the wrapped tokens"
+  for:
+  - justification
   - what
 sources:
 - study: eip-8151-impact
@@ -123,7 +149,7 @@ related: []
 
 ## What happens
 
-This contract checks an ECDSA signature in _claimDeposit and accepts only a signer fixed at deployment. If that account takes real code its signatures are refused. Bridge users cannot make it vouch; an EIP-7702 delegation keeps working. The verified source has no function that replaces the signer.
+Users send eNAT to an operator, then claim wrapped tokens here with a receipt signed by the operator's key, fixed at deployment. If that key's account takes real code, every claim is refused and users can't make it vouch. They get the eNAT back only if the operator chooses to return it.
 
 ## Evidence
 
@@ -135,13 +161,14 @@ This contract checks an ECDSA signature in _claimDeposit and accepts only a sign
 
 ### Mechanism
 
-_claimDeposit (src/wrappers/eNATBurnWrapped20TaxRouter.sol, line 126) recovers a signer on line 141 and tests it on line 142 against a signer fixed at deployment (PROTOCOL_OPERATOR() returns 0x342bf88482af5e58c8e2868cd8366d4e571c0a21). Neither isValidSignature selector is in the code, so that account is never asked. PROTOCOL_OPERATOR is written on line 74 of src/wrappers/eNATBurnWrapped20TaxRouter.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Amended text: bridge users need the key's signature and lose the wrapped tokens when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). A claimer first sends the eNAT to the operator's own account, which can send it back by a plain transfer, with or without code: a refused claim leaves the deposit with the operator, not locked here.
+_claimDeposit (src/wrappers/eNATBurnWrapped20TaxRouter.sol, line 126) recovers a signer on line 141 and tests it on line 142 against a signer fixed at deployment (PROTOCOL_OPERATOR() returns 0x342bf88482af5e58c8e2868cd8366d4e571c0a21). Neither isValidSignature selector is in the code, so that account is never asked. PROTOCOL_OPERATOR is written on line 74 of src/wrappers/eNATBurnWrapped20TaxRouter.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Amended text: users lose what they handed in and can't make the operator vouch; nothing replaces the key: unfixed third-party (patterns.md PQ-17). Rated CRITICAL, as the census asked for the sister eNAT claim contract-c3dcdfb7 (#6037): the eNAT is with the operator before the claim, returning it is the operator's own choice, and no owner, admin or upgrade exists here.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
+- The signed function can still run: _claimDeposit (lines 126-152) has no end date, cap, pause or owner switch, and neither has the deposit it calls in the token 0x56d06158 (eNATBurnWrapped20.sol, _deposit). It wants a receipt with an open deadline and a deposit not claimed yet. The last claim was on 2026-04-30 (block 24,989,807); 0 transactions called the address in the 90 days before the block. Not read: which deposits are unclaimed.
+- The claimer sends the claim itself (line 131), so nobody can bring it for another user.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 
 ### History
@@ -149,3 +176,5 @@ _claimDeposit (src/wrappers/eNATBurnWrapped20TaxRouter.sol, line 126) recovers a
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL: the user's eNAT is handed in before the signed claim (census on #6037).
+- 2026-12-28: #6034: whether claims can still run was read after a reader's objection (batch 5), and a check that said anyone can send the claim was removed: only the receipt's recipient can.

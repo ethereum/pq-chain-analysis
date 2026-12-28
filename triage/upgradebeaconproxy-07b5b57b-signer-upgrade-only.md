@@ -28,6 +28,26 @@ unfixed: third-party
 action: "Upgrade the replica through governance so its updater key can be replaced, before that key's account takes real code."
 evidence_level: source
 checks:
+- id: router-manager
+  call: "0x6a39909e805a3eadd2b61fff61147796ca6abb47"
+  fn: "xAppConnectionManager()(address)"
+  is: "0xcec158a719d11005bd9339865965bed938beafa3"
+  says: "the token bridge takes messages only from replicas that this connection manager lists"
+  for: [what, justification, notes]
+- id: router-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6a39909e805a3eadd2b61fff61147796ca6abb47"]
+  is: "112418998785"
+  says: "the token bridge holds 112,419 USDT"
+  for: [what, notes]
+- id: router-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6a39909e805a3eadd2b61fff61147796ca6abb47"]
+  is: "100346354731"
+  says: "and 100,346 USDC"
+  for: [what, notes]
 - id: beaconimm
   bytecode: '0x07b5b57b08202294e657d51eb453a189290f6385'
   has: 10a432946e24c49866c243a13be7205b3ef929ee
@@ -243,7 +263,7 @@ related: []
 
 ## What happens
 
-This replica confirms messages from Celo, including token transfers, only on the ECDSA signature of one stored updater key. If that key's account takes real code, no new message is confirmed and no function replaces the key. Transfers then wait until governance upgrades the replica.
+The Optics token bridge pays out transfers from Celo only after this replica confirms them, on the ECDSA signature of one stored updater key. If that key's account takes real code, no new transfer is confirmed and no function replaces the key. They wait until governance upgrades the replica.
 
 ## Evidence
 
@@ -255,7 +275,7 @@ This replica confirms messages from Celo, including token transfers, only on the
 
 ### Mechanism
 
-The address is an UpgradeBeaconProxy whose immutable beacon 0x10a4…29ee returns implementation 0xfc40…9e04, an Optics Replica (Celo Labs) for remote domain 1667591279 (Celo) on local domain 6648936 (Ethereum). update(oldRoot,newRoot,signature) has no caller check (only notFailed); it requires oldRoot == committedRoot and Common._isUpdaterSignature, which hashes homeDomainHash, oldRoot and newRoot as an eth-signed message and compares OpenZeppelin ECDSA.recover with the stored updater (0xDB20…dd81). The updater is written only in __Common_initialize (an initializer); the implementation has no setUpdater. OZ recover reverts on a zero result, so an empty recovery under EIP-8151 makes update revert rather than pass. The beacon's immutable controller 0xbb6d…9d1b changes the implementation through upgrade(), onlyOwner; its owner is the GovernanceRouter 0x4230…A052, whose callLocal is open to the governor (a 3-of-7 Safe 0x5Fa9…ad37) while not in recovery (recoveryActiveAt 0). confirmAt[committedRoot] = 1,790,015,615, minus optimisticSeconds 10,800 gives the last update at 1,790,004,815 (2026-09-21 UTC). An update exists, governance's upgrade of the beacon, and only it prevents the lock: HIGH.
+The address is an UpgradeBeaconProxy whose immutable beacon 0x10a4…29ee returns implementation 0xfc40…9e04, an Optics Replica (Celo Labs) for remote domain 1667591279 (Celo) on local domain 6648936 (Ethereum). update(oldRoot,newRoot,signature) has no caller check (only notFailed); it requires oldRoot == committedRoot and Common._isUpdaterSignature, which hashes homeDomainHash, oldRoot and newRoot as an eth-signed message and compares OpenZeppelin ECDSA.recover with the stored updater (0xDB20…dd81). The updater is written only in __Common_initialize (an initializer); the implementation has no setUpdater. OZ recover reverts on a zero result, so an empty recovery under EIP-8151 makes update revert rather than pass. The beacon's immutable controller 0xbb6d…9d1b changes the implementation through upgrade(), onlyOwner; its owner is the GovernanceRouter 0x4230…A052, whose callLocal is open to the governor (a 3-of-7 Safe 0x5Fa9…ad37) while not in recovery (recoveryActiveAt 0). confirmAt[committedRoot] = 1,790,015,615, minus optimisticSeconds 10,800 gives the last update at 1,790,004,815 (2026-09-21 UTC). Reader, from a search of the internal calls this replica has made and of the calls to the bridge's connection manager in blocks 12,000,000 to 26,730,000: one router, the token bridge 0x6a39909e. It holds users' money, such as 112,419 USDT and 100,346 USDC at the block. Governance can upgrade the replica or enroll another one, and only it prevents the lock: HIGH.
 
 ### Checks
 
@@ -272,3 +292,4 @@ The address is an UpgradeBeaconProxy whose immutable beacon 0x10a4…29ee return
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: INFORMATIONAL to HIGH: transfers from Celo wait on one fixed key, and only governance's upgrade frees them (the census's rule on #6055, #6070).
+- 2026-12-28: rated by its reader, the token bridge 0x6a39909e, named from a search with what it holds (the census on #6097); HIGH stays.

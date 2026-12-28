@@ -1,10 +1,10 @@
 ---
 id: affiliatepayoutregistry-87627542-signer-upgrade-only
 format: 2
-title: Affiliate reward claims stop if the prover key's account takes real code
+title: "Affiliates' USDC rewards lock if the one prover key takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, affiliates lose the reward claim and can''t make it vouch; only an upgrade replaces it.'
+severity: HIGH
+justification: "If the key takes real code, affiliates can't claim the USDC they earned; only the live admin's upgrade prevents it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -21,9 +21,10 @@ contract:
   admin: '0x290e56f47ab8ff3e5d67b230f19fd72aea462eb5'
 value:
   usd: 0
+  whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
 action: Upgrade the registry to code that can replace the prover key before that key's account moves to real code.
 evidence_level: source
@@ -230,7 +231,7 @@ related: []
 
 ## What happens
 
-This registry pays affiliates their USDC presale rewards only on an ECDSA signature from one stored prover key. If the prover's account takes real code, claims stop until a code upgrade, and affiliates can't make it vouch. Every reward it recorded is claimed already.
+This registry pays affiliates the USDC they earned on a presale only on a signature from one stored prover key. If the prover's account takes real code, every reward recorded here locks, and affiliates can't make it vouch. Only an upgrade replaces the key. All rewards recorded so far are claimed.
 
 ## Evidence
 
@@ -244,10 +245,10 @@ This registry pays affiliates their USDC presale rewards only on an ECDSA signat
 
 The proxy runs AffiliatePayoutRegistry. claimRewards (line 265) requires verifySignature(msg.sender, signature) (line 267), which hashes VerifiedAffiliate(wallet) under EIP-712, recovers it with OpenZeppelin ECDSA and compares the result with _proverAddress (lines 416-420). _proverAddress (storage slot 303, 0x12f, of the proxy, 0x9fd4...48a8, no code and nonce 0 at the block) is written only in initialize (line 191); the other owner functions set rounds, the reward percentage and the minimum deposit. initialize reverts as already initialized. Under EIP-8151 a prover account with real code recovers nothing, so every claim reverts. The proxy is a TransparentUpgradeableProxy whose ProxyAdmin 0x290e...2eb5 is owned by 0x8f4d...be19, an EOA with nonce 984; upgrade from it succeeds in an eth_call. That EOA is also the registry owner and holds DEFAULT_ADMIN_ROLE, OPERATOR_ROLE and VITREUS_PRESALE_ROLE. At the block: not paused; 11 rounds, all unlocked, the last ending 2024-04-01; totalClaimed equals getTotalAffiliateRewards (36,025,724,428 base units of USDC, 6 decimals); getPendingRewards is 0; the proxy holds 0 USDC. The registry is dormant, but the owner can open a new round and register deposits. Amended text: affiliates need the key's signature and lose the reward claim when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
+Rated HIGH: rewards are paid only on the prover's signature. The operator role can withdraw the balance, which is its own choice and no way out for affiliates; the ProxyAdmin's owner is live and can upgrade.
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 or code-size path for a prover with code: verifySignature (lines 416-420) only compares the recovered address with the stored prover.
 - Ruled out: a function that replaces the prover: none writes _proverAddress except initialize (line 191), and calling initialize again from the owner reverts as already initialized.
 - Ruled out: a closed path: the owner (an EOA with nonce 984) can create rounds and holds the presale and operator roles, so new rewards can be recorded and claimed again.
 - Ruled out: a signature checked again after others relied on it: rewards accrue through registerDeposit without any signature, every recorded reward is claimed at the block and the operator role can withdraw the balance (line 317), so nothing an affiliate relies on is pending.
@@ -259,3 +260,4 @@ The proxy runs AffiliatePayoutRegistry. claimRewards (line 265) requires verifyS
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: re-rated from INFORMATIONAL to HIGH: rewards leave only on the prover's signature, and an operator's sweep is no way out for affiliates (the census on #6058).
