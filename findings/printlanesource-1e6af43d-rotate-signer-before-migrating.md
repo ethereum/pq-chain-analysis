@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers lose the prints of a key with real code; another key enters Pyth's verifier only by a message with Wormhole guardian signatures, which the call check shows"
   claims: "88f1da017de32a79299ebf2e8475027e6870290debea813acb0d5ec63c537877"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks and facts pass; the record found no readers and the source holds nothing, so INFORMATIONAL holds. Pyth's verifier lists the pin and its live owner can list another key."
+  claims: "73ad493636ea1d341a3daf2e37b1652dab17cb296fc3a73368773d4df2d5506b"
 related: [pythlazer-acea761c-wormhole-receiver]
 ---
 

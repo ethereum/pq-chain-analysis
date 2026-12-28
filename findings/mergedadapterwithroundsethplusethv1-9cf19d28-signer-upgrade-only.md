@@ -289,6 +289,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: four of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
   claims: "d0894e1f2b134452670ff03a874af95666b6bda3f8692f6920426f7a957c2846"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Named search (calls, code, storage writes) found no reader and the feed never stored a price; admin upgrade by a 2-of-3 Safe; checks ok; claims hold as a candidate"
+  claims: "dc04ccb3f60bca5fd9859909be7c173b42cd53e8556f1df7e952a7b1e27e16c7"
 related: []
 ---
 

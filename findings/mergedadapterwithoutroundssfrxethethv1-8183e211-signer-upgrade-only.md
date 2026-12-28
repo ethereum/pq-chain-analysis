@@ -179,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: four of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
   claims: "7ad663fb62ec575c4066af21ca3b81626b2595692ece0afe160eda4e7737d8b9"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sfrxETH/ETH adapter never stored a price (timestamp 0, latestRoundData reverts); record names the search, none found; live 2-of-3 Safe can upgrade; 12 checks ok, header facts match."
+  claims: "a8ba67cfd12ef11fa0c66b22b92e166042e13a790e4ec52c8ab0b7725ed329dd"
 related: []
 ---
 

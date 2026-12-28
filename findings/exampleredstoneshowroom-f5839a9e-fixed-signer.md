@@ -165,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "8eef12c4e171f50a0b0bf6f80e6b92cdc79c2918b5df1b17a5905c18c6fe4a09"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Demo showroom, getPrices is view-only and holds no ETH; the readers record (commit 01e8fec) names the search, none found; INFORMATIONAL holds; header facts match; 11 checks ok, every part covered."
+  claims: "e4fd261c1c6180dc069df8aa83a7a8c3d86aafa1f5de90c3d9bc6fe6c40014cd"
 related: []
 ---
 

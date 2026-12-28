@@ -265,6 +265,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: four of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
   claims: "c23ef249400f13d85419eaf570a6024373b380ad54f066f4d120e1af1aaf8109"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Readers are three price feeds that hold nothing; updates stopped 2024-01-29, so a key's move changes nothing for any reader; Safe-owned ProxyAdmin; checks ok"
+  claims: "643b33329bd6059bdc38221a40ccde485d9a05e96f66fb8630646ba2ed175598"
 related: []
 ---
 

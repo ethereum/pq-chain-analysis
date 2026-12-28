@@ -278,6 +278,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Updates already stopped (last 2026-04-13); the bridge counts as dead (dead-now) and users exit by proof without a signature (exit-own), so no funds sit behind the signature."
   claims: "45d247c014d7d8e5c6d9f83763abbb9e951657d0e3dbd2dc52d3fa03a021b573"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only reader is the dead bridge's UpdateManager; fetchDeadStatus is permissionless and users withdraw on a proof alone (DirectExitAdministrator); holds 0.47 WETH; checks ok"
+  claims: "4e4c05cf1fe22ea8282728c1255d7b06aaca9d851751631f6c91c31d07a7944b"
 related: []
 ---
 

@@ -196,6 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
   claims: "c7c85f13b39d54ca3572c92ddd3e9ab3be06a67f73eb4035047c6fc4c598173c"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pyth price source; search named, none found; code is bytecode with a Similar Match only, as the card says (name empty matches the tool); 17 checks ok, one untraceable tx is a gateway limit."
+  claims: "8a9946c59bb625ae10f8f4e78eaa9ee8b3f86ea5076f6b3895680c6eaaf3f166"
 related: [printlanesource-1e6af43d-rotate-signer-before-migrating, printlanesource-badee271-fixed-signer]
 ---
 

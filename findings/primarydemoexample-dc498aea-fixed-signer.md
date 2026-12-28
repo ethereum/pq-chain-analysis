@@ -177,6 +177,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "0fdc7c77c8845d02426c1486d1d031b89bd8dfa11d43d4aed472883a0a73262a"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: View-only RedStone demo with two constant signers, holds 0 ETH; the named search (calls, code, storage to block 26,730,000) found no reader. All checks ok, name and code match the tool."
+  claims: "b785bfa45650af033d2dc89cd41a6d7b55fe6afd283c493a566c25a335369ff7"
 related: []
 ---
 

@@ -201,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: three of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
   claims: "383a90532007ef5fe8334fc181fefeffa1e3a34835bd285a3c3f26a1424219e0"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims hold: ecrecover against five constant nodes, replays pass today and revert with code at a node; the named reader (Euler PAXG vaults) keeps redemptions open stale, so INFORMATIONAL holds."
+  claims: "accf120646c85bbc626e407ae7c599e9fba391d1d52b7dcef8a4511044c9dd70"
 related: []
 ---
 

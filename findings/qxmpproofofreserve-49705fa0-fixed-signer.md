@@ -262,6 +262,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the owner and readers need the key's signature and lose each new proof; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "b6ed5523c61ac890588829d19b85e399eea929b7991988310714e098f0e4365e"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner-submitted proofs, one constant demo signer; the only holder of its address, registry 0x9df7f7ba, has never called it. whose (operator) has checks, name and code match the tool; nothing locks."
+  claims: "d138e1d180852c6e4db9d1dea10baa905a88a01c5259fcb2ff60179747268493"
 related: []
 ---
 

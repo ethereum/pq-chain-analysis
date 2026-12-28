@@ -290,6 +290,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Text says users exit after 200 days by proof alone, backed by dead-time, exit-admin, exit-own (all ok): delayed, not locked for good; unfixed third-party holds; INFORMATIONAL stands"
   claims: "51aa6c136047c86b61e7e30437f2696bfb6adf8df660ec459b53b2497b55244b"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Reader is Sonic's bridge deposit (~1,701 WETH, 11,216 USDC); it refuses deposits when offline, and after 200 days users exit by proof alone (source read); live Safe can upgrade; 24 checks ok."
+  claims: "5e7f90e0a381a9d30e8c094cabadd65513a7050b19c5f587c3555a9b3a482084"
 related: []
 ---
 

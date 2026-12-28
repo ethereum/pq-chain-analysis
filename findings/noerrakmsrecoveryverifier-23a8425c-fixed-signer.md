@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: kmsRoot is immutable and every registration needs its certificate; the action now fits recoveryVerifier being immutable in each account."
   claims: "5fda2ce8a0751ba7bf123789f7c18202b7bf6aafa570726abb0e89998803dedd"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five agent accounts name it, but each has the owner's own timed withdrawal (executeOwnerWithdrawal) without it, per the record; the other two hold no USDC. Nothing locks; checks ok, usd 0."
+  claims: "4e6e54f00f1e237a9e4f9fe16fd12c104b5fdbf0a131274cc51a18c2e5ad54a3"
 related: []
 ---
 

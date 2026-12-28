@@ -260,6 +260,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: four of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
   claims: "f619047919cf02639c58dc6fa612a89ec4b22f6446d16e253a9b174f52a200a0"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only reader is price feed 0x1ba0c3c2; adapter's last update was 2025-01-16 and still is at 26,730,000, and it keeps answering its last value, so a key move changes nothing; 22 checks ok."
+  claims: "7cc67966d9195166dcbb4b5da1081c1d1fb08a240fc0f2fb781e945489151ad1"
 related: []
 ---
 

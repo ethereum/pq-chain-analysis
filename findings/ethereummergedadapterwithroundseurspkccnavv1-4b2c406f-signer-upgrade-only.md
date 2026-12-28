@@ -166,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: three of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
   claims: "127289eff87538edfea8c34dce4ac5b68550c5ab49071d31bfeb43b90a2ba5cc"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-5 constant signers, upgrade only via a Safe-owned ProxyAdmin (checked); readers named from a search (MultiATM, oracle wrapper): swaps settle in one transaction, so a halt locks no user funds"
+  claims: "66e1088692851a539093d92b9aa623bd7f45807e99948fd4d25d112680d9163c"
 related: []
 ---
 

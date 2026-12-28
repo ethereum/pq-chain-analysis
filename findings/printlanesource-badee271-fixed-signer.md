@@ -196,6 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
   claims: "211e1f4b8cf8864d0f4135ec38c8a87e6b999b72cda516d4241d38c7ad811c1f"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pyth key pinned, codeless; only a Wormhole-signed message lists another key (verifier-owner, add-key and guardians checks); readers: none found; no funds; checks ok"
+  claims: "f3b95c38358b2d249562f009d4c85f6182d5cc6371dc50a6d0a4de9977cb74ff"
 related: [printlanesource-1e6af43d-rotate-signer-before-migrating, printlanesource-c2b17110-fixed-signer]
 ---
 

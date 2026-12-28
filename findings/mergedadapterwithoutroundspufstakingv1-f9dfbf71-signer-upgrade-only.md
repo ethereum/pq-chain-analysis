@@ -199,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are constants (PrimaryProd.sol:15-21), 2 must sign; anyone updates after 40 s (MergedAdapter...sol:52-55); only the ProxyAdmin, owned by a 2-of-n Safe, upgrades"
   claims: "19632835c75d901f1ae9140d0e969a783308765e1f1c85f54b765c2a486d5d49"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-5 constant signers, all codeless; only the Safe-owned ProxyAdmin upgrades (checked); sole reader is a keeper writing daily numbers for a ticket pricer, no users' money; INFORMATIONAL holds"
+  claims: "60043638fbc89899b5c3ae7fb1329545fe71ed9c9be8f6ce9b651a951d475f84"
 related: []
 ---
 

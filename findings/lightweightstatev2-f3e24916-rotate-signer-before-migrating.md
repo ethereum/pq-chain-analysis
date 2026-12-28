@@ -252,6 +252,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 20 checks re-ran ok; only identity-state updates, key changes and signed upgrades stop; no funds held (usd 0); users cannot make the validators' key vouch; action is set, no open question."
   claims: "8749a5835878fec79bb99e0eeb99d48398c4675ac08f659bc05af01baa7c5655"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Named search found one reader (QueryMTPValidatorOffChain) that checks proofs and holds no money; checks ok; action set; no Questions; every part has a check in for"
+  claims: "5450589ac767a67719363cb85a2b21564547bbd0649dc1cc4db5df2c6a791f2f"
 related: []
 ---
 
