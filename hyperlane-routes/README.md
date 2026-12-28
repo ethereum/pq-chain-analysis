@@ -36,3 +36,8 @@ to Ethereum is on record for any of them at the block.
 - Contracts of the second search without `domains()` were tried for Base, Arbitrum One, OP Mainnet, BNB Chain and Solana only.
 - The labels in `who can switch` come from calls at the block for a contract's own setting. About 40 contracts with another
   way were read by hand.
+- The 186 contracts of the second search were read for ETH, for the token they name, for vault shares and for the right to
+  mint an xERC20. About 25 of them have unverified code or do something else than hold a token (`HyperlaneTribunal`,
+  `HyperlaneArbiter`, `SolverNetInbox`, `SolverNetOutbox`, `PulseFactory`): money they move in another contract isn't
+  counted. `BridgeAdapter` `0x18585670` was read further: it releases tokens from a vault that is empty at the block, and
+  its governance can switch the module.
