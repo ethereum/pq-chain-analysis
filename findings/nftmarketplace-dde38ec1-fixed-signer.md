@@ -2,7 +2,7 @@
 id: nftmarketplace-dde38ec1-fixed-signer
 format: 2
 title: Order signer is set at deployment and must keep an account without real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the order and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -78,6 +78,7 @@ checks:
   for:
   - justification
   - what
+  - action
 - id: signer-slot
   storage: '0xdde38ec15dc7d6f56c03c48b59b81fb53b89c4d3'
   slot: '0x1'
@@ -151,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every sentence is backed: compare (NFTMarketplace.sol:84), recover (ecrecover), written (constructor), signer-slot/code/nonce read the signer; no-1271 absent; no function changes _admin"
   claims: "7635b6fc489a22eda89e637fffea284cb6635cb42bf3cd703ac38a1bd6fbe202"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code"
+  claims: "1a1f6f6fd51fca387383320fb80b83d1f997ced31a04f3042f76bdac3d28853f"
 related: []
 ---
 

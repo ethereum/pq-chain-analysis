@@ -2,7 +2,7 @@
 id: rolex-nft-11dbcf15-fixed-signer
 format: 2
 title: Signed mint stops working if its stored signer account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whitelistMint (Rolex_NFT.sol:683-690) only checks supply and _signerAddress==recover(); _signerAddress written once at line 634; signer has no code; no 1271 selector."
   claims: "1162923d4f1f4d59fee9849765d4ce1bcbca46dd40bad33da0d3b2f361464757"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "790a7fd0b733314844d4747b0a1fbc392b96a18bade830975733e03c83236f82"
 related: []
 ---
 

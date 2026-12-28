@@ -2,7 +2,7 @@
 id: masterchefmasatoshijuniorx-54bb8f43-fixed-signer
 format: 2
 title: Mint signer set in the constructor stops matching if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the allowlist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -57,6 +57,7 @@ checks:
   for:
   - justification
   - what
+  - action
 - id: mintfn
   source: '0x54bb8f434abfab88726abb60aa928151c7517ca9'
   file: contracts/MasterchefMasatoshiJuniorX.sol
@@ -115,6 +116,7 @@ checks:
   says: changeMintStatus is guarded by onlyOwner
   for:
   - what
+  - action
 - id: "who-sends"
   source: "0x54bb8f434abfab88726abb60aa928151c7517ca9"
   file: "contracts/MasterchefMasatoshiJuniorX.sol"
@@ -157,6 +159,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyAddressSigner (MasterchefMasatoshiJuniorX.sol:154-156) compares the constructor-set signerAddress (line 64, only write) with the ECDSA recovery; signer holds no code"
   claims: "21ed2e7626a1ab537bc4edf9ab896a380ee452ca4c715989e725602a3bf1c237"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code"
+  claims: "bd272552b100a07f9153306d16141e4b89a726707d1f8de3cc24a2e194c37cb4"
 related: []
 ---
 

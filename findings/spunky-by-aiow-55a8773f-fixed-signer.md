@@ -2,7 +2,7 @@
 id: spunky-by-aiow-55a8773f-fixed-signer
 format: 2
 title: Twin claims check a signer address that is written in the source
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -65,6 +65,7 @@ checks:
   for:
   - justification
   - what
+  - action
 - id: slot
   storage: '0x55a8773f00d83c1945c571f3020a6f305ff9dc47'
   slot: '0xf'
@@ -142,6 +143,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every sentence is backed: clamTwin mints (2434-2441), the signer is declared at 2359 (slot 15 agrees), has no code and nonce 0, and isLaunched reads true."
   claims: "10bef115dadc60b3a6bf6b00e97a808880f78ff80168499feca5b63149be3a43"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code"
+  claims: "0c8a4a33c30a2f70723b83a7d36db3fdf3f687ad925b083c43b021e252e832df"
 related: []
 ---
 

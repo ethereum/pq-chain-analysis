@@ -2,7 +2,7 @@
 id: signedphotonft-49b3bcac-fixed-signer
 format: 2
 title: Photo NFT mints stop if the fixed signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the free mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -127,6 +127,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint (SignedPhotoNFT.sol:50) needs ecrecover to equal the immutable SIGNER (lines 10, 64-65); no setter or ERC-1271 path; open per node (not paused, 178<700)"
   claims: "b111e946751ddaa3212d2c1e6971b6eb22f664c13e33e1e87c6386555bb9748e"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "5f58c08c4e6d7beb06fd74cf02165d0968c4270996f8abb97fdbb2ed17239bba"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: untitledtoken-6cc9d8cd-fixed-signer
 format: 2
 title: Untitled Token presale stops if its fixed signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, presale buyers lose the presale mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -40,6 +40,7 @@ checks:
   - evidence-1
   - justification
   - what
+  - action
 - id: verify
   source: '0x6cc9d8cd5faab62a3249efab3e2f2d7c3147da24'
   file: UntitledToken.sol
@@ -70,6 +71,7 @@ checks:
   says: the owner switches the presale on or off
   for:
   - what
+  - action
 - id: premint-off
   call: '0x6cc9d8cd5faab62a3249efab3e2f2d7c3147da24'
   fn: premintEnabled()(bool)
@@ -84,6 +86,7 @@ checks:
   says: the public mint is open at the block
   for:
   - what
+  - action
 - id: owner
   call: '0x6cc9d8cd5faab62a3249efab3e2f2d7c3147da24'
   fn: owner()(address)
@@ -147,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: VERIFY_ADDRESS is a constant (UntitledToken.sol:864) that presaleMint/presaleMintMany check via verify (:872); nothing sets it; node confirms premint off, owner EOA"
   claims: "8766cc02e48dc1ff155469a4081ac7fb631958728120491d7305fd01d6fa2f4f"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code"
+  claims: "006d55227d6b800082bf354898152f2e3dd9f20b1815e4f5ae668821c486afa4"
 related: []
 ---
 

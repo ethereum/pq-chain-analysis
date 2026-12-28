@@ -2,7 +2,7 @@
 id: storybits-7aa7d28e-fixed-signer
 format: 2
 title: StoryBits minting stops if its fixed signing key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -116,6 +116,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: safeMint (StoryBits.sol:1256-1257) requires ecrecover to equal a hardcoded signer; no other mint path or setter exists; signer is a 7702 delegation, sale open"
   claims: "d535336a60d6d42485c27365e4c16f31e0c3870555005e39e04d0936356ab1d4"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "1a9a7ccf8d7c9399472437ba6380aac26b87d90df231af5f492b7a51993908b4"
 related: []
 ---
 

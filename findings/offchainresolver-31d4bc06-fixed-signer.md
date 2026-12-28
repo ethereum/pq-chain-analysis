@@ -2,7 +2,7 @@
 id: offchainresolver-31d4bc06-fixed-signer
 format: 2
 title: ENS offchain resolver stops if its gateway signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, name users lose the lookup and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -134,6 +134,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signers is written only in the constructor (OffchainResolver.sol:23-28), resolveWithProof requires an ECDSA-recovered signer in it, and 0x80f3c988 is a set, codeless signer"
   claims: "5bd1d4035c430185d0548588209c2a2138c1c03c855c5dcb926d668e7668fd35"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "cea475c6f24c8c81ae8046789241147451acdfb44d75e012f3a88d68b563c94f"
 related: []
 ---
 

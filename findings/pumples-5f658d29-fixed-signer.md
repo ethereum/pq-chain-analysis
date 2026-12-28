@@ -2,7 +2,7 @@
 id: pumples-5f658d29-fixed-signer
 format: 2
 title: Signed mints trust two signer addresses stored at deployment
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -95,6 +95,7 @@ checks:
   for:
   - justification
   - what
+  - action
 - id: ctor-pub
   source: '0x5f658d29a3b03cf70f04cdd8e44bd0b168885cfe'
   file: Pumples.sol
@@ -104,6 +105,7 @@ checks:
   for:
   - justification
   - what
+  - action
 - id: enum
   source: '0x5f658d29a3b03cf70f04cdd8e44bd0b168885cfe'
   file: Pumples.sol
@@ -269,6 +271,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every sentence is backed: both compares and constructor stores by source checks, signers have no code and nonce>=1, step reads 0 and both mints revert unless GeneralSale (enum, step checks). Closed state at the block is stated from the guard read."
   claims: "be974a1f580b8b6701ab4d187e2784b66ec0e9d33cb7026543256d7a081a02a1"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code"
+  claims: "a9535490e17c85ae678cb7f63fb17fb704ace79feb132bb82d930a7300dde920"
 related: []
 ---
 

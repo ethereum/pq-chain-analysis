@@ -2,7 +2,7 @@
 id: littlepigs-c8cd42a8-fixed-signer
 format: 2
 title: LittlePigs signed mints stop if its fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the whitelist mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -150,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: onlyValidAddress requires ecrecover to equal immutable _whitelistSigner set to deployer (ERC721.sol:1200,1238-1252); shillMint has no unsigned twin"
   claims: "00158c45727ebca040d3cbd0e6d7cdcc3e6d743fe56cf68129d11c1e509e685f"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "8b3d889212f928c57e45f6c2ae34a7d14a8e1d3e97dc7db0a63d06eb79b395cf"
 related: []
 ---
 

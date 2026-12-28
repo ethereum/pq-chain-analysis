@@ -2,7 +2,7 @@
 id: nftmarketplace-db891c60-fixed-signer
 format: 2
 title: Order signer's account must stay free of real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the order and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -66,6 +66,7 @@ checks:
   says: the constructor stores the signer
   for:
   - what
+  - action
 - id: signer
   call: '0xdb891c608eeb12c1a0842cb2a96bc58e65e5d971'
   fn: _admin()(address)
@@ -151,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: executeOrder (NFTMarketplace.sol:76) requires ecrecover (SignatureHash.sol:29) to equal _admin, whose value has no code and nonce 0; price (81) and orderId != 0 (65-126) are read."
   claims: "cd88a851e36593de66a5625ec2f370c65c551aafaa381a13acb87054b34d4eba"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code"
+  claims: "33d94ee0d424319240a4f0d6217628f9ce7c7bcd9f801bb6922b0bbe79a36cea"
 related: []
 ---
 

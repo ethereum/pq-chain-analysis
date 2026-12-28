@@ -2,7 +2,7 @@
 id: vouchers-65c5f813-fixed-signer
 format: 2
 title: Signer set in the constructor stops matching if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, voucher holders lose the mint or redemption and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -45,6 +45,7 @@ checks:
   for:
   - justification
   - what
+  - action
 - id: mdecl
   source: '0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63'
   file: contracts/vouchers/Vouchers.sol
@@ -53,6 +54,14 @@ checks:
   says: the mint function's declaration
   for:
   - what
+- id: directmint
+  source: '0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63'
+  file: contracts/vouchers/Vouchers.sol
+  line: 166
+  has: ) public ownerOrMinter {
+  says: mint, which takes no signature, is open to the owner or a minter
+  for:
+  - action
 - id: rdecl
   source: '0x65c5f813c18be48e2ce4a1c48b193d40a4e66c63'
   file: contracts/vouchers/Vouchers.sol
@@ -164,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every sentence is backed: ctor line 33, mrec/rrec lines 120-123/150-153, mdl/mnonce/rdl, and signer/scode/snonce reads; the text claims no live state."
   claims: "28a77b3976162d8c01fcee1be1e1299256c4879bd58e6cb6efb009009dbee6c7"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness; the action rests on the checks that show the signer fixed in code and the owner-or-minter mint"
+  claims: "9384043e7d8f67235c0a2fed0d9ac95a2fffd4c0aa24e1ce0c8ac7d5f4a957c9"
 related: []
 ---
 

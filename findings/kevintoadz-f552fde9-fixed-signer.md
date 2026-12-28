@@ -2,7 +2,7 @@
 id: kevintoadz-f552fde9-fixed-signer
 format: 2
 title: KevinToadz mint keys stop working if the key signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the free mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -124,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mint (Kevintoadz.sol:144-152) needs validateEligibilityKey, which compares ecrecover to the constant 0x20Ff... (line 95) with no setter; the node confirms sale off, supply 0, signer EOA"
   claims: "de71de29d4033b5793c3ff6665b8b324e34c35a4d1636a3c677db08a23ecf0ab"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover checks show the fixed ECDSA signer with no ERC-1271 path; the card reads its signed path's state at the block; those who lose can't vouch and nothing is held behind it: liveness"
+  claims: "5a2ff04eee9ca7818b2d77b846b43e63a69c3ee75930cbdc036a205fe3161bf8"
 related: []
 ---
 
