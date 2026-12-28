@@ -114,6 +114,34 @@ checks:
   - what
   - justification
   - notes
+- id: guards
+  source: "0xa8dcdf1f1d624d37949b54c34e9a85394c72936a"
+  file: src/DaimoPayPricer.sol
+  lines: [30, 36]
+  has: "if (block.timestamp > priceData.timestamp + maxPriceAge) {"
+  says: "before the signature, validatePrice tests only the price's age; it is a view with no pause, end or caller check"
+  for: [what, justification, notes]
+- id: max-age
+  call: "0xa8dcdf1f1d624d37949b54c34e9a85394c72936a"
+  fn: "maxPriceAge()(uint256)"
+  is: 300
+  says: "a price is good for 300 seconds, a value fixed at deployment"
+  for: [notes]
+- id: open
+  call: "0xa8dcdf1f1d624d37949b54c34e9a85394c72936a"
+  data: "0xeab44f2a0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000de0b6b3a7640000000000000000000000000000000000000000000000000000000000006afcf505000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000414de7e00e87b17dc5a0f657de10a55ed0c8794957c4151a564c584426baa9b1577bb0901363da88ab5d1358f071f1b6493d71aa33c85d3eb543a875f54bd589c51b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  at: 26438446
+  says: "in block 26,438,446 a real signed price passes, asked by an unrelated account"
+  for: [what, justification, notes]
+- id: aged
+  call: "0xa8dcdf1f1d624d37949b54c34e9a85394c72936a"
+  data: "0xeab44f2a0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000de0b6b3a7640000000000000000000000000000000000000000000000000000000000006afcf505000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000414de7e00e87b17dc5a0f657de10a55ed0c8794957c4151a564c584426baa9b1577bb0901363da88ab5d1358f071f1b6493d71aa33c85d3eb543a875f54bd589c51b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "at the card's block the same price is too old and is refused"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -151,7 +179,7 @@ validatePrice (src/DaimoPayPricer.sol, line 30) recovers a signer on line 52 and
 - Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): DepositAddressManager 0xfca14e46; anyone can send a payer's money to its refund address once the deposit address expires (refundDepositAddress, line 829). So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 7 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-18, recovering 0xe143…aa25; 1,985 transactions called the address in the 90 days before the block.
+- Path: live at the block. validatePrice is a view that tests only the price's age, at most 300 seconds, then the signature (`guards`, `max-age`); nothing can pause or end it. A real price signed 553 blocks before the card's block passes in its own block (`open`) and is refused as too old at the card's block (`aged`).
 
 ### History
 
@@ -159,3 +187,4 @@ validatePrice (src/DaimoPayPricer.sol, line 30) recovers a signer on line 52 and
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
 - 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: the state of validatePrice read at the block, in place of "not read" (#6194).
