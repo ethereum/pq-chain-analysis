@@ -34,6 +34,17 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x59d94f3e44dacf6d62977838d1db93383dbfd455']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/6beb819cd450e54b23c6e3532ff151d4e80eae27/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
 - id: actor
   call: '0x1f6327208f6b682deb1de14b2faf52804ed69692'
   fn: getData(bytes32)(bytes)

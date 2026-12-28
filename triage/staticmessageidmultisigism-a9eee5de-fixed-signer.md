@@ -26,6 +26,17 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xa9eee5dea04780ce0b1b1bce0a996d21d10d910e']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/6beb819cd450e54b23c6e3532ff151d4e80eae27/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
 - id: actor-threshold
   call: '0xa95bcce605fd9a6ed570f33e5004af9de4946365'
   fn: getThreshold()(uint256)
@@ -312,7 +323,7 @@ This Hyperlane module passes messages from chain 9200 only when two of its three
 
 The 278 bytes at this address are Hyperlane's MetaProxy: 54 bytes that copy the calldata and then the code tail into one buffer and delegatecall a fixed implementation, and a 224-byte tail that is abi.encode(address[] validators, uint8 threshold) followed by its own length. The tail is the set: three validators and threshold 2, appended to every call. The implementation, 0xbf25d8d83dfc1fdd094c58b177e8d3ff37cb833b (3,804 bytes, StaticMessageIdMultisigIsm), reports module type 5, the message-id multisig type. Its verify(metadata, message) builds the checkpoint digest from the metadata (merkle tree hook, root, index) and the message id, then for each of the threshold signatures calls ECDSA.recover(digest, signatureAt(metadata, i)) and walks the validator list until the recovered address matches, reverting with !threshold otherwise. validatorsAndThreshold is pure: it decodes MetaProxy.metadata(), the calldata tail, so the set is in code, not storage, and no function writes it. The implementation holds only moduleType, PACKAGE_VERSION, verify, signatureCount and validatorsAndThreshold, all pure or view. ECDSA.recover reverts with ECDSA: invalid signature when ecrecover answers nothing, which EIP-8151 makes it do for a signer with real code. A replacement needs a new MetaProxy (a different tail is a different Create2 address) and a repoint by whoever uses this one. Amended text: any account can deliver a message through the Mailbox (Mailbox.sol line 13115), and a relayer does. The recipient loses the message, not the validator, and neither can run the validator's own code to vouch; no function replaces a validator: unfixed third-party (patterns.md PQ-17).
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. 1 is a token route that can't pass a message once these validators are gone, counted by design, empty or not. It can get another module: 1 by a setting of the owner's. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. 1 is a token route that can't pass a message once these validators are gone, counted by design, empty or not. It can get another module: 1 by a setting of the owner's. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds no ETH and was never sent a token.
 
 ### Checks
 

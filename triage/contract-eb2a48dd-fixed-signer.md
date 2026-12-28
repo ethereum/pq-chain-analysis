@@ -25,6 +25,17 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xeb2a48ddc7d660ffb79a71b201cb6fd8daba850f']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/6beb819cd450e54b23c6e3532ff151d4e80eae27/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
 - id: actor-threshold
   call: '0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a'
   fn: getThreshold()(uint256)
@@ -334,7 +345,7 @@ This Hyperlane module passes messages from Base only when three of its five fixe
 
 The clone is a meta-proxy of 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420; validatorsAndThreshold decodes the validators and threshold (3 of 5) from the clone's own code, so they cannot change, and it has no owner. AbstractMultisigIsm.verify recovers threshold signatures with ECDSA.recover and requires them in validator order; there is no ERC-1271 path. The default ISM sends Base to a 1-of-2 aggregation of this clone and its twin, which hold the same 5 validators. The owner Safe (6 signatures) can point Base elsewhere with set on the routing ISM. No validator has code at the block. Amended text: recipients send the key's signature and lose their message when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 242 reach this module. 134 are token routes that can't pass a message once these validators are gone, counted by design, empty or not. Each can get another module: 120 by a setting of the owner's, 14 only by Hyperlane's own Safe 0x562dfaac, which owns the default routing the message passes through. 83 more rely on it alone and are other kinds of contract, 28 of them provers that pay solvers back: 31 by a setting of the owner's, 3 by an upgrade, 49 only by Hyperlane's own Safe 0x562dfaac, which owns the default routing the message passes through. 25 can still pass a message through a module with other validators. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 242 reach this module. 134 are token routes that can't pass a message once these validators are gone, counted by design, empty or not. Each can get another module: 120 by a setting of the owner's, 14 only by Hyperlane's own Safe 0x562dfaac, which owns the default routing the message passes through. 83 more rely on it alone and are other kinds of contract, 28 of them provers that pay solvers back: 31 by a setting of the owner's, 3 by an upgrade, 49 only by Hyperlane's own Safe 0x562dfaac, which owns the default routing the message passes through. 25 can still pass a message through a module with other validators. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds no ETH and was never sent a token.
 
 ### Checks
 

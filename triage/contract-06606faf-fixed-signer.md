@@ -25,6 +25,17 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before its validator moves to real code."
 evidence_level: executed
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x06606faf4fbdc854603127a5047285228b71c493']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/6beb819cd450e54b23c6e3532ff151d4e80eae27/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
 - id: path-route-ism
   call: "0xb54a497145a0521db3783b0f1c68af84bd42664f"
   data: "0xde523cf3"
@@ -374,7 +385,7 @@ This Hyperlane module passes messages from six chains only when its one fixed va
 
 The address is a 214-byte EIP-3448 meta-proxy: it delegatecalls 0x541de914 (unverified) and appends abi.encode([0xc04d2e2e], 1) to its runtime, which validatorsAndThreshold returns. moduleType is 5 (message-id multisig). verify recovers each signature with the ecrecover precompile over the checkpoint digest (domain hash of origin and merkle hook, root, index, message id) and needs threshold matches; a simulation with a test key in place of the validator returns true, the real module reverts !threshold. The implementation's functions are all view or pure and the module answers no owner call, so nothing replaces the validator. Mailbox 0x9c8242c1 (proxy, admin 0xd4d6f2a6 owned by 0xc04d2e2e) uses it as defaultIsm; process from an arbitrary account reaches verify. Route 0xb54a4971 (proxy of 0x53bd28a7, owner EOA 0x0710c575) names no module, so recipientIsm gives this one; 0xf5d6c261 (a test recipient, owner 0xc04d2e2e, no ETH) names it itself. Under the amended text the validator would have to vouch from its own code inside the relayer's delivery; the relayer and the recipient cannot, so unfixed third-party. If the validator migrates unprepared, the Mailbox owner is that same account: it can still re-point the default only through its new real code, while the route's owner 0x0710c575 can re-point that route alone. Undelivered messages are not consumed by a failed verify, so they can pass once a new module is named.
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 3 reach this module. One of them holds or pays out tokens and can't pass a message once these validators are gone. It can change its module (by a setting of the owner's). The other 2 hold no tokens. Rated HIGH by most of them (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 3 reach this module. One of them holds or pays out tokens and can't pass a message once these validators are gone. It can change its module (by a setting of the owner's). The other 2 hold no tokens. Rated HIGH by most of them (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds no ETH and was never sent a token.
 
 ### Checks
 
