@@ -458,6 +458,77 @@ checks:
   has: "/// @author Matter Labs"
   says: "the verified source names Matter Labs, the ZKsync team"
   for: [project, notes]
+- id: fix-ctm
+  call: '0x32400084c286cf3e17e7b677ea9583e60a000324'
+  fn: getChainTypeManager()(address)
+  is: '0xc2ee6b6af7d616f6e27ce7f4a451aedc2b0f5f5c'
+  says: Era's chain type manager is this contract
+  for:
+  - notes
+- id: fix-ctm-owner
+  call: '0xc2ee6b6af7d616f6e27ce7f4a451aedc2b0f5f5c'
+  fn: owner()(address)
+  is: '0xe30dca3047b37dc7d88849de4a4dc07937ad5ab3'
+  says: ZKsync's protocol upgrade handler owns the chain type manager
+  for:
+  - notes
+  - justification
+  - action
+- id: fix-gov-cuts-era
+  call: '0xc2ee6b6af7d616f6e27ce7f4a451aedc2b0f5f5c'
+  data: '0xe34a329a0000000000000000000000000000000000000000000000000000000000000144000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xe30dca3047b37dc7d88849de4a4dc07937ad5ab3'
+  is: 0x
+  says: called by the upgrade handler, the manager cuts Era's contract (empty cut here)
+  for:
+  - notes
+  - justification
+  - action
+- id: fix-stranger-refused
+  call: '0xc2ee6b6af7d616f6e27ce7f4a451aedc2b0f5f5c'
+  data: '0xe34a329a0000000000000000000000000000000000000000000000000000000000000144000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x1111111111111111111111111111111111111111'
+  reverts: true
+  says: any other account is refused
+  for:
+  - notes
+- id: fix-era-safe-refused
+  call: '0xc2ee6b6af7d616f6e27ce7f4a451aedc2b0f5f5c'
+  data: '0xe34a329a0000000000000000000000000000000000000000000000000000000000000144000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x4e4943346848c4867f81dfb37c4ca9c5715a7828'
+  reverts: true
+  says: Era's own admin Safe cannot cut its contract
+  for:
+  - notes
+- id: fix-council
+  call: '0xe30dca3047b37dc7d88849de4a4dc07937ad5ab3'
+  fn: securityCouncil()(address)
+  is: '0x29d2e773a31c07d375c50f0110422832bd044d08'
+  says: the upgrade handler names the Security Council
+  for:
+  - notes
+- id: fix-council-code
+  code: '0x29d2e773a31c07d375c50f0110422832bd044d08'
+  is: contract
+  says: the Security Council is a deployed contract
+  for:
+  - notes
+- id: fix-not-frozen
+  call: '0xe30dca3047b37dc7d88849de4a4dc07937ad5ab3'
+  fn: protocolFrozenUntil()(uint256)
+  is: 0
+  says: the upgrade handler is not frozen at the block
+  for:
+  - notes
+- id: fix-boojum-off
+  call: '0xab9048c53aba6cc84cd1ebe413ad9be4e30045e8'
+  fn: requiredProofSystems(uint8)(uint8)
+  args:
+  - 1
+  is: 2
+  says: with the BN254 proof switched off, the Airbender proof alone is required
+  for:
+  - notes
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -476,6 +547,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The Safe's call switches off the second proof and names a validator on the timelock; batches wait 24 hours, governance alone changes the delay, and the Council freeze lasts 12 hours or 7 days."
   claims: "1ba737eb357e52e62f947aee2e7f52e3dc0d414951b2a4285a44e81c3a36c8d4"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 75 checks ok; the fix-* checks show ZKsync's handler owns Era's chain type manager and can cut Era's diamond, the Safe and strangers cannot, so governance can remove the BN254 proof."
+  claims: "38e5690976d1ed6252503de3d1ac264bd33493228545fe6d648c6828a7c9cbea"
 related: [l1nativetokenvault-bed1eb54-snark-proof-release, dualverifier-5d5d33b1-bn254-batch-proof]
 ---
 
@@ -515,3 +592,4 @@ Rated MEDIUM (R1/R2, the owner, 2026-12-25). The fix is ZKsync's own: a governan
 - 2026-12-25: judgment written for #5321: Era used 0x5d5d33b1 before this verifier.
 - 2026-12-25: confirmed on #5366; MEDIUM kept.
 - 2026-12-26: run end to end for #5321; the 24-hour wait, the freeze and the Safe's own validator added; a validator's key is not needed. MEDIUM kept.
+- 2026-12-27: #5776: actor checks.

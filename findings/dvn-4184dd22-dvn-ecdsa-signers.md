@@ -8,22 +8,23 @@ justification: 'Forged signatures help fake messages to one application; the own
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: '0x4184dd22692c8b50d8d7ee0d7b6028e45dbf8108'
   name: DVN
   project: layerzero
   code: bytecode
   code_url: https://etherscan.io/address/0x4184dd22692c8b50d8d7ee0d7b6028e45dbf8108#code
-  copies: 1
+  copies: 68
+  family: '0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b'
   upgradeable: 'no'
 value:
   usd: 0
   whose: users
   basis: held
 activity:
-  txs_90d: 0
+  txs_90d:
 impact: funds-loss
 action: "Have each application switch to a verifier that checks post-quantum signatures, as soon as one exists."
 evidence_level: source
@@ -226,6 +227,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: LayerZero DVN 2-of-3 ecrecover signer set; one application's owner can switch with one setConfig (checked, other refused) but only to an ECDSA verifier kind, so MEDIUM follows under the ruling."
   claims: "2175e78c3c83460f5382ebd1073e0e4fcab9ecb65a7f527a9cdb2a088cee4eef"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass at 26,700,000; the header-facts line names that block, the old-block activity sentences are gone, and MEDIUM follows (an application owner can switch; no post-quantum verifier yet)."
+  claims: "00c24c60c9ed322d7e743e66500e3f33ba09370afc716af6dfc9319db16fe015"
 related: []
 ---
 
@@ -243,11 +250,11 @@ This DVN accepts an action when a quorum of signatures recovers, via ECDSA, to a
 
 ### Mechanism
 
-MultiSig.verifySignatures(hash, signatures) requires signatures.length == quorum * 65 (line 94). It wraps the hash as an Ethereum signed message (line 98). For each 65-byte slice it calls ECDSA.tryRecover (line 104), which calls ecrecover (ECDSA.sol line 139). Signers must appear in ascending order (line 107) and be members of signerSet (line 108). DVN.execute is onlyRole(ADMIN_ROLE) (line 176), so a quorum alone cannot call it; but quorumChangeAdmin (line 137) grants ADMIN_ROLE to any address on a valid quorum with no role check (line 159), so a forged quorum can make itself admin and then call execute. setSigner and setQuorum are onlySelf (DVN.sol line 104), so signer rotation stays within ECDSA addresses. The path is live at the block: quorum 2 of 3 signers, not paused (activity in the last 90 days was 0 transactions). With signer keys recovered by a quantum computer, an attacker can verify fabricated packets for OApps that require this DVN.
+MultiSig.verifySignatures(hash, signatures) requires signatures.length == quorum * 65 (line 94). It wraps the hash as an Ethereum signed message (line 98). For each 65-byte slice it calls ECDSA.tryRecover (line 104), which calls ecrecover (ECDSA.sol line 139). Signers must appear in ascending order (line 107) and be members of signerSet (line 108). DVN.execute is onlyRole(ADMIN_ROLE) (line 176), so a quorum alone cannot call it; but quorumChangeAdmin (line 137) grants ADMIN_ROLE to any address on a valid quorum with no role check (line 159), so a forged quorum can make itself admin and then call execute. setSigner and setQuorum are onlySelf (DVN.sol line 104), so signer rotation stays within ECDSA addresses. The path is live at the block: quorum 2 of 3 signers, not paused. With signer keys recovered by a quantum computer, an attacker can verify fabricated packets for OApps that require this DVN.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Ruled out: Contract is not upgradeable. Holdings were not read beyond the header's value; no balance is claimed.
 - Exits (compiled functions that move funds, all admin role): withdrawFeeFromUlnV2 (DVN.sol line 227) and withdrawFee (Worker.sol line 117) pull fees from a library; withdrawToken (Worker.sol line 127) moves any token or native ETH held by the DVN. A forged quorum reaches them through quorumChangeAdmin. The DVN is not built to keep user deposits; the fix is a new DVN that OApps move to.
 - Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 one application with one owner name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.
@@ -260,3 +267,4 @@ MultiSig.verifySignatures(hash, signatures) requires signatures.length == quorum
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. MEDIUM to LOW: one owner can do it with one setting.
 - 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).
+- 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.

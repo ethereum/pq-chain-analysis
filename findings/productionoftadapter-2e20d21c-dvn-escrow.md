@@ -2,7 +2,7 @@
 id: productionoftadapter-2e20d21c-dvn-escrow
 format: 2
 title: DAI lockbox adapter releases its escrow on forgeable DVN signatures
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Forged DVN signatures release the escrow; the delegate can switch DVNs once post-quantum ones exist.
 category: quantum-exposure
@@ -205,13 +205,11 @@ sources:
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-13
+- who: "parithosh:01a257b2-5f1e"
+  date: 2026-12-09
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Peer, receive lib 0xc02ab410, ULN config (2 required + 1 of 2 optional DVNs, each ECDSA quorum), delegate/owner Safe and DAI balance re-read at the block; release via _credit is live"
-  claims: "f9ab07e7d005765b7502aa3e620744f3faac9b07a9ae8049713f442d1d9e250e"
+  verdict: reported
+reviews: []
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -253,3 +251,4 @@ An OFT adapter locks on send and pays out of its balance in _credit, called from
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment written for issue #2291; proposed MEDIUM.
 - 2026-12-13: read again for #2331 by another participant: peers, receive library, ULN config, delegate, owner Safe and holdings re-read at the block; MEDIUM kept.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #404 named the contract as a lead before this card was filed (#5918).

@@ -4,7 +4,7 @@ format: 2
 title: Connector releases locked ZETA on one stored key
 status: confirmed
 severity: LOW
-justification: "Nothing can be taken: the connector holds no ZETA and deposits are paused; one Safe can change the key."
+justification: "One forged key releases any ZETA locked here, but one Safe can name a post-quantum account instead by one call."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Keep it paused or retire it; gate its release on a post-quantum verifier before any deposit resumes."
+action: "Have the Safe name an account with post-quantum authorisation as TSS address before any deposit resumes."
 evidence_level: source
 checks:
 - id: only-tss
@@ -114,6 +114,7 @@ checks:
   is: "0xaeb6ddb7708467814d557e340283248be8e43124"
   says: this address can replace the TSS address
   for:
+  - justification
   - admin
   - notes
 - id: pauser
@@ -203,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: onlyTssAddress gate (ZetaConnectorEth.sol:581) and transfer (582) read; TSS is an EOA with nonce 79221; paused=true and ZETA balance 0 settle the dormant state stated."
   claims: "485d99238d147c994dfcdc4a552c1b2ace20eba8b34ade4421c97364c510a0ae"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW follows by design: updateTssAddress (line 463) lets the 5-of-n Safe or the key name any non-zero account, so a post-quantum one; justification and History do not lean on balance or pause."
+  claims: "282a653627f1ed6b006f5b4ca6a048c2281ffd17037faa42a3a71a50322e9328"
 related:
 - erc20custody-0bad40d9-tss-withdrawer-releases-pool
 ---
@@ -226,7 +233,7 @@ onReceive (lines 574-592, gate at 581) transfers ZETA to any destinationAddress,
 ### Checks
 
 - State at the block (rule 7): paused is true (paused-now) and the ZETA balance is 0 (zeta-held), so the path is dormant. Reopening needs the Safe to call unpause (unpause-pauser) and ZETA to be locked again through send (send-paused); onReceive itself needs only a balance.
-- Rating, quantum-exposure rubric: (1) a quantum attacker holding the TSS key could release any ZETA locked here, but none is; (2) the Safe can replace the address, not the scheme; (3) nothing can be taken through the check today: LOW. This is a single key (PQ-4), not a pool: no pooled-funds row applies while the balance is zero.
+- Rating, quantum-exposure rubric: (1) a quantum attacker holding the TSS key could release any ZETA locked here, but none is; (2) the Safe can replace the address, not the scheme; (3) LOW: the check only compares the caller with a stored account, and the Safe can name any other account by updateTssAddress, so a post-quantum one (the census rule on #209, 2026-12-26). The empty balance and the pause on deposits are no reason.
 - Not read: other tokens the connector may hold ($1 of priced tokens by the scaffold); value.usd is the tool's.
 
 ### History
@@ -235,3 +242,4 @@ onReceive (lines 574-592, gate at 581) transfers ZETA to any destinationAddress,
 - 2026-12-12: judgment written from verified source and reads at the block.
 - 2026-12-12: #2063: re-read at the block; removed claims no check read (custody link, activity, counts); added balance, updater Safe, pauser, EOA and source checks; LOW kept, wording no longer says pool.
 - 2026-12-12: #2063: second reader confirmed after an independent reviewer pass.
+- 2026-12-28: reason line corrected (#5908): it had cited the empty balance and the pause. LOW kept: a setting that can name an account.

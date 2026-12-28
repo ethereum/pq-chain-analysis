@@ -18,8 +18,8 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xf89c950bb25f9a0f0c8a9c9ae2dd8ca6d745464d#code
   proxy_of: "0x3c3a6ae1cc64cc514d554856d34c7f86c244abc8"
-  copies: 1
-  family:
+  copies: 31
+  family: '0xfd8403552268d6d995b9c08e303043536e4a96b855e6d5181a3eff3f9c40462f'
   upgradeable: "no"
   admin: "0xf597b06dec4280cd4ba4bf044e70bcd8db61fda3"
 value:

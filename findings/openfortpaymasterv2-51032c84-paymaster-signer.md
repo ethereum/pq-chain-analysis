@@ -2,7 +2,7 @@
 id: openfortpaymasterv2-51032c84-paymaster-signer
 format: 2
 title: Openfort paymaster's gas deposit open to a quantum-forged owner signature
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: The owner's exposed ECDSA key signs sponsorships, and only a new deployment can change that, so MEDIUM.
 category: quantum-exposure
@@ -126,13 +126,11 @@ sources:
   date: 2026-12-15
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-15
+- who: "parithosh:01a257b2-46d3"
+  date: 2026-12-09
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Line 122 sponsors only when ECDSA.recover returns owner(); the owner is a keyed account that has signed sponsorships, the code has no upgrade or ERC-1271 path, and the deposit is all the owner's share. The PQ-17 card at this address covers a migrating signer, a different issue."
-  claims: "78bcfd8a12e925ba7f9ef3caf6d36c76eb78d69785d1afb48e261e20b2ead188"
+  verdict: reported
+reviews: []
 related: [openfortpaymasterv2-51032c84-rotate-signer-before-migrating]
 ---
 
@@ -169,3 +167,4 @@ _validatePaymasterUserOp (OpenfortPaymasterV2.sol line 110) hashes the operation
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26632000.
 - 2026-12-15: confirmed for #2748: payout path and postOp read; MEDIUM kept.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #325 named the contract as a lead before this card was filed (#5918).

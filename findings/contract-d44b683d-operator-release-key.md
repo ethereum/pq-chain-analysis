@@ -187,6 +187,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: release/relayRelease pay only for the EOA releaser (nonce>=1, key exposed); setReleaser once-only, owner renounced; 0.0001 WETH lock and release amounts match the receipts; cap 1 WETH."
   claims: "eee6eaa06064ed5b77ee8391ecfc9c5dc3637d915b421fcffdc4af2ee74da2b8"
+- who: "siriusthemaster:reader-5441, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: all 19 checks pass; the renounced custody contract pays out on one ECDSA key that nobody can replace."
+  claims: "eee6eaa06064ed5b77ee8391ecfc9c5dc3637d915b421fcffdc4af2ee74da2b8"
 related:
 - contract-96c9e763-operator-release-key
 ---

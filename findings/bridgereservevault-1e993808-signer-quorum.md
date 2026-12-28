@@ -12,10 +12,10 @@ as_of: 2026-12-10
 block: 26600000
 contract:
   address: "0x1e993808a6c21647b477bf58f3569a6acd3b084e"
-  name: "BridgeReserveVault"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x1e993808a6c21647b477bf58f3569a6acd3b084e#code
   proxy_of:
   copies: 1
@@ -31,10 +31,10 @@ activity:
   last:
 impact: funds-loss
 action: Deploy a new vault that checks post-quantum signatures and move users to it before unpausing this one.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: recover
-  source: '0x1e993808a6c21647b477bf58f3569a6acd3b084e'
+  source: "0x4cd911ee89aa4b5fb2e4ddc0084b91baca4fff7c"
   file: BridgeVault.sol
   line: 320
   has: address a = ecrecover(digest, v, r, s);
@@ -44,7 +44,7 @@ checks:
   - evidence-1
   - justification
 - id: release-gate
-  source: '0x1e993808a6c21647b477bf58f3569a6acd3b084e'
+  source: "0x4cd911ee89aa4b5fb2e4ddc0084b91baca4fff7c"
   file: BridgeVault.sol
   line: 167
   has: external notPaused nonReentrant
@@ -79,7 +79,7 @@ checks:
   for:
   - notes
 - id: setpaused-source
-  source: '0x1e993808a6c21647b477bf58f3569a6acd3b084e'
+  source: "0x4cd911ee89aa4b5fb2e4ddc0084b91baca4fff7c"
   file: BridgeVault.sol
   lines:
   - 251
@@ -90,7 +90,7 @@ checks:
   - what
   - notes
 - id: lock-open
-  source: '0x1e993808a6c21647b477bf58f3569a6acd3b084e'
+  source: "0x4cd911ee89aa4b5fb2e4ddc0084b91baca4fff7c"
   file: BridgeVault.sol
   line: 134
   has: function lockNative(address to) external payable notPaused nonReentrant returns (uint256 n) {
@@ -107,7 +107,7 @@ checks:
   for:
   - notes
 - id: setter
-  source: '0x1e993808a6c21647b477bf58f3569a6acd3b084e'
+  source: "0x4cd911ee89aa4b5fb2e4ddc0084b91baca4fff7c"
   file: BridgeVault.sol
   line: 228
   has: function addSigner
@@ -125,7 +125,7 @@ checks:
   - evidence-1
   - justification
 - id: in-list
-  source: '0x1e993808a6c21647b477bf58f3569a6acd3b084e'
+  source: "0x4cd911ee89aa4b5fb2e4ddc0084b91baca4fff7c"
   file: BridgeVault.sol
   line: 324
   has: if (isSigner[a]) count++;
@@ -134,7 +134,7 @@ checks:
   - what
   - evidence-1
 - id: pool-not-per-user
-  source: '0x1e993808a6c21647b477bf58f3569a6acd3b084e'
+  source: "0x4cd911ee89aa4b5fb2e4ddc0084b91baca4fff7c"
   file: BridgeVault.sol
   line: 185
   has: require(lockedOf[token] >= amount, "EXCEEDS_LOCKED");
@@ -165,6 +165,24 @@ checks:
   for:
   - justification
   - action
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000001e993808a6c21647b477bf58f3569a6acd3b084e000000000000000000000000000000000000000000000000000000000000041d000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000010de0000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x56d8ccc57a3a501ae9d8306c36bdb968b09c83ba65a5eaf80d0b06499ff59e4a"
+  says: "this contract's code, its 2 immutable words zeroed, hashes to this"
+  for: [evidence-1, evidence-2, evidence-3, justification, notes, what, whose]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000004cd911ee89aa4b5fb2e4ddc0084b91baca4fff7c000000000000000000000000000000000000000000000000000000000000041d000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000010de0000000000000000000000000000000000000000000000000000000000000020"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x56d8ccc57a3a501ae9d8306c36bdb968b09c83ba65a5eaf80d0b06499ff59e4a"
+  says: "so does the code of the contract the source lines are read at: the same code but for that"
+  for: [evidence-1, evidence-2, evidence-3, justification, notes, what, whose]
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
   date: 2026-12-10
@@ -183,6 +201,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Source and node agree: release pays the pool on two stored signers' ecrecover signatures; the vault is paused, empty and immutable, so the fix is a new deployment."
   claims: "446c96963e4c8a11929306bffd76841cf74a1345221d901a1f1e7a06e844b200"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
+  claims: "94a5360fb0334cffa48b780a5538e7241094e65aa4b455babbf52f4c61dc1d12"
 related: []
 ---
 
@@ -192,9 +216,9 @@ The vault is paused and empty. Once unpaused, anyone can lock native tokens into
 
 ## Evidence
 
-- [_verifyThreshold](https://etherscan.io/address/0x1e993808a6c21647b477bf58f3569a6acd3b084e#code) recovers each signature with ecrecover and needs two addresses on the stored signer list.
-- [release](https://etherscan.io/address/0x1e993808a6c21647b477bf58f3569a6acd3b084e#code) is open to anyone and pays the voucher's recipient from the pool-level locked balance.
-- [lockNative](https://etherscan.io/address/0x1e993808a6c21647b477bf58f3569a6acd3b084e#code) takes anyone's native tokens into the pool the releases pay from.
+- [_verifyThreshold](https://etherscan.io/address/0x4cd911ee89aa4b5fb2e4ddc0084b91baca4fff7c#code) recovers each signature with ecrecover and needs two addresses on the stored signer list.
+- [release](https://etherscan.io/address/0x4cd911ee89aa4b5fb2e4ddc0084b91baca4fff7c#code) is open to anyone and pays the voucher's recipient from the pool-level locked balance.
+- [lockNative](https://etherscan.io/address/0x4cd911ee89aa4b5fb2e4ddc0084b91baca4fff7c#code) takes anyone's native tokens into the pool the releases pay from.
 
 ## Reviewer notes
 
@@ -208,7 +232,7 @@ release (BridgeVault.sol 166-195) is open to any caller and pays the voucher's t
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,600,000: 0xf7761357f9ad72ac90e31613af89ddd1a6027cf3
-- Sourcify/Blockscout for 0x1e993808a6c21647b477bf58f3569a6acd3b084e: verified, name BridgeReserveVault
+- Etherscan shows source for 0x1e993808a6c21647b477bf58f3569a6acd3b084e only as a Similar Match of 0x4cd911ee89aa4b5fb2e4ddc0084b91baca4fff7c (BridgeReserveVault), which is verified. The two codes are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
 - paused() true, lockedOf[NATIVE] 0 and value $0 at block 26,600,000; tokens locked after an unpause are exposed the same way.
 - releaseWindow is 0, so no release cap bounds a forged voucher.
@@ -219,3 +243,4 @@ release (BridgeVault.sol 166-195) is open to any caller and pays the voucher's t
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for #1576 against verified source; backed immutability with checks and tied the lock and action to theirs.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.

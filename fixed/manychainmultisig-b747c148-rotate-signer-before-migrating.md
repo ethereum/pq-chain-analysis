@@ -12,11 +12,11 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xb747c1486d8aca1d13018b574701f325f497d198'
-  name: ManyChainMultiSig
-  code: verified
+  name:
+  code: bytecode
   code_url: https://etherscan.io/address/0xb747c1486d8aca1d13018b574701f325f497d198#code
   copies: 78
-  family: 3d9e34b4d74e3ebbf6bb19faeb3e49d5
+  family: "0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e"
   upgradeable: 'no'
   admin: '0x266990f0f49d42ef854db7319c1b5ebb9b347178'
 value:
@@ -27,10 +27,10 @@ activity:
 impact: liveness
 action: Replace any signer key with setConfig, through the owner contract, before that signer's account moves to
   real code.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: ecdsa
-  source: '0xb747c1486d8aca1d13018b574701f325f497d198'
+  source: "0x195e3bdc1f3359e70a10caddc44b0dc8196f5795"
   file: src/ManyChainMultiSig.sol
   line: 220
   has: address signerAddress = ECDSA.recover(signedHash, sig.v, sig.r, sig.s);
@@ -40,7 +40,7 @@ checks:
   - justification
   - what
 - id: match
-  source: '0xb747c1486d8aca1d13018b574701f325f497d198'
+  source: "0x195e3bdc1f3359e70a10caddc44b0dc8196f5795"
   file: src/ManyChainMultiSig.sol
   lines:
   - 228
@@ -52,7 +52,7 @@ checks:
   - justification
   - what
 - id: quorum
-  source: '0xb747c1486d8aca1d13018b574701f325f497d198'
+  source: "0x195e3bdc1f3359e70a10caddc44b0dc8196f5795"
   file: src/ManyChainMultiSig.sol
   lines:
   - 253
@@ -62,7 +62,7 @@ checks:
   for:
   - what
 - id: zero
-  source: '0xb747c1486d8aca1d13018b574701f325f497d198'
+  source: "0x195e3bdc1f3359e70a10caddc44b0dc8196f5795"
   file: openzeppelin-contracts/utils/cryptography/ECDSA.sol
   lines:
   - 139
@@ -73,7 +73,7 @@ checks:
   - justification
   - what
 - id: exec
-  source: '0xb747c1486d8aca1d13018b574701f325f497d198'
+  source: "0x195e3bdc1f3359e70a10caddc44b0dc8196f5795"
   file: src/ManyChainMultiSig.sol
   lines:
   - 364
@@ -83,7 +83,7 @@ checks:
   for:
   - what
 - id: setconfig
-  source: '0xb747c1486d8aca1d13018b574701f325f497d198'
+  source: "0x195e3bdc1f3359e70a10caddc44b0dc8196f5795"
   file: src/ManyChainMultiSig.sol
   lines:
   - 393
@@ -96,7 +96,7 @@ checks:
   - evidence-2
   - justification
 - id: replace
-  source: '0xb747c1486d8aca1d13018b574701f325f497d198'
+  source: "0x195e3bdc1f3359e70a10caddc44b0dc8196f5795"
   file: src/ManyChainMultiSig.sol
   lines:
   - 444
@@ -196,6 +196,24 @@ checks:
   says: signer 4 has no code
   for:
   - what
+- id: same-code
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000b747c1486d8aca1d13018b574701f325f497d198"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e"
+  says: "this contract's code hashes to this"
+  for: [action, evidence-1, evidence-2, justification, what]
+- id: same-code-twin
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000195e3bdc1f3359e70a10caddc44b0dc8196f5795"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
+  is: "0x09aae7037f3f02378ff8b36c4e90c76fdde9b4e0fa3372182f47d0d9a2f8745e"
+  says: "so does the code of the contract the source lines are read at: the same code"
+  for: [action, evidence-1, evidence-2, justification, what]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -223,6 +241,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: setRoot ECDSA.recover against stored signers (lines 220-231), no 1271; setConfig onlyOwner; state stated: no root, op count 0 (set up, unused)"
   claims: "7faf9be86de1c3b178bfe1db0dab81f85514c58d55da88f955f99a32b3f60c6f"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Facts match the node (Similar Match: bytecode, no name). Both codes hash to 0x09aae703, so the twin's source lines hold. Owner contract can setConfig; four signers have no code."
+  claims: "12e31e8cce1d3792ada346e696e0a1345058243df99da3929d702f3fcb583bf8"
 related: []
 ---
 
@@ -232,7 +256,7 @@ This multisig runs operations only from a root that setRoot accepts with ECDSA s
 
 ## Evidence
 
-- [setRoot](https://etherscan.io/address/0xb747c1486d8aca1d13018b574701f325f497d198#code) recovers each signature with ECDSA and reverts unless the recovered address is a stored signer.
+- [setRoot](https://etherscan.io/address/0x195e3bdc1f3359e70a10caddc44b0dc8196f5795#code), read at a contract with the same code, recovers each signature with ECDSA and reverts unless the recovered address is a stored signer.
 - The [owner](https://etherscan.io/address/0x266990f0f49d42ef854db7319c1b5ebb9b347178), a contract, can replace the signers with setConfig; it grants this multisig its CANCELLER_ROLE.
 
 ## Reviewer notes
@@ -243,6 +267,7 @@ setRoot (lines 195-307) hashes (root, validUntil), recovers each signature with 
 
 ### Checks
 
+- Etherscan shows source for 0xb747c1486d8aca1d13018b574701f325f497d198 only as a Similar Match of 0x195e3bdc1f3359e70a10caddc44b0dc8196f5795, which is verified. The two codes are the same (`same-code`, `same-code-twin`), so the source lines are read there.
 - Header facts: this address alone, at block 26,438,999; 78 addresses run this code.
 - Ruled out: an ERC-1271 or code-size path for signers with code: setRoot has none (lines 218-247).
 - Ruled out: a fixed gas amount: the recovery goes through ecrecover in Solidity with all gas forwarded; the family's replay 0x703055d96d2bf66c80b2023d6aaecb977ea2345a06b4be50aec179a7cef11cca succeeds under EIP-8151 alone and reverts only with code at its signer, on another address of this code.
@@ -254,3 +279,4 @@ setRoot (lines 195-307) hashes (root, validUntil), recovers each signature with 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. The family is now the code hash its list (#5810) is named by; nothing else changes.
