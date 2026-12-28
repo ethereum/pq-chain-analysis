@@ -2,7 +2,7 @@
 id: ownbitmultisigproxy-a7e55efa-rotate-signer-before-migrating
 format: 2
 title: Ownbit multisig keys must be replaced before their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until a key holder moves to real code; the owners can replace signers and owners before that.
 category: migration-notice
@@ -182,12 +182,9 @@ The proxy delegates every call to the constant implementation 0xc013da3e. spend 
 - Ruled out: key state: all four signers and both owners have no code at the block.
 - Ruled out: unused implementation: this address is an initialized proxy with spendNonce 10, called 12 times in the 90 days to the block; the 8 other copies are their own rows.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its managers' own signatures change the set.
+- 2026-12-28: re-read: a multisig wallet whose own signers and owners hold its funds and change its keys, a signer's own wallet (#6046): covered, and it returns to fixed/.

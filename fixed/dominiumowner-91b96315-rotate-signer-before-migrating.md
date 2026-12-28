@@ -2,7 +2,7 @@
 id: dominiumowner-91b96315-rotate-signer-before-migrating
 format: 2
 title: Dominium owner multisig refuses owners that move their accounts to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if an owner moves its account to real code; two of three owners can replace that key
   first.
@@ -248,12 +248,9 @@ verifyHash (ImmutableQuorumGovernanceGroup.sol, lines 65-94) recovers each signa
 - Ruled out: the owners already having code: all three owner accounts are empty of code and have nonce 0 at the block.
 - Ruled out: an upgrade path or proxy: the tool read no proxy slots and no upgrade selector.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its managers' own signatures change the set.
+- 2026-12-28: re-read: one team's owner multisig, which only its own owners change, a signer's own wallet (#6046): covered, and it returns to fixed/.

@@ -2,7 +2,7 @@
 id: deltafeeds-6dd5bdfd-rotate-signer-before-migrating
 format: 2
 title: Empty Multidata price feed freezes for good if its owner key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner account takes real code; the owner can install a new key with changeOwner
   first.
@@ -257,12 +257,9 @@ update() calls checkUpdateAccess, which hashes the epoch ids, metric ids, prices
 - Ruled out: an upgrade path: no upgradeTo or upgradeToAndCall selector in the code.
 - Ruled out: copies: the dossier lists none.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
+- 2026-12-28: re-read: its feed lists no metrics, so it serves no prices and only the owner, whose own account can vouch, loses: covered, and it returns to fixed/.

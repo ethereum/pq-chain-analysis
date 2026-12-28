@@ -2,7 +2,7 @@
 id: deri-a487bf43-rotate-signer-before-migrating
 format: 2
 title: 'Deri: replace the signer before its account moves to real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
 category: migration-notice
@@ -126,12 +126,9 @@ mint (contracts/Deri.sol, line 99) recovers a signer on line 105 and tests it on
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
+- 2026-12-28: re-read: setController is the controller's own direct call, and the signature it takes is the new controller's, the shape the census passes (#6053 step 2): covered, and it returns to fixed/.

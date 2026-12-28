@@ -3,8 +3,8 @@ id: apetimismlaunchpadnft-9a5d13f0-rotate-signer-before-migrating
 format: 2
 title: 'ApetimismLaunchpadNFT: replace the signer before its account moves to real code'
 status: candidate
-severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+severity: MEDIUM
+justification: Buyers mint only on the stored signer's signature, and only that signer's own signature can replace it.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Replace the signer with setSignerAddressFromSignature before moving the current signer's account to real
   code.
 evidence_level: source
@@ -118,12 +119,9 @@ _validateNonceAndSignature (ApetimismLaunchpadNFT.sol, line 397) recovers a sign
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
+- 2026-12-28: re-read: INFORMATIONAL to MEDIUM: buyers lose the mint and cannot make the signer vouch, only its own signature replaces it, and nothing is locked (the owner withdraws).
