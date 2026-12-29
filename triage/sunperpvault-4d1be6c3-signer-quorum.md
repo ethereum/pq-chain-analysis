@@ -2,7 +2,7 @@
 id: sunperpvault-4d1be6c3-signer-quorum
 format: 2
 title: "Forged validator keys pay out Sunperp's vault to an attacker"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Forging an operator key and three validator keys pays out users' deposits; the upgrader Safe can install new code."
 category: quantum-exposure

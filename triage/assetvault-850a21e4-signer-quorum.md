@@ -2,7 +2,7 @@
 id: assetvault-850a21e4-signer-quorum
 format: 2
 title: "Forged validator keys pay out this asset vault to an attacker"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Forging an operator key and four validator keys pays out the deposits; the vault's code can be upgraded."
 category: quantum-exposure
