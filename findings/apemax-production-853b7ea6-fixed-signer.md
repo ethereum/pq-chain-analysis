@@ -2,7 +2,7 @@
 id: apemax-production-853b7ea6-fixed-signer
 format: 2
 title: "Presale mints stop if the fixed pricing key's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "If the pricing key takes real code, buyers lose the presale mint and can't make it vouch; only an upgrade replaces it."
 category: migration-notice

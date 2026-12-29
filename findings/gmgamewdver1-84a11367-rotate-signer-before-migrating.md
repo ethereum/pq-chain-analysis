@@ -2,7 +2,7 @@
 id: gmgamewdver1-84a11367-rotate-signer-before-migrating
 format: 2
 title: "GmGameWdVer1 withdrawals: replace the signer before its account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the signer's account takes real code; the owner can name another signer by a direct call."
 category: migration-notice

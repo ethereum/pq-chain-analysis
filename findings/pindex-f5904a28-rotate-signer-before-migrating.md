@@ -2,7 +2,7 @@
 id: pindex-f5904a28-rotate-signer-before-migrating
 format: 2
 title: "Pool withdrawals stop if the authorizer's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the authorizer's account takes real code; the owner can name another by a direct call."
 category: migration-notice

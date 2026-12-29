@@ -2,7 +2,7 @@
 id: flockrewardpool-81e741f9-rotate-signer-before-migrating
 format: 2
 title: "Reward claims stop if the admin's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the admin's account takes real code; it can name another signer by a direct call, even afterwards."
 category: migration-notice
