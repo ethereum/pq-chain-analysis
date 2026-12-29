@@ -2,7 +2,7 @@
 id: degodsv2-8821bee2-rotate-signer-before-migrating
 format: 2
 title: "DeGods sent from Solana never arrive if seven Wormhole guardians take real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "If seven guardians' accounts take real code, NFTs on their way here are stuck for good: its owner can no longer act."
 category: migration-notice
@@ -209,7 +209,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Immutable Wormhole core, quorum(19) = 13, current-set-only rotation, and owner Safe 2 of 2 whose inner Safe needs 5 of 5 with 0x...dead and no modules settle it."
+  claims: "641a750572964c5e30e6729f4d6585ddeb0a254405a61f572845b3b231ab265e"
 related:
 - degodsv2-8821bee2-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating
