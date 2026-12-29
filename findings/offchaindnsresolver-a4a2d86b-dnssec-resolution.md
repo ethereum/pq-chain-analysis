@@ -2,7 +2,7 @@
 id: offchaindnsresolver-a4a2d86b-dnssec-resolution
 format: 2
 title: ENS lookups of DNS names trust DNSSEC keys a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged DNSSEC record redirects any name under a top-level node it serves; a safer check takes an ENS DAO vote.
 category: classical-exposure
@@ -268,7 +268,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Line 87 verifies RRsets via the oracle; it holds RSA/P-256 verifiers; setAlgorithm is onlyOwner, owner is the DAO timelock (governor proposer, open executor); com resolves here"
+  claims: "3854ace02f2ea5f2d97103459d3768259724a9995cf2d500de20d7020245c50e"
 related:
 - dnsregistrar-08446261-dnssec-claims
 - offchaindnsresolver-f142b308-dnssec-resolution
@@ -311,3 +317,4 @@ resolve (line 48) reverts with an offchain lookup to the oracle gateway; resolve
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26722000.
 - 2026-12-27: judgment written for issue #5839. MEDIUM proposed (steps 2-3: the oracle's owner is the DAO timelock, and a passed vote reaches it, as the fork run shows).
 - 2026-12-29: justification corrected (#6280): a Safe can close a top-level node at once; a safer check takes a vote. MEDIUM kept by the census (CPerezz, 8171511124): closing a node strands its honest names.
+- 2026-12-29: confirmed for #6280 by a reader outside skylenet.
