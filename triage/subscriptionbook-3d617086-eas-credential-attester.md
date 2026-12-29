@@ -148,6 +148,32 @@ checks:
   says: the beneficiary must be a wallet of the same investor
   for:
   - what
+- id: admin-threshold
+  call: "0x12db2ded7abc007bfe5caaa7fbaae478cee88802"
+  fn: getThreshold()(uint256)
+  is: 3
+  says: "the admin Safe needs this many of its owners"
+  for: [justification, action, notes]
+- id: admin-owners
+  call: "0x12db2ded7abc007bfe5caaa7fbaae478cee88802"
+  fn: getOwners()(address[])
+  is: ["0xaca8c1fab10dd19b79b2a539db5fe6b7dd3e821a", "0xb9f3dadf91a4fb970070e990a2fdc03b97ff527b", "0xe7211b0fb5081890d13bcf846e4c728fad673649", "0xabd51c3bb98f01606c82f82b8880cbd6dfb25738", "0x92e281281926d39cdd767392dd6e12ce32c06472", "0xb391b4e3aa9a1be7f8a9247d4ca0bfb57ed05a49"]
+  says: "the Safe's 6 owners"
+  for: [notes]
+- id: admin-can-revoke
+  call: "0x50c30e31e8772f7b32b9c12051c15cfb63e4cc6c"
+  data: "0xd547741fca77cd8f9856ef5fcd36f6b15bf469fe216c2f9114f60dd031f0a2b97b67aaa9000000000000000000000000f500f75505b87f8ac3062363d1bc0234a95a368c"
+  from: "0x12db2ded7abc007bfe5caaa7fbaae478cee88802"
+  is: "0x"
+  says: "the Safe can take the attester role from a key"
+  for: [justification, action]
+- id: others-cannot-revoke
+  call: "0x50c30e31e8772f7b32b9c12051c15cfb63e4cc6c"
+  data: "0xd547741fca77cd8f9856ef5fcd36f6b15bf469fe216c2f9114f60dd031f0a2b97b67aaa9000000000000000000000000f500f75505b87f8ac3062363d1bc0234a95a368c"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: "another account is refused"
+  for: [justification, notes]
 sources:
 - who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73
   date: 2026-12-16
@@ -181,3 +207,4 @@ The same code family as 0x1240e05dd7a14037c88b0ac4b17812e105bb7a93 (the same cod
 ### History
 
 - 2026-12-16: Written by script from the reviewed card of the same code (subscriptionbook-1240e05d-eas-credential-attester), by tools/copies.py; no reader has read this address.
+- 2026-12-29: the admin Safe's threshold and owners read, and its call that takes an attester's role run, at block 26,639,000.
