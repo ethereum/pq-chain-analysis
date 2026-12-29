@@ -58,6 +58,30 @@ The contracts between $100,000 and $1M, same block and same controls (`scripts/w
 `scripts/` holds every script: `w*.py` run the simulations, `w_w21.py`, `g1.py` to `g4.py` write the entries, `gap*.py`
 and `cnt.py` make the list. Paths inside them point at one orb and need changing.
 
+Contracts below $100,000 that answer `isValidSignature` (`scripts/w7.py`, `w8.py`; the search is `iv.py` to `iv3.py`):
+
+| Contract | Keys forged | Taken in the simulation |
+|---|---|---|
+| `0xb49781e8c39c75f413c1178f395bf68b0bee8d00` | the owner's, through Permit2 | 87,957 AUSD |
+| `0x60330141cf5911c14cdb400b7ad400b3c3dfdc7a` | 1 role key | 57,113 USDC |
+| `0x454bc12c00ad723f93d7c79cdc0e97b5f9ca5ec1` | 1 role key | 45,141 USDC |
+| `0xbfb3b7390eab60705e3689dc1f971ac59326f123` | 1 role key | 38,882 USDC |
+| `0xdc206fda0b55dbf109e93937c31394fc20c980b7` | 1 role key | 15,773 USDC |
+| `0xb0b929571985d6bb8d0cf6d18faf14f0c6f0e276` | 1 role key | 15,331 USDC |
+| `0xca0f3f9200e14c07ff848ef42e2a678c2189eb24` | 2 of 3 chairmen, who name a signer | 5,724 USDC |
+| `0x1c4a02fec7bc0c17cbc4084b362b192e12171196` | 1 role key | 5,320 USDC |
+| `0xf28f6d582b29d26f3e99c67110324e35c1e273de` | 1 admin | 4,865 USDC |
+| `0x0c0988e882ceffff0f8da4a645759265d2ca51a5` | the owner's | 2,989 USDC |
+| `0x00000000a892451ab99290edbf4179f0c90f078f` | 2 of 3 members, who name a signer | 2,527 USDC |
+| `0x5772e60d62f0d670d0523d516cd47419fe832e47` | 1 role key | 2,299 USDC |
+| `0x00000000046534fc66d46673efd54583bf8f38cd` | 1 solver | 2,241 USDC |
+| `0xc25ee4ab32e412a4c0972dce8e093bddae6d14ce` | 1 role key | 2,091 USDC |
+| `0x1de7fc9c3e34f1b3ad1261b898bd5212e147628a` | 1 admin | 1,699 USDC |
+| `0xd8279d07f291e125e9f9b8d2560120350763afbc` | 1 admin | 1,699 USDC |
+| `0xcd646a9095dac794db453e616a17e8dfe0265b80` | 1 admin | 1,500 USDC |
+| `0x7ff15e6412e2f32644cdd8921627ba27c5a803fd` | 1 admin | 1,454 USDC |
+| `0x0ac7b11449e3ffc2137dccb8371ebcee275e3aaf` | the owner's, through stETH's permit | 0.80 stETH |
+
 A forged signature takes nothing from these:
 
 - WLFI staking `0x196fee96efeaad585483a6d950e70286b6851923`: the signature names no amount. claimRewards pays
