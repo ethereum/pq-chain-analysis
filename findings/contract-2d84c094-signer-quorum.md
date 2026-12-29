@@ -2,7 +2,7 @@
 id: contract-2d84c094-signer-quorum
 format: 2
 title: "Two forged keys mint any amount of Gemini's wrapped Filecoin"
-status: candidate
+status: confirmed
 severity: "MEDIUM"
 justification: "Two of three forged keys mint without limit; the signers can hand the token's issue to a new custodian first."
 category: "quantum-exposure"
@@ -138,7 +138,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of three fixed signers mint via the print limiter (run ok, one key refused); confirmCustodianChangeProxy hands the token's code to a new custodian, so MEDIUM holds; gemini by chain check; usd 0."
+  claims: "a85aab4acb4fdf60b80ef3b130004760dbad753584ce20c35e2efa5e4f8e0126"
 related:
 - contract-b036b9d2-signer-quorum
 ---

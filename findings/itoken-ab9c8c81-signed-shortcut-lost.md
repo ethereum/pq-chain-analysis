@@ -2,7 +2,7 @@
 id: itoken-ab9c8c81-signed-shortcut-lost
 format: 2
 title: "iEUX holders whose accounts take real code lose permit"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A holder loses only the signed way, and only by moving its account to real code; the direct call still works."
 category: migration-notice
@@ -124,7 +124,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: permit recovers the holder's ECDSA signature and approve is a direct call (source lines + node calls at the proxy); the proxy's slot names the cited code; no ERC-1271 selector; INFORMATIONAL fits."
+  claims: "321616dc14fd0ff2e454dec25703c63c99ffc9581029e899b309226e632e4264"
 related: []
 ---
 

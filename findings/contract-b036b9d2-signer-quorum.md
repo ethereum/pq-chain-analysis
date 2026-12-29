@@ -2,7 +2,7 @@
 id: contract-b036b9d2-signer-quorum
 format: 2
 title: "Two forged keys replace the code of Gemini's wrapped Filecoin token"
-status: candidate
+status: confirmed
 severity: "MEDIUM"
 justification: "Two of six forged keys install any token code; the signers can hand the token to a new custodian first."
 category: "quantum-exposure"
@@ -159,7 +159,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of six fixed signers install new eFIL code (run ok, one key refused); proxy and store name this custodian and confirmCustodianChange hands them on, so MEDIUM holds; gemini by chain check; usd 0."
+  claims: "e9ea9a42db2a2e2556f13fd0ab3b49d8b58aaddacb6cc9bf1e038e166d775d72"
 related:
 - contract-2d84c094-signer-quorum
 ---
