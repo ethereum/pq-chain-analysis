@@ -2,7 +2,7 @@
 id: contract-151c89a5-rotate-signer-before-migrating
 format: 2
 title: 'A paused bridge''s money would lock if three of five guardians take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Its admin keeps the bridge paused and it holds nothing; unpausing makes it CRITICAL, as nobody can change the guardians.'
 category: migration-notice
@@ -189,6 +189,61 @@ checks:
   - justification
   - action
   - notes
+- id: support
+  logs: "0x151c89a5584a91d1b8369596dd4d671e2d53f833"
+  topic: "0xbbe72b7d9dcb594ee398a4a617885aba53d833e2aad601c813ce9df99fdeb49b"
+  from: 26355755
+  to: 26438999
+  count: 3
+  says: "the bridge's token-support event fired 3 times from its creation to the block"
+  for: [notes]
+- id: support-usdc
+  logs: "0x151c89a5584a91d1b8369596dd4d671e2d53f833"
+  topic: "0xbbe72b7d9dcb594ee398a4a617885aba53d833e2aad601c813ce9df99fdeb49b"
+  from: 26355755
+  to: 26438999
+  has: "a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  says: "one of them supports USDC"
+  for: [notes]
+- id: support-usdt
+  logs: "0x151c89a5584a91d1b8369596dd4d671e2d53f833"
+  topic: "0xbbe72b7d9dcb594ee398a4a617885aba53d833e2aad601c813ce9df99fdeb49b"
+  from: 26355755
+  to: 26438999
+  has: "dac17f958d2ee523a2206206994597c13d831ec7"
+  says: "one supports USDT"
+  for: [notes]
+- id: support-link
+  logs: "0x151c89a5584a91d1b8369596dd4d671e2d53f833"
+  topic: "0xbbe72b7d9dcb594ee398a4a617885aba53d833e2aad601c813ce9df99fdeb49b"
+  from: 26355755
+  to: 26438999
+  has: "514910771af9ca656af840dff83e8264ecf986ca"
+  says: "and one supports LINK: no other token is ever supported"
+  for: [notes]
+- id: deposits
+  logs: "0x151c89a5584a91d1b8369596dd4d671e2d53f833"
+  topic: "0x35e154e3ff8c12bd952d88847c99ba75ecfbf60119d93058f03e401a128f59fc"
+  from: 26355755
+  to: 26438999
+  count: 3
+  says: "the bridge's deposit event fired 3 times: USDC, ETH and LINK"
+  for: [notes]
+- id: withdrawals
+  logs: "0x151c89a5584a91d1b8369596dd4d671e2d53f833"
+  topic: "0x5073d783c0221e6f2ebd38ec88a7223230f1e6366edb7ef4fd7ed276fa025aee"
+  from: 26355755
+  to: 26438999
+  count: 4
+  says: "its withdrawal event fired 4 times: the three deposits paid out, and one of 0 ETH to the admin"
+  for: [notes]
+- id: no-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x151c89a5584a91d1b8369596dd4d671e2d53f833"]
+  is: "0"
+  says: "it holds no USDT, the third supported token"
+  for: [notes]
 - id: search
   ref: https://github.com/ethereum/pq-chain-analysis/blob/6c10cab2ea7b26dbf1ed227b0ca2cdb783940790/triage-questions/README.md
   says: "every token this bridge ever received, and that each left again"
@@ -219,6 +274,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode 3-of-5 guardian ECDSA check, guardian-signed set update; state stated: paused, admin can unpause; executed replays"
   claims: "6664c915019f5b3739cbd06ae7b3de420adb1e26daaa1f59faf4613516f45767"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four assets read 0; deposits (ETH, USDC, LINK) were all paid out by block 26,369,799 and only those tokens were supported (logs read); paused, admin live, only guardians change the set."
+  claims: "6fd58625160b64ad81f80e00560e5797086cc750b918ccf6c6db817f644a7cc2"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The merged card holds: the `search` record lists USDC and LINK in and out once; I read all deposit and withdrawal logs earlier (ETH, USDC, LINK paid out); the four assets read 0; paused, admin live."
+  claims: "ace763649ca0aa6a6bde3c46dcf6ba3cbca923be63989ea7e102efe39fa349f9"
 related: []
 ---
 
@@ -239,17 +306,17 @@ Unverified code, read from the disassembly. The withdrawal function (selector 0x
 
 ### Checks
 
-- Tokens: it received USDC and LINK, once each; both left (check `search`, `no-usdc`, `no-link`).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for a guardian with code: the replay with real code at a guardian reverts, and the verifier only compares ecrecover results with the stored list.
 - Ruled out: an admin path that replaces guardians without their signatures: the CALLER-gated functions are pause, unpause, transferAdmin, token support and difficulty; none writes the set.
 - Ruled out: a closed path: the contract is paused at the block, but the admin is a live EOA (nonce 29) and an unpause call from it succeeds at the block.
 - Ruled out: a break by EIP-8151 alone: the replay under EIP-8151 with nobody migrating passes.
 - Ruled out: copies: the dossier lists none and no proxies point here.
+- Tokens: it received ETH, USDC and LINK, all paid out by block 26,369,799; only USDC, USDT and LINK were ever supported; all four read 0 (checks `search`, `support`, `deposits`).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to triage/ as a candidate (census ruling on closed contracts): someone other than the signer loses and can't make it vouch (#6011).
-- 2026-12-29: the token question is answered (#6034).
+- 2026-12-28: moved from fixed/ to triage/ (census ruling on closed contracts, #6011).
+- 2026-12-29: token question answered (#6034); confirmed (#6336).

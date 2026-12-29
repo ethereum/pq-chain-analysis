@@ -2,7 +2,7 @@
 id: contract-d49b8175-fixed-signer
 format: 2
 title: "Position owners can't reinvest here if the fixed attestor takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A user's reinvest needs the operator's fixed attestor; users keep their positions, so nothing is locked."
 category: migration-notice
@@ -132,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds: its only non-view function reverts INVALID_FEE unless the recovered address is the fixed attestor; no code takes position tokens in; the path is live."
   claims: "c0a5242bbf776d2b13410e1bfd47d8f117541eba0fe5134dc94f72d39ee18d8d"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Attestor constant compared with ecrecover, no setter or proxy; only the position's owner may call (NOT_OWNER checked), so the user loses the reinvest; users keep positions; attestor has no code."
+  claims: "52a3ee230b5540c9e472fd64625a94606acd980d5ed7652a1fbcbee70efcf428"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: sequencerinbox-93ca3db0-da-committee-bls
 format: 2
 title: "PEPU chain 97741: batch data rests on one BLS committee key quantum can forge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged committee key hides the chain's data; the rollup's owner can end the committee path with one setting."
 category: classical-exposure
@@ -199,7 +199,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The inbox accepts a forged BLS vote (gate: only the keyset's registration is checked); the keyset has one member, a real vote verifies, and the owner can invalidate it, as the LOW card says."
+  claims: "d18f6071ac998867c427e88283b39ee96246e9d836ac743a86b9f65f85efd53a"
 related:
 - sequencerinbox-5fd4f8c1-da-committee-bls
 ---

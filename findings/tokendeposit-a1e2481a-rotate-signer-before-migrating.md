@@ -2,7 +2,7 @@
 id: tokendeposit-a1e2481a-rotate-signer-before-migrating
 format: 2
 title: Sonic Gateway claims stall if enough validators' accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Users can still leave on a proof after 200 days without an update; only signers replace signers, or an upgrade."
 category: migration-notice
@@ -271,6 +271,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: only RELAY_ROLE holders send UpdateManager.update (line 66; relayer 0x11b0e7be holds the role, check relay-holder), the gateway operator's own relayers, so the validators' wallets vouch in the operator's transaction (owner's ruling 3 on #3442, applied by the lead on #3915, 2026-12-20). No user submits a validator signature; claims carry merkle proofs only."
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Updates need over 533 of 800 weight by ecrecover; quorum decays to 55% then 33% (read in source); Safe 3-of-4 can upgrade; 200-day exit run. Users lose delay, not funds: INFORMATIONAL holds."
+  claims: "fe2a2e8bbffda10bfaf1d52ee55e2f98f4d3bda2b1a6d5d5645399f639cb5082"
 related:
 - validatorsregistry-72965045-rotate-signer-before-migrating
 - updatemanager-b0becf0f-sender-gas-limits

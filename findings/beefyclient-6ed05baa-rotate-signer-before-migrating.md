@@ -2,7 +2,7 @@
 id: beefyclient-6ed05baa-rotate-signer-before-migrating
 format: 2
 title: Snowbridge light client refuses validators whose accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Once half the validators take code, almost no update passes; relayers can't make one vouch; only signed sets rotate."
 category: migration-notice
@@ -385,6 +385,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: PQ-17 notice holds: submitInitial/submitFinal recover each proof with ECDSA (BeefyClient.sol 280, 518) against the stored set's Merkle root, quorum 401/600; gateway names another client."
   claims: "e2dddd6f21f191830385c9cdec10365527b895cca274efd71a2f5b4081924b2a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source recovers each proof with ECDSA and only a signed commitment installs the next set; gateway names another client and latestBeefyBlock equals the last write (23,582,549); no other reader found."
+  claims: "cc859568f006cb2458ec1099c14f69c7e75c5fd79c3fdd1776ec46daa9c8ed62"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The three caller contracts hold 0 ETH at 26,730,000 (caller-1 to -3 re-ran); the gateway names another client, the last write is block 23,582,549, and the rest of the card is unchanged."
+  claims: "234258d31f1a6647d48b873f5425f4a8889db9517a5b12fd3c66ca3ca2467b9e"
 related: []
 ---
 

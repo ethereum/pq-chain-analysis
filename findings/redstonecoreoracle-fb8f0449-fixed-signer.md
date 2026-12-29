@@ -2,7 +2,7 @@
 id: redstonecoreoracle-fb8f0449-fixed-signer
 format: 2
 title: NVDA price adapter stops updating if three RedStone signers take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, readers of the oracle lose the fresh price and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -217,6 +217,12 @@ reviews:
   rating: INFORMATIONAL
   note: 're-rated: Settled as before, after the refuter agreed; re-submitted for the rule that a team name carries
     a check: project kept as euler with the source check naming Euler Labs as the adapter''s author'
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five signer constants, threshold 3, ecrecover only, no setter; signers have no code; cache (0,0), so it never priced; the record names reader 0x07307c77, which relies on no stored price."
+  claims: "cf6743c5f3142b807d964fb6982169d96962497e5348d8cecd7f25ff5a42f1b9"
 related: []
 ---
 

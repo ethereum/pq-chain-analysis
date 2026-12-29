@@ -2,7 +2,7 @@
 id: sequencerinbox-357b846f-da-committee-bls
 format: 2
 title: "MarsC chain 704851: batch data rests on one-member BLS committees"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged committee key hides the chain's data; the rollup's owner can invalidate each of the three keysets."
 category: classical-exposure
@@ -251,7 +251,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The inbox accepts a forged BLS vote (gate: only the keyset's registration is checked); the keyset has one member, a real vote verifies, and the owner can invalidate it, as the LOW card says."
+  claims: "6db4f01c102926d47d247f5f7089d72db0e5fd651b5c119e6ab9c06da17ffcf0"
 related:
 - sequencerinbox-5fd4f8c1-da-committee-bls
 ---
