@@ -2,7 +2,7 @@
 id: contract-8f4e53e1-signed-shortcut-lost
 format: 2
 title: "Game players' relayed redos stop if their key's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Only the signer's own move to real code stops its signatures; the same act stays open to it by a direct call."
 category: migration-notice
@@ -124,7 +124,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed redo by the seat's stored key and the same key by a direct call; the slot names the code and `game` wires it; PQ-19 INFORMATIONAL. Accepted on the other checks, not the four call checks."
+  claims: "9de7f00f6e8490a9e752b42268794524b5d2d3504e34091edfb9a571b0b00ec9"
 related: []
 ---
 

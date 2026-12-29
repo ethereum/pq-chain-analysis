@@ -2,7 +2,7 @@
 id: contract-33333333-signed-shortcut-lost
 format: 2
 title: "testus's bridge minter loses signed mints if it takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Only the signer's own move to real code stops its signatures; the same act stays open to it by a direct call."
 category: migration-notice
@@ -124,7 +124,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridgeIn mints on a minter's signature, and the same minter can call mint directly (runs ok, other keys refused); supply 0 and setMinter is the owner's. INFORMATIONAL PQ-19, covered."
+  claims: "122417641825513db28543fc46014e6342dd9ff3014a09e255f4bb446f8b9f36"
 related: []
 ---
 

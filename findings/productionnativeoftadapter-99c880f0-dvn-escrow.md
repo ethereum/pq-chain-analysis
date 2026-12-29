@@ -2,7 +2,7 @@
 id: productionnativeoftadapter-99c880f0-dvn-escrow
 format: 2
 title: "Native ETH adapter releases its escrow on forgeable DVN signatures"
-status: candidate
+status: confirmed
 severity: "MEDIUM"
 justification: "Forged DVN signatures release the escrow; the delegate can switch DVNs once post-quantum ones exist."
 category: "quantum-exposure"
@@ -317,7 +317,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2 required DVNs plus 1 of 2 optional (quorum 1 each) = 5 keys; owner and delegate are one Safe (2 of 3) that sets the config, no PQ DVN yet: MEDIUM. Users' locked ETH (13.10), live payouts."
+  claims: "17b2a8a1fb8a0d1f772f10d973a3d8e55e079e4a92942417eab0c863233ad67d"
 related:
 - productionoftadapter-2e20d21c-dvn-escrow
 - dvn-38027580-dvn-ecdsa-signers

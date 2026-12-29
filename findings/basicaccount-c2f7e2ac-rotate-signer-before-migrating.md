@@ -2,7 +2,7 @@
 id: basicaccount-c2f7e2ac-rotate-signer-before-migrating
 format: 2
 title: "An account's owner loses signed orders if it takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the owner's account takes real code; the recovery account can take the ownership over by direct calls."
 category: migration-notice
@@ -137,7 +137,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed orders recover with ecrecover (EngineBlox 1849-1868, 1985), no ERC-1271; the recovery account can start and finish an ownership transfer by direct calls after a day; INFORMATIONAL fits."
+  claims: "6749c51ba05a1add1072e2af5cc5c9a9e026340e88929392aab4cf34ddf0d2b7"
 related: []
 ---
 

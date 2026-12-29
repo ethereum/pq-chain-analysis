@@ -2,7 +2,7 @@
 id: escrow-d5bac31a-signed-shortcut-lost
 format: 2
 title: "Escrow traders whose accounts take real code lose the signed calls"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Only the trader's own move to real code stops its signatures; the same act stays open to it by a direct call."
 category: migration-notice
@@ -146,7 +146,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Each signed escrow function has a direct form (pay-direct, case-direct, create-direct, allowed); whose=mixed is named by seller, held-eth and fees-held (sellers' deposits and 6.5% operator fees)."
+  claims: "d4278a70dffeff8f01c75b14a2d2e2e37c7d2e0812e7eea0a12ddf4863f724fd"
 related: []
 ---
 

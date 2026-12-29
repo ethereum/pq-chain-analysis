@@ -2,7 +2,7 @@
 id: dealmanager-7f976429-signed-shortcut-lost
 format: 2
 title: "Deal principals lose relayed offers if their account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Only the principal's own move to real code stops its signatures; the same act stays open to it by a direct call."
 category: migration-notice
@@ -99,7 +99,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Relayed post/cancel/accept need the principal's ECDSA signature, and each has a direct form taking the caller as principal; the proxy's slot names the cited code; PQ-19 INFORMATIONAL."
+  claims: "c45451a57f7f6286f22248c23736f729b2cef8fcbc21fd07b3b37dc0b55ebb08"
 related: []
 ---
 

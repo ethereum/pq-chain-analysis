@@ -2,7 +2,7 @@
 id: vault-86beb74b-signed-shortcut-lost
 format: 2
 title: "Vault users with real code lose signed approvals of contracts"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Only the user's own move to real code stops its signed approvals; it still moves its funds by a direct call."
 category: migration-notice
@@ -148,7 +148,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: approveContract's signed branch needs ecrecover to return the user and its direct branch only for owner-listed contracts; whose=users backed by held-usdc, owed (125.46 USDC) and owner-share 0."
+  claims: "e2f6ac8da0cc68781806f74a1c7c01d951e657bcb4e52f27b2b37b437dd09ef1"
 related: []
 ---
 

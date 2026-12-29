@@ -2,7 +2,7 @@
 id: contract-c533cb95-signer-key
 format: 2
 title: One forged key unlocks everything in this USDT bridge
-status: candidate
+status: confirmed
 severity: LOW
 justification: "One key signs, owns and administers the bridge; it can hand its roles to a post-quantum account by direct calls."
 category: quantum-exposure
@@ -141,7 +141,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One plain key (nonce 28) is owner, admin and sole signer; the admin names a new owner or admin by direct call, others refused; a forged signature takes the 20 USDT in the run. LOW; holds 0, usd 0."
+  claims: "203d7ab7d08b384d63931792ec51dc84abc05625859f063820c1eb26a25b1988"
 related:
 - contract-5bb674ce-forged-claim
 ---

@@ -2,7 +2,7 @@
 id: daiproxyoft-91a40c73-dvn-escrow
 format: 2
 title: "DAI adapter releases its escrow on forgeable DVN signatures"
-status: candidate
+status: confirmed
 severity: "MEDIUM"
 justification: "Forged DVN signatures release the escrow; the owner can switch DVNs once post-quantum ones exist."
 category: "quantum-exposure"
@@ -548,7 +548,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3 required DVNs, no optional (quorums 2, 2, 1) plus a plain-key executor admin; the owner Safe (2 of 4, key owners) repoints them by setConfig, no PQ DVN yet: MEDIUM. Users' locked DAI (7,648)."
+  claims: "a352cbac60f0e6aff36342bc73f56e1b617cda2207b262c7024031df403e9f74"
 related:
 - usdcproxyoftv2-28a92dde-dvn-escrow
 - dvn-38027580-dvn-ecdsa-signers

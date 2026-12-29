@@ -2,7 +2,7 @@
 id: main-bf7b2085-rotate-signer-before-migrating
 format: 2
 title: "Whitelist mints would stop if the verifier's account took real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the signer's account takes real code; the owner can name another signer by a direct call."
 category: migration-notice
@@ -139,7 +139,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintWhite needs the verifier's signature and none is set; the live plain-key owner sets one by direct call (others refused). Replaceable by direct call, so covered: INFORMATIONAL, no unfixed."
+  claims: "8a55fabc32e5b7e1924a4891086cb14678fea93f0a4efd703da5b6d88b54b8ad"
 related: []
 ---
 
