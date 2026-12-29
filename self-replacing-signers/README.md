@@ -27,6 +27,23 @@ An abstract run (`vaults.py`, with the interpreter `ai.py` beside it) takes ever
 
 **The third version**, `0xfe5b2c6060bc39b9b65fce4d8b175e7357b7fcf6` (15,442 bytes, block 26,671,451): the four signed functions that call out, `0xcab80044` and `0xf8b027cc` reach `ecrecover`. Without it, only `deposit` and `sweep` call out, both to bring money in, and `setPaused` writes storage. There is no `DELEGATECALL`.
 
+**Also the third version**, `0xdf97e5f22f7f1f457bc08600ea365b65b6b39bdb` (15,442 bytes, block 26,438,999): run the same way, with the same result.
+
+## Two more contracts whose signers alone replace themselves
+
+Run the same way at block 26,438,999. Neither has verified source, so functions are named by selector where the name isn't known.
+
+| Contract | Functions that call out | Functions that only write storage |
+|---|---|---|
+| `0x00000000008dc0dd5448646392332af924e2aa14` (4,922 bytes) | `0x01b34cb8`, `0xbe57e465`, `0x862eac1b`, `0x38f542fe`: all reach `ecrecover` | `0xecb12e90` (a signer's authorization), `0x7008cb6a` (the quorum): both reach `ecrecover` |
+| `0x2d28272ebfb04f21a675e9955df09507c6b28b25` (19,888 bytes) | out: `0xfb1a4087` (tokens), `0xd05ad241` (ETH), `0x1d2e11b9` (a list of tokens); in: `0xbc78a768`, `0xe246cbae`. All reach `ecrecover` | `addSigner` `0xaf94411c`, `removeSigner` `0xa9ac06d9`, `updateQuorum` `0x3f63bafd`, `0xfd06fdc1`, `0xd53e6ecb`, `0x557cb860`: all reach `ecrecover` |
+
+So nothing leaves either contract, and neither signer set changes, without the signatures. No branch runs a `DELEGATECALL`, `CALLCODE` or `SELFDESTRUCT`, and the EIP-1967 implementation, admin and beacon slots are zero.
+
+Each of the first contract's four functions was called with an empty list of signatures, and each refused with "not enough signatures for quorum". So did the second contract's three outgoing functions, with `INSUFFICIENT_SIGNERS`. `0xbc78a768` and `0xe246cbae` reach `ecrecover` only on some branches; both take money in, and a real transfer in ([`0x177a8e30`](https://etherscan.io/tx/0x177a8e309240e4995d77f7d1247e19b0bf979fa2c946edd871bc30f2498d8966)) carried no signature.
+
+**How the arguments of the second contract's functions were found:** each layout was tried in a read-only call with the stored quorum set to zero. `0xfb1a4087(uint256,uint256,address,(uint256,string,address,uint256[],uint256[]),bytes,(bytes32,bytes32)[])` then sends the token named in the fourth argument. The names of the first two arguments aren't known.
+
 ## EverPay
 
 `EverPay.sol` was read whole (287 lines). Every setter carries `onlyWallet`, except `setPaused` (`onlyOperator`). Money leaves only in `submit`, or in `executes`, which is `onlyWallet`.
