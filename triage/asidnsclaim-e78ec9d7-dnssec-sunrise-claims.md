@@ -106,6 +106,7 @@ checks:
   says: the .asi base registrar still lets this contract renew and hand over names
   for:
   - notes
+  - evidence-3
 - id: reserved-count
   logs: '0xe78ec9d71ab25a62821ae2f6473f4f628ed3afc0'
   topic: '0x4764a9165455d33a5a73d80dedc8a3247133dc47add2476e3fcbeafd47cdce7c'
@@ -270,12 +271,10 @@ proveAndClaim (line 104) requires the sunrise to be open (line 108) and the labe
 - Who can act: the owner is a Safe 1.5.0, two of three owners, which sent the 31 assignments. Run on a fork of block 26,722,000: two owners approve the hash of unreserve(0x53728f23…) and the Safe's execTransaction runs it; claimDomain of that label then reads 0, so proveAndClaim reverts NotReserved. One known operator closes each label and can assign it by hand.
 - The path closes for good at sunriseEnd, an immutable value (about 2027-01-27).
 - The same Safe owns the oracle and the base registrar, so it can also change the oracle (line 61).
-
-### Questions
-
-- Which team runs the .asi namespace? The verified source names only the .asi sunrise, so `contract.project` is left empty.
+- Who runs the .asi namespace is not established: no verified source of the claim contract, the registrar controller or the name wrapper names a team, so `contract.project` is left empty.
 
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26722000.
 - 2026-12-27: judgment written for issue #5839. LOW proposed (steps 2-3: one known operator, the team's Safe, closes each label and assigns it by hand, as the fork run shows).
+- 2026-12-29: the open question on the team became a sentence under Checks, after parithosh's reading (#6280).

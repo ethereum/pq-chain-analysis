@@ -2,7 +2,7 @@
 id: futureicons-90423144-rotate-signer-before-migrating
 format: 2
 title: FutureIcons mint signer must be replaced before it moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Minting works until the mint signer's account takes real code; the role's admin can grant the role
   to a new key.
@@ -92,6 +92,46 @@ checks:
   says: the signer has no code
   for:
   - notes
+- id: admin-grant-log
+  logs: '0x9042314460be7690db3ad9c7c6f7d189d907a7c5'
+  topic: '0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d'
+  topics:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  from: 17380000
+  to: 17381000
+  count: 1
+  has: 9c05068a221c7e2d8aa11976a317d0383e5bc6da
+  says: at deployment, DEFAULT_ADMIN_ROLE was granted to Safe 0x9c05068a
+  for:
+  - action
+  - justification
+- id: admin-has
+  call: '0x9042314460be7690db3ad9c7c6f7d189d907a7c5'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0x9c05068a221c7e2d8aa11976a317d0383e5bc6da'
+  is: 'true'
+  says: that Safe still holds DEFAULT_ADMIN_ROLE at the block
+  for:
+  - action
+  - justification
+- id: admin-threshold
+  call: '0x9c05068a221c7e2d8aa11976a317d0383e5bc6da'
+  fn: getThreshold()(uint256)
+  is: 2
+  says: the Safe needs 2 of its owners to act
+  for:
+  - action
+  - justification
+- id: admin-nonce
+  call: '0x9c05068a221c7e2d8aa11976a317d0383e5bc6da'
+  fn: nonce()(uint256)
+  is: 2
+  says: the Safe is live, having executed transactions
+  for:
+  - action
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -144,11 +184,9 @@ mint and mintWithIcons carry the onlySigned modifier (FutureIcons.sol lines 81-9
 - Ruled out: a fixed gas amount: ECDSAUpgradeable calls ecrecover with all gas (line 139).
 - Ruled out: a direct mint without a signature: both mint functions carry onlySigned.
 
-### Questions
-
-- Which account holds DEFAULT_ADMIN_ROLE at block 26438999, and is it live? Only RoleGranted logs show it; the 2023 mint sender 0x4c2ecafca874f5bbc6c2b045cf9efe45578c272f does not hold it.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: resolved the open question. DEFAULT_ADMIN_ROLE is held by Safe 0x9c05068a
+  (2-of-4, granted at deployment, still held, nonce 2 so live). Holds.
