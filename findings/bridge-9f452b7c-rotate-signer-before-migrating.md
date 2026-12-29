@@ -8,19 +8,19 @@ justification: "If the authority's account takes real code, users' tokens lock f
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-29
+block: 26737400
 contract:
   address: '0x9f452b7cc24e6e6fa690fe77cf5dd2ba3dbf1ed9'
   name: Bridge
   project: gala
   code: verified
-  code_url: https://etherscan.io/address/0xc664692f38d2528710edbb74f65db6599bc7dee6#code
-  proxy_of: '0xc664692f38d2528710edbb74f65db6599bc7dee6'
+  code_url: https://etherscan.io/address/0x137d4247fe6dda542ded9e1eb617726a90f2d975#code
+  proxy_of: '0x137d4247fe6dda542ded9e1eb617726a90f2d975'
   copies: 1
   upgradeable: "yes"
 value:
-  usd: 2024119
+  usd: 15434
   whose: users
   basis: held
 activity: {}
@@ -30,7 +30,7 @@ action: Sign a changeAuthorities message installing a new key before the authori
 evidence_level: source
 checks:
 - id: c1
-  source: '0xc664692f38d2528710edbb74f65db6599bc7dee6'
+  source: '0x137d4247fe6dda542ded9e1eb617726a90f2d975'
   file: contracts/Authority.sol
   line: 35
   has: (address authority, ECDSA.RecoverError error) = ECDSA.tryRecover(digest, signature.v, signature.r, signature.s);
@@ -39,7 +39,7 @@ checks:
   - evidence-1
   - what
 - id: c2
-  source: '0xc664692f38d2528710edbb74f65db6599bc7dee6'
+  source: '0x137d4247fe6dda542ded9e1eb617726a90f2d975'
   file: contracts/Authority.sol
   line: 36
   has: if (error != ECDSA.RecoverError.NoError || authority != getAuthority(signature.index)) {
@@ -48,7 +48,7 @@ checks:
   - evidence-1
   - what
 - id: c3
-  source: '0xc664692f38d2528710edbb74f65db6599bc7dee6'
+  source: '0x137d4247fe6dda542ded9e1eb617726a90f2d975'
   file: '@openzeppelin/contracts/utils/cryptography/ECDSA.sol'
   line: 157
   has: address signer = ecrecover(hash, v, r, s);
@@ -56,7 +56,7 @@ checks:
   for:
   - notes
 - id: q1
-  source: '0xc664692f38d2528710edbb74f65db6599bc7dee6'
+  source: '0x137d4247fe6dda542ded9e1eb617726a90f2d975'
   file: contracts/Authority.sol
   has: return 3 * sigLength >= 2 * allKeys;
   line: 48
@@ -64,7 +64,7 @@ checks:
   for:
   - what
 - id: chg
-  source: '0xc664692f38d2528710edbb74f65db6599bc7dee6'
+  source: '0x137d4247fe6dda542ded9e1eb617726a90f2d975'
   file: contracts/Governance.sol
   has: function changeAuthorities(Structs.VSM calldata message) external {
   says: changeAuthorities replaces the authority set
@@ -75,7 +75,7 @@ checks:
   - justification
   - what
 - id: chg-ver
-  source: '0xc664692f38d2528710edbb74f65db6599bc7dee6'
+  source: '0x137d4247fe6dda542ded9e1eb617726a90f2d975'
   file: contracts/Governance.sol
   has: verifyAndUseGovernanceMessage(message);
   says: it needs a message signed by the current authorities
@@ -86,7 +86,7 @@ checks:
   - justification
   - what
 - id: bridgein
-  source: '0xc664692f38d2528710edbb74f65db6599bc7dee6'
+  source: '0x137d4247fe6dda542ded9e1eb617726a90f2d975'
   file: contracts/BridgeIn.sol
   line: 29
   has: function bridgeIn(Structs.VSM calldata message) external whenNotPaused {
@@ -95,7 +95,7 @@ checks:
   - evidence-3
   - what
 - id: release
-  source: '0xc664692f38d2528710edbb74f65db6599bc7dee6'
+  source: '0x137d4247fe6dda542ded9e1eb617726a90f2d975'
   file: contracts/BridgeIn.sol
   line: 145
   has: IGalaERC20(token).safeTransfer(recipient, amount);
@@ -119,14 +119,14 @@ checks:
 - id: au
   call: '0x9f452b7cc24e6e6fa690fe77cf5dd2ba3dbf1ed9'
   fn: getAuthority(uint256)(address)
-  is: '0xf6901089c82b056858eea367bd252615b7634af0'
+  is: '0x6a8f7b3db5296b34548bdc6bdc1e1ddb6966acc4'
   says: the one authority
   args:
   - '0'
   for:
   - what
 - id: au-eoa
-  code: '0xf6901089c82b056858eea367bd252615b7634af0'
+  code: '0x6a8f7b3db5296b34548bdc6bdc1e1ddb6966acc4'
   is: empty
   says: the authority has no code today
   for:
@@ -136,12 +136,12 @@ checks:
   fn: balanceOf(address)(uint256)
   args:
   - '0x9f452b7cc24e6e6fa690fe77cf5dd2ba3dbf1ed9'
-  is: '492195651372010595779'
+  is: '4360412448528184119'
   says: the contract holds this WETH at the block, the funds it pays out to its users
   for:
   - whose
 - id: upgrade-gov
-  source: '0xc664692f38d2528710edbb74f65db6599bc7dee6'
+  source: '0x137d4247fe6dda542ded9e1eb617726a90f2d975'
   file: Governance.sol
   line: 37
   has: function upgrade(Structs.VSM calldata message) external {
@@ -204,19 +204,19 @@ Users submit the authority's signed messages to release tokens. If the authority
 
 ## Evidence
 
-- [verifyMessage](https://etherscan.io/address/0xc664692f38d2528710edbb74f65db6599bc7dee6#code) recovers each signature with ECDSA and matches it to the indexed authority.
-- [changeAuthorities](https://etherscan.io/address/0xc664692f38d2528710edbb74f65db6599bc7dee6#code) installs new authorities only on a message the current ones signed.
-- [bridgeIn](https://etherscan.io/address/0xc664692f38d2528710edbb74f65db6599bc7dee6#code) releases the tokens to the recipient named in the signed message; any user may submit it.
+- [verifyMessage](https://etherscan.io/address/0x137d4247fe6dda542ded9e1eb617726a90f2d975#code) recovers each signature with ECDSA and matches it to the indexed authority.
+- [changeAuthorities](https://etherscan.io/address/0x137d4247fe6dda542ded9e1eb617726a90f2d975#code) installs new authorities only on a message the current ones signed.
+- [bridgeIn](https://etherscan.io/address/0x137d4247fe6dda542ded9e1eb617726a90f2d975#code) releases the tokens to the recipient named in the signed message; any user may submit it.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Authority.verifyMessage recovers each signature with ECDSA.tryRecover (line 35) and requires it to equal the indexed authority (line 36); quorum is two thirds of the set (line 48). The set has one authority, 0xf6901089, an account with no code. Users call bridgeIn (BridgeIn.sol line 29), which releases the tokens to the recipient named in the message (line 145), so the loser is the user, not the authority. changeAuthorities (Governance.sol line 23) and upgrade both call verifyAndUseGovernanceMessage first (line 24), so a rotation needs the same signature that stops working. Under the amended text only the authority account's own code can vouch for its signature, and a user submitting bridgeIn cannot make that code run first. The bridge holds about $2M of bridged tokens.
+Authority.verifyMessage recovers each signature with ECDSA.tryRecover (line 35) and requires it to equal the indexed authority (line 36); quorum is two thirds of the set (line 48). The set has one authority, 0x6a8f7b3d, an account with no code (au, au-eoa); it replaced 0xf6901089 after the block the card was first written at. Users call bridgeIn (BridgeIn.sol line 29), which releases the tokens to the recipient named in the message (line 145), so the loser is the user, not the authority. changeAuthorities (Governance.sol line 23) and upgrade both call verifyAndUseGovernanceMessage first (line 24), so a rotation needs the same signature that stops working. Under the amended text only the authority account's own code can vouch for its signature, and a user submitting bridgeIn cannot make that code run first. The bridge holds about $15,000 of bridged tokens; most of the rest left through users' releases.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,737,400.
 - Ruled out: an ERC-1271 path: verifyMessage uses ECDSA only (line 35).
 - Ruled out: a direct setter: setAuthorities is internal (Setters.sol line 13) and changeAuthorities, its only caller, needs a message signed by the current authority (chg, chg-ver).
 - Amended EIP-8151: a user submits the release and cannot make the authority's account vouch; the rotation path needs the same signature.
@@ -228,3 +228,4 @@ Authority.verifyMessage recovers each signature with ECDSA.tryRecover (line 35) 
 - 2026-12-19: re-read for the amended EIP-8151; users submit the authority's signed messages and cannot make its account vouch.
 - 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; only the authority, which governs this bridge by signature, can install a new key or upgrade in time.
 - 2026-12-25: #5326: HIGH to CRITICAL by the lead's reading of 12:25 UTC (#5325): changeAuthorities and upgrade need the one authority's own signature, so once it has migrated nothing replaces it.
+- 2026-12-29: #6492: the implementation was upgraded at block 26,451,728 to 0x137d4247 and the one authority is now 0x6a8f7b3d, still an account with no code; re-read at block 26,737,400. CRITICAL kept; the claims changed, so it needs a new check.
