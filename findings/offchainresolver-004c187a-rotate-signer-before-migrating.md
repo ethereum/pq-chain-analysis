@@ -1,10 +1,10 @@
 ---
 id: offchainresolver-004c187a-rotate-signer-before-migrating
 format: 2
-title: OffchainResolver trusts ECDSA-recovered signer accounts
-status: candidate
+title: "An ENS name's lookups stop if this resolver's one signer takes real code"
+status: confirmed
 severity: INFORMATIONAL
-justification: The signer check compares an ECDSA-recovered address with a stored set of addresses.
+justification: "If the key takes real code, name users lose the lookup and can't make it vouch; nothing replaces the key."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -144,8 +144,8 @@ checks:
   topic: '0xab0b9cc3a46b568cb08d985497cde8ab7e18892d01f58db7dc7f0d2af859b2d7'
   from: 22840216
   to: 22840216
-  has: d151cf05e7f06e4ba34b5147705ec181d114ba70
-  says: a NewSigners event in block 22840216 lists this address
+  has: '0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000d151cf05e7f06e4ba34b5147705ec181d114ba70'
+  says: the only NewSigners event in block 22840216 lists one signer, this address
   for:
   - what
 - id: isset
@@ -169,6 +169,29 @@ checks:
   says: that address has sent no transaction
   for:
   - what
+- id: name-uses
+  call: "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
+  fn: resolver(bytes32)(address)
+  args: ["0x0cffa507ee763333cecb53a2d5361af81d02d9673746630137d455f7a018c3fc"]
+  is: "0x004c187acb63152d6bfa86b1463cc788fb095c7e"
+  says: "the ENS registry names this address as the resolver of a name"
+  for: [what, justification, notes]
+- id: proof-runs
+  call: "0x004c187acb63152d6bfa86b1463cc788fb095c7e"
+  data: "0xf4d4d2f80000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000102000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041c452df5e0a11a4a33d67476c80fdc43b0fd6f13bb3a2a07ace6515e52e1740f8296a86d589a6a5ae576b8bafc199c6d0edd231f1d8f3780062219f0124a7fb451b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000040000000000000000000000000004c187acb63152d6bfa86b1463cc788fb095c7e00000000000000000000000000000000000000000000000000000000000000010100000000000000000000000000000000000000000000000000000000000000"
+  override:
+    "0x004c187acb63152d6bfa86b1463cc788fb095c7e":
+      stateDiff:
+        "0x668940910df890de0d5b0c554d06dcb5490fb74e58de7de3529f5a0eae860097": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010200000000000000000000000000000000000000000000000000000000000000"
+  says: "with a test key stored as a signer, an answer that key signed is accepted"
+  for: [what, justification, notes]
+- id: proof-refused
+  call: "0x004c187acb63152d6bfa86b1463cc788fb095c7e"
+  data: "0xf4d4d2f80000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000102000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041c452df5e0a11a4a33d67476c80fdc43b0fd6f13bb3a2a07ace6515e52e1740f8296a86d589a6a5ae576b8bafc199c6d0edd231f1d8f3780062219f0124a7fb451b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000040000000000000000000000000004c187acb63152d6bfa86b1463cc788fb095c7e00000000000000000000000000000000000000000000000000000000000000010100000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "SignatureVerifier: Invalid sigature"
+  says: "with the real signer stored, the same answer is refused"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -201,12 +224,18 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "ran setSigners from an unrelated address at the card's block: owner() is zero and no function sets it, so it can never run. Moved out of fixed/ with unfixed: third-party: the ones who lose are the users of a name that points at this resolver, who can't make the gateway key vouch; the key holder's own migration choice does not protect them."
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: resolveWithProof requires signers[ECDSA.recover] (OffchainResolver.sol:128); only initialize (once) writes signers, owner() is 0 and never assignable on the clone; one signer, set, no code"
+  claims: "7da2921f42b5e2e72b2d229b971dd971b45bb465e450523e0a3ccb12a9f26d80"
 related: []
 ---
 
 ## What happens
 
-resolveWithProof recovers a signer with ECDSA and requires signers[signer], a plain account. owner() reads zero and no function sets it: the signer can never be replaced. Name users who rely on this resolver lose, and can't make the key vouch.
+This ENS resolver accepts an answer from an offchain gateway only if its one stored signer, a plain account, signed it. An ENS name uses it. If that account takes real code, lookups fail and name users can't make it vouch. owner() reads zero and no function sets it, so the signer can't be replaced.
 
 ## Evidence
 
@@ -221,12 +250,8 @@ hdr and cmp: resolveWithProof compares the address verify returns with the signe
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 83 addresses run this code.
-- Ruled out: expiry: the verify function requires expires >= block.timestamp (expiry), a value the caller supplies, so it is left under questions.
-
-### Questions
-
-- Whether a signature's expiry value lets the path run is a caller input and was not read.
-- Whether any name resolves through this clone was not read here.
+- Ruled out: expiry: the verify function requires expires >= block.timestamp (expiry), a value the gateway signs; it closes no path. An answer signed by a test key, stored as a signer, passes (`proof-runs`).
+- Who uses it: an ENS name points at it at the block (`name-uses`). The name's owner pointed it here 22 blocks after this address was created. The ENS logs from there to block 26,350,000 show no other name.
 
 ### History
 
@@ -242,3 +267,4 @@ hdr and cmp: resolveWithProof compares the address verify returns with the signe
   Action corrected to match the sibling card offchainresolver-31d4bc06-fixed-signer. Likely true of all 83 copies
   of this code, not re-checked here. A reader outside CPerezz confirms it from here (the CPerezz login filed this
   card; it cannot confirm its own discovery).
+- 2026-12-29: #6330: both questions are answered: an ENS name uses this resolver, and a signed answer was run.
