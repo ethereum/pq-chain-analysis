@@ -972,7 +972,7 @@ family	address	why
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x228f71e36f54373395df6bf4932d4412dffe303e	0 of its 2 guardians have a key shown exposed (a transaction sent), short of the 1-of-2 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x22950dafdb95fe91d380788d2a9592b90896a924	0 of its 2 guardians have a key shown exposed (a transaction sent), short of the 1-of-2 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x229735aa09127056aaff1b4d369a3e00f4a872cf	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
-0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x22977674f99e85947c7f3563b8ccea534a15970f	check authorised gives FAIL: False here, and the card's what rest on it
+0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x22977674f99e85947c7f3563b8ccea534a15970f	check authorised gives FAIL: False here, and the card's what rest on it, a reader
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x22b494f55e2c53675944f016283bb079f4b18cad	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x22feee4e9873df5a5eb9786bfe441403329ab38a	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x23180cfd89203ecba21794589da8d70cf34be919	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
@@ -1091,7 +1091,7 @@ family	address	why
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x2f0248293145019a15f56a1ed5094962fa55e24a	0 of its 2 guardians have a key shown exposed (a transaction sent), short of the 1-of-2 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x2f3bb79a45ea9f0bc9643817308f5eef049beab9	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x2f55e693a65bc8c5038732c16a77247d364cff08	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
-0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x2fe68b12f19a5157e9fe90f97ee874892641e8bb	check authorised gives FAIL: False here, and the card's what rest on it
+0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x2fe68b12f19a5157e9fe90f97ee874892641e8bb	check authorised gives FAIL: False here, and the card's what rest on it, a reader
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x2ffbb78126afad0e6e829be78cd5813d2edbcbd4	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x30185f2ef5af2f2622839fdc01da94cec6636f14	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x303b0d9f0f46a4c2075c880ab1b09ce0eb11190e	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
@@ -1321,7 +1321,7 @@ family	address	why
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x4615e6523979dcde9cae1dba946966a46784d46c	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x462d0381b63a1d6487b27cdaff5e0ae302698732	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x46b5b0c0bb4f1132718cbe7dfab557e41a80f1b2	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
-0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x46ce87b9ee9e7195235c90ef6bf3754ae65d21da	check authorised gives FAIL: False here, and the card's what rest on it
+0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x46ce87b9ee9e7195235c90ef6bf3754ae65d21da	check authorised gives FAIL: False here, and the card's what rest on it, a reader
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x46d45e9fed3cb3b62dcb6b656ea637e44e71bde6	1 of its 3 guardians have a key shown exposed (a transaction sent), short of the 2-of-3 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x46d5837195f3d2bef1113e133c4e4106f6e3b502	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x46d872e616a7a2d0fe387f6a0cbffe33a956f85f	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
@@ -1341,7 +1341,7 @@ family	address	why
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x4856401706966963cd6436f203675945617ab3b6	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x4861f7875df71554104bbe4e9c92df6dc81b1e63	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x487e5c488e07585fd70501ad536b39dbc236018d	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
-0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x489bd7d272029a7c98ce49cf20b4d41097494511	check authorised gives FAIL: False here, and the card's what rest on it
+0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x489bd7d272029a7c98ce49cf20b4d41097494511	check authorised gives FAIL: False here, and the card's what rest on it, a reader
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x489c1c2c702b5a924c6fd3383917054ebbea542e	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x48eccec76d5e5437c7868b0891af918344fc7619	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x48ee51d0a5cb508ebe6825f762a7f7019bb29fbc	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
@@ -1607,7 +1607,7 @@ family	address	why
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x62460a3090d4f1c12707a85b8a638cc4d855b3d1	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x627e56fe4cf1f2e4c3635065b030555e175dc1d3	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x62807882773f7fcaddddb4e9af2f90a1fa72aa68	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
-0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x62959ba5c72e42ab213568a0db2a6edbdb9da6fe	check authorised gives FAIL: False here, and the card's what rest on it
+0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x62959ba5c72e42ab213568a0db2a6edbdb9da6fe	check authorised gives FAIL: False here, and the card's what rest on it, a reader
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x62969bf0f0be462ba1381bd3993c9d30f110e4fa	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x6296d0084efd418c2ac4dbd856a6aa3e51e3aeaf	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x62a4027c43a6c2d869c7ea9c24801dc685ef18d9	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
@@ -2014,7 +2014,7 @@ family	address	why
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x8854eaad0dbc3654b847c740e34dd12625a61fdf	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x885ba2d38f2bde51b4aafb1a5f874cc0dfbaa7b9	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x88652f700228992ad3d1f93cb21838219d7d01f0	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
-0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x886de2569a9570d099bffbb9af858b7f1ea9fdc3	check authorised gives FAIL: False here, and the card's what rest on it
+0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x886de2569a9570d099bffbb9af858b7f1ea9fdc3	check authorised gives FAIL: False here, and the card's what rest on it, a reader
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x886f4228d83b161bef19fc3fd226b1f7c884d90f	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x8891fe7072d5f3fbc0491e969f191cef198ae843	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x88c32ca7abdf8d164fec20bc4d9c00d3eadfa7c3	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
@@ -2032,7 +2032,7 @@ family	address	why
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x89c82887ab1a748f2a190433420e7f390da8ef90	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x89ebdba9009d70b7b6a7eb41d6c13932519f2fee	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x89f0b610af2bd7ce808feb4cceac1a730adf6f61	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
-0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x89f3c3261bd813651001dd1a45764808e85992c6	check authorised gives FAIL: False here, and the card's what rest on it
+0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x89f3c3261bd813651001dd1a45764808e85992c6	check authorised gives FAIL: False here, and the card's what rest on it, a reader
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x8a12b023b7f6a88062881e16fa2847c03eb04413	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x8a545374bebc12c3e6f8f0fa1c4e6be24c248f45	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0x8a604935a9b49702dfc4771ec2aefa3563aa8c2a	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
@@ -2360,7 +2360,7 @@ family	address	why
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xa8c4e7509be04a52011547b8ebe14c076f920584	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xa8d2456727b16c79bcf8c468a13431ec068b5352	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xa8eddb4909b973877f9a8b64c77785e6fa4573bb	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
-0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xa900c88a3a98f976808bba21990c4fee323c5f57	check authorised gives FAIL: False here, and the card's what rest on it
+0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xa900c88a3a98f976808bba21990c4fee323c5f57	check authorised gives FAIL: False here, and the card's what rest on it, a reader
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xa93273db01a373f3e2df3e9dc83de0894c1bacec	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xa955923b1e75df9dd1a928856df861fc8cb7bea6	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xa963c78390cce57c279fa8e27d78881a849efcc6	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
@@ -2475,7 +2475,7 @@ family	address	why
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xb3ded0453e0abdc77df9f894dd3e5983b8331e70	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xb3f13a4376fa61461367ae69532b8b39ff67dda9	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xb3f9789a25ab80f3b70a99caee0d21356670f3c9	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
-0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xb40f94dbc7916a43bd5f7ffbdb53449e1cb62c15	check authorised gives FAIL: False here, and the card's what rest on it
+0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xb40f94dbc7916a43bd5f7ffbdb53449e1cb62c15	check authorised gives FAIL: False here, and the card's what rest on it, a reader
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xb412ed8d348ec7b15502096ad6d0d10ecbc436ff	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xb41cc5325694a497c68dc7743171826689972548	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xb4412562fd0a71aa42dd2386b73bede533ea8047	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
@@ -2502,7 +2502,7 @@ family	address	why
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xb6858686fbfce43f6d19b33c5e2905d13e0c185f	1 of its 3 guardians have a key shown exposed (a transaction sent), short of the 2-of-3 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xb6896f5c595e20a5149466dcf7de5575231c5e3f	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xb69b4c7de82ca1df3d099ee2e11e0d12f2caf19e	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
-0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xb6d8a417f5c20d1c14563540db63eaed4e077588	check authorised gives FAIL: False here, and the card's what rest on it
+0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xb6d8a417f5c20d1c14563540db63eaed4e077588	check authorised gives FAIL: False here, and the card's what rest on it, a reader
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xb6f9b7ab12016c0f3fca42f166c62af350cef2d6	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xb6fdc713a3735f4b68214cd96238517f92658e76	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xb70719b5cf9db3a650a9f3bb5dde565e693bda3d	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
@@ -3128,7 +3128,7 @@ family	address	why
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xf4328b6a9ead6ba29f3a4db1a6715fbbb462bc64	0 of its 2 guardians have a key shown exposed (a transaction sent), short of the 1-of-2 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xf45b542933442cf2e7a2e25c71779b668f355ef6	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xf462670760764ae9c284c003a0adaf4823549e46	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
-0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xf47739c7383e958e25e9aecd9a32005c1c570d93	check authorised gives FAIL: False here, and the card's what rest on it
+0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xf47739c7383e958e25e9aecd9a32005c1c570d93	check authorised gives FAIL: False here, and the card's what rest on it, a reader
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xf4a50bd50cedfc45a18b01b26f004111ecbe4806	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xf4e6c4588cb7d263cde20730a07b535ca4e58008	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
 0xd7a7fc77e34ab01dd6e1cbf3ac6613dcd44d6a7f91c7ffa10ba110e540fbf801	0xf510dcdcea171cc04f27a7c677a2da8f33ebb491	0 of its 1 guardians have a key shown exposed (a transaction sent), short of the 1-of-1 majority
