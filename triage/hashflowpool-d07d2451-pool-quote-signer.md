@@ -151,13 +151,34 @@ checks:
   call: "0xee3fcfc9c5d5c423748eda6e530ad82ad375f432"
   fn: owner()(address)
   is: "0x17a9ad7821ff2944400d04695ce7afc625a72c70"
-  says: "this account controls that contract"
+  says: "this account owns that contract"
   for: [justification, action, notes]
 - id: operations-owner-live
   nonce: "0x17a9ad7821ff2944400d04695ce7afc625a72c70"
   min: 4
   says: "and it has sent 4 transactions"
   for: [notes, action]
+- id: operations-forwards
+  source: "0xee3fcfc9c5d5c423748eda6e530ad82ad375f432"
+  file: "HashflowPoolController.sol"
+  line: 1542
+  has: "IHashflowPool(pool).updateSigner(newSigner);"
+  says: "that contract passes its owner's updateSigner call on to the pool"
+  for: [justification, action, notes]
+- id: owner-switch-off
+  call: "0xee3fcfc9c5d5c423748eda6e530ad82ad375f432"
+  data: "0xa7ecd37e000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x17a9ad7821ff2944400d04695ce7afc625a72c70"
+  is: "0x"
+  says: "its owner points the pool's signer at an address nobody has a key for"
+  for: [justification, action]
+- id: owner-switch-off-other
+  call: "0xee3fcfc9c5d5c423748eda6e530ad82ad375f432"
+  data: "0xa7ecd37e000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "another account is refused there"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -201,4 +222,4 @@ The same code family as 0x478eca1b93865dca0b9f325935eb123c8a4af011 (the same cod
 
 - 2026-12-17: Written by script from the reviewed card of the same code (hashflowpool-478eca1b-pool-quote-signer), by tools/copies.py; no reader has read this address.
 - 2026-12-17: project check added by hand for #3362: a ref to Hashflow's deployment record of the factory, as tools/copies.py does not carry one.
-- 2026-12-29: title made to fit this pool, which calls itself "tvolpoolv1"; its operations account, a contract with a live owner, read and its updateSigner call run.
+- 2026-12-29: title made to fit this pool, which calls itself "tvolpoolv1"; its operations account, a contract with a live owner, read; the owner's updateSigner call through it run.
