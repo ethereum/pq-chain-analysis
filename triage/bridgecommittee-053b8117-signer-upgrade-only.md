@@ -192,6 +192,51 @@ checks:
   says: a config contract names this contract as its committee
   for:
   - what
+- id: bridge
+  call: "0xdff2aa095e4384b2a0824b37f660eed8d3726045"
+  fn: committee()(address)
+  is: "0x053b8117e1c05d78741479a8a0f6ceeb9e975598"
+  says: "a bridge names this contract as its committee"
+  for: [what, justification, notes]
+- id: bridge-vault
+  call: "0xdff2aa095e4384b2a0824b37f660eed8d3726045"
+  fn: vault()(address)
+  is: "0xe06a0602cbabd63a4922d563d6b020fb825f0b27"
+  says: "the vault that bridge pays from"
+  for: [what, justification, notes]
+- id: vault-owner
+  call: "0xe06a0602cbabd63a4922d563d6b020fb825f0b27"
+  fn: owner()(address)
+  is: "0xdff2aa095e4384b2a0824b37f660eed8d3726045"
+  says: "the vault belongs to that bridge"
+  for: [justification, notes]
+- id: unpaused
+  call: "0xdff2aa095e4384b2a0824b37f660eed8d3726045"
+  fn: paused()(bool)
+  is: false
+  says: "that bridge is not paused"
+  for: [what, notes]
+- id: vault-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0xe06a0602cbabd63a4922d563d6b020fb825f0b27"]
+  is: 0
+  says: "the vault holds no USDC"
+  for: [notes]
+- id: vault-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: balanceOf(address)(uint256)
+  args: ["0xe06a0602cbabd63a4922d563d6b020fb825f0b27"]
+  is: 0
+  says: "the vault holds no USDT"
+  for: [notes]
+- id: vault-weth
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: balanceOf(address)(uint256)
+  args: ["0xe06a0602cbabd63a4922d563d6b020fb825f0b27"]
+  is: 0
+  says: "the vault holds no WETH"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -241,6 +286,7 @@ recover and ecrecover: each signature goes through ECDSA tryRecover. stake and s
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: blk: updateBlocklistWithSignatures only sets a flag per address; it cannot add a member or give stake.
 - Ruled out: authz and flag: no unsigned path authorises an upgrade.
+- Who relies on it: the bridge 0xdff2aa09, made in the same block and open. Its vault 0xe06a0602 holds no USDC, USDT or WETH at the block, which doesn't set the rating.
 
 ### History
 
@@ -248,3 +294,4 @@ recover and ecrecover: each signature goes through ECDSA tryRecover. stake and s
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: a search result no check showed is dropped (#6034).
+- 2026-12-29: the bridge and the vault behind this committee were read (batch 24, #6034).

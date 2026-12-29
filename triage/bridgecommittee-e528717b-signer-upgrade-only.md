@@ -249,6 +249,27 @@ checks:
   is: "0xd5e3c26d9fd7004efe5811ad5d7291e4f6484449"
   says: "the vault belongs to that bridge"
   for: [justification, notes]
+- id: vault-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0x65a82bd170714d622109a963d6b534d84c12e650"]
+  is: 0
+  says: "the vault holds no USDC"
+  for: [notes]
+- id: vault-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: balanceOf(address)(uint256)
+  args: ["0x65a82bd170714d622109a963d6b534d84c12e650"]
+  is: 0
+  says: "the vault holds no USDT"
+  for: [notes]
+- id: vault-weth
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: balanceOf(address)(uint256)
+  args: ["0x65a82bd170714d622109a963d6b534d84c12e650"]
+  is: 0
+  says: "the vault holds no WETH"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -302,7 +323,7 @@ The address is an ERC-1967 proxy running BridgeCommittee 0xcac8…9d9. verifySig
 - Ruled out: an ERC-1271 path or code-size branch for a member with code: verifySignatures has none (BridgeCommittee.sol lines 75-106).
 - Ruled out: a setter for members: committeeStake and committeeIndex are written only in initialize (lines 51-52); the blocklist update only removes signing rights.
 - Ruled out: re-initialization: the proxy's Initializable slot is 1 and initialize carries the initializer modifier.
-- Who relies on it: the bridge 0xd5e3c26d, which the same deployer made 13 blocks later. Its vault 0x65a82bd1 has never received a token, and nobody has called the bridge. The deployer used a later set: the bridge 0xa8d914cc with the committee 0x822779c4. The rating doesn't rest on use.
+- Who relies on it: the bridge 0xd5e3c26d, which the same deployer made 13 blocks later. Its vault 0x65a82bd1 holds no USDC, USDT or WETH, and nobody has called the bridge. The deployer used a later set: the bridge 0xa8d914cc with the committee 0x822779c4. The rating doesn't rest on use.
 
 ### History
 
@@ -311,3 +332,4 @@ The address is an ERC-1967 proxy running BridgeCommittee 0xcac8…9d9. verifySig
 - 2026-12-28: from fixed/, INFORMATIONAL to HIGH: users lose and can't make a member vouch (#6011).
 - 2026-12-28: title corrected: releases need all three to move (#6034).
 - 2026-12-28: its open question answered (#6034).
+- 2026-12-29: the vault's balances are now checks (batch 24, #6034).

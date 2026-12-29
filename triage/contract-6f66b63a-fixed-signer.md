@@ -366,6 +366,13 @@ checks:
   at: 26700000
   says: "that owner is an account with an EIP-7702 delegation, which keeps its key"
   for: [what, justification, action, notes]
+- id: token-1-safe-owners
+  call: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
+  fn: getOwners()(address[])
+  is: ["0x47bbac4147c330c8fad542d1a52f1bb97716826b", "0x852d3d5dc1b8c8cff3bebd033025e54fa366fa94", "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba", "0x5b73a98165778bcce72979b4ee3facdb31728b8e", "0xc3e966e79ef1aa4751221f55fb8a36589c24c0ca", "0x003ddd9eeab62013b7332ab4cc6b10077a8ca961", "0xd7c3cc05e4311286e8e837ef6a8add9a54488b1e"]
+  at: 26700000
+  says: "that Safe has seven owners"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-23
@@ -402,6 +409,6 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: confirmed; the routes that name it at block 26,690,000 are in Checks.
-- 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it; back in triage/, old reviews dropped.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
-- 2026-12-28: who can switch each route was read (#6034).
+- 2026-12-28: who can switch each route was read, and on 2026-12-29 the owners of the last Safe (#6034).
