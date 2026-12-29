@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Facts hold at 26,700,000; three applications' configs name this DVN with three delegates read (checks ok); owners are few, so MEDIUM follows; Header facts line now names 26,700,000"
   claims: "0a5d76eb3e718d1bdd244a37e1664e1670b188a368c6543d40f6d822f046cd4c"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the team and History differ from main: the team is emptied, since LayerZero wrote the code and no source names who runs it; every check passes at the block"
+  claims: "6a83ee3105db58e313b793b280686b59c487c40c3133ed09046c3c18fbc6d6a5"
 related: []
 ---
 

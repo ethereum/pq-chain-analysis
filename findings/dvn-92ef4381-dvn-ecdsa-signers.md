@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: one application's owner switches the verifier with one call (other account refused), but a setting can only name a DVN and none is post-quantum yet"
   claims: "4dac9e3ba0cf605f3830b99acdc4c47638c69251a89591f1ebd42c848301da02"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the team and History differ from main: the team is emptied, since LayerZero wrote the code and no source names who runs it; every check passes at the block"
+  claims: "313e4631d4c6dfdcb204262d66dfc06b116b1fe2db178914dd211f94fdb8ce00"
 related: []
 ---
 

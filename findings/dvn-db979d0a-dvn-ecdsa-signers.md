@@ -173,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Header facts line now names 26,700,000; all checks ok at the block, owner counts (5, 4, 6) stay 'several' so MEDIUM holds; the old block appears only in the re-pin History line."
   claims: "602230c2d6ffc1dbf6b5550d2d325fa81d62b248d5d36a46f8440f99cc46d2b3"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the team, its check and History differ from main: the dated copy of LayerZero's operator list (README.md:51, pinned) names LayerZero Labs for 0xdb97..5d79; every check passes at the block"
+  claims: "b7a9a04fefacbdacb07118f8c11b25a441debb2144b65c0e44b8112eed6a71f5"
 related: []
 ---
 

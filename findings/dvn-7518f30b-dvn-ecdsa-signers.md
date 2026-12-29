@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their four owners would each have to switch verifiers."
   claims: "860456d7ef50e248a6942fc539aa301c8259c2f7aedcdc9cbdabbc6010b3c3d4"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the team, its check and History differ from main: Superform's repository (UpdateDVNsETHBase.s.sol:26, pinned) names 0x7518..fe46 DVN_SUPERFORM; every check passes at the block"
+  claims: "567b50d317e4dc9c9ba8aa677cb455cd1fa3baebd9c23343b0f2b9c47f7b9f14"
 related: []
 ---
 

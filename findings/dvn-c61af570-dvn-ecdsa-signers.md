@@ -316,6 +316,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Header-facts line fixed; 32 checks ok; uses/owner 1-13 show 13 applications and 10 distinct owners (one owner holds four), so 'several' and MEDIUM hold; no old-block count left"
   claims: "3c4acf1964e88038bc0144637bdc89477dbc82ecc16e76e86017700147a5d80e"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the team and History differ from main: the team is emptied, since LayerZero wrote the code and no source names who runs it; every check passes at the block"
+  claims: "038554682a324685eaa20cdbfe910ef6bed0bbcfb07190c843eb9f4b8aa78b83"
 related: []
 ---
 

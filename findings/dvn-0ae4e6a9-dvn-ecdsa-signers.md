@@ -160,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their five owners would each have to switch verifiers."
   claims: "d7a523b6a5e5708881b808f1ed628ca219d0225865afd6898572ee9ebda8db8f"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the team, its check and History differ from main: Abracadabra's repository (AbraOFTForkTests.t.sol:151, pinned) names 0x0ae4..a23d MIM_DVN_ETH; every check passes at the block"
+  claims: "f95cc110bb9e29abb0504ce1f010204b6f08d2c36deb733dd0c75734bf81ec6f"
 related: []
 ---
 

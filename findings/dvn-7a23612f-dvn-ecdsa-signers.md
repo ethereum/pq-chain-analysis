@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: nine owners would each have to switch."
   claims: "c0ee6e193fc0772d10065facaa3495da9ad2a5d5784b5d73c29a188c9f41ca3a"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the team and History differ from main: the team is emptied, since LayerZero wrote the code and no source names who runs it; every check passes at the block"
+  claims: "4db437649a07aacb5da8acfe73f0a8190d26a4569527e147135c89e6db4d5d96"
 related: []
 ---
 

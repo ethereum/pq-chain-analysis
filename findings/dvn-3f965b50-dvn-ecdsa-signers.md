@@ -302,6 +302,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. In the dropped runs no test key sits at this verifier and the Safe's setConfig comes first, yet six keys at the other four take each balance; one key short, nothing moves. MEDIUM by the rubric."
   claims: "cdc5c7a8fe7fede65fdb05cf4ecb42f851f814228bec2bab51df16c0bb97013f"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the team, its check and History differ from main: Citrea's developers' bridge config (config.toml:110, pinned) labels 0x3f96..5fcb Citrea; every check passes at the block"
+  claims: "60a7125a7b4e228c956691a9a2c1cb47742edab451facc169cd7fd00005d05a1"
 related: []
 ---
 

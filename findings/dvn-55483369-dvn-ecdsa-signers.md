@@ -200,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the applications that require it hold $5,215,525, read at the block, and a delivered message pays out. The settings and the switch by the owner re-ran at block 26,700,000."
   claims: "a3078e32b97717a52f8d9bfd5e05306a757d89a4324f16571e9bcc1a1bb36b27"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the team, its check and History differ from main: Mantle's token repository (oft.config.mainnet.toml:73, pinned) pairs 0x5548..4b47 with the name mantle; every check passes at the block"
+  claims: "b4dcad54f84ff008a93f4e04f103f5d6558f9357ebecbbeabd1adc1d1b7dc92e"
 related: []
 ---
 

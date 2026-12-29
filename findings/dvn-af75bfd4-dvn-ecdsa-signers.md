@@ -227,6 +227,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their three owners would each have to switch verifiers."
   claims: "62ac431bbbd0f1a23680ad3406b4bb15fa96c24fc1247e92549d0571b9a65338"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the team, its check and History differ from main: Omni X's repository (deploymentAddresses.ts:18, pinned) lists 0xaf75..1724 as OmniXDVNAddresses ethereum; every check passes at the block"
+  claims: "5b724702912855fac5be4c87d5e2a38cc4f71695c79fac49d99d013e32f3b715"
 related: []
 ---
 
