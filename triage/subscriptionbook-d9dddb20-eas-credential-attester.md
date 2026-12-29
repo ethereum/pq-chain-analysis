@@ -174,6 +174,31 @@ checks:
   reverts: true
   says: "another account is refused"
   for: [justification, notes]
+- id: investor-registry
+  storage: "0xd9dddb20aef7bdc9d70d2e3a84e751e13bc1c48c"
+  slot: "0x110c926fa16509da894f0a2a08278b82b2a2f9ffc38d1ed1975f32ef34198804"
+  is: "0x00000000000000000000000007ee3436a5413076de15bcba3e76a840dff4344a"
+  says: "this contract asks the investor registry 0x07ee3436 for credentials"
+  for: [what, evidence-1, notes]
+- id: registry-roles
+  storage: "0x07ee3436a5413076de15bcba3e76a840dff4344a"
+  slot: "0x5a84e274199d81bb7497e94f6b60cc9eba947b73ccf3412997ff6bcdecf19d00"
+  is: "0x00000000000000000000000050c30e31e8772f7b32b9c12051c15cfb63e4cc6c"
+  says: "that registry reads its roles from the role registry 0x50c30e31"
+  for: [justification, action, notes]
+- id: registry-code
+  storage: "0x07ee3436a5413076de15bcba3e76a840dff4344a"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000008934ed8ff36dcebaca47df544e9142fbc812db8c"
+  says: "that registry runs the code at 0x8934ed8f"
+  for: [justification, notes]
+- id: registry-gate
+  source: "0x8934ed8ff36dcebaca47df544e9142fbc812db8c"
+  file: "src/registries/InvestorRegistry.sol"
+  line: 157
+  has: "if (!_roleRegistry().hasRole(ATTESTER_ROLE, msg.sender)) {"
+  says: "only an account with the attester role in that role registry sets a credential"
+  for: [what, justification, notes]
 sources:
 - who: casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73
   date: 2026-12-16
@@ -201,10 +226,11 @@ The same code family as 0x1240e05dd7a14037c88b0ac4b17812e105bb7a93 (the same cod
 
 ### Checks
 
+- This contract's storage names the investor registry 0x07ee3436, whose own storage names the role registry 0x50c30e31, so the roles read here decide who credentials this contract's investors.
 - Every other check of that card was asked here at block 26,639,000 and gave the card's result: those on the card's address of this address, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 
 ### History
 
 - 2026-12-16: Written by script from the reviewed card of the same code (subscriptionbook-1240e05d-eas-credential-attester), by tools/copies.py; no reader has read this address.
-- 2026-12-29: the admin Safe's threshold and owners read, and its call that takes an attester's role run, at block 26,639,000.
+- 2026-12-29: the admin Safe's threshold and owners read, and its call that takes an attester's role run, and this contract tied to that role registry, at block 26,639,000.
