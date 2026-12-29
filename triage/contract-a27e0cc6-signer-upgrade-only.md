@@ -248,7 +248,7 @@ related: []
 
 ## What happens
 
-This vault takes users' deposits and pays out only on two of its three signers' signatures, checked with ecrecover only. Once two of them take real code, payouts stop: users can't make a signer vouch, and only an upgrade by the vault's governance frees the money. It held nothing at the block.
+This vault takes users' deposits and pays out only on two of its three signers' signatures, checked with ecrecover only. Once two of them take real code, payouts stop: users can't make a signer vouch, and only an upgrade by the vault's governance frees the money. It holds no ETH and no USDC.
 
 ## Evidence
 
@@ -271,9 +271,9 @@ A proxy (EIP-1967) of 0x283890327b4c6080404b1174cbf8436bd446888c, unverified, re
 - An abstract run of the whole runtime code, every branch: which functions reach ecrecover, what the recovered address is compared with, and which functions write state without a signature.
 - Runs: a payment that two test keys signed, stored as two of the signers, leaves the vault; the same payment is refused while the real signers are stored. The run lists WETH first, because only USDC is listed at the block; USDC's payout limits are zero there (`usdc-limits`), so the signers have to set them before a USDC payout.
 - HIGH, not CRITICAL: the governance is live and its upgrade call passes at the block. It is a Safe that any one of its three owners can act for.
-- 0x0c654db9 sets the first signers and has already run, from the creation transaction; which of the four settings functions changes them later is not established.
+- 0x0c654db9 sets the first signers and has already run, from the creation transaction.
 - Upgradeable: yes. The implementation's upgradeToAndCall passes when governance calls it and reverts for anyone else (`upgrade`, `upgrade-other`).
-- Use: no token has ever moved in or out. The list of tokens it takes holds one entry, USDC (`listed`, `listed-usdc`), and it holds no USDC and no ETH.
+- Holdings at the block: the list of tokens it takes holds one entry, USDC (`listed`, `listed-usdc`), and it holds no USDC and no ETH.
 
 ### History
 
@@ -282,3 +282,4 @@ A proxy (EIP-1967) of 0x283890327b4c6080404b1174cbf8436bd446888c, unverified, re
 - 2026-12-29: the governance Safe's owners were read and a signed payment was run (readers' objections, batches 21 and 23, #6034).
 - 2026-12-29: its token list and its ETH were read (batch 30, #6034).
 - 2026-12-29: the notes no longer say that no token is listed: USDC is (batch 32, #6034).
+- 2026-12-29: a line that no token ever moved is dropped (batch 33, #6034).
