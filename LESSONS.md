@@ -27,8 +27,9 @@ and disclosure").
   read the 20 EIP-7702 delegates set in the range with ten or more accounts. Every recovery hit that no card, row or
   list names was read in source or decompiled.
 - Scope: blocks 26,726,393 to 26,731,353, state at 26,731,353.
-- Yield: seven entries in #6249 (two notary escrows on 0xbd98667a's code, two drand consumers, a BLS12-381 Groth16
-  privacy pool). 0 for PQ-15, batch submitters, PQ-26, no-vouch paymasters, PQ-25 and enclave co-signed wallets. Three
+- Yield: seven entries in #6249 (two notary escrows on 0xbd98667a's code, a second drand beacon and a raffle account
+  that draws from it, a BLS12-381 Groth16 privacy pool). 0 for PQ-15, batch submitters, PQ-26, no-vouch paymasters,
+  PQ-25 and enclave co-signed wallets. Three
   leads went to #6284: two delegates and a 2,300-gas referral bonus. The other first-list shapes were read only among
   the recovery hits.
 - Retry of: #5973.
