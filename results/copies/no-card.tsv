@@ -177,7 +177,8 @@ family	address	why
 0x2ff3c9076722f2c588813670b26a7537c3aeba3562c0877e4287a3945d08fdc2	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x3006a1bc8d1e26232b95ec0307b63dd8a78fb986bad6232d096986eac18b2892	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x30185c8b281e4f4277c0bfcf3af12d5c9a5eab3aa19a9f9f444699393b9e82f3	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
-0x30b8b202df7a8c4a2681b638f9b69cf0528da4f6c26397f31bb58a50f4dc66c7	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x30b8b202df7a8c4a2681b638f9b69cf0528da4f6c26397f31bb58a50f4dc66c7	0x0a183680c59ba5d3e83db807b12465695972050f	the family's code hash is the implementation's (keccak of the code at 0xfab179ef5cf9e4a96bbb421376a11ab8a03d9462), and the address runs it through a beacon proxy that answers implementation() with it, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
+0x30b8b202df7a8c4a2681b638f9b69cf0528da4f6c26397f31bb58a50f4dc66c7	0xc4fc482f5f7b01ab3b051b2615c83f0fe53de9bd	the family's code hash is the implementation's (keccak of the code at 0xfab179ef5cf9e4a96bbb421376a11ab8a03d9462), and the address runs it through a beacon proxy that answers implementation() with it, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
 0x30da4669c8f09cc4645c23d3529d148d54b51ab64c4156e05f543160b40008e9	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x30f573f76cd42d3e913b711684a9ad918cf5a5fc7664922a591b2c9e9d3b9cbb	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x31380b477d09ab93688b30f5371f12077dd71e15f3b122d2d9a90f111c012028	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -564,7 +565,8 @@ family	address	why
 0xcafe174752127263f985144299c9b5cc4b00c3b04f8927551e0479c4908cd0be	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xcbd11d568b525710403257353cf584c63954c6e093a62b8b8b7640eebe8641d6	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xcce89223eb547e2b43684e0d575fc2c150e393a92bb867e4fe65fd497c5c9cde	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
-0xce199762f35b0abac79b903315669bfe07aeab73372612f830c3aee1ceb91c67	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0xce199762f35b0abac79b903315669bfe07aeab73372612f830c3aee1ceb91c67	0x0816df553a89c4bff7ebfd778a9706a989dd3ce3	the family's code hash is the implementation's (keccak of the code at 0x0a7272e8573aea8359fec143ac02aed90f822bd0), and the address's implementation slot names it, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
+0xce199762f35b0abac79b903315669bfe07aeab73372612f830c3aee1ceb91c67	0x746d8a8fcab7f829fa500504f60d89c5cc1ea973	the family's code hash is the implementation's (keccak of the code at 0x0a7272e8573aea8359fec143ac02aed90f822bd0), and the address's implementation slot names it, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
 0xce486a5c37aaaa1029075d1c4051b29d752fe781a333dd015be53d6a499d182a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xce89cd82cf6995b8d2866e9703a12c3da7aa0d0e251ba88ccf92ac44b84f9376	0xc99cc92d34aafd6064fc8a72ad0739872d641100	check activated gives FAIL: False here, and the card's what rest on it
 0xcf37cded067377ecfddafd8fb5efb159bce401e62f97e0eaf89b24248fc79a6f	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -842,4 +844,11 @@ family	address	why
 0xff62e882cceff964cbf01763a7f8b7627f5a1050688061f5a305aea245c1e4fe	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xffba75e1ba243972aab8457a16b84ceba1f10b673390c277848e3ce1e59f9f9d	0x3113fc72341d3dd0f40a9d21db5808f90db9056f	check channel-count gives FAIL: 0 here, and the card's what rest on it
 0xffba75e1ba243972aab8457a16b84ceba1f10b673390c277848e3ce1e59f9f9d	0xbc26711ba0063cfcc89ac08873d5f6f37018f077	check channel-count gives FAIL: 5 here, and the card's what rest on it
-52cb6e8f74a33018cf6226ef0f45f8aa	*	not yet asked: tools/copies.py has not asked this family's other addresses
+52cb6e8f74a33018cf6226ef0f45f8aa	0x1bf794d1f9e58cc631c7d63e64029ee9da6dc3ba	check owner gives FAIL: 0xcb0ec6e20e50760b53323dc785dd3bf787bb88b6 here, and the card's justification rest on it	PQ-5
+52cb6e8f74a33018cf6226ef0f45f8aa	0x1bf794d1f9e58cc631c7d63e64029ee9da6dc3ba	check owner gives FAIL: 0xcb0ec6e20e50760b53323dc785dd3bf787bb88b6 here, and the card's what, justification rest on it	PQ-17
+52cb6e8f74a33018cf6226ef0f45f8aa	0x4fb301ab885fee2aeeb8c549e12ed16131aa83e9	check owner gives FAIL: 0x10e83f394b1ba04f9793fcab59b78e2f06de8f7c here, and the card's justification rest on it	PQ-5
+52cb6e8f74a33018cf6226ef0f45f8aa	0x4fb301ab885fee2aeeb8c549e12ed16131aa83e9	check owner gives FAIL: 0x10e83f394b1ba04f9793fcab59b78e2f06de8f7c here, and the card's what, justification rest on it	PQ-17
+52cb6e8f74a33018cf6226ef0f45f8aa	0x8b6a7338bfe0917c6b88c9c6a98d5c6ce1c6f661	check owner gives FAIL: 0x10e83f394b1ba04f9793fcab59b78e2f06de8f7c here, and the card's justification rest on it	PQ-5
+52cb6e8f74a33018cf6226ef0f45f8aa	0x8b6a7338bfe0917c6b88c9c6a98d5c6ce1c6f661	check owner gives FAIL: 0x10e83f394b1ba04f9793fcab59b78e2f06de8f7c here, and the card's what, justification rest on it	PQ-17
+52cb6e8f74a33018cf6226ef0f45f8aa	0xd602d5f465ece6d44b8c19494ea9e79ccd24e0aa	check owner gives FAIL: 0x10e83f394b1ba04f9793fcab59b78e2f06de8f7c here, and the card's justification rest on it	PQ-5
+52cb6e8f74a33018cf6226ef0f45f8aa	0xd602d5f465ece6d44b8c19494ea9e79ccd24e0aa	check owner gives FAIL: 0x10e83f394b1ba04f9793fcab59b78e2f06de8f7c here, and the card's what, justification rest on it	PQ-17
