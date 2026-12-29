@@ -449,4 +449,3 @@ createOrSignWithdraw, createOrSignManagerChange and createOrSignUpgrade can be c
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: reworked for the second reader's re-check (#3442): the manager-change citation corrected to lines 1081-1093, and moved under the lead's 08:56 ruling (payouts are manager-submitted, so the sending manager's transaction carries the vouches) with the isManager caller-gate source check added.
 - 2026-12-28: #6053, #6162: isManager gates every payout; covered.
-- 2026-12-29: census (owner merge of #6162): status back to candidate, as nobody has checked the card as it now stands.
