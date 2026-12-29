@@ -1,0 +1,187 @@
+---
+id: contract-11ac75b6-quote-signer
+format: 2
+title: "One forged quote key sells CEXISWAP's WBTC for nothing"
+status: candidate
+severity: LOW
+justification: "A forged price takes the WBTC for nothing; the admin can switch the quote signer off and withdraw."
+category: quantum-exposure
+pattern: PQ-4
+study:
+as_of: 2026-12-29
+block: 26732540
+contract:
+  address: "0x11ac75b61c0974f71a6e171e1e36714c4f105e35"
+  name:
+  project:
+  label:
+  code: bytecode
+  code_url: https://etherscan.io/address/0x11ac75b61c0974f71a6e171e1e36714c4f105e35#code
+  proxy_of: "0x79716351946d8b61c765b4614461096c3573a665"
+  copies: 1
+  family:
+  upgradeable: "yes"
+  admin:
+value:
+  usd: 36346
+  whose:
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: "Set the quote signer to an unusable address and withdraw the WBTC to a post-quantum wallet."
+evidence_level: executed
+checks:
+- id: name
+  call: '0x11ac75b61c0974f71a6e171e1e36714c4f105e35'
+  fn: name()(string)
+  is: CEXISWAP
+  says: the contract calls itself CEXISWAP
+  for:
+  - what
+- id: signer
+  storage: '0x11ac75b61c0974f71a6e171e1e36714c4f105e35'
+  slot: '0xfe'
+  is: '0x00000000000000000000000019d6d5aebeae778586f73786108b04e9910b1ccd'
+  says: storage slot 254 holds the quote signer address recovered in the contract's signed calls
+  for:
+  - what
+  - evidence-1
+- id: signer-code
+  code: '0x19d6d5aebeae778586f73786108b04e9910b1ccd'
+  is: empty
+  says: the signer has no code at the block
+  for:
+  - notes
+- id: setter
+  selector: '0x79716351946d8b61c765b4614461096c3573a665'
+  fn: setPriceQuoteSigner(address)
+  says: the implementation has a function to replace the quote signer
+  for:
+  - evidence-3
+  - justification
+  - action
+- id: admin-role
+  call: '0x11ac75b61c0974f71a6e171e1e36714c4f105e35'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775'
+  - '0x4b339694df393ee9e1a06c422508d31529742ad2'
+  is: 'true'
+  says: 0x4b33…2ad2 holds ADMIN_ROLE at the block
+  for:
+  - evidence-3
+- id: admin-eoa
+  nonce: '0x4b339694df393ee9e1a06c422508d31529742ad2'
+  is: 63
+  says: the admin is a live account that has sent 63 transactions
+  for:
+  - notes
+- id: switch-off
+  call: "0x11ac75b61c0974f71a6e171e1e36714c4f105e35"
+  data: "0x7c8b0e6f000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x4b339694df393ee9e1a06c422508d31529742ad2"
+  is: "0x"
+  says: "the admin can point the quote signer at an address nobody has a key for"
+  for: [justification, action, evidence-3]
+- id: list-address
+  call: "0x11ac75b61c0974f71a6e171e1e36714c4f105e35"
+  data: "0x5f594a6300000000000000000000000000000000000000000000000000000000000a77b00000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x4b339694df393ee9e1a06c422508d31529742ad2"
+  is: "0x"
+  says: "the admin can list an address for withdrawals"
+  for: [evidence-3, action]
+- id: admin-exit
+  call: "0x4b339694df393ee9e1a06c422508d31529742ad2"
+  data: "0x00000000"
+  override:
+    "0x4b339694df393ee9e1a06c422508d31529742ad2":
+      code: "0x62000044620000a75f395f5f620000445f5f7311ac75b61c0974f71a6e171e1e36714c4f105e355af162000035573d5f5f3e3d5ffd5b62000064620000eb5f395f5f620000645f5f7311ac75b61c0974f71a6e171e1e36714c4f105e355af16200006b573d5f5f3e3d5ffd5b620000246200014f5f3960205f620000245f5f732260fac5e5542a773aa44fbcfedf7c193bc2c5995af1620000a2573d5f5f3e3d5ffd5b60205ff35f594a6300000000000000000000000000000000000000000000000000000000000a77b00000000000000000000000000000000000000000000000000000000000000001d9caed120000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c59900000000000000000000000000000000000000000000000000000000000a77b000000000000000000000000000000000000000000000000000000000046ba0c870a0823100000000000000000000000000000000000000000000000000000000000a77b0"
+  is: "0x00000000000000000000000000000000000000000000000000000000046ba0c8"
+  says: "the admin lists an address and withdraws the whole WBTC to it"
+  for: [justification, action, evidence-3]
+- id: held
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: balanceOf(address)(uint256)
+  args: ["0x11ac75b61c0974f71a6e171e1e36714c4f105e35"]
+  is: 74162376
+  says: "the contract's WBTC, 8 decimals"
+  for: [evidence-2]
+- id: taken
+  call: "0x00000000000000000000000000000000000a77ac"
+  data: "0x00000000"
+  override:
+    "0x00000000000000000000000000000000000a77ac":
+      code: "0x36600557005b62000144620000775f395f5f620001445f5f7311ac75b61c0974f71a6e171e1e36714c4f105e355af16200003b573d5f5f3e3d5ffd5b62000024620001bb5f3960205f620000245f5f732260fac5e5542a773aa44fbcfedf7c193bc2c5995af162000072573d5f5f3e3d5ffd5b60205ff3ff7268e9000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000046ba0c800000000000000000000000000000000000000000000000000000000000a77ac0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b33136b000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c599000000000000000000000000000000000000000000000000000000000000001b4d5aa27cdc7e65272328125ddeef316b0c0ab5aab54b37d6777f8afb77a515970fbddf8a0eac789a7ea19a7b7dc6b65c2a88a5349494f557df240b4238f4a1bc70a0823100000000000000000000000000000000000000000000000000000000000a77ac"
+    "0x11ac75b61c0974f71a6e171e1e36714c4f105e35":
+      stateDiff:
+        "0x00000000000000000000000000000000000000000000000000000000000000fe": "0x00000000000000000000000057bf419acd70a6502d4612f80726234a094a6bf3"
+  is: "0x00000000000000000000000000000000000000000000000000000000046ba0c8"
+  says: "with a test key as quote signer, a quote of zero takes the contract's whole WBTC"
+  for: [what, evidence-2, justification]
+- id: other-key
+  call: "0x00000000000000000000000000000000000a77ac"
+  data: "0x00000000"
+  override:
+    "0x00000000000000000000000000000000000a77ac":
+      code: "0x36600557005b62000144620000775f395f5f620001445f5f7311ac75b61c0974f71a6e171e1e36714c4f105e355af16200003b573d5f5f3e3d5ffd5b62000024620001bb5f3960205f620000245f5f732260fac5e5542a773aa44fbcfedf7c193bc2c5995af162000072573d5f5f3e3d5ffd5b60205ff3ff7268e9000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000046ba0c800000000000000000000000000000000000000000000000000000000000a77ac0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b33136b000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c599000000000000000000000000000000000000000000000000000000000000001ca2bd94e2b2c1bac5849794f9bf5d014d04881d31e36a9caaa9e644b5743300e221820b2300b42e9b65566de54ad1f520a170215dcba573bc1ff76ac4186a853170a0823100000000000000000000000000000000000000000000000000000000000a77ac"
+    "0x11ac75b61c0974f71a6e171e1e36714c4f105e35":
+      stateDiff:
+        "0x00000000000000000000000000000000000000000000000000000000000000fe": "0x00000000000000000000000057bf419acd70a6502d4612f80726234a094a6bf3"
+  reverts: true
+  says: "the same call signed by a key the contract does not trust is refused"
+  for: [evidence-2]
+- id: not-listed
+  call: "0x00000000000000000000000000000000000a77ac"
+  data: "0x00000000"
+  override:
+    "0x00000000000000000000000000000000000a77ac":
+      code: "0x36600557005b62000144620000775f395f5f620001445f5f7311ac75b61c0974f71a6e171e1e36714c4f105e355af16200003b573d5f5f3e3d5ffd5b62000024620001bb5f3960205f620000245f5f732260fac5e5542a773aa44fbcfedf7c193bc2c5995af162000072573d5f5f3e3d5ffd5b60205ff3ff7268e9000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000046ba0c800000000000000000000000000000000000000000000000000000000000a77ac0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b33136b000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c599000000000000000000000000000000000000000000000000000000000000001b4d5aa27cdc7e65272328125ddeef316b0c0ab5aab54b37d6777f8afb77a515970fbddf8a0eac789a7ea19a7b7dc6b65c2a88a5349494f557df240b4238f4a1bc70a0823100000000000000000000000000000000000000000000000000000000000a77ac"
+  reverts: true
+  says: "without the test key in the signer's place, the same call is refused"
+  for: [notes]
+sources:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: [contract-11ac75b6-rotate-signer-before-migrating]
+---
+
+## What happens
+
+CEXISWAP swaps tokens at whatever price one key signs with ECDSA, and any account may use a quote. A quantum attacker who recovers that key signs a price of zero and takes its 0.74 WBTC.
+
+## Evidence
+
+- [The swap](https://etherscan.io/address/0x11ac75b61c0974f71a6e171e1e36714c4f105e35#code) takes the amounts from the quote and accepts it when the recovered address equals the one stored quote signer.
+- In a simulation, a test key as quote signer swaps 0 USDT for all 0.74 WBTC of [the contract](https://etherscan.io/address/0x11ac75b61c0974f71a6e171e1e36714c4f105e35); another key is refused.
+- The [admin](https://etherscan.io/address/0x4b339694df393ee9e1a06c422508d31529742ad2) can replace the quote signer, and withdraw to addresses it lists.
+
+## Reviewer notes
+
+### Mechanism
+
+Unverified UUPS implementation. The swap (0xff7268e9) takes both amounts, the recipient, a nonce, an expiry, both tokens and the quote signature, and compares the recovered address with slot 254. It asks nothing else of the caller.
+
+setPriceQuoteSigner (0x7c8b0e6f), the withdrawal list (0x5f594a63) and withdraw answer to one account's roles. With the signer at an address nobody has a key for no quote passes, and the admin still withdraws: LOW. The contract was last used in 2022.
+
+### Checks
+
+- eth_getCode at block 26,732,540: 680 bytes
+- EIP-1967 implementation slot at block 26,732,540: 0x79716351946d8b61c765b4614461096c3573a665
+- EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,732,540: no answer
+- Sourcify for 0x11ac75b61c0974f71a6e171e1e36714c4f105e35: verified, name ERC1967Proxy
+- Sourcify and Etherscan for 0x79716351946d8b61c765b4614461096c3573a665: not verified
+- value at block 26,732,540: 0.00 ETH + 1 priced token = $36,346
+
+### Questions
+
+Whose money is this? The chain does not name an owner. If it is not the signer's own, whose liquidity is it? The rating does not depend on it.
+
+### History
+
+- 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
+- 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
