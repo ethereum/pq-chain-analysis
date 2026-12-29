@@ -2,7 +2,7 @@
 id: multisign-f8a1c5c0-owner-ecdsa-keys
 format: 2
 title: "A quantum attacker with two signer keys empties this Ripple wallet"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take its RLUSD; new signers would use ECDSA too, so Ripple must move the RLUSD."
 category: quantum-exposure
