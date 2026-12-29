@@ -188,6 +188,13 @@ checks:
   has: emit Deposit(msg.sender, currency, false, erc20.balanceOf(address(this)) - before, broker);
   says: the tokens held are users' deposits credited to them
   for: [whose]
+- id: team
+  source: "0x1006511304aada32ea80a259dcf140a6ecbd30dc"
+  file: contracts/AsterWithdrawValidator.sol
+  line: 26
+  has: 'keccak256(bytes("Aster"))'
+  says: "the signature domain of the withdrawals is named Aster"
+  for: [project]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
