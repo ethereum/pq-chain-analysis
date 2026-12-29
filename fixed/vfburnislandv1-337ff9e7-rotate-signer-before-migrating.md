@@ -4,8 +4,7 @@ format: 2
 title: NFT burn deposits stop if the burn signer's account takes real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if the burn signer's account moves to real code; the key is stored and an admin function
-  replaces it.
+justification: "Breaks only if the burn signer's account moves to real code; the access admin replaces it by a direct call."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,6 +23,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+action: "Replace the burn signer with setBurnSigner from the access admin 0xefbf105c before the signer's account takes real code."
 evidence_level: source
 checks:
 - id: recover
@@ -110,6 +110,46 @@ checks:
   says: the burn signer's account holds an EIP-7702 delegation, not real code
   for:
   - what
+- id: admin-role
+  call: '0x337ff9e7569388df57f8e16f072e9ec4eebb1733'
+  fn: getAdminRole()(bytes32)
+  is: '0x0000000000000000000000000000000000000000000000000000000000000000'
+  says: setBurnSigner asks for role 0x00
+  for: [justification, action, notes]
+- id: admin
+  call: '0xcdf831868185c4e92433b2f66a88123523011ecf'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x0000000000000000000000000000000000000000000000000000000000000000'
+  - '0xefbf105ca4bd45c3bdff25a7a4e2fe0a7ff2b8a8'
+  is: 'true'
+  says: 0xefbf105c holds that role in the access contract
+  for: [justification, action, notes]
+- id: admin-code
+  code: '0xefbf105ca4bd45c3bdff25a7a4e2fe0a7ff2b8a8'
+  is: empty
+  says: the admin's account has no code
+  for: [justification, notes]
+- id: admin-live
+  nonce: '0xefbf105ca4bd45c3bdff25a7a4e2fe0a7ff2b8a8'
+  min: 4755
+  says: the admin's account has sent 4,755 transactions
+  for: [justification, notes]
+- id: admin-replaces
+  call: '0x337ff9e7569388df57f8e16f072e9ec4eebb1733'
+  data: '0xfdb346f30000000000000000000000007e57000000000000000000000000000000000abc'
+  from: '0xefbf105ca4bd45c3bdff25a7a4e2fe0a7ff2b8a8'
+  is: '0x'
+  says: setBurnSigner with a new key passes from the admin, a direct call
+  for: [justification, action, evidence-2, notes]
+- id: stranger-refused
+  call: '0x337ff9e7569388df57f8e16f072e9ec4eebb1733'
+  fn: setBurnSigner(address)()
+  args: ['0x7e57000000000000000000000000000000000abc']
+  from: '0x7777777777777777777777777777777777777713'
+  reverts_with: 'missing role'
+  says: an account without the role is refused
+  for: [justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -163,14 +203,12 @@ sendTokensToBurnIsland (VFBurnIslandV1.sol lines 77-119) hashes eruptionId, burn
 - Ruled out: a proxy or an implementation used only by others: the tool read no proxy slots and no DELEGATECALL; the burn signer and access contract are set in this address's own storage.
 - Ruled out: locked NFTs: returnTokens and withdrawToken let the admin role move NFTs out without the burn signer (lines 147-167 and the withdraw extension), so the notice's impact is liveness.
 
-### Questions
-
-- Which addresses hold the admin role (0x00) on the access contract 0xcdf831868185c4e92433b2f66a88123523011ecf at block 26,438,999 (RoleGranted/RoleRevoked logs)? Until a live admin is shown, the action is left empty.
-- Is any eruption open at the block? eruptionConfig is keyed by strings the contract does not list; nothing called the contract in the 90 days to the block.
-- Which NFTs does the contract hold at the block, if any (ERC-721 transfers to it)?
+- The admin: hasRole(0x00) on the access contract is true for 0xefbf105c, an account without code that has sent 4,755 transactions. setBurnSigner with a new key passes from it and is refused to a stranger, so it replaces the signer by a direct call.
+- Not established: whether an eruption is open at the block (eruptionConfig is keyed by strings the contract does not list), and which NFTs it holds. Neither decides coverage: the impact is liveness, and the admin's returnTokens and withdrawToken move NFTs out without the burn signer.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: re-read for issue #6132: the access contract has neither getRoleMemberCount nor owner(); no candidate for its admin role (0x00) found without a wider log scan. The open question stands.
+- 2026-12-29: back from triage/ to fixed/ (#6276): a live admin holds role 0x00 and replaces the burn signer by a direct setBurnSigner call, which PQ-17 covers.
