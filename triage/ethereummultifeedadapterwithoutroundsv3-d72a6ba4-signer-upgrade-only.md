@@ -2,7 +2,7 @@
 id: ethereummultifeedadapterwithoutroundsv3-d72a6ba4-signer-upgrade-only
 format: 2
 title: "Loan markets freeze if three RedStone nodes' accounts take real code"
-status: confirmed
+status: candidate
 severity: HIGH
 justification: "30 hours after updates stop, lending markets that read it lose their price; only RedStone's upgrade prevents it."
 category: migration-notice
@@ -93,7 +93,6 @@ checks:
   says: the proxy's admin is the ProxyAdmin 0x8223a627
   for:
   - action
-  - evidence-3
   - justification
   - what
 - id: paowner
@@ -103,7 +102,6 @@ checks:
   says: the ProxyAdmin's owner is 0x6906f3a0
   for:
   - action
-  - evidence-3
   - justification
 - id: safethr
   call: '0x6906f3a09bcc1b7cd3b0c8626724299618df4472'
@@ -112,7 +110,6 @@ checks:
   says: that owner is a 2-of-3 Safe, which can upgrade the adapter
   for:
   - action
-  - evidence-3
   - justification
 - id: n0
   code: '0x8bb8f32df04c8b654987daaed53d6b6091e3b774'
@@ -249,22 +246,22 @@ checks:
   fn: "getOwners()(address[])"
   is: ["0xded99b7f82a3ddada95bc102f7d172e74d24a981", "0xecad2ed2847e2b5474e95a74e84d9532f7cf66b1", "0x52acd229e2550518400d3af420b80cfa843a5e6d"]
   says: "the Safe's three owners"
-  for: [action, evidence-3, justification, notes]
+  for: [action, justification, notes]
 - id: safe-owner-1
   code: "0xded99b7f82a3ddada95bc102f7d172e74d24a981"
   is: "empty"
   says: "this owner is a plain account with no code"
-  for: [action, evidence-3, justification, notes]
+  for: [action, justification, notes]
 - id: safe-owner-2
   code: "0xecad2ed2847e2b5474e95a74e84d9532f7cf66b1"
   is: "empty"
   says: "this owner is a plain account with no code"
-  for: [action, evidence-3, justification, notes]
+  for: [action, justification, notes]
 - id: safe-owner-3
   code: "0x52acd229e2550518400d3af420b80cfa843a5e6d"
   is: "empty"
   says: "this owner is a plain account with no code"
-  for: [action, evidence-3, justification, notes]
+  for: [action, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -288,12 +285,6 @@ reviews:
     three have real code, the prices stop updating. Before a third node account moves to real code, upgrade the
     adapter through RedStone''s Safe to accept the INFORMATIONAL PQ-17 (candidate), re-rated from the old unrated
     entry. Refuter agreed.'
-- who: "skylenet:T-01a2bf16-6628-7608-8329-4e03ceb26090, DeepSeek"
-  date: 2026-12-29
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, cmd:python3 /home/user/workspace/.amp/in/orb-backup/reader.py {prompt} {folder}: Claims match checks: 3-of-5 nodes, 30h staleness, Morpho/oracle/adapter path, Safe threshold+owners+owner code read."
-  claims: "4e45b35ed4075a781a2ca9b95dfdaea25eb0569f43b4d33906ac290dd0d258d0"
 related: []
 ---
 
