@@ -4,8 +4,8 @@ format: 2
 title: 'dYdX StarkEx: user admins must rotate before taking real code'
 status: candidate
 severity: INFORMATIONAL
-justification: Nothing breaks until a user admin moves its account to real code; the governance vote that would add
-  a replacement hasn't run in three years.
+justification: Nothing breaks until a user admin moves its account to real code; the governance that would add one
+  hasn't voted in three years.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
