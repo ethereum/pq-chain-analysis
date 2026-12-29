@@ -98,6 +98,31 @@ checks:
   is: "0x1b7fa0eff7ced876479e6551666e3329c039c0ec"
   says: "the owner is the RoboHero bridge contract, which another account owns"
   for: [notes]
+- id: upgrader
+  call: "0xd4282499e20af2e709c182a56d9e105de3c1b2a8"
+  fn: "owner()(address)"
+  is: "0x3573def281e19a99e65af631cc8d84e4ef0f400e"
+  says: "this account owns the proxy's admin contract"
+  for: [notes]
+- id: upgrader-code
+  code: "0x3573def281e19a99e65af631cc8d84e4ef0f400e"
+  is: empty
+  says: "that account is a plain account without code"
+  for: [notes]
+- id: upgrader-runs
+  call: "0xd4282499e20af2e709c182a56d9e105de3c1b2a8"
+  from: "0x3573def281e19a99e65af631cc8d84e4ef0f400e"
+  data: "0x99a88ec4000000000000000000000000dbd0c4537156cd3921282a4a6446d8ac363b9f80000000000000000000000000ebb2903c9068db4ea3eb703649901333d924134c"
+  is: "0x"
+  says: "that account's call to replace the proxy's code passes"
+  for: [notes]
+- id: stranger-refused
+  call: "0xd4282499e20af2e709c182a56d9e105de3c1b2a8"
+  from: "0x7777777777777777777777777777777777777713"
+  data: "0x99a88ec4000000000000000000000000dbd0c4537156cd3921282a4a6446d8ac363b9f80000000000000000000000000ebb2903c9068db4ea3eb703649901333d924134c"
+  reverts_with: "Ownable: caller is not the owner"
+  says: "the same call from another account is refused"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -132,13 +157,11 @@ claimToken (contracts/RoboheroNFT.sol, line 33) recovers a signer on line 43 and
 - Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2024-01-04, recovering 0x3573…400e; 3 transactions called the address in the 90 days before the block. 2 different addresses were recovered on record (a wrong signature recovers a random one).
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer or the line that fixes it, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
-
-### Questions
-
-- Should this card be removed as not affected? The owner is the bridge contract 0x645d18c6, which has no function that hands the NFT's ownership on, so no signature is accepted and no key is left to migrate. Only an upgrade could change that.
+- Kept, not removed as unaffected: no signature is accepted today, because the signer is the bridge contract 0x645d18c6. But a plain account, 0x3573def2, owns the proxy's admin contract and can replace the code, so a key can become the signer again.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: from fixed/ to triage/: the setter named can't be called, because the owner is a bridge contract without a function for it (#6132).
+- 2026-12-29: open question answered: a live account can upgrade the contract, so the card stays (#6132).
