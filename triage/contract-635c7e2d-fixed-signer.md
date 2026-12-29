@@ -278,7 +278,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c1b5-8235-758e-8f95-533c2df06642, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks back the two-of-three signer path, its EIP-8151 replay failure, the vault gate to this custodian, and the custodian-change path."
+  claims: "de63461cdcc6b73f797abe67ad20426ed499e5af854f77f1d04d48837e867e8f"
 related:
 - contract-635c7e2d-signer-quorum
 ---

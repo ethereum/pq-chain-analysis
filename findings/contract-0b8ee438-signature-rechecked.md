@@ -2,7 +2,7 @@
 id: contract-0b8ee438-signature-rechecked
 format: 2
 title: "Payment provider loses its signed earnings if a user takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "The user's signature no longer pays the provider it already served; only an upgrade by the live admin prevents that."
 category: voided-by-migration
@@ -143,7 +143,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c1b5-8235-758e-8f95-533c2df06642, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: dispute-signed pays 0.6 DAI with the user's signature and dispute-refused pays 0 with another; no ERC-1271; the admin can upgrade and no channel is open yet."
+  claims: "db6b5282d6892d3170f32c6dbbad8ba0ebecb944a063f13097dea9098aecf3e8"
 related: []
 ---
 
