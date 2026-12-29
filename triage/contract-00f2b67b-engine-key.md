@@ -3,8 +3,8 @@ id: contract-00f2b67b-engine-key
 format: 2
 title: "One forged engine key drains this exchange's pooled deposits"
 status: candidate
-severity: CRITICAL
-justification: "One forged key takes the pooled deposits; keys can be switched off, but then the pool pays nobody."
+severity: MEDIUM
+justification: "One forged key takes the pooled deposits; the live owner can end it with a one-time signer for each batch."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Pay users back, stop taking deposits, and open a new exchange contract that checks post-quantum signatures."
+action: "Hand ownership to a contract with a post-quantum check that lists a fresh engine key for each batch, and remove the old keys."
 evidence_level: executed
 checks:
 - id: batch-engine
@@ -212,7 +212,7 @@ checks:
   from: "0x23e8bbeef63328620d9029d97cc12d306713d666"
   is: "0x"
   says: "the owner can take an engine key off the list"
-  for: [evidence-3, justification]
+  for: [evidence-3, justification, action]
 - id: held
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   fn: getEthBalance(address)(uint256)
@@ -277,6 +277,20 @@ checks:
   absent: true
   says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
   for: [justification, notes]
+- id: route
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/675b0a2fb629fb79e29e095c9d053555f6997efd/owner-lists/README.md"
+  says: "a run: under such an owner, a batch credited a user from the pool, who left without a signature"
+  for: [justification, action, notes]
+- id: owner-key
+  code: "0x23e8bbeef63328620d9029d97cc12d306713d666"
+  is: empty
+  says: "the owner is an account without code"
+  for: [justification, action, notes]
+- id: owner-live
+  nonce: "0x23e8bbeef63328620d9029d97cc12d306713d666"
+  min: 53
+  says: "it is live: it has sent 53 transactions"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -302,7 +316,7 @@ This exchange contract pools its users' deposits and pays out on the ECDSA signa
 
 Unverified code, read from the disassembly and from real transactions. A batch (0x2091d079) holds records signed by users, and one engine signature over all of them. It moves the named amount from the pool to the user's balance and compares it only with the pool. The signed withdrawal (0x35107cd7) then pays that balance, again on the user's and an engine's signature. The attacker is its own user, so it forges only the engine.
 
-Money credited to a user on chain, 50.71 ETH and other tokens, can leave without an engine through a delayed exit. The pool can't: it holds 112.52 ETH and other tokens. The owner has no function that takes money out or changes the check, and not every user can be made to sign out, so CRITICAL.
+Money credited to a user on chain, 50.71 ETH and other tokens, can leave without an engine through a delayed exit. The pool can't: it holds 112.52 ETH and other tokens. The owner has no function that takes money out or changes the check. It can still end the forgery by the one-time-signer route (check route): a contract with a post-quantum check becomes the owner, takes the 11 keys off the list, and in one transaction lists a fresh key, runs a batch that credits users from the pool, and removes the key. Users then leave by the delayed exit. That takes a new contract: MEDIUM.
 
 ### Checks
 
@@ -312,10 +326,10 @@ Money credited to a user on chain, 50.71 ETH and other tokens, can leave without
 - owner() at block 26,732,540: 0x23e8bbeef63328620d9029d97cc12d306713d666
 - Sourcify and Etherscan for 0x00f2b67b5a5ec2ff88b2be7d5a8d1a39d5929237: not verified
 - value at block 26,732,540: 163.23 ETH + 3 priced tokens = $386,916
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
+- 2026-12-29: CRITICAL to MEDIUM: a run shows the one-time-signer route (step 2; the census on #6482, 2026-12-29 17:20).

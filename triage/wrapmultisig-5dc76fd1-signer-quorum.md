@@ -3,8 +3,8 @@ id: wrapmultisig-5dc76fd1-signer-quorum
 format: 2
 title: "Three forged keys take the tokens locked in Wrap's Tezos bridge"
 status: candidate
-severity: CRITICAL
-justification: "Three forged keys take users' locked tokens; the check can't be changed and users can't leave without the signers."
+severity: MEDIUM
+justification: "Three forged keys take users' locked tokens; the administrator Safe can end it with a one-time signer per payout."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Move the locked tokens to a new bridge contract that checks post-quantum signatures."
+action: "Hand the administrator Safe to a contract with a post-quantum check that lists a fresh signer for each payout."
 evidence_level: executed
 checks:
 - id: ecdsa
@@ -151,7 +151,7 @@ checks:
   args: ["0x5dc76fd132354be5567ad617fd1fe8fb79421d82"]
   is: 271969806
   says: "the contract's WBTC, 8 decimals"
-  for: [evidence-2]
+  for: [evidence-2, action]
 - id: taken
   call: "0x00000000000000000000000000000000000a77ac"
   data: "0x00000000"
@@ -232,6 +232,16 @@ checks:
   absent: true
   says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
   for: [justification, notes]
+- id: route
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/675b0a2fb629fb79e29e095c9d053555f6997efd/owner-lists/README.md"
+  says: "a run: under such a contract, one-time signers paid out all WBTC, and a forger got nothing"
+  for: [justification, action, notes]
+- id: safe-live
+  call: "0x5b64d8b8459b37e3d1e8ae59d4a6d4fd6d207698"
+  fn: nonce()(uint256)
+  is: 39
+  says: "the administrator Safe has carried out 39 transactions, so it is live"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -257,7 +267,7 @@ Wrap's bridge locks tokens that users wrapped on Tezos and releases them when th
 
 execTransaction (WrapMultisig.sol 151) is open to any caller. It marks the named Tezos operation as used, checks the signatures and makes the call. It doesn't check the operation itself, so the attacker names one that never happened.
 
-The administrator, a Safe with four of six owners, can change the owners, never the check. A holder of wrapped tokens gets them back only through the owners' signatures, so not all users can move: CRITICAL. The bridge also holds USDC, USDT, WETH, DAI and LINK.
+The administrator, a Safe with four of six owners, can change the owners, never the check. It can still end the forgery by the one-time-signer route (check route): the Safe's only owner becomes a contract with a post-quantum check, and one transaction lists a fresh signer, pays out on its signature and removes it. Between payouts the listed owner is an address nobody has a key for. That takes a new contract and the Safe's vote: MEDIUM. The bridge also holds USDC, USDT, WETH, DAI and LINK.
 
 ### Checks
 
@@ -267,10 +277,10 @@ The administrator, a Safe with four of six owners, can change the owners, never 
 - owner() and admin() at block 26,732,540: no answer
 - Sourcify for 0x5dc76fd132354be5567ad617fd1fe8fb79421d82: verified, name WrapMultisig
 - value at block 26,732,540: 0.00 ETH + 13 priced tokens = $364,234
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
+- 2026-12-29: CRITICAL to MEDIUM: a run shows the one-time-signer route (step 2; the census on #6482, 2026-12-29 17:20).
