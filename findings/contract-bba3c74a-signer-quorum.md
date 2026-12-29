@@ -365,6 +365,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: the release verifier recovers 65-byte signatures at address 1 against slot 5's custodians with a two-of-three threshold, a real release passed, and the multisig gates changeMember"
   claims: "97ebc402e6845842ad8510222436a29bd83616632e100efa9a06198b72057c3f"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `whose: users` is backed: paid-in (pinned record), a real 10 USDT deposit and its transfer from a user account to the vault all name whose. 39 checks ok; MEDIUM holds (2-of-3 multisig upgrade)."
+  claims: "fed7e8c1471da228461d9fb61c6a75dde5bb0f6853db111d4eb2abf91f0615bc"
 related:
 - contract-bba3c74a-rotate-signer-before-migrating
 ---
