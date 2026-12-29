@@ -214,6 +214,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM: no allowance stands, but a payer's approval is use, not a guard (the census on #5908); the fix is the owner's upgrade of the UUPS router."
   claims: "da04113246cbd20743887f4840431adc5fda7c78b744baf88148b239c96a4697"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks and decompiled file fit the new implementation 0x1e5e0b62 (slot read; file name is its code hash; 0x4a0eecdb present, 0xf53b9e99 gone); a stranger's test-key payment works; MEDIUM holds."
+  claims: "e918522bdd08f44788e62dbce14bd1aa60f52667394a74fa217a882b28fee568"
 related: []
 ---
 
