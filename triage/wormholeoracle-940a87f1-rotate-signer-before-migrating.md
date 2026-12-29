@@ -91,6 +91,7 @@ checks:
   has: "IInputOracle(inputOracle).efficientRequireProven(proofSeries);"
   says: "the escrow asks the order's oracle for the proof"
   for:
+  - action
   - what
   - justification
   - notes
@@ -132,6 +133,7 @@ checks:
   has: "_resolveLock(orderId, order.inputs, order.user, OrderStatus.Refunded);"
   says: "the refund pays the inputs back to the order user"
   for:
+  - action
   - what
   - justification
   - notes

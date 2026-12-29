@@ -127,6 +127,13 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/d5a1ddcb033aec54044be87197793350dda56e07/new-bridges/README.md"
   says: "the record of the fork run: forged signatures pay when sent with a relayer key too, and a new contract as the only relayer ends that"
   for: ["what", "justification", "evidence-2", "action", "notes"]
+- id: "users-burn"
+  source: "0x788f61b9062d0e0a7ab5cceb1542451a6e7dbe3d"
+  file: "KoreBTCBridge.sol"
+  line: 226
+  has: "wKBTC.bridgeBurn(msg.sender, satoshis);"
+  says: "a holder burns its own wrapped coins to get BTC back: the coins are users'"
+  for: [whose, notes]
 - id: no-signers
   call: "0x228e764f4e54c52c67e2f3d45b0675076155437d"
   fn: signerCount()(uint256)
@@ -182,4 +189,5 @@ Rated LOW (exposure rubric, step 3; the census rule on #209, 2026-12-26: a setti
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26724900.
 - 2026-12-28: MEDIUM to LOW at step 3: first rated for the relayer's key being forgeable too, which the fork run shows; the admin can give that role to a post-quantum account by one call (the census rule on #209, 2026-12-26).
+- 2026-12-28: a check now shows whose money it is (the census on #6115).
 - 2026-12-29: screened for a reader: checks show that no signer is listed and that the bridge cannot mint yet (#209).
