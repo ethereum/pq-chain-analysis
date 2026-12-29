@@ -140,7 +140,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: delegateBySig needs the holder's ECDSA signature and delegate stays direct (runs ok); proxy slot and admin read. INFORMATIONAL PQ-19. whose users: one outside sender, owner-now another account."
+  claims: "ad95174a6b064fee47ea7c69719fdc09fcdd6c8491b0b8c6215f06015df75f5a"
 related: []
 ---
 

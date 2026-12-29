@@ -117,7 +117,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users now has checks: exits pay a holder its own deposit and dividends (lines 115, 129), owner() is zero and the default referrer's claim is 0; the send at line 90 drops a failed bonus."
+  claims: "f3e43c8fc9b2f7b57d27719807cd1a2c3dad26ff4c8850f0daa280e0ad6abf53"
 related: []
 ---
 

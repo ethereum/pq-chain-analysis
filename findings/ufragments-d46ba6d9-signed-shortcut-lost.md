@@ -163,7 +163,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Permit needs the holder's ECDSA signature, approve stays direct (runs ok); ZeppelinOS proxy slots read. INFORMATIONAL PQ-19. whose users: four outside senders (sent-*), owner-now is none of them."
+  claims: "e56038366d1e787e93bb3127dbd63c29ad57df64197cfa2841aafb3922a03b9d"
 related: []
 ---
 

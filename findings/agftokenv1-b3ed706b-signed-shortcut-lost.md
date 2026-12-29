@@ -127,7 +127,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Permit needs the holder's ECDSA signature and approve stays direct (runs ok); proxy slot and admin read. INFORMATIONAL PQ-19. whose users: held-usdt and sent-usdt show an outside sender, not the admin"
+  claims: "815982177da9b19b94b92e8b85aec7694c611f4d15e620414c27933253957205"
 related: []
 ---
 

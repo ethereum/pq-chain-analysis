@@ -136,7 +136,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users now has checks held-eth, sent-eth and owner-now; delegateBySig has a direct delegate form, so the signed path alone is lost; proxy slot, owner and the ETH sender (not the owner) agree."
+  claims: "f2e63641da81074d3f1a6cc762d28afb71cfd4a6326833a2fc39f26be8a67f9b"
 related: []
 ---
 
