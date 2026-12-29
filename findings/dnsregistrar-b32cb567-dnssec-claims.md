@@ -286,6 +286,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claiming a DNS name checks DNSSEC keys; the verified source calls the contract an ENS registrar, which backs the project"
   claims: "3417a1f4fdc00ed124dbedacb571867be25ae4939058c502d5c41389bc62699a"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks pass: a 4-of-8 Safe can disableTLD com at once through the Root's RootSecurityController, but that only closes the node; a safer check still takes a DAO vote, so MEDIUM stays."
+  claims: "a3729bc57afa33a2af07af470f1de94ba612a2636054d2655765f507b67a6382"
 related:
 - offchaindnsresolver-f142b308-dnssec-resolution
 ---

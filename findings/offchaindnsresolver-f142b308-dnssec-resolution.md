@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: resolution checks DNSSEC against the ENS registry it holds; the verified source names ENS, which backs the project"
   claims: "52909525ddcad80dbafea6379c5170d1dda5a6741e73d5698ffe013bcdf6cafe"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks pass: a 4-of-8 Safe can disableTLD com at once through the Root's RootSecurityController, but that only closes the node; a safer check still takes a DAO vote, so MEDIUM stays."
+  claims: "7a2ab9aca16da4aed314319cf4c34361ae71c172eb9699ffde6a454c0a7ed717"
 related:
 - dnsregistrar-b32cb567-dnssec-claims
 ---
