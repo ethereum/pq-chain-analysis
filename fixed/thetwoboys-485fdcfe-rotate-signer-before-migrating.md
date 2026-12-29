@@ -195,7 +195,8 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks read line 102 (recover != signatureVerifier), cap line 26/70 on every mint path, totalSupply 4500, saleState 0, setSignatureVerifier onlyOwner; state stated closed."
   claims: "17e1b2b448efe5109ea61b1f022c5d292d7b443380a02d13a65194518ee27873"
-related: []
+related:
+- thetwoboys-053172d4-rotate-signer-before-migrating
 ---
 
 ## What happens
