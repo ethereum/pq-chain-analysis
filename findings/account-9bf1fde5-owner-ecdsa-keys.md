@@ -2,7 +2,7 @@
 id: account-9bf1fde5-owner-ecdsa-keys
 format: 2
 title: "One forged admin key empties this thirdweb account"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged ECDSA admin key takes everything; the admin can add a contract admin and remove itself."
 category: quantum-exposure
@@ -133,7 +133,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mutable: the sole plain-key admin can add a contract admin (taken, direct), so MEDIUM holds whatever the money's owner; `own` names whose, which means the account's own user."
+  claims: "0065194cb0dd35e7326f85aaf9a78c7e1102c376815ddbbeda182e04ed4ec1a8"
 related: [account-9bf1fde5-rotate-signer-before-migrating]
 ---
 
