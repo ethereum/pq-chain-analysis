@@ -2,7 +2,7 @@
 id: erc20bridge-fe898b35-signer-upgrade-only
 format: 2
 title: "Users' NGL stays locked in this bridge if its signer's account takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Users' deposits would be locked: only the signer's signature releases them, unless the live admin upgrades the bridge."
 category: migration-notice
@@ -263,6 +263,12 @@ reviews:
     admin-role upgrade can replace it. At block 26,438,999 the signer 0x5297...4444 has no code and the admin-role
     holder 0xf0df...1111 can upgrade; release is live and the bridge holds 428,541.8955 unpriced NGL (value.usd
     0, whose users). Refuter agreed; no correction.'
+- who: "skylenet:T-01a2bf21-c5ae-76ea-aa91-eafe6e56c8b3, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: release recovers ECDSA against the init-only signer with no setter or ERC-1271; only an admin-role upgrade can replace it, and the proxy holds 428,541.9 NGL, so the signer taking code locks releases."
+  claims: "5dc1b57695463e7cc279311741979c7ef04411e3cac078a8f0472b98dd8091e3"
 related: []
 ---
 
