@@ -149,3 +149,5 @@ The proxy delegates to a dispatcher whose subcontract 2 (Users.sol) holds regist
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: re-read for #6132: isUserAdmin/isGovernor are single-address queries, no enumeration; the
+  holder question still needs a log scan. Holds.

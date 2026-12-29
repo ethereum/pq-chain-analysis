@@ -202,3 +202,4 @@ ERC-1967 proxy running UniversalBridgeV1 0x1ae003e6. initiateTransaction (line 1
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-05: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: re-read for #6132. Holds.
