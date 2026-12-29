@@ -165,6 +165,33 @@ checks:
   absent: true
   says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
   for: [justification, notes]
+- id: each-function
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/486a462b260f009037f976607707675d94d752ba/vault-5978c615/README.md"
+  says: "what each function reaches: money leaves only by the two that need the key's signature; the owner's three make no call"
+  for: [what, justification, notes]
+- id: owner-withdraw
+  call: "0x96996f233c8449246c1f744d34f3e323bc5d87f3"
+  data: "0x00000000"
+  override:
+    "0x96996f233c8449246c1f744d34f3e323bc5d87f3":
+      code: "0x62000004620000a75f395f5f620000045f5f735978c6153a06b141cd0935569f600a83eb44aeaa5af162000035573d5f5f3e3d5ffd5b62000144620000ab5f395f5f620001445f5f735978c6153a06b141cd0935569f600a83eb44aeaa5af16200006b573d5f5f3e3d5ffd5b62000024620001ef5f3960205f620000245f5f73ca11bde05977b3631167028862be2a173976ca115af1620000a2573d5f5f3e3d5ffd5b60205ff39c9de1b711bd1621000000000000000000000000000000000000000000000001158e460913d00000000000000000000000000000000000000000000000000000000000003ade68b100000000000000000000000000000000000000000000000000000000000a77ad0000000000000000000000000000000000000000000000000000000000000001777777777777777777777777777777777777777777777777777777777777777700000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000419c81d1227ac3adfab1b796294f6792a2eb0b076d45ea78aeed993dd71e26f6c15f50f9a7ef88955afbcedf980bea679991a056285b284a451d7b8e8c1b2c1c5f1b000000000000000000000000000000000000000000000000000000000000004d2301cc00000000000000000000000000000000000000000000000000000000000a77ad"
+  reverts: true
+  says: "sent by the owner itself, a withdrawal that the stored key didn't sign is refused"
+  for: [justification, notes]
+- id: owner-pause
+  call: "0x5978c6153a06b141cd0935569f600a83eb44aeaa"
+  data: "0x136439dd0000000000000000000000000000000000000000000000000000000000093a80"
+  from: "0x96996f233c8449246c1f744d34f3e323bc5d87f3"
+  is: "0x"
+  says: "the owner can pause for seven days"
+  for: [notes]
+- id: owner-pause-longer
+  call: "0x5978c6153a06b141cd0935569f600a83eb44aeaa"
+  data: "0x136439dd0000000000000000000000000000000000000000000000000000000000093a81"
+  from: "0x96996f233c8449246c1f744d34f3e323bc5d87f3"
+  reverts: true
+  says: "and not for a second more"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -190,7 +217,7 @@ This vault holds its users' deposits and pays a withdrawal when one stored key s
 
 Unverified code, read from the disassembly. The withdrawal (0x11bd1621) hashes the amount, a withdrawal number, the currency, a second hash and the recipient, recovers the signer and pays. A limit applies per day and anyone can start the next day's: 20 ETH passes in the simulation, 25 ETH doesn't.
 
-The owner can pause for up to seven days at a time and store another public key, which the check doesn't read. It can't move the money. Users leave only through the same signer, so CRITICAL.
+The owner can pause for up to seven days at a time and store another public key, which the check doesn't read. None of its three functions makes a call, so it can't move the money (check `each-function`). ETH and tokens leave only through 0x11bd1621 and 0xc1678cd8, and both need the same signer, so CRITICAL.
 
 ### Checks
 
@@ -207,3 +234,4 @@ The owner can pause for up to seven days at a time and store another public key,
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
+- 2026-12-29: what the owner can do is now shown, function by function (#6034).
