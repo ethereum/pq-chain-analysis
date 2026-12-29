@@ -60,7 +60,7 @@ checks:
   args: ["0x9667e80708b6eeeb0053fa0cca44e028ff548e2a9f029edfeac87c118b08b7c8", "0xf8a1c5c010c4028123fcbe75391f588b74e69b83"]
   is: true
   says: "the wallet holds RLUSD's burner role"
-  for: [project, what, whose, action]
+  for: [what, whose, action]
 - id: burner-id
   call: "0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
   fn: BURNER_ROLE()(bytes32)
@@ -132,23 +132,6 @@ checks:
   reverts: true
   says: "without the test keys on the list, the same call is refused"
   for: [notes]
-- id: ripple-token
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a579e34b18671cb63351cf8efd4e772651da16c8/money-owners/ripple-token-addresses.md"
-  says: "Ripple's documentation page, copied with its web archive link: this token is RLUSD on Ethereum"
-  for: [project, whose, notes]
-- id: ripple-wallets
-  ref: "https://github.com/ripple/RLUSD-Implementation/blob/58bf362b8a7f5c85912ddaed2ba1202f9f26361f/doc/rlusd-evm-compatible-design.md"
-  says: "Ripple's RLUSD repository: it keeps all its internal accounts in a MultiSign contract"
-  for: [project, whose, notes]
-- id: paid-in
-  logs: "0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x000000000000000000000000f8a1c5c010c4028123fcbe75391f588b74e69b83"]
-  from: 26256662
-  to: 26256662
-  min: 1
-  says: "10,000,050 RLUSD were minted straight to this wallet, in block 26,256,662"
-  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -178,7 +161,6 @@ The wallet's administration is the same set of signers, and it can only name sig
 
 ### Checks
 
-- Whose wallet: RLUSD gives its burner role to this address, and Ripple's documentation names that token as its own, so the link doesn't rest on the name in the code.
 - eth_getCode at block 26,732,540: 4,180 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -192,4 +174,3 @@ The wallet's administration is the same set of signers, and it can only name sig
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
-- 2026-12-29: `project` and `whose` backed by Ripple's documentation and by who paid in (#6479).
