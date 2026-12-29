@@ -24,7 +24,7 @@ contract:
   admin: "0xeb0109daeb60e6f88f01efd0414cb5f293a2b4a5"
 value:
   usd: 79
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -144,6 +144,44 @@ checks:
   is: "0x00000000000000000000000021404f88ad906610bd4548439eca429b41bff59a"
   says: "the proxy runs the code whose lines are cited"
   for: [proxy_of, upgradeable, what, notes]
+- id: held-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x85543da0db5cf305f0522f0be2edaa105c72b0cf"]
+  is: "50000000000000000"
+  says: "the contract holds 0.05 ETH, all of the value"
+  for: [whose, notes]
+- id: paid-1
+  tx: "0xfd85c86df006f530fabfbe97fe313d870825e6524bc6f97c129cd48ae80014c8"
+  to: "0x85543da0db5cf305f0522f0be2edaa105c72b0cf"
+  ok: True
+  says: "a claim by the manager paid 0.015 of it"
+  for: [whose, notes]
+- id: paid-2
+  tx: "0x4b96a6e2bd161761a8bfd5bc9cf0352996f6029e830d89680b2950fd2b405dc8"
+  to: "0x85543da0db5cf305f0522f0be2edaa105c72b0cf"
+  ok: True
+  says: "a second claim by the manager paid 0.015"
+  for: [whose, notes]
+- id: paid-3
+  tx: "0x5d22e6c4fb059e2d6f2e8a37d642c16c1698909c5ed97e37a2521c5480631997"
+  to: "0x85543da0db5cf305f0522f0be2edaa105c72b0cf"
+  ok: True
+  says: "a third claim by the manager paid 0.01"
+  for: [whose, notes]
+- id: paid-4
+  tx: "0xe032f3fbb753356df1191e3b6b4240a6ef4af5eebb337a55a076c936a31e4e77"
+  to: "0x85543da0db5cf305f0522f0be2edaa105c72b0cf"
+  ok: True
+  says: "another account's claim paid the last 0.01, as a claim fee"
+  for: [whose, notes]
+- id: fee-to-manager
+  source: "0x21404f88ad906610bd4548439eca429b41bff59a"
+  file: "SpaceStation.sol"
+  line: 1494
+  has: "treasury_manager.call{value : feeConf.platformFee}"
+  says: "claim fees are the treasury manager's"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -178,7 +216,9 @@ The proxy runs 0x21404f88ad906610bd4548439eca429b41bff59a. claim (line 1135) and
 - value at block 26,732,540: 0.05 ETH + 0 priced tokens = $79
 - The code the proxy runs has an entry of its own, `spacestation-21404f88-rotate-signer-before-migrating`; the manager here is this address's own.
 - In use: the last claim ran in block 12,818,376. A claim also needs a campaign the manager has activated; which are active now was not read.
+- Whose it is: four claims in blocks 12,451,513 to 12,451,842 paid the 0.05 ETH, 0.04 of it from the manager itself. Fees are the operator's.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
+- 2026-12-29: `whose` filled in, with checks (#6427).

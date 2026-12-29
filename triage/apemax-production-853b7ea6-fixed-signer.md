@@ -24,7 +24,7 @@ contract:
   admin: "0xc800283e80adede2c2cbd9b7cc2e6848ca51aa9f"
 value:
   usd: 5
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -128,6 +128,36 @@ checks:
   is: "0x0000000000000000000000007b0131b516c9694983ba5ef9793ce65c6579d291"
   says: "the proxy runs the code whose lines are cited"
   for: [proxy_of, upgradeable, what, notes]
+- id: held-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x853b7ea613c9f8e6bcd21985c0911bdad8422842"]
+  is: "5000000"
+  says: "the contract holds 5 USDT, all of the value"
+  for: [whose, notes]
+- id: owner-now
+  call: "0x853b7ea613c9f8e6bcd21985c0911bdad8422842"
+  fn: "owner()(address)"
+  is: "0xfe7474462f0d520b3a41bbe3813dd9ae6b5190b8"
+  says: "the owner"
+  for: [whose, notes]
+- id: sent-usdt
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000fe7474462f0d520b3a41bbe3813dd9ae6b5190b8", "0x000000000000000000000000853b7ea613c9f8e6bcd21985c0911bdad8422842"]
+  from: 17192855
+  to: 17192855
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000004c4b40"
+  says: "the owner paid that USDT in"
+  for: [whose, notes]
+- id: owner-takes
+  source: "0x7b0131b516c9694983ba5ef9793ce65c6579d291"
+  file: "contracts/ApeMax_Production.sol"
+  line: 472
+  has: "function withdraw_currency(uint8 currency_index) public onlyOwner {"
+  says: "only the owner takes out the presale money"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -164,7 +194,9 @@ Amended text: buyers send the mint and lose it when the quote is refused; only a
 - value at block 26,732,540: 0.00 ETH + 1 priced token = $5
 - The code the proxy runs has an entry of its own, `apemax-production-7b0131b5-fixed-signer`, which describes that address: no supply and no upgrade. Here the token is live and upgradeable.
 - In use: the last presale mint ran in block 17,280,361; the presale limit is far from reached.
+- Whose it is: the 5 USDT came from the owner, who alone can withdraw presale money.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
+- 2026-12-29: `whose` filled in, with checks (#6427).

@@ -24,7 +24,7 @@ contract:
   admin: "0xf5c56c1de1577e5fbd631735efd9585dcebabc55"
 value:
   usd: 1
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -145,6 +145,33 @@ checks:
   is: "0x0000000000000000000000006fa7683ef658c6d1cfadad127670afb734e2d274"
   says: "the proxy runs the code whose lines are cited"
   for: [proxy_of, upgradeable, what, notes]
+- id: held-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf5904a28527fa82523374cdecd6882a8c44a0808"]
+  is: "900000"
+  says: "the pool holds 0.9 USDT, all of the value"
+  for: [whose, notes]
+- id: deposit-1
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000035032c1833ef35e04a78dc978fd74554db385a95", "0x000000000000000000000000f5904a28527fa82523374cdecd6882a8c44a0808"]
+  from: 24389712
+  to: 24389712
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000000000000989680"
+  says: "the owner deposited 10 USDT"
+  for: [whose, notes]
+- id: deposit-2
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000035032c1833ef35e04a78dc978fd74554db385a95", "0x000000000000000000000000f5904a28527fa82523374cdecd6882a8c44a0808"]
+  from: 24756760
+  to: 24756760
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000000f4240"
+  says: "and 1 USDT more"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -179,7 +206,9 @@ The proxy runs 0x6fa7683ef658c6d1cfadad127670afb734e2d274. withdraw (lines 182 t
 - value at block 26,732,540: 0.00 ETH + 1 priced token = $1
 - The code the proxy runs has an entry of its own, `pindex-6fa7683e-rotate-signer-before-migrating`; the authorizer and the owner here are this address's own.
 - The withdrawal was for an amount of zero, signed with a key made for the test. The pool for ETH is open; two deposits and three withdrawals ran between blocks 24,389,712 and 24,756,813.
+- Whose it is: both USDT deposits, 11 USDT, came from the pool's owner, who took 10.1 back.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
+- 2026-12-29: `whose` filled in, with checks (#6427).
