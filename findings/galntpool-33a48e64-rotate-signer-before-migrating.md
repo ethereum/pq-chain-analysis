@@ -2,7 +2,7 @@
 id: galntpool-33a48e64-rotate-signer-before-migrating
 format: 2
 title: "Transfers into this pool stay unpaid if seven Wormhole guardians take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If seven guardians' accounts take real code, transfers on their way here are stuck unless the live owner upgrades it."
 category: migration-notice
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: wormhole set only in initialize (GallantPool.sol:80), quorum(19) = 13, and the proxy admin's codeless owner (nonce 14) passes an upgrade a stranger is refused."
+  claims: "1437f1201f05a92c435bccefded8e5041edb6a1a0a4cfcd21ffbc340b55134bb"
 related: []
 unfixed: third-party
 checks:
