@@ -260,6 +260,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3 of 4 guardian keys by ECDSA, rotate needs the current set; step 6: live, no pause, current set 0 of code-less keys, the dossier's plain replay passes"
   claims: "53a8b5a3d3bdb35d3609c9c0cae930e3759935ae445f52c3f07928ebd334ceb5"
+- who: "skylenet:T-01a2bf91-99cb-70cb-8be2-5f00e3de5956, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gset/quorum 3-of-4, replay with code at guardian fails, submitNewGuardianSet/submitContractUpgrade guardian-signed, bridge balances settle the lock; upgrade path keeps HIGH."
+  claims: "a7557b194084086b15854705675df4c7524c50d9f9843c22148da1f81014ab4a"
 related:
 - implementation-01e82b67-signer-quorum
 ---
