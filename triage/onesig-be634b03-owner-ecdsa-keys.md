@@ -23,9 +23,9 @@ contract:
   upgradeable: "no"
   admin:
 value:
-  usd: 629
-  whose: operator
-  basis: held
+  usd: 49216723
+  whose: users
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -59,7 +59,7 @@ checks:
   fn: threshold()(uint256)
   is: 5
   says: "signatures any batch needs, one that moves what the multisig itself holds included"
-  for: [what, evidence-1, justification, whose]
+  for: [what, evidence-1, justification]
 - id: signers
   call: "0xbe634b030feaab661300667eaf82510a3a025413"
   fn: totalSigners()(uint256)
@@ -142,6 +142,13 @@ checks:
   reverts: true
   says: "without the batch the pool refuses the attacker"
   for: [evidence-2, notes]
+- id: team
+  source: "0xc026395860db2d07ee33e05fe50ed7bd583189c7"
+  file: StargatePoolUSDC.sol
+  line: 11
+  has: "contract StargatePoolUSDC is StargatePool {"
+  says: "the USDC pool this multisig owns is Stargate's own pool contract"
+  for: [project, what]
 - id: owner-usdc
   call: "0xc026395860db2d07ee33e05fe50ed7bd583189c7"
   fn: owner()(address)
@@ -153,7 +160,7 @@ checks:
   fn: poolBalance()(uint256)
   is: 40168117565783
   says: "what the USDC pool owes its depositors, 6 decimals"
-  for: [evidence-3]
+  for: [evidence-3, whose]
 - id: owner-eth
   call: "0x77b2043768d28e9c9ab44e1abfc95944bce57931"
   fn: owner()(address)
@@ -165,7 +172,7 @@ checks:
   fn: poolBalance()(uint256)
   is: 3005348896000000000000
   says: "what the ETH pool owes its depositors, wei"
-  for: [evidence-3]
+  for: [evidence-3, whose]
 - id: owner-usdt
   call: "0x933597a323eb81cae705c5bc29985172fd5a3973"
   fn: owner()(address)
@@ -177,7 +184,7 @@ checks:
   fn: poolBalance()(uint256)
   is: 2209203916008
   says: "what the USDT pool owes its depositors, 6 decimals"
-  for: [evidence-3]
+  for: [evidence-3, whose]
 - id: owner-eurc
   call: "0x783129e4d7ba0af0c896c239e57c06df379aae8c"
   fn: owner()(address)
@@ -189,7 +196,7 @@ checks:
   fn: poolBalance()(uint256)
   is: 1974567828657
   says: "what the EURC pool owes its depositors, 6 decimals"
-  for: [evidence-3]
+  for: [evidence-3, whose]
 - id: owner-meth
   call: "0x268ca24daeff1fac2ed883c598200ccbb79e931d"
   fn: owner()(address)
@@ -201,7 +208,7 @@ checks:
   fn: poolBalance()(uint256)
   is: 2363895000000000000
   says: "what the mETH pool owes its depositors, wei"
-  for: [evidence-3]
+  for: [evidence-3, whose]
 - id: owner-metis
   call: "0xcdafb1b2db43f366e48e6f614b8dccbfeefeecd3"
   fn: owner()(address)
@@ -213,7 +220,7 @@ checks:
   fn: poolBalance()(uint256)
   is: 8707991000000000000
   says: "what the METIS pool owes its depositors, wei"
-  for: [evidence-3]
+  for: [evidence-3, whose]
 - id: move
   call: "0xc026395860db2d07ee33e05fe50ed7bd583189c7"
   data: "0xf2fde38b000000000000000000000000104550b6196faaa152e91da3910171e39f4fecad"
@@ -268,6 +275,7 @@ On Arbitrum, Optimism, Base, BNB Chain and Avalanche the pools read have other o
 - Sourcify for 0xbe634b030feaab661300667eaf82510a3a025413: verified, name OneSig
 - value at block 26,732,540: 0.18 ETH + 4 priced tokens = $629
 - In a fork test the same batch, extended to all six pools, let the attacker draw each pool's whole balance; four signatures reverted.
+- The value is what the USDC, ETH, USDT and EURC pools owe their depositors, not what the multisig holds ($629). The mETH and METIS pools are left out.
 - Not tested: what the multisig could do through the other Stargate contracts it owns.
 
 ### History

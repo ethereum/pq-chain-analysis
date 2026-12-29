@@ -23,9 +23,9 @@ contract:
   upgradeable: "no"
   admin:
 value:
-  usd: 9999
-  whose:
-  basis: held
+  usd: 18561217
+  whose: users
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -67,7 +67,7 @@ checks:
   args: ["0x2bf916f8169ed2a77324d3e168284fc252ae4087", "0xd656374ceb16e2df41e8c66eb71b8f30a63b422d", "0x0000000000000000000000000000000000000000"]
   is: [1000000000000000000000, 0, 1440, 29974369, 8]
   says: "a live delegate may spend 1,000 ETH of this Safe, and the amount renews every 1,440 minutes"
-  for: [what, evidence-3]
+  for: [what, evidence-3, whose]
 - id: enabled
   call: "0x2bf916f8169ed2a77324d3e168284fc252ae4087"
   fn: isModuleEnabled(address)(bool)
@@ -151,6 +151,7 @@ A delegate that is a contract cannot sign here; it calls the module itself.
 - Sourcify for 0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134: verified, name AllowanceModule
 - value at block 26,732,540: 0.00 ETH + 1 priced token = $9,999
 - Open allowances at the block, read for every Safe, delegate and token the module's SetAllowance logs name (3,633): 1,515 Safes have the module enabled. Delegates without contract code can take about $18.6 million from 593 Safes, each Safe and token counted once, as the smaller of open allowance and balance. Twelve tokens without a price in the count are left out.
+- The value is that total, not what the module holds.
 - Whose the $9,999 on the module's own address is, was not established; no function pays it out.
 
 ### History
