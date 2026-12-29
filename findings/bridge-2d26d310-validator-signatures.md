@@ -176,6 +176,25 @@ checks:
   absent: true
   says: 'the code has no owner function'
   for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0x2d26d31052c7d4696b6522a5f680b2c3dfc7bd61"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0x2d26d31052c7d4696b6522a5f680b2c3dfc7bd61"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
+- id: held-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2d26d31052c7d4696b6522a5f680b2c3dfc7bd61"]
+  is: "608818470"
+  says: "the bridge holds 608.82 USDT at the block"
+  for: [what, notes]
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
@@ -223,3 +242,4 @@ requestWithdrawal (Bridge.sol 351-411, through batchedRequestWithdrawals 413-433
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for #1543 against verified source; tied the action to its checks.
 - 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
