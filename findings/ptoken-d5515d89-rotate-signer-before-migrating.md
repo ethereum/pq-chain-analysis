@@ -150,7 +150,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: acceptRelayedCall compares the recovered signer with gsnTrustedSigner; the owner can name another; direct calls need no signer; the relay hub holds no deposit for this token. INFORMATIONAL fits."
+  claims: "217eea7f44987533b65919d650896c31c11713183b45d15b8ea1c6e4c959c70c"
 related: []
 ---
 

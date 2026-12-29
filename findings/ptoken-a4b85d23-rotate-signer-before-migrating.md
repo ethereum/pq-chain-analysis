@@ -150,7 +150,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: acceptRelayedCall compares the recovered signer with gsnTrustedSigner (PToken.sol 2837); the owner (the signer's own account) can name another; direct calls need no signer; the hub holds no deposit."
+  claims: "54d6d984bec612253153168f5f9cd0af574f0eb0fe054ce7e9257fd1a5c02f94"
 related: []
 ---
 

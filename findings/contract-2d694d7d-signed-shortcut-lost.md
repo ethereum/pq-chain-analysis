@@ -124,7 +124,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridgeIn mints on a stored minter's ECDSA signature and the minter can mint by a direct call (mint); the proxy's slot names the cited code; no token exists (supply 0): PQ-19 INFORMATIONAL."
+  claims: "68587a18c4a77e6d76413eefc485ebbae7582c931d3626294105416dc111912b"
 related: []
 ---
 

@@ -150,7 +150,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: pVAI's relay accepts only the stored trusted signer; the owner replaces it by direct call (others refused); holders' direct calls need no relay and the hub holds no deposit. Covered: INFORMATIONAL."
+  claims: "ed40bef6a1210fff744c7206a4524cbdc763bdf10ea002209f50dd10ac9dd1c3"
 related: []
 ---
 

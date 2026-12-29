@@ -134,7 +134,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Requests need the stored verifier's ECDSA signature; the owner replaces it by a direct call (others refused) and a refused request reverts whole. Covered, so no unfixed: INFORMATIONAL."
+  claims: "f9410683cd30a35fcb440b95716d0ca8a5e32253de69ae663e4615b57c7cedea"
 related: []
 ---
 

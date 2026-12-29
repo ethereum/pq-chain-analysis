@@ -150,7 +150,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: pOPEN's relay accepts only the stored trusted signer; the owner replaces it by direct call (others refused); direct calls need no relay, hub deposit 0, supply 0. Covered: INFORMATIONAL."
+  claims: "2e95bdef72a42dcb9dd5feb09ce701cd75f23d832f46eb2c22e1455636717a8b"
 related: []
 ---
 

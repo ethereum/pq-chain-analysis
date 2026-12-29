@@ -108,7 +108,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyMessage compares a recovered signer with slot 0; the owner names another by changeSigner, nobody else can; slot names the cited code. Only the signer's own migration breaks it: INFORMATIONAL."
+  claims: "b262c5d0a1827b494fa0ff8aba0d9b2f360e46f5832b1f23833e706dd918d30a"
 related: []
 ---
 

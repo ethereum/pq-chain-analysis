@@ -563,7 +563,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3 required DVNs, no optional (quorums 2, 2, 1) plus a plain-key executor admin; the owner Safe (2 of 4, key owners) repoints them by setConfig, no PQ DVN yet: MEDIUM. Users' locked USDT (33,715)."
+  claims: "eb2715a38e08d8297abbaf9ec28d5b41959ab2501b347ac36f046991bfe71256"
 related:
 - usdcproxyoftv2-28a92dde-dvn-escrow
 - dvn-38027580-dvn-ecdsa-signers

@@ -124,7 +124,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signed redo by the seat's stored key and the same key by a direct call; the slot names the code and `game` wires it; PQ-19 INFORMATIONAL. Accepted on the other checks, not the four call checks."
+  claims: "9de7f00f6e8490a9e752b42268794524b5d2d3504e34091edfb9a571b0b00ec9"
 related: []
 ---
 

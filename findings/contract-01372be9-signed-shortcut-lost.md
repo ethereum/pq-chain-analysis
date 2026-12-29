@@ -97,7 +97,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature compares one fixed key; the key acts by direct call and swaps the code by direct call (others refused); the contract holds 0 ETH. INFORMATIONAL, covered, no unfixed."
+  claims: "46f87c8cd577fc23b970d34fe2bca81cbdc959def0b5f70e03cbc2b890a30723"
 related: []
 ---
 
