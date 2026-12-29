@@ -2,7 +2,7 @@
 id: bridge-b66bbf23-fixed-signer
 format: 2
 title: "zkFair bridge users' tokens lock if its one fixed key takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If the key takes real code, users' transfers here lock; no function replaces it, and only the admin Safe can pay them."
 category: migration-notice
@@ -168,6 +168,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bffe-51b3-7155-9cbc-e7830a824901, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node and source checks confirm executeProposals needs the fixed MPC key's ECDSA signature, endKeygen refuses a second set, the handler holds 201.50 USDC and 6.9B ZKF, and a 3-of-4 Safe is admin."
+  claims: "77d6fa7700005647e133d771a13633c241eacd5f7dbe9e9e8dec4f03209a6473"
 ---
 
 ## What happens

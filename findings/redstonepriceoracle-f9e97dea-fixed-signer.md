@@ -2,7 +2,7 @@
 id: redstonepriceoracle-f9e97dea-fixed-signer
 format: 2
 title: "Aqua suppliers can't withdraw once three price oracle signers take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Suppliers' deposits would stay locked: a withdrawal needs a price under a minute old, and only the owner can lift that."
 category: migration-notice
@@ -236,6 +236,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: five RedStone signer constants with threshold 3; an unknown signer reverts updatePrices; no setter or upgrade; USDT price last stored 2025-07-14"
   claims: "d254ba5305a99ac0dbfb58e7784b5c922b3820690dcde16d2ba1e34c4f75a7b8"
+- who: "skylenet:T-01a2bffe-51b3-7155-9cbc-e7830a824901, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node and source checks confirm five constant signers with threshold three, a 60-second price expiry blocking a debt-free withdrawal, and a 3-of-5 Safe that can raise the expiry or switch oracles."
+  claims: "4e783b831addb82a986bff6668685c51d2ee2f83b928d03156d3dd82bc8f19e3"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: zkcore-9ec7d4f5-fixed-signer
 format: 2
 title: "ZKcore depositors can't be paid out once all its signers take real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Depositors' money would be locked for good: a payout needs a signer fixed at deployment, and none can be added."
 category: migration-notice
@@ -300,6 +300,12 @@ reviews:
     The refuter agreed with the bytecode draft; verify_card then rejected it because the source is verified, and
     the card was rewritten from the verified source (code, evidence and mechanism) and resubmitted (accepted). Open
     question kept: the signers besides the oracle.'
+- who: "skylenet:T-01a2bffe-51b3-7155-9cbc-e7830a824901, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node and source checks confirm only the constructor writes the signer list, ecrecover checks each of three entries against it, one signer fills all three, and changeOracle leaves signers untouched."
+  claims: "0f83bfd150278e92253947a5e711b213e63527b6460c95f7120975ba24a31bc3"
 related: []
 ---
 

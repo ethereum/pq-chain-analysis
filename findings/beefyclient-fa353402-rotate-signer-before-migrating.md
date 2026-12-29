@@ -2,7 +2,7 @@
 id: beefyclient-fa353402-rotate-signer-before-migrating
 format: 2
 title: "A Polkadot bridge's money locks once half of its validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: 'Users can''t make a validator vouch; once half have code, almost no message passes; only the validators can rotate first.'
 category: migration-notice
@@ -206,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ECDSA.recover must equal proof.account (BeefyClient.sol 280, 518), quorum 93 of 138 (480, set 4003), sets change only in submitFinal (379-382); no owner/admin/1271"
   claims: "1b9918d4fe69f60a5927508826cbf1b85b0c4a5697bc269303046e1d4a5fc7aa"
+- who: "skylenet:T-01a2bffe-51b3-7155-9cbc-e7830a824901, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node and source checks confirm the 93-of-138 quorum, ECDSA recovery of the initial proof and sampled proofs, rotation only in submitFinal, and no owner or ERC-1271 path."
+  claims: "ec4975620e837d6760b7fe10ddfd0e750a4bbeb0cbb152451fff71a2074c521e"
 related: []
 ---
 
