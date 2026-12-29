@@ -2,7 +2,7 @@
 id: contract-d333998d-fixed-signer
 format: 2
 title: "Hyperlane transfers are stuck if two of three fixed validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If two of three validators take real code, users' transfers are stuck unless the route's live owner switches modules."
 category: migration-notice
@@ -253,6 +253,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf2f-ba7a-7623-b421-fb62aaa2f91f, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node checks back every claim: the meta-proxy fixes 2-of-3 validators in its code, verify recovers ECDSA signatures with no 1271 or setter, and the route's live plain-key owner can switch its module."
+  claims: "2348fdba27308c3710c63ac00e738d2fefca5539a01f8c4273b74719c59a95bb"
 ---
 
 ## What happens

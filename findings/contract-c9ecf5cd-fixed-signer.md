@@ -2,7 +2,7 @@
 id: contract-c9ecf5cd-fixed-signer
 format: 2
 title: "Hyperlane transfers are stuck if this module's one validator takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If its one validator takes real code, users' transfers are stuck unless each route's live owner switches modules."
 category: migration-notice
@@ -319,6 +319,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf2f-ba7a-7623-b421-fb62aaa2f91f, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node checks back every claim: the MetaProxy fixes one validator and threshold 1 in its code, verify compares ecrecover against it (no 1271 or setter), and the route's live owner can switch modules."
+  claims: "c24b540d6a7ccfe422700c90bb5f561078d280222ab7f242c95dde6a85b217f9"
 ---
 
 ## What happens
