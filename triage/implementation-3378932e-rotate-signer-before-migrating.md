@@ -139,6 +139,13 @@ checks:
   has: "function submitContractUpgrade(bytes memory _vm) public {"
   says: "the core upgrades itself on a message signed by the current guardian set"
   for: [justification, action, notes]
+- id: bridge-weth
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xedf0f8d602c44d52bc5c7d53439542493ec60c2f"]
+  is: 10000000000000000
+  says: "the token bridge holds 0.01 WETH"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -182,7 +189,7 @@ This message core accepts a message only with an ECDSA signature of its one guar
 
 ### Mechanism
 
-ecrecover and compare show the recovery and the match against the stored key, with no ERC-1271 branch in those lines. setter and currentset show the replacement path. set0 and index show the stored set; keycode shows the key's account has no code at the block. Any contract or user brings the guardian's signature. A token bridge holding users' money relies on this core: 0xedf0f8d6…0c2f names it as wormhole() and calls parseAndVerifyVM in each payout (20 payouts up to block 26,544,944). It held 136.32 USDC and 0.01 WETH at the block, and its own books show the same USDC as bridged out. A search of internal calls since block 11,500,000 found one other caller, 0x901caf77 (0xcc65caf8's proxy). They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). The core and the bridge can be upgraded, by a message the same guardian signs. An upgrade is an update path even then (AGENTS.md, "Signers who replace their own keys"): HIGH. 
+ecrecover and compare show the recovery and the match against the stored key, with no ERC-1271 branch in those lines. setter and currentset show the replacement path. set0 and index show the stored set; keycode shows the key's account has no code at the block. Any contract or user brings the guardian's signature. A token bridge holding users' money relies on this core: 0xedf0f8d6…0c2f names it as wormhole() and calls parseAndVerifyVM in each payout. It held 136.32 USDC and 0.01 WETH at the block, and its own books show the same USDC as bridged out. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). The core and the bridge can be upgraded, by a message the same guardian signs. An upgrade is an update path even then (AGENTS.md, "Signers who replace their own keys"): HIGH. 
 
 ### Checks
 
@@ -195,3 +202,4 @@ ecrecover and compare show the recovery and the match against the stored key, wi
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: INFORMATIONAL to HIGH: "no contract holding money relies on this core" was wrong; a token bridge with users' USDC does (#6055).
+- 2026-12-28: the bridge's WETH is now read; two counts no check showed are dropped (#6034).

@@ -94,6 +94,49 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0x307849b04c1edde559ba9880a592fd3981cb3b10'
+  data: '0xe26f1ca70000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  reverts_with: "Signer address mismatch."
+  says: "an OG mint with a wrong signature passes the flag and the caps and stops at the signature"
+  for: [notes]
+- id: state-1
+  call: '0x307849b04c1edde559ba9880a592fd3981cb3b10'
+  fn: canMint()(bool)
+  is: true
+  says: "the mint flag is on"
+  for: [notes]
+- id: state-2
+  call: '0x307849b04c1edde559ba9880a592fd3981cb3b10'
+  fn: mintedNumberOG()(uint256)
+  is: "1692"
+  says: "1,692 OG passes minted"
+  for: [notes]
+- id: state-3
+  call: '0x307849b04c1edde559ba9880a592fd3981cb3b10'
+  fn: mintedNumberNormal()(uint256)
+  is: "5"
+  says: "5 normal passes minted"
+  for: [notes]
+- id: guard-1
+  source: '0x307849b04c1edde559ba9880a592fd3981cb3b10'
+  file: "contracts/MadPass.sol"
+  lines: [47, 51]
+  has: "uint256 private constant MAX_SUPPLY_TEAM = 0;\n    uint256 private constant MAX_SUPPLY_OG = 3315 - MAX_SUPPLY_TEAM;\n    uint256 private constant MAX_SUPPLY_NORMAL = 4462;\n    uint256 private constant MAX_MINT_USER = 2;\n    uint256 private constant MAX_MINT_OG = 200;"
+  says: "the caps and the limits per account"
+  for: [notes]
+- id: guard-2
+  source: '0x307849b04c1edde559ba9880a592fd3981cb3b10'
+  file: "contracts/MadPass.sol"
+  line: 321
+  has: "canMint = true;"
+  says: "the one place that writes the flag turns it on"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -108,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters need the key's signature and lose the mint; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "1a5311fabd9b7d62403dee3a76a5153e3576016d9c58472e9509bf843e1f8b2f"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block, and the new reading of whether the signed function can still run holds against the source and the state."
+  claims: "90adc557181c7bf9b79ddc49521725200c07adad22196c894de59becd7af82ca"
 related: []
 ---
 
@@ -131,10 +180,12 @@ _checksignature (contracts/MadPass.sol, line 148) recovers a signer on line 164 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2023-12-08, recovering 0x895f…5f03; 1 transactions called the address in the 90 days before the block.
+- The signed function can still run: both signed mints need canMint on, as it is now; startMint, the only function that sets it, turns it on. 1,692 of 3,315 OG passes and 5 of 4,462 normal passes are minted. An account can mint up to its signed limit, at most 200, or 2 normal passes. With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2023-12-08, recovering 0x895f…5f03; 1 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

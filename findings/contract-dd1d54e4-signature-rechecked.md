@@ -2,7 +2,7 @@
 id: contract-dd1d54e4-signature-rechecked
 format: 2
 title: Site is not paid if the fan's session key takes real code before it settles
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: The site has delivered against a signed voucher; real code at the key voids it, and nothing can change the check.
 category: voided-by-migration
@@ -37,13 +37,12 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2a049-5ce3-744a-80ff-e5aa27452d0a, Ergo"
-  date: 2026-12-23
+- who: "skylenet:T-01a29d9b-e3c6-7012-a70e-8d764642a0f5"
+  date: 2026-12-22
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The site settles a voucher that recovers to the fan's session key; the fan cannot sweep or rotate the key while it is valid, and no owner or upgrade can change the check."
-  claims: "af3be2ac143af7e4834a727304586d45690c2224326e6a2dd038fb412fb3c971"
+  verdict: reported
+  pattern: PQ-15
+reviews: []
 related: []
 checks:
 - id: settle-tx
@@ -214,3 +213,4 @@ Channel per (fan, site). The fan opens it with 0xa7136f33 (token permit) or 0x70
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-22: read the decompiled code and the settlement for #4657 and filed.
+- 2026-12-28: skylenet's record of 2026-12-22 on #4548 named this issue before it was filed; added as a source, and skylenet's stamp removed (#5918).

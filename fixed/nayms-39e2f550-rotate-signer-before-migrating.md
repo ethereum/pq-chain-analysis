@@ -174,3 +174,5 @@ The diamond routes onboardViaSignature (0xa6bde90e) to the admin facet 0x389c7a9
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: re-read for issue #6132: checked for a role-enumeration getter on ACLFacet (none; only
+  single-address queries), so the role-holder question still needs a wide log scan. Holds.

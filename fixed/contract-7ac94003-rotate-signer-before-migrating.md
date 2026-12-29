@@ -229,3 +229,4 @@ Unverified code, judged from bytecode and a decompiler's reading. The pool is re
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: setSigner is Balancer-authorizer-gated (check setter-guard, BAL#401 on an unpermitted caller); no account holds the role today, but the admin Safe can grant it, as this card already documents. Holds.

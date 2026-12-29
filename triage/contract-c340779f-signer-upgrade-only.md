@@ -111,6 +111,49 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: "ecrecover returns nothing for an account with real code unless that account's own code vouched earlier in the transaction"
   for: [what, justification]
+- id: usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc340779f373bc6fcb72f3c82fe275464a5beb742"]
+  is: 0
+  says: "the vault holds no USDC at the block"
+  for: [what, notes]
+- id: gov-code
+  code: "0xc4e5bb484f97a99169732931fcc0b5ab503a798d"
+  is: "empty"
+  says: "governance is a plain account with no code"
+  for: [justification, evidence-3, notes]
+- id: forged-short
+  call: "0x7777777777777777777777777777777777777777"
+  data: "0x07a1d61d3333333333333333333333333333333333333333333333333333333333333333000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000bababababababababababababababababababad10000000000000000000000000000000000000000000000000000000001312d0000000000000000000000000000000000000000000000000000000000713fb300000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000041ffbfad8db396a0d81dc2c4afb64ededa22f503b4b72a9fc0d0031b558957380829c2837fcb3b687a5e2e17db3f392c16ada486e26690c210e43f7e6bb28ebbd31b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041a8e7d5e526e4a5fabed5c5c794c5818e803fc861ac934690d34c43d45e9c88a2472bbc83625e5503cdaa1a12ac8a39e6ec06b3b41578d2ba16e3dc9bd6e638f71c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xc340779f373bc6fcb72f3c82fe275464a5beb742":
+      stateDiff:
+        "0xc2575a0e9e593c00f959f8c92f12db2869c3395a3b0502d05e2516446f71f85b": "0x0000000000000000000000001450ca5d8138d3ca7b4263dc3cb60ee02c2e0c45"
+        "0xc2575a0e9e593c00f959f8c92f12db2869c3395a3b0502d05e2516446f71f85c": "0x00000000000000000000000017ec9d48e672a72f7b416682a6673ddae7374064"
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48":
+      stateDiff:
+        "0xbe61234804844e4dd632e6130db1bf212798b1349f439c95445e43eb09e8ef36": "0x0000000000000000000000000000000000000000000000000000000001312d00"
+    "0x7777777777777777777777777777777777777777":
+      code: "0x365f5f375f5f365f5f73c340779f373bc6fcb72f3c82fe275464a5beb7425af1156068576370a0823160e01b5f5273bababababababababababababababababababad160045260205f60245f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485afa5060205ff35b5f5ffd"
+  is: "0x0000000000000000000000000000000000000000000000000000000001312d00"
+  says: "a payment two test keys signed sends the vault's 20 USDC to a stranger"
+  for: [what, evidence-2, justification, notes]
+- id: forged-short-refused
+  call: "0xc340779f373bc6fcb72f3c82fe275464a5beb742"
+  data: "0x07a1d61d3333333333333333333333333333333333333333333333333333333333333333000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000bababababababababababababababababababad10000000000000000000000000000000000000000000000000000000001312d0000000000000000000000000000000000000000000000000000000000713fb300000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000041ffbfad8db396a0d81dc2c4afb64ededa22f503b4b72a9fc0d0031b558957380829c2837fcb3b687a5e2e17db3f392c16ada486e26690c210e43f7e6bb28ebbd31b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041a8e7d5e526e4a5fabed5c5c794c5818e803fc861ac934690d34c43d45e9c88a2472bbc83625e5503cdaa1a12ac8a39e6ec06b3b41578d2ba16e3dc9bd6e638f71c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "0x66cadbb4"
+  says: "with its real signers, the vault refuses the same payment"
+  for: [what, evidence-2, justification, notes]
+- id: limits
+  call: "0xc340779f373bc6fcb72f3c82fe275464a5beb742"
+  fn: "limits(address)(bool,uint256,uint256)"
+  args: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]
+  is: [true, "115792089237316195423570985008687907853269984665640564039457584007913129639935", "115792089237316195423570985008687907853269984665640564039457584007913129639935"]
+  says: "USDC is listed, with both limits at the maximum"
+  for: [what, evidence-2, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -122,7 +165,7 @@ related: []
 
 ## What happens
 
-This vault holds what users deposit and pays out only on the signatures of two of its three signers, checked with ecrecover only. Once two signers' accounts take real code, payouts stop: users can't make a signer vouch, and only an upgrade by the vault's governance would free the funds.
+This vault takes users' deposits and pays out only on two of its three signers' signatures, checked with ecrecover only. Once two of them take real code, payouts stop: users can't make a signer vouch, and only an upgrade by the vault's governance frees the money. It held no USDC at the block.
 
 ## Evidence
 
@@ -145,14 +188,14 @@ A proxy (EIP-1967) of 0xe547ca30e06f7a8c5ea45560dd949cfeeeb1bc71, unverified, re
 - Sourcify and Etherscan for 0xe547ca30e06f7a8c5ea45560dd949cfeeeb1bc71: not verified
 - value at block 26,720,000: 0.00 ETH + 0 priced tokens = $0
 - An abstract run of the whole runtime code, every branch: which functions reach ecrecover, what the recovered address is compared with, and which functions write state without a signature. Between blocks 26,603,413 and 26,688,079 it logged 13 deposits and nine signed payments.
+- Runs: a payment that two test keys signed, stored as two of the signers, leaves the vault; the same payment is refused while the real signers are stored.
 - HIGH, not CRITICAL: the governance is live and its upgrade call passes at the block.
 - 0x0c654db9 sets the first signers and has already run, from the creation transaction; which of the four settings functions changes them later is not established.
+- Upgradeable: yes. The implementation's upgradeToAndCall passes when governance calls it and reverts for anyone else (`upgrade`, `upgrade-other`).
+- Use: 28 USDC transfers up to the block, and as much went out as came in.
 
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
-
-### Questions
-
-- Is the implementation 0xe547ca30e06f7a8c5ea45560dd949cfeeeb1bc71 upgradeable? The tool did not follow its upgrade path (its source is not verified); upgradeable says yes until a person reads it.
-- 2026-12-27: filed for #5740; the same design as the vault skylenet named there.
+- 2026-12-28: filed for #5740, the same design as the vault skylenet named there. The question on the upgrade path is answered by the two upgrade checks (#6034).
+- 2026-12-29: a signed payment was run (batch 23, #6034).

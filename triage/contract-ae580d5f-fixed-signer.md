@@ -87,6 +87,7 @@ checks:
   is: '0x0'
   says: 'the EIP-1967 implementation slot is empty: not a proxy'
   for:
+  - action
   - justification
   - what
 - id: noupgrade
@@ -95,6 +96,7 @@ checks:
   absent: true
   says: the code has no upgradeToAndCall function
   for:
+  - action
   - justification
   - what
 - id: "who-sends"

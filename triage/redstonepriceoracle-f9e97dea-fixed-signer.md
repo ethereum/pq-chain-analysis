@@ -28,21 +28,21 @@ unfixed: third-party
 action: "Point Aqua to an oracle with replaceable signers before three of these five keys move to real code."
 evidence_level: source
 checks:
-- id: actor-1
+- id: supplier-code
   code: '0x1e95a46320ee2ba45777f1ed9f72179199979a0f'
   is: delegation
   target: '0x63c0c19a282a1b52b07dd5a65b58948a07dae32b'
   at: 26438999
-  says: "the account that can make this change is a key with an EIP-7702 delegation, so it still sends transactions itself"
-  for: [justification, action, notes]
-- id: actor-2-threshold
+  says: "the supplier in the withdrawal checks is a key with an EIP-7702 delegation"
+  for: [notes]
+- id: actor-threshold
   call: '0x83fc28e6962e41e38f7854308eff827e3f6b906b'
   fn: getThreshold()(uint256)
   is: '3'
   at: 26438999
   says: "the account that can make this change is a Safe that acts on 3 of its owners' approvals"
   for: [justification, action, notes]
-- id: actor-2-owners
+- id: actor-owners
   call: '0x83fc28e6962e41e38f7854308eff827e3f6b906b'
   fn: getOwners()(address[])
   is: ["0x3f1dc467a002504030c0402e1b544a447be9d1e1", "0x6044eef7179034319e2c8636ea885b37cbfa9aba", "0xb3e1859e64a0001f7812017652f7ca0087398621", "0x861c373ea4e04b1736e2aeadf68cd42fc0af28ee", "0x011c99220db1b61d535e4615710cacf158f9911f"]
@@ -263,8 +263,8 @@ Money behind the signatures: Aqua's comptroller 0x3ba1…95d9 checks a supplier'
 - Ruled out: an ERC-1271 or code-size path for signers: the recovery is a bare ecrecover (SignatureLib line 25) followed by the constant comparison, with no other branch.
 - Ruled out: a signer setter: RedStonePriceOracle has only setPriceId and setPriceExpiryTime as owner functions (lines 62, 72), and the tool reads no proxy slots or upgrade selector.
 - Ruled out: a fixed gas amount: ecrecover is called from Solidity, which forwards all gas.
-- Ruled out: signers already with code: all five signer addresses have no code and nonce 0 at the block.
-- Ruled out: a closed path: updatePrices has no access control and no pause, so the path stays open even though the stored prices read are old.
+- Ruled out: signers with code: all five have none, and nonce 0.
+- Ruled out: a closed path: updatePrices has no access control and no pause, so the path is open though the stored prices are old.
 - The comptroller was found from its NewPriceOracle event at block 19,980,847. Other users of the oracle: none found in its internal calls since block 19,400,000.
 
 ### History
@@ -272,4 +272,5 @@ Money behind the signatures: Aqua's comptroller 0x3ba1…95d9 checks a supplier'
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
-- 2026-12-28: INFORMATIONAL to HIGH: the open question (which comptroller uses it) is answered, and suppliers' deposits sit behind the signatures (#6011).
+- 2026-12-28: INFORMATIONAL to HIGH: its comptroller was found, and suppliers' deposits sit behind the signatures (#6011).
+- 2026-12-29: a check named 0x1e95a463, a supplier, as the one who can make the fix; that is the Safe (batch 23, #6034).

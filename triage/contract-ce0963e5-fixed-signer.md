@@ -30,16 +30,10 @@ checks:
   ref: 'https://github.com/ethereum/pq-chain-analysis/blob/6beb819cd450e54b23c6e3532ff151d4e80eae27/holdings/README.md'
   says: "every token this address ever received, and what it held of each at the block: it never received one"
   for: [notes]
-- id: actor-1
+- id: actor
   code: '0xa3e3d28b681142ab28c1fbf3419387f53d26af3e'
   is: empty
   at: 26700000
-  says: "the account that can make this change is a plain key"
-  for: [justification, action, notes]
-- id: actor-2
-  code: '0x742d35cc6634c0532925a3b844bc454e4438f44e'
-  is: empty
-  at: 26438999
   says: "the account that can make this change is a plain key"
   for: [justification, action, notes]
 - id: path-route-ism
@@ -362,3 +356,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-24: #4301: `code` is now `verified`, with the name and source lines Etherscan gives (casparschwa's #4218 reading).
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
+- 2026-12-29: a check named the sender of a test call as an account that can make the fix; removed (#6034).

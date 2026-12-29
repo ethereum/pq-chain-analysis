@@ -244,3 +244,4 @@ recognize() (src/COWSManagement.sol, lines 268-383) forms a delimited message, r
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: switchCowsManagementKey's CASTL-signed gate re-confirmed live. Holds.
