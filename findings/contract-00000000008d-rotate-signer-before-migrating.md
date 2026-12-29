@@ -2,7 +2,7 @@
 id: contract-00000000008d-rotate-signer-before-migrating
 format: 2
 title: "A vault can't pay out once two of its three signers' accounts have real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Payouts and new signers both need two of three signers; nobody else can pay, replace them or upgrade."
 category: migration-notice
@@ -203,7 +203,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c0e8-cc0e-7663-9f38-8bbf63076e0a, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Quorum slot 2 is 2, three authorized signers have no code, no upgrade or admin exists; pay and signer calls refuse without signatures and pass from a stranger only with quorum zeroed; no ETH held."
+  claims: "61c8901a8726f8527b41169c90950a58a64c93ab0e3b14cc7e64817b84396724"
 related: []
 ---
 
