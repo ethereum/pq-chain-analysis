@@ -2,7 +2,7 @@
 id: contract-12d4f771-rotate-signer-before-migrating
 format: 2
 title: "NeoX bridge users' funds lock if two of four executors take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If two executors take real code, users' releases stop; only the live admin's upgrade prevents a lock."
 category: migration-notice
@@ -353,6 +353,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf16-6f09-7421-9abd-d8b79264237a, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4 executors/threshold 3, admin upgrade, detached flag and signature checks match."
+  claims: "48522b169465932dbc9640c26280f5df4df9d9a51a8bfcb2a34b0fa9dd3f14b3"
 ---
 
 ## What happens

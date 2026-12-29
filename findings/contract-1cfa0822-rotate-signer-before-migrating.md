@@ -2,7 +2,7 @@
 id: contract-1cfa0822-rotate-signer-before-migrating
 format: 2
 title: Takers' payments lock if two of four validator keys take real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: Takers' payments free only on three of four validator signatures, and only those can replace the set.
 category: migration-notice
@@ -428,6 +428,12 @@ reviews:
     check messages signed by four validator keys; three must sign. Each signature is recovered with ECDSA and the
     signer is looked up in the set; there is no ERC-1271 path. A validator whose account takes real code stops counting;
     an EIP-7702 delegation keeps working. INFORMATIONAL PQ-17 (candidate), kept from the old entry. Refuter agree.'
+- who: "skylenet:T-01a2bf16-6f09-7421-9abd-d8b79264237a, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4 signers/quorum 3, no owner/upgrade, immutable transport and set-change checks match."
+  claims: "176b43db4cd936127e9dc4b559c870bb3e639f8cc2867a03f17bb959162470f9"
 related: []
 ---
 

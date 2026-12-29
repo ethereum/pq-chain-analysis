@@ -2,7 +2,7 @@
 id: contract-b5260b62-signer-upgrade-only
 format: 2
 title: "Buyers who paid can't get their token if the sale's one signer takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If the key takes real code, buyers who paid can't get their token; only an upgrade by the live owner prevents it."
 category: migration-notice
@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode checks show claims compare ECDSA recovery against slot 0x163; the only SSTORE to 0x163 is in the initializer (0x152e), which reverts as already initialized"
   claims: "66678165caabf0313cd0ab36be8859b9778c7775ae83cf98449207ac1e928a63"
+- who: "skylenet:T-01a2bf16-6f09-7421-9abd-d8b79264237a, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signer=owner, onlyOwner upgrade, initializer locked and 0 minted checks match."
+  claims: "24f0bfa46913ab5070a630c8ee5502d030c19bb82f6c2b19ed6b2d9dc73303cf"
 related: []
 ---
 
