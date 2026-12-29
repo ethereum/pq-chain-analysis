@@ -342,6 +342,38 @@ checks:
   says: the owner Safe has 4 signers, confirming its 3-of-4 threshold
   for:
   - notes
+- id: rate-full
+  call: "0xbc8b8846884711ce17a41eae9e0fb60b5e7da7c5"
+  from: "0x90f5ffc163f909809f905a2fbff43e4a4a2f43a0"
+  data: "0xf7e83aee000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008d0300000001000007bf00000000000000000000000059973ae98d340ca0577ed92502402e82e987ba2e00000001000000000000000000000000e78fa49be021e533cd8f6e10931b796d89cd80dd00000000000000000000000000000000000000000000000000000000000a77ac0000000000000000000000000000000000000000000000000000000ba43a868000000000000000000000000000000000000000"
+  override:
+    "0x90f5ffc163f909809f905a2fbff43e4a4a2f43a0":
+      code: "0x600160005260206000f3"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with the Mailbox answering that the message is delivered, the fifth module passes a release of its whole capacity, 49,999.94 USDT"
+  for: [what, notes]
+- id: rate-over
+  call: "0xbc8b8846884711ce17a41eae9e0fb60b5e7da7c5"
+  from: "0x90f5ffc163f909809f905a2fbff43e4a4a2f43a0"
+  data: "0xf7e83aee000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008d0300000001000007bf00000000000000000000000059973ae98d340ca0577ed92502402e82e987ba2e00000001000000000000000000000000e78fa49be021e533cd8f6e10931b796d89cd80dd00000000000000000000000000000000000000000000000000000000000a77ac0000000000000000000000000000000000000000000000000000000ba43a868100000000000000000000000000000000000000"
+  override:
+    "0x90f5ffc163f909809f905a2fbff43e4a4a2f43a0":
+      code: "0x600160005260206000f3"
+  reverts_with: "RateLimitExceeded"
+  says: "one unit more is refused"
+  for: [what, notes]
+- id: rate-day
+  call: "0xbc8b8846884711ce17a41eae9e0fb60b5e7da7c5"
+  fn: DURATION()(uint256)
+  is: 86400
+  says: "the capacity refills over one day"
+  for: [what, notes]
+- id: rate-refill
+  call: "0xbc8b8846884711ce17a41eae9e0fb60b5e7da7c5"
+  fn: refillRate()(uint256)
+  is: 578703
+  says: "at 0.578703 USDT a second"
+  for: [notes]
 sources:
 - who: "parithosh:01a25f3a-cd7a"
   date: 2026-12-11
@@ -364,7 +396,7 @@ related: []
 ---
 ## What happens
 
-This Hyperlane warp route holds about 299,583 USDT. Releasing it on a forged domain-1983 transfer needs three ECDSA keys: two of its three validators' signatures on the message, and the trusted relayer's own key to deliver it (the Mailbox checks delivery came from that relayer).
+This Hyperlane warp route holds about 299,583 USDT. A forged domain-1983 transfer needs three ECDSA keys: two of its three validators' signatures and the trusted relayer's key to deliver it. A rate limit lets it take at most 49,999.94 USDT a day, so the whole balance in about five days.
 
 ## Evidence
 
@@ -376,18 +408,15 @@ This Hyperlane warp route holds about 299,583 USDT. Releasing it on a forged dom
 
 ### Mechanism
 
-Mailbox.process records deliveries[_id] with msg.sender (line 225), requires ism.verify (236), then calls handle. Router.handle is onlyMailbox; HypERC20Collateral._transferTo pays the decoded recipient and amount. The route's module 0x32d74949 is an aggregation needing all five of: TrustedRelayerIsm 0x073f3229 (delivery from 0xcad7d3dd, an EOA), the message-id multisig 0x532071c1 (2 of 3 validators: 0x1eab7249, 0x20e3c420, 0x31c79d6a), PausableIsm 0x74615bbd (not paused), BlacklistIsm 0x8889ca7d (message-ID blacklist) and 0xbc8b8846, whose source is not verified. The multisig module's code is unverified; a high-s signature fails inside ECDSA's recovery, so it recovers validator signatures with ECDSA. A forger with two validator keys and the relayer's key signs a checkpoint and delivers it.
+Mailbox.process records deliveries[_id] with msg.sender (line 225), requires ism.verify (236), then calls handle. Router.handle is onlyMailbox; HypERC20Collateral._transferTo pays the decoded recipient and amount. The route's module 0x32d74949 is an aggregation needing all five of: TrustedRelayerIsm 0x073f3229 (delivery from 0xcad7d3dd, an EOA), the message-id multisig 0x532071c1 (2 of 3 validators: 0x1eab7249, 0x20e3c420, 0x31c79d6a), PausableIsm 0x74615bbd (not paused), BlacklistIsm 0x8889ca7d (message-ID blacklist) and 0xbc8b8846, a rate limit whose source is not verified. It limits releases to 49,999.94 USDT, refilling over a day, so the whole balance takes about five days. The multisig module's code is unverified; a high-s signature fails inside ECDSA's recovery, so it recovers validator signatures with ECDSA. A forger with two validator keys and the relayer's key signs a checkpoint and delivers it.
 
 ### Checks
 
 - Read with a dummy domain-1983 message: version 3, origin 1983, sender the enrolled router, recipient the route.
 - eth_getCode at block 26,737,400: 2,882 bytes; implementation 0x74726d5d (HypERC20Collateral, verified); admin 0xad253da5, owned by the route's owner 0x3ea04c1c, a 3-of-4 Safe.
 - value at block 26,737,400: 0.00 ETH + 1 priced token = $299,286.
+- 0xbc8b8846 run with the Mailbox's code replaced to answer delivered: 49,999.94 USDT passes, one unit more reverts with RateLimitExceeded (rate-full, rate-over).
 - Rated MEDIUM: the owner can swap the module once a PQ one exists, but the TrustedRelayerIsm leg also needs the relayer to migrate its own key; fixing it needs both parties, not one operator.
-
-### Questions
-
-- Does 0xbc8b8846 cap what one forged release can take? It answers maxCapacity() 49,999.94 USDT and names this route as recipient(), but its source is not verified, and its verify needs a delivered message, so no call here ran it.
 
 ### History
 
@@ -396,3 +425,4 @@ Mailbox.process records deliveries[_id] with msg.sender (line 225), requires ism
 - 2026-12-12: #1973: second reader re-read the card against the node: corrected the message-id module's implementation (module-impl), made the relayer's key the third forgeable key (relayer-nonce), added mailbox-impl, safe-owners and the liveness bullet; MEDIUM stands.
 - 2026-12-12: #1973: confirmed after an independent reviewer pass (second reader; not the finder).
 - 2026-12-29: #6492: the route was upgraded at block 26,718,179 to 0x74726d5d, with a new Mailbox 0x90f5ffc1 and security module 0x32d74949 (2-of-3 validators, a new relayer, a fifth module with no verified source). Re-read at block 26,737,400; MEDIUM kept; back to candidate with one question.
+- 2026-12-29: #6503: the fifth module is a daily rate limit of 49,999.94 USDT (parithosh's run of its verify); the question is closed. Value stays what the route holds; MEDIUM kept.
