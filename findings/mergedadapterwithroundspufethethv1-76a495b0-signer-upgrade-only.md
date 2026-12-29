@@ -363,7 +363,7 @@ reviews:
   date: 2026-12-29
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: PrimaryProd lines 15-22 hard-code five signers, threshold 2; zero recovery reverts; only ProxyAdmin 0x8223, owned by a 2-of-3 Safe, can upgrade; updates take any sender after 40 s"
+  note: "tools/verify_card.py, another model, from --prepare: PrimaryProd lines 15-22 hard-code five signers, threshold 2; zero recovery reverts; only ProxyAdmin 0x8223, owned by a 2-of-3 Safe, can upgrade; updates are permissionless after 40 s"
   claims: "88db2e5889dfd10fb8a84066d7c50a5999a4a8d1be1dc19cb1d310089471d7b5"
 related: []
 ---

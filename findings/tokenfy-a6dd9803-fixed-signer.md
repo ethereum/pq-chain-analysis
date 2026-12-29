@@ -168,7 +168,7 @@ checks:
   call: "0xa6dd98031551c23bb4a2fbe2c4d524e8f737c6f7"
   fn: treasuryMint()(bool)
   is: true
-  says: "the unclaimed airdrop was already minted to the treasury, which needs claimLive off; setClaimLive has no guard on it"
+  says: "the unclaimed airdrop was already minted to the treasury, which needs claimLive off; setClaimLive does not read treasuryMint"
   for:
   - notes
 sources:
@@ -190,7 +190,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Tokenfy.sol:113 checks the deploy-time signerAddress with no other write or 1271 path; claimLive off but owner (EOA, nonce 37) can reopen, cap has room"
-  claims: "cffae5a9b0cf7c869dc5130f6e135705096ebc920840c0e8b8e894376c603be9"
+  claims: "273ea700e3d0d626807c568baa84333865a1730f000df1dc76bcc134d6141f72"
 related: []
 ---
 

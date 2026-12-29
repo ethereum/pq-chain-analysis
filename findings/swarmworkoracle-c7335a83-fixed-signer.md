@@ -106,7 +106,7 @@ checks:
   file: "src/SwarmRelay.sol"
   lines: [40, 43]
   has: "feed.submitAttestation(attestation, signature);"
-  says: "the relayer's relay function forwards an attestation for whoever calls it, with no caller check"
+  says: "the relay is permissionless: it forwards the attestation it is given, and the attester's signature is what is checked"
   for:
   - what
   - justification
@@ -165,8 +165,8 @@ reviews:
   date: 2026-12-29
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: SwarmFeed.sol:225 sets attester only in the constructor and line 273 requires it; SwarmRelay.relay forwards for any sender; claim (SwarmWorkOracle.sol:163) needs an attested root"
-  claims: "3e2b5de7fefd545761a30963a1b624e3e3d4cf57c2db1221abb16bdcf901bb86"
+  note: "tools/verify_card.py, another model, from --prepare: SwarmFeed.sol:225 sets attester only in the constructor and line 273 requires it; SwarmRelay.relay is permissionless; claim (SwarmWorkOracle.sol:163) needs an attested root"
+  claims: "f042fd5dd9e93028070e8298760b120b3bbf996531b160453043253b1e2cbb33"
 related: []
 ---
 
@@ -184,7 +184,7 @@ SwarmWorkOracle takes submitAttestation only with an ECDSA signature of a signer
 
 ### Mechanism
 
-submitAttestation (src/SwarmFeed.sol, line 262) recovers a signer on line 273 and tests it on line 273 against a signer fixed at deployment (attester() returns 0x5598aa9146215bc13eb26f2c692ad1461fd32982). Neither isValidSignature selector is in the code, so that account is never asked. attester is written on line 225 of src/SwarmFeed.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Attestations reach submitAttestation through the feed's relayer, SwarmRelay (0x9aeb...e20b), whose relay function forwards them for whoever calls it; claim (src/SwarmWorkOracle.sol, line 163) then credits an agent's controller only against a root an accepted attestation carried. Amended text: agents' controllers need the key's signature and get no new credit when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+submitAttestation (src/SwarmFeed.sol, line 262) recovers a signer on line 273 and tests it on line 273 against a signer fixed at deployment (attester() returns 0x5598aa9146215bc13eb26f2c692ad1461fd32982). Neither isValidSignature selector is in the code, so that account is never asked. attester is written on line 225 of src/SwarmFeed.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Attestations reach submitAttestation through the feed's relayer, SwarmRelay (0x9aeb...e20b), which is permissionless: it forwards the attestation it is given, and the attester's signature is what is checked; claim (src/SwarmWorkOracle.sol, line 163) then credits an agent's controller only against a root an accepted attestation carried. Amended text: agents' controllers need the key's signature and get no new credit when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
