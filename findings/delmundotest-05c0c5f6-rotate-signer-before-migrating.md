@@ -2,7 +2,7 @@
 id: delmundotest-05c0c5f6-rotate-signer-before-migrating
 format: 2
 title: "An NFT mint signer that nobody can replace must not take real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "If the key takes real code, buyers lose the signed mint and can't make it vouch; nobody can name another key."
 category: migration-notice
@@ -224,6 +224,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every sentence is backed: ECDSA.recover at DelMundoTest.sol:307, hasRole(MINTER_ROLE) at :353, holder no code/nonce 548, whitelist times read; live state stated as unread in a candidate."
   claims: "9806f8c26d9dc23661179bdabe6e9e032e5d27a7958368554c0b3c5ab9117332"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem recovers the voucher signer with ECDSA and needs MINTER_ROLE; grantRole needs the zero role, which no line grants, and refuses the admin; the test-key redeem mints at the block."
+  claims: "86524aef5ac75c36badbc5ecde4dd582079bfc03edc343288e6d4d4780865345"
 related: []
 ---
 
