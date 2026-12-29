@@ -233,6 +233,49 @@ checks:
   says: the owner can change the oracle
   for:
   - notes
+- id: all-algorithms
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000007d0198fcd316e10a354c7b0aca357c0439dfd4aa"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x5f5f5b80610100146100375763c327deef60e01b5f52806004526020604060245f5f355afa506040511515811b821791506001016002565b505f5260205ff3"
+  is: "0x00000000000000000000000000000000000000000000000000000000000021a0"
+  says: "asked for all 256 algorithm numbers, the oracle has a verifier for four: 5, 7 and 8 (RSA) and 13 (P-256)"
+  for: [evidence-2, what, notes]
+- id: anchors
+  call: "0x7d0198fcd316e10a354c7b0aca357c0439dfd4aa"
+  fn: anchors()(bytes)
+  is: "0x00002b000100000e1000244f660802e06d44b80b8f1d39a95c0b0d7c65d08458e880409bbc683457104237c7f8ec8d00002b000100000e10002497280802683d2d0acb8c9b712a1948b27f741219298d0a450d612c483af444a4c0fb2b16"
+  says: "the oracle's trust anchors are the two DNS root keys, tags 20326 and 38696, both RSA (algorithm 8)"
+  for: [what, notes]
+- id: registrar-owner
+  call: "0x961a030ed67f52ab0589c6e0f41c9b50d16e3e12"
+  fn: owner()(address)
+  is: "0x589198af132aa196866478677535ee2f343a945c"
+  says: "the same Safe owns the base registrar"
+  for: [notes]
+- id: unreserve-run
+  call: "0xe78ec9d71ab25a62821ae2f6473f4f628ed3afc0"
+  data: "0xc6e84a6453728f23ecc4cd81508c26715f88c5fa9a962203516ba94cd1f53ee2573bc490"
+  from: "0x589198af132aa196866478677535ee2f343a945c"
+  is: "0x"
+  says: "the Safe's call that closes one open label goes through"
+  for: [action, justification, notes]
+- id: unreserve-other
+  call: "0xe78ec9d71ab25a62821ae2f6473f4f628ed3afc0"
+  fn: unreserve(bytes32)
+  args: ["0x53728f23ecc4cd81508c26715f88c5fa9a962203516ba94cd1f53ee2573bc490"]
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "anyone else's is refused"
+  for: [action, justification, notes]
+- id: p256-precompile
+  source: "0xb091c4f6fac16edda5ee1e0f4738f80011905878"
+  file: project/contracts/dnssec-oracle/algorithms/P256Precompile.sol
+  line: 26
+  has: "0x100, // EIP-7951 P-256 precompile address"
+  says: "the P-256 verifier asks the precompile at 0x100"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
   date: 2026-12-27
@@ -267,7 +310,7 @@ proveAndClaim (line 104) requires the sunrise to be open (line 108) and the labe
 - owner() at block 26,722,000: 0x589198af132aa196866478677535ee2f343a945c
 - Sourcify for 0xe78ec9d71ab25a62821ae2f6473f4f628ed3afc0: verified, name ASIDNSClaim
 - value at block 26,722,000: 0.00 ETH + 0 priced tokens = $0
-- 314 labels reserved, 31 assigned by the Safe and 1 claimed with a proof (the team's own test name), so 282 stay open to a proof at the block.
+- 314 labels reserved, 31 assigned by the Safe and 1 claimed with a proof, so 282 stay open to a proof at the block.
 - Who can act: the owner is a Safe 1.5.0, two of three owners, which sent the 31 assignments. Run on a fork of block 26,722,000: two owners approve the hash of unreserve(0x53728f23…) and the Safe's execTransaction runs it; claimDomain of that label then reads 0, so proveAndClaim reverts NotReserved. One known operator closes each label and can assign it by hand.
 - The path closes for good at sunriseEnd, an immutable value (about 2027-01-27).
 - The same Safe owns the oracle and the base registrar, so it can also change the oracle (line 61).

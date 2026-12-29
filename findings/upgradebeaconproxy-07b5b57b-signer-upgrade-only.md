@@ -2,7 +2,7 @@
 id: upgradebeaconproxy-07b5b57b-signer-upgrade-only
 format: 2
 title: "Transfers from Celo stay locked if this bridge's one updater key takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Transfers on their way from Celo would be stuck: only the updater's key confirms them, unless governance upgrades."
 category: migration-notice
@@ -301,6 +301,12 @@ reviews:
     under a 3-of-7 Safe, not in recovery) changes it. PQ-17 INFORMATIONAL, unfixed: third-party (relayers submit
     updates). Refuter agreed with no objection; no correction by the reader. This card also carries the address''s
     signature-rechecked row.'
+- who: "skylenet:T-01a2bf91-99cb-70cb-8be2-5f00e3de5956, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Updater ECDSA/initializer/no-setter, beacon/controller/governance 3-of-7 Safe checks, and old-roots (signed roots still pass; card's 'hasn't confirmed yet' excludes them) settle the lock."
+  claims: "a3546dcb52076e9de518881e1abdd69d5f0642f12222ce14d2fa807becad579a"
 related: []
 ---
 

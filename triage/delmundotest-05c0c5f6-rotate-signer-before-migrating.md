@@ -276,3 +276,4 @@ redeem-fn: the whole redeem body; redeem-call: it calls the minting function; ve
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: confirmed (check zero-held) the minter-role holder (0x348f389d) does not itself hold the zero/admin role that guards grantRole; could not identify who does (getRoleMemberCount is absent, so the role is not enumerable, and a wider log scan is out of reach here). Moved from fixed/ to triage/, still a candidate, pending that answer.
