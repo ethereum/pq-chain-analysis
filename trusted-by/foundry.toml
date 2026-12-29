@@ -1,0 +1,10 @@
+[profile.default]
+src='test'
+test='test'
+out='/tmp/hs/h6ba-out'
+cache_path='/tmp/hs/h6ba-cache'
+libs=[]
+solc='/tmp/solcbin/0.8.30'
+optimizer=true
+via_ir=true
+fs_permissions = [{ access = "read-write", path = "./" }]
