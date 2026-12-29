@@ -124,7 +124,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mutable: the sole plain-key admin can add a contract admin that calls execute directly (taken, direct), so the owner's move-out works: MEDIUM holds; `own` backs whose=users (the admin's own account)."
+  claims: "02c354b2500a3192e861ab2a1413ba060d24141e0bed75d4dd672371ec3a0ac3"
 related: [account-1de7fc9c-rotate-signer-before-migrating]
 ---
 

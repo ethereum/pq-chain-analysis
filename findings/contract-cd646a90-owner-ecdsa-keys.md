@@ -124,7 +124,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both #6482 grounds hold: the admin adds any address as admin (`taken`) and an admin may call execute directly (`direct`), so a contract admin works; `own` shows the admin's own money. MEDIUM fits."
+  claims: "334664857665f41a54ba912edf12df26e91801c45ded971aa82a6d9879a30732"
 related: [account-cd646a90-rotate-signer-before-migrating]
 ---
 

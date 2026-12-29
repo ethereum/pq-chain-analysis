@@ -124,7 +124,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mutable: the sole plain-key admin can add a contract admin (taken, direct), so MEDIUM holds whatever the money's owner; `own` names whose, which means the account's own user."
+  claims: "063ba338a8995fdefb45a7b78f1c6875f93815b1136fea41be11bc7d3d70a165"
 related: [account-f28f6d58-rotate-signer-before-migrating]
 ---
 
