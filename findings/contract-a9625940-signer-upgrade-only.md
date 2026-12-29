@@ -2,7 +2,7 @@
 id: contract-a9625940-signer-upgrade-only
 format: 2
 title: 'Buyers'' paid mints stay undelivered if the sale''s signer takes real code'
-status: candidate
+status: confirmed
 severity: HIGH
 justification: 'If the signer takes real code, buyers can''t collect mints they paid for or make it vouch; only an owner''s upgrade helps.'
 category: migration-notice
@@ -239,6 +239,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claim and whitelist compare ecrecover with the slot 0x163 signer; the bytecode writes 0x163 only in the initializer, upgrade is owner-only (same EOA), and all node checks pass"
   claims: "7064265b3920d89b5af748544b50a6534374a5463e54d3fd0be0851013f7b72d"
+- who: "skylenet:T-01a2bf16-75a5-750a-9101-17ab179dd4f3, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode checks (claim-signer, verify-compare, ecrecover, treasury-transfer, init-store, upgrade-auth) back the signed claim; signer=owner plain key can upgrade; treasury approval false; no duplicate."
+  claims: "7db78993f77248802adeb603684c29b4069cd973df48fb980b1b87973b8fd2b0"
 related: []
 ---
 

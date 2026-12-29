@@ -2,7 +2,7 @@
 id: bridgeminter-8c30f306-fixed-signer
 format: 2
 title: "Switch sent to Ethereum is lost if either bridge key takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If either key takes real code, tokens bridged here are never minted, unless the token's owner sets a new minter."
 category: migration-notice
@@ -328,6 +328,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf16-75a5-750a-9101-17ab179dd4f3, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks match: both signatures required (lines 51-52), both keys plain, token owner 2-of-2 Safe can set issuer, no setter/upgrade/ERC-1271."
+  claims: "d8cedb53ebd3a3129822c4336ff19c2d79895247e1e563aec7a5f682cb490201"
 ---
 
 ## What happens

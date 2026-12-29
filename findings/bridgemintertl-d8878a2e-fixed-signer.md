@@ -2,7 +2,7 @@
 id: bridgemintertl-d8878a2e-fixed-signer
 format: 2
 title: "Bridged tokens are never minted if either fixed bridge key takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If either key takes real code, tokens bridged here are never minted, unless this contract's owner sets a new minter."
 category: migration-notice
@@ -173,6 +173,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf16-75a5-750a-9101-17ab179dd4f3, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source lines 96-125 require both approver and notary signatures, constructor writes keys only, owner Safe 2/2 can transfer token ownership after 48h."
+  claims: "10782c3944cbd28b38110b037aef6e31c7f0af2c3bd2d757cc826f979a1de5db"
 ---
 
 ## What happens

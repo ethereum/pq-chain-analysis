@@ -2,7 +2,7 @@
 id: bridgecommittee-0c12c61f-rotate-signer-before-migrating
 format: 2
 title: "Haneul bridge transfers lock if its one committee member takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If the one member takes real code, bridge payouts stop for good, unless that member signs an upgrade first."
 category: migration-notice
@@ -509,6 +509,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf16-75a5-750a-9101-17ab179dd4f3, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks match: stake 10,000 \u2265 thresholds 3,334/450/5,001, member plain/nonce 0, bridge paused with 0.0005 WETH + 1 USDC, upgrade needs 5,001 stake and member can sign it."
+  claims: "3925e1a17d7dd39c7ab3ca7367bd57f92f7befe357229e00ed1086fc31f35b54"
 ---
 
 ## What happens
