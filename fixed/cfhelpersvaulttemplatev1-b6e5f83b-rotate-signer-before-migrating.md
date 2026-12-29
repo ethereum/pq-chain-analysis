@@ -163,3 +163,4 @@ executeTransfer and executeTransaction (CFHelpersVaultTemplatev1.sol) require at
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: same family as cfhelpersvaulttemplatev1-1-ce8635e5; rotateUser is the replacing setter, already documented. Holds.

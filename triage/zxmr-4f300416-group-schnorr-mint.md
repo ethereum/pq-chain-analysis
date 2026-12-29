@@ -109,6 +109,30 @@ checks:
   ok: true
   says: "a batch was authorized and claimed here"
   for: [evidence-3, notes]
+- id: batches
+  logs: "0x4f3004160e6e21239f3e356e817eb215e3366795"
+  topic: "0x6c35ff376d044ecf2d585bce1920699b357342b0beccd379f8c91c98fb862956"
+  from: 26710000
+  to: 26720000
+  count: 8
+  says: "8 batches were authorized in the 10,000 blocks to the block"
+  for: [what, notes]
+- id: claims
+  logs: "0x4f3004160e6e21239f3e356e817eb215e3366795"
+  topic: "0x2a2597539e57253dc14dea6e34b1ce2823972220f53e6ae164d44e73d8f59db4"
+  from: 26710000
+  to: 26720000
+  count: 15
+  says: "15 claims were paid in the 10,000 blocks to the block"
+  for: [what, notes]
+- id: burns
+  logs: "0x4f3004160e6e21239f3e356e817eb215e3366795"
+  topic: "0x00b0d2ee4cf418e2a3491616d355d095ea2e2092a20189beabcc9baf13df5582"
+  from: 26710000
+  to: 26720000
+  count: 6
+  says: "6 burns were logged in the 10,000 blocks to the block"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -147,7 +171,7 @@ claimWithAuthorization calls authorize, which reads the slot's key (the x coordi
 - Sourcify for 0x4f3004160e6e21239f3e356e817eb215e3366795: verified, name ZXMR
 - value at block 26,720,000: 0.00 ETH + 0 priced tokens = $0
 - Forgery run: a test key written into the registry for slot 1,000,000, one leaf for 1,000 zXMR; the call passes, and is refused with SlotUnbound on the real state.
-- In blocks 26,691,966 to 26,720,869 it logged 26 authorized batches, 41 claims and 18 burns. Whether the custody nodes pay Monero for each burn is not shown on chain; nothing here rests on it.
+- In blocks 26,710,000 to 26,720,000 it logged 8 authorized batches, 15 claims and 6 burns. The rating does not rest on whether the custody nodes pay Monero for a burn.
 - The same bridge's earlier token has its own entry (contract-6a704e4c-group-schnorr-mint); this one is a new deployment with the same scheme.
 - No price for Monero on chain, so the supply is stated in tokens only.
 
@@ -155,3 +179,4 @@ claimWithAuthorization calls authorize, which reads the slot's key (the x coordi
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: filed for #5740 from skylenet's lead on that task.
+- 2026-12-28: its use is now read from its logs over a range checks can re-run (#6034).

@@ -661,6 +661,7 @@ def load_finding2(path: Path, head: dict, body: str, patterns: dict[str, dict], 
     f["title"] = title or str(f.get("title") or "")
     f["_copy"] = COPY_MARK in body
     f["_copy_of"] = m[1] if (m := COPY_OF.search(body)) else None
+    f["_evidence_count"] = len(bullets)
     f["patterns"] = [pid] if pid in patterns else []
     f["severity"] = sev if sev in SEVERITY2 else "UNRATED"
     f["contracts"] = [{"address": c["address"]}] if isinstance(c.get("address"), str) else []
@@ -675,7 +676,20 @@ def section_texts(body: str) -> tuple[str, list[tuple[str, str]]]:
 
 def check_copy_follows(f: dict, parent: dict, p: Problems) -> None:
     """A copy card written by tools/copies.py says less than its parent, never more (Anon, 2026-12-08): each of its
-    checks is one of the parent's, the same id and kind, or one the script reads per wallet (COPY_OWN)."""
+    checks is one of the parent's, the same id and kind, or one the script reads per wallet (COPY_OWN).
+    Its judgment follows the parent, and losing a judgment field or Evidence bullet keeps it a candidate."""
+    where = f"{f['_pool']}/{f['id']}"
+    for field in ("action", "impact", "value.whose"):
+        child, original = f, parent
+        for key in field.split("."):
+            child = child.get(key) if isinstance(child, dict) else None
+            original = original.get(key) if isinstance(original, dict) else None
+        if child and child != original:
+            p.add(where, f"{field} differs from its parent {parent['id']}: a copy must keep the parent's judgment or leave it empty")
+        elif original and not child and f.get("status") != "candidate":
+            p.add(where, f"lost its parent's {field}: a copy must stay a candidate")
+    if f.get("_evidence_count", 0) < parent.get("_evidence_count", 0) and f.get("status") != "candidate":
+        p.add(where, "lost its parent's Evidence bullet: a copy must stay a candidate")
     kind = lambda c: next((k for k in CHECK_KINDS if k in c), None)  # noqa: E731
     theirs = {c.get("id"): kind(c) for c in parent.get("checks") or [] if isinstance(c, dict)}
     extra = [str(c.get("id")) for c in f.get("checks") or [] if isinstance(c, dict) and isinstance(c.get("id"), str)
@@ -700,7 +714,7 @@ def cross_check(findings: list[dict], p: Problems) -> None:
             parents = [by_id[r] for r in f.get("related") or [] if r in by_id]
             if len(parents) != 1 or parents[0]["_pool"] != "fixed":
                 p.add(f"fixed/{f['id']}", "a copy card with funds at stake is in fixed/ only once the card it was written from is there")
-        if (parent := by_id.get(f.get("_copy_of") or "")) and parent["id"] in (f.get("related") or []):
+        if parent := by_id.get(f.get("_copy_of") or ""):
             check_copy_follows(f, parent, p)
         for r in f.get("related") or []:
             if r not in by_id:
@@ -845,6 +859,26 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
         ("funds at stake in fixed/ with a reader's `fixed:` note", {"extra": {"fixed/example-fixed.md": read}}, None),
         ("a copy card with funds at stake whose parent is in fixed/",
          {"extra": {"fixed/example-fixed.md": read, "fixed/example-copy.md": copy_of("example-fixed")}}, None),
+        ("#6115: a candidate copy says users while its parent says mixed",
+         {"extra": {"fixed/example-fixed.md": read.replace("  whose: users", "  whose: mixed"),
+                    "triage/example-copy.md": copy_of("example-fixed").replace("status: confirmed", "status: candidate")}},
+         "value.whose differs from its parent"),
+        ("#6034: a stamped copy lost its parent's whose, even with no holdings",
+         {"extra": {"fixed/example-fixed.md": read,
+                    "findings/example-copy.md": copy_of("example-fixed").replace("  whose: users", "  whose: null")
+                    .replace("  usd: 1488582", "  usd: 0")}}, "lost its parent's value.whose"),
+        ("a stamped partial copy drops its related link but keeps the script's History line",
+         {"extra": {"fixed/example-fixed.md": read,
+                    "findings/example-copy.md": copy_of("example-fixed").replace("  whose: users", "  whose: null")
+                    .replace("related: [example-fixed]", "related: []")}}, "lost its parent's value.whose"),
+        ("a copy contradicts its parent's action",
+         {"extra": {"fixed/example-fixed.md": read,
+                    "findings/example-copy.md": copy_of("example-fixed").replace("action: Replace", "action: Keep")}},
+         "action differs from its parent"),
+        ("a copy contradicts its parent's impact",
+         {"extra": {"fixed/example-fixed.md": read,
+                    "findings/example-copy.md": copy_of("example-fixed").replace("impact: funds-locked", "impact: liveness")}},
+         "impact differs from its parent"),
         ("a copy card with funds at stake whose parent is still a finding",
          {"extra": {"findings/example-fixed.md": locked, "fixed/example-copy.md": copy_of("example-fixed")}},
          "only once the card it was written from is there"),
@@ -969,6 +1003,29 @@ def selftest(patterns: dict[str, dict], studies: dict[str, dict]) -> list[str]:
             wrong.append(f"{name}: expected no problem, got {got}")
         if expect is not None and not any(expect in g for g in got):
             wrong.append(f"{name}: expected a problem containing {expect!r}, got {got}")
+
+    # A partial copy may stay a candidate, but a review stamp cannot restore what it lost.
+    full_copy = copy_of("example-fixed")
+    action_line = next(line for line in full_copy.splitlines() if line.startswith("action:"))
+    evidence = full_copy.split("\n## Evidence\n", 1)[1].split("\n## Reviewer notes\n", 1)[0]
+    last_bullet = "\n- " + evidence.rsplit("\n- ", 1)[1]
+    for part, old, new in (("action", action_line, "action:"), ("impact", "impact: funds-locked", "impact:"),
+                           ("value.whose", "  whose: users", "  whose: null"), ("Evidence bullet", last_bullet, "\n")):
+        assert old in full_copy, f"selftest is out of date: copy {part}"
+        for status in ("candidate", "confirmed", "reproduced"):
+            partial = full_copy.replace(old, new).replace("status: confirmed", f"status: {status}")
+            if part == "action":
+                partial = partial.replace(", action]", "]")
+            elif part == "Evidence bullet":
+                partial = partial.replace("evidence-2, ", "").replace(", evidence-2", "").replace("[evidence-2]", "[notes]")
+            if status == "reproduced":
+                partial = partial.replace("\n---\n", "\nrepro:" + rep.split("\nrepro:", 1)[1].split("\n---\n", 1)[0] + "\n---\n")
+            got, _ = run(extra={"fixed/example-fixed.md": read, "findings/example-copy.md": partial})
+            if status == "candidate":
+                if got:
+                    wrong.append(f"a candidate copy missing {part}: {got}")
+            elif not any(f"lost its parent's {part}" in problem for problem in got):
+                wrong.append(f"a {status} copy missing {part} was not refused for the loss: {got}")
 
     # a finding that two studies found or checked keeps both; the later one names the card's pattern
     later = "\n- study: eip-8151-impact\n  who: someone-else\n  date: 2026-11-19\n  by: ai-assisted\n  verdict: confirmed\n  pattern: PQ-2\nreviews:\n"

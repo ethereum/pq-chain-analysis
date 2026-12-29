@@ -355,3 +355,4 @@ exec-fn and allow-fn show the signed entry calls the signature check with the va
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: the mechanical pass's probed caller was the bridge's own address, not the validators contract's owner (a live contract, check v-owner/owner-code) that gates addValidator/removeValidator (checks add-hdr, rem-hdr); properly gated, as this card already documents. Holds.

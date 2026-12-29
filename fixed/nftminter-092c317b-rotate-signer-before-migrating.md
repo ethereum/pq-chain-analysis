@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+action: Approve a new admin key with approveAdmin before any admin or the owner moves its account to real code.
 evidence_level: source
 checks:
 - id: reg-header
@@ -137,6 +138,25 @@ checks:
   says: mintExtension(address,string) is declared
   for:
   - what
+- id: collection-impl
+  storage: '0xea33a18755b93a5b598a01a70685e26c4484da19'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x000000000000000000000000e4e4003afe3765aca8149a82fc064c0b125b9e5a'
+  says: the collection runs the implementation 0xe4e4...9e5a
+  for:
+  - action
+  - justification
+- id: approve
+  source: '0xe4e4003afe3765aca8149a82fc064c0b125b9e5a'
+  file: '@manifoldxyz/libraries-solidity/contracts/access/AdminControlUpgradeable.sol'
+  lines:
+  - 48
+  - 51
+  has: function approveAdmin(address admin) external override onlyOwner {
+  says: the owner adds an admin
+  for:
+  - action
+  - justification
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -191,10 +211,10 @@ reg-header and recover: the signature is recovered with ECDSA.recover. isadmin-r
 
 ### Questions
 
-- Who can call the collection's approveAdmin (its guard) is not read here: the implementation behind the collection was not read.
 - Whether this contract holds the ENS root node is not read here.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: this card's collection (0xea33a187) is the same Eth.id collection the sibling card nftminter-d0d8c258 reads in full; its implementation 0xe4e4003a defines approveAdmin/revokeAdmin as onlyOwner (checks collection-impl, approve), and that owner (0xc80fdc84, nonce 5069) is the live account already named here. The replacing path is gated and reachable; the mechanical pass's probed call (registerENSNameOnChain) is the signed business function, not a setter. Holds.

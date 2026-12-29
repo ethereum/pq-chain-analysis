@@ -37,7 +37,7 @@ checks:
 - id: sig
   bytecode: '0xdd6cdad79d610132d6e1a138017651e127719f9d'
   has: 751cda59db985d1d5c99481b9bdd081d995c9a599a5959
-  says: the claim reverts with 'signature not verified' when the recovered signer does not match
+  says: "the code holds the text 'signature not verified', shifted by two bits"
   for:
   - evidence-1
   - justification
@@ -157,6 +157,56 @@ checks:
   - what
   - justification
   - notes
+- id: owner-nonce
+  nonce: "0x117972bce574ec4df255075affb837dcfa5a7600"
+  is: 69
+  says: "the owner and signer key has sent 69 transactions"
+  for: [justification, action, notes]
+- id: claim-signed
+  call: "0x11c1f963bdc4dcf86ac009adcc3311df0be7684a"
+  data: "0x27324f3200000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041396a0fe2f8f196a4e1178eb81826a40849ba9fa299853533ab97f35716952bd02b565329f3259e2c45ae07f34ca689f1338b2b15cf2caa808fd08ca1a3e1b7a41b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  override:
+    "0x11c1f963bdc4dcf86ac009adcc3311df0be7684a":
+      stateDiff:
+        "0x4e2e8dc11854ba96b89d7baf4f2af7d5c711a6e6fa36daeed62dcc18e2c3ef2c": "0x0000000000000000000000007777777777777777777777777777777777777777"
+        "0x000000000000000000000000000000000000000000000000000000000000015f": "0x0000000000000000000000000000000000000000000000000000000000000005"
+        "0x0000000000000000000000000000000000000000000000000000000000000163": "0x00000000000000000000000068923ee12360bccbc36284e4e38762001a51dacd"
+    "0x66d7345ce9e4ed804bc311e1c491240ab45d122f":
+      code: "0x00"
+  is: "0x"
+  says: "with a buyer recorded and a test key stored as the signer, a claim that key signed goes through"
+  for: [what, evidence-1, justification, notes]
+- id: claim-refused
+  call: "0x11c1f963bdc4dcf86ac009adcc3311df0be7684a"
+  data: "0x27324f3200000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041396a0fe2f8f196a4e1178eb81826a40849ba9fa299853533ab97f35716952bd02b565329f3259e2c45ae07f34ca689f1338b2b15cf2caa808fd08ca1a3e1b7a41b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  override:
+    "0x11c1f963bdc4dcf86ac009adcc3311df0be7684a":
+      stateDiff:
+        "0x4e2e8dc11854ba96b89d7baf4f2af7d5c711a6e6fa36daeed62dcc18e2c3ef2c": "0x0000000000000000000000007777777777777777777777777777777777777777"
+        "0x000000000000000000000000000000000000000000000000000000000000015f": "0x0000000000000000000000000000000000000000000000000000000000000005"
+    "0x66d7345ce9e4ed804bc311e1c491240ab45d122f":
+      code: "0x00"
+  reverts_with: "signature not verified"
+  says: "with the real signer stored, the same claim is refused: signature not verified"
+  for: [what, evidence-1, justification, notes]
+- id: price-paid
+  call: "0x11c1f963bdc4dcf86ac009adcc3311df0be7684a"
+  data: "0xa0712d680000000000000000000000000000000000000000000000000000000000000001"
+  from: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  value: 100000000000000000
+  is: "0x"
+  says: "a mint that pays 0.1 ETH goes through"
+  for: [what, justification, notes]
+- id: price-short
+  call: "0x11c1f963bdc4dcf86ac009adcc3311df0be7684a"
+  data: "0xa0712d680000000000000000000000000000000000000000000000000000000000000001"
+  from: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  value: 99999999999999999
+  reverts_with: "Mint costs 0.1 eth per mint"
+  says: "one wei less is refused"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -209,9 +259,9 @@ Rated HIGH: buyers pay before the signed claim, and the live owner can upgrade. 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
-- Ruled out: a fixed gas amount: the ECDSA recovery forwards all remaining gas to the precompile (bytecode 'gasall').
-- Ruled out: an ERC-1271 path for a signer with real code: the final ERC-1271 selector is absent from the implementation (check 'erc1271').
-- Ruled out: a setter for the signer: the slot is written only by the initializer, which has run; setSigner(address) is absent (check 'nosetter').
+- Ruled out: a fixed gas amount: the ECDSA recovery forwards all remaining gas to the precompile.
+- Ruled out: an ERC-1271 path for a signer with real code: the final ERC-1271 selector is absent from the implementation.
+- Ruled out: a setter for the signer: the slot is written only by the initializer, which has run; setSigner(address) is absent.
 - Ruled out: path closed for good: the owner key is a live EOA that can upgrade, so the claim can be revived; the card states the dormancy instead.
 - Ruled out: copies: the dossier lists none; the implementation 0xdd6c…f9d has its own row and is not judged here.
 
@@ -221,3 +271,5 @@ Rated HIGH: buyers pay before the signed claim, and the live owner can upgrade. 
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH: buyers pay before the signed claim; the owner's upgrade is the update path (the census on #6059).
+- 2026-12-28: the owner's nonce is now read (#6034).
+- 2026-12-29: a signed claim was run (#6034).

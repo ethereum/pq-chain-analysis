@@ -114,6 +114,27 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: "ecrecover returns nothing for an account with real code unless that account's own code vouched earlier in the transaction"
   for: [what, justification]
+- id: eth-verifier
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x1f5bd7674b7486a6db574127ddfda18ff055d737"]
+  is: 0
+  says: "the verifier holds no ETH"
+  for: [notes]
+- id: eth-payout
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x07a355e00eab935ef06ecb229fe5bd7374c9da5d"]
+  is: 0
+  says: "the payout contract holds no ETH"
+  for: [notes]
+- id: eth-escrow
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x2cc027eb8e0bdc04f17cfbd46079f3861cc64426"]
+  is: 0
+  says: "the escrow holds no ETH"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -151,7 +172,7 @@ _verify (line 113) loops over the signatures, calls ecrecover on each, and retur
 - owner() and admin() at block 26,720,000: no answer
 - Sourcify for 0x1f5bd7674b7486a6db574127ddfda18ff055d737: verified, name ThresholdVerifier
 - value at block 26,720,000: 0.00 ETH + 0 priced tokens = $0
-- Nobody has called these contracts since they were created, and they hold nothing at the block; an address that holds nothing is filed like any other.
+- The verifier, the payout contract and the escrow hold no ETH at the block; an address that holds nothing is filed like any other.
 - OctoRoutingAdapter 0xa1797efe61bd63c6b3f6e3f22e53ee3c7180e449 names this verifier too.
 - Three more verifiers run this code with no contract found that trusts them: 0x3d33b938e884f910e663babe668c33716f9b8323, 0xc62c691830ec42111bda68d777823b0f79255bab and 0xf754fe0644c7d3baee20c816455a6afb380ef9c3.
 - Ruled out: the users whose deposits wait in the escrow lose nothing: refund_expired needs no signature.
@@ -160,3 +181,4 @@ _verify (line 113) loops over the signatures, calls ecrecover on each, and retur
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: filed for #5740 from skylenet's lead on that task.
+- 2026-12-28: their ETH is now read; a line on use that no check showed is dropped (#6034).

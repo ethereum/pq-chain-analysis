@@ -4,7 +4,7 @@ format: 2
 title: Snowbridge light client refuses validators whose accounts take real code
 status: candidate
 severity: INFORMATIONAL
-justification: 'If a third of the validators take real code, updates stop and relayers can''t make one vouch; only signed sets rotate.'
+justification: "Once half the validators take code, almost no update passes; relayers can't make one vouch; only signed sets rotate."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -305,6 +305,19 @@ checks:
   - what
   - justification
   - notes
+- id: sample-min
+  call: "0x6ed05baa904df3de117ecfa638d4cb84e1b8a00c"
+  fn: minNumRequiredSignatures()(uint256)
+  is: 17
+  says: "the smallest sample before the additions for the set's size and repeated use"
+  for: [what, justification, notes]
+- id: sample-size
+  source: "0x6ed05baa904df3de117ecfa638d4cb84e1b8a00c"
+  file: src/BeefyClient.sol
+  lines: [466, 470]
+  has: "numRequiredSignatures += Math.log2(validatorSetLen, Math.Rounding.Ceil);"
+  says: "the sample grows with the size of the set"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -353,7 +366,7 @@ related: []
 
 ## What happens
 
-It accepts Polkadot commitments signed with ECDSA by its stored validator set. If a third of them take real code, updates stop, and whoever sends one can't make a validator vouch. Snowbridge's gateway now names another client, and no other reader was found. A 7702 delegation still works.
+It accepts Polkadot commitments signed with ECDSA by its stored validator set. If over a third take real code, updates start to fail; at half, almost none passes. A sender can't make a validator vouch. Snowbridge's gateway now names another client, and no other reader was found.
 
 ## Evidence
 
@@ -383,3 +396,4 @@ submitInitial (src/BeefyClient.sol 250-301) proves proof.account into vset.root 
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: says who reads the client, from a search of its callers (#6055).
+- 2026-12-29: past a third, updates only fail more often.

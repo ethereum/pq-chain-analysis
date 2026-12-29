@@ -355,7 +355,7 @@ Who relies on it, at block 26,700,000 (list: check routes-list). The search is d
 ### Checks
 
 
-- Route check: Routes naming it at the block: hyperc20collateral-20cdc857-multisig-ism-validators; HyperProver 0xec08fb4647f3f50d1162a578d481266687c60fc5. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path. The teams behind the routes are not established here.
+- Route check: Routes naming it at the block: hyperc20collateral-20cdc857-multisig-ism-validators; HyperProver 0xec08fb4647f3f50d1162a578d481266687c60fc5. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path.
 
 ### History
 
@@ -363,3 +363,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). The search is d
 - 2026-12-24: second reading: routes named at block 26,690,000; confirmed.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
+- 2026-12-28: a line on the routes' teams dropped (#6034).

@@ -245,6 +245,65 @@ checks:
   for:
   - notes
   - what
+- id: msig-admins
+  call: "0x716ca912728505438eeb118db014104cc74e6f0d"
+  fn: "getAllAdmins()(address[])"
+  is: ["0x67bfd33a75d8b17e838bebdaf7e646344936dde6", "0xfaa8e0400317d90d3006ddcc49d94d01661492c0", "0xf89d02465310b1574f2d007ff6d5d3788917bef9", "0xa8e6642e1244b8286254e57eee6354b674e13c67"]
+  says: "that contract is a multisig with 4 admins"
+  for: [justification, action, notes]
+- id: msig-required
+  call: "0x716ca912728505438eeb118db014104cc74e6f0d"
+  fn: "numConfirmationsRequired()(uint256)"
+  is: 3
+  says: "three of them must confirm a transaction"
+  for: [justification, action, notes]
+- id: msig-run
+  source: "0x716ca912728505438eeb118db014104cc74e6f0d"
+  file: "MultiSigWallet.sol"
+  lines: [179, 200]
+  has: "(bool success, ) = transaction.to.call{value: transaction.value}(transaction.data);"
+  says: "an admin executes any call once enough admins confirmed it"
+  for: [justification, action, notes]
+- id: msig-admin-1
+  code: "0x67bfd33a75d8b17e838bebdaf7e646344936dde6"
+  is: empty
+  says: "one of its admins is a plain account"
+  for: [notes]
+- id: admin-only-1
+  call: "0xfc383f148f221eb72e17d9a1a2f198ce90f9b46c"
+  data: "0x490065390000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "0x47556579"
+  says: "function 0x49006539 refuses anyone but the admin, with the same error as the code change"
+  for: [notes]
+- id: admin-only-2
+  call: "0xfc383f148f221eb72e17d9a1a2f198ce90f9b46c"
+  data: "0x6c0784b80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "0x47556579"
+  says: "function 0x6c0784b8 refuses anyone but the admin, with the same error as the code change"
+  for: [notes]
+- id: admin-only-3
+  call: "0xfc383f148f221eb72e17d9a1a2f198ce90f9b46c"
+  data: "0x85fda8e50000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "0x47556579"
+  says: "function 0x85fda8e5 refuses anyone but the admin, with the same error as the code change"
+  for: [notes]
+- id: admin-only-4
+  call: "0xfc383f148f221eb72e17d9a1a2f198ce90f9b46c"
+  data: "0xe56690470000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "0x47556579"
+  says: "function 0xe5669047 refuses anyone but the admin, with the same error as the code change"
+  for: [notes]
+- id: usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: balanceOf(address)(uint256)
+  args: ["0xfc383f148f221eb72e17d9a1a2f198ce90f9b46c"]
+  is: 0
+  says: "the proxy holds no USDT"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -290,7 +349,7 @@ Traders deposit margin through this gateway, and it pays them back only in calls
 
 ### Mechanism
 
-The address is a 613-byte proxy: admin in slot 0, implementation in slot 1; its fallback delegate-calls the implementation, and setImplementation (0xd784d426) and setAdmin (0x704b6c02) are open only to the admin. The implementation (0xefe3...f2e4, unverified) has five functions that share one check (offset 0x2d1d): it hashes a per-function constant with the chain id, this address and the payload, applies the Ethereum signed-message prefix, recovers the signer through the precompile with all remaining gas, and reverts with InvalidSignature (0x8baa579f) unless the result equals a constant compiled into the code (0x4c35...a55b). The constant appears only there and in the config getter 0xc323acb6. The selectors behind the check are 0x1c58d9c1, 0x3ae01726, 0x53264eda (which also needs the admin as caller), 0x9b1a2e94 and 0xcd18dde3. Replacing the key needs new implementation code set by the admin. Who loses: traders. 0xbf0169 put in 2,200.83 USDC at block 25,791,804 and got 2,199.83 back at 25,792,175, in finishRemoveMargin, which a relayer sent with the key's signature. The proxy itself holds nothing: deposits sit in vaults it draws on. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH: others' funds would lock for good, and an upgrade by the admin prevents it. Its admin is a contract, 0x716ca912.
+The address is a 613-byte proxy: admin in slot 0, implementation in slot 1; its fallback delegate-calls the implementation, and setImplementation (0xd784d426) and setAdmin (0x704b6c02) are open only to the admin. The implementation (0xefe3...f2e4, unverified) has five functions that share one check (offset 0x2d1d): it hashes a per-function constant with the chain id, this address and the payload, applies the Ethereum signed-message prefix, recovers the signer through the precompile with all remaining gas, and reverts with InvalidSignature (0x8baa579f) unless the result equals a constant compiled into the code (0x4c35...a55b). The constant appears only there and in the config getter 0xc323acb6. The selectors behind the check are 0x1c58d9c1, 0x3ae01726, 0x53264eda (which also needs the admin as caller), 0x9b1a2e94 and 0xcd18dde3. Replacing the key needs new implementation code set by the admin. Who loses: traders. 0xbf0169 put in 2,200.83 USDC at block 25,791,804 and got 2,199.83 back at 25,792,175, in finishRemoveMargin, which a relayer sent with the key's signature. The proxy itself holds nothing: deposits sit in vaults it draws on. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH: others' funds would lock for good, and an upgrade by the admin prevents it. Its admin is a 3-of-4 multisig, 0x716ca912 (MultiSigWallet), which can execute any call.
 
 ### Checks
 
@@ -298,12 +357,14 @@ The address is a 613-byte proxy: admin in slot 0, implementation in slot 1; its 
 - Ruled out: an ERC-1271 path: neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the implementation code.
 - Ruled out: a gas amount fixed in the code: the recovery passes all remaining gas (GAS before STATICCALL), and the replay under the change alone succeeds.
 - Ruled out: a stored, replaceable key: the comparison reads a constant from the code, not storage; no function compares the caller with the signer.
-- Ruled out: an unused address: this proxy is the address users call; a real call to it succeeded in block 26,417,005.
-- Ruled out: admin-only functions (0x49006539, 0x6c0784b8, 0x85fda8e5, 0xe5669047) make external calls without a signature; whether they repeat what the signed functions do was not established, so the card claims no loss beyond the signed functions.
-- Ruled out: the signer key has no code and has sent no transaction at the block; the proxy holds no ETH, USDC or aUSDC at the block.
+- In use: a real call to this proxy succeeded in block 26,417,005.
+- Ruled out: a way out through the four functions that need no signature (0x49006539, 0x6c0784b8, 0x85fda8e5, 0xe5669047): only the admin can call them, and an admin's own choice to pay is no way out for users (the census on #6055).
+- Ruled out: the signer key has no code and has sent no transaction at the block; the proxy holds no ETH, USDC, USDT or aUSDC at the block. The only other token on Etherscan's list is an unasked airdrop that reports made-up balances.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: who acts for the admin contract is now read, and that four unsigned functions are the admin's alone (#6034).
+- 2026-12-29: every token the proxy received was read (batch 23, #6034).

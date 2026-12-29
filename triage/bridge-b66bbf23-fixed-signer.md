@@ -43,7 +43,7 @@ checks:
   args:
   - "0xb10f60b4ea978ca02afbac57fa84907e8439766e"
   is: 6886442073938515999999999988
-  says: "it also holds 6.9 million ZKF"
+  says: "it also holds 6.9 billion ZKF"
   for:
   - what
   - notes
@@ -155,6 +155,12 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: safe-owners
+  call: "0xcd14be1959928bb8c160d11817e2be2129e2f25f"
+  fn: "getOwners()(address[])"
+  is: ["0x4ea1f0f05e7484ee85a97303dc88c2df4288df3e", "0x44fb52eb2bddaf1c8b6d441e0b5dca123a345292", "0x689752c198f0cebe9993ee3e13af0e565c068c25", "0xa57c2b747193fe3f9cc8bea89103b7d76b8a0c70"]
+  says: "the Safe has 4 owners"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -192,3 +198,5 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
+- 2026-12-28: the admin Safe's owners are now read (#6034).
+- 2026-12-29: the ZKF amount in a check corrected from million to billion (batch 23, #6034).

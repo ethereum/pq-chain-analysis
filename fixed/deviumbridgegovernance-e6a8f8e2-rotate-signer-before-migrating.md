@@ -204,3 +204,4 @@ Unverified code, read from the bytecode. execute(address,uint256,bytes,uint256,b
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: setSigners' self-call-only (via signed execute) gate re-confirmed. Holds.
