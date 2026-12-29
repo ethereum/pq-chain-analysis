@@ -1,27 +1,27 @@
 ---
-id: bridgevault-9008343c-committee-signatures
+id: contract-84f1dc63-committee-signatures
 format: 2
-title: "Third Sui bridge vault pays out on committee keys a quantum computer can forge"
-status: candidate
+title: "Third Sui bridge pays its vault on committee keys a quantum computer can forge"
+status: confirmed
 severity: MEDIUM
-justification: "Forged keys of 4 members empty this vault; a bridge upgrade that at least 6 of the 17 members sign fixes it."
+justification: "Forged keys of 4 members release the vault; an upgrade that at least 6 of the 17 members sign fixes it."
 category: quantum-exposure
 pattern: PQ-5
 study:
 as_of: 2026-11-18
 block: 26438999
 contract:
-  address: "0x9008343c8ab905118ee7e9cfbd5d28557966ab3a"
-  name: "BridgeVault"
+  address: "0x84f1dc6301254b46297479b08d3a8277a94b98cd"
+  name:
   project:
   label:
-  code: verified
-  code_url: https://etherscan.io/address/0x9008343c8ab905118ee7e9cfbd5d28557966ab3a#code
-  proxy_of:
+  code: bytecode
+  code_url: https://etherscan.io/address/0x84f1dc6301254b46297479b08d3a8277a94b98cd#code
+  proxy_of: "0x19b48b1113316717b6a3c8d1e5e4a78fa120fa91"
   copies: 1
   family:
-  upgradeable: "no"
-  admin: "0x84f1dc6301254b46297479b08d3a8277a94b98cd"
+  upgradeable: "yes"
+  admin:
 value:
   usd: 0
   whose:
@@ -30,54 +30,57 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Move the committee to post-quantum signatures and upgrade the bridge, which owns this vault, to check them."
+action: "Upgrade the bridge and committee to check a post-quantum signature or proof; new ECDSA keys do not help."
 evidence_level: executed
 checks:
-- id: vault
-  call: "0x84f1dc6301254b46297479b08d3a8277a94b98cd"
-  fn: "vault()(address)"
-  is: "0x9008343c8ab905118ee7e9cfbd5d28557966ab3a"
-  says: "the vault the bridge pays from"
-  for: [what, evidence-1]
-- id: vault-owner
-  call: "0x9008343c8ab905118ee7e9cfbd5d28557966ab3a"
-  fn: "owner()(address)"
-  is: "0x84f1dc6301254b46297479b08d3a8277a94b98cd"
-  says: "the bridge owns the vault, which pays only on the bridge's call"
-  for: [what, evidence-1, notes]
 - id: transfer-verified
   source: "0x59665fea2aaaab35b7afddbb5753770d618f34fa"
   file: "contracts/SuiBridge.sol"
   line: 61
   has: "verifyMessageAndSignatures(message, signatures, BridgeUtils.TOKEN_TRANSFER)"
   says: "transferBridgedTokensWithSignatures runs only after the message's signatures are verified"
-  for: [what, evidence-2]
+  for: [what, evidence-1]
+- id: committee-call
+  source: "0x59665fea2aaaab35b7afddbb5753770d618f34fa"
+  file: "contracts/utils/MessageVerifier.sol"
+  line: 41
+  has: "committee.verifySignatures(signatures, message);"
+  says: "the verification is the committee contract's verifySignatures"
+  for: [what, evidence-1]
 - id: pays-vault
   source: "0x59665fea2aaaab35b7afddbb5753770d618f34fa"
   file: "contracts/SuiBridge.sol"
   line: 260
   has: "vault.transferERC20(tokenAddress, recipientAddress, amount);"
   says: "the verified transfer pays the signed recipient from the vault"
-  for: [what, evidence-2, notes]
-- id: bridge-committee
-  call: "0x84f1dc6301254b46297479b08d3a8277a94b98cd"
-  fn: "committee()(address)"
-  is: "0xf0df5b68ec4d28d67dcefc0e85d57d3bb20ef871"
-  says: "the bridge asks this committee"
-  for: [evidence-2, notes]
+  for: [what, evidence-1]
+- id: guards
+  source: "0x59665fea2aaaab35b7afddbb5753770d618f34fa"
+  file: "contracts/SuiBridge.sol"
+  line: 249
+  has: "private whenNotPaused limitNotExceeded(sendingChainID, tokenID, amount)"
+  says: "the payout also needs the bridge unpaused and the limiter's daily cap"
+  for: [notes]
 - id: committee-impl
   storage: "0xf0df5b68ec4d28d67dcefc0e85d57d3bb20ef871"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
   is: "0x00000000000000000000000063cda4940f5a08786f53103efc8bb86adb625aee"
   says: "the committee is a proxy to the verified BridgeCommittee"
-  for: [evidence-2]
+  for: [notes]
 - id: ecdsa
   source: "0x1757944e10325e8f44e8cff4974dcc3857411b37"
   file: "contracts/BridgeCommittee.sol"
   line: 92
   has: "(signer,,) = ECDSA.tryRecover(BridgeUtils.computeHash(message), v, r, s);"
   says: "each signature is recovered with ECDSA"
-  for: [what, evidence-2, justification]
+  for: [what, evidence-2]
+- id: stake
+  source: "0x1757944e10325e8f44e8cff4974dcc3857411b37"
+  file: "contracts/BridgeCommittee.sol"
+  line: 105
+  has: "require(approvalStake >= requiredStake, \"BridgeCommittee: Insufficient stake amount\");"
+  says: "the recovered members' stake must reach the message type's threshold"
+  for: [what, evidence-2]
 - id: transfer-threshold
   source: "0x59665fea2aaaab35b7afddbb5753770d618f34fa"
   file: "contracts/utils/BridgeUtils.sol"
@@ -99,12 +102,37 @@ checks:
   has: "uint32 public constant UPGRADE_STAKE_REQUIRED = 5001;"
   says: "an upgrade needs more than half of the committee's stake"
   for: [justification, action]
+- id: upgrade-nonce
+  call: "0x84f1dc6301254b46297479b08d3a8277a94b98cd"
+  fn: "nonces(uint8)(uint64)"
+  args: [5]
+  is: 0
+  says: "no signed upgrade of the bridge has run"
+  for: [notes]
+- id: bridge-committee
+  call: "0x84f1dc6301254b46297479b08d3a8277a94b98cd"
+  fn: "committee()(address)"
+  is: "0xf0df5b68ec4d28d67dcefc0e85d57d3bb20ef871"
+  says: "the bridge asks this committee"
+  for: [what, evidence-3, notes]
+- id: vault
+  call: "0x84f1dc6301254b46297479b08d3a8277a94b98cd"
+  fn: "vault()(address)"
+  is: "0x9008343c8ab905118ee7e9cfbd5d28557966ab3a"
+  says: "the vault the bridge pays from"
+  for: [what, notes]
+- id: vault-owner
+  call: "0x9008343c8ab905118ee7e9cfbd5d28557966ab3a"
+  fn: "owner()(address)"
+  is: "0x84f1dc6301254b46297479b08d3a8277a94b98cd"
+  says: "the bridge owns the vault, which pays only on the bridge's call"
+  for: [what, notes]
 - id: unpaused
   call: "0x84f1dc6301254b46297479b08d3a8277a94b98cd"
   fn: "paused()(bool)"
   is: false
   says: "the bridge is not paused at the block"
-  for: [what]
+  for: [notes]
 - id: s01
   call: "0xf0df5b68ec4d28d67dcefc0e85d57d3bb20ef871"
   fn: "committeeStake(address)(uint16)"
@@ -224,31 +252,17 @@ checks:
   is: 328
   says: "a member written at the committee's creation holds 328 stake units"
   for: [justification, notes]
-- id: only-owner
-  source: "0x9008343c8ab905118ee7e9cfbd5d28557966ab3a"
-  file: contracts/BridgeVault.sol
-  lines: [37, 44]
-  has: onlyOwner
-  says: "transferERC20 pays any recipient, and only the owner may call it"
-  for: [what, evidence-1, notes]
 - id: bridge-impl
   storage: "0x84f1dc6301254b46297479b08d3a8277a94b98cd"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
   is: "0x00000000000000000000000019b48b1113316717b6a3c8d1e5e4a78fa120fa91"
-  says: "the bridge, the vault's owner, runs SuiBridge 0x59665fea"
-  for: [evidence-2, notes]
-- id: set-once
-  source: "0x1757944e10325e8f44e8cff4974dcc3857411b37"
-  file: "contracts/BridgeCommittee.sol"
-  lines: [30, 51]
-  has: "committeeStake[committee[i]] = stake[i];"
-  says: "members and their stake are written in initialize, the only place that writes them"
-  for: [what, justification, notes]
+  says: "the bridge runs the implementation 0x19b48b11"
+  for: [what, evidence-1, notes]
 - id: created
   tx: "0x9ab525eb11e3b55bd6ed9e7c03269568cf8feb4355755b1bdbcf30f0f2154ea7"
   ok: true
   says: "the committee was created and initialized with 17 members in this transaction"
-  for: [what, justification, notes]
+  for: [justification, notes]
 - id: same-code-bridge
   call: "0x000000000000000000000000000000000000c0de"
   data: "0x00000000000000000000000019b48b1113316717b6a3c8d1e5e4a78fa120fa910000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001e2900000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001fdb0000000000000000000000000000000000000000000000000000000000000020"
@@ -257,7 +271,7 @@ checks:
       code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
   is: "0x5e136800cc8e155fe8472c98b81997f0607b2a4052e9c87ae83ee3c58821e778"
   says: "the bridge's code, its own address zeroed where it stands in it, hashes to this"
-  for: [what, evidence-2, justification, action, notes]
+  for: [what, evidence-1, justification, action, notes]
 - id: same-twin-bridge
   call: "0x000000000000000000000000000000000000c0de"
   data: "0x00000000000000000000000059665fea2aaaab35b7afddbb5753770d618f34fa0000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001e2900000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000001fdb0000000000000000000000000000000000000000000000000000000000000020"
@@ -266,7 +280,7 @@ checks:
       code: "0x600035803b8060006000843c60205b8036111561002b57806020013563ffffffff82353760400161000e565b5060002060005260206000f3"
   is: "0x5e136800cc8e155fe8472c98b81997f0607b2a4052e9c87ae83ee3c58821e778"
   says: "so does the code of the verified contract the source lines are read at: the same code"
-  for: [what, evidence-2, justification, action, notes]
+  for: [what, evidence-1, justification, action, notes]
 - id: same-code-committee
   call: "0x000000000000000000000000000000000000c0de"
   data: "0x00000000000000000000000063cda4940f5a08786f53103efc8bb86adb625aee00000000000000000000000000000000000000000000000000000000000011bb000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000011e4000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000013940000000000000000000000000000000000000000000000000000000000000020"
@@ -291,7 +305,7 @@ checks:
   args: ["0x9008343c8ab905118ee7e9cfbd5d28557966ab3a"]
   is: 0
   says: "the vault holds no WETH, the form it keeps ETH in"
-  for: [what, evidence-3, notes]
+  for: [what, notes]
 - id: usdc-decimals
   call: "0x01683e3dbc127f4140f9ddf01ab22ba2a798cb5a"
   fn: "tokenSuiDecimalOf(uint64)(uint8)"
@@ -364,6 +378,13 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/4cfcc6e4e3ccbf0499ecdc9a2664bfddad4296e2/reading-6281/members.txt"
   says: "that transaction, decoded: 17 members with 9,703 stake units, and no others; 4 are the fewest for a transfer, 6 for an upgrade"
   for: [what, justification, notes]
+- id: set-once
+  source: "0x1757944e10325e8f44e8cff4974dcc3857411b37"
+  file: "contracts/BridgeCommittee.sol"
+  lines: [30, 51]
+  has: "committeeStake[committee[i]] = stake[i];"
+  says: "members and their stake are written in initialize, the only place that writes them"
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-29
@@ -375,25 +396,26 @@ related: []
 
 ## What happens
 
-This vault keeps what users bridge through a third Sui bridge, nothing at the block, and pays whenever that bridge, its owner, tells it to. The bridge pays transfers from Sui on ECDSA signatures of its own 17-member committee worth 3,334 stake units, at least 4 members, so forged keys empty it.
+This third Sui bridge pays transfers from Sui out of its vault, which is empty but takes ETH deposits. It pays on ECDSA signatures of its own 17-member committee worth 3,334 of 9,703 stake units, at least 4 members. A quantum computer that recovers those keys can release any ETH deposited.
 
 ## Evidence
 
-- The [vault](https://sourcify.dev/#/lookup/0x9008343c8ab905118ee7e9cfbd5d28557966ab3a) transfers tokens to any recipient its owner, the [bridge](https://etherscan.io/address/0x84f1dc6301254b46297479b08d3a8277a94b98cd), names.
-- The [bridge](https://sourcify.dev/#/lookup/0x59665fea2aaaab35b7afddbb5753770d618f34fa) pays from it after the [committee](https://routescan.io/address/0x1757944e10325e8f44e8cff4974dcc3857411b37#code) recovers ECDSA signatures worth 3,334 stake units.
-- The vault holds no [WETH](https://etherscan.io/address/0x9008343c8ab905118ee7e9cfbd5d28557966ab3a). With 1 WETH written to it, an ETH transfer signed by one test key given that stake pays out; with the real committee it is refused.
+- In the [verified source](https://sourcify.dev/#/lookup/0x59665fea2aaaab35b7afddbb5753770d618f34fa) of the same code, a transfer runs only after the committee verifies its signatures, then the vault pays the signed recipient.
+- The [committee](https://routescan.io/address/0x1757944e10325e8f44e8cff4974dcc3857411b37#code) recovers each signature with ECDSA and needs 3,334 stake units.
+- With 1 WETH in the [vault](https://etherscan.io/address/0x9008343c8ab905118ee7e9cfbd5d28557966ab3a), an ETH transfer signed by one test key given that stake pays out at the block; with the real committee it is refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-BridgeVault.transferERC20 and transferETH are onlyOwner (37-64), and owner() is the bridge 0x84f1…98cd, which names this address as vault(). SuiBridge.transferBridgedTokensWithSignatures runs verifyMessageAndSignatures, which calls the committee 0xf0df…f871: each signature is recovered with ECDSA.tryRecover and the member's stake summed against 3,334 units. The vault has no upgrade; the bridge that owns it can be upgraded by member signatures worth 5,001 units. Rated MEDIUM at step 3: the fix is a bridge upgrade that several members sign.
+transferBridgedTokensWithSignatures (SuiBridge.sol 55-103) runs the verifyMessageAndSignatures modifier (61), which calls the committee's verifySignatures (MessageVerifier.sol 41). The committee 0xf0df…f871 recovers each signature with ECDSA.tryRecover, adds the stake of members not blocklisted and requires the type's threshold. The bridge then has its vault 0x9008…ab3a pay the recipient. The bridge runs 0x19b4…fa91, the same code as the verified SuiBridge 0x5966…34fa but for its own address, and the committee likewise. The EIP-1967 admin slot is empty; upgrades are UUPS, authorised only by upgradeWithSignatures (5,001 units), and none has run. Rated MEDIUM at step 3: the fix is an upgrade that several members sign.
 
 ### Checks
 
 - Its deployer made it at blocks 22,266,145 to 22,266,157 with a wrong setting: the config gives USDC and USDT nine Sui decimals, so their transfers revert (`usdc-decimals`, `usdt-decimals`). About half an hour later the same account deployed the restart set, 0x06b9…59ba, with six. Nobody has called this bridge since. The census ruled it in use (#6281): it is initialized, not paused, takes ETH deposits (`deposit`) and releases on the committee's signatures.
 - Members: the creation transaction names 17, with 9,703 units (s01-s17), the same keys and stakes as the restart set's committee. A transfer takes at least 4 of them (3,936 units), an upgrade at least 6 (5,582).
 - Path: the ETH release was run with 1 WETH written to the empty vault, from an unrelated account (`forged-release`); it needs 3,334 units (`forged-short`).
+- Value: the bridge, the committee and the vault hold nothing at the block.
 
 ### History
 
