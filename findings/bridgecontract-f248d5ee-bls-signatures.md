@@ -234,6 +234,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
   claims: "dafd6db75770a3f1bc1858efaa14d71edc871b9c5cbc20463815a4a192774af0"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: withdraw (1453) pays on any stored epoch's BLS12-381 key, and the fork rerun shows one new epoch signed by the latest key stops the owner closing the bridge or setting a key."
+  claims: "cf1f3014a0569b41a1ec894353806194ad617e6a6dc6cf683ae57a7c9e2d9d53"
 related: []
 ---
 
