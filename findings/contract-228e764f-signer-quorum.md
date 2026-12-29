@@ -2,7 +2,7 @@
 id: contract-228e764f-signer-quorum
 format: 2
 title: "KoreBTC's bridge trusts forgeable signatures behind a relayer role"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forger needs a relayer's key too, and the admin can give that role to a post-quantum account by one call."
 category: quantum-exposure
@@ -152,7 +152,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submitPegIn needs the relayer role and two ECDSA signers (same code as the verified twin, checked); the admin can name the relayer, a stranger can't: LOW as a setting that can name an account."
+  claims: "bf273a553beaeac52e65f5f62d603082648d27220a661ad5e81b362aa083b7fa"
 related: []
 ---
 

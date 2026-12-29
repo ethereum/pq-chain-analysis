@@ -2,7 +2,7 @@
 id: contract-2e8ec51f-signer-quorum
 format: 2
 title: "Kore's mint bridge trusts forgeable signatures behind a relayer role"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forger needs a relayer's key too, and the admin can give that role to a post-quantum account by one call."
 category: quantum-exposure
@@ -139,7 +139,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintFromLock needs the relayer role and two ECDSA signers; the admin can grant or revoke the relayer role, a stranger can't: LOW (a setting that names an account); whose=users backed by users-mint."
+  claims: "1e6926da45342abc6f69de4c14e8a5117d1a995da13f196c11e8a4c46a868155"
 related: []
 ---
 
