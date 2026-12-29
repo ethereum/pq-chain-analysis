@@ -19,6 +19,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 36462814
+  whose: users
   basis: held
 activity:
   txs_90d: 10
@@ -257,6 +258,31 @@ checks:
   says: owner 7 has sent no transaction
   for:
   - notes
+- id: from-sibling
+  logs: "0x40f9f920ece7cce223625c088a6c1281ef396cf2"
+  topic: "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"
+  from: 25042510
+  to: 25042510
+  has: "0x354e1b45f31865132ca1c954c5b2ec9aa87c7fa8"
+  says: "0x354e1b45, a sister custody wallet, paid 26,893.12 ETH into this wallet"
+  for: [whose, notes]
+- id: to-payout
+  logs: "0x40f9f920ece7cce223625c088a6c1281ef396cf2"
+  topic: "0x187ae0bfb8619f02a4db1cfef70a54e5722d00d8fcfe6811f1a1f044633ca0a7"
+  from: 26183052
+  to: 26183052
+  has: "0x18e24850fdeceee577da1e08c63b260cff69b962"
+  says: "the wallet sent 12,114 ETH to 0x18e24850, the custodian's payout account"
+  for: [whose, notes]
+- id: payout-busy
+  nonce: "0x18e24850fdeceee577da1e08c63b260cff69b962"
+  min: 11000
+  says: "the payout account has sent more than ten thousand transactions"
+  for: [whose, notes]
+- id: customers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f5c8c4c88d4911a9d3d1bef83825e594ed87901/custody-wallets/README.md"
+  says: "1,239 accounts paid ETH to the payout account and it paid 569; 220 of those had paid in first"
+  for: [whose, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -307,12 +333,9 @@ Unverified, read from the disassembly (offsets are program counters). execute(ui
 - Ruled out: the EIP-8151 effect: the migration notice on this address (custody-wallets-fixed-signers) carries it; this card is the quantum exposure alone.
 - Ruled out: copies: 621 more addresses run this code; this card is this address alone (sixteen executes, 20,205.93 ETH).
 
-### Questions
-
-- Whose money is it: the owners' own, or others' deposits? No read shows it. The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.
+- 2026-12-29: whose set to users by deposit and payout checks (#6493): a custodian's customers' money. CRITICAL stands.
