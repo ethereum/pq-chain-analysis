@@ -124,6 +124,49 @@ checks:
   for:
   - action
   - evidence-2
+- id: owner-nonce
+  nonce: '0x627282925bc2bafc5e58d07adefd02306f3e7ca0'
+  is: 9
+  says: the owner has sent nine transactions
+  for:
+  - notes
+- id: register-tx
+  tx: '0xb1a49305764fa958205c668d4bf4e24be4ec406a77ebba79881671e8e0fd43fe'
+  to: '0x7561deaf4ecf96dc9f0d50b4136046979acdad3e'
+  ok: true
+  says: the owner's registration of the one partner, in block 14,501,030
+  for:
+  - what
+  - justification
+  - notes
+- id: partner-active
+  storage: '0x7561deaf4ecf96dc9f0d50b4136046979acdad3e'
+  slot: '0x227706fbafde6ecaa926042dcd44a1e89cd5fb9c57cb0cdb92e4902342efea81'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: the one registered partner's active flag reads set at the block
+  for:
+  - what
+  - justification
+- id: partner-weight
+  storage: '0x7561deaf4ecf96dc9f0d50b4136046979acdad3e'
+  slot: '0x227706fbafde6ecaa926042dcd44a1e89cd5fb9c57cb0cdb92e4902342efea82'
+  is: '0x0000000000000000000000000000000000000000000000000de0b6b3a7640000'
+  says: its weight is the full 1e18
+  for:
+  - what
+  - justification
+- id: partner-code
+  code: '0x6b984d04761e5ccd16e3ed54a51f1454f950f0e3'
+  is: empty
+  says: the partner's account has no code
+  for:
+  - notes
+- id: partner-nonce
+  nonce: '0x6b984d04761e5ccd16e3ed54a51f1454f950f0e3'
+  is: 0
+  says: and has never sent a transaction
+  for:
+  - notes
 - id: stakeflag
   bytecode: '0x7561deaf4ecf96dc9f0d50b4136046979acdad3e'
   has: 60075460009060ff161515600114610f
@@ -194,10 +237,10 @@ stake (0x2518b8b3) requires the staking flag (slot 7, low byte), then reads the 
 - Ruled out: the partner being credited: the stake record carries no partner address; only the staker's own rate changes.
 - Ruled out: a fixed signer: partners live in storage and the live owner can register a replacement (0xe0fdb1c0), so this is not a constant key.
 - Ruled out: funds locked: the contract held nothing at the block, and claim(uint256[]) pays an NFT's owner with no signature (decompiled lines 68-90).
-
-### Questions
-
-- Which partner addresses are registered and active at block 26,438,999, and what fraction of stakers' rates they currently affect: only this contract's registration and staking logs can show that.
+- Which partners are active: parithosh's reading of #6132 found one partner was ever registered, by the owner's
+  registration transaction in block 14,501,030 (the owner has sent nine transactions in all). Confirmed directly:
+  that transaction, its entry reading active with the full 1e18 weight, and its account having no code and never
+  sending a transaction.
 
 ### History
 
@@ -205,3 +248,6 @@ stake (0x2518b8b3) requires the staking flag (slot 7, low byte), then reads the 
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: re-read for issue #6132: gating confirmed sound; which partners are active needs a wide log scan,
   left open. Holds.
+- 2026-12-29: parithosh's reading on #6132 (21:30): one partner was ever registered and it is still active.
+  Confirmed directly: the registration transaction, the owner's nonce, and the partner's active/weight storage and
+  empty account. Question closed. Holds.
