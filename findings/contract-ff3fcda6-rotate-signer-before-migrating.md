@@ -2,7 +2,7 @@
 id: contract-ff3fcda6-rotate-signer-before-migrating
 format: 2
 title: "LayerZero verifier stops for good if its one signer's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "If its signer takes real code, no application's messages stop: none found needs this verifier."
 category: migration-notice
