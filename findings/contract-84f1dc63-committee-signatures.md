@@ -390,7 +390,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bridge pays its vault on committee ECDSA stake 3,334 (4 of 17); upgrade only via upgradeWithSignatures (5,001 passes, 5,000 refused); forged-release pays out; MEDIUM like the restart set; usd 0."
+  claims: "cd7a990beb14574e50179191e46c236e7bc422d8a86befaf11ebc5b86f9eabea"
 related: []
 ---
 

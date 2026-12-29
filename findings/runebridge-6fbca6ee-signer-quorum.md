@@ -113,7 +113,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: project 'runereum' rests on a line of this contract's own verified source and copies is 1, so no other deployer runs the code; guardians, capped mint and MEDIUM (one-time-signer route) hold."
+  claims: "65779b45583d8a6eeb9ce44dbae2c3c68d9d4a74091f410ca53da3e80c0bec62"
 related: []
 ---
 

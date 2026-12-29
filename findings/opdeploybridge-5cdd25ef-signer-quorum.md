@@ -113,7 +113,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: project 'opdeploy' rests on a line of this contract's own verified source and copies is 1, so no other deployer runs the code; guardians, capped mint and MEDIUM (one-time-signer route) hold."
+  claims: "b969dcf8c34b88fb995505dbe5dc84655fbef6187cdf599c5a8ae2fc5ca0fd95"
 related: []
 ---
 
