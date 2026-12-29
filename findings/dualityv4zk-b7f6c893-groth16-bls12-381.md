@@ -2,7 +2,7 @@
 id: dualityv4zk-b7f6c893-groth16-bls12-381
 format: 2
 title: DualityV4ZK privacy pool pays out on proofs a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "A forged BLS12-381 Groth16 proof withdraws any note; the verifiers are fixed and the owner sets only fees."
 category: classical-exposure
@@ -159,7 +159,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Settled by source and checks: withdraw pays on the proof alone (DualityV4ZK.sol 525, 541 to 545), both verifiers are immutable Groth16 on BLS12-381, and the owner only claims fees."
+  claims: "37b0a3ddbbbe81ef0227520eb996028155dbfb9b372093c79da21199406856ec"
 related:
 - l1tokenvault-f127aef6-groth16-bls12-381
 ---
