@@ -97,7 +97,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The delegate's code holds a 128-address table; table callers 0, 5 and 127 pass the gate on a delegating account and a stranger gets Unauthorized; key 0 has no code; PQ-12 MEDIUM fits."
+  claims: "eba6c8b4add62fef4429abd93b119953b5015a3b62f46565ea86925e2f9ae065"
 related: []
 ---
 
