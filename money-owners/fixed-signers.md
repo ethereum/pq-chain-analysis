@@ -48,8 +48,8 @@ No payer gets its money back on a scale that would show depositors.
 - **Signers can't change.** `getOwners` gives two accounts, both needed. Neither has ever sent a transaction or held money. The code at `0x8ff6ebd1` sets owners only in
   `initialize`, which refuses a second call; it has no function that adds, removes or replaces an owner, or changes how many must sign, and no upgrade function. The
   wallet itself only passes calls to that fixed address.
-- **What it holds came from swapping.** In 46 days it took in 17.4 million USDT and 40.4 million USDC. It collects USDT, sends it to `0x6209890c` and gets the same sum in USDC back
-  within minutes. 8.69 million of the 8.82 million USDC it holds came back like that on 28 December. The remaining USDC came the same way on 24 December.
+- **What it holds came from swapping.** Since it was set up in November 2026 it took in 17.4 million USDT and 40.4 million USDC. It collects USDT, sends it to `0x6209890c` and gets the same sum in USDC back
+  within minutes. 8.69 million of the 8.82 million USDC it holds came back like that on 28 December. The rest is left over from earlier swaps with the same account.
 - **The USDT comes from a payment hub.** `0x49f1f136` sent 8.0 million in 44 payments, about twice a day. Since block 26,300,000 that hub was paid by 740 accounts and paid 1,561 others, and no account
   is on both sides. The next largest payers are another multisig, `0x316f7785` (2.4 million), and `0xf6112e49` (2.0 million in 71 payments).
 - **It pays out in round sums** of 6 to 8 million USDC to `0x3348bfe6`, `0xf756353c` and `0xaec8ad08`, which few others pay.
