@@ -1,0 +1,26 @@
+Creation of the committee 0xf0df5b68ec4d28d67dcefc0e85d57d3bb20ef871, transaction 0x9ab525eb11e3b55bd6ed9e7c03269568cf8feb4355755b1bdbcf30f0f2154ea7, block 22,266,145.
+Constructor of the proxy: implementation 0x63cda4940f5a08786f53103efc8bb86adb625aee, then initialize(address[],uint16[],uint16), decoded from the transaction input:
+
+ 1  0x11a596f574eb3f3a65994ddba6bdcce29b6d4923  409
+ 2  0x4357672d65ea125e91c4b651fed929d7100b69de  300
+ 3  0xc324103041624df259ee0750ebc8775c95a20114  384
+ 4  0x51d1a20ff9ef689bd1a1072e7a63e0d8d6e6152a  1000
+ 5  0x7bc8b35ddb0a7fcc86120807fa92ca4ac17a63f3  936
+ 6  0xe0e8591cead59c941ef665c51d94826fdbe929a6  390
+ 7  0xa2dfae69d4e970c968d7b4d511feef95821c4271  279
+ 8  0xbbf210f219deeb109630b8177cca2a40967e6bda  392
+ 9  0x4bf149a0eddd6027d32395472f768dd8ad63ee28  1000
+10  0x616b2cd60a1ace2edbf91855798d0246e24408e4  933
+11  0x7be1258f76e219e8732ec08779e36bad16876a75  371
+12  0xadb10a0633975323a826adbd7f95cd318040e156  713
+13  0xa0d57b9524246af94bbeae579c532674681f81aa  353
+14  0x56f57cbb652552fb1807edf02d91015f5115e2e5  500
+15  0xc03032f50fc20fdaaddba1acf7aceb03f01eed43  1000
+16  0x5958ca9b079709b12c7baef282be2349f6ebce27  415
+17  0xd74e0da18b9a89b8d82465a0583a395008186a59  328
+
+17 members, 17 different, 9703 stake units; third argument (minimum stake required) 9000.
+Fewest members for 3,334 units: 4 (3936 units). For 5,001 units: 6 (5582 units).
+Same members and stakes as the restart set (reading-6276/members.txt): True.
+
+Read by parithosh:01a25a43-beea on 2026-12-29.
