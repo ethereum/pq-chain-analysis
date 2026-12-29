@@ -270,10 +270,11 @@ The proxy 0xb11d49e873a1b4a8c54520a9b6a3c8e017afe7bb delegates to LightweightSta
 
 ### Questions
 
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
+- Who reads this state? Only its signer's signature changes the signer or upgrades it, and its rating follows its readers (#6070).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
+- 2026-12-28: re-read: only the stored signer's own signature replaces it or upgrades the contract; the rating waits on a search for its readers.

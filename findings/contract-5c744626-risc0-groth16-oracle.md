@@ -3,8 +3,8 @@ id: contract-5c744626-risc0-groth16-oracle
 format: 2
 title: A main-chain state oracle accepts quantum-forgeable RISC Zero Groth16 proofs
 status: confirmed
-severity: MEDIUM
-justification: Forged proofs could settle unpaid withdrawals; with no users yet, the fix is a new deployment users move to.
+severity: CRITICAL
+justification: "Forged proofs settle withdrawals that Bitcoin never paid; nobody can change the verifier or the payment contract."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy the oracle and its payment contracts again with a post-quantum (hash-based) proof verifier before users hold BTCY.
+action: "Take no deposits here; deploy the oracle and its payment contracts again with a hash-based proof verifier."
 evidence_level: bytecode
 checks:
 - id: verifier
@@ -248,6 +248,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: payments-adapter, payments-asks-inclusion and payments-settles show 0xd8650559 settling withdrawals on the oracle's answer; btcy-supply shows no users yet"
   claims: "a731bbee4df16f22b9370e3742f3f7ec95fc8d1b01f12b9b68abad7939eeabba"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: 34 checks pass; the oracle's verifier is a fixed RISC Zero Groth16 BN254 verifier, and the payment contract fixes the adapter that reads that state."
+  claims: "b558d187bf1fece1bebe74c369e7da3484f0e597c5cd691d12ae5f00082c995e"
 related: []
 ---
 
@@ -272,12 +278,13 @@ The oracle (unverified) is updated with selector 0xba053fe6 by anyone with a val
 - Value: the oracle holds nothing; BTCY has no supply at the block; 0xd8650559 and 0xd9c6ad47 have had only their deployer's configuration calls, so no payment was ever proven (Etherscan, XATU).
 - Who may update: anyone with a valid proof. All updates so far came from 0xf66458bb.
 - Can the verifier be replaced: no. Its address is a constant, each update checks its code hash, the oracle has no setter or owner. The payment contract fixes the adapter; its custody policy and callback registry are set once ("custody policy fixed", "callback registry fixed").
-- Rating (step 3): the verification cannot change, but no user holds BTCY or has a pending withdrawal, so a new deployment that users move to fixes it: MEDIUM, not CRITICAL.
+- Rated CRITICAL (step 3; the owner's census session, 2026-12-26): a contract that can still take in or release value is rated as if it does. No user holds BTCY yet, but the oracle is live and the payment contract still settles on its answer.
 - Read from the disassembly (unverified): the call order in 0x9d15e4d3 and the request fields (owner, withdrawal id, token). What settleWithdrawal does inside the custody policy past closing the withdrawal is not established.
 - Project: not established. Strings SATOSHIFI_* and "satfi-m1-conf" are leads, not a team's name.
 
 ### History
 
-- 2026-12-10: checked by casparschwa (#1217): the readers 0xd8650559 and 0xd9c6ad47 settle BTCY withdrawals and record reserve backing on the adapter's answer; rated MEDIUM (step 3: no users yet, a new deployment users move to). Confirmed.
+- 2026-12-10: checked by casparschwa (#1217): the readers 0xd8650559 and 0xd9c6ad47 settle BTCY withdrawals and record reserve backing on the adapter's answer; rated MEDIUM. Confirmed.
 - 2026-12-10: checked by casparschwa (#1048): anyone with a valid proof may update, and the verifier cannot be replaced; what its readers release stayed open. Stayed a candidate.
 - 2026-12-09: created at block 26,479,481 (task #465: deployed after the study's snapshot). Filed as a candidate.
+- 2026-12-26: MEDIUM to CRITICAL (the owner's census session, 2026-12-26): rated by design, not by what it holds.

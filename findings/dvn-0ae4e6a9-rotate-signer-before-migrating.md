@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0x0ae4e6a9a8b01ee22c6a49af22b674a4e033a23d'
   name: DVN
-  project: layerzero
+  project: abracadabra
   code: verified
   code_url: https://etherscan.io/address/0x0ae4e6a9a8b01ee22c6a49af22b674a4e033a23d#code
   copies: 1
@@ -27,11 +27,6 @@ unfixed: third-party
 action: "Swap each signer key through execute with setSigner before that signer's account takes real code."
 evidence_level: source
 checks:
-- id: layerzero-dvn
-  ref: https://github.com/LayerZero-Labs/LayerZero-v2/blob/9c741e7f9790639537b1710a203bcdfd73b0b9ac/packages/layerzero-v2/evm/messagelib/contracts/uln/dvn/DVN.sol
-  says: LayerZero publishes the DVN contract this address runs
-  for:
-  - project
 - id: ecdsa
   source: '0x0ae4e6a9a8b01ee22c6a49af22b674a4e033a23d'
   file: contracts/uln/dvn/MultiSig.sol
@@ -187,6 +182,10 @@ checks:
   has: "if (!_verified(_config.requiredDVNs[i], _headerHash, _payloadHash, _config.confirmations)) {"
   says: "a message counts as verified only when every required verifier has attested"
   for: [what, justification, evidence-2, notes]
+- id: operator
+  ref: "https://github.com/Abracadabra-money/abracadabra-oft-v2/blob/fcb4f5ab756818aa866e53d828d2948546f63d5f/test/AbraOFTForkTests.t.sol#L151"
+  says: "Abracadabra's own repository names this verifier as that of MIM, its coin"
+  for: [project]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -215,6 +214,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-run at the block: quorum 1/1 ECDSA signer, SPELL requires it, 2-of-3 delegate can switch, no ERC-1271 or upgrade path."
   claims: "c2db1ed3f71a2c3bdbc48f03d4c112acab9fbf9c841e572eae692fa89c75238b"
+- who: "skylenet:T-01a2c0a8-65f7-7314-8d57-15d26b84741b, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Abracadabra is named by its own repo at a full commit (MIM_DVN_ETH is this address); History line added and only project, its check and History differ from main."
+  claims: "bbbc5b1123f3faa47aedeafb4bcf8405be1f787dd5e35772e42b20d4065edf8d"
 related: []
 ---
 
@@ -250,3 +255,4 @@ MultiSig.verifySignatures (line 81) requires quorum*65 bytes (line 82), recovers
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, which their owners can switch (#6053).
 - 2026-12-28: names who can switch the example application.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code.

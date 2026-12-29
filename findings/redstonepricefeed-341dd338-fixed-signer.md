@@ -27,6 +27,10 @@ unfixed: third-party
 action: Deploy a new feed with new signer addresses if a signer's account is to take real code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: name
   source: '0x341dd338611e5ad3f15d35cb803636851a0022e4'
   file: node_modules/@gearbox-protocol/oracles-v3/contracts/oracles/updatable/RedstonePriceFeed.sol
@@ -297,6 +301,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "3037b47d9e1e8ffcec2cac6262c75acae4e0488762095d70c323331296d1ddc1"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the five signers are constructor immutables (imm, ctor) and idx reverts for any other recovered address; no setter exists, updatePrice has no pause, readers record sets the rating"
+  claims: "607cc3d957eefccec838320cc97e47294c29e31d4c1223d57e25902f2b72c996"
 related: []
 ---
 
@@ -316,6 +326,7 @@ imm and ctor: signers are immutables set in the constructor. rec and use: the si
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): a few direct callers until January 2025, such as 0x599f585d. The feed keeps its last price, and its updates had already stopped, so a key's move changes nothing for a reader. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 20 addresses run this code.
 - Ruled out: ts: the timestamp of the last stored update reads as shown; the card says nothing about whether updates still arrive.
 
@@ -324,3 +335,4 @@ imm and ctor: signers are immutables set in the constructor. rec and use: the si
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

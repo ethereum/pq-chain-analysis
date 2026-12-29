@@ -28,6 +28,10 @@ action: Replace this source in the checked price oracle before the account of Co
   code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: imm
   source: '0xf4ca93c70a00032856e6d942be2eb1cea54b4aa5'
   file: TrustedSignerPriceOracle.sol
@@ -228,6 +232,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Refuter disagreed on the action's wording only; corrected"
   claims: "deaa6a13cde5d6dd58a20d50c23004e9db55dde49b8d27ef856828e62ea531ef"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: _postPrice requires the recovered signer to equal the immutable trustedPriceSigner (lines 88-106, 55); no setter or proxy; the path is open and the checked oracle skips this source"
+  claims: "677a89b4884d5648c3a108f5674ec58bb7898db7ac0854337d193afb5b50db0e"
 related: []
 ---
 
@@ -251,6 +261,7 @@ State: open. A new price needs only a fresh message of the signer; there is no p
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): Gyroscope's CheckedPriceOracle 0x2a18f596; it skips a stale source and has another. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path: only the recovered address is compared.
 - Ruled out: a setter or upgrade for the key: trustedPriceSigner is immutable; not a proxy.
@@ -262,3 +273,4 @@ State: open. A new price needs only a fresh message of the signer; there is no p
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

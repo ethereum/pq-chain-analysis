@@ -27,6 +27,24 @@ action: Point the Mailbox default and the routes' modules to a new module before
   to real code.
 evidence_level: bytecode
 checks:
+- id: third-route
+  call: "0xb76535cdbc796f9181023bc911dc19ecfeed4362"
+  fn: "interchainSecurityModule()(address)"
+  is: "0x92eb68bb9d96caac30243c5a0fceb8a243472ce4"
+  at: 26700000
+  says: "the third token route names its own module 0x92eb68bb"
+  for: [notes]
+- id: test-recipient
+  call: "0xc462b90fbe05c2d9fd290bb51387ded72d65de88"
+  fn: "lastSender()(bytes32)"
+  is: "0x00000000000000000000000053cec83f8a1a819be828b39a2713caa493fd1d50"
+  at: 26700000
+  says: "0xc462b90f stores the last message it got, as a TestRecipient does"
+  for: [notes]
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [notes]
 - id: vt
   call: '0x568bd0c465260d2c8ce20151590a8a6397a2b6d0'
   fn: validatorsAndThreshold(bytes)(address[],uint8)
@@ -298,39 +316,14 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-19
-reviews:
-- who: r-568bd0c4, the row's refuter
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: refuted
-  note: 'disagree: what-2: the weETH and ezETH routes do not stall: their modules are 1-of-2 with a TrustedRelayerIsm
-    of live key 0xc8bc853c, which delivers with no signature; only route 0xc462b90f and default-module recipients
-    stall; evidence-3: cite route 0xc462b90f (which names this module alone) instead of the weETH route, which has
-    the trusted-relayer alternative (the card was edited after this answer)'
-- who: reader-60, the reader who settled the row (also its author)
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'moved: moved: as 0x06606faf, the code shows a fixed validator (0xc50eae56) embedded in the clone, which
-    is fixed-signer (PQ-17), not the row''s signed-shortcut-lost. INFORMATIONAL, impact liveness, unfixed third-party.
-    The refuter showed the weETH and ezETH routes keep a second module that takes their trusted relayer''s deliveries
-    (both second modules name 0xc8bc853c, a live account), so only the route 0xc462b90f that names this module alone
-    and the Mailbox default stall; the draft was corrected to say that, and nothing held is stranded. The owner''s
-    R3 of 2026-12-25 leaves the notice INFORMATIONAL: nothing locks for good, and the owner''s setting revives delivery.'
-- who: "reader-60"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the clone fixes its one validator in code; the route that names it alone and the Mailbox default stall on it; the weETH and ezETH routes keep a second module, and nothing held is stranded"
-  claims: "37633bc1800c4c61bb2b4e1c4c8f53bd7b21b81aaa2683c39bae0c5cbd7baed8"
-- who: "skylenet:T-01a2acae-43ea-7059-92f3-8db447154a84, GLM"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the clone fixes its one validator in code; the route that names it alone and the Mailbox default stall on it; the weETH and ezETH routes keep a second module, and nothing held is stranded"
-  claims: "37633bc1800c4c61bb2b4e1c4c8f53bd7b21b81aaa2683c39bae0c5cbd7baed8"
 related: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: all 3 token routes keep a second module taking the live relayer's deliveries; the one route relying on it alone is a TestRecipient holding nothing; relayer sends: third-party."
+  claims: "bcb290df140320f25a741ba8250952ef5f71fe80859e6cdde2afacd2ac293b54"
 ---
 
 ## What happens
@@ -349,16 +342,18 @@ This Hyperlane module passes a message only with an ECDSA signature of its one v
 
 A 214-byte meta-proxy: it delegatecalls 0xd24741df (unverified) with its metadata, one validator 0xc50eae56 and threshold 1, which validatorsAndThreshold returns. verify recovers the signature by a staticcall to precompile 1 with all gas. Mailbox 0x7f57973d (implementation 0x497e1ad8, verified): process takes the recipient's module or the default, checks no sender, and reverts the delivery if verify fails, so a refused message stays deliverable once the module is replaced. At the block the Mailbox default is this module; the route 0xc462b90f names it alone; the weETH route 0x492d866e and the ezETH route 0x464b14e8 reach it through aggregation modules that want one of two sub-modules, the second of each taking deliveries from the trusted relayer 0xc8bc853c (a live account, 67 transactions), so those two routes keep a delivery path that needs no validator signature. Owner 0xc8bc853c holds the Mailbox and routes, and its setDefaultIsm and setInterchainSecurityModule calls succeed. Amended EIP-8151: a relayer sends, the recipient loses, only the validator's real code could vouch: third-party. No function replaces the validator. Both token routes hold none of their collateral and no ETH, so nothing held is stranded: INFORMATIONAL by the owner's R3 rows (no funds lost or locked for good; a live owner's setting restores delivery).
 
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 4 reach this module. Three are token routes (0x464b14e8 for ezETH, 0x492d866e for weETH, 0xb76535cd for 0xec53bf91), and each can still pass a message through its other module, which takes its relayer's deliveries. The fourth, 0xc462b90f, relies on it alone and is no token route: it only stores the last message (a TestRecipient). So no token route relies on it alone, and the card stays INFORMATIONAL (the census on #6118).
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 path: the implementation's bytecode has no isValidSignature selector 0x1626ba7e.
 - Ruled out: a setter for the validator: the set is read from the clone's own bytecode and the clone answers no owner().
 - Ruled out: a validator that already has code: 0xc50eae56 has no code at the block (nonce 2).
 - Ruled out: a fixed gas amount: the staticcall to precompile 1 forwards all remaining gas (GAS before STATICCALL), so nothing breaks with nobody migrating.
-- Ruled out: funds stranded on Ethereum: the weETH route holds 0 weETH and the ezETH route 0 ezETH; both and 0xc462b90f hold no ETH. Holdings of 0xc462b90f in other tokens were not listed.
+- Ruled out: funds stranded on Ethereum: the weETH route holds 0 weETH and the ezETH route 0 ezETH; both and 0xc462b90f hold no ETH.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-25: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: #6071: the contracts that rely on it were searched, and what each is was read; none is a token route that relies on it alone.

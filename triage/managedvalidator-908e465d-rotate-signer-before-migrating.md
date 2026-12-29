@@ -327,10 +327,11 @@ isValidSignatures (BaseManagedValidator.sol lines 96-115) needs total - (total-1
 
 ### Questions
 
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
+- Who reads this validator? Its set is empty, so every check fails today, and its rating follows its readers (#6070).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: re-read: only the directory validators' signatures install a set; the rating waits on a search for its readers.

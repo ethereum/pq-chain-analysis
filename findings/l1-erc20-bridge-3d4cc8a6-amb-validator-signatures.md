@@ -215,6 +215,209 @@ checks:
   for:
   - action
   - justification
+- id: project-sdk
+  ref: "https://github.com/hop-protocol/hop/blob/1f73eace40330d191a82050f3675da13a60d60ac/packages/sdk/src/addresses/mainnet.ts#L715"
+  says: "Hop's SDK lists this address as an l1Bridge"
+  for:
+  - project
+- id: gov-admin
+  call: "0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7"
+  fn: "admin()(address)"
+  is: "0x1ec078551a5ac8f0f51fac57ffc48ea7d9a86e9d"
+  says: "the governance timelock is administered by the Safe 0x1ec07855"
+  for:
+  - justification
+  - action
+  - notes
+- id: gov-delay
+  call: "0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7"
+  fn: "delay()(uint256)"
+  is: 86400
+  says: "the timelock delays each action by one day"
+  for:
+  - justification
+  - notes
+- id: gov-queue-line
+  source: "0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7"
+  file: "Timelock.sol"
+  line: 245
+  has: 'require(msg.sender == admin, "Timelock::queueTransaction: Call must come from admin.");'
+  says: "only the admin queues a governance action"
+  for:
+  - justification
+  - notes
+- id: gov-execute-line
+  source: "0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7"
+  file: "Timelock.sol"
+  line: 265
+  has: 'require(msg.sender == admin, "Timelock::executeTransaction: Call must come from admin.");'
+  says: "and only the admin executes it once the delay has passed"
+  for:
+  - justification
+  - notes
+- id: gov-threshold
+  call: "0x1ec078551a5ac8f0f51fac57ffc48ea7d9a86e9d"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "the admin Safe needs 2 signatures"
+  for:
+  - justification
+  - notes
+- id: gov-owners
+  call: "0x1ec078551a5ac8f0f51fac57ffc48ea7d9a86e9d"
+  fn: "getOwners()(address[])"
+  is: ["0x9f8d2dafe9978268ac7c67966b366d6d55e97f07", "0x404c2184a4027b0092c5877bc4599099cd63e62d", "0xeb34e93f90fa76c865112f4596eab65d6f0d2f62"]
+  says: "of 3 owners"
+  for:
+  - justification
+  - notes
+- id: gov-owner-1-key
+  code: "0x9f8d2dafe9978268ac7c67966b366d6d55e97f07"
+  is: empty
+  says: "a Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - notes
+- id: gov-owner-1-live
+  nonce: "0x9f8d2dafe9978268ac7c67966b366d6d55e97f07"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - notes
+- id: gov-owner-2-key
+  code: "0x404c2184a4027b0092c5877bc4599099cd63e62d"
+  is: empty
+  says: "a Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - notes
+- id: gov-owner-2-live
+  nonce: "0x404c2184a4027b0092c5877bc4599099cd63e62d"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - notes
+- id: gov-owner-3-key
+  code: "0xeb34e93f90fa76c865112f4596eab65d6f0d2f62"
+  is: empty
+  says: "a Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - notes
+- id: gov-owner-3-live
+  nonce: "0xeb34e93f90fa76c865112f4596eab65d6f0d2f62"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - notes
+- id: owed-10
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "chainBalance(uint256)(uint256)"
+  args: [10]
+  is: "2459480113685444591303931"
+  says: "the bridge still owes 2,459,480 DAI to users on Optimism"
+  for: [whose, notes]
+- id: owed-42161
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "chainBalance(uint256)(uint256)"
+  args: [42161]
+  is: "4433215123972513558254493"
+  says: "the bridge still owes 4,433,215 DAI to users on Arbitrum One"
+  for: [whose, notes]
+- id: owed-137
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "chainBalance(uint256)(uint256)"
+  args: [137]
+  is: "72925910645702118041505"
+  says: "the bridge still owes 72,926 DAI to users on Polygon"
+  for: [whose, notes]
+- id: bonder-1-credit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getCredit(address)(uint256)"
+  args: ["0x10720f58cf4a22fa540ff10430fd967d2ef102de"]
+  is: "5819344452732127699623535"
+  says: "bonder 1 has put in or been credited this much in all"
+  for: [whose, notes]
+- id: bonder-1-debit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getDebitAndAdditionalDebit(address)(uint256)"
+  args: ["0x10720f58cf4a22fa540ff10430fd967d2ef102de"]
+  is: "5819344450601139071296002"
+  says: "and all but 0.002 DAI is lent out or withdrawn"
+  for: [whose, notes]
+- id: bonder-2-credit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getCredit(address)(uint256)"
+  args: ["0x9298dfd8a0384da62643c2e98f437e820029e75e"]
+  is: "15115205118508607849083588"
+  says: "bonder 2 has put in or been credited this much in all"
+  for: [whose, notes]
+- id: bonder-2-debit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getDebitAndAdditionalDebit(address)(uint256)"
+  args: ["0x9298dfd8a0384da62643c2e98f437e820029e75e"]
+  is: "15115205118508607849083588"
+  says: "and all of it is lent out or withdrawn, so none of the balance is its own"
+  for: [whose, notes]
+- id: bonder-3-credit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getCredit(address)(uint256)"
+  args: ["0xa6a688f107851131f0e1dce493ebbebfaf99203e"]
+  is: "7088484656424384731104869"
+  says: "bonder 3 has put in or been credited this much in all"
+  for: [whose, notes]
+- id: bonder-3-debit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getDebitAndAdditionalDebit(address)(uint256)"
+  args: ["0xa6a688f107851131f0e1dce493ebbebfaf99203e"]
+  is: "7088484656424384731104869"
+  says: "and all of it is lent out or withdrawn, so none of the balance is its own"
+  for: [whose, notes]
+- id: bonder-4-credit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getCredit(address)(uint256)"
+  args: ["0x10b6cbdfe187c04d63f179b87067c49e7a1e91af"]
+  is: "12405821792709957329614212"
+  says: "bonder 4 has put in or been credited this much in all"
+  for: [whose, notes]
+- id: bonder-4-debit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getDebitAndAdditionalDebit(address)(uint256)"
+  args: ["0x10b6cbdfe187c04d63f179b87067c49e7a1e91af"]
+  is: "12405821792709957329614212"
+  says: "and all of it is lent out or withdrawn, so none of the balance is its own"
+  for: [whose, notes]
+- id: bonder-5-credit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getCredit(address)(uint256)"
+  args: ["0x2a6303e6b99d451df3566068ebb110708335658f"]
+  is: "12463781349299508963292"
+  says: "bonder 5 has put in or been credited this much in all"
+  for: [whose, notes]
+- id: bonder-5-debit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getDebitAndAdditionalDebit(address)(uint256)"
+  args: ["0x2a6303e6b99d451df3566068ebb110708335658f"]
+  is: "12463781349299508963292"
+  says: "and all of it is lent out or withdrawn, so none of the balance is its own"
+  for: [whose, notes]
+- id: bonder-6-credit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getCredit(address)(uint256)"
+  args: ["0x305933e09871d4043b5036e09af794facb3f6170"]
+  is: "44303318247832370457789299"
+  says: "bonder 6 has put in or been credited this much in all"
+  for: [whose, notes]
+- id: bonder-6-debit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getDebitAndAdditionalDebit(address)(uint256)"
+  args: ["0x305933e09871d4043b5036e09af794facb3f6170"]
+  is: "44303318247832370457789299"
+  says: "and all of it is lent out or withdrawn, so none of the balance is its own"
+  for: [whose, notes]
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99"
   date: 2026-12-14
@@ -227,6 +430,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/workspace/repo/.amp/in/orb-backup/lean_reader.py {folder} deepseek-v4.1-flash: The card establishes that Hop's L1_ERC20_Bridge confirms Gnosis transfer roots only through an XDaiMessengerWrapper that trusts the Gnosis AMB, whose ForeignAMB requires 4 validator signatures; forging that quorum fakes a root and can release up to chainBalance[100]. This matches PQ-5: a committee of signers attests a cross-chain fact, and governance can replace the wrapper, so the stated MEDIUM fix path is consistent."
   claims: "48371069b5331e18c1f73104bf7d88b076d17afa2051eda1b0feea8f435ffcd9"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: confirmTransferRoot (L1_Bridge.sol:217-230) trusts the Gnosis wrapper, which trusts the AMB's 4-of-n ecrecover (Message.sol:123); chainBalance[100] caps it; Hashi is not mandatory"
+  claims: "3c0a19e8a003feef3ae8e7a0e9bef8e6f2605a58563ac82f3c04341970620907"
 related:
 - eternalstorageproxy-4c36d291-validator-signatures
 ---
@@ -252,18 +461,18 @@ chainBalance[100] rises when a user sends to Gnosis (L1_Bridge.sol 139) and fall
 ### Checks
 
 
-- eth_getCode at block 26,590,000: 19,373 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,590,000: no answer
-- the AMB's implementation slot 0x8 at block 26,590,000 holds ForeignAMB 0x098f51bd; requiredSignatures() answers 4 and validatorContract() is 0xed84a648
-- chainBalance(100) at block 26,590,000: 79016968384015977703680 (79,016.97 DAI), against a DAI balance of 293358672823333197570331
-- Sourcify/Blockscout/Routescan for 0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1: verified, name L1_ERC20_Bridge
-- value at block 26,590,000: 0.10 ETH + 1 priced token = $293,332
-- value.usd is the bridge's whole DAI balance, by basis held; the part a forged Gnosis root can reach is chainBalance[100], read above.
+- code at block 26,590,000: 19,373 bytes; no proxy slot, DELEGATECALL or upgrade selector; owner() and admin() give no answer
+- the AMB's implementation slot 0x8 holds ForeignAMB 0x098f51bd; requiredSignatures() answers 4 and validatorContract() is 0xed84a648
+- chainBalance(100): 79,016.97 DAI, against a balance of 293,358.67 DAI
+- verified source, name L1_ERC20_Bridge
+- value: 0.10 ETH + 1 priced token = $293,332
+- value.usd is the bridge's whole DAI balance (basis held); a forged Gnosis root reaches only chainBalance[100].
 - Rated MEDIUM like the AMB's card: the fix is a post-quantum messenger governance points the Gnosis wrapper at, and none exists today.
+- Who can act: governance 0x22e3f828, a Compound Timelock with a one-day delay; only its admin, the Safe 0x1ec07855 (2 of 3 live owners with no code), queues and executes. Hop's SDK lists this address as l1Bridge.
+- Whose money: bonders stake here too, but all they put in is lent out or withdrawn, and users on other chains are owed more than the bridge holds.
 
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-14: checked and moved to findings by skylenet's agent (DeepSeek): re-read the wrapper's sender checks, the unbonded-root path, chainBalance[100] and the AMB's threshold at block 26,590,000.
+- 2026-12-29: step-7 checks on the governance timelock and its admin Safe, and the SDK project ref, added for #6423. The claims changed, so back to candidate until a reader checks them.

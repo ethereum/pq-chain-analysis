@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0x554833698ae0fb22ecc90b01222903fd62ca4b47'
   name: DVN
-  project: layerzero
+  project: mantle
   code: verified
   code_url: https://etherscan.io/address/0x554833698ae0fb22ecc90b01222903fd62ca4b47#code
   copies: 1
@@ -27,11 +27,6 @@ unfixed: third-party
 action: "Swap each signer key through execute with setSigner before that signer's account takes real code."
 evidence_level: source
 checks:
-- id: layerzero-dvn
-  ref: https://github.com/LayerZero-Labs/LayerZero-v2/blob/9c741e7f9790639537b1710a203bcdfd73b0b9ac/packages/layerzero-v2/evm/messagelib/contracts/uln/dvn/DVN.sol
-  says: LayerZero publishes the DVN contract this address runs
-  for:
-  - project
 - id: ecdsa
   source: '0x554833698ae0fb22ecc90b01222903fd62ca4b47'
   file: contracts/uln/dvn/MultiSig.sol
@@ -206,6 +201,10 @@ checks:
   has: "if (!_verified(_config.requiredDVNs[i], _headerHash, _payloadHash, _config.confirmations)) {"
   says: "a message counts as verified only when every required verifier has attested"
   for: [what, justification, evidence-2, notes]
+- id: operator
+  ref: "https://github.com/mantlenetworkio/mantle-token-contracts/blob/7f9426121bd4edd94a87ac53b55ec4681fc0bb1d/scripts/foundry/oft.config.mainnet.toml#L73"
+  says: "Mantle's own repository names this verifier as Mantle's"
+  for: [project]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -235,6 +234,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-run at the block: quorum 2/2 ECDSA signers, MockCOOK requires it, plain-key delegate can switch, no ERC-1271 or upgrade path."
   claims: "319b7d4d918428655ef0cf88db5a418faa6114ab79ed44ba9ff267af675a9f96"
+- who: "skylenet:T-01a2c0a8-65f7-7314-8d57-15d26b84741b, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mantle is named by its own repo at a full commit (the second dvns_addr is this verifier); History line added and only project, its check and History differ from main."
+  claims: "f4ba914f5881272e86a252a4b4ab353814f768f67d5680c1e0e028cd95cfda40"
 related: []
 ---
 
@@ -270,3 +275,4 @@ MultiSig.verifySignatures (line 93) requires quorum*65 bytes (line 94), recovers
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, which their owners can switch (#6053).
 - 2026-12-28: names who can switch the example application.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code.

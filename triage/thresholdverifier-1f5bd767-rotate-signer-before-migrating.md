@@ -135,6 +135,36 @@ checks:
   is: 0
   says: "the escrow holds no ETH"
   for: [notes]
+- id: no-owner
+  selector: "0x1f5bd7674b7486a6db574127ddfda18ff055d737"
+  fn: "owner()"
+  absent: true
+  says: "the contract has no owner"
+  for: [notes, evidence-2]
+- id: not-a-proxy
+  storage: "0x1f5bd7674b7486a6db574127ddfda18ff055d737"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [notes, evidence-2]
+- id: no-upgrade-to
+  selector: "0x1f5bd7674b7486a6db574127ddfda18ff055d737"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [notes, evidence-2]
+- id: no-upgrade-call
+  selector: "0x1f5bd7674b7486a6db574127ddfda18ff055d737"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "nor an upgradeToAndCall function"
+  for: [notes, evidence-2]
+- id: no-delegatecall
+  bytecode: "0x1f5bd7674b7486a6db574127ddfda18ff055d737"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [notes, evidence-2]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -182,3 +212,4 @@ _verify (line 113) loops over the signatures, calls ecrecover on each, and retur
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: filed for #5740 from skylenet's lead on that task.
 - 2026-12-28: their ETH is now read; a line on use that no check showed is dropped (#6034).
+- 2026-12-29: checks added that it has no owner, no proxy and no upgrade (batch 28, #6034).

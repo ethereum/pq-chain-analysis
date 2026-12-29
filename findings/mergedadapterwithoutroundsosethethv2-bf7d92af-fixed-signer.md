@@ -2,7 +2,7 @@
 id: mergedadapterwithoutroundsosethethv2-bf7d92af-fixed-signer
 format: 2
 title: RedStone osETH/ETH feed's five signer keys are fixed in its code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Once four of five signers have real code, updates stop and readers can''t make them vouch; nothing replaces them.'
 category: migration-notice
@@ -27,6 +27,10 @@ unfixed: third-party
 action: Deploy a new adapter with signer keys that stay plain accounts, and move this feed's readers to it.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: list
   source: '0xbf7d92afdf01c8370e0b164338fdef105a7c8dbb'
   file: '@redstone-finance/on-chain-relayer/contracts/price-feeds/data-services/MergedPriceFeedAdapterWithoutRoundsPrimaryProd.sol'
@@ -171,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: four of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and nothing replaces them"
   claims: "f4bb98ad2020a0589dc4137bc2c642ae3e69f533490322585c0112eb0ee96782"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block; the readers record answers the closed question, and the signed path stays as the card says."
+  claims: "00d7a411292a784dabbc8817d39cb1875c24d9eef8343b1804fcbc0fcd099153"
 related: []
 ---
 
@@ -190,18 +200,17 @@ updateDataFeedsValues (RedstoneAdapterBase line 93) first requires msg.sender to
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): the osETH price feed 0x66ac817f until block 22,723,861; that feed was upgraded to another source then. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 path for signers with code: the recovered address only goes through getAuthorisedSignerIndex (RedstoneConsumerBase line 224).
 - Ruled out: a fixed gas amount: SignatureLib calls the ecrecover builtin, which forwards all gas.
 - Ruled out: an upgrade or setter: the tool found no proxy slots, no DELEGATECALL and no upgrade selector; the signer list is pure code.
 - Ruled out: signers already with code: all five have empty code at the block.
 
-### Questions
-
-- Does any contract still read this feed? Its only update is from January 2024, and finding readers needs logs or traces.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: the question about its readers is answered by that search and closed (#6131).

@@ -2,7 +2,7 @@
 id: pricefeedsadapterangleethv2-5beefefe-signer-upgrade-only
 format: 2
 title: C3M price feed stops updating once its data signers move to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Once three of five signers have real code, updates stop and readers can''t make them vouch; only an upgrade helps.'
 category: migration-notice
@@ -29,6 +29,10 @@ unfixed: third-party
 action: Upgrade the adapter to replace a data-signer key before that signer moves its account to real code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: ecrecover
   source: '0x564d81b839573761b38ceeb4c0142d1222c588b5'
   file: contracts/__C0/@redstone-finance/evm-connector/contracts/libs/SignatureLib.sol
@@ -217,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: three of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
   claims: "97e404fbdaf62a085c5c96aa59aee5489483b35095a6813db83a14fb592e4a45"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block; the readers record answers the closed question, and the signed path stays as the card says."
+  claims: "1bd525fe65a0691dcd25b6f922a251d95bdff5f538d0a2aedfb99155c73ceb7d"
 related: []
 ---
 
@@ -237,6 +247,7 @@ updateDataFeedsValues (RedstoneAdapterBase.sol lines 66-77) is the only path tha
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): the price feed 0xe8482324. The feed keeps its last price, and its updates had already stopped, so a key's move changes nothing for a reader. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for signers with real code: getAuthorisedSignerIndex compares the recovered address with constants only (lines 34-45).
 - Ruled out: a fixed gas budget for the recovery: SignatureLib calls ecrecover in Solidity, which forwards all gas (line 25).
@@ -244,12 +255,10 @@ updateDataFeedsValues (RedstoneAdapterBase.sol lines 66-77) is the only path tha
 - Ruled out: signers that already hold code: all five data-signer addresses hold no code at block 26,438,999.
 - Ruled out: an unused implementation: this address is the proxy that holds the feed's state and its last update.
 
-### Questions
-
-- Who holds the five data-signer keys, and which contracts read this C3M price?
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: the question about its readers is answered by that search and closed (#6131).
