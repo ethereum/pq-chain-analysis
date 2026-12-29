@@ -2,9 +2,9 @@
 id: blackisbeautiful-b8ec99b0-fixed-signer
 format: 2
 title: BlackIsBeautiful mint signer is fixed; do not move its key to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
-justification: 'If the key takes real code, allowlisted buyers lose the signed mint and can''t make it vouch; nothing replaces it.'
+justification: 'If the key takes real code, ambassadors lose their signed mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -123,6 +123,72 @@ checks:
   - what
   - justification
   - notes
+- id: ambassador-sig
+  source: "0xb8ec99b004b8b7701df6db4f2dc7899505af9d09"
+  file: "BlackIsBeautiful.sol"
+  lines: [205, 207]
+  has: "require(isAllowlisted(msg.sender, signature), \"Address not allowlisted\");"
+  says: "ambassadorMintNFT always needs the signer's signature, and asks no sale window"
+  for:
+  - what
+  - justification
+  - notes
+- id: ambassador-sends
+  source: "0xb8ec99b004b8b7701df6db4f2dc7899505af9d09"
+  file: "BlackIsBeautiful.sol"
+  line: 214
+  has: "_mint(msg.sender, s + i);"
+  says: "ambassadorMintNFT mints to its sender: ambassadors send it with the signature"
+  for:
+  - what
+  - justification
+- id: ambassador-setter
+  source: "0xb8ec99b004b8b7701df6db4f2dc7899505af9d09"
+  file: "BlackIsBeautiful.sol"
+  line: 370
+  has: "function setEnableAmbassadorSale(bool _enableAmbassadorSale) public onlyOwner {"
+  says: "only the owner turns the ambassador sale back on"
+  for:
+  - what
+  - notes
+- id: end-setter
+  source: "0xb8ec99b004b8b7701df6db4f2dc7899505af9d09"
+  file: "BlackIsBeautiful.sol"
+  line: 382
+  has: "function setSaleEndTimestamp(uint256 _timestamp) public onlyOwner {"
+  says: "the owner can move the allowlist sale's end"
+  for:
+  - what
+  - notes
+- id: owner
+  call: "0xb8ec99b004b8b7701df6db4f2dc7899505af9d09"
+  fn: "owner()(address)"
+  is: "0xb2c7c59fb26932a673993a85d0fa66c6298f8f01"
+  says: "the owner is 0xb2c7...8f01"
+  for:
+  - what
+  - notes
+- id: owner-code
+  code: "0xb2c7c59fb26932a673993a85d0fa66c6298f8f01"
+  is: empty
+  says: "the owner has no code"
+  for:
+  - what
+  - notes
+- id: owner-nonce
+  nonce: "0xb2c7c59fb26932a673993a85d0fa66c6298f8f01"
+  min: 1
+  says: "the owner has sent transactions, so its key can still reopen the sales"
+  for:
+  - what
+  - notes
+- id: supply-room
+  call: "0xb8ec99b004b8b7701df6db4f2dc7899505af9d09"
+  fn: "totalSupply()(uint256)"
+  is: 1
+  says: "one token is minted of a max supply of 1,000 with 99 reserved: the cap leaves room"
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -152,12 +218,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Constant ALLOWLIST_SIGNER (BlackIsBeautiful.sol:58) is compared to the raw ecrecover result (:122) with no ERC-1271 path; the signer is code-free and the dormant state is stated and checked."
   claims: "dbd853ef7afdd25fb1d1c9cee7b0365a5e76b8faef0530322f14beea58e35670"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BlackIsBeautiful.sol:58 makes ALLOWLIST_SIGNER a constant; ambassadorMintNFT (205-207) always checks it with no window; the owner, a plain key with transactions, can reopen it"
+  claims: "1ead2f4aa15d23fc90525c10f80cf1a703ce1815bb481cd4963dfa559c6f9648"
 related: []
 ---
 
 ## What happens
 
-The allowlist mint needs an ECDSA signature from one fixed signer. If its account takes real code, allowlisted buyers are refused and can't make it vouch; nothing replaces it. Signed minting is off and the sale ended in August 2022; the owner can reopen it.
+Ambassador mints always need an ECDSA signature from one fixed signer; allowlist mints need it only in signature mode, which the owner can switch to Merkle proofs. If the signer's account takes real code, ambassadors are refused and can't make it vouch. Both sales are off; the owner can reopen them.
 
 ## Evidence
 
@@ -167,7 +239,7 @@ The allowlist mint needs an ECDSA signature from one fixed signer. If its accoun
 
 ### Mechanism
 
-isAllowlisted (BlackIsBeautiful.sol 119-123) recovers the signature with raw ecrecover and compares it to the constant ALLOWLIST_SIGNER (line 58); there is no ERC-1271 path and no setter. It gates allowlistMintNFT only when signatureMode is on (line 180) and ambassadorMintNFT (line 207). The owner can set signatureMode false (setSignatureMode, line 374) and use Merkle proofs, and airdropToAmbassador (line 269) gives ambassadors tokens directly. Amended text: allowlisted buyers need the key's signature and lose the signed mint when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+isAllowlisted (BlackIsBeautiful.sol 119-123) recovers the signature with raw ecrecover and compares it to the constant ALLOWLIST_SIGNER (line 58); there is no ERC-1271 path and no setter. It gates allowlistMintNFT only when signatureMode is on (line 180) and ambassadorMintNFT (line 207). The owner can set signatureMode false (setSignatureMode, line 374) and use Merkle proofs, and airdropToAmbassador (line 269) gives ambassadors tokens directly. The ambassador sale has no time window (lines 205-207), and the owner, a plain key, reopens it with setEnableAmbassadorSale (line 370); the allowlist sale's end moves with setSaleEndTimestamp (line 382). Amended text: ambassadors need the key's signature and lose the signed mint when it is refused, and the owner's airdrop is the owner's act, not theirs; the key's holder doesn't lose, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
@@ -182,3 +254,4 @@ isAllowlisted (BlackIsBeautiful.sol 119-123) recovers the signature with raw ecr
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: #6034: a check reads what it holds.
+- 2026-12-29: confirmed with the ambassador mint as the path nothing replaces: the owner can move the allowlist to Merkle proofs; the owner key and the supply cap read (#6335).

@@ -2,7 +2,7 @@
 id: contract-657772bc-fixed-signer
 format: 2
 title: Signed quotes stop working if the fixed quote signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the quote signer takes real code, takers lose the quote and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -83,6 +83,27 @@ checks:
   is: "0x"
   says: "any account can call 0x1b7e747c, with no argument and no signature"
   for: [notes]
+- id: not-paused
+  call: "0x657772bca06fce84295531a33ed9dc761b2b8f63"
+  fn: "paused()(bool)"
+  is: false
+  says: "the contract is not paused at the block"
+  for: [notes]
+- id: signer-nonce
+  nonce: "0xd7bb87916b9820430d807585d79514bc37567bff"
+  is: 3
+  says: "the quote signer has sent 3 transactions"
+  for: [notes]
+- id: owner-code
+  code: "0x7f4a8ff98b2b2996dc96d95a358ecf9f7473b397"
+  is: empty
+  says: "the owner has no code"
+  for: [notes]
+- id: owner-nonce
+  nonce: "0x7f4a8ff98b2b2996dc96d95a358ecf9f7473b397"
+  is: 34
+  says: "the owner has sent 34 transactions"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -111,6 +132,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode compares the ecrecover result with constant 0xd7bb\u20267bff, which quoteSigner() returns; there is no isValidSignature, the signer has no code and the contract holds 0 ETH."
   claims: "a943f8ab9019fece6898e81cb77ae07421e658fb7f1144b01e70898cb30a146a"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bytecode compares the full-gas ecrecover result with the PUSH32 constant quoteSigner() returns; no 1271 selector; quote requires the named taker as sender; not paused"
+  claims: "fd775bb8d7189c5420bbcd6aac169525f10c32b8f9443399a52291923f9abfd1"
 related: []
 ---
 
@@ -142,3 +169,4 @@ Unverified code. The signed function calls the ecrecover precompile with all gas
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: the open question is answered: both selectors read, and the contract was never called (#6055).
+- 2026-12-29: confirmed; the pause flag and the signer's and owner's accounts read at the block (#6335).

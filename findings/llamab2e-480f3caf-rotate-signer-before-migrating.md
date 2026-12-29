@@ -2,7 +2,7 @@
 id: llamab2e-480f3caf-rotate-signer-before-migrating
 format: 2
 title: "LlamaB2E: no more signed burns once its signer's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Burning a token here needs the signer's signature, and nobody can replace the signer; users keep their tokens."
 category: migration-notice
@@ -129,6 +129,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claude, one call per card with the contract's state at the block: _checkSignature (src/LlamaB2E.sol:83-86) compares ECDSA.recover with the stored signer, which onlyOwner updateSigner (line 73) can replace; the signer 0x0475\u20265073 has no code and no 1271 path exists."
   claims: "3de84714710079b5c12657edcffad12c45b975c2626a5db673c22eacbc06e094"
+- who: "skylenet:T-01a2c06e-142a-77b0-b217-b1805477a5da, GLM"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran clean: burn accepts only the stored signer's recovery, the factory owner has no call path to updateSigner, and the user sends the signed burn, so the key cannot vouch or be replaced."
+  claims: "af2c779ec8670ed0bb01ae8ae9ce22a10fb190894631d0f12c34981d0e3e9b49"
 related: []
 ---
 

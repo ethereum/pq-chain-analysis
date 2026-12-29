@@ -2,7 +2,7 @@
 id: evolutionserum-adae0dda-fixed-signer
 format: 2
 title: 'EvolutionSerum: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -165,7 +165,13 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: EvolutionSerum.sol:29 makes evolutionSigner a constant checked at line 124; claim (line 86) has no pause or window, prices are 0, and only ownerMint/airdrop mint otherwise"
+  claims: "0002e3bfdc594117bb34fb2faf01fac5dd65f78376d0fef672abd3773fb7fc62"
 related: []
 ---
 
