@@ -2,7 +2,7 @@
 id: contract-b6dbf4e5-signer-upgrade-only
 format: 2
 title: "ClashOfNFT's signed mints stop if the broker's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "If the key takes real code, buyers lose the signed mint and can't make it vouch; only an upgrade replaces the key."
 category: migration-notice

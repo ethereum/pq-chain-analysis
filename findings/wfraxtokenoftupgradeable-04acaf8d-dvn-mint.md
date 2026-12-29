@@ -2,7 +2,7 @@
 id: wfraxtokenoftupgradeable-04acaf8d-dvn-mint
 format: 2
 title: "Wrapped Frax can be minted on forgeable LayerZero verifier signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged signatures of its five ECDSA verifiers mint WFRAX; the owner can switch verifiers by a setting."
 category: quantum-exposure
