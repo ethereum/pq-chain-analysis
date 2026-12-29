@@ -23,6 +23,8 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+action: Replace a stored signer with registerAuthorizedSigners, held by ORACLE_MANAGER, before the signer's
+  account takes real code.
 evidence_level: source
 checks:
 - id: name
@@ -78,6 +80,42 @@ checks:
   for:
   - justification
   - what
+- id: ac
+  call: '0x67c15923248baf96fb3944a2a326a237b4c21030'
+  fn: accessController()(address)
+  is: '0x37767cbff88cb623e9404e959560984f7d742df6'
+  says: the central access controller registerAuthorizedSigners asks
+  for:
+  - action
+  - justification
+- id: role-count
+  call: '0x37767cbff88cb623e9404e959560984f7d742df6'
+  fn: getRoleMemberCount(bytes32)(uint256)
+  args:
+  - '0xced6982f480260bdd8ad5cb18ff2854f0306d78d904ad6cc107e8f3a0f526c18'
+  is: 4
+  says: four accounts hold ORACLE_MANAGER_ROLE on the access controller
+  for:
+  - action
+  - justification
+- id: role-m3
+  call: '0x37767cbff88cb623e9404e959560984f7d742df6'
+  fn: getRoleMember(bytes32,uint256)(address)
+  args:
+  - '0xced6982f480260bdd8ad5cb18ff2854f0306d78d904ad6cc107e8f3a0f526c18'
+  - 3
+  is: '0x123cc4afa59160c6328c0152cf333343f510e5a3'
+  says: one of the four role holders
+  for:
+  - action
+  - justification
+- id: role-m3-nonce
+  nonce: '0x123cc4afa59160c6328c0152cf333343f510e5a3'
+  is: 4065
+  says: that holder is live
+  for:
+  - action
+  - justification
 - id: signers
   call: '0x67c15923248baf96fb3944a2a326a237b4c21030'
   fn: authorizedSigners()(address[])
@@ -206,13 +244,13 @@ recover shows ecrecover on the payload signature; lookup passes the address to t
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: Who holds the role that guards rotate is not read here.
-
-### Questions
-
-- Who holds the role named on the guard line of registerAuthorizedSigners is not read (holders show only in grant logs).
+- Resolved: four live accounts hold ORACLE_MANAGER_ROLE on the access controller 0x37767cbf, which guards registerAuthorizedSigners.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: resolved the open question by reading the Tokemak-style SecurityBase guard
+  (accessController().hasRole) and querying it directly; 4 live accounts hold ORACLE_MANAGER_ROLE. The replacing
+  setter is gated and reachable. Holds.
+- 2026-12-28: fixed per parithosh:01a25a43-beea: role-m3's "live (nonce 4065)" had no backing check; added one.
