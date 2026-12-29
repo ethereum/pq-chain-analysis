@@ -2,7 +2,7 @@
 id: roboheronft-dbd0c453-rotate-signer-before-migrating
 format: 2
 title: 'RoboheroNFT: its signer is a contract, so no signature is accepted now'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing can break while the signer is a contract; a key set later can be replaced before it moves
   to real code.
@@ -130,7 +130,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c06e-142a-77b0-b217-b1805477a5da, GLM"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-ran clean: the recovered signature must equal owner(), the owner is a contract no ECDSA signature recovers to, and the live proxy-admin owner keeps a path that can set a key again."
+  claims: "5d27d448fea34d1d34494d986de6046622c6e4361a5a0f2f4f2671ee0d984610"
 related: []
 ---
 
