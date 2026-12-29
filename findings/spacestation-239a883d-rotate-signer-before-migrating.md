@@ -2,7 +2,7 @@
 id: spacestation-239a883d-rotate-signer-before-migrating
 format: 2
 title: "Campaign NFT claims stop if the manager's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the manager's account takes real code; it can name another key by a direct call, even afterwards."
 category: migration-notice
@@ -149,7 +149,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims need the manager's signature (plain key, nonce 144); updateManager is its direct call, others refused; a real 2021 claim replays and another key is refused. INFORMATIONAL, covered."
+  claims: "a8c256edce48adc4b5291a07487cbd072e9dbf2a69261df5d6121393d2d940c9"
 related: []
 ---
 

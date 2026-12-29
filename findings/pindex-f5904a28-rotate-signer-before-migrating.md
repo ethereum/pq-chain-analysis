@@ -2,7 +2,7 @@
 id: pindex-f5904a28-rotate-signer-before-migrating
 format: 2
 title: "Pool withdrawals stop if the authorizer's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the authorizer's account takes real code; the owner can name another by a direct call."
 category: migration-notice
@@ -177,7 +177,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw pays only when ecrecover returns the stored authorizer; the owner names another with setAuthorizer, nobody else can; whose=operator backed by the owner's two USDT deposits and 0.9 USDT held."
+  claims: "bb1912db99fc8ef26b9f3f12e23b800884aa81a720566408c16d1a3383bbb77f"
 related: []
 ---
 

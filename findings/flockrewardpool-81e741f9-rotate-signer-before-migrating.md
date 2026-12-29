@@ -2,7 +2,7 @@
 id: flockrewardpool-81e741f9-rotate-signer-before-migrating
 format: 2
 title: "Reward claims stop if the admin's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the admin's account takes real code; it can name another signer by a direct call, even afterwards."
 category: migration-notice
@@ -135,7 +135,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims need an admin's ECDSA signature; the proxy's slot, the plain-key admin and its direct addAdmin (others refused) are read, so only the admin's own migration matters. INFORMATIONAL, covered."
+  claims: "cb6203799d621f094d8ad2ed526d63569bbe10fcf029ba3b418d3527bb7dea3e"
 related: []
 ---
 

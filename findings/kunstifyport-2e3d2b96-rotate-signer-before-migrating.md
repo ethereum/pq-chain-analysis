@@ -2,7 +2,7 @@
 id: kunstifyport-2e3d2b96-rotate-signer-before-migrating
 format: 2
 title: "Marketplace orders stop filling if the platform signer takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the signer's account takes real code; the owner can name another signer by a direct call."
 category: migration-notice
@@ -149,7 +149,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fillOrder and its fee need the stored backend signer's ECDSA signature (test order accepted/refused); the signer is also the owner (97 txs) and names another with setBackendSigner; no NFTs rest here."
+  claims: "fb98d24159330b7facc5246d29b26ebb4050921625f7c582f5356669dd68a98f"
 related: []
 ---
 
