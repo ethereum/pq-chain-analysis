@@ -2,7 +2,7 @@
 id: relaymanagereth-2e6f7e74-rotate-signer-before-migrating
 format: 2
 title: 'RelayManagerETH: replace a signer before its account moves to real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
 category: migration-notice
@@ -145,3 +145,4 @@ _verify (RelayManagerETH.sol, line 1270) recovers a signer on line 1279 and test
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053), re-read under the census's ruling on #6162 and the lead's rule on #6053 (8156445080): send is onlyOperator, so only the operator sends the call that releases IDO: covered.
+- 2026-12-29: census (owner merge of #6171): status back to candidate, as nobody has checked the card as it now stands.

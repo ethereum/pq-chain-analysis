@@ -2,7 +2,7 @@
 id: nftbridgetransfers-3a470598-rotate-signer-before-migrating
 format: 2
 title: NFT bridge stops if all three managers move their accounts to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: A manager whose account takes real code cannot sign; it stops only if all three do, and others can
   replace a key first.
@@ -238,3 +238,4 @@ setBankVault, setGasFee, setUnlocker, setUnlockerApproval and changeManager are 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053), re-read under the census's ruling on #6162 and the lead's rule on #6053 (8156445080): setUnlockerApproval is isManager-gated, so only the managers send the call that releases NFTs: covered.
+- 2026-12-29: census (owner merge of #6171): status back to candidate, as nobody has checked the card as it now stands.
