@@ -4,7 +4,7 @@ format: 2
 title: "Presale mints stop if the fixed pricing key's account takes real code"
 status: candidate
 severity: INFORMATIONAL
-justification: "Breaks only if the pricing key's account takes real code; the owner can upgrade the token to name another key."
+justification: "If the pricing key takes real code, buyers lose the presale mint and can't make it vouch; only an upgrade replaces it."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,6 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
+unfixed: third-party
 action: "Upgrade the token to name another pricing key before the current key's account takes real code."
 evidence_level: source
 checks:
@@ -150,6 +151,8 @@ ApeMax sells tokens in a presale only with a price quote signed by one key, writ
 ### Mechanism
 
 The proxy runs 0x7b0131b516c9694983ba5ef9793ce65c6579d291. mint_apemax calls verify_minting_authorization, which requires a quote less than a day old and an ecrecover result equal to the constant pricing_authority (Helper_Functions.sol, lines 207 to 215). The buyer sends the call and can't make the authority's account vouch. No setter changes the constant, so the proxy's admin, 0xc800283e80adede2c2cbd9b7cc2e6848ca51aa9f, must point to new code. Transfers and staking need no signature.
+
+Amended text: buyers send the mint and lose it when the quote is refused; only an upgrade replaces the key: unfixed third-party (PQ-17).
 
 ### Checks
 
