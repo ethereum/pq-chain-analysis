@@ -305,3 +305,4 @@ purchaseWithIMPT, purchaseWithIMPTWithoutSwap and purchaseSoulboundToken call _v
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: the mechanical pass's probed role bytes32 did not match IMPT_BACKEND_ROLE's own hash; the access manager's default admin (a live key) can grant and revoke the role, as this card already documents. Holds.

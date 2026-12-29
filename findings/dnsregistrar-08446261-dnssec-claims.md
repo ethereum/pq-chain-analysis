@@ -2,7 +2,7 @@
 id: dnsregistrar-08446261-dnssec-claims
 format: 2
 title: ENS claims of DNS names rest on DNSSEC keys a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: A forged DNSSEC chain gives any name under a suffix it serves to the forger; a safer check takes an ENS DAO vote.
 category: classical-exposure
@@ -352,7 +352,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: proveAndClaim sets the owner from an oracle-verified TXT record (DNSRegistrar.sol 89, 156); oracle runs RSA/P-256 verifiers, owner is the DAO timelock the governor proposes to"
+  claims: "5c4d528826d1ecd690e155095c73b71b705a4ef54f16731b0dfa5b63b244dcab"
 related:
 - offchaindnsresolver-a4a2d86b-dnssec-resolution
 - dnsregistrar-b32cb567-dnssec-claims
