@@ -2,7 +2,7 @@
 id: tapbridge-f3dd84c3-fixed-signer
 format: 2
 title: "Tokens bridged through TapBridge never arrive if its fixed key takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Users would lose the tokens they bridged: minting them needs the fixed key's voucher, and nothing replaces it."
 category: migration-notice
@@ -143,7 +143,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bfcb-33d5-7071-bccc-293bab2bfbad, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: source and checks settle constructor-only canister, ECDSA-only bridgeIn mint, empty signer code, no setter/upgrade and 0.0875 ETH with no payout path."
+  claims: "88512576eb7dca39e9df553e5cd5294a58c109fc5354818963bed9de941fda1e"
 related: []
 ---
 
