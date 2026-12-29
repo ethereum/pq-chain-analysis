@@ -2,7 +2,7 @@
 id: propammethereumfront-000000000035-rotate-signer-before-migrating
 format: 2
 title: "Market makers' signed quotes would stop if a maker key took real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if a maker key's account takes real code; the pool's operator can bind another key by a direct call."
 category: migration-notice
