@@ -266,6 +266,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Lane A slashes on member ECDSA votes; no slash has been proposed and no policy is set for proof types 0 to 3; governance owns the bonding registry and can replace the manager: MEDIUM fits."
   claims: "2b64be8b7dd64a17dcd5480d3d4ef0c615146e1f2b0663e4b983d663420b4de6"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The fix is governance naming a new manager and revoking this one (fix-set, fix-revoke run; refused for others); a 3-of-5 Safe acts through the Aragon plugin, all read. MEDIUM fits; no policy is on."
+  claims: "44a0f6774912050429c2ab7c6209356a435383700eb1f1d5cb3fc138053c57da"
 related:
 - slashingmanager-753109ee-rotate-signer-before-migrating
 ---

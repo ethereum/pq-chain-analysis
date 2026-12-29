@@ -243,6 +243,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verifier.sol 200-233 needs f+1 ecrecover'd Signer sigs; routed digest's slot packs 16 signers, f=5, active; FeedVerifier stores the verified price (213-214, 325)"
   claims: "807f136c3a14b67511c4b5e1240c1b43c82104b4dde6968b68d1e7319b067b8b"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The fix is the owner Safe (4 of 8, read) registering a new verifier in the VerifierProxy it also owns and calling unsetVerifier for the old digests; both runs pass, refused for others. MEDIUM fits"
+  claims: "e5f8bacba1cf34b050181df0dedf525c9b52d28e39800290fb784b15c77b7b83"
 related: []
 ---
 

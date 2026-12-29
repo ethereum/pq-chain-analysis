@@ -374,6 +374,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: castVoteBySig (239-245) and Uni delegateBySig (442-450) use ecrecover only; top1-top4 sum 46,997,378 > 40M quorum; timelock admin is the governor; escrow sum 1,029,303,831 recomputes"
   claims: "aec207de379a43fc0afedb15ca03390651ad6b00953622668003cc61cdd572a1"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The fix, the timelock (the delegator's admin) installing a new governor implementation, is read and simulated (dadmin, fix-upgrade; refused for others). usd 1.03B matches the UNI price and feeds."
+  claims: "69d766418b86fe9ccdbb5797300f7da82928b6c8027eca8653d0f0582fe0d7d4"
 related:
 - governorbravodelegator-408ed635-signed-shortcut-lost
 ---

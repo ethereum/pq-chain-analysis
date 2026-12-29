@@ -100,6 +100,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: what holds: _useQuote requires the quote's recovered signer to hold QUOTE_SIGNER_ROLE (source ok at the block); the role is admin-granted and replaceable"
   claims: "0e038d72ec15884a3742ac02d1792482cbe2c7c2796fb21c3bcd5185366d4f90"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The fix is a UUPS upgrade by the admin, a codeless account holding the upgrader role (fix-upgrader, fix-gate, fix-admin-key); the stub run passes for it and is refused for others. MEDIUM fits."
+  claims: "22ce594836669b22ef675251fca2350c49c8e50f669f1b35ffca796210ab8d90"
 related: []
 ---
 

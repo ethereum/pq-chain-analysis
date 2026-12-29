@@ -343,6 +343,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: castVoteBySig (Governor.sol 291-304) and delegateBySig (ERC20Votes.sol 143-159) use ECDSA only; six codeless delegates hold 1,068,018 votes over the 1M quorum; governor is timelock proposer"
   claims: "2535a0b14d330e6ba55c8d66a14c49579f444c27a3295963c678a01c6231b34d"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The fix, a new governor given the proposer role and this one revoked, runs from the timelock (fix-grant, fix-revoke; refused for others); executor open. usd 8,924,571 matches the feed and USDC."
+  claims: "9e4a0c9a32245eb95dcbf813544bb8743aa3e8d28cbbc96f747915496b2214b4"
 related:
 - ensgovernor-323a7639-signed-shortcut-lost
 - ensgovernor-323a7639-sender-gas-limits
