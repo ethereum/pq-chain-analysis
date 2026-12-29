@@ -2,7 +2,7 @@
 id: contract-122aeee6-fixed-signer
 format: 2
 title: "Hyperlane transfers are stuck if three of six fixed validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If three of six validators take real code, users' transfers are stuck unless the route's live owner switches modules."
 category: migration-notice

@@ -2,7 +2,7 @@
 id: contract-94a3c34c-fixed-signer
 format: 2
 title: "Hyperlane transfers are stuck if two of two fixed validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If both validators take real code, users' transfers are stuck unless each route's live owner switches modules."
 category: migration-notice
