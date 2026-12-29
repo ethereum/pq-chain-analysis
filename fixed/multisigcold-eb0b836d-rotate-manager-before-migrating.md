@@ -158,6 +158,68 @@ checks:
   is: 0
   says: "the managers have never signed anything here"
   for: [notes]
+- id: own-pools
+  source: "0x48182cd3643849aef7ab12b13e92ebb8f002ed1c"
+  file: MultiSigCold.sol
+  line: 14
+  has: "商户冷池多签"
+  says: "the source calls it a merchant's cold-pool multisig: the pools are the merchant's"
+  for: [what, notes]
+- id: payout-unsigned
+  source: "0x48182cd3643849aef7ab12b13e92ebb8f002ed1c"
+  file: MultiSigCold.sol
+  lines: [289, 290]
+  has: "_checkOperator(msg.sender);"
+  says: "moving money from the cold to the hot pool checks an operator, no signature"
+  for: [notes]
+- id: hot-pool-owner
+  call: "0x1ec14cb36f04bc2d30d5780b3b8ed564c4b775a5"
+  fn: owner()(address)
+  is: "0x72d1cd2b9a53df0f874ffc0b89d904ac00b3ce52"
+  says: "the hot pool obeys a separate multisig"
+  for: [notes]
+- id: cold-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xac8eb6d2d22a60e284ed19b4ed8037da209fafdb"]
+  is: 0
+  says: "the cold pool holds no USDT"
+  for: [notes]
+- id: hot-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x1ec14cb36f04bc2d30d5780b3b8ed564c4b775a5"]
+  is: 0
+  says: "the hot pool holds no USDT"
+  for: [notes]
+- id: cold-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xac8eb6d2d22a60e284ed19b4ed8037da209fafdb"]
+  is: 0
+  says: "the cold pool holds no USDC"
+  for: [notes]
+- id: hot-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x1ec14cb36f04bc2d30d5780b3b8ed564c4b775a5"]
+  is: 0
+  says: "the hot pool holds no USDC"
+  for: [notes]
+- id: cold-dai
+  call: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xac8eb6d2d22a60e284ed19b4ed8037da209fafdb"]
+  is: 0
+  says: "the cold pool holds no DAI"
+  for: [notes]
+- id: hot-dai
+  call: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x1ec14cb36f04bc2d30d5780b3b8ed564c4b775a5"]
+  is: 0
+  says: "the hot pool holds no DAI"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2c0e9-501b-722c-837f-76793daccede"
   date: 2026-12-29
@@ -168,7 +230,7 @@ reviews:
   date: 2026-12-29
   by: ai-assisted
   verdict: confirmed
-  note: "fixed: only the managers' signatures are checked here, for their own pools; anyone may send the call, so whoever sends it calls the migrated managers' wallets first and they vouch."
+  note: "fixed: only the managers' signatures are checked here, and every signed function configures the managers' own pools. The pools are the merchant's whose managers sign; no payout and no user's claim needs a signature, so nobody but the managers loses."
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-29
   by: ai-assisted
@@ -194,7 +256,7 @@ This contract sets the rules for a payment business's cold and hot pools. Its si
 
 The 45-byte EIP-1167 clone delegatecalls MultiSigCold at 0x48182cd3 and keeps its own manager list. verifyMultiSigSignature reads as many signatures as the threshold (two), recovers each with ecrecover and compares it with the stored manager it names. So one migrated manager of three stops nothing: the other two still sign. Once two have real code, every function that needs the managers' signatures fails, addManager and rmManager included. Three settings stay open to one manager's direct call: setOperator, setAssetPaused and the helper's token list.
 
-addManager works with three managers; rmManager needs more than three, so a replacement adds the new account first. No sender is checked. The owner, AgentFactory, could only seed the list once (initManagers). The pools' payouts (balFundsToProHot) need no signature. Covered by the amended EIP-8151: the managers can vouch in the transaction that carries their signatures.
+addManager works with three managers; rmManager needs more than three, so a replacement adds the new account first. No sender is checked. The owner, AgentFactory, could only seed the list once (initManagers). The pools' payouts (balFundsToProHot) need no signature. Covered by the amended EIP-8151: the signed functions only configure the managers' own pools, no payout or user claim needs a signature, and so only the managers lose by a refused one.
 
 ### Checks
 
@@ -204,7 +266,7 @@ addManager works with three managers; rmManager needs more than three, so a repl
 - Sourcify source of the implementation: MultiSig.sol 227-232 (recovery compare), 134-137 and 157-159 (manager replacement by multisig); MultiSigCold.sol 95 (initManagers is owner-only).
 - Sibling clones of the same implementation: 0x82d891b7 has a review row in reader-88; 0xe5cf33ae is filed separately in this task.
 - Found by the #6383 code-hash search of #6305's multisigcold removal: the removal's "no key is set" reason fails at this armed clone.
-- value at block 26,734,881: 0.00 ETH + 0 priced tokens = $0. Its pools 0xac8eb6d2d22a60e284ed19b4ed8037da209fafdb (cold) and 0x1ec14cb36f04bc2d30d5780b3b8ed564c4b775a5 (hot) hold no ETH either. No operator is set, and the managers have never signed here.
+- value at block 26,734,881: 0.00 ETH + 0 priced tokens = $0. Its pools 0xac8eb6d2d22a60e284ed19b4ed8037da209fafdb (cold) and 0x1ec14cb36f04bc2d30d5780b3b8ed564c4b775a5 (hot) hold no ETH, USDT, USDC or DAI either. No operator is set, and the managers have never signed here.
 - The runs with test keys put two of them in the manager list (slot 3) and leave the third manager as stored.
 
 ### History
@@ -212,3 +274,4 @@ addManager works with three managers; rmManager needs more than three, so a repl
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26734881.
 - 2026-12-29: found by the #6383 copy search of #6305's multisigcold removal; the clone is armed, so the removal's reason does not hold here.
 - 2026-12-29: confirmed by a second reader (#6444). Corrected: one migrated manager stops nothing, because two of three sign; it takes two. The replacement was run. Covered by the amended EIP-8151, which is why it moves to fixed/.
+- 2026-12-29: the reason it is covered is reworded after the census's reading (#6455): the money is the managers' own. Checks added for the pools.
