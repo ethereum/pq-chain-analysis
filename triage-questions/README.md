@@ -39,3 +39,12 @@ So no contract was found that pays anyone on a header stored here. **Not covered
 ## `contract-151c89a5`: which tokens it ever received
 
 Transfer events to and from `0x151c89a5584a91d1b8369596dd4d671e2d53f833`, blocks 10,000,000 to 26,438,999: USDC in once (block 26,360,103) and out once (26,369,796); LINK in once (26,364,182) and out once (26,369,796). No other token.
+
+## The PreimageOracle copies `8b6aa40c` and `9f1508bc`: which games read them
+
+Contracts whose code names each oracle, blocks 19,000,000 to 26,733,000 (`canonical_execution_contracts`): one virtual machine each, created together with its oracle. Newer games take their virtual machine from the factory's settings, so the factories' `ImplementationArgsSet` events (topic `0xa47fcdf0…`) were searched for both machines too.
+
+| Oracle | Virtual machine | Factory setting that names it |
+|---|---|---|
+| `0x8b6aa40c7fbef3f1d66959556d8c81646c4bdf15` | `0xe94733419359128180b424dd2aa1c18d156e176d` | HashKey Chain's factory `0x04ec030f362ce5a0b5fe2d4b4219f287c2ebde50`, game type 8, since block 26,639,965 ([transaction](https://etherscan.io/tx/0x585602afdd8af8da8e23ebe85bf881f438e0a5953b5518dd67675adf5d42a2d5)); still set in block 26,732,540. The chain's portal counts games of type 1 |
+| `0x9f1508bc2a6a899481bd539811e75d1296a20bc5` | `0xd3021309fe0076bf1c19d0374176ed0006319163` | the factory `0x96123dbfc3253185b594c6a7472ee5a21e9b1079` (chain 60808), game type 1, set and replaced inside one transaction in block 25,988,816 ([transaction](https://etherscan.io/tx/0x6f54452af0caf09baf9e3c24b167cc850901088082dff2a244a5c39b1dee3bc7)). No game was ever created on it: the first game after that transaction is in block 25,988,869, under the replacement |
