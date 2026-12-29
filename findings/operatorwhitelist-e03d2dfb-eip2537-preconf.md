@@ -166,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds"
   claims: "fe60a5f492978e90a01a81b26b6314cd01d3333762cc90aa6061e6530343a9fd"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM fits: no setting switches the whitelist (no upgrade, setVerifier closed 'wired'); the fix is a new whitelist and verifier plus an executor upgrade by its plain-key admin owner, which is read."
+  claims: "e8241d28f6b0590e6e0ba0ba47b8a88e1aa59449af563184a78e7f4342ad7c13"
 related: []
 ---
 
