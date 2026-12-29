@@ -2,7 +2,7 @@
 id: registry-9cb36ecc-fixed-signer
 format: 2
 title: 'Paid trait checks are lost if the oracle''s attester key takes real code'
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: 'Users pay for each check first; if the attester takes real code, every check fails and the fee isn''t returned.'
 category: migration-notice
@@ -229,12 +229,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: fixed-attester claim settled: slot 9 set only in ctor (Registry.sol:190), no setter/upgrade/owner, _check recovers and compares to attester (525-526)"
   claims: "e5a57a739e140ac361e39b7ff01a5dac934c142f86dd29569cd60cc2a018b3f2"
-- who: "skylenet:T-01a2bd51-1456-749d-95db-52eea9b75d1c, DeepSeek"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: onResult ECDSA tryRecover must equal attester (slot 9, constructor only); no owner/setter/upgrade; fee non-refundable; user pays first."
-  claims: "429ce57c4a3403049cb1a9dd1dcc017f883cd919e4633ea6bf5128352f4c396d"
 related: []
 ---
 
@@ -267,3 +261,4 @@ upgrade (and requestSharedFact) pull the oracle price in IMD from the caller and
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-29: census ruling #6034; triage.

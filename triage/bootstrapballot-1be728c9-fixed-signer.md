@@ -2,7 +2,7 @@
 id: bootstrapballot-1be728c9-fixed-signer
 format: 2
 title: "Voters lose their share of 3 million SALT if the ballot's signer takes real code"
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: "If the key takes real code, voters can't get into the 3 million SALT airdrop; nothing replaces the key or the ballot."
 category: migration-notice
@@ -185,12 +185,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: authorizeAirdrop2 recovers to constant EXPECTED_SIGNER (SigningTools.sol:9,26,28); Airdrop.authorizeWallet only from this ballot, claimingStartTimestamp==0 at block; signer has no code."
   claims: "ccaa25932a6fe1e3951878eb9bda1a5812abf6091a2da81344d63c2ebd614ab5"
-- who: "skylenet:T-01a2bdbf-3570-7270-af83-b1cc2c0808c3, DeepSeek"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: authorizeAirdrop2 compares with the constant EXPECTED_SIGNER; Airdrop 2 holds 3,000,000 SALT; only this ballot can authorize while claimingStartTimestamp is 0."
-  claims: "896859ee2a94de29a0f45ea86617fad37ab2d537e47f9a67f5af6fb408e59ed2"
 related: []
 ---
 
@@ -225,3 +219,4 @@ Rated CRITICAL: the signer is a constant, the ballot is immutable in InitialDist
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: re-rated from INFORMATIONAL to CRITICAL: 3,000,000 SALT is claimable only by wallets this key admits, with no update path (the census on #6058).
+- 2026-12-29: census ruling #6034; triage.

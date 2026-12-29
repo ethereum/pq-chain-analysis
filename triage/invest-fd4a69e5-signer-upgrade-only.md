@@ -2,7 +2,7 @@
 id: invest-fd4a69e5-signer-upgrade-only
 format: 2
 title: "Bincentive followers' margin stays locked if their oracle moves to real code"
-status: confirmed
+status: candidate
 severity: HIGH
 justification: "A follower's margin would be locked: only the oracle's signature settles it, unless the platform upgrades the profiles."
 category: migration-notice
@@ -271,12 +271,6 @@ reviews:
     and the holdings on chain, and added that the oracle binds at the profile''s first follow rather than at each
     top-up follow, which the card''s wording already covers. The fix is the platform''s implementation upgrade,
     whose key is live; a migrated oracle keeps working only while its account holds an EIP-7702 delegation.'
-- who: "skylenet:T-01a2bfcb-33d5-7071-bccc-293bab2bfbad, DeepSeek"
-  date: 2026-12-29
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: checks settle the oracle-only clearTrade path, 49-year periods, zero BCNT margin, active profiles and the live bincentive upgrade (upgrade-runs ok, upgrade-refused reverts)."
-  claims: "72cb8272e95a43d4757faaf9040a50697e817dab870998ef7bc21357d3a41f6e"
 related: []
 ---
 
@@ -307,6 +301,7 @@ followTrader recovers the follower's own signature (Invest.sol 504-507), debits 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
-- 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: re-read and rewritten.
 - 2026-12-28: INFORMATIONAL to HIGH: a follower's margin waits on the oracle, and only the platform's upgrade frees it (the census's rule on #6055, #6070).
 - 2026-12-29: the platform's key was read, and its upgrade call run (#6034).
+- 2026-12-29: census ruling #6034; triage.

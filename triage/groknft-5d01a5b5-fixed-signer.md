@@ -2,7 +2,7 @@
 id: groknft-5d01a5b5-fixed-signer
 format: 2
 title: "GROK burned for an NFT is lost if the mint's one oracle takes real code"
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: "If the oracle takes real code, GROK users burned for a mint is lost; nothing replaces the oracle or returns it."
 category: migration-notice
@@ -190,12 +190,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: mint and _mintSingle require signer == immutable oracle (GrokNFT.sol:148-149, 274-275, 35) with no other mint path; node shows oracle codeless and capsule open, so PQ-17 fits"
   claims: "9acd6c5c1562882725e697b5fc5e8b8dfd2b0f6873155bcac5fd8715cf002e0b"
-- who: "skylenet:T-01a2bd7a-e8a0-70eb-9fba-4af11aa7fb49, DeepSeek"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: mint/mintBatch oracle recovery, immutable oracle, burn/credit logic, open capsule and oracle nonce checked; fixed oracle, unfixed third-party fits."
-  claims: "b11a4ccc1cd301e97aef0279333e3f6b7ba2e08f93b544174765a6e2857f0343"
 related: []
 ---
 
@@ -231,3 +225,4 @@ Rated CRITICAL: the registry is this contract's own burnTxTotal and burnTxUsed (
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: re-rated from INFORMATIONAL to CRITICAL: the burn registry's credits are GROK users already burned, usable only with the oracle's signature (the census on #6061).
+- 2026-12-29: census ruling #6034; triage.

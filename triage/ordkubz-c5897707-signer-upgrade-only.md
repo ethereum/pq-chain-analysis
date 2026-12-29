@@ -2,7 +2,7 @@
 id: ordkubz-c5897707-signer-upgrade-only
 format: 2
 title: 'Bridged OrdKubz tokens lock if the withdrawal signer takes real code'
-status: confirmed
+status: candidate
 severity: HIGH
 justification: 'If the signer takes real code, a holder can''t withdraw a bridged token or make it vouch; only an owner''s upgrade helps.'
 category: migration-notice
@@ -281,12 +281,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw recovers the signature with ECDSA and compares it with a signer only the spent initialize writes, and the implementation carries no setter, so only a ProxyAdmin upgrade can replace the key."
   claims: "d67ba95040c41e64eadddb6c48948781bec99ea42081c77fb7c5f128055f30b1"
-- who: "skylenet:T-01a2bf16-75a5-750a-9101-17ab179dd4f3, DeepSeek"
-  date: 2026-12-29
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks match: signer 0xABCD\u2026B7C2 plain/no code, initialize already run/no setSigner/no ERC-1271, ProxyAdmin owner 0x759c plain key nonce 1780 can upgrade, canBridge false/balance 0 (dormant, owner can reopen)."
-  claims: "9fb9636f2d8ae492e4bac0af5384201aa95aa96172b7b092b80b94385621116e"
 related: []
 ---
 
@@ -323,3 +317,4 @@ withdraw (OrdKubz.sol 333-351) builds the string 'ord-kubz-withdraw_<tokenId>_<n
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: the contract's owner is now read (#6034).
+- 2026-12-29: census ruling #6034; triage.

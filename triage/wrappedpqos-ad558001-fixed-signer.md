@@ -2,7 +2,7 @@
 id: wrappedpqos-ad558001-fixed-signer
 format: 2
 title: "Bridged wPQOS never arrives if three of its five fixed attestors take real code"
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: "Users would lose the tokens they bridged: a mint needs three of five fixed attestors, and nothing replaces them."
 category: migration-notice
@@ -371,12 +371,6 @@ reviews:
     an attestor vouch; if three attestors take real code, mint fails. All five attestors answer isAttestor true,
     have no code and nonce 0 at the block; totalSupply is 0.5095555 wPQOS. Author and refuter agree; no correction
     needed.'
-- who: "skylenet:T-01a2bfcb-33d5-7071-bccc-293bab2bfbad, DeepSeek"
-  date: 2026-12-29
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: source and checks settle ecrecover-only three-of-five attestors, constructor-only set, immutable threshold, no upgrade and 0.5095555 wPQOS minted."
-  claims: "adb502c296cdc396d5b7dd372d31a1a3c0387d5490d498d9a96065356a221344"
 related: []
 ---
 
@@ -410,3 +404,4 @@ mint (src/WrappedPQOS.sol lines 153-179) takes a Ticket and signatures, builds r
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: INFORMATIONAL to CRITICAL: bridged tokens need the fixed attestors' signatures, and nothing replaces them (the census's rule on #6055, #6070).
+- 2026-12-29: census ruling #6034; triage.

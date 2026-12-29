@@ -2,7 +2,7 @@
 id: contract-9718a210-rotate-signer-before-migrating
 format: 2
 title: 'Cross-chain withdrawals stop if Wormhole guardians take real code'
-status: confirmed
+status: candidate
 severity: HIGH
 justification: 'Users can''t make a guardian vouch; past six of 19, messages lock unless the router''s managers set another adapter.'
 category: migration-notice
@@ -264,12 +264,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: executeVAAv1 reads the Wormhole bridge's guardian set (set 7, 19 keys at slot 2 of 0x98f3c9e6), recovers each signature with ecrecover and compares it with guardians[signature.guardianIndex], a real 13-signature VAA passes while 12 fail and swapping the stored keys fails verification, and submitNewGuardianSet replaces the set with a 13-of-19 quorum."
   claims: "3f545d2dfd3c214b2aae076af416e5d54f79546bef8cc8bc44293dcd85365f9c"
-- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
-  date: 2026-12-28
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: 13 of 19 guardians are needed; 12 signatures fail while 13 reach the sender check, set 7 holds 19 keys, and the router's 3-signature Safe can add another adapter."
-  claims: "0e5e061dff82d94b4971744e35cde80196d7d87c1e28566a4520ab1ec119fe13"
 related: []
 ---
 
@@ -302,3 +296,4 @@ executeVAAv1 (selector 0x53c6f0dc) parses the message and verifies it in a helpe
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-29: census ruling #6034; triage.
