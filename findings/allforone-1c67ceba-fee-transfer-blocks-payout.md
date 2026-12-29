@@ -2,7 +2,7 @@
 id: allforone-1c67ceba-fee-transfer-blocks-payout
 format: 2
 title: "Players' bets stay locked if the owner's wallet takes code refusing its share"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Up to 99 players' bets would be locked for good; only the owner prevents it, by handing the role to a plain account."
 category: migration-notice
@@ -118,7 +118,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bf21-c5ae-76ea-aa91-eafe6e56c8b3, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: placeBet's 100th-bet branch pays winner and owner by 2,300-gas transfer in the same call; one bet per round and no refund lock the 99 players' bets if the owner's plain wallet takes code."
+  claims: "66662d73f01a2587d922e21ec16763e0309f7b500bf362b89e0f0fb8a24e82f4"
 related: []
 ---
 

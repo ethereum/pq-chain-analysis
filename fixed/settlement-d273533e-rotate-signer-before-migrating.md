@@ -283,3 +283,4 @@ submitBatch hashes the instruction with this contract's address and the chain id
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: re-read for #6132. Holds.

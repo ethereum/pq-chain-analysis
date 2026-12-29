@@ -2,7 +2,7 @@
 id: bridgeminter-f79ab7db-fixed-signer
 format: 2
 title: "ELMT sent to Ethereum is lost if either bridge key takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If either key takes real code, tokens bridged here are never minted, unless ELMT's owner sets a new minter."
 category: migration-notice
@@ -271,6 +271,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf91-a1bd-751a-b94e-e060b4bf555c, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge needs ecrecover to the stored approver and notary; constructor-only keys; ELMT owner Safe can set issuer; all checks match."
+  claims: "f8377f076b0baa7c1c5b0e7f357dfdb41b07264a742fab7fdeaa892e3ba44890"
 ---
 
 ## What happens
