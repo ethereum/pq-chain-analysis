@@ -4,8 +4,7 @@ format: 2
 title: ENS claims of DNS names rest on DNSSEC keys a quantum attacker could forge
 status: candidate
 severity: MEDIUM
-justification: A forged DNSSEC chain gives any name under a suffix it serves to the forger; only an ENS DAO vote
-  switches it off.
+justification: A forged DNSSEC chain gives any name under a suffix it serves to the forger; a safer check takes an ENS DAO vote.
 category: classical-exposure
 pattern: PQ-10
 study:
@@ -270,6 +269,84 @@ checks:
   has: 'a264697066735822122040ad41767b36f92e4f981ebaccbbd79247feb321d9f04e88c01ee862f00d897864736f6c634300081a0033'
   says: the verified twin 0x941de228 carries the same metadata hash, so both compile from one source
   for: [what, evidence-1, notes]
+- id: root-breaker
+  call: "0xab528d626ec275e3fad363ff1393a41f581c5897"
+  fn: "controllers(address)(bool)"
+  args: ["0x95123b1ec97df0d3c52c728ab38fbbb7a3ca6da6"]
+  is: true
+  says: "the RootSecurityController is a controller of the ENS Root"
+  for: [justification, action, notes]
+- id: breaker-source
+  source: "0x95123b1ec97df0d3c52c728ab38fbbb7a3ca6da6"
+  file: project/contracts/root/RootSecurityController.sol
+  lines: [29, 32]
+  has: "function disableTLD(bytes32 label) external onlyOwner {"
+  says: "its owner can take a top-level node from the registrar and clear its resolver"
+  for: [justification, notes]
+- id: breaker-owner
+  call: "0x95123b1ec97df0d3c52c728ab38fbbb7a3ca6da6"
+  fn: "owner()(address)"
+  is: "0xaa5cd05f6b62c3af58ae9c4f3f7a2acc2cdc2cc7"
+  says: "a Safe owns that controller"
+  for: [justification, action, notes]
+- id: breaker-threshold
+  call: "0xaa5cd05f6b62c3af58ae9c4f3f7a2acc2cdc2cc7"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "that Safe acts on four signatures"
+  for: [justification, action, notes]
+- id: breaker-owners
+  call: "0xaa5cd05f6b62c3af58ae9c4f3f7a2acc2cdc2cc7"
+  fn: "getOwners()(address[])"
+  is: ["0xc3f2db5336f0b7ab8957e835b362d55e4e389499", "0xb34730f47bfefb22f98377a96a3760f6f4d8aeb0", "0x1494811cfd2b51661e3cf2f1a83518c5232dbb06", "0xdfec61c6db417e656f034d98e6adbf2d56b7b4ff", "0x9a23df5042bbd1b0e0889bbdb64444995c3f9318", "0x0f13801fd654ee4280980280a6f6c88a64a5f670", "0xe6e5592530ad4aebbe65103155807a8e3f243aca", "0x7e2bea5ad7be2b632210fa90454f6334976bc307"]
+  says: "that Safe has eight owners"
+  for: [justification, action, notes]
+- id: breaker-runs
+  call: "0x95123b1ec97df0d3c52c728ab38fbbb7a3ca6da6"
+  data: "0xb39e264cb5fcf7e95d62d6d62a9de5c98619595652bd6d90a3ef4a4b23bde43cb10e3035"
+  from: "0xaa5cd05f6b62c3af58ae9c4f3f7a2acc2cdc2cc7"
+  is: "0x"
+  says: "the Safe can take the com node away at once, with no vote"
+  for: [justification, action, notes]
+- id: breaker-refused
+  call: "0x95123b1ec97df0d3c52c728ab38fbbb7a3ca6da6"
+  data: "0xb39e264cb5fcf7e95d62d6d62a9de5c98619595652bd6d90a3ef4a4b23bde43cb10e3035"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "Ownable: caller is not the owner"
+  says: "nobody else can"
+  for: [justification, notes]
+- id: council-role
+  call: "0xfe89cc7abb2c4183683ab71653c4cdc9b02d44b7"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x2acbf518b3759f6e1fa163294eda55bf1d0ae051"]
+  is: true
+  says: "ENS's Security Council contract holds the timelock role that can cancel a vote"
+  for: [notes]
+- id: council-veto
+  source: "0x2acbf518b3759f6e1fa163294eda55bf1d0ae051"
+  file: src/SecurityCouncil.sol
+  lines: [52, 54]
+  has: "timelock.cancel(proposalId);"
+  says: "with that role it can only cancel, not propose"
+  for: [notes]
+- id: council-owner
+  call: "0x2acbf518b3759f6e1fa163294eda55bf1d0ae051"
+  fn: "owner()(address)"
+  is: "0x7101b78638e34444f0a5ade9e1149fbeec029931"
+  says: "a Safe owns the Security Council contract"
+  for: [notes]
+- id: council-threshold
+  call: "0x7101b78638e34444f0a5ade9e1149fbeec029931"
+  fn: "getThreshold()(uint256)"
+  is: 5
+  says: "that Safe acts on five signatures"
+  for: [notes]
+- id: council-expiration
+  call: "0x2acbf518b3759f6e1fa163294eda55bf1d0ae051"
+  fn: "expiration()(uint256)"
+  is: 1847389751
+  says: "the Security Council can cancel until 2028-07-16"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
   date: 2026-12-27
@@ -295,7 +372,7 @@ This registrar, which now holds ENS's DNS top-level nodes such as com, sets the 
 
 ### Mechanism
 
-proveAndClaim (line 81) calls _claim, which has the oracle verify the RRset chain (line 156), requires the parent to be a public suffix on its list (line 218), refuses only a proof older than the stored inception of the same record (lines 165-191), reads the owner from the `_ens.<name>` TXT record that starts with `a=0x` (DNSClaimChecker line 87), and sets that owner in the ENS registry (line 89). Nothing compares with the current owner. The oracle walks the chain from its root anchors and checks each RRSIG with the verifier of its algorithm: RSASHA1 (5, 7) and RSASHA256 (8) through modexp, P-256 (13) through the precompile at 0x100. Whoever derives the private key of a key on the path (the root KSK, a TLD key, a zone key) signs a chain that names its own address.
+proveAndClaim (line 81) calls _claim, which has the oracle verify the RRset chain (line 156), requires a listed public suffix as parent (line 218), refuses only a proof older than the stored one (lines 165-191), reads the owner from the `_ens.<name>` TXT record starting `a=0x` (DNSClaimChecker line 87) and sets it in the registry (line 89). Nothing compares with the current owner. The oracle checks each RRSIG from its root anchors down: RSASHA1 (5, 7) and RSASHA256 (8) through modexp, P-256 (13) through the precompile at 0x100. Whoever derives the private key of a key on the path signs a chain that names its own address.
 
 ### Checks
 
@@ -304,17 +381,20 @@ proveAndClaim (line 81) calls _claim, which has the oracle verify the RRset chai
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,722,000: no answer
-- Source: Etherscan holds this address only as a Similar Match of 0x941de2288fa17886fd5e0dce9341954612c90aef, and Sourcify has nothing, so the code is bytecode and the source checks cite the twin. Both codes end in the same compiler metadata hash (same-meta, twin-meta); they differ in addresses set at deployment, such as the resolver.
+- Source: only Etherscan's Similar Match of 0x941de228 holds it, so the code is bytecode and the source checks cite the twin; both end in the same metadata hash (same-meta, twin-meta).
 - value at block 26,722,000: 0.00 ETH + 0 priced tokens = $0
-- The registry gave this registrar more than 100 top-level nodes at blocks 26,591,096 and 26,591,112 (its NewOwner logs under the root node), after the earlier registrar's entry was pinned; the earlier registrar is no longer a Root controller.
-- The oracle has algorithms 5, 7, 8 and 13 and digests 1 (SHA-1) and 2 (SHA-256) at the block; its trust anchors are the root DS records of key tags 20326 and 38696, and its owner can replace them, unlike the earlier oracle's.
-- Who can act through the timelock: the ENS governor holds its proposer role and address 0 its executor role. Run on a fork of block 26,722,000: the governor schedules setAlgorithm(8, 0) on the oracle, two days pass, an ordinary account executes it, and algorithms(8) then reads 0. A switch-off is a DAO vote.
-- The RSA verifiers set no minimum modulus size beyond the PKCS#1 padding, as on the earlier oracle (same verifier contracts).
+- The registry gave this registrar over 100 top-level nodes at blocks 26,591,096 and 26,591,112 (NewOwner logs); the earlier registrar is no longer a Root controller.
+- The oracle has algorithms 5, 7, 8 and 13 and digests 1 and 2; its anchors are the root DS records of key tags 20326 and 38696, which its owner can replace.
+- A vote reaches the oracle: on a fork of block 26,722,000 the governor, the timelock's proposer, schedules setAlgorithm(8, 0), and two days later an ordinary account executes it; algorithms(8) then reads 0.
+- The RSA verifiers set no minimum modulus size beyond the PKCS#1 padding, like the earlier oracle's (same verifiers).
 - 11 Claim logs from block 26,591,096 to the block, for 10 owners.
-- Project: the verified source of the same code is ENS's dnsregistrar code, and the ENS registry assigns this contract the top-level nodes.
+- Project: the twin's verified source is ENS's dnsregistrar code, and the registry gives this contract the top-level nodes.
+- A Safe can close a top-level node at once: the RootSecurityController 0x95123b1e, a Root controller owned by the 4-of-8 Safe 0xaa5cd05f, runs disableTLD on com from the Safe and refuses another account. That ends claims under the node; it makes no check safe.
+- A vote can be cancelled: the Security Council contract 0x2acbf518 can do so on five signatures of its Safe, until 2028-07-16.
 
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26722000.
 - 2026-12-27: judgment written for issue #5839. MEDIUM proposed (steps 2-3: the oracle's owner is the DAO timelock, and a passed vote reaches it, as the fork run shows).
-- 2026-12-28: name left empty and code set to bytecode, since only a Similar Match holds the source; source checks moved to the twin 0x941de228 (#5848).
+- 2026-12-28: name emptied and code set to bytecode; source checks moved to the twin 0x941de228 (#5848).
+- 2026-12-29: justification corrected (#6280): a Safe can close a top-level node at once; a safer check takes a vote. MEDIUM kept by the census (CPerezz, 8171511124): closing a node strands its honest names.
