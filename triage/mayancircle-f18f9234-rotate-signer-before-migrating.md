@@ -128,7 +128,7 @@ checks:
   args:
   - '0xf18f923480dc144326e6c65d4f3d47aa459bb41c'
   is: '327'
-  says: 'the contract holds this USDC balance'
+  says: 'the contract holds 0.000327 USDC'
   for:
   - notes
   - whose
@@ -142,6 +142,13 @@ checks:
   says: 'the contract guardian moves any token out by a direct call'
   for:
   - notes
+- id: eth-held
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xf18f923480dc144326e6c65d4f3d47aa459bb41c']
+  is: 34272371859673533
+  says: "the contract holds 0.034 ETH"
+  for: [notes, whose]
 ---
 
 ## What happens
@@ -172,3 +179,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed; quorum wording corrected, and impact liveness, since the guardian rescues tokens directly.
 - 2026-12-28: INFORMATIONAL to CRITICAL: payouts and refunds need the guardians' signatures, and the rescue pays whom Mayan's guardian chooses (the census's rule on #6055, #6070).
+- 2026-12-29: the ETH it holds is now a check (#6034).

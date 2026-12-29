@@ -43,6 +43,7 @@ checks:
   has: ecrecover(_mrs[0], _v, _mrs[1], _mrs[2]) == signature,
   says: shareWithdraw recovers the signature and compares it with the stored key
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -53,6 +54,7 @@ checks:
   has: signature = _signature;
   says: the signing key is set in the constructor
   for:
+  - action
   - evidence-2
   - justification
   - what
@@ -73,6 +75,7 @@ checks:
   is: '0x979330f7aafd4e757066a70c4dbfaac8423cf8b0'
   says: the stored signing key at the block is 0x979330f7aafd4e757066a70c4dbfaac8423cf8b0
   for:
+  - action
   - what
 - id: signer-code
   code: '0x979330f7aafd4e757066a70c4dbfaac8423cf8b0'
@@ -260,3 +263,4 @@ shareWithdraw (EEEMoney.sol lines 239-303) first checks hashComfirmation[_mrs[0]
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: unfixed no-vouch -> third-party (PQ-17 rulings #3442, #3437; #4368).
 - 2026-12-28: INFORMATIONAL to CRITICAL: users who paid in withdraw only on the fixed key's signature (the census's rule on #6055, #6070).
+- 2026-12-29: the action names its checks (#6034).

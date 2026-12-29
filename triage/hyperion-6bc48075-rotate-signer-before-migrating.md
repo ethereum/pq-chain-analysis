@@ -148,6 +148,17 @@ checks:
   has: 'IERC20(_tokenContract).safeTransfer('
   says: "submitBatch pays tokens out"
   for: [what, justification, notes]
+- id: owner
+  call: '0x6bc48075f283e1c2b048e94765c3398b5b057497'
+  fn: owner()(address)
+  is: '0x7e62c5e7eba41fc8c25e605749c476c0236e0604'
+  says: "the bridge's owner"
+  for: [what, notes]
+- id: owner-code
+  code: '0x7e62c5e7eba41fc8c25e605749c476c0236e0604'
+  is: empty
+  says: "the owner is an account with no code"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -196,3 +207,4 @@ ecdsa shows each validator signature is matched with ecrecover. rotate shows upd
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
 - 2026-12-28: INFORMATIONAL to CRITICAL: users' deposits wait on the validators' signatures, and the owner's withdrawal pays the owner (the census's rule on #6055, #6070).
+- 2026-12-29: the owner was read (#6034).
