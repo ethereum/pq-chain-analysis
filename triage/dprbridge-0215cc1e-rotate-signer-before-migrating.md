@@ -46,6 +46,7 @@ checks:
   has: function confirmWithdrawTransfer(
   says: confirmWithdrawTransfer recovers the signature and requires recover_address == submiter
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -93,6 +94,7 @@ checks:
   is: '0x0215cC1eED633665d3Cd385F7a891dF616AB1706'
   says: owner reads the contract's own address
   for:
+  - action
   - justification
   - what
 - id: sub
@@ -101,6 +103,7 @@ checks:
   is: '0x304f341A0dbF4aE272ee4a0dc18261DE9d7C36ec'
   says: the stored submitter
   for:
+  - action
   - what
 - id: scode
   code: '0x304f341a0dbf4ae272ee4a0dc18261de9d7c36ec'
@@ -165,6 +168,13 @@ checks:
   has: 'function withdrawAllTokens(IERC20 _token, uint256 amount) external onlyOwner{'
   says: "only the owner, the contract itself, may take the tokens"
   for: [what, justification, notes]
+- id: dpr-held
+  call: '0xf3ae5d769e153ef72b4e3591ac004e89f48107a1'
+  fn: balanceOf(address)(uint256)
+  args: ['0x0215cc1eed633665d3cd385f7a891df616ab1706']
+  is: 1083224179703382381243218
+  says: "the bridge holds 1,083,224.18 DPR"
+  for: [what, justification, notes, whose]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -191,7 +201,7 @@ related: []
 
 ## What happens
 
-Users deposit DPR here to use it on another chain and get it back only when the stored submitter signs the withdrawal with ECDSA. If the submitter's account takes real code, no withdrawal passes. Nobody can name another submitter: the contract's owner is the contract itself.
+Users deposit DPR here to use it on another chain, 1.08 million by now, and get it back only when the stored submitter signs the withdrawal with ECDSA. If the submitter's account takes real code, no withdrawal passes. Nobody can name another submitter: the contract's owner is the contract itself.
 
 ## Evidence
 
@@ -213,3 +223,4 @@ confirm: the function recovers the signature and compares the result with the st
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
 - 2026-12-28: INFORMATIONAL to CRITICAL: depositors wait on the submitter, whom nobody can replace; the open question is answered (the census's rule on #6055, #6070).
+- 2026-12-29: the DPR it holds was read, and the action names its checks (#6034).

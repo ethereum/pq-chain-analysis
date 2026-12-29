@@ -2,7 +2,7 @@
 id: suibridge-06b96bf0-committee-signatures
 format: 2
 title: "Second Sui bridge pays its vault on committee keys a quantum computer can forge"
-status: candidate
+status: confirmed
 severity: "MEDIUM"
 justification: "Forged keys of 4 members release the vault; an upgrade that at least 6 of the 17 members sign fixes it."
 category: "quantum-exposure"
@@ -313,7 +313,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: forged-release pays 5.9 USDT from the vault on one test key's ECDSA signature given stake; BridgeCommittee.sol:92,105 recover and sum stake; upgrade-runs/short show the 5001 fix path"
+  claims: "45067f46cde33c23858814deff39e939d9a6b40dcc071e6100c63d47fefc411a"
 related: []
 ---
 
@@ -346,3 +352,4 @@ transferBridgedTokensWithSignatures (SuiBridge.sol 55-103) runs the verifyMessag
 
 - 2026-12-28: scaffolded at block 26,438,999 and filed for #6250, from the reading of #6238.
 - 2026-12-29: parithosh's reading (#6256): value set to what forged signatures release from the vault (escrow), and the signed upgrade run added.
+- 2026-12-29: confirmed for #6276 by a reader outside skylenet.

@@ -140,6 +140,36 @@ checks:
   for:
   - notes
   - whose
+- id: owner
+  call: '0x3a2a400114a509fe96b817a10c0e376c9dc80155'
+  fn: owner()(address)
+  is: '0x864c4afd1dce0f36eef5c6d0272e3dabd8033ef1'
+  says: "the pool's owner"
+  for: [action, notes]
+- id: owner-code
+  code: '0x864c4afd1dce0f36eef5c6d0272e3dabd8033ef1'
+  is: empty
+  says: "the owner is an account with no code"
+  for: [action, notes]
+- id: owner-nonce
+  nonce: '0x864c4afd1dce0f36eef5c6d0272e3dabd8033ef1'
+  is: 9
+  says: "the owner has sent 9 transactions"
+  for: [action, notes]
+- id: owner-exit-runs
+  call: '0x3a2a400114a509fe96b817a10c0e376c9dc80155'
+  data: '0x93f26a4c000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000003333333333333333333333333333333333333333'
+  from: '0x864c4afd1dce0f36eef5c6d0272e3dabd8033ef1'
+  is: '0x'
+  says: "the owner can send the pool's USDT to any account"
+  for: [action, what, notes]
+- id: owner-exit-refused
+  call: '0x3a2a400114a509fe96b817a10c0e376c9dc80155'
+  data: '0x93f26a4c000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000003333333333333333333333333333333333333333'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts_with: "Ownable: caller is not the owner"
+  says: "nobody else can"
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -180,3 +210,4 @@ claim (LaunchPadPool.sol, line 1773) recovers a signer on line 1800 and tests it
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
 - 2026-12-28: INFORMATIONAL to CRITICAL: buyers pay before the signed claim, and only the owner's own choice could pay them (the census's rule on #6055, #6070).
+- 2026-12-29: the owner was read, and its withdrawal run (#6034).

@@ -221,6 +221,30 @@ checks:
   says: the registration ran as a successful transaction to this proxy
   for:
   - evidence-2
+- id: platform-code
+  code: '0xbf7ddeb00de22d24795c48367e89af1d2b5a70ff'
+  is: empty
+  says: "the platform's key is an account with no code"
+  for: [justification, action, notes]
+- id: platform-nonce
+  nonce: '0xbf7ddeb00de22d24795c48367e89af1d2b5a70ff'
+  is: 174
+  says: "the platform's key has sent 174 transactions"
+  for: [justification, action, notes]
+- id: upgrade-runs
+  call: '0xfd4a69e5c19a5d3399c707a1724cd5d54f034a39'
+  data: '0x542157670000000000000000000000003826791310eb120011bd8053b5c9d2a5ca44f976'
+  from: '0xbf7ddeb00de22d24795c48367e89af1d2b5a70ff'
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the platform's key can set the profiles' implementation"
+  for: [justification, action, notes]
+- id: upgrade-refused
+  call: '0xfd4a69e5c19a5d3399c707a1724cd5d54f034a39'
+  data: '0x542157670000000000000000000000003826791310eb120011bd8053b5c9d2a5ca44f976'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: "nobody else can"
+  for: [justification, notes]
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -279,3 +303,4 @@ followTrader recovers the follower's own signature (Invest.sol 504-507), debits 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: INFORMATIONAL to HIGH: a follower's margin waits on the oracle, and only the platform's upgrade frees it (the census's rule on #6055, #6070).
+- 2026-12-29: the platform's key was read, and its upgrade call run (#6034).
