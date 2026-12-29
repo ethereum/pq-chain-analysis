@@ -2,7 +2,7 @@
 id: contract-00000fa7-fixed-caller-keys
 format: 2
 title: "EIP-7702 delegate lets 128 fixed ECDSA keys act for each account on it"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forging one of 128 fixed ECDSA keys moves a delegating account's funds; only re-delegating each account ends it."
 category: quantum-exposure
