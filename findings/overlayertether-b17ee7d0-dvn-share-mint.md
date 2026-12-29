@@ -421,6 +421,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Holds at block 26,588,000. _credit mints (line 3334) and on the hub subtracts the amount from totalBridgedOut (line 8506) under >=0.8.0 checked arithmetic, so a mint above the 540,474,101,000,000,000,000 bridged out reverts: the outflow caps it. The backing contract 0xb8ea72da holds none of USDT, USDC, aUSDT, aUSDC, DAI or WETH at the block, so redeem yields nothing until it is funded again, which the wording now says. The pathway from eid 30184 needs 2 required DVNs and delegate 0xe22a17f5 can change them, so MEDIUM (fix needs a post-quantum DVN and the delegate)."
   claims: "b806abbe8e1ae8c37522f5e9557025f6263b2af092f006553cc8e128fc30ce42"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All three asks met: the delegate Safe (1.4.1, 4 of 6, six live key owners, nonce 20) is read; escrow 540 USDC is shown by escrow-run and its control; the only PeerSet is eid 30184. MEDIUM holds."
+  claims: "12253830e4c8a0b085f6fbc77fbd1a187fc033e0b733293ceef4e6e72f8c40d5"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
