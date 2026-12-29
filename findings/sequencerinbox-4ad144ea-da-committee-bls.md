@@ -199,7 +199,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The inbox accepts a forged BLS vote (gate: only the keyset's registration is checked); the keyset has one member, a real vote verifies, and the owner can invalidate it, as the LOW card says."
+  claims: "60eff3f84c2bed110f6cad093077146fbed0ac8e74294d21fc123a3c68e67854"
 related:
 - sequencerinbox-5fd4f8c1-da-committee-bls
 ---

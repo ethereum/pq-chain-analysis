@@ -174,6 +174,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the quote compares the recovered address with immediate quoteSigner 0x5da75c22 (PUSH32 0x041c, SUB 0x0441, SIGNATURE revert); no SSTORE, DELEGATECALL or SELFDESTRUCT changes it"
   claims: "3cd8f3320b4e4c5200d531a948e0e4cf1d75bb988f7ac202dc91328d6b61287a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Quote path recovers with ecrecover and compares to the quoteSigner constant (no setter, signer has no code); only the named taker may send; vault holds nothing; target codehash matches."
+  claims: "e002834f3e67269306456e9829bd5e66a287ee182dc37a2ee82d4988bf79261c"
 related: []
 ---
 

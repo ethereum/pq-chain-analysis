@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode compares the recovered address with slot 2 (compare) and setSigner reverts 'Already set' even from the admin; creation is paused on the exchange and the live admin can resume it"
   claims: "05d8ce820fe27ab737153fa3c543f907ed7cfe9b7836ba43bbe653ff9e87a925"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Creation checks ecrecover against the slot-2 signer; setSigner reverts 'Already set' even from the admin; signer has no code; the creator sends. Paused today, admin can resume, so dormant not closed."
+  claims: "477707c8dc43e78af19f2903ec0f5198dd012d2c33b07f94d98d238c21b5e00f"
 related: []
 ---
 

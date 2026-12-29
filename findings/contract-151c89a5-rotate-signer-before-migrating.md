@@ -270,6 +270,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode 3-of-5 guardian ECDSA check, guardian-signed set update; state stated: paused, admin can unpause; executed replays"
   claims: "6664c915019f5b3739cbd06ae7b3de420adb1e26daaa1f59faf4613516f45767"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four assets read 0; deposits (ETH, USDC, LINK) were all paid out by block 26,369,799 and only those tokens were supported (logs read); paused, admin live, only guardians change the set."
+  claims: "6fd58625160b64ad81f80e00560e5797086cc750b918ccf6c6db817f644a7cc2"
 related: []
 ---
 
