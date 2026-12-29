@@ -14,3 +14,7 @@ Block 26,732,540. Fork tests: `RPC=<archive node> forge test`, Cancun rules or l
   contract 0xef92b8af sign one withdrawal; an account with no role sends it and takes all 5,518,603 USDC. Either
   signature alone is refused.
 - `collateral.py`: every collateral contract of factory 0x31ebf703, its admin threshold and its USDC and USDT.
+- `CardCollateralFix.t.sol`: the credit line's admin allows updateCoordinator or updateImplementation, then the operator
+  Safe names a new coordinator or new shared code; without the first step the call is refused.
+- `QuoteValidator.t.sol`: with a test key in place of the one fixed in validator 0x0c1f8536, one signed order each takes
+  all USDT, USDC, WETH and WBTC of wallet 0x724c1cb2 through the 1inch router; another key is refused.
