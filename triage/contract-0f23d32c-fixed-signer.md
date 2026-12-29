@@ -224,7 +224,7 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 ### Checks
 
 - Header facts at block 26,590,000; row 477 (#524), family `0xafbd2e31`; the six
-  clones of that family each embed their own validator set, one card each. No validator has code at the block.
+  clones of that family each embed their own validator set, one card each. No validator has code.
 - eth_getCode at block 26,590,000: 214 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
@@ -239,4 +239,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-24: moved back from fixed/ with unfixed third-party: the recipient of a message cannot make a validator vouch, and no direct call replaces one (#4920).
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to CRITICAL by who can switch the contracts that rely on it (the census on #6118), and moved to triage/ as a candidate, without its old reviews.
 - 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
-- 2026-12-29: checks for what the vault holds (#6034).
+- 2026-12-29: vault balances checked (#6034).
