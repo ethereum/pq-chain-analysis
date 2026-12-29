@@ -196,6 +196,10 @@ checks:
   at: 26700000
   says: "the other module on this route has the same four validators and also wants three, so it is no way around them"
   for: [what, justification, notes]
+- id: received
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/486a462b260f009037f976607707675d94d752ba/holdings/README.md"
+  says: "every token this module ever received, and what it held of each at the block: it never received one"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26094-2b55-72d6-9ba9-a70cb9b2cd6b"
   date: 2026-12-10
@@ -244,4 +248,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
 - 2026-12-29: a line that contradicted the list of routes is dropped; the owners and the holdings are now read (#6034).
-- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
+- 2026-12-29: checks added: ways to change the code, who can act, no token held (#6034).

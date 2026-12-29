@@ -195,6 +195,11 @@ checks:
   ok: true
   says: "ETH came in a plain transfer to the bridge"
   for: [whose, notes]
+- id: actor-live
+  nonce: "0x84ecf06572ffcf2d445832eda18d7d43a9c88e77"
+  min: 38
+  says: "that account is live: it has sent transactions"
+  for: [justification, action, notes]
 ---
 
 ## What happens
@@ -228,3 +233,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 - 2026-12-20: #4017 (second reader): confirmed; corrected the face to the 13-of-19 quorum, and impact liveness, since the owner's withdrawEmergency moves funds.
 - 2026-12-28: INFORMATIONAL to HIGH: payouts need the guardians' signatures, and only the owner's upgrade frees the money (the census's rule on #6055, #6070).
 - 2026-12-29: the ETH held is not users' bridged money, so title, text and `whose` are corrected; the owner, its upgrade and the holdings are now read (#6034).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
