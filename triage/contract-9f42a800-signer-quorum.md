@@ -3,8 +3,8 @@ id: contract-9f42a800-signer-quorum
 format: 2
 title: "Two forged keys empty custody vaults whose custodian can never change"
 status: candidate
-severity: "MEDIUM"
-justification: "Two of three forged keys pay out every vault; the signers can first pay the vaults out to a safer contract."
+severity: "CRITICAL"
+justification: "Two of three forged keys pay out every vault; nothing can change the vaults' custodian or its signers."
 category: "quantum-exposure"
 pattern: PQ-5
 study:
@@ -173,7 +173,7 @@ This custodian releases the ETH of 455 vaults on two ECDSA signatures from three
 
 Unverified code, read from the bytecode and run. A vault takes a request to pay ETH, a token or an NFT from anyone, and pays only when its custodian calls. requestUnlock (0xa706a2e2) at the custodian is open to anyone who stakes 1 ETH, and completeUnlock (0x3b3d5b88) checks no sender: it recovers two signatures with ecrecover, requires two different members of signerSet, waits for a time lock (2 hours for requests by the fixed account 0x4c2f150f, three days for others) and calls the vault. No function cancels a request. The signers' keys can be recovered from the signatures already on chain.
 
-The signer set has no setter, the custodian no upgrade, and the vaults keep this custodian for good. But two signers can pay each vault out to any address: the fork run pays 700 ETH to a fresh one. Rated MEDIUM (exposure rubric, step 3, by the census, #6288): the operator can move all the funds to safer custody before anyone can forge a key. The newer vaults of the same deployer answer to contract-635c7e2d.
+The signer set has no setter, the custodian no upgrade, and the vaults keep this custodian for good. Rated CRITICAL (exposure rubric, step 3). Something that could be done: two signers can pay each vault out to any address, as the fork run does with 700 ETH. AGENTS.md, "A fix", does not count a payout by the forgeable signers. If Gemini says it will do this, the card becomes MEDIUM (step 5). The newer vaults of the same deployer answer to contract-635c7e2d.
 
 ### Checks
 
@@ -193,4 +193,4 @@ The signer set has no setter, the custodian no upgrade, and the vaults keep this
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26734000.
 - 2026-12-29: filed for #6288, while the value of contract-9f42a800-fixed-signer was corrected.
 - 2026-12-29: the team named from the deployer; a check added that no function of a vault changes its custodian.
-- 2026-12-29: CRITICAL to MEDIUM by the census (#6288, 11:15). It was CRITICAL because no vault can get another custodian and AGENTS.md, "A fix", leaves out ordinary payouts by the forgeable signers. The census counts them here: the run shows that the signers can send all the funds to an address they choose.
+- 2026-12-29: the census rated it MEDIUM (#6288, 11:15), counting the signers' payouts to any address as a fix, and withdrew that at 11:29: AGENTS.md leaves such payouts out. CRITICAL stands.

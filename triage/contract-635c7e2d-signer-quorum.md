@@ -211,6 +211,14 @@ checks:
   is: "Gemini dollar"
   says: "that token is the Gemini dollar"
   for: [project, notes]
+- id: custodian-moves
+  call: "0x635c7e2de558a04a33525a9489045a7245281db7"
+  data: "0xabababababababababababababababababababababababababababababababab"
+  from: "0x9999999999999999999999999999999999999999"
+  override: {"0x635c7e2de558a04a33525a9489045a7245281db7": {"code": "0x633a8343ee60e01b5f525f356004525f5f60245f5f73d934830d99c68d2f38b2cb4a0f255f463832b0235af1610037573d5f5f3e3d5ffd5b63375b74c360e01b5f5260205f60045f73d934830d99c68d2f38b2cb4a0f255f463832b0235afa5060205ff3"}, "0xd934830d99c68d2f38b2cb4a0f255f463832b023": {"stateDiff": {"0x281feef23679ab8b71bb620f89246a9114af02ee96b12c38b2032a61bb480c92": "0x0000000000000000000000007e57000000000000000000000000000000000abc"}}}
+  is: "0x0000000000000000000000007e57000000000000000000000000000000000abc"
+  says: "a run: this custodian confirms an entered change, and the vaults' pointer then names the new custodian"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-29
@@ -256,4 +264,4 @@ Rated MEDIUM (exposure rubric, step 3): the vaults ask 0xd934830d for their cust
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26734000.
 - 2026-12-29: filed for #6288, while the value of contract-9f42a800-fixed-signer was corrected.
-- 2026-12-29: every vault read, with tokens; the team named from the deployer. The census keeps MEDIUM: the signers can move the vaults to another custodian before anyone can forge a key (#6288).
+- 2026-12-29: every vault read, with tokens; the team named from the deployer. MEDIUM kept (the census, #6288, 11:29): confirmCustodianChange, which the code names, moves all the vaults to a new custodian at once; the check `custodian-moves` runs it.
