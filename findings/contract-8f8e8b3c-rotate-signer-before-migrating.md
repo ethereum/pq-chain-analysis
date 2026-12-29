@@ -2,7 +2,7 @@
 id: contract-8f8e8b3c-rotate-signer-before-migrating
 format: 2
 title: 'Users'' LOOM locks in a gateway if its one validator takes real code'
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'Depositors can''t make the validator vouch; if it takes real code, their tokens lock and nobody else can change it.'
 category: migration-notice
@@ -272,6 +272,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks wsig/wpay/len66 show withdrawERC20 pays only on a stored validator's ECDSA; nvalid=1, vslot, vcode empty; thr/each/addwrite/rem1 show addValidator/removeValidator allow rotation"
   claims: "7b21e6d2ec9296ab679295df00111ba172be3107e0e00e03d0d6d3890971159e"
+- who: "skylenet:T-01a2bf16-6f09-7421-9abd-d8b79264237a, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One validator, 378 LOOM, withdrawal/add/remove and owner-path checks match."
+  claims: "d1bc7221b2ccba5fe39ecf5cdc48ae59ea9cdd2ffb1ef34da3d1152b5ea40df9"
 related: []
 ---
 

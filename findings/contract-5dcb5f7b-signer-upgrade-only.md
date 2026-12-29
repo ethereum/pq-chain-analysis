@@ -2,7 +2,7 @@
 id: contract-5dcb5f7b-signer-upgrade-only
 format: 2
 title: 'A bridge''s money locks if enough committee members take real code'
-status: candidate
+status: confirmed
 severity: HIGH
 justification: 'Users can''t make a member vouch; if enough move, the bridge''s money locks unless the members sign an upgrade first.'
 category: migration-notice
@@ -172,6 +172,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node checks pass; implementation selectors match Sui BridgeCommittee, whose verifySignatures needs tryRecover to return a staked signer and has no setter for members besides the locked initialize"
   claims: "715785beaa976a301b5fb031610aeb69e89dde2e530e9709c4ad10af77d3d765"
+- who: "skylenet:T-01a2bf16-6f09-7421-9abd-d8b79264237a, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bridge committee, vault balances, selector and open-source committee checks match."
+  claims: "ea3c261987afda41b26979595335ad45fb569476249560975e345ee366020d61"
 related: []
 ---
 
