@@ -2,7 +2,7 @@
 id: contract-cfea9a25-fixed-signer
 format: 2
 title: 'Deposited TAP locks if the pool''s fixed governance signer takes real code'
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'If the fixed signer takes real code, no payout root passes; depositors can''t make it vouch and nothing replaces it.'
 category: migration-notice
@@ -215,6 +215,12 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: every function that recovers the governance signer (proposeMaxEpochDelta, proposeRoot, proposeRescue: MayhemInferencePool.sol 195, 253, 395, all onlyOwner; check owngate) is sent only by the operator's owner key, which calls the governance signer's wallet first so it vouches in that transaction; claims against posted roots and burn need no signature. The name is filled from the now-verified source. Read by #3445."
+- who: "skylenet:T-01a2bf91-a1bd-751a-b94e-e060b4bf555c, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed immutable governance signer checked by ecrecover; no proxy or setter; 2,207 TAP held; all checks match."
+  claims: "9447cc9445f8203a1bb412ea206ab027f4a5cbe6cad028f685dde70437e7063c"
 related: []
 ---
 

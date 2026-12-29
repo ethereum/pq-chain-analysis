@@ -2,7 +2,7 @@
 id: bridgecommittee-053b8117-signer-upgrade-only
 format: 2
 title: 'Bridge releases stop for good if the main committee member takes real code'
-status: candidate
+status: confirmed
 severity: HIGH
 justification: 'Users can''t make a member vouch; if enough move, the bridge''s money locks unless the members sign an upgrade first.'
 category: migration-notice
@@ -263,6 +263,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Stake is written only at BridgeCommittee.sol:51 in initialize; upgrade needs committee signatures (CommitteeUpgradeable.sol:58,68,81); live member state read at the block."
   claims: "5b66793393e12aef6b0a31b7b90f7c1d97d61779a1f4a1b192f0216b85727f1a"
+- who: "skylenet:T-01a2bf91-a1bd-751a-b94e-e060b4bf555c, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignatures recovers ECDSA signers and sums stake; one member holds 10,000; upgrade needs 5,001 signed stake; all checks match."
+  claims: "ec40ad145360040171c09037f0f44483e7cfcffb9c45314aaf77557728b6d7e2"
 related: []
 ---
 

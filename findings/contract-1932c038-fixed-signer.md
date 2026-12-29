@@ -2,7 +2,7 @@
 id: contract-1932c038-fixed-signer
 format: 2
 title: "Users' open orders lock if this contract's fixed signer takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "If the fixed signer takes real code, no order can be cancelled or filled, and nothing else releases its tokens."
 category: migration-notice
@@ -243,6 +243,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode holds PUSH32 signer compare and ecrecover staticcall; getter 0x188d4d79 returns 0x302c\u2026dafae; signer has no code, nonce 0; balance 0, isBricked false"
   claims: "d21905bfe6ca3e61b98b303e1e253e4b6716e3005bd40660cd8290efe680d563"
+- who: "skylenet:T-01a2bf91-a1bd-751a-b94e-e060b4bf555c, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fixed signer checked on cancel and both owner fills; escrow refuses user and owner cancel; no setter; all 14 checks match."
+  claims: "afa6c8824a80bcc91adcfe3619cfefe572958cec4b214d4d969b69a7bda3aed0"
 related: []
 ---
 

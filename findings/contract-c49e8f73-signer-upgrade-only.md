@@ -2,7 +2,7 @@
 id: contract-c49e8f73-signer-upgrade-only
 format: 2
 title: "Money put to work in CIAN's strategy stays once three price signers take code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Once three signers take real code, invested money can't come out or make them vouch; only the owner's upgrade ends it."
 category: migration-notice
@@ -327,6 +327,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: five PUSH20 signers compared after ecrecover (bytecode checks s1-s5), no 1271 or setter; only proxy upgrade by admin owner can replace them"
   claims: "ceb427259fd75d6e86884a132250d97c0d89b3a10f8cdb2164c3247dc63e6c1c"
+- who: "skylenet:T-01a2bf91-a1bd-751a-b94e-e060b4bf555c, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five fixed signers, threshold three, compared after ecrecover; no ERC-1271; only admin owner upgrade; idle money exits; all 37 checks match."
+  claims: "2845679f4989030c38ce045744f8a6678974174f01ea329190cb1da239fc9623"
 related:
 - contract-f9dba612-signer-upgrade-only
 ---
