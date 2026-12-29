@@ -266,3 +266,4 @@ The address is an EIP-1167 clone of CFHelpersVaultTemplatev1_1, initialized for 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: rotateUser (self-signed or admin-consensus, already documented) is the replacing setter; the mechanical pass's probed call was the vault's own signed executeTransfer path, not a setter. Holds.
