@@ -184,6 +184,10 @@ checks:
   reverts: true
   says: "without the test key on the list, the same call is refused"
   for: [notes]
+- id: paid-in
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1e4089a4c2b0118cb9df19b9e320f36346572e81/money-owners/README.md"
+  says: "everything the vault holds in USDT and USDC was paid in: USDT by 91 accounts, USDC by 14"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -213,6 +217,7 @@ A new validator set would sign with ECDSA too, so the fix is new code: the upgra
 
 ### Checks
 
+- Whose money: 91 accounts paid in the USDT and 14 the USDC, and what came in less what went out is the balance. What the operator has earned in fees is in its own books, not on chain.
 - eth_getCode at block 26,732,540: 163 bytes
 - EIP-1967 implementation slot at block 26,732,540: 0x9ac0c8bade28dfe1f44ae4fd75465e3cce6f0152
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,732,540: no answer
@@ -226,3 +231,4 @@ A new validator set would sign with ECDSA too, so the fix is new code: the upgra
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: `whose` backed by who paid in (#6479).

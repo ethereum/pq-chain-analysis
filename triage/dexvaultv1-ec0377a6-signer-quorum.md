@@ -211,6 +211,10 @@ checks:
   reverts: true
   says: "without the test keys on the list, the same call is refused"
   for: [notes]
+- id: paid-in
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1e4089a4c2b0118cb9df19b9e320f36346572e81/money-owners/README.md"
+  says: "everything the vault holds in USDT and USDC was paid in: USDT by 1,220 accounts, USDC by 368"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -240,6 +244,7 @@ changeSigners (399) only installs other ECDSA keys. The fix is new code: _author
 
 ### Checks
 
+- Whose money: 1,220 accounts paid in the USDT and 368 the USDC, and what came in less what went out is the balance. What the operator has earned in fees is in its own books, not on chain.
 - eth_getCode at block 26,732,540: 170 bytes
 - EIP-1967 implementation slot at block 26,732,540: 0x3afa86022a76e8ca6db1b530a93e33de2081428e
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,732,540: 0xd2f73c7a0e63294953382350c06c2d87f0242a19
@@ -253,3 +258,4 @@ changeSigners (399) only installs other ECDSA keys. The fix is new code: _author
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: `whose` backed by who paid in (#6479).
