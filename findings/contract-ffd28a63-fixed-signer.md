@@ -34,6 +34,10 @@ unfixed: third-party
 action: "Move the routes that use this module to a new one before its validators' accounts take real code."
 evidence_level: source
 checks:
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f764ec3569598fde1e4fda5696fffbb640cb56a6/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [notes]
 - id: "vt"
   call: "0xffd28a634c51262f129fed217c11e9ba166e2508"
   fn: "validatorsAndThreshold(bytes)(address[],uint8)"
@@ -209,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block."
   claims: "58b1dbddc7e47f93f18f8051dd2eb24567eeea5d52e4f334a67819f37ce8c731"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4 readers match routes.tsv; the 2 holding USDC/USDT (24.0k, 42.9k) have another module for every chain they use; the other 2 hold nothing (my scan); search named"
+  claims: "c4a75fb2f28b45c49d230f33bc7044bc2b3b745924170484d1f10f37dd9f6318"
 related: []
 ---
 
@@ -228,9 +238,10 @@ This Hyperlane module passes a message only with signatures from two of its thre
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420 (StaticMessageIdMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by message id: it recovers two signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 4114 for recipient 0xeb1b48b238e15a62e1858a601b6bffdf41163ae3. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
 
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 4 reach this module. 2 of them hold or pay out tokens, and can still pass a message through a module with other validators. The other 2 hold no tokens. So no reader's funds lock for good, and the card stays INFORMATIONAL (the census on #6070).
+
 ### Checks
 
-- eth_getCode at block 26,690,000: 278 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; the check `clone` shows a fixed implementation
 - owner() and admin() at block 26,690,000: no answer
@@ -246,3 +257,4 @@ The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: second reading: routes named at block 26,690,000; confirmed.
+- 2026-12-28: #6071: the contracts that rely on it were searched and counted; none locks funds.
