@@ -27,11 +27,6 @@ unfixed: third-party
 action: "Swap each signer key through execute with setSigner before that signer's account takes real code."
 evidence_level: source
 checks:
-- id: layerzero-dvn
-  ref: https://github.com/LayerZero-Labs/LayerZero-v2/blob/9c741e7f9790639537b1710a203bcdfd73b0b9ac/packages/layerzero-v2/evm/messagelib/contracts/uln/dvn/DVN.sol
-  says: LayerZero publishes the DVN contract this address runs
-  for:
-  - project
 - id: ecdsa
   source: '0x589dedbd617e0cbcb916a9223f4d1300c294236b'
   file: contracts/uln/dvn/MultiSig.sol
@@ -210,6 +205,10 @@ checks:
   has: "if (!_verified(_config.requiredDVNs[i], _headerHash, _payloadHash, _config.confirmations)) {"
   says: "a message counts as verified only when every required verifier has attested"
   for: [what, justification, evidence-2, notes]
+- id: operator
+  ref: "https://github.com/LayerZero-Labs/lz-address-book/blob/c7c7c8f1cde9612fee901d81bffd1c9cb7f724d3/src/generated/LZWorkers.sol#L777"
+  says: "LayerZero Labs' own address book lists this verifier as LayerZero Labs'"
+  for: [project]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -274,3 +273,4 @@ MultiSig.verifySignatures (line 81) requires quorum*65 bytes (line 82), recovers
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, most of which their owners can switch (#6053).
 - 2026-12-28: names who can switch the example application.
+- 2026-12-29: #6359: the team is still LayerZero, now by a source that says it runs this verifier.

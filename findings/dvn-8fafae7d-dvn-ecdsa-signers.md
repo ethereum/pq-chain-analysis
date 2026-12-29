@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0x8fafae7dd957044088b3d0f67359c327c6200d18'
   name: DVN
-  project: layerzero
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x8fafae7dd957044088b3d0f67359c327c6200d18#code
   copies: 11
@@ -263,3 +263,4 @@ The cbBTC adapter can also use Luganodes or Canary instead.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: corrected for issue #5278: value from $0 held to what the applications that require it can release, with the verifiers forged with it. Rating unchanged.
 - 2026-12-25: #5330: MEDIUM to HIGH: more than ten independent owners make the fix (#5341, the owner, 2026-12-25).
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.

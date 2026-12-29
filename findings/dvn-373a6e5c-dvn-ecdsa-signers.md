@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0x373a6e5c0c4e89e24819f00aa37ea370917aaff4'
   name: DVN
-  project: layerzero
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x373a6e5c0c4e89e24819f00aa37ea370917aaff4#code
   copies: 68
@@ -334,3 +334,4 @@ It is also an optional verifier for the adapters of 0x0f575355 ($215,000), which
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: corrected for issue #5278: value from $0 held to what the applications that require it can release, with the verifiers forged with it. Rating unchanged.
 - 2026-12-25: #5330: MEDIUM to HIGH: more than ten independent owners make the fix (#5341, the owner, 2026-12-25).
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.

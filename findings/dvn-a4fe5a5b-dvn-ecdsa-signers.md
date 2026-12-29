@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0xa4fe5a5b9a846458a70cd0748228aed3bf65c2cd'
   name: DVN
-  project: layerzero
+  project:
   code: verified
   code_url: https://etherscan.io/address/0xa4fe5a5b9a846458a70cd0748228aed3bf65c2cd#code
   copies: 68
@@ -370,3 +370,4 @@ Forged together with it, fewest first: the USDT0 verifier (0x3b0531eb) and Layer
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: corrected for issue #5278: value from $0 held to what the applications that require it can release, with the verifiers forged with it. Rating unchanged.
 - 2026-12-25: #5330: MEDIUM to HIGH: more than ten independent owners make the fix (#5341, the owner, 2026-12-25).
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.
