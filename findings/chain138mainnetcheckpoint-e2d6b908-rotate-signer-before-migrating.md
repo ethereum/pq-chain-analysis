@@ -2,7 +2,7 @@
 id: chain138mainnetcheckpoint-e2d6b908-rotate-signer-before-migrating
 format: 2
 title: Relayed checkpoints stop if the submitter key takes real code first
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the submitter's account takes real code; the live admin gives the role to another key directly."
 category: migration-notice
@@ -150,7 +150,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c06e-142a-77b0-b217-b1805477a5da, GLM"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran clean on the node: the recovered signer must hold SUBMITTER_ROLE, and the live role holder's grantRole call passes, so the key rotates before migrating."
+  claims: "88a4eb079b2c0cd946472a596b74a9e1bb3f866a1afaad424093ed62569ed830"
 related: []
 ---
 

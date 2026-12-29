@@ -2,7 +2,7 @@
 id: ownedupgradeabilityproxy-46094f25-rotate-signer-before-migrating
 format: 2
 title: Property investments stop if one of five signers takes real code first
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if a signer's account takes real code; the live owner replaces the signers by a direct call."
 category: migration-notice
@@ -253,7 +253,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c06e-142a-77b0-b217-b1805477a5da, GLM"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean: the replayed investment needs all five stored signers and reverts on one mismatch, and only the live owner's updateSigners passes."
+  claims: "bb9e109c38a877970c322a396f4361a8c091ffd72db7bcfcd19bf4d47f2b4133"
 related: []
 ---
 
