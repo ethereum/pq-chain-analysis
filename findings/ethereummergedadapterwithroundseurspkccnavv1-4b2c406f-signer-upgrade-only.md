@@ -30,6 +30,10 @@ unfixed: third-party
 action: Upgrade the adapter to a new signer list before three or more of its five signer accounts move to real code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: name
   source: '0xa219348b7c00118fe143c484d79248bc74fdd3be'
   file: contracts/ethereumEurspkccNav/EthereumMergedAdapterWithRoundsEurspkccNavV1.sol
@@ -162,6 +166,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: three of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
   claims: "127289eff87538edfea8c34dce4ac5b68550c5ab49071d31bfeb43b90a2ba5cc"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-5 constant signers, upgrade only via a Safe-owned ProxyAdmin (checked); readers named from a search (MultiATM, oracle wrapper): swaps settle in one transaction, so a halt locks no user funds"
+  claims: "66e1088692851a539093d92b9aa623bd7f45807e99948fd4d25d112680d9163c"
 related: []
 ---
 
@@ -182,6 +192,7 @@ updateDataFeedsValues (RedstoneAdapterBase line 93) checks msg.sender against fi
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): MultiATM 0xbd6ad96f and the oracle wrapper 0x87c4e3a0. MultiATM holds its operator's reserves; a user's swap pays in and out in one transaction. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: an ERC-1271 or code-size path for signers with code: getAuthorisedSignerIndex compares the recovered address with constants only and the library calls ecrecover directly.
 - Ruled out: a setter for the signer list: there is none; the adapter has no storage for signers (initialize is empty), so only an upgrade replaces it.
@@ -194,3 +205,4 @@ updateDataFeedsValues (RedstoneAdapterBase line 93) checks msg.sender against fi
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

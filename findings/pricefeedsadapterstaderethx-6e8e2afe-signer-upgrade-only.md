@@ -30,6 +30,10 @@ action: Upgrade the proxy to new signer keys before four of the five listed sign
   code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: rec
   source: '0xeb9cdd70f7a6827808595394fb4f2d22394c34b2'
   file: '@redstone-finance/evm-connector/contracts/core/RedstoneConsumerBase.sol'
@@ -153,6 +157,16 @@ checks:
   - what
   - justification
   - notes
+- id: primary-prod
+  source: '0x767619674cc4758cf64bf19de46964dac8fb7b11'
+  file: MergedPriceFeedAdapterWithRoundsPrimaryProd.sol
+  lines:
+  - 12
+  - 23
+  has: '0x9c5AE89C4Af6aA32cE58588DBaF90d18a855B6de'
+  says: RedStone's primary production adapter names the same five signer keys
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -188,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: four of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
   claims: "d5f09f91f2eecfab38fa025320cbe9051938a0941f6b609893ecb333c3501540"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The pinned readers record says none found, and the feed has never stored a price, so nothing relies on it and a halt locks no funds; INFORMATIONAL holds."
+  claims: "c078e5a93d6ca71f1947076f5bab2bddafb637cf2d8892f030ee35ccb36ea4bc"
 related: []
 ---
 
@@ -207,21 +227,18 @@ The proxy delegates to PriceFeedsAdapterStaderEthx 0xeb9cdd70 (EIP-1967 slot). u
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
+- Whose keys: the five signers are the keys RedStone's own primary production adapter names (check `primary-prod`). The updater's holder is not established, which changes nothing: only the Safe behind the ProxyAdmin can act. No reader and no stored price: nobody depends on the feed yet.
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: a replaceable signer set (rotate-signer-before-migrating): the five signers are constants in getAuthorisedSignerIndex (adapter lines 34-45) and no setter exists; only an upgrade through the ProxyAdmin replaces them.
 - Ruled out: an ERC-1271 or code-size path for signers with code: the recovered address is only compared with the constants.
-- Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which forwards the gas it needs.
 - Ruled out: the old row's name PriceFeedsAdapterSwell: at the block the proxy runs PriceFeedsAdapterStaderEthx (ETHx feed); the card describes that code.
 - Ruled out: closed for good: the feed was never updated, but the updater key is live (nonce 5,683) and the ProxyAdmin's Safe is active (nonce 69).
-- Ruled out: other copies: the study counted two addresses with this code, but the dossier names no other copy and none could be listed without logs.
-
-### Questions
-
-- Who reads this ETHx feed, and is it meant to go live? It has never stored a price at the block, and no dependent was found.
-- Who holds the five signer keys (presumably the oracle provider's nodes) and the updater key 0x378ab7b0 is not established from a check.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: open questions answered: no reader was found, and the signers are RedStone's production keys (#6194).

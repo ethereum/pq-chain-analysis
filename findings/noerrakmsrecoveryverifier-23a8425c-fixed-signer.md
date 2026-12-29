@@ -34,6 +34,10 @@ unfixed: third-party
 action: Open new agent accounts on a verifier with a new KMS root before this root's account takes real code; old ones cannot switch.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2da950c39401eece2f98904e9d337a66c51d15eb/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: kms-compare
   source: "0x23a8425c4b8a7a573ae2f4ec90223b967ef664a2"
   file: src/agents/NoerraKmsRecoveryVerifier.sol
@@ -120,6 +124,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: kmsRoot is immutable and every registration needs its certificate; the action now fits recoveryVerifier being immutable in each account."
   claims: "5fda2ce8a0751ba7bf123789f7c18202b7bf6aafa570726abb0e89998803dedd"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five agent accounts name it, but each has the owner's own timed withdrawal (executeOwnerWithdrawal) without it, per the record; the other two hold no USDC. Nothing locks; checks ok, usd 0."
+  claims: "4e6e54f00f1e237a9e4f9fe16fd12c104b5fdbf0a131274cc51a18c2e5ad54a3"
 related: []
 ---
 
@@ -141,6 +151,7 @@ Every register function runs _registerMeasured, which calls _authenticate. That 
 
 ### Checks
 
+- Readers, from a search up to block 26,730,000 (check `readers`): Seven contracts hold its address: five Noerra agent accounts, such as 0xf9cfffb4, their registry 0xc661429b and 0xcc60427b. Each of the five has the owner's own timed withdrawal in its code (executeOwnerWithdrawal), without this verifier; the other two never take USDC. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - eth_getCode at block 26,660,000: 23,932 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -158,3 +169,4 @@ Every register function runs _registerMeasured, which calls _authenticate. That 
 - 2026-12-23: judged for task #4708 as a copy of the Noerra KMS recovery verifier, from the verified source and the state at the block.
 - 2026-12-23: confirmed for task #4736 (parithosh:01a25a43-beea): the code is that of the confirmed noerrakmsrecoveryverifier-bc228567-fixed-signer except for its application factory, the factory's code hash and the domain separator. The open question is answered: five agent accounts carry this verifier as an immutable, so an account cannot switch.
 - 2026-12-23: corrected after an independent check of the card: the action no longer says to move accounts, which cannot switch verifier.
+- 2026-12-28: its readers named from a search; the rating stays (#6070).
