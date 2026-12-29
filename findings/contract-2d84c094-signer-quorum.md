@@ -2,7 +2,7 @@
 id: contract-2d84c094-signer-quorum
 format: 2
 title: "Two forged keys mint any amount of Gemini's wrapped Filecoin"
-status: candidate
+status: confirmed
 severity: "MEDIUM"
 justification: "Two of three forged keys mint without limit; the signers can hand the token's issue to a new custodian first."
 category: "quantum-exposure"
@@ -138,7 +138,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks pass: two of three fixed signers confirm an eFIL print after a time lock, and the limiter's confirmCustodianChangeProxy lets them hand the token's code to a new custodian first: MEDIUM."
+  claims: "ad94757a125ba10863da446032817c1c53d1556ac1ef595884cc85690e1c834c"
 related:
 - contract-b036b9d2-signer-quorum
 ---
@@ -160,7 +166,7 @@ requestUnlock (0xa706a2e2) is open to anyone who stakes 1 ETH; completeUnlock (0
 
 Anyone may request a print on the token's code; confirmPrint takes only the print limiter's call, and the limiter's confirmPrintProxy only this custodian's. The supply ceiling doesn't apply on this path.
 
-The limiter itself can't get another custodian, but confirmCustodianChangeProxy hands the token's code to a new one. The same signers can vote for that before anyone can forge a key: MEDIUM, as the census rated contract-635c7e2d-signer-quorum (#6288, 10:22).
+The limiter itself can't get another custodian, but confirmCustodianChangeProxy hands the token's code to a new one. The same signers can vote for that before anyone can forge a key: a function the code names moves the token to a new custodian, so MEDIUM, on the footing the census gave contract-635c7e2d-signer-quorum (#6288, 11:29).
 
 ### Checks
 

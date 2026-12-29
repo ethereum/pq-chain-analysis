@@ -2,7 +2,7 @@
 id: contract-b036b9d2-signer-quorum
 format: 2
 title: "Two forged keys replace the code of Gemini's wrapped Filecoin token"
-status: candidate
+status: confirmed
 severity: "MEDIUM"
 justification: "Two of six forged keys install any token code; the signers can hand the token to a new custodian first."
 category: "quantum-exposure"
@@ -159,7 +159,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks pass: two of six fixed signers confirm new eFIL code after a time lock, and confirmCustodianChange lets them give the proxy and store a new custodian first: MEDIUM."
+  claims: "fa30ce5d85765e4d554b3f0d732d5f97056ff2a403e3ce0a7bac156f74bf4225"
 related:
 - contract-2d84c094-signer-quorum
 ---
@@ -181,7 +187,7 @@ requestUnlock (0xa706a2e2) is open to anyone who stakes 1 ETH; completeUnlock (0
 
 The proxy's requestImplChange is open to anyone, and confirmImplChange takes only this custodian's call. The store obeys whatever implementation it names, by the same kind of vote.
 
-The target can get another custodian by confirmCustodianChange, which takes this custodian's call, so the same signers can vote for one before anyone can forge a key: MEDIUM, as the census rated contract-635c7e2d-signer-quorum (#6288, 10:22). It has never been used: no request was ever entered here.
+The target can get another custodian by confirmCustodianChange, which takes this custodian's call, so the same signers can vote for one before anyone can forge a key: a function the code names moves the token to a new custodian, so MEDIUM, on the footing the census gave contract-635c7e2d-signer-quorum (#6288, 11:29). It has never been used: no request was ever entered here.
 
 ### Checks
 
