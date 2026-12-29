@@ -35,11 +35,16 @@ action: "Upgrade the vault and its strategy to a price check whose signers the o
 evidence_level: executed
 checks:
 - id: actor
-  code: '0xd6cfdea600e260ab9a3d1ca72ed35f13c87ecc59'
+  code: '0x8fa9aa69a6e94c1cd49fbf214c833b2911d02553'
   is: empty
-  at: 22535359
-  says: "the account that can make this change is a plain key"
+  says: "the owner of the proxy admin, who can upgrade the vault, is a plain key"
   for: [justification, action, notes]
+- id: owner-of-admin
+  call: "0x019aa9b2465e5d7fe129d95995e0b6d4734d5b62"
+  fn: owner()(address)
+  is: "0x8fa9aa69a6e94c1cd49fbf214c833b2911d02553"
+  says: "the proxy admin's owner is that account"
+  for: [justification, evidence-3, action]
 - id: "withdrawal"
   tx: "0x5fe19218669bd732f7d88b62334f2f9c8fe6503c02052414370f3216b2c13f46"
   to: "0x88508306e43fce43f7f2c1e7d73c88cf6a523f6c"
@@ -193,3 +198,4 @@ Rated HIGH: people who did nothing would have funds locked for good, and a live 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726400.
 - 2026-12-28: filed for #5973.
 - 2026-12-29: the strategy's entry is no longer in fixed/; a forged-price run and a count of shares no check showed are dropped (#6034).
+- 2026-12-29: the check of who can upgrade read a withdrawing holder's account; it reads the proxy admin's owner now (batch 34, #6034).
