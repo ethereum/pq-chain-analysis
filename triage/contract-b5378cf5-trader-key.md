@@ -2,7 +2,7 @@
 id: contract-b5378cf5-trader-key
 format: 2
 title: "One forged trader key signs away this trading vault's money"
-status: confirmed
+status: candidate
 severity: LOW
 justification: "One forged key empties the vault through signed orders; its owner can remove the trader with one setting."
 category: quantum-exposure
