@@ -2,7 +2,7 @@
 id: spacestation-85543da0-rotate-signer-before-migrating
 format: 2
 title: "Campaign NFT claims stop if the manager's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the manager's account takes real code; it can name another key by a direct call, even afterwards."
 category: migration-notice
