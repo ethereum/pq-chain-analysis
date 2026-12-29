@@ -2,7 +2,7 @@
 id: propammethereumfront-000000000035-rotate-signer-before-migrating
 format: 2
 title: "Market makers' signed quotes would stop if a maker key took real code"
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: "Breaks only if a maker key's account takes real code; the pool's operator can bind another key by a direct call."
 category: migration-notice
@@ -125,13 +125,7 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "CPerezz:census-01a28342-ConfirmB, Claude"
-  date: 2026-12-29
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: verifyPost and firm quotes need ECDSA to recover the listing's maker key; the pool's operator can bind another by bindListing (direct call); slot names the cited code; INFORMATIONAL fits."
-  claims: "78f85d9e73fdf11f0d7e13cf79ded6e33d4d53b1aed0e05a86fc68a7bbbd9c16"
+reviews: []
 related: []
 ---
 
