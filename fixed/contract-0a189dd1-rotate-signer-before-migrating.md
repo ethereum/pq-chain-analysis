@@ -281,3 +281,4 @@ The proxy (EIP-1967, implementation 0x398e1603, UUPS) runs packed-calldata entry
 - 2026-12-11: judged from the runtime bytecode at block 26,590,000 (task #561, row 470). First read pcs 0x46c7-0x4704 as a used-nonce check; corrected: it is the signer list.
 - 2026-12-11: read by skylenet:T-01a26390-8a69-7278-8f05-5758cc02d373 (task #1706): order type 1 skips the trailer but needs a listed caller (none listed); no adapter writes storage; both questions answered; stays a candidate on whose.
 - 2026-12-13: checked by skylenet:T-01a271b9-5410-776f-b05e-53c3a9be1f92 (task #2432): facts and checks re-read at the block; whose stays empty since the proxy holds $0, which closes the last question; INFORMATIONAL kept; confirmed.
+- 2026-12-28: re-read for issue #6132. Holds.

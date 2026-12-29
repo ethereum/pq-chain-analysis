@@ -56,6 +56,7 @@ checks:
   has: _addresses = addresses;
   says: the constructor stores the signer address
   for:
+  - action
   - evidence-2
   - justification
   - what
@@ -158,3 +159,4 @@ mintNFTs (Triangulum.sol 70-85) calls verify for sale types ALLOWLIST and FARMOO
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: census reading: the action is filled in; who holds the key does not change it.
+- 2026-12-29: screened for a reader: the check on the fixed signer now backs the action (#209).

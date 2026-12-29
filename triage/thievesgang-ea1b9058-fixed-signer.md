@@ -69,7 +69,7 @@ checks:
 - id: signer-code
   code: '0x2c48175f003dbc089d82d63714420677d2c93018'
   is: empty
-  says: 'the address recovered in the latest signature check on record has no code: an ECDSA key controls it'
+  says: 'the signer has no code: an ECDSA key controls it'
   for:
   - action
   - evidence-3
@@ -148,6 +148,12 @@ checks:
   says: "the owner withdraws the ETH held"
   for:
   - whose
+- id: signer-slot
+  storage: "0xea1b905898dccb2996f60447692cc4d6156e55fb"
+  slot: "0x9"
+  is: "0x0000000000000000000000002c48175f003dbc089d82d63714420677d2c93018"
+  says: "the stored signer is 0x2c48...3018"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -195,3 +201,4 @@ verify (ThievesGang.sol, line 1574) recovers a signer on line 1577 and tests it 
 - 2026-12-09: second reading states private_sale off at the block and how it reopens; migration notice and rating stand.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
 - 2026-12-28: recorded whose money the contract holds (#6011).
+- 2026-12-29: screened for a reader: a check ties the signer to the contract (#209).

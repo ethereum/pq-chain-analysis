@@ -399,6 +399,37 @@ checks:
   has: "function deposit(IERC20 token, uint256 amount) public isAllowToken(token) whenNotPaused"
   says: "any user can deposit an allowed token into the bridge"
   for: [what, justification, notes]
+- id: owner-safe-owners
+  call: "0x734eedad58606eff1aaf6ff3699fa4ae4f36e8c1"
+  fn: "getOwners()(address[])"
+  is: ["0x0035139522f34c8e160d29c01c3da530bcb1a149", "0xc724229e4ac9831d1c9d2ba119189fbfa2d6b690", "0x12a6a20ff20d08a6145b57d24f7fa5db0c0ce45f", "0x3cb9d331272fa64f109dadeed808bab25fe68390", "0xc27bd738197d76976c235cbc1773260da90ec300"]
+  says: "the Safe has 5 owners"
+  for: [justification, action, notes]
+- id: withdraw-recorded
+  source: "0xf4cffc5c815f6890ecac5d6f62bbb6e11f5791b5"
+  file: contracts/TokenBridge.sol
+  line: 279
+  has: "function withdraw(bytes32 _hash, address payable beneficiary) external whenNotPaused nonReentrant {"
+  says: "a withdrawal recorded before is paid without a new signature"
+  for: [what, notes]
+- id: set-hash
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x00000000000000000000000058d384e2b43779b85c70b4c15a36b7051384149e"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x5f5b80600c14602f576335aa2e4460e01b5f528060045260208160051b6101000160245f5f355afa506001016001565b610180610100205f5260205ff3"
+  is: "0x49e0ef1a9917bcc5a3d3ccbd77a8d7d7378dd0c564503a224c0de925331172ef"
+  says: "the hash of the 12 validators this contract stores, read one after another with validators(i)"
+  for: [what, evidence-2, justification, action, notes]
+- id: dir-set-hash
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000c755927508b7ac3f7b31c9ed396f3be91c723d00"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x5f5b80600c14602f576335aa2e4460e01b5f528060045260208160051b6101000160245f5f355afa506001016001565b610180610100205f5260205ff3"
+  is: "0x49e0ef1a9917bcc5a3d3ccbd77a8d7d7378dd0c564503a224c0de925331172ef"
+  says: "the directory validator stores the same 12 validators: the hash is the same"
+  for: [what, evidence-2, justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -432,31 +463,32 @@ related: [managedvalidator-58d384e2-sender-gas-limits, chromiatokenbridge-b1632e
 
 ## What happens
 
-Users of ChromiaTokenBridge withdraw only when 9 of this contract's 12 validators signed with ECDSA. If four take real code, no withdrawal passes, and the set can't change without the same kind of signatures. Only the bridge owner's Safe can help, by upgrading the bridge; no user can force that.
+Users of ChromiaTokenBridge withdraw only when 9 of this contract's 12 validators signed with ECDSA. If four take real code, no new withdrawal starts, and a new set needs signatures by the same 12 keys. Only the bridge owner's Safe can help, by upgrading the bridge; no user can force that.
 
 ## Evidence
 
 - [isValidSignatures](https://etherscan.io/address/0x58d384e2b43779b85c70b4c15a36b7051384149e#code) recovers each signature with ECDSA, reverts on an empty recovery and needs n - (n-1)/3 of its n validators.
-- [updateValidators](https://etherscan.io/address/0x58d384e2b43779b85c70b4c15a36b7051384149e#code) installs a new set proven in a directory-chain block whose signatures a [directory validator contract](https://etherscan.io/address/0xc755927508b7ac3f7b31c9ed396f3be91c723d00#code) checks against its own ECDSA keys.
+- [updateValidators](https://etherscan.io/address/0x58d384e2b43779b85c70b4c15a36b7051384149e#code) installs a new set only on signatures that a [directory validator contract](https://etherscan.io/address/0xc755927508b7ac3f7b31c9ed396f3be91c723d00#code) accepts, and that contract stores the same 12 keys.
 - [The bridge's withdrawRequest](https://etherscan.io/address/0xf4cffc5c815f6890ecac5d6f62bbb6e11f5791b5#code) asks this validator to check the block signatures before it records a request.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The bridge proxy 0xb1632e7d (ChromiaTokenBridge, 0xf4cffc5c) calls isValidSignatures here from withdrawRequest (TokenBridge.sol line 254). _isValidSignatures (BaseManagedValidator.sol lines 86-101) requires each named signer to be in the stored set (line 93), recovers its signature (line 111) and needs total - (total-1)/3 matches (line 105): 9 of the 12 stored at the block. ECDSA.sol line 61 reverts when ecrecover returns zero, so under EIP-8151 a signature of a validator with real code reverts the call; left out, it is one match fewer. Three of 12 can be missing; a fourth puts 9 out of reach. The set changes only in updateValidators (lines 26-60, any caller): the update names this contract's blockchainRid (line 41; set, so setBlockchainRid is closed), has a serial above previousUpdateSerial (line 47; 301 at the block) and is proven in a directory-chain block that directoryChainValidator accepts (line 52; ManagedValidator.sol line 22). That contract, 0xc7559275 (DirectoryChainValidator, same base code), counts ECDSA signatures of its own stored set (12 at the block), so a replacement needs a quorum of those keys to still recover. withdrawRequest is open to any caller, who brings the signatures. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Money behind the signatures: users deposit into the bridge and leave only through withdrawRequest. The owner's mass exit pays the bridge's tokens to an address the owner names after 90 days: an owner's or guardian's own choice to pay is no way out for users (the census on #6055). An update exists: the Safe 0x734e…e8c1 (3 signatures) owns the bridge's proxy admin and can upgrade the bridge that trusts this contract. A live owner's upgrade: HIGH.
+The bridge proxy 0xb1632e7d (ChromiaTokenBridge, 0xf4cffc5c) calls isValidSignatures here from withdrawRequest (TokenBridge.sol line 254). _isValidSignatures (BaseManagedValidator.sol lines 86-101) requires each named signer to be in the stored set (line 93), recovers its signature (line 111) and needs total - (total-1)/3 matches (line 105): 9 of the 12 stored at the block. ECDSA.sol line 61 reverts when ecrecover returns zero, so under EIP-8151 a signature of a validator with real code reverts the call; left out, it is one match fewer. Three of 12 can be missing; a fourth puts 9 out of reach. The set changes only in updateValidators (lines 26-60, any caller): the update names this contract's blockchainRid (line 41; set, so setBlockchainRid is closed), has a serial above previousUpdateSerial (line 47; 301 at the block) and is proven in a directory-chain block that directoryChainValidator accepts (line 52; ManagedValidator.sol line 22). That contract, 0xc7559275 (DirectoryChainValidator, same base code), counts ECDSA signatures of its own stored set: at the block the same 12 keys (`set-hash`, `dir-set-hash`), so once four have code no replacement passes either. withdrawRequest is open to any caller, who brings the signatures; what it recorded is later paid without them (line 279). They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Money behind the signatures: users deposit into the bridge and leave only through withdrawRequest. The owner's mass exit pays the bridge's tokens to an address the owner names after 90 days: an owner's or guardian's own choice to pay is no way out for users (the census on #6055). An update exists: the Safe 0x734e…e8c1 (3 signatures) owns the bridge's proxy admin and can upgrade the bridge that trusts this contract. A live owner's upgrade: HIGH.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 or code-size branch for a validator with code: none in the source (lines 86-112); 1626ba7e and 0b135d3f are absent from the runtime code.
-- Ruled out: An owner, admin or upgrade path to the set: the source has no owner; validators is written only in _updateValidators (lines 67-76), called at line 58; the tool found no proxy slot and no DELEGATECALL.
-- Ruled out: A direct call in place of a signature: none here; the bridge's pause() asks isValidator(msg.sender) and recovers nothing.
-- Ruled out: Unused code or a closed path: the bridge returns this address from validator(); paused() and isMassExit() are false, its RID is set and a token is allowed. A validator can pause; the owner unpauses.
+- Ruled out: An owner, admin or upgrade path to the set: no owner, no proxy; only _updateValidators writes it.
+- Ruled out: Unused code or a closed path: the bridge returns this address from validator(); paused() and isMassExit() are false, its RID is set and a token is allowed.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: INFORMATIONAL to HIGH: users' money waits on the signatures, and only an upgrade by the bridge's owner frees it (#6055).
+- 2026-12-28: the owner Safe's owners are now read (#6034).
+- 2026-12-29: "no withdrawal passes" now says no new one starts (batch 24, #6034).
+- 2026-12-29: the directory's keys were read: the same 12, so updateValidators is no other way out; HIGH stands (batch 30, #6034).

@@ -39,6 +39,7 @@ checks:
   has: 600460009054906101000a900473ffffffffffffffffffffffffffffffffffffffff16
   says: the code loads the address in slot 4 for the comparison with the recovered signer
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -209,3 +210,4 @@ All six deposit functions (depositCoin, depositCoinTo, depositUSDC, depositUSDCT
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.
+- 2026-12-29: screened for a reader: the check on the fixed signer now backs the action (#209).

@@ -220,3 +220,4 @@ Unverified code; the selectors and custom errors match a LayerZero V2 DVN (execu
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: setSigner is DVN_OnlySelf (check onlyself, already run on-chain against the admin itself and still refused); the real path is a quorum-signed instruction through the admin-gated execute. Properly gated, not open to a stranger or the plain admin call. Holds.

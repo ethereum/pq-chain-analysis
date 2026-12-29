@@ -30,6 +30,24 @@ unfixed: third-party
 action: 'Replace any executor with updateExecutors, or upgrade the tunnel, before a second executor''s account takes real code.'
 evidence_level: source
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x171ac757879d9f5004992159fc9bf3344f82d5c3']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: held-token-1
+  call: '0x7cd017ca5ddb86861fa983a34b5f495c6f898c41'
+  fn: balanceOf(address)(uint256)
+  args: ['0x171ac757879d9f5004992159fc9bf3344f82d5c3']
+  is: '0'
+  says: "it holds no WUSD at the block"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/118ace45042b21fd0e748db4dd0ded719c92117c/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: 1 received"
+  for: [notes]
 - id: ecdsa
   source: '0x7d1367a7cfbd2cdbcf8cc863520b0e708490b831'
   file: contracts/utils/SigVerifier.sol
@@ -364,15 +382,16 @@ This tunnel mints Worldwide USD that users bridge here, only when three of its f
 
 ### Mechanism
 
-executeMint and executeBurn (MintContract.sol lines 61-67, 135-141) call _checkMultiSignatures (Permissions.sol), which requires at least the stored threshold of signers (line 254), each a member of the executor set at the given index (line 279), and checks each signature with __checkSignature (line 248), which compares the given executor with ecrecover (SigVerifier.sol line 19). There is no ERC-1271 path. At the block the set at index 0 is four EOAs with threshold 3, and no later set exists. updateExecutors (Permissions.sol line 182) installs a new set when the current threshold signs, effective 1.5 to 5 days later (line 189). If two executors take real code first, three valid signatures can no longer be given, so neither mints, burns nor updateExecutors work; the admin (getAdmin, an EOA that is also an executor) can then only call upgradeTunnel (TunnelContract.sol line 29), which installs the implementation the hub's current tunnel boring machine deploys. Guards read at the block: IS_LOCK_MODE false; executor set 0 active since 1, none pending; a proposer set; the hub maps the tunnel name to this address; the token is not paused and grants this address MINTER_ROLE. The tunnel has no pause. Setters that could close the path: the token's pause() and its role admin revoking MINTER_ROLE (token code unverified, holders not read), and the admin's removeProposer. Whoever sends executeMint brings the executors' signatures. A burn requested here is different: cancelBurn returns it after 72 hours without a signature. The one who loses can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH, like tunnelcontract-0d9fa5e2: others' funds would lock for good, and an upgrade by the live admin prevents it.
+executeMint and executeBurn (MintContract.sol lines 61-67, 135-141) call _checkMultiSignatures (Permissions.sol), which requires at least the stored threshold of signers (line 254), each a member of the executor set at the given index (line 279), and checks each signature with __checkSignature (line 248), which compares the given executor with ecrecover (SigVerifier.sol line 19). There is no ERC-1271 path. At the block the set at index 0 is four EOAs with threshold 3, and no later set exists. updateExecutors (Permissions.sol line 182) installs a new set when the current threshold signs, effective 1.5 to 5 days later (line 189). If two executors take real code first, three valid signatures can no longer be given, so neither mints, burns nor updateExecutors work; the admin (getAdmin, an EOA that is also an executor) can then only call upgradeTunnel (TunnelContract.sol line 29), which installs the implementation the hub's current tunnel boring machine deploys. Guards read at the block: IS_LOCK_MODE false; executor set 0 active since 1, none pending; a proposer set; the hub maps the tunnel name to this address; the token is not paused and grants this address MINTER_ROLE. The tunnel has no pause. Whoever sends executeMint brings the executors' signatures. A burn requested here is different: cancelBurn returns it after 72 hours without a signature. The one who loses can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH, like tunnelcontract-0d9fa5e2: others' funds would lock for good, and an upgrade by the live admin prevents it.
 
 ### Checks
 
+- Holds at the block: no ETH and no WUSD, the one token ever sent to it.
 - Header facts: this address alone, at block 26,438,999; 12 addresses run this code.
 - Ruled out: an ERC-1271 path for executors with code: the implementation has no isValidSignature selector, and __checkSignature only compares with ecrecover.
 - Ruled out: a direct path: executeMint and executeBurn have no caller-based alternative; proposers only propose (msg.sender check) and cannot execute.
-- Ruled out: locked funds: the proxy holds no WUSD at the block, and a pending burn is refunded by cancelBurn after 72 hours without any signature (MintContract.sol lines 159-169).
-- Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which forwards all gas.
+- Ruled out: locked funds: a pending burn is refunded by cancelBurn after 72 hours without any signature (MintContract.sol lines 159-169).
+- Ruled out: a fixed gas amount: ecrecover forwards all gas.
 - Ruled out: the hub's own openNewTunnel check of its owner's signature is in another contract (0x690357e684f7661911ced0f857a5920e983853ab), not this address.
 
 ### History
@@ -380,3 +399,5 @@ executeMint and executeBurn (MintContract.sol lines 61-67, 135-141) call _checkM
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: #6034: a check reads what it holds.
+- 2026-12-28: a line on setters whose holders were not read is dropped (#6034).

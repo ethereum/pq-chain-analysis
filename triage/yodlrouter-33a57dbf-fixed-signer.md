@@ -102,6 +102,19 @@ checks:
   says: "sweep sends what the router holds to the operator's fee treasury"
   for:
   - whose
+- id: rate-lines
+  source: '0x33a57dbf2a0141073795114a8abd9acc263c069d'
+  file: src/AbstractYodlRouter.sol
+  lines: [249, 253]
+  has: 'if (priceFeed.deadline < block.timestamp) {'
+  says: 'before the signature, only the deadline in the signed rate is tested; no window, cap or pause'
+  for: [notes]
+- id: rate-open
+  call: '0x33a57dbf2a0141073795114a8abd9acc263c069d'
+  data: '0x345486f0000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000007e57000000000000000000000000000000000abc000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000355534400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  reverts_with: 'Invalid signature for external price feed'
+  says: 'a payment rate with a wrong signature gets as far as the signature test'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -133,7 +146,7 @@ verifyRateSignature (src/AbstractYodlRouter.sol, line 245) recovers a signer on 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
+- The signed function can still run: verifyRateSignature asks only that the rate has not expired and that the signer is right; it has no window, cap or pause (checks `rate-open`, `rate-lines`). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 
 ### History
@@ -142,3 +155,4 @@ verifyRateSignature (src/AbstractYodlRouter.sol, line 245) recovers a signer on 
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
 - 2026-12-28: recorded whose money the contract holds (#6011).
+- 2026-12-28: read whether the signed function can still run (#6034).

@@ -2,7 +2,7 @@
 id: contract-ff892745-signature-rechecked
 format: 2
 title: 'Channel hub loses its balance if the user''s account takes real code'
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: 'No update path, and on the chain''s record what is left is the hub''s own money: only the operator''s funds are at stake.'
 category: voided-by-migration
@@ -190,13 +190,12 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2a34b-9375-727a-83da-89f3f105e675, Amazon Ergo"
+- who: "skylenet:T-01a2a245-62ad-7596-b9cc-9ec9b434cab8"
   date: 2026-12-23
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Both user deposits left in co-signed payouts and only the hub's 20 DAI remains; every exit, disputes included, needs both owners' signatures and the proxy cannot change."
-  claims: "fb82be37edfb9a0dc1a472bc448f332f309f220a6b68d56ec6937f695937a253"
+  verdict: reported
+  pattern: PQ-15
+reviews: []
 related:
 - contract-635f7d62-signature-rechecked
 ---
@@ -236,5 +235,6 @@ State: the user deposited 0.04787 ETH (block 9,961,726), the hub 20 DAI (9,961,7
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-23: #4844: filed as another channel of contract-635f7d62's master copy, rated from its own state.
-- 2026-12-23: #4855: confirmed; the dispute path read, and no exit avoids the other owner's signature.
+- 2026-12-23: #4844: filed as a channel of contract-635f7d62's master copy.
+- 2026-12-23: #4855: confirmed; no exit avoids the other owner's signature.
+- 2026-12-28: skylenet's 12-23 record added as a source; his stamp removed (#5918).

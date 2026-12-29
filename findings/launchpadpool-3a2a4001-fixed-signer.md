@@ -1,10 +1,10 @@
 ---
 id: launchpadpool-3a2a4001-fixed-signer
 format: 2
-title: 'Launchpad claims and refunds stop if its fixed signer takes real code'
+title: "Launch pool buyers can't claim or get refunds once its fixed key takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: 'If the key takes real code, participants lose what they paid for; they cannot make it vouch; nothing replaces it.'
+severity: CRITICAL
+justification: "Buyers who paid in could get neither their tokens nor a refund: both need the key, and nothing replaces it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,9 +24,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: 'Settle open claims, or pay them through withdrawEmergency, before the signer''s account takes real code; the key cannot change.'
+action: "Pay out or refund every open deposit, and open no new sale here, before the signing key takes real code."
 evidence_level: source
 checks:
 - id: recover
@@ -140,6 +140,36 @@ checks:
   for:
   - notes
   - whose
+- id: owner
+  call: '0x3a2a400114a509fe96b817a10c0e376c9dc80155'
+  fn: owner()(address)
+  is: '0x864c4afd1dce0f36eef5c6d0272e3dabd8033ef1'
+  says: "the pool's owner"
+  for: [action, notes]
+- id: owner-code
+  code: '0x864c4afd1dce0f36eef5c6d0272e3dabd8033ef1'
+  is: empty
+  says: "the owner is an account with no code"
+  for: [action, notes]
+- id: owner-nonce
+  nonce: '0x864c4afd1dce0f36eef5c6d0272e3dabd8033ef1'
+  is: 9
+  says: "the owner has sent 9 transactions"
+  for: [action, notes]
+- id: owner-exit-runs
+  call: '0x3a2a400114a509fe96b817a10c0e376c9dc80155'
+  data: '0x93f26a4c000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000003333333333333333333333333333333333333333'
+  from: '0x864c4afd1dce0f36eef5c6d0272e3dabd8033ef1'
+  is: '0x'
+  says: "the owner can send the pool's USDT to any account"
+  for: [action, what, notes]
+- id: owner-exit-refused
+  call: '0x3a2a400114a509fe96b817a10c0e376c9dc80155'
+  data: '0x93f26a4c000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec70000000000000000000000003333333333333333333333333333333333333333'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts_with: "Ownable: caller is not the owner"
+  says: "nobody else can"
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -148,18 +178,18 @@ sources:
   verdict: reported
   rating: HIGH
 reviews:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-23
+- who: "skylenet:T-01a2bfcb-33d5-7071-bccc-293bab2bfbad, DeepSeek"
+  date: 2026-12-29
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: participants hold the key's signature and lose the tokens or refund they paid for; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the bl"
-  claims: "d9c2e4d5d6313a0300c19bf41ed3c50d47a218f3e67d0d94c38482713420a419"
+  note: "tools/verify_card.py, another model, from --prepare: checks settle immutable cSigner, ECDSA-only claim paying USDT refunds, 9.052 USDT balance, two unclaimed deposits and the owner's withdrawEmergency."
+  claims: "ed0f15547808fcf2830ad6fda504d2b7ece053c54eb1492b948b73f53f340977"
 related: []
 ---
 
 ## What happens
 
-This launchpad gives participants the tokens they paid for, and refunds, only on a signature from one key fixed at deployment. If its account takes real code, they lose both and cannot make it vouch; an EIP-7702 delegation keeps working. The owner can withdraw the 9.05 USDT held.
+Buyers pay into this launch pool and get tokens and refunds back only by a claim that one fixed key signed with ECDSA. If its account takes real code, every claim reverts, nothing replaces the key, and buyers have no other way to their money. Two buyers have not claimed yet.
 
 ## Evidence
 
@@ -171,7 +201,7 @@ This launchpad gives participants the tokens they paid for, and refunds, only on
 
 ### Mechanism
 
-claim (LaunchPadPool.sol, line 1773) recovers a signer on line 1800 and tests it on line 1800 against a signer fixed at deployment (cSigner() returns 0x9f90899bbfc8b538722424b4888237647038e680). Neither isValidSignature selector is in the code, so that account is never asked. cSigner is written on line 1694 of LaunchPadPool.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Amended text: participants send the key's signature and lose the tokens or refund they paid for when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Two participants have paid 1.05 USDT into pool 0 and not claimed it; most of the rest is a direct transfer of 8 USDT that no participant is credited with.
+claim (LaunchPadPool.sol, line 1773) recovers a signer on line 1800 and tests it on line 1800 against a signer fixed at deployment (cSigner() returns 0x9f90899bbfc8b538722424b4888237647038e680). Neither isValidSignature selector is in the code, so that account is never asked. cSigner is written on line 1694 of LaunchPadPool.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Amended text: participants send the key's signature and lose the tokens or refund they paid for when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Two participants have paid 1.05 USDT into pool 0 and not claimed it; most of the rest is a direct transfer of 8 USDT that no participant is credited with. The owner's withdrawEmergency (1848) sends any token where the owner chooses. An owner's own choice to pay is no way out for users (the census on #6055). No update path: CRITICAL.
 
 ### Checks
 
@@ -185,3 +215,5 @@ claim (LaunchPadPool.sol, line 1773) recovers a signer on line 1800 and tests it
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-28: INFORMATIONAL to CRITICAL: buyers pay before the signed claim, and only the owner's own choice could pay them (the census's rule on #6055, #6070).
+- 2026-12-29: the owner was read, and its withdrawal run (#6034).

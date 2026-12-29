@@ -309,8 +309,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: library checks forwarded-call ecrecover against slot-19 key (bytecode), only factory can set it and it sets the same key; state 2 closes deposit/withdraw/pay; key has no code; admins lose, unfixed third-party"
-  claims: "c22803121cc916962064af45307c5af0d0e0e830c34f4513489b1593c70eb8a3"
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover checks against the slot-19 key (fwd-sig/issigned); only the factory sets it and sets the same key; state 2 closes deposit/withdraw/pay; key has no code; exit runs; admins lose, unfixed third-party"
+  claims: "e397f906987429d5e522a71ce9b79155502c0df08bd8a9798ef77249552c26bc"
 related: []
 ---
 
@@ -336,7 +336,8 @@ Unverified; read from bytecode, decompiler as a lead. The pool (version() 7) del
 - Ruled out: An ERC-1271 route: the library holds neither 0x1626ba7e nor 0x20c13b0b.
 - Ruled out: A fixed gas amount: the recovery CALL forwards all remaining gas.
 - Ruled out: The family: 18 addresses run this code; this is the richest, and the factory gives every pool it creates the same key.
-- Ruled out: Whose money: the pool holds 1.56 ETH at stage 2 (slot 0), equal to slot 16; the fee counter is owed to the operator (whose), and the key takes it out by a direct call (exit).
+- Ruled out: Whose money: the pool holds 1.56 ETH at stage 2 (slot 0), equal to slot 16; who owns it was not established, so whose is left empty.
+- The ETH held equals the fee counter; the key takes it out by a direct call, which an account with code can still make.
 
 ### History
 

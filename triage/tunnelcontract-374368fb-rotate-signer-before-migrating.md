@@ -191,6 +191,12 @@ checks:
   - justification
   - notes
   - action
+- id: admin
+  call: "0x374368fbc18a0dd3c8044bcbe9cc76f718e56da8"
+  fn: "getAdmin()(address)"
+  is: "0x0014eb4ac6dd1473b258d088e6ef214b2bcdc53c"
+  says: "the tunnel's admin is executor 1, an account without code"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -247,10 +253,11 @@ executeUnlock, executeMint, executeLock and executeBurn call _checkMultiSignatur
 - Ruled out: ERC-1271 for executors with code: none in SigVerifier.sol 13-20.
 - Ruled out: A direct path for executors: they only sign; proposers and the admin act by calls and do not replace executors.
 - Ruled out: Fixed gas for ecrecover: it is a plain call with all gas.
-- Ruled out: Idle or retired: no check shows the tunnel's use; it holds 5,000 units of WFBTC and the executors are live accounts.
+- Ruled out: Idle or retired: it holds 5,000 units of WFBTC, unchanged since block 23,500,000, and its executors are plain accounts.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: the admin is now read (#6034).

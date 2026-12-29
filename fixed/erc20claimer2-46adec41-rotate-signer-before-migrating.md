@@ -158,3 +158,4 @@ call (check callhead) runs _validateSig, which recovers with ECDSA (recover) and
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: confirmed directly against the node that setSwapSigner reverts AUTH_SENDER_NOT_ALLOWED for a stranger, so the auth gate is real; this card already declines to name the current holder. Holds.

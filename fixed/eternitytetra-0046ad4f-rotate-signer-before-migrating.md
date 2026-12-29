@@ -243,3 +243,4 @@ fn, rec and role show merge recovering with ECDSA and requiring the merge-manage
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132. Holds.

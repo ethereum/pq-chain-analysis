@@ -210,3 +210,4 @@ createPool (LockedStakingFactory.sol, lines 77-181) checks the pool owner, dates
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: setSigner is on the staking manager, onlyOwner (check setsigner), not on this factory address the mechanical pass probed; properly gated. Holds.

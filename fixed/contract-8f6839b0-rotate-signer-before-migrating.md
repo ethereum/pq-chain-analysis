@@ -282,6 +282,13 @@ checks:
   says: the manager Safe needs one signature
   for:
   - notes
+- id: init-tx
+  tx: '0x7da8aefba862639730b09561d61f6f17592ca70c18a7fdf3329ce9bcf774b105'
+  ok: true
+  says: the proxy's creation transaction, whose input ends with the signer address just before the universe address
+    the universe check reads
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -345,13 +352,18 @@ The proxy delegates to unverified code at 0xb4d61d73. Function 0x0f823581 builds
 - Ruled out: signer-upgrade-only (the row's earlier root issue): the manager-only function 0x7ec2e278 rewrites the signer mapping without an upgrade, and the manager Safe holds the role at the block.
 - Ruled out: a held value of $0 as the whole stake: the card's value is the proxy's own balance (the tool fixes basis held); what a forged report could release is the vault's ETH, about 64.3 ETH at the block, which belongs on an escrow basis.
 - Ruled out: a dormant path: 48 report events appear in the external log index from block 18,336,428 to 20,234,472 (the first and last read here); none in the 90 days to the block per the dossier, but the signer, the manager and the vault's core role are all live.
+- Other signers: the only signer-set event in the index is at block 18,191,317, for 0x9785f8e5; the creation
+  transaction's input carries the same address. A signer written through neither path would stay invisible here.
 
 ### Questions
 
-- Are there signers other than 0x9785f8e5? The external index shows one signer event (block 18,191,317) and init emits none; a full scan of topic 0x22c8ccdb from this proxy would settle it.
 - Whose ETH does the vault 0xdd6e6794 hold (stakers of the system's networks, or the operator), so that whose can be set?
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for #6132; other-signers question needs a wide log scan, left open. Holds.
+- 2026-12-29: parithosh's read on #6132 (21:30): 50 logs on this proxy in all (one signer event, one upgrade, 48
+  reports); only one signer-set, and the creation transaction sets the same address. Other-signers closed; whose
+  stays open. Holds.

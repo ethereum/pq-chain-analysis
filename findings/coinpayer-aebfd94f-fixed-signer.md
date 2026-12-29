@@ -133,8 +133,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: purchase requires ecrecover == constant hotwallet (lines 250, 271-275), no setter or proxy; hotwallet holds a 7702 delegation now; buyers lose, unfixed third-party"
-  claims: "88333d7aa83413a29d25341ba86180fbf71e32ab5d2821715c5ca286697132a1"
+  note: "tools/verify_card.py, another model, from --prepare: purchase requires ecrecover == constant hotwallet (lines 250, 271-275); only setFee is owner-settable, no proxy; hotwallet holds a 7702 delegation now; buyers lose, unfixed third-party"
+  claims: "890bbb9b86236af4b20e590ca64ceeab40e448fe06b2a1fe81fb25489158f005"
 related: []
 ---
 
@@ -159,7 +159,7 @@ purchase(_buyID, _receiver, _timestamp, r, s, v) (coinpayer.sol lines 260-287) c
 - Ruled out: a replaceable signer: hotwallet is a constant (line 250) also present in the runtime bytecode; setFee only changes the fee.
 - Ruled out: the key already being real code: its code is an EIP-7702 delegation, which EIP-8151 still recovers.
 - Ruled out: a fixed gas amount: ecrecover is called through Solidity with all available gas.
-- The signed path is live: purchase checks only the deadline and the unused id; no pause or end exists in the source.
+- When it was last used is not read; it keeps no money, since each payment is passed on in the same call.
 
 ### History
 

@@ -258,3 +258,4 @@ recover and trip-role show tripGlobal recovering and comparing with the trip rol
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: re-read for issue #6132. Holds.
