@@ -238,6 +238,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers of the feed hold the key's signature and lose the fresh price; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
   claims: "204e3c4bdd39541a6f4dddef408583429d8bc1abdae959681d59cf441ec04b9c"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the core 0x0d716ca9 calls the adapter; with its code set to 0xfe a withdrawal and a request still run, and a settlement I replayed does too. A halt locks no funds: INFORMATIONAL, unfixed."
+  claims: "4b9a2794f3f8f33765afe9979cb56a76d26c8e054b7b8a1a0dfff112d0482551"
 related: []
 ---
 
