@@ -2,7 +2,7 @@
 id: contract-c6af1195-fixed-signer
 format: 2
 title: "Hyperlane transfers are stuck if four of seven fixed validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If four of seven validators take real code, users' transfers are stuck unless the route's live owner switches modules."
 category: migration-notice
@@ -287,6 +287,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bed1-c898-7628-a788-198220f4ba92, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Seven fixed validators with threshold four guard messages from chain 14508; one token route holding 1 USDC relies on the module, the owner multisig can name another module in one call, and none of the seven validators has code at the block."
+  claims: "fe6550a106edaed5221b6f154aeeab51843dd8c17e37e6af85a16596ab01dcb7"
 ---
 
 ## What happens

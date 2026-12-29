@@ -122,16 +122,24 @@ checks:
   for:
   - action
   - justification
-- id: upgrade-src
-  source: '0x3cfc1c8f3ab1ebd58a5174d8020c6a015363f057'
-  file: npm/@openzeppelin/contracts@5.4.0/proxy/transparent/ProxyAdmin.sol
-  lines:
-  - 38
-  - 42
-  has: function upgradeAndCall(
-  says: upgradeAndCall is callable by the proxy admin's owner
-  for:
-  - action
+- id: upgrade-run
+  call: "0xfc883afdca9f704522a6e28647605d719ccc8721"
+  fn: "upgradeAndCall(address,address,bytes)()"
+  args: ["0x3cfc1c8f3ab1ebd58a5174d8020c6a015363f057", "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11", "0x"]
+  from: "0x651ed4cc2557d2956f1e98e2dbe57c755403ce26"
+  override: {"0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11": {"code": "0x00"}}
+  is: []
+  says: "called by the proxy admin's owner, an upgrade of this proxy to other code succeeds"
+  for: [action, justification, notes]
+- id: upgrade-other
+  call: "0xfc883afdca9f704522a6e28647605d719ccc8721"
+  fn: "upgradeAndCall(address,address,bytes)()"
+  args: ["0x3cfc1c8f3ab1ebd58a5174d8020c6a015363f057", "0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11", "0x"]
+  from: "0x7777777777777777777777777777777777777713"
+  override: {"0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11": {"code": "0x00"}}
+  reverts: true
+  says: "the same call from another account is refused"
+  for: [action, notes]
 - id: signer-code
   code: '0x651ed4cc2557d2956f1e98e2dbe57c755403ce26'
   is: empty
@@ -217,3 +225,4 @@ Unverified implementation 0xcc49...42c7 behind a transparent proxy. Two payable 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: the check that only the owner can upgrade is now a simulated upgrade, because the source it read is on Blockscout only (the census on #6179).

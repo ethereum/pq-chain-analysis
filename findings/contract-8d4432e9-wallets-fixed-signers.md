@@ -2,7 +2,7 @@
 id: contract-8d4432e9-wallets-fixed-signers
 format: 2
 title: "User's wallet locks if its fixed enclave co-signer key takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "The owner's money would lock: every way to move it needs the enclave key, and nothing replaces that key."
 category: migration-notice
@@ -124,7 +124,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2beb5-2054-7614-ad3f-c6f76f2acea5, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks re-read at its block: constant enclave key 0x214a\u20262f8a has no code, client-only/delay off, execute/heir/rotate need the enclave key, real spend passes from a third account"
+  claims: "d694601a82260ef6fbe2ba78e9a8b61bf8a84abd361f7a593b804643ef1a0e8e"
 related:
 - contract-d056f1d4-wallets-fixed-signers
 ---
