@@ -2,7 +2,7 @@
 id: contract-64fdd8b7-snark-verifier
 format: 2
 title: Escrow pays its last instalment against a proof a quantum computer could forge
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: 'If it is funded again, a false proof releases the rest of the payment: the deployer''s own money. Spent today.'
 category: classical-exposure
@@ -37,13 +37,12 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2a0c3-05c8-7633-8027-2d6a215b3151, Ergo"
-  date: 2026-12-23
+- who: "skylenet:T-01a29d9b-e3c6-7012-a70e-8d764642a0f5"
+  date: 2026-12-22
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The collect path verifies a Groth16 proof over BN254 before paying; the reopen check shows the deployer's funding restores the payee's approval path to the fixed-signer check."
-  claims: "c6f65bf3bcf3cf564d6f5a43937696c025f84068603bdfa4b6f68f048736a365"
+  verdict: reported
+  pattern: PQ-7
+reviews: []
 related: []
 checks:
 - id: owner
@@ -175,3 +174,4 @@ The design of 0x0c79f913e05fa33bd090e342fac8032ef90722fc, with its own keys, con
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-22: the lead on #4657: a spent escrow that can be funded again mirrors both cards of 0x0c79f913.
+- 2026-12-28: skylenet's record of 2026-12-22 on #4548 named this issue before it was filed; added as a source, and skylenet's stamp removed (#5918).
