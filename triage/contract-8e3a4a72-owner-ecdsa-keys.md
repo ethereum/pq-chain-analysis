@@ -3,8 +3,8 @@ id: contract-8e3a4a72-owner-ecdsa-keys
 format: 2
 title: "A quantum attacker with two signer keys empties this fixed-signer wallet"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys take everything; the signers can't be changed, so they must move the money to a new wallet."
+severity: CRITICAL
+justification: "Two forged keys take everything; nobody can change the signers, and it isn't shown whose money it is."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -203,7 +203,7 @@ This wallet sends ETH or tokens when one of its three signers calls it with anot
 
 Unverified code, read from the disassembly. The ETH send (0x97f6c448) hashes the word ETHER, the recipient, the amount, an expiry and a sequence number, recovers the signer, and requires it to be listed and different from the caller. The attacker needs one key to send the transaction and one to sign.
 
-The signers are set at deployment and nothing writes them later. The only thing they can do is move the money, which is what this card's action asks.
+The signers are set at deployment and nothing writes them later. Rated CRITICAL (exposure rubric, step 4): the one thing left to the signers is to pay the money out, and that is a fix only if the money is theirs, which nothing shows.
 
 ### Checks
 
@@ -213,14 +213,14 @@ The signers are set at deployment and nothing writes them later. The only thing 
 - owner() and admin() at block 26,732,540: no answer
 - Sourcify and Etherscan for 0x8e3a4a7208aa489cc0a1c7290070811b07e60c87: not verified
 - value at block 26,732,540: 5,361.57 ETH + 1 priced token = $8,438,417
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
 
 ### Questions
 
-Is the money the signers' own, or deposits of other people? The chain does not show it. If it is other people's, nobody can change the check, and the proposed rating is CRITICAL. Searched, not settled: one account, 0x14e318c0, paid in all 20,409 ETH on one day in 2020, and four payments left in 2021. No crowd of depositors shows, and no source names the owner (check owner-search).
+Is the money the signers' own, or deposits of other people? The chain does not show it. A check that shows it is the signers' own makes the card MEDIUM. Searched, not settled: one account, 0x14e318c0, paid in all 20,409 ETH on one day in 2020, and four payments left in 2021. No crowd of depositors shows, and no source names the owner (check owner-search).
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: a check for `action`; searched for the owner without finding one (#6482).
+- 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).

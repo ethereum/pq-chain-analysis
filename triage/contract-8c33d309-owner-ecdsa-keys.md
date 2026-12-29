@@ -3,8 +3,8 @@ id: contract-8c33d309-owner-ecdsa-keys
 format: 2
 title: "A quantum attacker with three owner keys empties this fixed-owner wallet"
 status: candidate
-severity: MEDIUM
-justification: "Three forged keys take everything; the signers can't be changed, so they must move the money to a new wallet."
+severity: CRITICAL
+justification: "Three forged keys take everything; nobody can change the signers, and it isn't shown whose money it is."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -174,7 +174,7 @@ This wallet runs a call when three of its owners sign it with ECDSA. No function
 
 Unverified code, read from the disassembly. execute (0x5bebe4ee) takes a signed, RLP-coded call, checks the nonce for the account that sends it, needs at least three signatures from listed owners in ascending order, and makes the call. The nonce names the sender, so an attacker signs for its own account and sends it.
 
-The owners are set at deployment and nothing writes them later. The only thing they can do is move the money, which is what this card's action asks.
+The owners are set at deployment and nothing writes them later. Rated CRITICAL (exposure rubric, step 4): the one thing left to the signers is to pay the money out, and that is a fix only if the money is theirs, which nothing shows.
 
 ### Checks
 
@@ -184,14 +184,14 @@ The owners are set at deployment and nothing writes them later. The only thing t
 - owner() and admin() at block 26,732,540: no answer
 - Sourcify and Etherscan for 0x8c33d309157553d69413d98ea853424689c0c2b1: not verified
 - value at block 26,732,540: 5,397.70 ETH + 1 priced token = $8,495,291
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
 
 ### Questions
 
-Is the money the signers' own, or deposits of other people? The chain does not show it. If it is other people's, nobody can change the check, and the proposed rating is CRITICAL. Searched, not settled: nearly all of its ETH came from the two contracts that obey the multisig 0x9188db28 (`contract-9188db28-signer-quorum`), so one custodian runs both. It has also staked 6,011 ETH in validators that pay back to this wallet; the value doesn't count that. No source names the custodian or its depositors (check owner-search).
+Is the money the signers' own, or deposits of other people? The chain does not show it. A check that shows it is the signers' own makes the card MEDIUM. Searched, not settled: nearly all of its ETH came from the two contracts that obey the multisig 0x9188db28 (`contract-9188db28-signer-quorum`), so one custodian runs both. It has also staked 6,011 ETH in validators that pay back to this wallet; the value doesn't count that. No source names the custodian or its depositors (check owner-search).
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: a check for `action`; searched for the owner without finding one (#6482).
+- 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).
