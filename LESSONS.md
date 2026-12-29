@@ -6,6 +6,26 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-29: a proxy's entry written from its implementation's card (#6053)
+
+- Tried: filing the live proxies whose bare implementation had the card and which had no card or row themselves.
+- Scope: 43 proxies that still run the carded code, and 13 that had moved to other code.
+- Yield: 41 entries (#6393, #6401, #6406) and one of the 13. At least five proxies read differently from the card on
+  their implementation: VeloxSwap's signed path is open, an escrow's direct path works, a game is wired, and two
+  contracts with a fixed key can be upgraded. Of the 13 that moved, five no longer check a signature.
+- Retry of: the 2026-12-14 entry on filing a card on an implementation, not the address in use.
+- Killed by: "-".
+- Worth retrying: yes, reading each proxy's own state.
+  - Copy only the source lines from the implementation's card. Read the signer, the admin, the pause and the exits at
+    the proxy, and read the implementation slot first: a proxy may run other code than the card's.
+  - Show both outcomes at the proxy: the call passes with the key's signature and is refused with another one. Replay a
+    real transaction with `at`, or set the signer's slot to a test key with a `call` check's `override`.
+  - Look a new id up in `findings/`, `fixed/` and `triage/` before the gate does. Addresses that start with 00000000
+    share the id's eight digits: take twelve, as in `propammethereumfront-000000000035`.
+  - Ask first whether the amended EIP-8151 covers it: a covered contract found in a search gets a line on the task and
+    no card (#6288, 09:29).
+- Evidence: the list on #6053 (2026-12-29).
+
 ## 2026-12-29: matching queue rows to cards by the code at the address (#209)
 
 - Tried: finding open rows of `review/` that run the same code as a card re-rated since, by hashing the code at each
