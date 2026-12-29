@@ -392,6 +392,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: 3-of-3 ISM with 2-of-2 ECDSA validators (Mailbox.sol, AbstractMultisigIsm.sol:87) plus EOA TrustedRelayerIsm; USDT 307,031 held; liveness stated (enrolled router, unpaused)."
   claims: "019bacfb957333eff83027c286edba2b6c326499bd26fa6b1ad0f8bdc2138ee8"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The new runs settle the cap: with a stubbed Mailbox the rate module passes 49,999.94 USDT and refuses one unit more (rate-full, rate-over); it refills over 86,400 s, so about five days. MEDIUM holds."
+  claims: "683088d3bc8a69356a79f9ee6cfa0ac60b28ba456f7c24ac0733b1fb24b5e240"
 related: []
 ---
 ## What happens
