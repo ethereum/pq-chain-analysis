@@ -245,7 +245,6 @@ checks:
   ok: true
   says: a real payout of USDC by this function
   for:
-  - what
   - evidence-2
   - notes
 - id: payout-usdt
@@ -254,7 +253,6 @@ checks:
   ok: true
   says: a real payout of USDT by this function
   for:
-  - what
   - evidence-2
   - notes
 - id: payout-usdg
@@ -263,7 +261,6 @@ checks:
   ok: true
   says: a real payout of USDG by this function
   for:
-  - what
   - evidence-2
   - notes
 - id: payout-eth
@@ -272,7 +269,6 @@ checks:
   ok: true
   says: a real payout of ETH by this function
   for:
-  - what
   - evidence-2
   - notes
 - id: holds-eth
