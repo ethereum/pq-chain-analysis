@@ -2,7 +2,7 @@
 id: l1-erc20-bridge-3666f603-amb-validator-signatures
 format: 2
 title: "Hop USDC bridge pays Gnosis transfer roots that Gnosis bridge validators sign"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forging four AMB validator keys confirms a fake Gnosis root; governance can replace the wrapper."
 category: quantum-exposure
@@ -381,6 +381,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/workspace/repo/.amp/in/orb-backup/lean_reader.py {folder} deepseek-v4.1-flash: The card correctly identifies a PQ-5 committee-of-signers pattern: the Hop L1 bridge trusts a Gnosis AMB message verified by 4 validator signatures, and forging those keys can confirm a fake transfer root up to chainBalance[100] (~16,332 USDC). Governance can replace the wrapper, making the fix a governance action and the MEDIUM rating consistent with the rules."
   claims: "a8693ce3abf7f331169247d488fb3827bfd0a396ca78e51dfcffcfa0598487c4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Gnosis roots pass verifySender (XDaiMessengerWrapper.sol:54-55) on an AMB needing 4 ecrecover signatures (BasicForeignAMB.sol:94); unbonded roots set at once (L1_Bridge.sol:227-244)"
+  claims: "4c295cd7b4e2fede6a9e7adf63fece8c1280d1fc959ae6f343aee4cacd89bffd"
 related:
 - eternalstorageproxy-4c36d291-validator-signatures
 ---
