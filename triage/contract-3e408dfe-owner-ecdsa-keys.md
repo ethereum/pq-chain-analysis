@@ -3,8 +3,8 @@ id: contract-3e408dfe-owner-ecdsa-keys
 format: 2
 title: "A quantum attacker with two owner keys empties this Ownbit wallet"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys take everything; the signers can't be changed, so they must move the money to a new wallet."
+severity: CRITICAL
+justification: "Two forged keys take everything; the signers can't be changed, and the money isn't shown to be theirs."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -157,9 +157,10 @@ Nobody administers the wallet: no owner change and no upgrade. The only thing th
 
 ### Questions
 
-Is the money the signers' own, or deposits of other people? The chain does not show it. If it is other people's, nobody can change the check, and the proposed rating is CRITICAL.
+Is the money the signers' own, or deposits of other people? The chain does not show it. If it is the signers' own, their move to a new wallet is a fix and the card is MEDIUM; if it is other people's, it stays CRITICAL.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.
