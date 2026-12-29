@@ -10,3 +10,7 @@ Block 26,732,540. Fork tests: `RPC=<archive node> forge test`, Cancun rules or l
 - `allow.py`, `capped.py`: open allowances of every Safe that set one, each Safe and token capped by its balance.
 - `graph.py`, `graph2.py`: which carded addresses contracts with money keep in storage or code, directly and through
   one contract in between.
+- `CardCollateral.t.sol`: a test key set as executor of coordinator 0x2a607055 and another as the only admin of collateral
+  contract 0xef92b8af sign one withdrawal; an account with no role sends it and takes all 5,518,603 USDC. Either
+  signature alone is refused.
+- `collateral.py`: every collateral contract of factory 0x31ebf703, its admin threshold and its USDC and USDT.
