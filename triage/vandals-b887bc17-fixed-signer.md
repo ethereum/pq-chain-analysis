@@ -102,6 +102,7 @@ checks:
   has: 600e60009054906101000a9004
   says: the runtime code loads the voucher key's slot for the compare with the recovered address
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -262,3 +263,4 @@ Vandalize (selector 0x6074aadd) is the signed entry among the dispatcher's 27 se
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
 - 2026-12-28: census reading: the action is filled in; who holds the key does not change it.
+- 2026-12-29: screened for a reader: the check on the fixed signer now backs the action (#209).

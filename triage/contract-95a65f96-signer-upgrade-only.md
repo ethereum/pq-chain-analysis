@@ -20,6 +20,7 @@ contract:
   admin: '0x24573c44467422ebf3b61292eccbdbcfe0aa57d4'
 value:
   usd: 159
+  whose: operator
   basis: held
 activity: {}
 impact: liveness
@@ -180,6 +181,29 @@ checks:
   - what
   - justification
   - notes
+- id: upgrade-runs
+  call: "0x24573c44467422ebf3b61292eccbdbcfe0aa57d4"
+  data: "0x99a88ec400000000000000000000000095a65f9610b2d3b52097c9ea9c4931549e67574e000000000000000000000000630e60345c9ae55effe671bfee2349ecad3cb936"
+  from: "0x44e125bf2bb6236b7a4df57968088d8616f61c46"
+  is: "0x"
+  says: "the ProxyAdmin's owner can upgrade the proxy by a direct call"
+  for: [action, justification, what, notes]
+- id: upgrade-other
+  call: "0x24573c44467422ebf3b61292eccbdbcfe0aa57d4"
+  data: "0x99a88ec400000000000000000000000095a65f9610b2d3b52097c9ea9c4931549e67574e000000000000000000000000630e60345c9ae55effe671bfee2349ecad3cb936"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "Ownable: caller is not the owner"
+  says: "nobody else can"
+  for: [justification, notes]
+- id: whose-money
+  call: "0x44e125bf2bb6236b7a4df57968088d8616f61c46"
+  data: "0x31c91117"
+  override:
+    "0x44e125bf2bb6236b7a4df57968088d8616f61c46":
+      code: "0x365f5f375f5f365f5f7395a65f9610b2d3b52097c9ea9c4931549e67574e5af17395a65f9610b2d3b52097c9ea9c4931549e67574e315f5260205260405ff3"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"
+  says: "the owner's call to 0x31c91117 goes through and leaves the contract with no ETH: what it holds is the operator's"
+  for: [whose, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -248,3 +272,4 @@ The proxy (TransparentUpgradeableProxy) runs unverified implementation 0x630e603
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
 - 2026-12-28: #6037: the open question is answered from the claims on record.
+- 2026-12-29: screened for a reader: the upgrade was run, and the ETH held was traced to the owner (#209).
