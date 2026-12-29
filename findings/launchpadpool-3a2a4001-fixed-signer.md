@@ -2,7 +2,7 @@
 id: launchpadpool-3a2a4001-fixed-signer
 format: 2
 title: "Launch pool buyers can't claim or get refunds once its fixed key takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Buyers who paid in could get neither their tokens nor a refund: both need the key, and nothing replaces it."
 category: migration-notice
@@ -177,7 +177,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bfcb-33d5-7071-bccc-293bab2bfbad, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checks settle immutable cSigner, ECDSA-only claim paying USDT refunds, 9.052 USDT balance, two unclaimed deposits and the owner's withdrawEmergency."
+  claims: "ed0f15547808fcf2830ad6fda504d2b7ece053c54eb1492b948b73f53f340977"
 related: []
 ---
 

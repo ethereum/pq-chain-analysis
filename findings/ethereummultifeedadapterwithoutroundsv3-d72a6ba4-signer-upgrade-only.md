@@ -2,7 +2,7 @@
 id: ethereummultifeedadapterwithoutroundsv3-d72a6ba4-signer-upgrade-only
 format: 2
 title: "Loan markets freeze if three RedStone nodes' accounts take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "30 hours after updates stop, lending markets that read it lose their price; only RedStone's upgrade prevents it."
 category: migration-notice
@@ -288,6 +288,12 @@ reviews:
     three have real code, the prices stop updating. Before a third node account moves to real code, upgrade the
     adapter through RedStone''s Safe to accept the INFORMATIONAL PQ-17 (candidate), re-rated from the old unrated
     entry. Refuter agreed.'
+- who: "skylenet:T-01a2bf91-99cb-70cb-8be2-5f00e3de5956, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Nodes/threshold/ECDSA, 29h/31h stale price, Morpho market/oracle chain and 2-of-3 Safe ProxyAdmin upgrade settle the freeze."
+  claims: "f0944c7316bcb0a179be58f3c041eb59983fccf4f1d468380a6b2365bd3b2885"
 related: []
 ---
 

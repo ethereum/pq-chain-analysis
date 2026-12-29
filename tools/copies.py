@@ -129,6 +129,15 @@ def eth_text(wei: int) -> str:
     return format(d.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP).normalize(), "f")
 
 
+def for_checks(m: dict) -> dict:
+    """M with the balance-number entries dropped: safe when rewriting a check's own structured values (its `is`,
+    `args`...), since an amount that merely equals the parent's balance is not thereby the parent's balance — only
+    the balance check itself is rewritten, and explicitly (#6293: a `lock` check of 3 ETH was rewritten for every
+    copy because the parent happened to hold 3 ETH). Prose text (titles, `says`, `action`) still goes through the
+    full map in card()'s own(): there the match is scoped to amounts written in ETH, not to any bare integer."""
+    return {k: v for k, v in m.items() if not (isinstance(k, tuple) and k and k[0] == "n")}
+
+
 def mapped_read(c0: dict, P: str) -> bool:
     """Is this check of the parent a read of a value the copy holds for itself (an address or its balance)?"""
     k = kind_of(c0)
@@ -155,7 +164,7 @@ def ask(head: dict, a: str, ctx: dict, want: dict, given: dict | None = None) ->
 
     for c0 in head["checks"]:  # first the values the copy holds for itself, so that every other check can use them
         if mapped_read(c0, P):
-            status, found = run(swap(c0, m))
+            status, found = run(swap(c0, for_checks(m)))
             if status in (verify.OK, verify.FAIL) and not found.startswith("reverted"):
                 if "getEthBalance" in str(c0.get("fn", "")):
                     was, now = verify.to_int(c0["is"]), int(found)
@@ -165,7 +174,7 @@ def ask(head: dict, a: str, ctx: dict, want: dict, given: dict | None = None) ->
                     m[old] = new
     asked, lost, shifts = [], {}, set()  # shifts: (file, lines moved) of the card's source texts found in the copy
     for c0 in head["checks"]:
-        c = swap(c0, m)
+        c = swap(c0, for_checks(m))
         status, found = run(c)
         if mapped_read(c0, P) and status in (verify.OK, verify.FAIL) and not found.startswith("reverted"):
             k = kind_of(c0)
@@ -1308,6 +1317,31 @@ def selftest() -> int:
                           facts["code_hash"], "2026-12-09")
     if not cid or "0.55 ETH" in text or "0.546 ETH" in text or "0.0724 ETH" not in text:
         bad.append(f"a copy card states the card's balance, in some rounding, as its own: {why}")
+    # #6293: a check unrelated to the balance, whose own `is` merely equals the parent's balance in wei, must not be
+    # rewritten by ask() just because that number was learned as "the parent's balance" from a different check
+    P4, a4 = "0x" + "44" * 20, "0x" + "55" * 20
+    bal4 = {"id": "bal", "call": MULTICALL, "fn": "getEthBalance(address)(uint256)", "args": [P4], "is": str(3 * 10 ** 18),
+            "says": "it holds 3 ETH", "for": ["action"]}
+    lock4 = {"id": "lock", "call": "0x" + "ee" * 20, "fn": "lockAmount()(uint256)", "args": [], "is": str(3 * 10 ** 18),
+             "says": "the lock amount", "for": ["justification"]}
+    head4 = {"contract": {"address": P4}, "block": 1, "checks": [bal4, lock4]}
+    live4 = {P4.lower(): 3 * 10 ** 18, a4.lower(): 1 * 10 ** 18}  # the copy holds a different balance...
+    real_lock4 = 3 * 10 ** 18  # ...but the lock amount is a fixed protocol constant, the same everywhere
+
+    def fake_run_check(c, *_):
+        if c["id"] == "bal":
+            real = live4[c["args"][0].lower()]
+            return (verify.OK if verify.to_int(c["is"]) == real else verify.FAIL), str(real)
+        real = real_lock4
+        return (verify.OK if verify.to_int(c["is"]) == real else verify.FAIL), str(real)
+
+    real_run_check, verify.run_check = verify.run_check, fake_run_check
+    try:
+        _, _, lost4 = ask(head4, a4, {}, {"bal": verify.OK, "lock": verify.OK})
+    finally:
+        verify.run_check = real_run_check
+    if "lock" in lost4:
+        bad.append(f"ask() rewrote an unrelated check whose value merely equals the parent's balance: {lost4}")
     amount = lambda wei, text_: [mt.group(0) for mt in ETH_IN_TEXT.finditer(text_) if shows(mt, wei)]  # noqa: E731
     for wei, text_ in ((999999870000000000, "it holds 1.0 ETH"), (499207954877667560, "it holds 0.50 ETH"),
                        (20205930730000000483328, "it holds 20,205.93 ETH"), (1000 * 10 ** 18, "it holds 1,000 ETH"),
