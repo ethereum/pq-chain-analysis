@@ -2,7 +2,7 @@
 id: gateway-1c596e09-rotate-signer-before-migrating
 format: 2
 title: 'Deposits lock in this gateway if its one validator takes real code'
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'Depositors can''t make the validator vouch; if it takes real code, nothing pays out and nobody else can change it.'
 category: migration-notice
@@ -142,7 +142,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a2be8d-b1cb-7612-86fb-45628262da92, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks match one validator, open withdrawals/deposits, fixed signer and no other fund exit."
+  claims: "002654e4c87657b441979fa952f1f7e581b3773cedbbf0d19e786ce9634133d5"
 related: []
 ---
 

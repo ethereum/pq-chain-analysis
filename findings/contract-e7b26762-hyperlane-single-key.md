@@ -2,7 +2,7 @@
 id: contract-e7b26762-hyperlane-single-key
 format: 2
 title: "One forged key takes most of a coin's pool through a Hyperlane router"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "One forged key takes most of a coin's pool, and the owner can change neither the key nor the verifier."
 category: quantum-exposure
@@ -141,7 +141,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2be8d-b1cb-7612-86fb-45628262da92, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks match one fixed key, empty further-signer list, forged transfer/refusal and refused owner changes."
+  claims: "5e1b85f2e46cbe89161bec7b7c3e132a7e0005f8c393f566c9e09c3c3a57d967"
 related:
 - contract-bf52581e-hyperlane-single-key
 ---
