@@ -291,7 +291,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer is replaced only by its own signature (DVN_OnlySelf); the two EXPAT apps use 2-of-3 optional DVNs without needing it (at 26,726,400); no pair found needs it. INFORMATIONAL holds."
+  claims: "20b47b7149f54aac29abd3c7a8149146f12f27869d8c40310e71e31b1d2470c0"
 related: []
 ---
 
