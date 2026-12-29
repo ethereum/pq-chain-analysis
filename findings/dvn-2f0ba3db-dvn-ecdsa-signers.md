@@ -145,6 +145,32 @@ checks:
   is: ["0x74f55bc2a79a27a0bf1d1a35db5d0fc36b9fdb9d", false]
   says: "at the block the endpoint gives ReadLib1002, set by the application, as the receive library of 0x507427db for read results"
   for: [notes]
+- id: "read-delegate"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x507427db12766d70445c85e683efd30143bf99df"]
+  is: "0x0e43df9f40cc6eed3ec70ea41d6f34329fe75986"
+  says: "at the block a Safe is the delegate of 0x507427db on the endpoint, the account that may change its settings"
+  for: [action, notes]
+- id: "delegate-threshold"
+  call: "0x0e43df9f40cc6eed3ec70ea41d6f34329fe75986"
+  fn: "getThreshold()(uint256)"
+  is: "2"
+  says: "the Safe needs two signatures"
+  for: [action, notes]
+- id: "delegate-owners"
+  call: "0x0e43df9f40cc6eed3ec70ea41d6f34329fe75986"
+  fn: "getOwners()(address[])"
+  is: ["0x652b80536fb52b9e78de5e20023ddaab71a2d020", "0xee9a1d62d040412f6280389116d4bdf261cda74a", "0x5f5a6e0f769bbb9232d2f6eda84790296b288974"]
+  says: "the Safe has three owners"
+  for: [action, notes]
+- id: "delegate-switches"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  data: "0x6dbd9f90000000000000000000000000507427db12766d70445c85e683efd30143bf99df00000000000000000000000074f55bc2a79a27a0bf1d1a35db5d0fc36b9fdb9d00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000173272739bd7aa6e4e214714048a9fe69945305900000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000db979d0a36af0525afa60fc265b1525505c55d790000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x0e43df9f40cc6eed3ec70ea41d6f34329fe75986"
+  is: "0x"
+  says: "at the block that Safe can set 0x507427db's read setting to one without this verifier"
+  for: [action, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -207,7 +233,7 @@ MultiSig.verifySignatures (lines 93-112) requires _signatures.length == quorum*6
 - Header facts: this address alone, at block 26,700,000.
 - The DVN holds 0 ETH at the block (eth_getBalance); other tokens were not read, and the explorer lists none now. It is a verifier, not a vault: funds sit in the OApps that require it. Exits: Worker.withdrawToken (line 127) and withdrawFee (line 117) are ADMIN_ROLE-only and move whatever the DVN holds (collected fees, not user deposits); withdrawFeeFromUlnV2 (DVN.sol line 227) is ADMIN_ROLE-only and pulls fees from a message lib.
 - Ruled out: Not upgradeable.
-- Who relies on it: one application, for read results, and not alone. No LayerZero application's message settings name it at block 26,700,000, read from every UlnConfigSet event of both receive libraries, and no default setting does (the no-default checks, one per range of endpoint ids that holds default settings, each read by a helper put at an empty address). In ReadLib1002 0x74f55bc2, the read library of 0x507427db, that application requires 0xdb979d0a and one of two optional verifiers, this one or 0xf4064220, so a forgery also needs 0xdb979d0a.
+- Who relies on it: one application, for read results, and not alone. No application's message setting names it at block 26,700,000 (every UlnConfigSet event of both receive libraries), nor does a default one (the no-default checks). Its read library, ReadLib1002 0x74f55bc2, requires 0xdb979d0a and one of this verifier or 0xf4064220, so a forgery also needs 0xdb979d0a. Its delegate, the 2-of-3 Safe 0x0e43df9f, can drop this verifier.
 - Rated by design (the census ruling on #5863): any application can require it with one setting, and whoever would require it can fix that only by a setting, with nothing post-quantum to switch to: MEDIUM.
 - Etherscan shows the source only as a Similar Match, so `code` is bytecode.
 
@@ -219,5 +245,5 @@ MultiSig.verifySignatures (lines 93-112) requires _signatures.length == quorum*6
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. MEDIUM to LOW: no application relies on it.
 - 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
 - 2026-12-28: LOW to MEDIUM: an unused verifier is rated by design, its fix a setting by whoever would require it, with nothing post-quantum to switch to (the census ruling on #5863); checks added that no default receive setting names it.
-- 2026-12-28: an application's read setting lists it as one of two optional verifiers beside a required one (parithosh, #5937): notes and action fixed, rating unchanged.
+- 2026-12-28: an application's read setting lists it as an optional verifier (#5937); notes and action fixed, and who can switch that application.
 - 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.
