@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x624a356c6c44f4fa2a0f8db409138db7f46cd201#code
   proxy_of:
-  copies: 1
-  family:
+  copies: 2
+  family: '0xd9cb00784f7966f4b19aefa1f43c61b990c30e5e62c652ea94126062568e9c82'
   upgradeable: 'no'
   admin: "0xc4e5bb484f97a99169732931fcc0b5ab503a798d"
 value:
@@ -244,7 +244,6 @@ checks:
   ok: true
   says: a real payout of 97 USDC by this function
   for:
-  - what
   - evidence-2
   - notes
 - id: paid-in
@@ -253,7 +252,6 @@ checks:
   ok: true
   says: "sweep moves an order's 100 USDC into the vault"
   for:
-  - what
   - notes
 - id: holds-eth
   call: "0xca11bde05977b3631167028862be2a173976ca11"
@@ -334,7 +332,7 @@ Under EIP-8151 a signer with real code recovers to nothing, so two such signers 
 - Sourcify and Etherscan for 0x624a356c6c44f4fa2a0f8db409138db7f46cd201: not verified
 - value at block 26,732,540: 0.00 ETH + 0 priced tokens = $0
 - Rating: no live admin and no upgrade; the signers' own vote is no update path ("Signers who replace their own keys"; the census on #6053): CRITICAL. That it holds nothing at the block doesn't lower it.
-- 0x53b25825bfa9c7a0d460140e897075edda9ef974 runs the same code but for its factory's address, with four signers of its own.
+- 0x53b25825bfa9c7a0d460140e897075edda9ef974 runs the same code but for its factory's address, with four signers of its own; it is a finding of its own.
 
 ### Questions
 
