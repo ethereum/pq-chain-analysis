@@ -197,6 +197,7 @@ The hook pins a future quicknet round (pin, 0x765f1942: a round above the curren
 
 ### Checks
 
+- What a head start wins: the seed is the hash of the pinned round's signature and commits need an open board, so the edge is computing time, up to a week against 300 blocks. The reveal must beat the slot holder by 2%, and claims pay from HOOK.potCum (0.0017495 ETH at the block). How often a week's computing beats what others find isn't measured; the card says the holder can solve it first, no more.
 - Six proxy slots and the upgrade selectors are empty or absent. roundNow() at the block is 34,653,363 (quicknet genesis 1,692,803,367, 3-second period); the seed setter's window is [genesis + 3*(round-1), +604800), so arm takes a round of the last week, and pin requires a round later than the current one.
 - The boards are built from the armed seed only after armBlock, and commit needs an open board, so no commit precedes the seed.
 - The hook's potCum is 0.0017495 ETH at the block and the game holds no ETH itself; the game's claims read the hook's pot.
@@ -206,7 +207,4 @@ The hook pins a future quicknet round (pin, 0x765f1942: a round above the curren
 - 2026-12-09: filed from issue #383 (beacon contracts #365 left out) by parithosh; re-read at block 26,588,000, with the commit-to-seed order unestablished; candidate kept.
 - 2026-12-10: re-read by casparschwa's agent: pin takes a future round, boards open only after arm, and commits need an open board, so the seed precedes every commit; the seed setter's window is the last week's rounds.
 - 2026-12-11: for #1019 a non-Claude reader answered the question from the commit and payout code: the boards derive from the armed round, commits open only after the seed, a commit must beat the slot holder by 2% within 300 blocks, and finalize and claim pay shares of the hook's pot. A key holder has a week of precompute, not a choice of the draw; the most it wins is the pot. MEDIUM, not CRITICAL: taking it still needs the precomputed solution to beat every solution found in the 300-block window, which no chain read settles.
-
-### Questions
-
-- What a precomputed solution wins, answered for #1019 from the commit and payout path: the seed is keccak of the pinned round's signature, the boards are built from it only after arm, and commits need an open board, so nobody commits before the seed and a key holder's edge is compute time, not the choice of a draw. The reveal must beat the slot holder by 2% within 300 blocks, and finalize and claim pay shares of HOOK.potCum (0.0017495 ETH at the block) to slot holders, so the most it wins is the whole pot, in every round it plays. Open: whether a week's precompute always beats what others find in the 300 blocks after a board opens, a compute question no chain read settles.
+- 2026-12-29: the question is closed: the edge is computing time, and how often it wins isn't claimed (#6034).

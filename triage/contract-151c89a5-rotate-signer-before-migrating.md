@@ -189,6 +189,10 @@ checks:
   - justification
   - action
   - notes
+- id: search
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/6c10cab2ea7b26dbf1ed227b0ca2cdb783940790/triage-questions/README.md
+  says: "every token this bridge ever received, and that each left again"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -235,6 +239,7 @@ Unverified code, read from the disassembly. The withdrawal function (selector 0x
 
 ### Checks
 
+- Tokens: it received USDC and LINK, once each; both left (check `search`, `no-usdc`, `no-link`).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for a guardian with code: the replay with real code at a guardian reverts, and the verifier only compares ecrecover results with the stored list.
 - Ruled out: an admin path that replaces guardians without their signatures: the CALLER-gated functions are pause, unpause, transferAdmin, token support and difficulty; none writes the set.
@@ -242,12 +247,9 @@ Unverified code, read from the disassembly. The withdrawal function (selector 0x
 - Ruled out: a break by EIP-8151 alone: the replay under EIP-8151 with nobody migrating passes.
 - Ruled out: copies: the dossier lists none and no proxies point here.
 
-### Questions
-
-- Which tokens has the bridge ever received, and what does it hold of them at the block? It holds no ETH; token support is set by events that were not read.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate (census ruling on closed contracts): someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-29: the token question is answered (#6034).
