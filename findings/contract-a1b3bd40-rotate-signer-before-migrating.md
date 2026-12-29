@@ -2,7 +2,7 @@
 id: contract-a1b3bd40-rotate-signer-before-migrating
 format: 2
 title: Bridge deposits lock once two of three notaries' accounts take real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Users can't make a notary vouch, and only two notaries' signatures pay a deposit out or replace a notary."
 category: migration-notice
@@ -178,7 +178,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: refund-paid passes only with two test notaries and refund-refused reverts SignerNotNotary, threshold 2 of 3, no owner, proxy or upgrade; it states it holds nothing yet."
+  claims: "bcdb3ee4500264cc44503277a4286c9433a016eadb6f54d5778676f808751461"
 related: []
 ---
 
