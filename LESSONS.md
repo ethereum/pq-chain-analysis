@@ -6,6 +6,21 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-29: matching queue rows to cards by the code at the address (#209)
+
+- Tried: finding open rows of `review/` that run the same code as a card re-rated since, by hashing the code at each
+  address without the compiler's metadata.
+- Scope: 11,666 open rows, against the 1,945 cards that had left `fixed/` or been rated up.
+- Yield: 493 rows matched, by code or by family label. Comparing what the proxies run left 189, then 183.
+- Retry of: no.
+- Killed by: a standard proxy has the same code whatever it runs.
+- Worth retrying: yes, comparing what runs behind the proxy.
+  - Read the EIP-1967, beacon and ZeppelinOS slots, and an EIP-1167 clone's target, and hash that code instead.
+  - Where no slot answers, call `implementation()` and `masterCopy()`: five EternalStorageProxy bridges matched until
+    then.
+  - For a diamond compare `facetAddresses()`: one matched by its shell and shared no facet.
+- Evidence: the list on #209 (2026-12-29).
+
 ## 2026-12-29: reading who holds a role from the contract's own logs (#6181, #6276)
 
 - Tried: saying "nobody holds the role" from an access contract's `RoleGranted` logs.
@@ -2006,7 +2021,15 @@ and disclosure").
 - Retry of: no.
 - Killed by: newer games keep their VM in the factory's `gameArgs`.
 - Worth retrying: no. Read `vm()` from a game the factory created (`gameAtIndex(gameCount()-1)`), as #417's walk does.
-- Evidence: #630, #649.
+- The other way round, "no game reads this oracle" (2026-12-29, #6034): a search of contract code for the VM's address
+  misses these games, and so does a walk of the games already created. One of two cards that said so was wrong:
+  HashKey Chain's factory had set a game type on `preimageoracle-8b6aa40c`, while its newest 150 games were all
+  of another type.
+  - Find the oracle's VM first: its code holds the oracle's address.
+  - Then search every factory's `ImplementationArgsSet` events (topic `0xa47fcdf0…`) for that VM, and read
+    `gameArgs(type)` at the block: a setting can be replaced, even in the transaction that made it.
+  - Read the portal's `respectedGameType()` too: it says whether withdrawals count on that type.
+- Evidence: #630, #649, #6115, #6347.
 
 ## 2026-12-09: KZG blob-opening cards on OP-stack PreimageOracles (#418)
 
