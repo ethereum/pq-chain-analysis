@@ -2,7 +2,7 @@
 id: contract-151c89a5-rotate-signer-before-migrating
 format: 2
 title: 'A paused bridge''s money would lock if three of five guardians take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Its admin keeps the bridge paused and it holds nothing; unpausing makes it CRITICAL, as nobody can change the guardians.'
 category: migration-notice
@@ -189,6 +189,61 @@ checks:
   - justification
   - action
   - notes
+- id: support
+  logs: "0x151c89a5584a91d1b8369596dd4d671e2d53f833"
+  topic: "0xbbe72b7d9dcb594ee398a4a617885aba53d833e2aad601c813ce9df99fdeb49b"
+  from: 26355755
+  to: 26438999
+  count: 3
+  says: "the bridge's token-support event fired 3 times from its creation to the block"
+  for: [notes]
+- id: support-usdc
+  logs: "0x151c89a5584a91d1b8369596dd4d671e2d53f833"
+  topic: "0xbbe72b7d9dcb594ee398a4a617885aba53d833e2aad601c813ce9df99fdeb49b"
+  from: 26355755
+  to: 26438999
+  has: "a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  says: "one of them supports USDC"
+  for: [notes]
+- id: support-usdt
+  logs: "0x151c89a5584a91d1b8369596dd4d671e2d53f833"
+  topic: "0xbbe72b7d9dcb594ee398a4a617885aba53d833e2aad601c813ce9df99fdeb49b"
+  from: 26355755
+  to: 26438999
+  has: "dac17f958d2ee523a2206206994597c13d831ec7"
+  says: "one supports USDT"
+  for: [notes]
+- id: support-link
+  logs: "0x151c89a5584a91d1b8369596dd4d671e2d53f833"
+  topic: "0xbbe72b7d9dcb594ee398a4a617885aba53d833e2aad601c813ce9df99fdeb49b"
+  from: 26355755
+  to: 26438999
+  has: "514910771af9ca656af840dff83e8264ecf986ca"
+  says: "and one supports LINK: no other token is ever supported"
+  for: [notes]
+- id: deposits
+  logs: "0x151c89a5584a91d1b8369596dd4d671e2d53f833"
+  topic: "0x35e154e3ff8c12bd952d88847c99ba75ecfbf60119d93058f03e401a128f59fc"
+  from: 26355755
+  to: 26438999
+  count: 3
+  says: "the bridge's deposit event fired 3 times: USDC, ETH and LINK"
+  for: [notes]
+- id: withdrawals
+  logs: "0x151c89a5584a91d1b8369596dd4d671e2d53f833"
+  topic: "0x5073d783c0221e6f2ebd38ec88a7223230f1e6366edb7ef4fd7ed276fa025aee"
+  from: 26355755
+  to: 26438999
+  count: 4
+  says: "its withdrawal event fired 4 times: the three deposits paid out, and one of 0 ETH to the admin"
+  for: [notes]
+- id: no-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x151c89a5584a91d1b8369596dd4d671e2d53f833"]
+  is: "0"
+  says: "it holds no USDT, the third supported token"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -241,13 +296,11 @@ Unverified code, read from the disassembly. The withdrawal function (selector 0x
 - Ruled out: a closed path: the contract is paused at the block, but the admin is a live EOA (nonce 29) and an unpause call from it succeeds at the block.
 - Ruled out: a break by EIP-8151 alone: the replay under EIP-8151 with nobody migrating passes.
 - Ruled out: copies: the dossier lists none and no proxies point here.
-
-### Questions
-
-- Which tokens has the bridge ever received, and what does it hold of them at the block? It holds no ETH; token support is set by events that were not read.
+- Received (checks `support`, `deposits`, `withdrawals`): ETH, USDC and LINK, each paid out in full in blocks 26,369,796 to 26,369,799; USDC, USDT and LINK are the only tokens ever supported; all four balances are 0 at the block. A plain transfer outside `depositERC20` would leave no event of the bridge.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate (census ruling on closed contracts): someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-29: its question answered from the bridge's own events (support, deposit and withdrawal logs from its creation), and confirmed (#6336).
