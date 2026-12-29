@@ -2,7 +2,7 @@
 id: l1-erc20-bridge-3d4cc8a6-amb-validator-signatures
 format: 2
 title: "Hop DAI bridge pays Gnosis transfer roots that Gnosis bridge validators sign"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Forging four AMB validator keys confirms a fake Gnosis root; governance can replace the wrapper."
 category: quantum-exposure
@@ -325,12 +325,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/workspace/repo/.amp/in/orb-backup/lean_reader.py {folder} deepseek-v4.1-flash: The card establishes that Hop's L1_ERC20_Bridge confirms Gnosis transfer roots only through an XDaiMessengerWrapper that trusts the Gnosis AMB, whose ForeignAMB requires 4 validator signatures; forging that quorum fakes a root and can release up to chainBalance[100]. This matches PQ-5: a committee of signers attests a cross-chain fact, and governance can replace the wrapper, so the stated MEDIUM fix path is consistent."
   claims: "48371069b5331e18c1f73104bf7d88b076d17afa2051eda1b0feea8f435ffcd9"
-- who: "CPerezz:census-01a28342-ConfirmA, Claude"
-  date: 2026-12-29
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Both gaps closed: timelock 0x22e3f828 has the Safe 0x1ec07855 (2 of 3, live key owners) as sole queue/execute admin, 1-day delay; Hop's SDK lists this l1Bridge. MEDIUM, whose users, unchanged."
-  claims: "f1b72f6e9026415a45178227f267e5e0ac03c154364761eab641ccff695c4c2c"
 related:
 - eternalstorageproxy-4c36d291-validator-signatures
 ---
