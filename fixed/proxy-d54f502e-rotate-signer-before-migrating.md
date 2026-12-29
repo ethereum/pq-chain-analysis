@@ -98,7 +98,7 @@ checks:
   - evidence-2
   - what
 - id: useradmin-live
-  call: '0x3fed7bf5bf3e738bc30fbe61b048fdcb82368545'
+  call: '0xd54f502e184b6b739d7d27a6410a67dc462d69c8'
   fn: isUserAdmin(address)(bool)
   args:
   - "0xa061d096f156ceff748a55e28b317bd26cd0a2a5"
@@ -182,33 +182,53 @@ checks:
   for:
   - justification
   - notes
+- id: proposal-count
+  call: "0x7e9b1672616ff6d6629ef2879419aae79a9018d2"
+  fn: getProposalsCount()(uint256)
+  is: 17
+  says: DydxGovernor has had 17 proposals, numbered 0 to 16
+  for:
+  - what
+  - justification
+  - notes
 - id: last-proposal
   call: "0x7e9b1672616ff6d6629ef2879419aae79a9018d2"
-  fn: getProposalById(uint256)(uint256,address,address,address[],uint256[],string[],bytes[],bool[],uint256,uint256,uint256,uint256,uint256,bool,bool,address,bytes32)
+  fn: getProposalState(uint256)(uint8)
   args:
   - 16
-  is:
-  - 16
-  - "0xb933aee47c438f22de0747d57fc239fe37878dd1"
-  - "0x64c7d40c07efabec2aafdc243bf59eaf2195c6dc"
-  - []
-  - []
-  - []
-  - []
-  - []
-  - 18572574
-  - 18598854
-  - 1700485295
-  - 80792592224786444060611490
-  - 2010508392016067109651
-  - true
-  - false
-  - "0xc2f5f3505910da80f0592a3cc023881c50b16505"
-  - "0x7349d9a234c93be79327fb69d23f2daf71abab093ed517dcd1cca55688ab1991"
-  says: DydxGovernor's last proposal, of 17, was executed in November 2023 (tx near block 18,613,180)
+  is: 7
+  says: the last of them was executed
   for:
+  - what
+  - justification
+  - notes
+- id: last-proposal-tx
+  tx: "0x311ad16a59e2d62bc8c610bd8c2d47d3f26e552c5bab68838b7486698f9a137b"
+  to: "0x7e9b1672616ff6d6629ef2879419aae79a9018d2"
+  ok: true
+  says: it was executed in block 18,613,180, in November 2023
+  for:
+  - what
+  - justification
+  - notes
+- id: add-admin
+  call: '0xd54f502e184b6b739d7d27a6410a67dc462d69c8'
+  data: '0xf3e0c3fb00000000000000000000000000000000000000000000000000000000000000bb'
+  from: '0xa306989ba6bcacdeccf3c0614fff2b8c668e3cae'
+  is: "0x"
+  says: dYdX's PriorityExecutor can add a user admin on the frozen exchange
+  for:
+  - what
   - justification
   - action
+  - notes
+- id: add-admin-other
+  call: '0xd54f502e184b6b739d7d27a6410a67dc462d69c8'
+  data: '0xf3e0c3fb00000000000000000000000000000000000000000000000000000000000000bb'
+  from: '0x9999999999999999999999999999999999999999'
+  reverts_with: ONLY_GOVERNANCE
+  says: anyone else is refused
+  for:
   - notes
 sources:
 - study: eip-8151-impact
@@ -255,6 +275,7 @@ The proxy delegates to a dispatcher whose subcontract 2 (Users.sol) holds regist
 - Ruled out: an ERC-1271 path for a user admin with code: registerUser has none (lines 83-105).
 - Ruled out: Stark-curve signatures: not affected by the change.
 - The replacement path: DydxGovernor's 17 proposals are all settled (2 of 17 not executed: one canceled, one failed); the last executed one ran in block 18,613,180, November 2023, three years before the block.
+- PriorityExecutor adds a user admin on the frozen exchange at the block; a stranger is refused ONLY_GOVERNANCE.
 
 ### History
 
@@ -268,3 +289,6 @@ The proxy delegates to a dispatcher whose subcontract 2 (Users.sol) holds regist
   PriorityExecutor and two contracts it owns, driven by DydxGovernor; token holders propose and vote there directly.
   DydxGovernor's last executed proposal (of 17) ran in block 18,613,180, November 2023 — a replacement needs a vote
   nobody has run since. Question closed.
+- 2026-12-29: parithosh's second reading on pr://6273: the text held, but `useradmin-live` asked the subcontract
+  instead of the exchange, and `last-proposal` didn't decode. Fixed both, and added the check his third point asked
+  for (PriorityExecutor adds a user admin on the frozen exchange; a stranger is refused).
