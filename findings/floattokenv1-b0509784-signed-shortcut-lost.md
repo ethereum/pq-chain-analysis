@@ -2,7 +2,7 @@
 id: floattokenv1-b0509784-signed-shortcut-lost
 format: 2
 title: "FLOAT holders whose accounts take real code lose permit"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A holder loses only the signed way, and only by moving its account to real code; the direct call still works."
 category: migration-notice

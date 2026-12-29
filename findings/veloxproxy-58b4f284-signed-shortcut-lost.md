@@ -2,7 +2,7 @@
 id: veloxproxy-58b4f284-signed-shortcut-lost
 format: 2
 title: "VeloxSwap sellers whose accounts take real code lose signed strategies"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Only the seller's own move to real code stops its signed strategies; it can still swap its tokens directly."
 category: migration-notice

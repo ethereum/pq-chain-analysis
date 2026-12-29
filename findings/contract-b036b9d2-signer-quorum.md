@@ -2,7 +2,7 @@
 id: contract-b036b9d2-signer-quorum
 format: 2
 title: "Two forged keys replace the code of Gemini's wrapped Filecoin token"
-status: candidate
+status: confirmed
 severity: "MEDIUM"
 justification: "Two of six forged keys install any token code; the signers can hand the token to a new custodian first."
 category: "quantum-exposure"

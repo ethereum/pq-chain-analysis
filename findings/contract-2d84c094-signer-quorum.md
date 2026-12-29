@@ -2,7 +2,7 @@
 id: contract-2d84c094-signer-quorum
 format: 2
 title: "Two forged keys mint any amount of Gemini's wrapped Filecoin"
-status: candidate
+status: confirmed
 severity: "MEDIUM"
 justification: "Two of three forged keys mint without limit; the signers can hand the token's issue to a new custodian first."
 category: "quantum-exposure"
