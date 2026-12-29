@@ -23,6 +23,8 @@ An abstract run (`vaults.py`, with the interpreter `ai.py` beside it) takes ever
 
 `contract-561426b8`, a fifth vault with the same functions, was run too, with the same result.
 
+**The first version**, `0x624a356c6c44f4fa2a0f8db409138db7f46cd201` and `0x53b25825bfa9c7a0d460140e897075edda9ef974` (11,849 bytes, block 26,732,540): the four signed functions that call out and `0xcab80044` reach `ecrecover`. Without it, only `sweep` and `setPaused` write storage. There is no `deposit`. A `0xf4` byte is in the code, and no branch runs it as a `DELEGATECALL`.
+
 ## EverPay
 
 `EverPay.sol` was read whole (287 lines). Every setter carries `onlyWallet`, except `setPaused` (`onlyOperator`). Money leaves only in `submit`, or in `executes`, which is `onlyWallet`.
