@@ -310,6 +310,24 @@ checks:
   - what
   - justification
   - notes
+- id: set-hash
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000988414f24040429e0c0a595fc62ce5eabcdf767f"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x5f5b80600c14602f576335aa2e4460e01b5f528060045260208160051b6101000160245f5f355afa506001016001565b610180610100205f5260205ff3"
+  is: "0x49e0ef1a9917bcc5a3d3ccbd77a8d7d7378dd0c564503a224c0de925331172ef"
+  says: "the hash of the 12 validators this contract stores, read one after another with validators(i)"
+  for: [justification, action, evidence-2, notes]
+- id: dir-set-hash
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x000000000000000000000000c755927508b7ac3f7b31c9ed396f3be91c723d00"
+  override:
+    "0x000000000000000000000000000000000000c0de":
+      code: "0x5f5b80600c14602f576335aa2e4460e01b5f528060045260208160051b6101000160245f5f355afa506001016001565b610180610100205f5260205ff3"
+  is: "0x49e0ef1a9917bcc5a3d3ccbd77a8d7d7378dd0c564503a224c0de925331172ef"
+  says: "the directory validator stores the same 12 validators: the hash is the same"
+  for: [justification, action, evidence-2, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -349,7 +367,7 @@ Anchoring contract 0xeb69…8695 has this contract check block signatures; nine 
 ## Evidence
 
 - [isValidSignatures](https://etherscan.io/address/0x988414f24040429e0c0a595fc62ce5eabcdf767f#code) recovers each signature with ECDSA, reverts on an empty recovery, and needs n - (n-1)/3 of its n stored validators.
-- [updateValidators](https://etherscan.io/address/0x988414f24040429e0c0a595fc62ce5eabcdf767f#code) installs a new set once directory validator contract [0xc755…3d00](https://etherscan.io/address/0xc755927508b7ac3f7b31c9ed396f3be91c723d00#code) accepts the update block's signatures, by the same ECDSA check.
+- [updateValidators](https://etherscan.io/address/0x988414f24040429e0c0a595fc62ce5eabcdf767f#code) installs a new set once directory validator contract [0xc755…3d00](https://etherscan.io/address/0xc755927508b7ac3f7b31c9ed396f3be91c723d00#code) accepts the update block's signatures; that contract stores the same 12 keys.
 - [Anchoring](https://etherscan.io/address/0xeb6915f71bb18bcd8a6763187fcb004ff91e8695#code) names this contract as its validator and reverts anchorBlock when the check does not pass.
 
 ## Reviewer notes
@@ -361,19 +379,18 @@ Anchoring 0xeb6915f7 names this address as validator; anchorBlock reverts unless
 ### Checks
 
 - Holds at the block: no ETH; no token was ever sent to it.
-- Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 or code-size branch for a validator with code: line 111 compares only recovered addresses.
 - Ruled out: A way past the signatures: isValidSignatures has no caller check; Anchoring.sol (lines 8-40) has no owner, no validator setter and no other way to record a block.
-- Ruled out: An owner, admin or upgrade path that replaces the validators: none in the source; not a proxy.
+- Ruled out: An owner, admin or upgrade path: none; not a proxy.
 - Ruled out: A closed or unused state: twelve keys are stored, Anchoring names this address and its height rose in the 30,767 blocks before the block.
-- Ruled out: A signature another party holds and has acted on: anchorBlock records only a height and a block RID (lines 29-31). 
-
+- Ruled out: A signature another party holds and has acted on: anchorBlock records only a height and a block RID (lines 29-31).
 - Readers: searched, none holds funds. Every internal call to this validator since block 20,275,335 comes from Anchoring 0xeb6915f7 (12,256 transactions). Anchoring itself is called by one account and by no contract, and no function of it holds or pays money.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-11: rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: says who reads the validator, from a search of its callers (#6055).
 - 2026-12-28: #6034: a check reads what it holds.
+- 2026-12-29: screened for a reader: the directory contract holds the same 12 keys, so it is no other way out (#209).

@@ -404,3 +404,4 @@ mint (src/WrappedPQOS.sol lines 153-179) takes a Ticket and signatures, builds r
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: INFORMATIONAL to CRITICAL: bridged tokens need the fixed attestors' signatures, and nothing replaces them (the census's rule on #6055, #6070).
+- 2026-12-29: census ruling #6034; triage.

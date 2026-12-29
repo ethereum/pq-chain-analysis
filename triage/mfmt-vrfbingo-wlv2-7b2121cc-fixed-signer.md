@@ -69,7 +69,7 @@ checks:
 - id: signer-code
   code: '0x88ebcc12aa77674e0795f2ac0e4e3e418391e65c'
   is: empty
-  says: 'the address recovered in the latest signature check on record has no code: an ECDSA key controls it'
+  says: 'the signer has no code: an ECDSA key controls it'
   for:
   - action
   - evidence-3
@@ -133,6 +133,12 @@ checks:
   says: "the owner withdraws the tokens held, its LINK for random numbers"
   for:
   - whose
+- id: signer-slot
+  storage: "0x7b2121cc78611b2ee746c8f7c4e7de7735df2357"
+  slot: "0x11"
+  is: "0x00000000000000000000000088ebcc12aa77674e0795f2ac0e4e3e418391e65c"
+  says: "the stored signer is 0x88eb...e65c"
+  for: [what, justification, notes, evidence-3]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -158,7 +164,7 @@ MFMT_VRFBingo_WLv2 checks the signer's ECDSA signature for presale mints, but th
 
 - [matchSignerAdmin](https://etherscan.io/address/0x7b2121cc78611b2ee746c8f7c4e7de7735df2357#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
 - The signer is written [at deployment](https://etherscan.io/address/0x7b2121cc78611b2ee746c8f7c4e7de7735df2357#code) and nothing rewrites it; the presale is off, and the owner can turn it on with preSaleToggle.
-- The address recovered in its latest signature check on record is [0x88eb…e65c](https://etherscan.io/address/0x88ebcc12aa77674e0795f2ac0e4e3e418391e65c), an account without code.
+- The signer kept in the contract is [0x88eb…e65c](https://etherscan.io/address/0x88ebcc12aa77674e0795f2ac0e4e3e418391e65c), an account without code.
 
 ## Reviewer notes
 
@@ -180,3 +186,4 @@ matchSignerAdmin (gmf-mt.sol, line 334) recovers a signer on line 335 and tests 
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
 - 2026-12-28: recorded whose money the contract holds (#6011).
+- 2026-12-29: screened for a reader: a check ties the signer to the contract (#209).

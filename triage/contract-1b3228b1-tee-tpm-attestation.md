@@ -297,6 +297,7 @@ Holding the root's key, sign a chain for your own AK key over any quote and meas
 
 ### Checks
 
+- Category: the card shows its pattern's category, as AGENTS.md sets it for every card, so the RSA key's size doesn't change it.
 - heimdall decompile (runtime keccak 0xb1238e41…); state and the sample trace at block 26,588,000; openssl read the root and the chain, byte-identical to the pinned DER (a verifyCertChain replay stayed in session notes).
 - Ruled out: the SNP path (0x…dEaD), other callers (the 18 events are the 18 messenger transactions), a second pinned root (one AddCA log).
 - Downstream (2026-12-11, for #1019): the factory's version, game count, game type 1's implementation, its latest game's status and resolvedAt, and the registry's binding and isGameFinalized.
@@ -306,7 +307,4 @@ Holding the root's key, sign a chain for your own AK key over any quote and meas
 - 2026-12-09: scaffolded at block 26588000 as the #427 lead; two earlier readers stopped without a verdict; judged from the decompile and the TPM verifier's source.
 - 2026-12-10: for #960 by casparschwa: an RSA vendor chain is PQ-10; team stays empty; downstream open.
 - 2026-12-11: for #1019 a non-Claude reader answered the downstream question: the games the messenger admits resolve at once and the registry finalises them, which is the rollup state withdrawals are proven against, so whose became users. MEDIUM keeps: repin plus upgrade is one operator's act, not the CRITICAL case of a verification nobody can change.
-
-### Questions
-
-- Category: the root and intermediate are RSA-4096, which the classical-exposure rule (RSA up to 2048 bits) does not name; PQ-32 still sends an RSA vendor chain to PQ-10. An owners' call, and why this entry stays a candidate.
+- 2026-12-29: the category question is closed: a card's category is its pattern's (AGENTS.md) (#6034).

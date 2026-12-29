@@ -1,10 +1,10 @@
 ---
 id: rainvestingv2-de46cf01-fixed-signer
 format: 2
-title: Rain vesting stops registering if its fixed signer moves to real code
+title: "RAIN vesters who haven't registered lose out if one fixed key takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, beneficiaries lose the registration and can''t make it vouch; nothing replaces it.'
+severity: CRITICAL
+justification: "Tokens held for vesters who haven't registered would lock: registering needs the fixed key, and nothing replaces it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -23,10 +23,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Before the signer's account takes real code, register the remaining beneficiaries, or withdraw the tokens
-  and redeploy with a new signer.
+action: "Register the remaining beneficiaries before the signer's account takes real code, or withdraw the tokens and redeploy."
 evidence_level: source
 checks:
 - id: ecdsa
@@ -155,18 +154,12 @@ reviews:
     nothing locks). Candidate: whether any allocation still waits to be registered (vesting ended in 2022). Reader
     correction from the refuter: action added (register the rest, or withdraw and redeploy with a new signer, backed
     by the immutable signer and the owner''s withdraw).'
-- who: "reader-23"
-  date: 2026-12-09
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: addBeneficiary requires ecrecover == immutable cSigner (RainVestingV2.sol:85, :26), no setter, no proxy; signer EOA has no code; claim and withdraw need no signature"
-  claims: "0c6c6c39cc606d7cb84e31b5e9bcc9858a2a1e5dbb70a90957795ac1dc1d8993"
 related: []
 ---
 
 ## What happens
 
-This RAIN vesting contract registers a beneficiary only with an ECDSA signature of a signer fixed in the code. If that signer's account takes real code, nobody new can register. Beneficiaries cannot make it vouch. Registered beneficiaries claim without a signature; the owner can withdraw the tokens.
+This contract holds RAIN tokens for vesters, who register only with an ECDSA signature of a key fixed at deployment. If that key's account takes real code, nobody new can register, for good. Those already registered still claim. The owner can take the tokens, but vesters can't make it pay them.
 
 ## Evidence
 
@@ -177,13 +170,13 @@ This RAIN vesting contract registers a beneficiary only with an ECDSA signature 
 
 ### Mechanism
 
-addBeneficiary (lines 64-99) builds an EIP-712 digest of (beneficiary, amount) and requires ecrecover(digest, v, r, s) == cSigner (lines 84-87), then records the beneficiary's amount. cSigner is immutable, set in the constructor (lines 26, 56); no function changes it and the contract is not a proxy. claimTokens (lines 101-114) needs no signature: msg.sender must be the owner or a registered beneficiary. withdraw (lines 156-166) lets the owner take any token balance. So a signer that moves to real code ends only new registrations. Amended text: beneficiaries need the key's signature and lose the registration when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Their way out needs no signature of it: claimTokens pays beneficiaries already registered.
+addBeneficiary (lines 64-99) builds an EIP-712 digest of (beneficiary, amount) and requires ecrecover(digest, v, r, s) == cSigner (lines 84-87), then records the beneficiary's amount. cSigner is immutable, set in the constructor (lines 26, 56); no function changes it and the contract is not a proxy. claimTokens (lines 101-114) needs no signature: msg.sender must be the owner or a registered beneficiary. withdraw (lines 156-166) lets the owner take any token balance. So a signer that moves to real code ends only new registrations. Amended text: beneficiaries need the key's signature and lose the registration when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Vesters already registered claim without a signature (101-114). For the others, the owner's withdraw is its own choice, which they can't count on (the census on #6088). No update path: CRITICAL.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a way to replace the signer: cSigner is immutable (line 26) and set only in the constructor (line 56); the contract has no proxy slots or DELEGATECALL (tool facts).
-- Ruled out: locked funds: claims need no signature (lines 101-114) and the owner, an account without code, can withdraw every token (lines 156-166).
+- Ruled out: the owner's withdraw (lines 156-166) as vesters' way out: it pays the owner.
 - Ruled out: an ERC-1271 path for a signer with code: addBeneficiary compares only the ecrecover result (lines 84-87).
 - Whether an allocation still waits to be registered can't be read here: only the signer's signed messages say so. The last call to the contract was at block 22,703,701, and registering has no end date in the code.
 
@@ -193,3 +186,4 @@ addBeneficiary (lines 64-99) builds an EIP-712 digest of (beneficiary, amount) a
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: the open question is answered or shown not to bear on the finding (#6011).
+- 2026-12-28: INFORMATIONAL to CRITICAL: an unregistered vester needs the fixed key, as the census ruled for vesting-d6443008 (#6088); this contract has no upgrade.

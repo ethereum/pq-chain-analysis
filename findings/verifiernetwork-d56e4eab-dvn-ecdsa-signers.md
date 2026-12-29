@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0xd56e4eab23cb81f43168f9f45211eb027b9ac7cc'
   name: VerifierNetwork
-  project: layerzero
+  project:
   code: verified
   code_url: https://etherscan.io/address/0xd56e4eab23cb81f43168f9f45211eb027b9ac7cc#code
   copies: 1
@@ -185,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three checks show eleven distinct delegates able to change the verifier settings of eleven applications that require this verifier, each accepting a simulated message that mints or pays out tokens."
   claims: "717898fe1197ec9a8d9449b4848d6a7b3e1f8c1de0d4689d6a8a0df95bb87d09"
+- who: "skylenet:T-01a2c0a8-65f7-7314-8d57-15d26b84741b, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team is empty and History says who runs it is not named; only contract.project and History differ from main, and every check passed."
+  claims: "20db94b81c175a9d5e9966d5439b52172b29d68c42a7109ab9964f65431412c9"
 related: []
 ---
 
@@ -221,3 +227,4 @@ Forged together with it: LayerZero Labs (0x589dedbd), Canary (0xa4fe5a5b) and Ho
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-25: corrected for issue #5278: value from $0 held to what the applications that require it can release, with the verifiers forged with it. Rating unchanged.
 - 2026-12-25: #5330: MEDIUM to HIGH: more than ten independent owners make the fix (#5341, the owner, 2026-12-25).
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.

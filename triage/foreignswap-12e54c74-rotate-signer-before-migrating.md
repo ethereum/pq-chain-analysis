@@ -1,10 +1,10 @@
 ---
 id: foreignswap-12e54c74-rotate-signer-before-migrating
 format: 2
-title: Claim key signatures stop counting once its account takes real code
+title: "Claims need a signature from one key, but have paid nothing since 2021"
 status: candidate
 severity: INFORMATIONAL
-justification: Claims signed by the stored key stop counting if its account takes real code.
+justification: "A claim fails if the key's account takes real code, but its payout fell to zero after 350 days, in 2021."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -130,6 +130,31 @@ checks:
   says: the cap
   for:
   - what
+- id: steps
+  call: "0x12e54c7408ac4d8885070ed7b379fe615e71c2d1"
+  fn: "calculateStepsFromStart()(uint256)"
+  is: 2195
+  says: "2,195 days have passed since claims started"
+  for: [what, justification, notes]
+- id: period
+  call: "0x12e54c7408ac4d8885070ed7b379fe615e71c2d1"
+  fn: "stakePeriod()(uint256)"
+  is: 350
+  says: "a claim loses its whole value over 350 days"
+  for: [what, justification, notes]
+- id: decay
+  source: "0x3e6aea7bf4eff3dbab596c19101a336063c5ea54"
+  file: "/home/imkrish/axion/axion-contracts-old/contracts/ForeignSwap.sol"
+  lines: [247, 250]
+  has: "uint256 delta = amount.mul(daysPassed).div(stakePeriod);"
+  says: "the claimer's share falls with each day, to zero after the period"
+  for: [what, justification, notes]
+- id: started
+  call: "0x12e54c7408ac4d8885070ed7b379fe615e71c2d1"
+  fn: "start()(uint256)"
+  is: 1605251028
+  says: "claims started on 13 November 2020"
+  for: [justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -163,7 +188,7 @@ related: []
 
 ## What happens
 
-claimFromForeign requires a signature that ECDSA recovers to the stored signer address. The signer's account holds no code. finalClaimedAmount reads 915574089628485870000000000 of a cap of 10000000000000000000000000000.
+claimFromForeign gives Axion tokens to a user with a signature that ECDSA recovers to one stored key. If that key's account takes real code, claims fail. A claim's value fell day by day to zero over 350 days, and 2,195 have passed, so a claim pays its sender nothing today.
 
 ## Evidence
 
@@ -177,15 +202,13 @@ ecdsa and claim show claimFromForeign requires check(), which compares the recov
 
 ### Checks
 
+- What a claim is worth: getClaimableAmount (lines 232-253) takes the days since the start, at most 350, over 350 from the amount. After 29 October 2021 the claimer gets zero, so nothing is lost with the key: INFORMATIONAL stays.
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: ERC-1271 for a signer with code: the ecdsa check covers the whole check function and it has no such branch.
-
-### Questions
-
-- Is the claim period still open, and what do holders with an unused claim lose if the signer migrates? Only an upgrade by the proxy's admin replaces the signer.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: re-read for #6132: the signer is set once, at initialization, and users submit its claim signatures; only an upgrade replaces it. Moved from `fixed/` to `triage/`.
+- 2026-12-29: the question is answered: a claim pays its sender nothing once 350 days have passed since 13 November 2020, so nobody loses one (#6034).

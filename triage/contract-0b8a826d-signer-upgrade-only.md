@@ -91,6 +91,7 @@ checks:
   is: '21920000000000000'
   says: the proxy holds 0.02192 PAXG
   for:
+  - whose
   - evidence-2
 - id: init
   call: '0x0b8a826dd7616f6737eef4faf230884632495e5a'
@@ -153,6 +154,7 @@ checks:
   is: 0x
   says: the owner can withdraw the full PAXG balance without a signature
   for:
+  - whose
   - notes
 - id: ewnon
   call: '0x0b8a826dd7616f6737eef4faf230884632495e5a'

@@ -2,7 +2,7 @@
 id: l1-erc20-bridge-3666f603-amb-validator-signatures
 format: 2
 title: "Hop USDC bridge pays Gnosis transfer roots that Gnosis bridge validators sign"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Forging four AMB validator keys confirms a fake Gnosis root; governance can replace the wrapper."
 category: quantum-exposure
@@ -215,6 +215,104 @@ checks:
   for:
   - action
   - justification
+- id: project-sdk
+  ref: "https://github.com/hop-protocol/hop/blob/1f73eace40330d191a82050f3675da13a60d60ac/packages/sdk/src/addresses/mainnet.ts#L529"
+  says: "Hop's SDK lists this address as an l1Bridge"
+  for:
+  - project
+- id: gov-admin
+  call: "0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7"
+  fn: "admin()(address)"
+  is: "0x1ec078551a5ac8f0f51fac57ffc48ea7d9a86e9d"
+  says: "the governance timelock is administered by the Safe 0x1ec07855"
+  for:
+  - justification
+  - action
+  - notes
+- id: gov-delay
+  call: "0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7"
+  fn: "delay()(uint256)"
+  is: 86400
+  says: "the timelock delays each action by one day"
+  for:
+  - justification
+  - notes
+- id: gov-queue-line
+  source: "0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7"
+  file: "Timelock.sol"
+  line: 245
+  has: 'require(msg.sender == admin, "Timelock::queueTransaction: Call must come from admin.");'
+  says: "only the admin queues a governance action"
+  for:
+  - justification
+  - notes
+- id: gov-execute-line
+  source: "0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7"
+  file: "Timelock.sol"
+  line: 265
+  has: 'require(msg.sender == admin, "Timelock::executeTransaction: Call must come from admin.");'
+  says: "and only the admin executes it once the delay has passed"
+  for:
+  - justification
+  - notes
+- id: gov-threshold
+  call: "0x1ec078551a5ac8f0f51fac57ffc48ea7d9a86e9d"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "the admin Safe needs 2 signatures"
+  for:
+  - justification
+  - notes
+- id: gov-owners
+  call: "0x1ec078551a5ac8f0f51fac57ffc48ea7d9a86e9d"
+  fn: "getOwners()(address[])"
+  is: ["0x9f8d2dafe9978268ac7c67966b366d6d55e97f07", "0x404c2184a4027b0092c5877bc4599099cd63e62d", "0xeb34e93f90fa76c865112f4596eab65d6f0d2f62"]
+  says: "of 3 owners"
+  for:
+  - justification
+  - notes
+- id: gov-owner-1-key
+  code: "0x9f8d2dafe9978268ac7c67966b366d6d55e97f07"
+  is: empty
+  says: "a Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - notes
+- id: gov-owner-1-live
+  nonce: "0x9f8d2dafe9978268ac7c67966b366d6d55e97f07"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - notes
+- id: gov-owner-2-key
+  code: "0x404c2184a4027b0092c5877bc4599099cd63e62d"
+  is: empty
+  says: "a Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - notes
+- id: gov-owner-2-live
+  nonce: "0x404c2184a4027b0092c5877bc4599099cd63e62d"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - notes
+- id: gov-owner-3-key
+  code: "0xeb34e93f90fa76c865112f4596eab65d6f0d2f62"
+  is: empty
+  says: "a Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - notes
+- id: gov-owner-3-live
+  nonce: "0xeb34e93f90fa76c865112f4596eab65d6f0d2f62"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - notes
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99"
   date: 2026-12-14
@@ -252,18 +350,17 @@ chainBalance[100] rises when a user sends to Gnosis (L1_Bridge.sol 139) and fall
 ### Checks
 
 
-- eth_getCode at block 26,590,000: 19,299 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,590,000: no answer
+- code at block 26,590,000: 19,299 bytes; no proxy slot, DELEGATECALL or upgrade selector; owner() and admin() give no answer
 - the AMB's implementation slot 0x8 at block 26,590,000 holds ForeignAMB 0x098f51bd; requiredSignatures() answers 4 and validatorContract() is 0xed84a648
 - chainBalance(100) at block 26,590,000: 16332479724 (16,332.48 USDC), against a USDC balance of 535309328085
-- Sourcify/Blockscout/Routescan for 0x3666f603cc164936c1b87e207f36beba4ac5f18a: verified, name L1_ERC20_Bridge
+- verified source, name L1_ERC20_Bridge
 - value at block 26,590,000: 0.00 ETH + 1 priced token = $535,250
-- value.usd is the bridge's whole USDC balance, by basis held; the part a forged Gnosis root can reach is chainBalance[100], read above.
+- value.usd is the bridge's whole USDC balance (basis held); a forged Gnosis root reaches only chainBalance[100].
 - Rated MEDIUM like the AMB's card: the fix is a post-quantum messenger governance points the Gnosis wrapper at, and none exists today.
+- Who can act: governance 0x22e3f828 is a Compound Timelock with a one-day delay; its admin (it alone queues and executes) is the Safe 0x1ec07855, 2 of 3 owners with no code that have sent transactions; Hop's SDK at commit 1f73eace lists this address as l1Bridge.
 
 ### History
 
 - 2026-12-14: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-14: checked and moved to findings by skylenet's agent (DeepSeek): re-read the wrapper's sender checks, the unbonded-root path, chainBalance[100] and the AMB's threshold at block 26,590,000.
+- 2026-12-29: step-7 checks on the governance timelock and its admin Safe, and the SDK project ref, added for #6423. The claims changed, so back to candidate until a reader checks them.

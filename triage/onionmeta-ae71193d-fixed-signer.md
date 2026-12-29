@@ -68,7 +68,7 @@ checks:
 - id: signer-code
   code: '0x6a389354957955bef004222b3dbf4fab40ace650'
   is: empty
-  says: 'the address recovered in the latest signature check on record has no code: an ECDSA key controls it'
+  says: 'the signer has no code: an ECDSA key controls it'
   for:
   - action
   - evidence-3
@@ -145,6 +145,12 @@ checks:
   - what
   - justification
   - notes
+- id: signer-slot
+  storage: "0xae71193d1e914eea9a3164b5f52a19c86949ff50"
+  slot: "0x15"
+  is: "0x0000000000000000000000006a389354957955bef004222b3dbf4fab40ace650"
+  says: "the stored signer is 0x6a38...e650"
+  for: [what, justification, notes, evidence-3]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -170,7 +176,7 @@ OnionMeta checks the signer's ECDSA signature for sale and auction mints, but th
 
 - [matchAddresSigner](https://etherscan.io/address/0xae71193d1e914eea9a3164b5f52a19c86949ff50#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
 - The signer is written [at deployment](https://etherscan.io/address/0xae71193d1e914eea9a3164b5f52a19c86949ff50#code) and nothing rewrites it; the sale and the auction are off, and the owner can turn them on.
-- The address recovered in its latest signature check on record is [0x6a38…e650](https://etherscan.io/address/0x6a389354957955bef004222b3dbf4fab40ace650), an account without code.
+- The signer kept in the contract is [0x6a38…e650](https://etherscan.io/address/0x6a389354957955bef004222b3dbf4fab40ace650), an account without code.
 
 ## Reviewer notes
 
@@ -191,3 +197,4 @@ matchAddresSigner (contracts/OnionMeta_gasSafer.sol, line 156) recovers a signer
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-29: screened for a reader: a check ties the signer to the contract (#209).
