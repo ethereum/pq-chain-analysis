@@ -108,9 +108,6 @@ checks:
   is: "0x"
   says: with a test key in the signer list, a payout with two signatures passes when a stranger sends it
   for:
-  - what
-  - evidence-2
-  - justification
   - notes
 - id: pay-one
   call: "0xfe5b2c6060bc39b9b65fce4d8b175e7357b7fcf6"
@@ -125,9 +122,6 @@ checks:
   reverts_with: "0x66cadbb4"
   says: with the same test key, one signature reverts with the invalid-signature error
   for:
-  - what
-  - evidence-2
-  - justification
   - notes
 - id: update-two
   call: "0xfe5b2c6060bc39b9b65fce4d8b175e7357b7fcf6"
@@ -142,10 +136,6 @@ checks:
   is: "0x"
   says: with a test key in the signer list, two signatures store a new signer list
   for:
-  - what
-  - evidence-3
-  - justification
-  - action
   - notes
 - id: update-one
   call: "0xfe5b2c6060bc39b9b65fce4d8b175e7357b7fcf6"
@@ -160,9 +150,6 @@ checks:
   reverts_with: "0x66cadbb4"
   says: the same update with one signature reverts with the invalid-signature error
   for:
-  - what
-  - evidence-3
-  - justification
   - notes
 - id: update-writes
   bytecode: "0xfe5b2c6060bc39b9b65fce4d8b175e7357b7fcf6"
@@ -170,6 +157,60 @@ checks:
   says: the update writes the new signer list to slot 1 and the new threshold to slot 0
   for:
   - evidence-3
+  - notes
+- id: pay-unsigned
+  call: "0xfe5b2c6060bc39b9b65fce4d8b175e7357b7fcf6"
+  data: "0x07a1d61d1111111111111111111111111111111111111111111111111111111111111111000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "0x66cadbb4"
+  says: the payout is refused without signatures
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: pay-anyone
+  call: "0xfe5b2c6060bc39b9b65fce4d8b175e7357b7fcf6"
+  data: "0x07a1d61d1111111111111111111111111111111111111111111111111111111111111111000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xfe5b2c6060bc39b9b65fce4d8b175e7357b7fcf6":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000000": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x"
+  says: "with the threshold set to zero, the same stranger's payout (of 0 USDC) goes through: signatures are its only gate"
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: new-signers-unsigned
+  call: "0xfe5b2c6060bc39b9b65fce4d8b175e7357b7fcf6"
+  data: "0xcab8004400000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d10000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "0x66cadbb4"
+  says: a new signer list is refused without signatures
+  for:
+  - what
+  - evidence-3
+  - justification
+  - action
+  - notes
+- id: new-signers-anyone
+  call: "0xfe5b2c6060bc39b9b65fce4d8b175e7357b7fcf6"
+  data: "0xcab8004400000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d10000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xfe5b2c6060bc39b9b65fce4d8b175e7357b7fcf6":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000000": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x"
+  says: "with the stored threshold set to zero the same new list is accepted: the same signatures are its only gate"
+  for:
+  - what
+  - evidence-3
+  - justification
+  - action
   - notes
 - id: pay-guardian
   call: "0xfe5b2c6060bc39b9b65fce4d8b175e7357b7fcf6"
@@ -367,7 +408,7 @@ This vault takes deposits and pays out only on ECDSA signatures of two of its th
 ## Evidence
 
 - The vault names [three signers](https://etherscan.io/address/0xfe5b2c6060bc39b9b65fce4d8b175e7357b7fcf6#readContract), all accounts without code, and needs two of them.
-- [Its code](https://etherscan.io/address/0xfe5b2c6060bc39b9b65fce4d8b175e7357b7fcf6#code) refuses a [payout](https://etherscan.io/tx/0x3a665ccb68254b06d841a76ae1e43785968e204a812f1c685e26d570e75bd8cb) with one signature and takes one with two from any sender.
+- [Its code](https://etherscan.io/address/0xfe5b2c6060bc39b9b65fce4d8b175e7357b7fcf6#code) refuses a [payout](https://etherscan.io/tx/0x3a665ccb68254b06d841a76ae1e43785968e204a812f1c685e26d570e75bd8cb) without signatures and checks nothing about who sends it.
 - A new signer list needs the same signatures, the [guardian](https://etherscan.io/address/0xc4e5bb484f97a99169732931fcc0b5ab503a798d) can't store one, and the code has no upgrade.
 
 ## Reviewer notes
@@ -383,6 +424,7 @@ Under EIP-8151 a signer with real code recovers to nothing, so two such signers 
 - Header facts: this address alone, at block 26,671,451. Seven addresses run this code, which differs only in the factory's address and, for some, the compiler's metadata; each in use is its own finding.
 - Rating: no live admin and no upgrade; the signers' own vote is no update path ("Signers who replace their own keys"; the census on #6053): CRITICAL. That it holds nothing at the block doesn't lower it.
 - It is in use: seven deposits and three payouts in its first 2,000 blocks (`deposited-logs`, `paid-logs`).
+- Runs with real signatures: `pay-two` and `update-two` put a test key in the signer list; two signatures pass from a stranger, one doesn't (`pay-one`, `update-one`).
 - The guardian can pause, but can't pay out or name a signer.
 
 ### Questions
