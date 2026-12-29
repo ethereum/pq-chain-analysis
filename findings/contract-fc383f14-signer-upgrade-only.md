@@ -2,7 +2,7 @@
 id: contract-fc383f14-signer-upgrade-only
 format: 2
 title: 'Traders'' margin locks if a gateway''s fixed signer takes real code'
-status: candidate
+status: confirmed
 severity: HIGH
 justification: 'If the signer takes real code, traders can''t get margin back or make it vouch; only new code set by the admin helps.'
 category: migration-notice
@@ -332,6 +332,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: cmp, rec and no1271 show ecrecover compared with the constant 0x4c35...a55b and no ERC-1271 path; upgrade, admin and admincode show only the contract admin can replace the code"
   claims: "04646e0e16b93a70f9fe055c305a9ac08c6e49a4220eca3935e0f950bd002a2a"
+- who: "skylenet:T-01a2bf91-99cb-70cb-8be2-5f00e3de5956, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ECDSA constant comparison, replay with code at signer failing, admin 3-of-4 MultiSigWallet upgrade and admin-only unsigned functions ruled out settle the gateway lock."
+  claims: "e9065e0bccddd2f99062db475974349338c54a33742d2ceb2a2b7dc87b047819"
 related: []
 ---
 

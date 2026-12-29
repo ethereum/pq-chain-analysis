@@ -2,7 +2,7 @@
 id: bridge-aa5f2fc2-rotate-signer-before-migrating
 format: 2
 title: "Bridge users' tokens are stuck if two of three relays take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If two relays take real code, tokens on their way are stuck; only a live 2-signature multisig's upgrade prevents it."
 category: migration-notice
@@ -411,6 +411,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf91-99cb-70cb-8be2-5f00e3de5956, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks count/ecdsa/relays/config, lock balances (USDT 10; others 0), Safe 2/3 upgrade and lock-repoint settle the 2-of-3 relay lock; the other PQ-5 card is quantum forgery, not duplicate."
+  claims: "019beea924a75216cfb3463a0c083e529cecc4c91cb928b7ec6bb76297158273"
 ---
 
 ## What happens
