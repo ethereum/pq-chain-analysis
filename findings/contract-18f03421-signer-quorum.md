@@ -2,7 +2,7 @@
 id: contract-18f03421-signer-quorum
 format: 2
 title: "PulseChain bridge pool pays out tokens on two of three ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged signer keys release what it holds; the team's operator can move the tokens to new code."
 category: quantum-exposure
