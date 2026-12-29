@@ -143,6 +143,20 @@ checks:
   for:
   - what
   - justification
+- id: actor
+  code: "0xe4b9ff64fd185cfc90de32e767e73ae282830227"
+  is: delegation
+  target: "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  at: 26700000
+  says: "the route's owner is a key with an EIP-7702 delegation, so it still sends transactions itself"
+  for: [justification, action, notes]
+- id: held-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xd2ad039a051109b4725951fb38fb72e7188e695d"]
+  is: 0
+  says: "the module holds no ETH"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26094-2b55-72d6-9ba9-a70cb9b2cd6b"
   date: 2026-12-10
@@ -180,7 +194,6 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 
 - Header facts at block 26,590,000; row 482 of the post-snapshot proxy rows (#524), family `0xafbd2e31`; the six
   clones of that family each embed their own validator set, one card each. No validator has code at the block.
-- Not established: which Mailbox route or recipient uses this ISM; the card does not depend on it.
 - eth_getCode at block 26,590,000: 278 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
@@ -195,3 +208,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-24: moved back from fixed/ with unfixed third-party: the recipient of a message cannot make a validator vouch, and no direct call replaces one (#4920).
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
+- 2026-12-29: a line that contradicted the list of routes is dropped; the owner and the holdings are now read (#6034).

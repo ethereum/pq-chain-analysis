@@ -202,6 +202,12 @@ checks:
   says: the token calls itself Trump
   for:
   - notes
+- id: actor
+  code: "0xcf967a708ffa3e0b4d285f29e1ba8852f7ed8382"
+  is: delegation
+  target: "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  says: "the beacon's owner is a key with an EIP-7702 delegation, so it still sends transactions itself"
+  for: [justification, action, notes]
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
@@ -244,3 +250,4 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-24: a copy of the code of emn-c2bc2bb5-signer-upgrade-only, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: checked by a second reader (#5142): whose, upgradeable and the token's name filled.
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
+- 2026-12-29: who owns the beacon is now read (#6034).

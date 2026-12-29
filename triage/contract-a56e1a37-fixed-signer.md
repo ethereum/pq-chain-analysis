@@ -184,6 +184,41 @@ checks:
   for:
   - what
   - justification
+- id: actor-threshold
+  call: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  at: 26700000
+  says: "the route's owner is a Safe that acts on 3 of its owners' approvals"
+  for: [justification, action, notes]
+- id: actor-owners
+  call: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
+  fn: "getOwners()(address[])"
+  is: ["0x47bbac4147c330c8fad542d1a52f1bb97716826b", "0x852d3d5dc1b8c8cff3bebd033025e54fa366fa94", "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba", "0x5b73a98165778bcce72979b4ee3facdb31728b8e", "0xc3e966e79ef1aa4751221f55fb8a36589c24c0ca", "0x003ddd9eeab62013b7332ab4cc6b10077a8ca961", "0xd7c3cc05e4311286e8e837ef6a8add9a54488b1e"]
+  at: 26700000
+  says: "the Safe has 7 owners"
+  for: [justification, action, notes]
+- id: routing-threshold
+  call: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  fn: "getThreshold()(uint256)"
+  is: 6
+  at: 26700000
+  says: "Hyperlane's own account is a Safe that acts on 6 of its owners' approvals"
+  for: [justification, action, notes]
+- id: routing-owners
+  call: "0x562dfaac27a84be6c96273f5c9594da1681c0da7"
+  fn: "getOwners()(address[])"
+  is: ["0x67476b5f4f7a812b11d1b25d574376a24d3e9349", "0x3b548e88ba3259a6f45deea91449cdda5cf164b3", "0x861fc61a961f8afdf115b8de274101b9ecea2f26", "0x82950a6356316272df1928c72f5f0a44d9673c88", "0x8c9b09eb2312311bcabc4069ea2329c734e770cd", "0x29ff839f1e3322f8408a25ad29f5092d3a734779", "0x3247fc16763c340eefc1e60eda172ef9db7c96b6", "0x2f43ac3cd6a22e4ba20d3d18d116b1f9420ed84b", "0xc3e966e79ef1aa4751221f55fb8a36589c24c0ca", "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"]
+  at: 26700000
+  says: "the Safe has 10 owners"
+  for: [justification, action, notes]
+- id: held-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xa56e1a374bfe91885c53702d2f51ddba95f0ec5a"]
+  is: 0
+  says: "the module holds no ETH"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26094-2b55-72d6-9ba9-a70cb9b2cd6b"
   date: 2026-12-10
@@ -219,8 +254,7 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 
 ### Checks
 
-  clones of that family each embed their own validator set, one card each. No validator has code at the block.
-- Not established: which Mailbox route or recipient uses this ISM; the card does not depend on it.
+- No validator has code at the block.
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,590,000: no answer
 - Sourcify/Blockscout for 0xa56e1a374bfe91885c53702d2f51ddba95f0ec5a: not verified
@@ -233,3 +267,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-24: moved back from fixed/ with unfixed third-party: the recipient of a message cannot make a validator vouch, and no direct call replaces one (#4920).
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
+- 2026-12-29: a line that contradicted the list of routes is dropped; the owners and the holdings are now read (#6034).

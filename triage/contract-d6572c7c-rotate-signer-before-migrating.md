@@ -384,6 +384,41 @@ checks:
   - what
   - evidence-3
   - notes
+- id: held-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd6572c7cd671ecf75d920adcd200b00343959600"]
+  is: 0
+  says: "the contract holds no USDC"
+  for: [notes]
+- id: vault-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0d1a3eff6e4b9a0c6c8da6aed6fc3448b4578497"]
+  is: 0
+  says: "the vault holds no USDC"
+  for: [notes]
+- id: vault-stone
+  call: "0x7122985656e38bdc0302db86685bb972b145bd3c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0d1a3eff6e4b9a0c6c8da6aed6fc3448b4578497"]
+  is: 0
+  says: "the vault holds no STONE"
+  for: [notes]
+- id: held-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xd6572c7cd671ecf75d920adcd200b00343959600"]
+  is: 0
+  says: "the contract holds no ETH"
+  for: [notes]
+- id: vault-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x0d1a3eff6e4b9a0c6c8da6aed6fc3448b4578497"]
+  is: 0
+  says: "the vault holds no ETH"
+  for: [notes]
 ---
 
 ## What happens
@@ -402,9 +437,9 @@ Users lock tokens here for a bridge and get them back only when two of three exe
 
 The proxy 0xd6572c7c runs 0xe38ed202 since block 24,541,435. That code is unverified; the implementation before it, 0xb146559c, is verified and has the same executeLock, executeUnlock and updateExecutors, digest strings and low-s bound.
 
-Permissions.__checkSignature requires signer == ecrecover(digest, v, r, s) (Permissions.sol line 296); __checkExecutorsForIndex requires at least the stored threshold of executors (line 261), each in the stored set, without duplicates. executeLock (AtomicLockContract.sol line 71) and executeUnlock (line 133) call _checkMultiSignatures. Any account may send executeUnlock once the request is proposed, and about a hundred have, so an executor cannot be expected to run its code first: third-party. updateExecutors (line 176) wants the current executors' signatures. The admin can upgrade the code, which is not a setter.
+Permissions.__checkSignature requires signer == ecrecover(digest, v, r, s) (Permissions.sol line 296); __checkExecutorsForIndex requires at least the stored threshold of executors (line 261), each in the stored set, without duplicates. executeLock (AtomicLockContract.sol line 71) and executeUnlock (line 133) call _checkMultiSignatures. Any account may send executeUnlock once the request is proposed, so an executor cannot be expected to run its code first: third-party. updateExecutors (line 176) wants the current executors' signatures. The admin can upgrade the code, which is not a setter.
 
-The live code adds withdraw(uint8,uint256), by which the admin takes tokens out directly. It did so for the last 409 STONE 26 blocks after the upgrade. So nothing is locked behind the executors' keys: liveness.
+The live code adds withdraw(uint8,uint256), by which the admin takes tokens out directly. It did so for the last 409 STONE. That is the admin's own choice, no exit for users: impact funds-locked.
 
 Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated HIGH (#6011): the admin's direct withdrawal is its own choice, no way out for users; its upgrade is the update path. What it holds today does not change the rating.
 
@@ -413,7 +448,6 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - eth_getCode at block 26,660,000: proxy 92 bytes; live implementation 15,661 bytes; verified earlier one 14,939 bytes.
 - Executors at index 0: 0x0014eb4a, 0x4d9eb5be and 0xb16c8fbf, threshold 2; none has code; nonces 908, 962 and 11.
 - STONE, USDC and ETH held by the proxy and its vault 0x0d1a3eff at the block: none.
-- No other proxy points to 0xe38ed202 at the block.
 - The real release ran on the earlier implementation; the live one has had no release since the upgrade.
 
 ### History
@@ -421,3 +455,4 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-23: filed from the census tail item fam-dbc9820ee573; read the verified 0xb146559c source, the decompiled 0xe38ed202 code and the proxy state at block 26,660,000.
 - 2026-12-23: #4819: confirmed by another agent; impact changed from funds-locked to liveness, because the admin takes the tokens out directly and has taken them all; a real release run.
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
+- 2026-12-29: the notes' impact follows the header; the holdings are now read, and two counts no check showed are dropped (#6034).
