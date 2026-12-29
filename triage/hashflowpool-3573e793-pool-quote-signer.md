@@ -4,7 +4,7 @@ format: 2
 title: Hashflow maker pool pays out on quotes a quantum attacker could forge
 status: candidate
 severity: MEDIUM
-justification: "One forged signer key signs away tokens of the pool and of accounts that approved it; its operator can replace it."
+justification: "A forged signer key signs away pool tokens and approvals; the operator can shut it off once its own account is safe."
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -28,7 +28,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: "Point the signer at an address nobody has a key for, revoke approvals, and move to a pool with post-quantum checks."
+action: "Move the operations account to post-quantum keys, point the signer at a keyless address, revoke approvals, open a new pool."
 evidence_level: source
 checks:
 - id: c1
@@ -147,6 +147,41 @@ checks:
   min: 74
   says: "the operations account has sent 74 transactions"
   for: [justification, action, notes]
+- id: withdraw-after
+  call: "0x3573e793419b69af4e36dcad923c1c7e870fa149"
+  data: "0xd752fab2000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f4240"
+  from: "0x38a1983c9a7123cd880b58aa7c5c5b442b56741c"
+  override:
+    "0x3573e793419b69af4e36dcad923c1c7e870fa149":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000002": "0x000000000000000000000001000000000000000000000000000000000000dead"
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48":
+      stateDiff:
+        "0xd3347ddf786442af8e62994efc87ab75a133bbfb7a1cc86f973a38d85f00d84a": "0x00000000000000000000000000000000000000000000000000000000000f4240"
+  is: "0x"
+  says: "with that signer set, the operations account takes out 1 USDC placed in the pool for this run"
+  for: [justification, action, whose, notes]
+- id: withdraw-other
+  call: "0x3573e793419b69af4e36dcad923c1c7e870fa149"
+  data: "0xd752fab2000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f4240"
+  from: "0x1111111111111111111111111111111111111111"
+  override:
+    "0x3573e793419b69af4e36dcad923c1c7e870fa149":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000002": "0x000000000000000000000001000000000000000000000000000000000000dead"
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48":
+      stateDiff:
+        "0xd3347ddf786442af8e62994efc87ab75a133bbfb7a1cc86f973a38d85f00d84a": "0x00000000000000000000000000000000000000000000000000000000000f4240"
+  reverts: true
+  says: "another account cannot take that USDC out"
+  for: [whose, notes]
+- id: operations-set-once
+  source: "0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1"
+  file: contracts/pools/HashflowPool.sol
+  line: 91
+  has: "operations = _operations;"
+  says: "the pool sets its operations account when it is initialized, on this line"
+  for: [justification, action, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -181,6 +216,8 @@ This pool pays out RFQ trades when the quote's ECDSA signature recovers to the c
 
 The same code family as 0x478eca1b93865dca0b9f325935eb123c8a4af011 (the same code), whose reviewed card (hashflowpool-478eca1b-pool-quote-signer) gives the path through the code and the judgment.
 
+The fix. The operations account is a plain ECDSA account, and it is the signer too, so a quantum attacker recovers its key as well. The pool cannot hand the role to another account: initialize sets it (line 91) and no other line of the pool writes it. The pool only compares the caller's address with it (line 97), so the account keeps the role if it moves to post-quantum keys at the same address. It then points the signer at an address nobody has a key for, which ends the forgery, and takes the tokens out: removeLiquidity (lines 381-408) checks the caller and not the signer. Both runs pass.
+
 ### Checks
 
 - Every other check of that card was asked here at block 26,438,999 and gave the card's result: those on the card's address of this address, the values it read from its contract (operations) from this one, the others unchanged.
@@ -191,3 +228,4 @@ The same code family as 0x478eca1b93865dca0b9f325935eb123c8a4af011 (the same cod
 - 2026-12-17: Written by script from the reviewed card of the same code (hashflowpool-478eca1b-pool-quote-signer), by tools/copies.py; no reader has read this address.
 - 2026-12-17: project check added by hand for #3362: a ref to Hashflow's deployment record of the factory, as tools/copies.py does not carry one.
 - 2026-12-29: title made to fit this pool, which calls itself "Flowdesk-Dev-Test"; its operations account, a live account, read and its updateSigner call run.
+- 2026-12-29: runs added: after the switch the operations account still withdraws, and another account cannot; the fix rests on that account, whose role the pool cannot hand over.
