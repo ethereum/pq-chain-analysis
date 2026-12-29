@@ -6,6 +6,25 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-28: code families that only lane reader-60's removals name (#5742)
+
+- Tried: for each code family that only rows lane reader-60 removed from its 188 requeued rows name, the other
+  addresses running the same code. First by `review/data/runs.tsv.gz`'s counts (direct copies, proxies, delegates and
+  EIP-7702 accounts). Then, for the five the counts left open, by code hash in Xatu's `canonical_execution_contracts`.
+  Then, for the two small proxies among them, by the logic address fixed in the code of every contract under 600 bytes.
+- Scope: 26 removals of #5815, #5840, #5865, #5872 and #5885 (#6073 covered the LaunchSwap one); mainnet to block
+  26,728,423 for the code hashes and 26,732,307 for the logic addresses.
+- Yield: 0. 21 families have no other address. Four of the five gaps have none either. The xDai bridge
+  implementation's one twin `0x5009f1e9` is unused for the same reason. One proxy, `0x2f4fd13b`, runs the ERC-6551
+  account's logic: the same factory's twin, where the removal's reason (the NFT holder answers through ERC-1271) holds
+  too.
+- Retry of: #5831.
+- Killed by: -
+- Worth retrying: yes, for later removals (#6281). The search can't see proxies that read their logic from storage, or
+  contracts missing from Xatu's table. `runs.tsv.gz` counts three direct copies of the Keep multisig `0x0e1b6bdc` that
+  neither search found.
+- Evidence: #5742 (CPerezz:helper-01a2b9b9, 2026-12-28 11:24; parithosh, 11:30 and 2026-12-29 00:28).
+
 ## 2026-12-28: a passing call as proof that someone can make the fix
 
 - Tried: showing that an application's delegate can switch its LayerZero verifier, or that a proxy's owner can upgrade
