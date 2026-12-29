@@ -4,7 +4,7 @@ format: 2
 title: BridgeVault pays redeems on three of four signers' ECDSA signatures
 status: confirmed
 severity: MEDIUM
-justification: Forging three signer keys redeems the locked tokens; the fix is three signers redeeming the funds into a new vault.
+justification: "Forged signer keys redeem the locked tokens; the owner can hand signing to a post-quantum contract that pays users out."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Deploy a vault that checks post-quantum signatures and move the locked tokens and users to it.
+action: "Hand the signer setting to a contract that checks post-quantum signatures and approves a one-time signer for each payout."
 evidence_level: source
 checks:
 - id: recover
@@ -156,8 +156,19 @@ checks:
   - action
   - evidence-3
   - justification
+- id: fees-only
+  source: '0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b'
+  file: contracts/BridgeVault.sol
+  line: 184
+  has: 'uint amount = fees[token];'
+  says: 'withdrawFees pays each token''s booked fees, not its balance'
+  for: [justification, notes]
+- id: one-time-run
+  ref: 'https://github.com/skylenet/pq-chain-analysis/blob/c9355e577f7ecbfea4c6557547050b7836046306/runs/5330-one-time-signer/output.txt'
+  says: 'a fork run at the block: test_bridgevault_6c70c6a2 passes; the post-quantum batch pays the pool out and the other signatures are refused'
+  for: [justification, action, notes]
 sources:
-- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad"
+- who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -168,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: redeem recovers k stored signers' ECDSA signatures, three of four, and pays the recipient; no upgrade, timelock owner sets signers"
   claims: "64f2ada06cee313aed0ea6bb2484668b5df579abaa6f86ff1f49aba4705110b5"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeem needs three of four stored ECDSA signers (97-117); my own fork run also paid out the vault's WETH, booked fees aside, by the timelock owner's one-time-signer route, so MEDIUM holds."
+  claims: "8f7a7467f709f69f309090cfbe765e037c4521a768d3cf741911bdf849de5020"
 related: []
 ---
 
@@ -185,7 +202,7 @@ BridgeVault holds tokens users lock to bridge out and pays a redeem when three o
 
 ### Mechanism
 
-redeem (BridgeVault.sol 77-125) builds an eth-signed hash of amount, recipient, burn id, token and chain id, recovers each signature with ECDSA.recover (97), counts a stored signer once (99), requires k (117), marks the burn id executed and pays the recipient less the fee (122). paused() is false at the block. The owner, timelock 0x99d3cf6a (172,800 s), whose proposer and executor is a 1-of-1 Safe, can add and remove signers and set k, all ECDSA. Rated MEDIUM (exposure rubric, step 3): no upgrade, and the timelock owner can install only other ECDSA signers; the fix is a new vault that three signers move the funds to by signing redeems to it. Users have no withdrawal without signatures.
+redeem (BridgeVault.sol 77-125) builds an eth-signed hash of amount, recipient, burn id, token and chain id, recovers each signature with ECDSA.recover (97), counts a stored signer once (99), requires k (117), marks the burn id executed and pays the recipient less the fee (122). paused() is false at the block. The owner, timelock 0x99d3cf6a (172,800 s), whose proposer and executor is a 1-of-1 Safe, can add and remove signers and set k, all ECDSA. Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26): the timelock owner can, after its two-day delay, hand its ownership, and with it addSigner, removeSigner and setThreshold, to a new contract that checks a post-quantum signature and, inside one payout, installs an address recovered from a made-up signature, then removes it. A fork run at the block shows it: the four signers are replaced by three addresses nobody holds a key for, and the users' WETH, DAI, USDC and WBTC are paid out, the booked fees left, while an ordinary ECDSA key's signature, a batch with the receiver changed and the made-up signature sent straight to the bridge are refused. Users have no withdrawal without signatures.
 
 ### Checks
 
@@ -202,3 +219,5 @@ redeem (BridgeVault.sol 77-125) builds an eth-signed hash of amount, recipient, 
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for #1543 against verified source; tied the action to its checks.
+- 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.
+- 2026-12-26: #5330: CRITICAL to MEDIUM at step 2 by the one-time-signer route (the owner, 2026-12-26): a fork run at the block shows the contract's own administration ending the forgery and paying the pool out.

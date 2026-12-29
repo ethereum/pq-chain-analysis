@@ -301,6 +301,7 @@ followTrader recovers the follower's own signature (Invest.sol 504-507), debits 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
-- 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-21: re-read and rewritten.
 - 2026-12-28: INFORMATIONAL to HIGH: a follower's margin waits on the oracle, and only the platform's upgrade frees it (the census's rule on #6055, #6070).
 - 2026-12-29: the platform's key was read, and its upgrade call run (#6034).
+- 2026-12-29: census ruling #6034; triage.

@@ -138,6 +138,25 @@ checks:
   says: 'recoverTokens pays 0xb741a359, the account that owns the proxy admin'
   for:
   - notes
+- id: actor
+  code: "0xb741a35956aa2365c767734a5ad6b8b60a41f8dd"
+  is: empty
+  says: "the proxy admin's owner is a plain account without code"
+  for: [justification, action, notes]
+- id: upgrade-runs
+  call: "0xabd3b7bad1256cfa03b54454e6988c69663a199d"
+  data: "0x9623609d0000000000000000000000006ccb32d31c3459a2346e3046e35c0b9712cea002000000000000000000000000fb133585e9e4a0d4437466de6f0d6db45a30e57500000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xb741a35956aa2365c767734a5ad6b8b60a41f8dd"
+  is: "0x"
+  says: "an upgrade call from the owner goes through"
+  for: [justification, action, notes]
+- id: upgrade-refused
+  call: "0xabd3b7bad1256cfa03b54454e6988c69663a199d"
+  data: "0x9623609d0000000000000000000000006ccb32d31c3459a2346e3046e35c0b9712cea002000000000000000000000000fb133585e9e4a0d4437466de6f0d6db45a30e57500000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "the same call from another account is refused"
+  for: [justification, action, notes]
 ---
 
 ## What happens
@@ -156,7 +175,7 @@ This bridge adaptor passes on tokens users sent from other chains only with a ve
 
 The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. Only an implementation upgrade could replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
 
-The implementation's recoverTokens (0x069c9fae) moves up to the token balance to the address in storage slot 1, 0xb741a359, the same account that owns the proxy admin, without any Wormhole message. The decompiled implementation and a path walk of its bytecode agree: anyone may call it, and the payee is fixed in storage. Funds can leave through the operator, so the stopped path is a delay, not a lock: impact liveness.
+The implementation's recoverTokens (0x069c9fae) moves up to the token balance to the address in storage slot 1, 0xb741a359, the same account that owns the proxy admin, without any Wormhole message. The decompiled implementation and a path walk of its bytecode agree: anyone may call it, and the payee is fixed in storage. Funds can leave only to the operator, which users can't make pay them: impact funds-locked.
 
 Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated HIGH (#6011): recoverTokens pays only the operator's account, whose choice to pass it on is no way out for users. Rated like wormholebridge-4800c8d6 and securitizebridge-56cf2ea9, which their live admin can also upgrade.
 
@@ -173,3 +192,4 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-20: #4017 (second reader): quorum wording corrected; kept a candidate with the question below.
 - 2026-12-21: #4222 (third reader): confirmed; recoverTokens sweeps tokens to the proxy admin's owner without a message, so impact liveness.
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
+- 2026-12-29: the notes' impact follows the header; the owner and its upgrade are now read (#6034).

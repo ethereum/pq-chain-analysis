@@ -125,6 +125,12 @@ checks:
   says: "the owner withdraws the ETH held"
   for:
   - whose
+- id: signer-slot
+  storage: "0x666cfdbd5ee63150ced65b5842fdaf16d48e40ac"
+  slot: "0x10"
+  is: "0x00000000000000000000000080e4929c869102140e69550bbecc20bed61b080c"
+  says: "the stored signer is 0x80e4...080c"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -171,3 +177,4 @@ isValidAccessMessage (Metavists.sol, line 1486) recovers a signer on line 1488 a
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
 - 2026-12-28: recorded whose money the contract holds (#6011).
+- 2026-12-29: screened for a reader: a check ties the signer to the contract (#209).

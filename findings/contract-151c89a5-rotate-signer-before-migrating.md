@@ -244,6 +244,10 @@ checks:
   is: "0"
   says: "it holds no USDT, the third supported token"
   for: [notes]
+- id: search
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/6c10cab2ea7b26dbf1ed227b0ca2cdb783940790/triage-questions/README.md
+  says: "every token this bridge ever received, and that each left again"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -302,11 +306,11 @@ Unverified code, read from the disassembly. The withdrawal function (selector 0x
 - Ruled out: a closed path: the contract is paused at the block, but the admin is a live EOA (nonce 29) and an unpause call from it succeeds at the block.
 - Ruled out: a break by EIP-8151 alone: the replay under EIP-8151 with nobody migrating passes.
 - Ruled out: copies: the dossier lists none and no proxies point here.
-- Received: ETH, USDC and LINK, all paid out by block 26,369,799; only USDC, USDT and LINK were ever supported; all four read 0 at the block.
+- Tokens: it received ETH, USDC and LINK, all paid out by block 26,369,799; only USDC, USDT and LINK were ever supported; all four read 0 (checks `search`, `support`, `deposits`).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ (census ruling on closed contracts, #6011).
-- 2026-12-29: question answered from the bridge's events; confirmed (#6336).
+- 2026-12-29: token question answered (#6034) and from the bridge's events; confirmed (#6336).

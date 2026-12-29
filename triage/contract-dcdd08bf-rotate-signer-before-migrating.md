@@ -190,6 +190,26 @@ checks:
   says: 'a verified message was delivered through this bridge in block 25,293,754'
   for:
   - notes
+- id: actor
+  code: "0x6d116c3e43bc1bfd4eebe5c7bf043a342ea6bbb2"
+  is: delegation
+  target: "0x69007702764179f14f51cdce752f4f775d74e139"
+  says: "the owner of the bridge and the landing contract is a key with an EIP-7702 delegation, so it still sends transactions itself"
+  for: [justification, action, notes]
+- id: upgrade-runs
+  call: "0xdcdd08bfb7b3b9381149a852ba5f69bd5d87676f"
+  data: "0x4f1ef286000000000000000000000000d1dc3517732c98502b5c1ba2389aca9e9016d89a00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x6d116c3e43bc1bfd4eebe5c7bf043a342ea6bbb2"
+  is: "0x"
+  says: "an upgrade call from the owner goes through"
+  for: [justification, action, notes]
+- id: upgrade-refused
+  call: "0xdcdd08bfb7b3b9381149a852ba5f69bd5d87676f"
+  data: "0x4f1ef286000000000000000000000000d1dc3517732c98502b5c1ba2389aca9e9016d89a00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "the same call from another account is refused"
+  for: [justification, action, notes]
 ---
 
 ## What happens
@@ -210,7 +230,7 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 
 No admin path in this contract moves funds. The implementation has five CALLs: the token bridge (0x9b2), the Wormhole core (0x146c), a token's transferFrom (0x19f5) and approve (0x1bc3), and the landing contract (0x1e60). Its one DELEGATECALL (0x20a3) is the owner's upgrade. The first four belong to the outgoing transfer, the fifth to a verified incoming message.
 
-The money for payouts sits in the landing contract 0xa84b3622, in slot 6. Its owner, 0x6d116c3e, also owns this bridge; it can withdraw the landing's ETH and authorize another bridge there without a Wormhole message. A stopped path is a delay the owner can end: impact liveness. The path has been used: a verified message was paid out in block 25,293,754.
+The money for payouts sits in the landing contract 0xa84b3622, in slot 6. Its owner, 0x6d116c3e, also owns this bridge; it can withdraw the landing's ETH and authorize another bridge there without a Wormhole message. Only the owner can end the stop, and users can't make it: impact funds-locked. The path has been used: a verified message was paid out in block 25,293,754.
 
 Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated HIGH (#6011): the landing owner's withdrawal is its own choice, no way out for users; its upgrade or a new authorized bridge is the update path. Rated like wormholebridge-4800c8d6.
 
@@ -227,3 +247,4 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-21: #4222 (third reader): upgradeable answered (the implementation exposes upgradeToAndCall and its owner is live); a bytecode walk found no admin exit; kept a candidate with a narrower question.
 - 2026-12-21: #4321 (fourth reader): the question is answered (no admin path here moves funds; the landing contract that pays has an owner withdrawal), so impact liveness; confirmed.
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
+- 2026-12-29: the notes' impact follows the header; the owner and its upgrade are now read (#6034).

@@ -190,6 +190,25 @@ checks:
   says: upgradeToAndCall reverts with OwnableUnauthorizedAccount for anyone else
   for:
   - upgradeable
+- id: actor
+  code: "0x59c1eacec450c57dcb9b8725d0f96635c2b676ee"
+  is: empty
+  says: "the owner is a plain account without code"
+  for: [justification, action, notes]
+- id: upgrade-runs
+  call: "0x43b93ed4c13fdb342d17ccbca67f1cc765947845"
+  data: "0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x59c1eacec450c57dcb9b8725d0f96635c2b676ee"
+  is: "0x"
+  says: "an upgrade call from the owner goes through"
+  for: [justification, action, notes]
+- id: upgrade-refused
+  call: "0x43b93ed4c13fdb342d17ccbca67f1cc765947845"
+  data: "0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "the same call from another account is refused"
+  for: [justification, action, notes]
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
@@ -231,3 +250,4 @@ Same code as the card securitizebridge-e9d419d6-rotate-signer-before-migrating; 
 - 2026-12-24: a copy of the code of securitizebridge-e9d419d6-rotate-signer-before-migrating, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: checked by a second reader (#5142): the upgrade run from the owner and from another account, which answers the open question.
 - 2026-12-28: INFORMATIONAL to HIGH: transfers already sent need the guardians' signatures, and only an upgrade frees them (the census's rule on #6055, #6070).
+- 2026-12-29: the owner and its upgrade are now read (#6034).
