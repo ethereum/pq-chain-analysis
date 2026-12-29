@@ -2,7 +2,7 @@
 id: account-d8279d07-owner-ecdsa-keys
 format: 2
 title: "One forged admin key empties this thirdweb account"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged ECDSA admin key takes everything; the admin can add a contract admin and remove itself."
 category: quantum-exposure

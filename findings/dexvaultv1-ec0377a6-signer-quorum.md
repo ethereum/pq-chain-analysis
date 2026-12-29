@@ -2,7 +2,7 @@
 id: dexvaultv1-ec0377a6-signer-quorum
 format: 2
 title: "Two forged signer keys pay out this exchange vault's deposits"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys withdraw users' deposits up to the limits; the owner Safe can upgrade the vault's code."
 category: quantum-exposure
