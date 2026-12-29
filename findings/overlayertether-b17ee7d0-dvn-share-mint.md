@@ -2,7 +2,7 @@
 id: overlayertether-b17ee7d0-dvn-share-mint
 format: 2
 title: "Overlayer USDT+ hub mints on forgeable DVN signatures, capped by outflow"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "A forged delivery mints USDT+ up to what was bridged out; the delegate can switch DVNs."
 category: quantum-exposure
@@ -195,6 +195,40 @@ checks:
   - what
   - justification
   - notes
+- id: coll
+  call: "0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc"
+  fn: "collateral()(address,uint256)"
+  is: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", 6]
+  says: "the collateral is USDC, 6 decimals"
+  for:
+  - what
+  - notes
+- id: hub-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc"]
+  is: 0
+  says: "the token itself holds no USDC"
+  for:
+  - notes
+- id: redeem-full
+  call: "0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc"
+  data: "0xae8340c400000000000000000000000099999999999999999999999999999999999999990000000000000000000000009999999999999999999999999999999999999999000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000002036faf500000000000000000000000000000000000000000000001d4c95bb4e13985000"
+  from: "0x9999999999999999999999999999999999999999"
+  override: {"0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc": {"stateDiff": {"0x59150d42864a83efb6c5ff6c907f83f5a83816885f064edb3dac17c423cae03c": "0x00000000000000000000000000000000000000000000001d4c95bb4e13985000"}}}
+  is: "0x"
+  says: "an account given the 540.47 USDT+ bridged out redeems them for 540.47 USDC, which the backing contract draws from lent collateral"
+  for:
+  - what
+  - notes
+- id: redeem-control
+  call: "0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc"
+  data: "0xae8340c400000000000000000000000099999999999999999999999999999999999999990000000000000000000000009999999999999999999999999999999999999999000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000002036faf500000000000000000000000000000000000000000000001d4c95bb4e13985000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "the same redemption without that balance reverts, so the run turns on the balance alone"
+  for:
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -220,7 +254,7 @@ related:
 
 ## What happens
 
-This Overlayer USDT+ token mints when LayerZero delivers a transfer from Base, up to the 540 USDT+ bridged out. Any holder may redeem it for USDC from the backing contract 0xb8ea72da, which holds no collateral. A forged delivery from DVNs that check ECDSA keys could mint up to that amount.
+This Overlayer USDT+ token mints when LayerZero delivers a transfer from Base, up to the 540 USDT+ bridged out, and a holder may redeem it for USDC drawn from lent collateral. A forged delivery from DVNs that check ECDSA keys could mint that amount and redeem it in full.
 
 ## Evidence
 
@@ -231,7 +265,7 @@ This Overlayer USDT+ token mints when LayerZero delivers a transfer from Base, u
 
 ### Mechanism
 
-OverlayerTether is an OFT over USDT collateral. _credit (lines 8499-8508) calls the OFT _credit, which mints (line 3334), and on the hub chain subtracts the amount from totalBridgedOut (line 8506), so a mint above it reverts. Any holder redeems USDT+ for collateral through redeem (lines 8637-8660), which needs the caller as benefactor and, when the hub holds too little, withdraws from the backing contract 0xb8ea72da (line 8412). For eid 30184, its busiest source over the 90 days to the block, ReceiveUln302 requires DVNs 0x38027580, 0x589dedbd and no optional ones; the endpoint delegate 0xe22a17f5 can change that config.
+OverlayerTether is an OFT over USDC collateral. _credit (lines 8499-8508) calls the OFT _credit, which mints (line 3334), and on the hub chain subtracts the amount from totalBridgedOut (line 8506), so a mint above it reverts. Any holder redeems USDT+ for collateral through redeem (lines 8637-8660), which needs the caller as benefactor and, when the hub holds too little, withdraws from the backing contract 0xb8ea72da (line 8412). For eid 30184, its busiest source over the 90 days to the block, ReceiveUln302 requires DVNs 0x38027580, 0x589dedbd and no optional ones; the endpoint delegate 0xe22a17f5 can change that config.
 
 ### Checks
 
@@ -241,7 +275,7 @@ OverlayerTether is an OFT over USDT collateral. _credit (lines 8499-8508) calls 
 - owner() at block 26,588,000: 0xe22a17f54546e5742deca509cdfa6df55a9a2131
 - Sourcify/Blockscout for 0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc: verified, name OverlayerTether
 - value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
-- The backing contract 0xb8ea72da holds 0 USDT, USDC, aUSDT, aUSDC, DAI and WETH at the block, so a forged USDT+ redeems for nothing until it is funded. The mint itself is capped at totalBridgedOut (540.47 by the block) because _credit decrements it under checked arithmetic and reverts below zero.
+- The backing contract 0xb8ea72da holds 0 USDT, USDC, aUSDT, aUSDC, DAI and WETH itself at the block, and the token holds no USDC, but a redemption of all 540.47 USDT+ passes (`redeem-full`): the backing contract withdraws collateral it has lent out. Where it lends was not read in full; its code is unverified. The mint itself is capped at totalBridgedOut (540.47 by the block) because _credit decrements it under checked arithmetic and reverts below zero.
 - Found for issue #404 from XATU traces of lzReceive calls by EndpointV2, blocks 25,940,000 to 26,588,000.
 
 ### History
@@ -250,3 +284,4 @@ OverlayerTether is an OFT over USDT collateral. _credit (lines 8499-8508) calls 
 - 2026-12-09: judgment written for issue #404; proposed MEDIUM.
 - 2026-12-09: redeem path and value basis added for issue #404 (lead, 2026-12-09: minting shares counts as a release).
 - 2026-12-09: the backing contract read at the block as holding none of the six collateral tokens; the mint cap confirmed by checked arithmetic; confirmed.
+- 2026-12-29: corrected for #6419: a redemption run shows a forged amount redeems in full from lent collateral, not for nothing; back to candidate until a reader checks the change.
