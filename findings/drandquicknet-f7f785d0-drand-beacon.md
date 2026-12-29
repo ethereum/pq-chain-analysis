@@ -2,7 +2,7 @@
 id: drandquicknet-f7f785d0-drand-beacon
 format: 2
 title: DrandQuicknet checks drand rounds with a BLS key a quantum computer can recover
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "The verifier is public to any consumer and its key cannot change (no owner, no proxy): consumers must move."
 category: classical-exposure
@@ -71,7 +71,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify (DrandQuicknet.sol:86-96) runs one BLS12-381 pairing (0x0f) against the constant drand quicknet PK (line 53); no owner, setter or proxy slot, and the raffle account's DRAND() names it"
+  claims: "c98a817952dfca8e759c5c5afe7116a02d3a361b35f392b02755f10eb8adb257"
 related:
 - drandquicknet-9ab9cbee-drand-beacon
 - contract-5bf75ada-drand-round
@@ -104,3 +110,4 @@ verify(round, signature) (DrandQuicknet.sol 86-96) hashes the round to G1 (map 0
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26731353.
 - 2026-12-28: filed for #6226; created at block 26,727,727, read beside the confirmed card on 0x9ab9cbee.
+- 2026-12-29: confirmed for #6268 by a reader outside skylenet; the only contract found that reads it is the raffle account.
