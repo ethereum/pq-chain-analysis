@@ -2,7 +2,7 @@
 id: bridge-9f452b7c-rotate-signer-before-migrating
 format: 2
 title: Gala bridge users wait on the authority's account vouching
-status: confirmed
+status: candidate
 severity: CRITICAL
 justification: "If the authority's account takes real code, users' tokens lock for good: a new key needs its own signature."
 category: migration-notice

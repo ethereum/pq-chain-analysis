@@ -2,7 +2,7 @@
 id: usdclockreleaseoft-f43a70b2-dvn-escrow
 format: 2
 title: 'USDC lockbox trusts forgeable DVN signatures plus an operator attestation'
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: 'Release needs forged DVN quorums and an exposed operator key; fixing both needs operator migration and new DVNs.'
 category: quantum-exposure
