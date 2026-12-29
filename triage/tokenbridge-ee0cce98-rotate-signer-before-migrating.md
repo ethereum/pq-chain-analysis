@@ -1,10 +1,10 @@
 ---
 id: tokenbridge-ee0cce98-rotate-signer-before-migrating
 format: 2
-title: "Users' bridged tokens stay locked if seven Wormhole guardians take real code"
+title: "ASG bridged here stays unpaid if seven Wormhole guardians take real code"
 status: candidate
 severity: HIGH
-justification: "If seven guardians' accounts take real code, users' money here is stuck unless the live owner upgrades it."
+justification: "If seven guardians' accounts take real code, users' transfers here are stuck unless the live owner upgrades it."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -24,7 +24,7 @@ contract:
   admin: "0x2a6c19f62d7f8fa814ace7b9b1ba27b27f64c65b"
 value:
   usd: 49
-  whose: users
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -130,9 +130,9 @@ checks:
   file: contracts/TokenBridge.sol
   line: 188
   has: 'SafeToken.safeTransfer(out.dstToken, out.dstUser, amt);'
-  says: 'a verified message pays the bridged tokens to the user it names, so what the bridge holds is its users'
+  says: 'a verified message pays the bridged tokens to the user it names'
   for:
-  - whose
+  - notes
 - id: owner-withdraw
   source: '0xbcd2619ab95f49b1a660c383756a4c83359ce05d'
   file: contracts/TokenBridge.sol
@@ -143,11 +143,63 @@ checks:
   says: 'the owner moves any token out by a direct call'
   for:
   - notes
+- id: actor
+  code: "0x84ecf06572ffcf2d445832eda18d7d43a9c88e77"
+  is: empty
+  says: "the proxy admin's owner is a plain account without code"
+  for: [justification, action, notes]
+- id: token
+  call: "0xee0cce9859a90fa6e2b7518205bef4c799b716d7"
+  fn: "token()(address)"
+  is: "0xb533687ef77459093368c43e95f8df1c2b5a1f7a"
+  says: "ASG is the one token the bridge takes and pays"
+  for: [notes]
+- id: held-token
+  call: "0xb533687ef77459093368c43e95f8df1c2b5a1f7a"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xee0cce9859a90fa6e2b7518205bef4c799b716d7"]
+  is: "0"
+  says: "the bridge holds no ASG"
+  for: [notes]
+- id: held-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xee0cce9859a90fa6e2b7518205bef4c799b716d7"]
+  is: "32581155725846171"
+  says: "the bridge holds 0.0326 ETH"
+  for: [notes]
+- id: upgrade-runs
+  call: "0x2a6c19f62d7f8fa814ace7b9b1ba27b27f64c65b"
+  data: "0x99a88ec4000000000000000000000000ee0cce9859a90fa6e2b7518205bef4c799b716d7000000000000000000000000bcd2619ab95f49b1a660c383756a4c83359ce05d"
+  from: "0x84ecf06572ffcf2d445832eda18d7d43a9c88e77"
+  is: "0x"
+  says: "an upgrade call from the owner goes through"
+  for: [justification, action, notes]
+- id: upgrade-refused
+  call: "0x2a6c19f62d7f8fa814ace7b9b1ba27b27f64c65b"
+  data: "0x99a88ec4000000000000000000000000ee0cce9859a90fa6e2b7518205bef4c799b716d7000000000000000000000000bcd2619ab95f49b1a660c383756a4c83359ce05d"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "the same call from another account is refused"
+  for: [justification, action, notes]
+- id: eth-receive
+  source: "0xbcd2619ab95f49b1a660c383756a4c83359ce05d"
+  file: "contracts/TokenBridge.sol"
+  line: 65
+  has: "receive() external payable {}"
+  says: "the bridge takes plain ETH and records nobody for it"
+  for: [whose, notes]
+- id: eth-in
+  tx: "0xc87592d1b442bd05fa7856799dbf04030f8cd06d404875285a73d117b989e4c7"
+  to: "0xee0cce9859a90fa6e2b7518205bef4c799b716d7"
+  ok: true
+  says: "ETH came in a plain transfer to the bridge"
+  for: [whose, notes]
 ---
 
 ## What happens
 
-Users' tokens held here are paid out only when a Wormhole message says so. Once seven of the 19 guardians' accounts take real code, no message passes, and only the owner's upgrade can bring another verifier. The owner can also take the tokens, but users can't make it pay them.
+This bridge pays out the ASG users send from other chains only when a Wormhole message says so. Once seven of the 19 guardians' accounts take real code, no message passes, and only the owner's upgrade can bring another verifier. The owner can take the tokens; users can't make it pay them.
 
 ## Evidence
 
@@ -159,11 +211,13 @@ Users' tokens held here are paid out only when a Wormhole message says so. Once 
 
 ### Mechanism
 
+Whose money: the ETH came in plain transfers, and no function pays it out or credits it to a user, so it is counted as the operator's.
+
 The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. Only an implementation upgrade could replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum. An owner's own choice to pay is no way out for users (the census on #6055). An update exists, the live owner's upgrade, and only it prevents the lock: HIGH.
 
 ### Checks
 
-- Ruled out: withdrawEmergency (lines 207-208) as users' way out: the owner sends the tokens where it chooses; what the bridge holds is owed to users (line 188).
+- Ruled out: withdrawEmergency (lines 207-208) as users' way out: the owner sends the tokens where it chooses; a message pays the user it names (line 188).
 - The verifier and verification path are read on chain.
 - The Wormhole core's ecrecover path and 13-of-19 quorum are read from the core implementation.
 - The verifier setting is checked for a replacement path: Only an implementation upgrade could replace the Wormhole verifier.
@@ -173,3 +227,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed; corrected the face to the 13-of-19 quorum, and impact liveness, since the owner's withdrawEmergency moves funds.
 - 2026-12-28: INFORMATIONAL to HIGH: payouts need the guardians' signatures, and only the owner's upgrade frees the money (the census's rule on #6055, #6070).
+- 2026-12-29: the ETH held is not users' bridged money, so title, text and `whose` are corrected; the owner, its upgrade and the holdings are now read (#6034).
