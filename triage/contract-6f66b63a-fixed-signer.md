@@ -373,6 +373,14 @@ checks:
   at: 26700000
   says: "that Safe has seven owners"
   for: [justification, action, notes]
+- id: path-other-module
+  call: "0x20f47986f1bb870e61f0a206a1055bca93451a5c"
+  fn: validatorsAndThreshold(bytes)(address[],uint8)
+  args: ["0x"]
+  is: [["0x25c5fc524ac7ef5e7868644fbe68793e5eb179ea", "0x4f977a59fdc2d9e39f6d780a84d5b4add1495a36", "0x5450447aee7b544c462c9352bef7cad049b0c2dc", "0x782ac2b5244b69779bd7214a2d60212fb35c3ae7", "0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03", "0xd3e6a4e61b5d902a63df6dac9db5585d9f319b09"], 4]
+  at: 26700000
+  says: "0x409f28aa's other module names the same six validators and the same threshold, so it stops with this one"
+  for: [evidence-3, what, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-23
@@ -389,13 +397,13 @@ This Hyperlane module passes messages from 0G only when four of its six fixed va
 
 - [The module](https://etherscan.io/address/0x6f66b63afbf50766fb40fac0e432cae8bab4f419#code) returns six validators and a threshold of four, which it reads from its own code; it has no owner.
 - [A delivered message](https://etherscan.io/tx/0xe7bb28492786e2e4b3d3e9c60c0e307fc1d7fab5d584326eab2d38d9a9ef085a) passes its check again at the block; with one digit of one signature changed, it is refused.
-- [A contract that relies on it](https://etherscan.io/address/0xfcc1d596ad6cab0b5394eaa447d8626813180f32#code) accepts no message from 0G that this module's validators have not signed; its admin can upgrade it.
+- [A contract that relies on it](https://etherscan.io/address/0xfcc1d596ad6cab0b5394eaa447d8626813180f32#code) accepts no message from 0G without these validators: the other module it allows names the same six. Its admin can upgrade it.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420 (StaticMessageIdMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by message id: it recovers four signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 16661 for recipient 0xfcc1d596ad6cab0b5394eaa447d8626813180f32. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
+The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420 (StaticMessageIdMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by message id: it recovers four signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 16661 for recipient 0xfcc1d596ad6cab0b5394eaa447d8626813180f32. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where this path asks for one of two modules, the other names the same validators.
 
 Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 5 reach this module. 2 are token routes that can't pass a message once these validators are gone, counted by design, empty or not. Each can get another module: 2 by a setting of the owner's. 3 more rely on it alone and are other kinds of contract: 1 by a setting of the owner's, 2 only by Hyperlane's own Safe 0x562dfaac, which owns the default routing the message passes through. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds no ETH and was never sent a token.
 
@@ -410,5 +418,5 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: confirmed; the routes that name it at block 26,690,000 are in Checks.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it; back in triage/, old reviews dropped.
-- 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
 - 2026-12-28: who can switch each route was read, and on 2026-12-29 the owners of the last Safe (#6034).
+- 2026-12-29: the second module on the route was read (#6034).
