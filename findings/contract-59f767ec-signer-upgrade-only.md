@@ -2,7 +2,7 @@
 id: contract-59f767ec-signer-upgrade-only
 format: 2
 title: "DOT stakers can't get their Ankr bonds if the pool's one signer takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If the signer takes real code, stakers can't mint what they are owed; only the live Safe's upgrade prevents it."
 category: migration-notice
@@ -327,6 +327,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf91-a1bd-751a-b94e-e060b4bf555c, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claim checks ecrecover against slot-252 signer; init locked; ProxyAdmin owned by threshold-3 Safe can upgrade; all checks match."
+  claims: "f8b0130f5700e459a5b1e160fb0ab6af927f85470ab54355c1175e5cd55e2673"
 ---
 
 ## What happens

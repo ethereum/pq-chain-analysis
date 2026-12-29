@@ -2,7 +2,7 @@
 id: tenupethbridgev2-1268602a-signer-upgrade-only
 format: 2
 title: "Tenup bridge users' tokens stay locked if its validator takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Users' TUP would be locked: only the validator's signature releases it, unless the live owner upgrades the bridge."
 category: migration-notice
@@ -191,6 +191,12 @@ reviews:
   note: 'kept: Tenup bridge proxy; PQ-17, INFORMATIONAL, unfixed: third-party. Recipients send withdrawals signed
     by one validator key they cannot make vouch, and only the owner''s upgrade replaces it. It holds 105,443.965
     TUP, unpriced, so whose stays empty. The refuter agreed; no correction.'
+- who: "skylenet:T-01a2bf91-a1bd-751a-b94e-e060b4bf555c, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdrawTokens checks ecrecover against the stored validator; only the owner can upgrade; 105,443.965 TUP held; all checks match."
+  claims: "5add9d35d9712b01d013b09f9a5a12832938f886d7efd71c4a2408a209290f34"
 related: []
 ---
 
