@@ -288,7 +288,6 @@ deliverAndHandle (Mailbox.sol 441-463) carries no role check, only the pause; _d
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
 - The consortium's own rotate notice is filed separately and is not re-read here.
 - Who runs the timelock: read from its RoleGranted and RoleRevoked logs up to block 26,730,000. All grants are in its first block; the only change since took the canceller role from 0x3f6bf1c3. The Safe 0x251a604e (3 of 5) proposes and is the only executor; the plain account 0x3f6bf1c3 can only propose. None of these keys belongs to a validator of epoch 23, so the validators' migration doesn't block the upgrade.
-- Not read: which messages wait at the block, or which other contracts trust this consortium.
 
 ### History
 
@@ -298,3 +297,4 @@ deliverAndHandle (Mailbox.sol 441-463) carries no role check, only the pause; _d
 - 2026-12-28: INFORMATIONAL to HIGH: transfers on their way need the validators' signatures, and only an upgrade frees them (the census's rule on #6055, #6070).
 - 2026-12-28: the timelock's proposers and executor read from its logs (#5805).
 - 2026-12-28: the Safe's five owners read too.
+- 2026-12-29: a line on messages not read is dropped; the rating doesn't rest on them (#6034).
