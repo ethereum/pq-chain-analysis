@@ -24,7 +24,7 @@ contract:
   admin: "0xad7149152a65e6ec97add7b1b1f917dcafcf9b21"
 value:
   usd: 0
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -136,3 +136,4 @@ The proxy keeps its code's address, 0x71804dfbd346e9c743350bb3585cd90293be2acb, 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
+- 2026-12-29: `whose` emptied: the contract holds nothing, and no check backed it (#6427).

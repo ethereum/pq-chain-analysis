@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 6
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -127,6 +127,20 @@ checks:
   has: "function updateCode(address newCode) public onlyOwner {"
   says: "the owner can switch the proxy to other code"
   for: [upgradeable, notes]
+- id: held-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xd5bac31a10b8938dd47326f01802fa23f1032aee"]
+  is: "3967000000000000"
+  says: "the escrow holds 0.003967 ETH, all of the value"
+  for: [whose, notes]
+- id: fees-held
+  call: "0xd5bac31a10b8938dd47326f01802fa23f1032aee"
+  fn: "feeTokenBalances(address)(uint256)"
+  args: ["0x0000000000000000000000000000000000000000"]
+  is: "256480000000000"
+  says: "0.000256 ETH of it, 6.5%, are the operator's fees; the rest is trades"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -161,7 +175,9 @@ The proxy runs 0x727bf4baed69265bbafd39f0ab6e508f6fa118a7. pay (line 2136), open
 - value at block 26,732,540: 0.00 ETH + 0 priced tokens = $6
 - The implementation has an entry of its own, `escrow-727bf4ba-entry-by-own-signature-only`. It isn't the same issue: the user store refuses the implementation, so there only a signature opens a trade. Here the direct form works.
 - The contract holds 0.004 ETH, paid in by sellers.
+- Whose it is: sellers paid in the ETH; 6.5% of it is counted as the operator's fees.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
+- 2026-12-29: `whose` filled in, with checks (#6427).

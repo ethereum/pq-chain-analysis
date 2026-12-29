@@ -112,6 +112,25 @@ checks:
   is: "0x00000000000000000000000095df7e34403becd532f2be160cacda56f0bd6ba3"
   says: "the proxy runs the code whose lines are cited"
   for: [proxy_of, upgradeable, what, notes]
+- id: held-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xcfeaead4947f0705a14ec42ac3d44129e1ef3ed5"]
+  is: "19844385101848615"
+  says: "the token contract holds 0.0198 ETH"
+  for: [whose, notes]
+- id: sent-eth
+  tx: "0x0922d83db64aabbd707a881810ce8bd189399bd75e3e3280ad8081d61e0e3169"
+  to: "0xcfeaead4947f0705a14ec42ac3d44129e1ef3ed5"
+  ok: True
+  says: "0xeeb70780, a plain account that is not the owner, sent that 0.0198 ETH in one transfer"
+  for: [whose, notes]
+- id: owner-now
+  call: "0xcfeaead4947f0705a14ec42ac3d44129e1ef3ed5"
+  fn: "owner()(address)"
+  is: "0xd9d5a9dc6a952b7ad6b05a983b399537b7c0ee88"
+  says: "the owner is another account"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -146,9 +165,10 @@ The proxy runs 0x95df7e34403becd532f2be160cacda56f0bd6ba3. delegateBySig (NoteER
 - Sourcify for 0x95df7e34403becd532f2be160cacda56f0bd6ba3: verified, name NoteERC20
 - value at block 26,732,540: 0.02 ETH + 0 priced tokens = $31
 - The signed calls were made at this address with keys made for the test, so the token's own signing domain is the one checked.
-- What the token contract holds was sent to its own address; the signed calls do not reach it.
+- Whose it is: one outside account sent the 0.0198 ETH to the token's own address. The signed calls do not reach it.
 - This is the token's own address. Its implementation has an entry of its own, `noteerc20-95df7e34-signed-shortcut-lost`, though it is only the proxy's code.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
+- 2026-12-29: `whose` backed with checks (#6427).

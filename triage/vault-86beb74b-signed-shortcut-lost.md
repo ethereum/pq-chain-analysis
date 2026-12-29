@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 125
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -122,6 +122,27 @@ checks:
   is: "0x000000000000000000000000659c674774e47cf042b608f4b0594be48afdcfa2"
   says: "the proxy runs the code whose lines are cited"
   for: [proxy_of, upgradeable, what, notes]
+- id: held-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x86beb74ba86107910277c9245fdf372367444245"]
+  is: "125456354"
+  says: "the vault holds 125.46 USDC, all of the value"
+  for: [whose, notes]
+- id: owed
+  call: "0x86beb74ba86107910277c9245fdf372367444245"
+  fn: "totals(address)(uint256,uint256)"
+  args: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]
+  is: ["125456354", "125456354"]
+  says: "the vault's books owe depositors exactly that"
+  for: [whose, notes]
+- id: owner-share
+  call: "0x86beb74ba86107910277c9245fdf372367444245"
+  fn: "balanceOf(address,address)(uint256)"
+  args: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0x53b070178d0dc05ddf84088f164267633c4d40e5"]
+  is: "0"
+  says: "the owner has no deposit here"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -157,7 +178,9 @@ The proxy runs 0x659c674774e47cf042b608f4b0594be48afdcfa2. approveContract (line
 - The code the proxy runs has an entry of its own, `vault-659c6747-signed-shortcut-lost`; the owner here is this address's own.
 - The approval was signed with a key made for the test, for this address's own signing domain.
 - An approval already given to an unlisted contract stays in force after the user migrates: revoking it needs the user's signature or the owner's listing. The user can move its funds out instead.
+- Whose it is: every USDC is credited to a depositor, and none to the owner.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
+- 2026-12-29: `whose` filled in, with checks (#6427).

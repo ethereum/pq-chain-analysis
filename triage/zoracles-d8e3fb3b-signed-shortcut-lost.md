@@ -24,7 +24,7 @@ contract:
   admin: "0x0742190ede5f556fa10202433c3ac07ff8d1e25b"
 value:
   usd: 806
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -112,6 +112,29 @@ checks:
   is: "0x0000000000000000000000002dcdc6b5a057130e1c68463eeb3dd8a586bcae77"
   says: "the proxy runs the code whose lines are cited"
   for: [proxy_of, upgradeable, what, notes]
+- id: held-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd8e3fb3b08eba982f2754988d70d57edc0055ae6"]
+  is: "806629792"
+  says: "the token contract holds 806.63 USDT, all but a trace of the value"
+  for: [whose, notes]
+- id: sent-usdt
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000002faf487a4414fe77e2327f0bf4ae2a264a776ad2", "0x000000000000000000000000d8e3fb3b08eba982f2754988d70d57edc0055ae6"]
+  from: 13107918
+  to: 13107918
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000301431a0"
+  says: "one outside account sent all of it"
+  for: [whose, notes]
+- id: owner-now
+  call: "0xd8e3fb3b08eba982f2754988d70d57edc0055ae6"
+  fn: "owner()(address)"
+  is: "0x1e3c7b78d1c50eb08e1bf85622b3e1611aea9c51"
+  says: "the owner is another account"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -146,7 +169,9 @@ The proxy runs 0x2dcdc6b5a057130e1c68463eeb3dd8a586bcae77. delegateBySig (Zoracl
 - value at block 26,732,540: 0.00 ETH + 2 priced tokens = $806
 - The signed calls were made at this address with keys made for the test, so the token's own signing domain is the one checked.
 - This is the token's own address. Its implementation has an entry of its own, `zoracles-2dcdc6b5-signed-shortcut-lost`, though it is only the proxy's code.
+- Whose it is: one outside account sent the 806.63 USDT to the token's own address.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
+- 2026-12-29: `whose` filled in, with checks (#6427).
