@@ -2,7 +2,7 @@
 id: contract-b6dbf4e5-signer-upgrade-only
 format: 2
 title: "ClashOfNFT's signed mints stop if the broker's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "If the key takes real code, buyers lose the signed mint and can't make it vouch; only an upgrade replaces the key."
 category: migration-notice
@@ -142,7 +142,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks pass: signed mints need the broker, a constant in the config's code that only its master's upgrade replaces; buyers can't make it vouch, so unfixed third-party; liveness only."
+  claims: "3f7f5278432a3aa22b8894130306436fd08b3a57800aa55125d7ec6cfaaa7295"
 related: []
 ---
 
