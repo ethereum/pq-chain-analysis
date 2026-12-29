@@ -212,6 +212,104 @@ checks:
   for:
   - action
   - justification
+- id: project-sdk
+  ref: "https://github.com/hop-protocol/hop/blob/1f73eace40330d191a82050f3675da13a60d60ac/packages/sdk/src/addresses/mainnet.ts#L617"
+  says: "Hop's SDK lists this address as an l1Bridge"
+  for:
+  - project
+- id: gov-admin
+  call: "0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7"
+  fn: "admin()(address)"
+  is: "0x1ec078551a5ac8f0f51fac57ffc48ea7d9a86e9d"
+  says: "the governance timelock is administered by the Safe 0x1ec07855"
+  for:
+  - justification
+  - action
+  - notes
+- id: gov-delay
+  call: "0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7"
+  fn: "delay()(uint256)"
+  is: 86400
+  says: "the timelock delays each action by one day"
+  for:
+  - justification
+  - notes
+- id: gov-queue-line
+  source: "0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7"
+  file: "Timelock.sol"
+  line: 245
+  has: 'require(msg.sender == admin, "Timelock::queueTransaction: Call must come from admin.");'
+  says: "only the admin queues a governance action"
+  for:
+  - justification
+  - notes
+- id: gov-execute-line
+  source: "0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7"
+  file: "Timelock.sol"
+  line: 265
+  has: 'require(msg.sender == admin, "Timelock::executeTransaction: Call must come from admin.");'
+  says: "and only the admin executes it once the delay has passed"
+  for:
+  - justification
+  - notes
+- id: gov-threshold
+  call: "0x1ec078551a5ac8f0f51fac57ffc48ea7d9a86e9d"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "the admin Safe needs 2 signatures"
+  for:
+  - justification
+  - notes
+- id: gov-owners
+  call: "0x1ec078551a5ac8f0f51fac57ffc48ea7d9a86e9d"
+  fn: "getOwners()(address[])"
+  is: ["0x9f8d2dafe9978268ac7c67966b366d6d55e97f07", "0x404c2184a4027b0092c5877bc4599099cd63e62d", "0xeb34e93f90fa76c865112f4596eab65d6f0d2f62"]
+  says: "of 3 owners"
+  for:
+  - justification
+  - notes
+- id: gov-owner-1-key
+  code: "0x9f8d2dafe9978268ac7c67966b366d6d55e97f07"
+  is: empty
+  says: "a Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - notes
+- id: gov-owner-1-live
+  nonce: "0x9f8d2dafe9978268ac7c67966b366d6d55e97f07"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - notes
+- id: gov-owner-2-key
+  code: "0x404c2184a4027b0092c5877bc4599099cd63e62d"
+  is: empty
+  says: "a Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - notes
+- id: gov-owner-2-live
+  nonce: "0x404c2184a4027b0092c5877bc4599099cd63e62d"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - notes
+- id: gov-owner-3-key
+  code: "0xeb34e93f90fa76c865112f4596eab65d6f0d2f62"
+  is: empty
+  says: "a Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - notes
+- id: gov-owner-3-live
+  nonce: "0xeb34e93f90fa76c865112f4596eab65d6f0d2f62"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - notes
 sources:
 - who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
   date: 2026-12-29
@@ -249,7 +347,9 @@ L1_ERC20_Bridge is Hop's USDT bridge on Ethereum, made by the deployer and run b
 - value at block 26,733,000: 0.00 ETH + 2 priced tokens = $256,191
 - deployer 0x924ac9910c09a0215b06458653b30471a152022f, the deployer of the carded USDC and DAI bridges; its creations were all read for governance() 0x22e3f828 (#6288)
 - value.usd is the bridge's whole USDT balance, by basis held; the part a forged Gnosis root can reach is chainBalance[100], read above
+- Who can act: governance 0x22e3f828 is a Compound Timelock with a one-day delay; its admin, the only account that queues and executes, is the Safe 0x1ec07855, 2 of 3 owners with no code that have sent transactions. Hop's SDK at commit 1f73eace lists this address as l1Bridge.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26733000; found by listing the creations of the deployer of the carded Hop USDC and DAI bridges (#6288).
+- 2026-12-29: step-7 checks on the governance timelock and its admin Safe, and the SDK project ref, added for #6423.
