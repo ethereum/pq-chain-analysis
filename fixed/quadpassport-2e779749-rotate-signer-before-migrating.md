@@ -188,3 +188,4 @@ setAttributes, setAttributesBulk and setAttributesIssuer all call _setAttributes
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: re-read for #6132. Holds.
