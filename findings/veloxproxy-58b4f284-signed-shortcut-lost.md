@@ -151,7 +151,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The signed swap needs the admin role (the relayer still holds it) and the seller's ECDSA signature; sellers can swap directly; `fee` and `withdraw` back whose=operator at the proxy."
+  claims: "aa3e2ee3662bd22137393cefa930cb3e681cd1fa0da034172671a3529489bb5c"
 related: []
 ---
 
