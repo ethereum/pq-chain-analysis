@@ -1,10 +1,10 @@
 ---
 id: moonpassvault-48c50973-rotate-signer-before-migrating
 format: 2
-title: Moonpass vault needs an upgrade before its trustee moves to real code
+title: Moonpass vault trustee must hand over its role before moving to real code
 status: candidate
 severity: INFORMATIONAL
-justification: "Withdrawals stop if the trustee key moves to real code; that account can still upgrade the vault."
+justification: "Withdrawals stop if the trustee key moves to real code; a live Safe can grant the role to another key first."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,7 +26,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: "Upgrade the vault to code with another trustee before the trustee account moves to real code."
+action: "Have the Safe 0xf6a5689f grant the trustee role to another key before 0x4d774f9a's account moves to real code."
 evidence_level: source
 checks:
 - id: ecdsa
@@ -164,6 +164,62 @@ checks:
   says: the vault holds about 0.0307 ETH
   for:
   - notes
+- id: parent
+  storage: '0x7a7b47fdbee3317bd45e13fa1d5a18a767724144'
+  slot: '0xb4631d79838b5f9d9784961d891b692d2dcc39d66c971d73daa17465c4e83d67'
+  is: '0x00000000000000000000000040ac6207b1fffc94bcbd9a67a57f4e5a5fe1d22a'
+  says: the authorizer's parent is 0x40ac6207
+  for: [justification, action, notes]
+- id: inherits
+  source: '0x97815e2e7ce55d3178f04064920d4ef0876edeb0'
+  file: src/auth/MoonpassHierarchicalAuthorizer.sol
+  line: 62
+  has: return IMoonpassAuthorizer(parent).hasRole(role, account);
+  says: a role the authorizer doesn't set itself comes from its parent
+  for: [justification, action, notes]
+- id: safe-grants
+  call: '0x7a7b47fdbee3317bd45e13fa1d5a18a767724144'
+  data: '0x2f2ff15d74665faf06b8658682dc40fd2301b8639f9682574511fcbf31f52477b20fe57f0000000000000000000000007e57000000000000000000000000000000000abc'
+  from: '0xf6a5689fb09da6736e2f7d739585e2d8d666fe0c'
+  is: '0x'
+  says: the Safe 0xf6a5689f can grant the trustee role to another key
+  for: [justification, action, notes]
+- id: safe-grants-other
+  call: '0x7a7b47fdbee3317bd45e13fa1d5a18a767724144'
+  data: '0x2f2ff15d74665faf06b8658682dc40fd2301b8639f9682574511fcbf31f52477b20fe57f0000000000000000000000007e57000000000000000000000000000000000abc'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: an account without the role can't
+  for: [justification, notes]
+- id: safe-threshold
+  call: '0xf6a5689fb09da6736e2f7d739585e2d8d666fe0c'
+  fn: getThreshold()(uint256)
+  is: 2
+  says: that Safe acts on two signatures
+  for: [justification, action, notes]
+- id: safe-owners
+  call: '0xf6a5689fb09da6736e2f7d739585e2d8d666fe0c'
+  fn: getOwners()(address[])
+  is: ['0x4d774f9af460b8662770e27120720cdbcfbd7a14', '0x340955a859aaeea8462e752735d885e7cef93741', '0xa20bc170801b0b52f41260758821b82442a9f26b']
+  says: it has three owners, the trustee among them, so the other two can act without it
+  for: [justification, action, notes]
+- id: safe-owner-2
+  code: '0x340955a859aaeea8462e752735d885e7cef93741'
+  is: empty
+  says: this owner is a plain account
+  for: [notes]
+- id: safe-owner-3
+  code: '0xa20bc170801b0b52f41260758821b82442a9f26b'
+  is: empty
+  says: this owner is a plain account
+  for: [notes]
+- id: safe-switches
+  call: '0x48c509737af25c9b14efdb9c5835e44920eae59b'
+  data: '0x058a628f00000000000000000000000040ac6207b1fffc94bcbd9a67a57f4e5a5fe1d22a'
+  from: '0xf6a5689fb09da6736e2f7d739585e2d8d666fe0c'
+  is: '0x'
+  says: the Safe can also give the vault another authorizer
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -215,13 +271,11 @@ Both withdraw functions (MoonpassVault.sol lines 51 and 72) build an EIP-712 has
 - Ruled out: a direct withdrawal without a signature: both withdraw functions require a recovered trustee; the vault's owner has no withdraw function.
 - Ruled out: a pause closing the path: paused() is false at the block.
 - Ruled out: a fixed gas amount or a failure under EIP-8151 alone: the recovery uses the ecrecover call of the ECDSA library with all gas; no replay is listed.
-
-### Questions
-
-- Whose money does the vault hold? The trustee signs each withdrawal. The role list's logs show no holder of the role that grants the trustee role, so only an upgrade by the trustee's own account replaces the key.
+- Who can replace the trustee: the 2-of-3 Safe 0xf6a5689f holds AUTH_MASTER_ROLE. The grant was made on the authorizer's parent 0x40ac6207, in transaction 0x74be8a6032a2df9261ed12716a329e6313c0a55656f3d4e9ff692300b2fb737b, so the logs of the authorizer itself don't show it.
+- Not established: whether other accounts hold the trustee role. The authorizer can't list them.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: re-read for #6132: no holder of the role that grants the trustee role was found in the role list's logs; the trustee's account can still upgrade the vault by a direct call. Moved from `fixed/` to `triage/`.
+- 2026-12-29: the question who can grant the trustee role is answered: a live Safe, through the authorizer's parent (#6181).
