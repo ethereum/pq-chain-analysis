@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0xe2e558c85e00b4d7529433c1cc78ab678cf62538'
   name:
-  project:
+  project: layerzero
   code: bytecode
   code_url: https://etherscan.io/address/0xe2e558c85e00b4d7529433c1cc78ab678cf62538#code
   copies: 68
@@ -193,4 +193,3 @@ Rated MEDIUM (exposure rubric, step 3; #5229): Stargate's owner (0xbe634b03) and
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: corrected for issue #5278: value from $0 held to what the applications that require it can release, with the verifiers forged with it. Rating unchanged.
-- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.

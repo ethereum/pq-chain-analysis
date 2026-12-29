@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0x38654142f5e672ae86a1b21523aafc765e6a1e08'
   name: DVN
-  project: frax-finance
+  project: layerzero
   code: bytecode
   code_url: https://etherscan.io/address/0x38654142f5e672ae86a1b21523aafc765e6a1e08#code
   copies: 68
@@ -120,10 +120,6 @@ checks:
   for:
   - name
   - notes
-- id: operator
-  ref: "https://github.com/FraxFinance/frax-oft-upgradeable/blob/e9531acd21df724211455f20e049651670e6a70a/config/dvn/1.json#L5"
-  says: "Frax's own repository lists this verifier as Frax's"
-  for: [project]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -190,4 +186,3 @@ DVN.execute hashes each target call and checks MultiSig.verifySignatures (MultiS
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix. MEDIUM kept, as up to ten owners is several.
 - 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
-- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code.

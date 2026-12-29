@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0x02041731cb8cbae90838bb8632c359fc0c2b0775'
   name: DVN
-  project:
+  project: layerzero
   code: bytecode
   code_url: https://etherscan.io/address/0x02041731cb8cbae90838bb8632c359fc0c2b0775#code
   copies: 68
@@ -190,4 +190,3 @@ MultiSig.verifySignatures(hash, signatures) (MultiSig.sol lines 93-112) first re
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. MEDIUM to LOW: no application relies on it.
 - 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
 - 2026-12-28: LOW to MEDIUM: an unused verifier is rated by design, its fix a setting by whoever would require it, with nothing post-quantum to switch to (the census ruling on #5863); checks added that no default receive setting names it.
-- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.
