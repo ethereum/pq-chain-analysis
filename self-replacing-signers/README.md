@@ -25,6 +25,8 @@ An abstract run (`vaults.py`, with the interpreter `ai.py` beside it) takes ever
 
 **The first version**, `0x624a356c6c44f4fa2a0f8db409138db7f46cd201` and `0x53b25825bfa9c7a0d460140e897075edda9ef974` (11,849 bytes, block 26,732,540): the four signed functions that call out and `0xcab80044` reach `ecrecover`. Without it, only `sweep` and `setPaused` write storage. There is no `deposit`. A `0xf4` byte is in the code, and no branch runs it as a `DELEGATECALL`.
 
+**The third version**, `0xfe5b2c6060bc39b9b65fce4d8b175e7357b7fcf6` (15,442 bytes, block 26,671,451): the four signed functions that call out, `0xcab80044` and `0xf8b027cc` reach `ecrecover`. Without it, only `deposit` and `sweep` call out, both to bring money in, and `setPaused` writes storage. There is no `DELEGATECALL`.
+
 ## EverPay
 
 `EverPay.sol` was read whole (287 lines). Every setter carries `onlyWallet`, except `setPaused` (`onlyOperator`). Money leaves only in `submit`, or in `executes`, which is `onlyWallet`.

@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | v1 | 11,849 bytes | `contract-624a356c` | `0x53b25825` | passes |
 | v2 | 12,236 | `contract-c884a551` | ten | passes for the two tried |
-| v3 | 15,442 | `contract-fe5b2c60` or `contract-df97e5f2` | `0x21b6d4bd`, `0xa39ec74f`, `0xc226dc64`, `0x3442e07b`, `0x24d4890f` | not run: both cards say INFORMATIONAL |
+| v3 | 15,442 | `contract-fe5b2c60`, re-rated on 29 December | `0x21b6d4bd`, `0xa39ec74f`, `0xc226dc64`, `0x3442e07b`, `0x24d4890f` | not run: both cards say INFORMATIONAL |
 | v4 | 17,629 | `contract-bd399dae` | `0x51e60f24`, `0xc03aa3fa` | passes |
 | v5 | 17,680 | `contract-4d8710f7` | `0xc38c5016`, `0xfb2d40dd` | passes |
 
