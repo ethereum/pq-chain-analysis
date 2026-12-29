@@ -275,5 +275,4 @@ updateDataFeedsValuesPartial (MultiFeedAdapterWithoutRounds.sol line 68) is publ
 - 2026-12-09: second reading limits the inactivity claim to the ETH feed, whose timestamp was checked; other feeds update independently.
 - 2026-12-09: team name checked for #582.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
-- 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.
 - 2026-12-29: screened for a reader: the justification now says three node keys, as the text does (#209).
