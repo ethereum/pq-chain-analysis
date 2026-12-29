@@ -238,6 +238,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 /home/user/workspace/.amp/in/orb-backup/pq_reader.py {prompt} {folder}: Claims match checks: quorum 2 of 3, setSigner only through quorum execute, ENA requires it and the timelock's 5-of-10 Safe can switch."
   claims: "6ff200f4d9ad992a4a77b4dd52116161e85ddf69c36a1a70fd4a46e43aba97c0"
+- who: "skylenet:T-01a2c0a8-65f7-7314-8d57-15d26b84741b, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LayerZero stays the team, now backed by its own address book at a full commit naming this verifier as LayerZero Labs'; History line added and only its check and History differ from main."
+  claims: "7050d5fccd0df02a373f2d3374f955b3aed772deb38d21082619c8be86a138f5"
 related: []
 ---
 

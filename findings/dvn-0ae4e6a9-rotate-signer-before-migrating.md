@@ -214,6 +214,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-run at the block: quorum 1/1 ECDSA signer, SPELL requires it, 2-of-3 delegate can switch, no ERC-1271 or upgrade path."
   claims: "c2db1ed3f71a2c3bdbc48f03d4c112acab9fbf9c841e572eae692fa89c75238b"
+- who: "skylenet:T-01a2c0a8-65f7-7314-8d57-15d26b84741b, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Abracadabra is named by its own repo at a full commit (MIM_DVN_ETH is this address); History line added and only project, its check and History differ from main."
+  claims: "bbbc5b1123f3faa47aedeafb4bcf8405be1f787dd5e35772e42b20d4065edf8d"
 related: []
 ---
 
