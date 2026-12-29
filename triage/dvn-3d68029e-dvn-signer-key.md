@@ -12,10 +12,10 @@ as_of: 2026-12-24
 block: 26700000
 contract:
   address: "0x3d68029e411b181fefa1a8ba60aaf27dbe68636c"
-  name: "DVN"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x3d68029e411b181fefa1a8ba60aaf27dbe68636c#code
   proxy_of:
   copies: 68
@@ -203,7 +203,7 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. A 
 
 ### Mechanism
 
-An administrator submits approvals through execute, which checks the signature on each and calls the receive library's verify. The signer can also name a new administrator itself (quorumChangeAdmin takes no role), so the one key is enough for both. The signer is 0x3bc033658f4e1debf5079cef1f058ab54dabd318, named in the constructor arguments of deployment 0x1f5b707c (block 23,386,831). It has sent no transaction on Ethereum, so an attacker waits for a signature here or takes one from another chain where the operator uses the same key; other chains were not read. setSigner takes an address, so the operator can only change to another ECDSA key.
+An administrator submits approvals through execute, which checks the signature on each and calls the receive library's verify. The signer can also name a new administrator itself (quorumChangeAdmin takes no role), so the one key is enough for both. The signer is 0x3bc033658f4e1debf5079cef1f058ab54dabd318, named in the constructor arguments of deployment 0x1f5b707c (block 23,386,831). It has sent no transaction on Ethereum, so an attacker waits for a signature or takes one from another chain where the same key signs (not read). setSigner takes an address, so the operator can only change to another ECDSA key.
 
 0xce452d29 named it for messages from endpoint 30378 in block 25,643,270. It has since set settings without it, in ReceiveUln302 and in library 0xbb2ea70c, which logged the same choice.
 
@@ -211,13 +211,13 @@ Rated MEDIUM by design ("A setting with nothing to switch to"; the census ruling
 
 ### Checks
 
-- At block 26,700,000: 20,004 bytes of code; no EIP-1967, EIP-1822, beacon or ZeppelinOS slot, not an EIP-1167 clone, no DELEGATECALL and no upgrade selector; owner() and admin() give no answer
-- Routescan for 0x3d68029e411b181fefa1a8ba60aaf27dbe68636c: verified, name DVN
+- At block 26,700,000: 20,004 bytes of code; no proxy slot, clone, DELEGATECALL or upgrade selector; owner() and admin() give no answer
+- Source: only Etherscan's Similar Match of 0x3b0531eb holds it and Sourcify has nothing, so the code is bytecode and the name empty.
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Header facts: this address alone, at block 26,700,000. It is one of the 68 addresses that run code 0xd0ea859f.
 - Its runtime code hash equals that of 0x3b0531eb, a verified LayerZero verifier whose source the checks cite.
 - Signers and quorum from the constructor arguments, confirmed by quorum(), signerSize() and signers(address) at the block; no UpdateSigner event changed them.
-- Who relies on it: no application. From every UlnConfigSet and DefaultUlnConfigsSet event of the LayerZero libraries 0xc02ab410, 0x245b6e8f, 0xbb2ea70c and 0xd231084b, and every settings event of ReadLib1002 0x74f55bc2, up to block 26,700,000, from an index of mainnet's logs: only the settings below ever named it, and each was replaced. The no-default checks read every default receive setting of ReceiveUln302 and ReceiveUln301 by a helper put at an empty address (no other range of endpoint ids up to 65,535 holds one), no-default-read ReadLib1002's.
+- Who relies on it: no application. From every UlnConfigSet and DefaultUlnConfigsSet event of the LayerZero libraries 0xc02ab410, 0x245b6e8f, 0xbb2ea70c and 0xd231084b, and every settings event of ReadLib1002 0x74f55bc2, up to block 26,700,000, from an index of mainnet's logs: only the settings below named it, each since replaced. The no-default checks read every default receive setting of ReceiveUln302 and ReceiveUln301 by a helper put at an empty address (no other range of endpoint ids up to 65,535 holds one), no-default-read ReadLib1002's.
 - Forge pair: quorumChangeAdmin signed by test keys set as signers by a state override, from an account with no role; then without the override.
 - Replaced settings: each UlnConfigSet event re-read, and the application's settings in both libraries re-read at the block.
 
@@ -226,3 +226,4 @@ Rated MEDIUM by design ("A setting with nothing to switch to"; the census ruling
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-27: judgment written for issue #5902 (the census ruling on #5863: a verifier that no application names is filed, rated by design).
 - 2026-12-28: ReadLib1002, the read library, added to the libraries the notes searched (parithosh's reading on #5937).
+- 2026-12-29: name emptied and code set to bytecode: only a Similar Match holds the source (#6329).
