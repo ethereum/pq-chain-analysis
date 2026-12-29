@@ -2,7 +2,7 @@
 id: contract-fcb5e07c-fixed-signer
 format: 2
 title: "Hyperlane transfers are stuck if two of three fixed validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If two of three validators take real code, users' transfers are stuck unless each route's live owner switches modules."
 category: migration-notice
@@ -261,6 +261,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf21-c5ae-76ea-aa91-eafe6e56c8b3, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two validators and threshold 2 are fixed in code; verify recovers two ECDSA signatures on an open Mailbox path, so both taking code locks transfers; unfixed third-party, route owners can switch."
+  claims: "dfb8f5ec43d700a91ca537b243a754ba36144ac52ebcbd276d00cdba67d17bfc"
 ---
 
 ## What happens
