@@ -2,7 +2,7 @@
 id: contract-228e764f-signer-quorum
 format: 2
 title: "KoreBTC's bridge trusts forgeable signatures behind a relayer role"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forger needs a relayer's key too, and the admin can give that role to a post-quantum account by one call."
 category: quantum-exposure
