@@ -108,6 +108,57 @@ checks:
   has: "_token.safeTransferFrom(_sender, address(this), _amount);"
   says: "the pipeline pulls the shares from the caller"
   for: [what]
+- id: admin-threshold
+  call: "0x12db2ded7abc007bfe5caaa7fbaae478cee88802"
+  fn: getThreshold()(uint256)
+  is: 3
+  says: "the admin Safe needs this many of its owners"
+  for: [justification, action, notes]
+- id: admin-owners
+  call: "0x12db2ded7abc007bfe5caaa7fbaae478cee88802"
+  fn: getOwners()(address[])
+  is: ["0xaca8c1fab10dd19b79b2a539db5fe6b7dd3e821a", "0xb9f3dadf91a4fb970070e990a2fdc03b97ff527b", "0xe7211b0fb5081890d13bcf846e4c728fad673649", "0xabd51c3bb98f01606c82f82b8880cbd6dfb25738", "0x92e281281926d39cdd767392dd6e12ce32c06472", "0xb391b4e3aa9a1be7f8a9247d4ca0bfb57ed05a49"]
+  says: "the Safe's 6 owners"
+  for: [notes]
+- id: admin-can-revoke
+  call: "0x50c30e31e8772f7b32b9c12051c15cfb63e4cc6c"
+  data: "0xd547741fca77cd8f9856ef5fcd36f6b15bf469fe216c2f9114f60dd031f0a2b97b67aaa9000000000000000000000000f500f75505b87f8ac3062363d1bc0234a95a368c"
+  from: "0x12db2ded7abc007bfe5caaa7fbaae478cee88802"
+  is: "0x"
+  says: "the Safe can take the attester role from a key"
+  for: [justification, action]
+- id: others-cannot-revoke
+  call: "0x50c30e31e8772f7b32b9c12051c15cfb63e4cc6c"
+  data: "0xd547741fca77cd8f9856ef5fcd36f6b15bf469fe216c2f9114f60dd031f0a2b97b67aaa9000000000000000000000000f500f75505b87f8ac3062363d1bc0234a95a368c"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: "another account is refused"
+  for: [justification, notes]
+- id: investor-registry
+  storage: "0x7112a4bce72869dba83265bea3e4d3d7e8802945"
+  slot: "0x110c926fa16509da894f0a2a08278b82b2a2f9ffc38d1ed1975f32ef34198804"
+  is: "0x00000000000000000000000007ee3436a5413076de15bcba3e76a840dff4344a"
+  says: "this contract asks the investor registry 0x07ee3436 for credentials"
+  for: [what, evidence-1, notes]
+- id: registry-roles
+  storage: "0x07ee3436a5413076de15bcba3e76a840dff4344a"
+  slot: "0x5a84e274199d81bb7497e94f6b60cc9eba947b73ccf3412997ff6bcdecf19d00"
+  is: "0x00000000000000000000000050c30e31e8772f7b32b9c12051c15cfb63e4cc6c"
+  says: "that registry reads its roles from the role registry 0x50c30e31"
+  for: [justification, action, notes]
+- id: registry-code
+  storage: "0x07ee3436a5413076de15bcba3e76a840dff4344a"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000008934ed8ff36dcebaca47df544e9142fbc812db8c"
+  says: "that registry runs the code at 0x8934ed8f"
+  for: [justification, notes]
+- id: registry-gate
+  source: "0x8934ed8ff36dcebaca47df544e9142fbc812db8c"
+  file: "src/registries/InvestorRegistry.sol"
+  line: 157
+  has: "if (!_roleRegistry().hasRole(ATTESTER_ROLE, msg.sender)) {"
+  says: "only an account with the attester role in that role registry sets a credential"
+  for: [what, justification, notes]
 sources:
 - who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73"
   date: 2026-12-16
@@ -146,6 +197,7 @@ The redemption path calls investorRegistry.checkCredentialInstrument (Redemption
 
 ### Checks
 
+- This contract's storage names the investor registry 0x07ee3436, whose own storage names the role registry 0x50c30e31, so the roles read here decide who credentials this contract's investors.
 - eth_getCode at block 26,639,000: 195 bytes
 - EIP-1967 implementation slot at block 26,639,000: 0x792b157cb022ec34d98dec36d52b3c33e5f3ce7a
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,639,000: no answer
@@ -158,3 +210,4 @@ The redemption path calls investorRegistry.checkCredentialInstrument (Redemption
 
 - 2026-12-16: scaffolded by tools/new_finding.py at block 26639000.
 - 2026-12-16: impact answered and confirmed by parithosh:01a25f3a-cd7a (Zhipu GLM) at block 26639000: a forged credential only passes the gate, since the pipeline checks the caller is a wallet of the investor and holds the shares it redeems; the other same-code instances are to be covered as copies of this card (task #3054).
+- 2026-12-29: the admin Safe's threshold and owners read, its call that takes an attester's role run, and this contract tied to that role registry (#209).
