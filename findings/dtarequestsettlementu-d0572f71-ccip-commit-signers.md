@@ -2,7 +2,7 @@
 id: dtarequestsettlementu-d0572f71-ccip-commit-signers
 format: 2
 title: "Fund share minter would trust forgeable CCIP messages if its owner opens a lane"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "No other chain is allowed, so a forged message mints nothing; requests on Ethereum settle without signatures."
 category: quantum-exposure
@@ -164,7 +164,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW: nothing can be taken through the check today (the list holds two Ethereum entries, none for another chain), the router refuses Ethereum's own selector, and the owner Safe (2 of 3) is read."
+  claims: "21f623989d2bb911d46f385e8acde32781dd166488440e5f1c53a473eee1c90f"
 related:
 - offramp-26d3681d-commit-signer-quorum
 ---

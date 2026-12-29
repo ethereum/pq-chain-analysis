@@ -205,6 +205,43 @@ checks:
   for:
   - name
   - notes
+- id: not-a-proxy
+  storage: "0x4066b6e7bfd761b579902e7e8d03f4feb9b9536e"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [justification, notes]
+- id: no-upgrade-to
+  selector: "0x4066b6e7bfd761b579902e7e8d03f4feb9b9536e"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0x4066b6e7bfd761b579902e7e8d03f4feb9b9536e"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-owner
+  selector: "0x4066b6e7bfd761b579902e7e8d03f4feb9b9536e"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0x4066b6e7bfd761b579902e7e8d03f4feb9b9536e"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
+- id: actor-live
+  call: "0xa6724f792002d5677a7bc370986e1b580b8773e7"
+  fn: "transactionCount()(uint256)"
+  is: 7
+  at: 26726400
+  says: "that multisig has recorded 7 transactions, so it is live"
+  for: [justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -263,3 +300,4 @@ MultiSig.verifySignatures (line 93) requires quorum*65 bytes (line 94), recovers
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, which their owners can switch (#6053).
 - 2026-12-28: names who can switch the example application.
 - 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

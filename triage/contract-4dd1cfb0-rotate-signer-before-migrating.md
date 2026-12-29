@@ -314,6 +314,24 @@ checks:
   for:
   - what
   - notes
+- id: no-upgrade-to
+  selector: "0x4dd1cfb0253442fbca5b8a09ad256d4d7dc4c552"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [justification, notes]
+- id: no-owner
+  selector: "0x4dd1cfb0253442fbca5b8a09ad256d4d7dc4c552"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0x4dd1cfb0253442fbca5b8a09ad256d4d7dc4c552"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
 sources:
 - who: skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)
   date: 2026-12-10
@@ -347,7 +365,7 @@ Under EIP-8151 a signer with real code recovers to nothing, so two such signers 
 - Header facts: this address alone, at block 26,590,000.
 - Rating: no live admin and no upgrade; the signers' own vote is no update path ("Signers who replace their own keys"): CRITICAL. That it holds nothing at the block doesn't lower it.
 - The guardian can pause and set limits, but can't pay out or name a signer.
-- Whose money the vault takes is not established.
+- Who loses: whoever deposited. The vault records no names; `whose` stays empty because it holds nothing.
 
 ### History
 
@@ -356,3 +374,4 @@ Under EIP-8151 a signer with real code recovers to nothing, so two such signers 
 - 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the re-key entry is 0xcab80044, signed by the current quorum (not the guardian); the shared signer set and guardian are facts, not a question; question closed.
 - 2026-12-29: back from fixed/ (the census on #6053): only its own signers' signatures replace a signer. INFORMATIONAL to CRITICAL; the old confirmations are removed.
 - 2026-12-29: the question on whose deposits it takes is answered from the code; `copies` stays 1 until the list of the family is on main (#6301).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

@@ -322,6 +322,24 @@ checks:
   for:
   - what
   - notes
+- id: no-upgrade-to
+  selector: "0x561426b8205730f00597bfde802adc549b4b16fc"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [justification, notes]
+- id: no-owner
+  selector: "0x561426b8205730f00597bfde802adc549b4b16fc"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0x561426b8205730f00597bfde802adc549b4b16fc"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
 sources:
 - who: skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)
   date: 2026-12-10
@@ -355,7 +373,7 @@ Under EIP-8151 a signer with real code recovers to nothing, so two such signers 
 - Header facts: this address alone, at block 26,590,000.
 - Rating: no live admin and no upgrade; the signers' own vote is no update path ("Signers who replace their own keys"): CRITICAL. That it holds nothing at the block doesn't lower it.
 - The guardian can pause and set limits, but can't pay out or name a signer.
-- Whose money the vault takes is not established.
+- Who loses: whoever deposited. The vault records no names; `whose` stays empty because it holds nothing.
 - The earlier questions are answered by check `search`: only the four signed functions that call out move money away, and only 0xcab80044 writes the signer list. epoch() rises with each new signer list and startEpoch() is a constant 0; neither opens another path.
 
 ### History
@@ -367,3 +385,4 @@ Under EIP-8151 a signer with real code recovers to nothing, so two such signers 
 - 2026-12-12: #1996: dropped "only the guardian" (one stranger's revert shows no "only"): now "a stranger's setPaused reverts"; justification names the ecrecover path instead of "signed operations".
 - 2026-12-29: INFORMATIONAL to CRITICAL (the census's ruling on #6053, 02:17; skylenet agreed, 03:55): only its own signers replace a signer, and nobody can upgrade it. `unfixed` and the action are filled, and three questions are closed.
 - 2026-12-29: the question on whose deposits it takes is answered from the code; `copies` stays 1 until the list of the family is on main (#6326).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

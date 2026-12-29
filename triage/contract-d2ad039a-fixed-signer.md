@@ -157,6 +157,11 @@ checks:
   is: 0
   says: "the module holds no ETH"
   for: [notes]
+- id: actor-live
+  nonce: "0xe4b9ff64fd185cfc90de32e767e73ae282830227"
+  min: 68
+  says: "that account is live: it has sent transactions"
+  for: [justification, action, notes]
 sources:
 - who: "skylenet:T-01a26094-2b55-72d6-9ba9-a70cb9b2cd6b"
   date: 2026-12-10
@@ -209,3 +214,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
 - 2026-12-29: a line that contradicted the list of routes is dropped; the owner and the holdings are now read (#6034).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

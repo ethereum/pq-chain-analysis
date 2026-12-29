@@ -3,8 +3,8 @@ id: contract-8c33d309-owner-ecdsa-keys
 format: 2
 title: "A quantum attacker with three owner keys empties this fixed-owner wallet"
 status: candidate
-severity: MEDIUM
-justification: "Three forged keys take everything; the signers can't be changed, so they must move the money to a new wallet."
+severity: CRITICAL
+justification: "Three forged keys take everything; nobody can change the signers, and it isn't shown whose money it is."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -131,6 +131,24 @@ checks:
   reverts: true
   says: "without the test keys on the list, the same call is refused"
   for: [notes]
+- id: owner-search
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/deb5a9f714db7475087df1c906fd554771e55eb0/money-owners/five-wallets.md"
+  says: "who might own the wallet: what was searched and what it showed"
+  for: [notes]
+- id: owners-pay
+  tx: "0x085673e542a98864373cce3d24041e05fba56f148010959f454f7cd7f4c42659"
+  to: "0x8c33d309157553d69413d98ea853424689c0c2b1"
+  ok: true
+  says: "the owners paid 100 ETH out with their own signatures, in block 25,825,666"
+  for: [action, notes]
+- id: owners-pay-run
+  call: "0x8c33d309157553d69413d98ea853424689c0c2b1"
+  from: "0x218b88f16ad820627b30a944c859f5a669e03a6f"
+  at: 25825665
+  data: "0x5bebe4ee00000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000001b000000000000000000000000000000000000000000000000000000000000000325b35a4c7fdfe5e4551693ab7d251a320acbda2ad535a7a8011068a20f2dfa72c25062fd78c5b1e2f31b409f2ab60ba4a5523bdcfe23887cc599c50c1b3bedb04ed84645b9bdf5baf082dc108ac8a1eee86262e08b59205c73464f5e4a083a1a000000000000000000000000000000000000000000000000000000000000000343641e9c650303e4e3054f6daf162d8070d3fde7adbb14e038f4874e8b0fea571557ddc6a95e0164b95d0dca186c82f292bb03d8b9b92bfb08a41756479c0af8476c54cf0df85e00d4ccc3299b6aef095ae19899430bc32cc0b261fab245751d00000000000000000000000000000000000000000000000000000000000001eff901ec98adbf5bfa804d74390f4482d370ad37ecf3a0fd200000002485ba43b74000830186a09400000000219ab540356cbb839cbe05303d7705fa89056bc75e2d63100000b901a422895118000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000001206727b25b3cf66f4594398f90ee720d12fb0f1e32acc9468c11b565ab88c49a280000000000000000000000000000000000000000000000000000000000000030ab2e30c4ca309aa380affe0858c803f94cff7e2aa4b3c33271393081e75bc87f14a0ede85b1162a8e20cf62dcb7a3577000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000180800000000000000000000000000000000000"
+  is: "0x"
+  says: "the same signed payment, run again one block earlier, passes"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -156,7 +174,7 @@ This wallet runs a call when three of its owners sign it with ECDSA. No function
 
 Unverified code, read from the disassembly. execute (0x5bebe4ee) takes a signed, RLP-coded call, checks the nonce for the account that sends it, needs at least three signatures from listed owners in ascending order, and makes the call. The nonce names the sender, so an attacker signs for its own account and sends it.
 
-The owners are set at deployment and nothing writes them later. The only thing they can do is move the money, which is what this card's action asks.
+The owners are set at deployment and nothing writes them later. Rated CRITICAL (exposure rubric, step 4): the one thing left to the signers is to pay the money out, and that is a fix only if the money is theirs, which nothing shows.
 
 ### Checks
 
@@ -166,13 +184,14 @@ The owners are set at deployment and nothing writes them later. The only thing t
 - owner() and admin() at block 26,732,540: no answer
 - Sourcify and Etherscan for 0x8c33d309157553d69413d98ea853424689c0c2b1: not verified
 - value at block 26,732,540: 5,397.70 ETH + 1 priced token = $8,495,291
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
 
 ### Questions
 
-Is the money the signers' own, or deposits of other people? The chain does not show it. If it is other people's, nobody can change the check, and the proposed rating is CRITICAL.
+Is the money the signers' own, or deposits of other people? The chain does not show it. A check that shows it is the signers' own makes the card MEDIUM. Searched, not settled: nearly all of its ETH came from the two contracts that obey the multisig 0x9188db28 (`contract-9188db28-signer-quorum`), so one custodian runs both. It has also staked 6,011 ETH in validators that pay back to this wallet; the value doesn't count that. No source names the custodian or its depositors (check owner-search).
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: a check for `action`; searched for the owner without finding one (#6482).
+- 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).

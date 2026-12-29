@@ -3,8 +3,8 @@ id: ownbitmultisigproxy-2b9f31f8-owner-ecdsa-keys
 format: 2
 title: "A quantum attacker with two owner keys empties this Ownbit wallet"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys take everything; the signers can't be changed, so they must move the money to a new wallet."
+severity: CRITICAL
+justification: "Two forged keys take everything; nobody can change the signers, and it isn't shown whose money it is."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -118,6 +118,20 @@ checks:
   has: "95ca2f7959f8848795dfb0868c1b0c59dd4e9330"
   says: "the wallet runs the code at this fixed address"
   for: [proxy_of, notes]
+- id: owners-pay
+  tx: "0x92d5688f30e9b346b346d2bff43937e02aeb1acfb0a36111e5dde7730a40d78f"
+  to: "0x2b9f31f8d148621e601bfc840f2a65d991889709"
+  ok: true
+  says: "the signers paid 10 USDC out with their own signatures, in block 25,574,151"
+  for: [action, notes]
+- id: owners-pay-run
+  call: "0x2b9f31f8d148621e601bfc840f2a65d991889709"
+  from: "0x11f1496d62b1d48a9c293d68c9b64dfdc35d3816"
+  at: 25574150
+  data: "0x7c99df4a000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002dd81ae278b73741a9d1549affae7c1529b3f257b839f322795ffc71a38aead9c0b046b271c12ac3bfffc7022bb633044f2b40e2a1aba360e4667148569dae26a000000000000000000000000000000000000000000000000000000000000000201134647b57f891cd0a99a59ec7bab61daab07140e96cf6ea3ef7e8b9412c4eb79a8221a1872a836b83d8d95dac5057e85a315f6bfe0c91c33d815e01082a2760000000000000000000000000000000000000000000000000000000000000044a9059cbb00000000000000000000000049ff942c76e52cd5f13097507f31d21c4ee3c83a000000000000000000000000000000000000000000000000000000000098968000000000000000000000000000000000000000000000000000000000"
+  is: "0x"
+  says: "the same signed payment, run again one block earlier, passes"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -143,7 +157,7 @@ This Ownbit wallet pays out when two of its three owners sign with ECDSA, and an
 
 spend (OwnbitMultiSigImplementation.sol 99) hashes the wallet, the recipient, the amount, the data and a counter, recovers each signature (121) and makes the call. The attacker signs a payment to itself and sends it from any account.
 
-Nobody administers the wallet: no owner change, no upgrade, no delegatecall. The only thing the owners can do is move the money, which is what this card's action asks.
+Nobody administers the wallet: no owner change, no upgrade, no delegatecall. Rated CRITICAL (exposure rubric, step 4): the one thing left to the signers is to pay the money out, and that is a fix only if the money is theirs, which nothing shows.
 
 ### Checks
 
@@ -153,13 +167,13 @@ Nobody administers the wallet: no owner change, no upgrade, no delegatecall. The
 - owner() and admin() at block 26,732,540: no answer
 - Sourcify for 0x2b9f31f8d148621e601bfc840f2a65d991889709: verified, name OwnbitMultiSigProxy
 - value at block 26,732,540: 0.00 ETH + 1 priced token = $453,148
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
 
 ### Questions
 
-Is the money the signers' own, or deposits of other people? The chain does not show it. If it is other people's, nobody can change the check, and the proposed rating is CRITICAL.
+Is the money the signers' own, or deposits of other people? The chain does not show it. A check that shows it is the signers' own makes the card MEDIUM.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).

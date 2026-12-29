@@ -246,6 +246,12 @@ checks:
   for:
   - what
   - justification
+- id: actor-live
+  call: "0x251a604e8e8f6906d60f8dedc5aaeb8cd38f4892"
+  fn: "nonce()(uint256)"
+  is: 205
+  says: "that Safe has carried out 205 transactions, so it is live"
+  for: [justification, action, notes]
 - id: timelock-safe-owners
   call: "0x251a604e8e8f6906d60f8dedc5aaeb8cd38f4892"
   fn: "getOwners()(address[])"
@@ -276,7 +282,7 @@ Lombard's mailbox delivers a message, such as an LBTC mint, only with signatures
 
 ### Mechanism
 
-deliverAndHandle (Mailbox.sol 441-463) carries no role check, only the pause; _deliver checks the message path and _verifyPayload has the consortium check the proof (497), then _handle calls the recipient, such as the asset router that mints LBTC. The consortium (Consortium.sol 165-242) recovers one ECDSA signature per validator of the current epoch, skips those that do not recover to the validator (227-229) and reverts below the threshold (239-240): 9 of 12 at epoch 23. setNextValidatorSet needs a proof from the current set (91-118), and the owner's setInitialValidatorSet reverts once an epoch exists (66-68). The mailbox writes its consortium only in its initializer (100-110). Relayers submit, so a validator's code never runs to vouch. Four validators with code leave 8, below 9: no message is delivered and the set cannot change; only upgrades of the mailbox or the consortium remain. An update exists, the owner's timelocked upgrade, and only it prevents the lock: HIGH.
+deliverAndHandle (Mailbox.sol 441-463) carries no role check, only the pause; _deliver checks the message path and _verifyPayload has the consortium check the proof (497), then _handle calls the recipient, such as the asset router that mints LBTC. The consortium (Consortium.sol 165-242) recovers one ECDSA signature per validator of the current epoch, skips those that do not recover to the validator (227-229) and reverts below the threshold (239-240): 9 of 12 at epoch 23. setNextValidatorSet needs a proof from the current set (91-118), and the owner's setInitialValidatorSet reverts once an epoch exists (66-68). The mailbox writes its consortium only in its initializer (100-110). Relayers submit, so a validator's code never runs to vouch. Four validators with code leave 8, below 9: no message is delivered and the set cannot change; only upgrades of the mailbox or the consortium remain. An update exists, the timelocked upgrade, and only it prevents the lock: HIGH. A live Safe, 3 of 5, proposes it and carries it out (`timelock-proposer`, `timelock-executor`, `actor-live`).
 
 ### Checks
 
@@ -295,6 +301,7 @@ deliverAndHandle (Mailbox.sol 441-463) carries no role check, only the pause; _d
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: review corrected the face: a timelocked upgrade of the consortium can also replace the validator set; justification, what happens and action now say so.
 - 2026-12-28: INFORMATIONAL to HIGH: transfers on their way need the validators' signatures, and only an upgrade frees them (the census's rule on #6055, #6070).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
 - 2026-12-28: the timelock's proposers and executor read from its logs (#5805).
 - 2026-12-28: the Safe's five owners read too.
 - 2026-12-29: a line on messages not read is dropped; the rating doesn't rest on them (#6034).

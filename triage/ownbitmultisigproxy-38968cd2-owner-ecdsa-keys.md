@@ -3,8 +3,8 @@ id: ownbitmultisigproxy-38968cd2-owner-ecdsa-keys
 format: 2
 title: "A quantum attacker with two owner keys empties this Ownbit wallet"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys take everything; the signers can't be changed, so they must move the money to a new wallet."
+severity: CRITICAL
+justification: "Two forged keys take everything; nobody can change the signers, and it isn't shown whose money it is."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -113,6 +113,20 @@ checks:
   reverts: true
   says: "without the test keys on the list, the same call is refused"
   for: [notes]
+- id: owners-pay
+  tx: "0x324dfcc614a97312196724229eb3e4dfb4dfded304d9ccfe7b42bfb3f063aeb4"
+  to: "0x38968cd2ab1630c74769f7a90d173c243c6a3dcd"
+  ok: true
+  says: "the signers paid 0.04 ETH out with their own signatures, in block 26,468,870"
+  for: [action, notes]
+- id: owners-pay-run
+  call: "0x38968cd2ab1630c74769f7a90d173c243c6a3dcd"
+  from: "0x43c5a6b8b48e16809447ff15556a84f139d24db0"
+  at: 26468869
+  data: "0x7c99df4a0000000000000000000000008ac067e33801ce281d8eab51da27ae8dadda4bee000000000000000000000000000000000000000000000000009439f01d51a00000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000212643e83c3f97d15e7e4cde4163be7ceede9a6b49696f8cd2e384e58d4925320a1202a93a6dc4877300a0413005694a84122eccf233527fbcc56d93ebcff9d560000000000000000000000000000000000000000000000000000000000000002590627ee8ce401a8a58a01efe81e4a3e294aac4b02228aa690fb2e68b5ccb7d34ac622dfa297a137a3890aad889ca55f8b883fc8d8ac899aa28070bf75d8d2c30000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x"
+  says: "the same signed payment, run again one block earlier, passes"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -138,7 +152,7 @@ This Ownbit wallet pays out when two of its two owners sign with ECDSA, and anyo
 
 spend (OwnbitMultiSig_Standard.sol 107) hashes the wallet, the recipient, the amount, the data and a counter, recovers each signature (131) and makes the call. The attacker signs a payment to itself and sends it from any account.
 
-Nobody administers the wallet: no owner change and no upgrade. The only thing the owners can do is move the money, which is what this card's action asks.
+Nobody administers the wallet: no owner change and no upgrade. Rated CRITICAL (exposure rubric, step 4): the one thing left to the signers is to pay the money out, and that is a fix only if the money is theirs, which nothing shows.
 
 ### Checks
 
@@ -148,13 +162,13 @@ Nobody administers the wallet: no owner change and no upgrade. The only thing th
 - owner() and admin() at block 26,732,540: no answer
 - Sourcify for 0x38968cd2ab1630c74769f7a90d173c243c6a3dcd: verified, name OwnbitMultiSigProxy
 - value at block 26,732,540: 1,166.25 ETH + 0 priced tokens = $1,835,529
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
 
 ### Questions
 
-Is the money the signers' own, or deposits of other people? The chain does not show it. If it is other people's, nobody can change the check, and the proposed rating is CRITICAL.
+Is the money the signers' own, or deposits of other people? The chain does not show it. A check that shows it is the signers' own makes the card MEDIUM.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).

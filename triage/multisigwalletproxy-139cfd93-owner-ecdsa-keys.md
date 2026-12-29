@@ -130,6 +130,16 @@ checks:
   reverts: true
   says: "without the test keys on the list, the same call is refused"
   for: [notes]
+- id: owner-search
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/deb5a9f714db7475087df1c906fd554771e55eb0/money-owners/five-wallets.md"
+  says: "who might own the wallet: what was searched and what it showed"
+  for: [notes]
+- id: same-owners
+  call: "0x3715ebd8c61e77ac446f1fc6debc5dac65d2f40d"
+  fn: getOwners()(address[])
+  is: ["0x3b5e729537a607480f64e97658e678df03aab4be", "0x685ac8aee5ad107929b1e9ef2af2075cc5ba187d", "0x6b46a856522310fa24b3d06286593d042b36eb61", "0x6de00e0fc9a7673208efb1653a086fa51dcbc4bc", "0x73194d6c6df7b4295d9b84c941b929cbcb2e657b", "0xa63f89df6154429a60f59069659ba881036fd5b5", "0xe5007e63a8a17c386e91d718965bcfb61efe9a99", "0xfd585015998120b517dabb2388900e059f44b876"]
+  says: "another wallet, 0x3715ebd8, has the same eight owners"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -170,9 +180,10 @@ The owners can also act by direct calls: submitTransaction and confirmTransactio
 
 ### Questions
 
-Whose money is it: the owners' own, or deposits of other people? The rating does not depend on it here, because the owners can fix the check.
+Whose money is it: the owners' own, or deposits of other people? The rating does not depend on it, because the owners can fix the check. Searched, not settled: the same eight owners hold `nxv-3715ebd8`. Tokens of 210 kinds came here in 2023 from a multisig that got them from Huobi's wallets in late 2022, and most were sold through exchanges. Only nine accounts ever paid in USDT or USDC. No source names the owner (check owner-search).
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: searched for the owner without finding one (#6482).
