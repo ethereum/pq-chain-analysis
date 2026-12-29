@@ -2,7 +2,7 @@
 id: coordinator-2a607055-executor-signature
 format: 2
 title: "Two forged signatures take the collateral of any user"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged executor and admin keys take the collateral; the owner's operator and admin can name a new coordinator."
 category: quantum-exposure

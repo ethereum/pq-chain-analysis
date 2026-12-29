@@ -2,7 +2,7 @@
 id: onesig-be634b03-owner-ecdsa-keys
 format: 2
 title: "Five forgeable signer keys control the owner of six Stargate pools"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys empty the pools it owns; its signers can move ownership to a post-quantum multisig."
 category: quantum-exposure

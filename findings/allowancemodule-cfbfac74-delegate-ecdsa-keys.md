@@ -2,7 +2,7 @@
 id: allowancemodule-cfbfac74-delegate-ecdsa-keys
 format: 2
 title: "A forged delegate signature spends the allowance a Safe has granted"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged delegate key takes that delegate's allowance; each Safe can remove the delegate."
 category: quantum-exposure
