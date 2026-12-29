@@ -24,7 +24,7 @@ contract:
   admin: "0xeb0109daeb60e6f88f01efd0414cb5f293a2b4a5"
 value:
   usd: 79
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -151,29 +151,105 @@ checks:
   is: "50000000000000000"
   says: "the contract holds 0.05 ETH, all of the value"
   for: [whose, notes]
-- id: paid-1
-  tx: "0xfd85c86df006f530fabfbe97fe313d870825e6524bc6f97c129cd48ae80014c8"
-  to: "0x85543da0db5cf305f0522f0be2edaa105c72b0cf"
-  ok: True
-  says: "a claim by the manager paid 0.015 of it"
+- id: claimed-1
+  logs: "0x85543da0db5cf305f0522f0be2edaa105c72b0cf"
+  topic: "0xa1635112776308e0411c03433db60b401e475f5024dfb46a78fc1f072f006626"
+  from: 12451513
+  to: 12451513
+  count: 1
+  has: "f1ec1e40b31d12531a20ff346849e4032421e1db"
+  says: "claim 1, in block 12,451,513, was made by the manager"
   for: [whose, notes]
-- id: paid-2
-  tx: "0x4b96a6e2bd161761a8bfd5bc9cf0352996f6029e830d89680b2950fd2b405dc8"
-  to: "0x85543da0db5cf305f0522f0be2edaa105c72b0cf"
-  ok: True
-  says: "a second claim by the manager paid 0.015"
+- id: before-1
+  call: "0xeefba1e63905ef1d7acba5a8513c70307c1ce441"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x85543da0db5cf305f0522f0be2edaa105c72b0cf"]
+  at: 12451512
+  is: "0"
+  says: "one block before claim 1 it held 0 ETH"
   for: [whose, notes]
-- id: paid-3
-  tx: "0x5d22e6c4fb059e2d6f2e8a37d642c16c1698909c5ed97e37a2521c5480631997"
-  to: "0x85543da0db5cf305f0522f0be2edaa105c72b0cf"
-  ok: True
-  says: "a third claim by the manager paid 0.01"
+- id: after-1
+  call: "0xeefba1e63905ef1d7acba5a8513c70307c1ce441"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x85543da0db5cf305f0522f0be2edaa105c72b0cf"]
+  at: 12451513
+  is: "15000000000000000"
+  says: "after claim 1 it held 0.015 ETH, so that claim left 0.015"
   for: [whose, notes]
-- id: paid-4
-  tx: "0xe032f3fbb753356df1191e3b6b4240a6ef4af5eebb337a55a076c936a31e4e77"
-  to: "0x85543da0db5cf305f0522f0be2edaa105c72b0cf"
-  ok: True
-  says: "another account's claim paid the last 0.01, as a claim fee"
+- id: claimed-2
+  logs: "0x85543da0db5cf305f0522f0be2edaa105c72b0cf"
+  topic: "0xa1635112776308e0411c03433db60b401e475f5024dfb46a78fc1f072f006626"
+  from: 12451544
+  to: 12451544
+  count: 1
+  has: "f1ec1e40b31d12531a20ff346849e4032421e1db"
+  says: "claim 2, in block 12,451,544, was made by the manager"
+  for: [whose, notes]
+- id: before-2
+  call: "0xeefba1e63905ef1d7acba5a8513c70307c1ce441"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x85543da0db5cf305f0522f0be2edaa105c72b0cf"]
+  at: 12451543
+  is: "15000000000000000"
+  says: "one block before claim 2 it held 0.015 ETH"
+  for: [whose, notes]
+- id: after-2
+  call: "0xeefba1e63905ef1d7acba5a8513c70307c1ce441"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x85543da0db5cf305f0522f0be2edaa105c72b0cf"]
+  at: 12451544
+  is: "30000000000000000"
+  says: "after claim 2 it held 0.03 ETH, so that claim left 0.015"
+  for: [whose, notes]
+- id: claimed-3
+  logs: "0x85543da0db5cf305f0522f0be2edaa105c72b0cf"
+  topic: "0xa1635112776308e0411c03433db60b401e475f5024dfb46a78fc1f072f006626"
+  from: 12451619
+  to: 12451619
+  count: 1
+  has: "f1ec1e40b31d12531a20ff346849e4032421e1db"
+  says: "claim 3, in block 12,451,619, was made by the manager"
+  for: [whose, notes]
+- id: before-3
+  call: "0xeefba1e63905ef1d7acba5a8513c70307c1ce441"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x85543da0db5cf305f0522f0be2edaa105c72b0cf"]
+  at: 12451618
+  is: "30000000000000000"
+  says: "one block before claim 3 it held 0.03 ETH"
+  for: [whose, notes]
+- id: after-3
+  call: "0xeefba1e63905ef1d7acba5a8513c70307c1ce441"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x85543da0db5cf305f0522f0be2edaa105c72b0cf"]
+  at: 12451619
+  is: "40000000000000000"
+  says: "after claim 3 it held 0.04 ETH, so that claim left 0.01"
+  for: [whose, notes]
+- id: claimed-4
+  logs: "0x85543da0db5cf305f0522f0be2edaa105c72b0cf"
+  topic: "0xa1635112776308e0411c03433db60b401e475f5024dfb46a78fc1f072f006626"
+  from: 12451842
+  to: 12451842
+  count: 1
+  has: "e1c6ba8bd0f4d770965f854c5cc1d8eba5eb572a"
+  says: "claim 4, in block 12,451,842, was made by another account"
+  for: [whose, notes]
+- id: before-4
+  call: "0xeefba1e63905ef1d7acba5a8513c70307c1ce441"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x85543da0db5cf305f0522f0be2edaa105c72b0cf"]
+  at: 12451841
+  is: "40000000000000000"
+  says: "one block before claim 4 it held 0.04 ETH"
+  for: [whose, notes]
+- id: after-4
+  call: "0xeefba1e63905ef1d7acba5a8513c70307c1ce441"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x85543da0db5cf305f0522f0be2edaa105c72b0cf"]
+  at: 12451842
+  is: "50000000000000000"
+  says: "after claim 4 it held 0.05 ETH, so that claim left 0.01"
   for: [whose, notes]
 - id: fee-to-manager
   source: "0x21404f88ad906610bd4548439eca429b41bff59a"
@@ -216,9 +292,10 @@ The proxy runs 0x21404f88ad906610bd4548439eca429b41bff59a. claim (line 1135) and
 - value at block 26,732,540: 0.05 ETH + 0 priced tokens = $79
 - The code the proxy runs has an entry of its own, `spacestation-21404f88-rotate-signer-before-migrating`; the manager here is this address's own.
 - In use: the last claim ran in block 12,818,376. A claim also needs a campaign the manager has activated; which are active now was not read.
-- Whose it is: four claims in blocks 12,451,513 to 12,451,842 paid the 0.05 ETH, 0.04 of it from the manager itself. Fees are the operator's.
+- Whose it is: four claims in blocks 12,451,513 to 12,451,842 paid the 0.05 ETH, 0.04 of it from the manager itself and 0.01 from another account, 0xe1c6ba8bd0f4d770965f854c5cc1d8eba5eb572a. The balance before and after each claim shows the amount, and the claim's event shows who made it.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: `whose` filled in, with checks (#6427).
+- 2026-12-29: `whose` corrected from operator to mixed, with checks of who paid and how much (#6465).
