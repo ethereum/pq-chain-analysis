@@ -3,8 +3,8 @@ id: contract-c6e50432-owner-ecdsa-keys
 format: 2
 title: "A quantum attacker with two signer keys empties this 2-of-3 wallet"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys take everything; the signers can't be changed, so they must move the money to a new wallet."
+severity: CRITICAL
+justification: "Two forged keys take everything; nobody can change the signers, and it isn't shown whose money it is."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -167,6 +167,20 @@ checks:
   reverts: true
   says: "without the test keys on the list, the same call is refused"
   for: [notes]
+- id: owners-pay
+  tx: "0xdc7a221b6fe720e8c75fd6da3fbdf12ae0794a0b87ebd54288a9243e15e79985"
+  to: "0xc6e50432a79674e9b8ca0c158246302a658a067c"
+  ok: true
+  says: "the signers paid 9,990 USDC out with their own signatures, in block 26,702,064"
+  for: [action, notes]
+- id: owners-pay-run
+  call: "0xc6e50432a79674e9b8ca0c158246302a658a067c"
+  from: "0xe110abb2e909e7e1d2177b59b44f5a465edf062e"
+  at: 26702063
+  data: "0x0dcd7a6c00000000000000000000000016f7635d11f2f7a325503faa58e1cdab5be8a6fc0000000000000000000000000000000000000000000000000000000253734d80000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000006b36a058000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000004119fe785145ffd11caca9d9fddca3c9ce001f798a2c876e0befefdb874a491d8c2f1718b074b5d6ee11dbc222da5a1c190f30554a33c798f571b2f37045754e831c00000000000000000000000000000000000000000000000000000000000000"
+  is: "0x"
+  says: "the same signed payment, run again one block earlier, passes"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -192,7 +206,7 @@ This wallet pays out when one of its three signers calls it with a second signer
 
 Unverified code in the layout of BitGo's WalletSimple, read from the disassembly. The token send (0x0dcd7a6c) hashes the word ERC20, the recipient, the amount, the token, an expiry and a sequence number with the eth_sign prefix, recovers the signer, and requires it to be listed and different from the caller. The attacker needs one key to send the transaction and one to sign.
 
-The signers are set at deployment and nothing writes them later. The only thing they can do is move the money, which is what this card's action asks.
+The signers are set at deployment and nothing writes them later. Rated CRITICAL (exposure rubric, step 4): the one thing left to the signers is to pay the money out, and that is a fix only if the money is theirs, which nothing shows.
 
 ### Checks
 
@@ -202,13 +216,13 @@ The signers are set at deployment and nothing writes them later. The only thing 
 - owner() and admin() at block 26,732,540: no answer
 - Sourcify and Etherscan for 0xc6e50432a79674e9b8ca0c158246302a658a067c: not verified
 - value at block 26,732,540: 0.01 ETH + 1 priced token = $532,939
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
 
 ### Questions
 
-Is the money the signers' own, or deposits of other people? The chain does not show it. If it is other people's, nobody can change the check, and the proposed rating is CRITICAL.
+Is the money the signers' own, or deposits of other people? The chain does not show it. A check that shows it is the signers' own makes the card MEDIUM.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).

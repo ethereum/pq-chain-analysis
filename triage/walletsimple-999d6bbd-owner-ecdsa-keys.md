@@ -3,8 +3,8 @@ id: walletsimple-999d6bbd-owner-ecdsa-keys
 format: 2
 title: "A quantum attacker with two signer keys empties this 2-of-3 wallet"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys take everything; the signers can't be changed, so they must move the money to a new wallet."
+severity: CRITICAL
+justification: "Two forged keys take everything; nobody can change the signers, and it isn't shown whose money it is."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -148,7 +148,7 @@ checks:
         "0xef315bd0c78255fc0916f950d4a31eae9471cc89204c32d46ed24ce620c8101b": "0x0000000000000000000000000000000000000000000000000000000000000001"
   is: "0x00000000000000000000000000000000000000000000001b4486fafde57c0000"
   says: "with two test keys listed as signers, their signatures send the wallet's whole ETH to the attacker"
-  for: [what, evidence-2, justification]
+  for: [what, evidence-2, justification, action]
 - id: one-short
   call: "0x8ae9809fc61b3260a133cf9a45a61ad01cf0e91a"
   data: "0x00000000"
@@ -208,7 +208,7 @@ This BitGo wallet pays out when one of its three signers calls it with a second 
 
 sendMultiSig (WalletSimple.sol 181) hashes the word ETHER, the recipient, the amount, the data, an expiry and a sequence number, recovers the signer (546), and requires it to be listed and different from the caller. The attacker needs one key to send the transaction and one to sign. sendMultiSigToken and sendMultiSigBatch check the same way.
 
-Nothing changes the signers, and the wallet is a clone of fixed code. The only thing the signers can do is move the money, which is what this card's action asks.
+Nothing changes the signers, and the wallet is a clone of fixed code. Rated CRITICAL (exposure rubric, step 4): the one thing left to the signers is to pay the money out, and that is a fix only if the money is theirs, which nothing shows.
 
 ### Checks
 
@@ -219,13 +219,13 @@ Nothing changes the signers, and the wallet is a clone of fixed code. The only t
 - Sourcify and Etherscan (a Similar Match only) for 0x999d6bbd1dd57e23ffde246fb2ca7afd5b36ac37: not verified; Etherscan shows only a Similar Match of 0x63863008d18b5bc4bcde71c092a1591cd1ab731d, a lead
 - Sourcify for 0xe5dcdc13b628c2df813db1080367e929c1507ca0: verified, name WalletSimple
 - value at block 26,732,540: 503.00 ETH + 0 priced tokens = $791,657
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
 
 ### Questions
 
-Is the money the signers' own, or deposits of other people? The chain does not show it. If it is other people's, nobody can change the check, and the proposed rating is CRITICAL.
+Is the money the signers' own, or deposits of other people? The chain does not show it. A check that shows it is the signers' own makes the card MEDIUM.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).

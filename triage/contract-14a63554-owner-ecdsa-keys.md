@@ -3,8 +3,8 @@ id: contract-14a63554-owner-ecdsa-keys
 format: 2
 title: "A quantum attacker with two owner keys empties this fixed-owner wallet"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys take everything; the signers can't be changed, so they must move the money to a new wallet."
+severity: CRITICAL
+justification: "Two forged keys take everything; nobody can change the signers, and it isn't shown whose money it is."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -139,6 +139,20 @@ checks:
   reverts: true
   says: "without the test keys on the list, the same call is refused"
   for: [notes]
+- id: owners-pay
+  tx: "0x000dc9b902b19f847856c5cde560a6fdafdc93e1323b072aaf3da55ff9c285d6"
+  to: "0x14a635549fc5d087d39a0cd1339345b8b8c6fdba"
+  ok: true
+  says: "the signers paid 58,950.11 USDC out with their own signatures, in block 26,727,247"
+  for: [action, notes]
+- id: owners-pay-run
+  call: "0x14a635549fc5d087d39a0cd1339345b8b8c6fdba"
+  from: "0xbd690d110a91a3e9e13d36487421352d9078aa57"
+  at: 26727246
+  data: "0x0adcf4640000000000000000000000003f8633560d6a7f517776cdb7d9d41dc0f9157f1c0000000000000000000000000000000000000000000000000000000db9b34b5b000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000001b0000000000000000000000000000000000000000000000000000000000000002e1e83a2ac190877d3e0c93acc9f17d20c95c26f72f10ae61e28550c4307914e1b4f7fecdb4b2cf95d0e5a3808aa6da046cf2c9719ef5a5b330b0d6f78f2e8a0c000000000000000000000000000000000000000000000000000000000000000225362d51605b6eaac18353e6803fe41e4eb2c1826a26724e54e3abdff3b5ca3560387a77da4e429757f9bd574df4b36a1cebb2eb9ca408463ebee40973bce5ea"
+  is: "0x"
+  says: "the same signed payment, run again one block earlier, passes"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -164,7 +178,7 @@ This wallet pays out when two of its owners sign with ECDSA. The owners are fixe
 
 Unverified code, read from the disassembly and a decompiler. The payment (0x0adcf464) takes exactly two signatures over the recipient, the amount, the token and a counter, recovers each, requires a listed owner and no repeat, and pays. It does not read the caller, so any account can send it.
 
-Nothing writes the owners after setup and there is no delegatecall. The only thing the owners can do is move the money, which is what this card's action asks.
+Nothing writes the owners after setup and there is no delegatecall. Rated CRITICAL (exposure rubric, step 4): the one thing left to the signers is to pay the money out, and that is a fix only if the money is theirs, which nothing shows.
 
 ### Checks
 
@@ -175,13 +189,13 @@ Nothing writes the owners after setup and there is no delegatecall. The only thi
 - Sourcify and Etherscan for 0x14a635549fc5d087d39a0cd1339345b8b8c6fdba: not verified
 - value at block 26,732,540: 6.42 ETH + 2 priced tokens = $1,157,515
 - 139 addresses run this code by the migration card; this card covers this address only.
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
 
 ### Questions
 
-Is the money the signers' own, or deposits of other people? The chain does not show it. If it is other people's, nobody can change the check, and the proposed rating is CRITICAL.
+Is the money the signers' own, or deposits of other people? The chain does not show it. A check that shows it is the signers' own makes the card MEDIUM.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).

@@ -113,6 +113,16 @@ checks:
   is: "0x"
   says: "the owner can remove the trader"
   for: [justification, evidence-3, action]
+- id: owner-key
+  code: "0x4cc434ab0b2e4e5f9c6b6326b00f88d15f4cb7a4"
+  is: empty
+  says: "the owner is an account without code"
+  for: [justification, action, notes]
+- id: owner-live
+  nonce: "0x4cc434ab0b2e4e5f9c6b6326b00f88d15f4cb7a4"
+  min: 17
+  says: "it is live: it has sent 17 transactions"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -154,3 +164,4 @@ The owner is one account. Removing the trader stops signed orders at once, one k
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: the owner is shown to be live (#6487).
