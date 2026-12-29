@@ -319,6 +319,40 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1956c47fa105ef0cb3b9c88f65f3d299c3542222/custody-leads/README.md"
   says: "the fork runs: both keys' sets took the store's and the vault's ETH, USDT, USDC and WBTC, and the upgrade went through"
   for: [justification, evidence-3, action, notes]
+- id: "paid-in"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5f76305c65309fb48bbf909473ac5ff624df19c5/money-owners/README.md"
+  says: "2,248 accounts paid in the USDT and 1,774 the ETH; what came in less what went out is what the vault and its store hold"
+  for: [whose, notes]
+- id: "a-deposit"
+  tx: "0xb78b45b77a51c688df80b414d872664e84bce378f28023428a9e77f2622b4274"
+  to: "0x02a9656f6851527e2199ce0ad3c15adddbaf734f"
+  ok: true
+  says: "a user's deposit of 10 USDT, near the block"
+  for: [whose, notes]
+- id: "a-deposit-lands"
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000911e3c4e65a52b0582d41c0f7f7f9b97b52a9662", "0x000000000000000000000000bba3c74a006f199193645e35a936b75b605cb2bc"]
+  from: 26700602
+  to: 26700602
+  count: 1
+  says: "it went from the user's account to the vault"
+  for: [whose, notes]
+- id: "ms-owner-1"
+  code: "0xaed159dbd34f054d923beb57c936e1e62831542b"
+  is: empty
+  says: "owner 1 of that multisig is an account without code"
+  for: [justification, notes]
+- id: "ms-owner-2"
+  code: "0xa9a98a59c0e2693e889aed4790a250ade65eab28"
+  is: empty
+  says: "owner 2 of that multisig is an account without code"
+  for: [justification, notes]
+- id: "ms-owner-3"
+  code: "0x019e507097fa56ec2e32a30805053f1fa295025e"
+  is: empty
+  says: "owner 3 of that multisig is an account without code"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
@@ -355,6 +389,7 @@ changeMember rewrites the custodians and upgradeImpl the code; both need the Whi
 
 ### Checks
 
+- Whose money: the bridge's users paid it in, and it is what they haven't been paid back. The operator's fees aren't marked on chain.
 - eth_getCode at block 26,734,000: 4,215 bytes
 - EIP-1967 implementation slot at block 26,734,000: 0x8913361f10a407b71cc8d0658aca7a65e355ab83
 - EIP-1967 admin slot empty and no standard upgrade function in the implementation; its own upgradeImpl changes the code
@@ -369,3 +404,4 @@ changeMember rewrites the custodians and upgradeImpl the code; both need the Whi
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: an upgrade, or new custodians that release the funds to a new vault).
 - 2026-12-29: the cold store added, state read again at block 26,734,000 (#209). MEDIUM kept: the upgrade was run on a fork.
+- 2026-12-29: `whose` backed by who paid in, and the multisig's owners read (#6441). MEDIUM kept under the ruling on #6482: an upgrade changes both checks.
