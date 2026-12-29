@@ -26,6 +26,20 @@ and disclosure").
     no card (#6288, 09:29).
 - Evidence: the list on #6053 (2026-12-29).
 
+## 2026-12-29: comparing the patterns filed on each address (#209)
+
+- Tried: for each address, comparing which patterns its cards have. A signer notice (PQ-17) or a lost permit (PQ-19)
+  says what a migration breaks; neither says what a forged signature takes.
+- Scope: every card on main and in the open pull requests; the contracts holding at least $1M with only a PQ-17 card
+  read one by one.
+- Yield: 21 such contracts. Forged keys empty 16, each proven by a simulation with a control that fails (#6457,
+  #6461). In three the signature takes nothing, one was empty, and one is not filed yet.
+- Retry of: no
+- Killed by: a card in `fixed/` reads as a finished contract, but EIP-8151 fixes only the migration, not the forgery.
+- Worth retrying: yes, below $1M, and after each batch of migration cards. A missing pattern is a lead, not a finding:
+  a signature that only lets a caller take its own balance is no theft.
+- Evidence: https://github.com/ethereum/pq-chain-analysis/issues/209#issuecomment-8188569108
+
 ## 2026-12-29: matching queue rows to cards by the code at the address (#209)
 
 - Tried: finding open rows of `review/` that run the same code as a card re-rated since, by hashing the code at each
