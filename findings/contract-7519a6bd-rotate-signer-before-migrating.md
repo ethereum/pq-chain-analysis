@@ -2,7 +2,7 @@
 id: contract-7519a6bd-rotate-signer-before-migrating
 format: 2
 title: Bridge withdrawals stop if the one minter key takes real code first
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the minter's account takes real code; the live admin replaces that key by a direct call."
 category: migration-notice
@@ -151,7 +151,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c06e-142a-77b0-b217-b1805477a5da, GLM"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The checks re-ran clean: the stored minter's signature pays and a swapped minter reverts, and only the live admin's setMinter passes, so the key rotates before migrating."
+  claims: "f0f78226000de471fc5b18709bd1093eb785f47afc9ca93888d5a6b1b41e0875"
 related: []
 ---
 
