@@ -23,6 +23,40 @@ contract below refused the call with one signature fewer, and refused it when th
 | `0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1` | 2 of 3 | 1,425,209 USDT | No |
 | `0xb5378cf59f35e6e8bf5679ec6c22d1c5ff912433` | 1 trader key | 195,928 USDC, through 1inch | Yes: the owner can remove the trader |
 
+The contracts between $100,000 and $1M, same block and same controls (`scripts/w3.py` to `w6.py`):
+
+| Contract | Keys forged | Taken in the simulation |
+|---|---|---|
+| `0xf2c5001639628e63c866815e55ab5cb24bb3cae4` (now $9.0M) | 2 of 2 | 8,816,333 USDC |
+| `0xfff71b0b66f076c60fa2f176a34a6ea709ccf21b` | 1 role key, through USDC's transfer by signature | 873,517 USDC |
+| `0xec0377a6bc71c4a28288a5cfd307b80c53a7e1e1` | 2 of 3 | 142,000 USDT, the limit of one payment |
+| `0xd19d8ee0a736bf643f53e3dc5489ac94e947a482` | 3 of 7 | 507.34 ETH |
+| `0x999d6bbd1dd57e23ffde246fb2ca7afd5b36ac37` | 1 of 3, sent by another of the 3 | 503 ETH |
+| `0x8668ae237a1ce6ec475a1ca19b1415e56912f025` | 2 | 473.91 ETH |
+| `0x2e69797d37e888d62974a1ffa20816a5f55f898d` | 1, through USDC's transfer by signature | 175,025 USDC |
+| `0x33b41fe18d3a39046ad672f8a0c8c415454f629c` | 1 of 3 fixed keys, through USDC's transfer by signature | 438,298 USDC |
+| `0xc6e50432a79674e9b8ca0c158246302a658a067c` | 1 of 3, sent by another of the 3 | 533,039 USDC |
+| `0xb7edb5d79c1cde621f0ad0bdd01cfe85e017d60f` | 2 of 3 | 466,464 USDT |
+| `0x2b9f31f8d148621e601bfc840f2a65d991889709` | 2 of 3 | 453,246 USDC |
+| `0x5dc76fd132354be5567ad617fd1fe8fb79421d82` | 3 of 5 | 2.72 WBTC |
+| `0x749141f0f58ff5bbdf7cd8baaa2fb2b7a4d38108` | 3 of 8 | 212.55 ETH |
+| `0xfac18537eb3edaba15e81ce545fccd5138a02c15` | 2 of 3 | 253,560 USDT |
+| `0x6ee9c26111e37544e7c0b4ebe220a2eb0c9802dc` | 2 of 2 | 250,387 USDC |
+| `0x850a21e4fccbe844d809b270e29b05239c157bda` | 4 of 4, sent by an operator account | 135,577 USDT at once |
+| `0x4d1be6c39fe3fb1362ff602a6c0cbb5b3bf64ec7` | 3 of 3, sent by an operator account | 207,694 USDT |
+| `0xa2a4bcc34616381e91f304bb18673652d01f8b3c` | 1 | 200,000 USDT |
+| `0x9bf1fde54be790a5e33815b72987673223468328` | 1 | 183,357 USDT |
+| `0x3ef1c8133d80665ec873ac41e152dda3251a7606` | 1 | 125.49 WETH |
+| `0xe2d86d998a497211648db0a18883e6b9d25d0400` | 3 of 5 | 118.02 ETH |
+| `0x794c60af4541a30e6c7e9684c96331b1d55e282f` | 1 of 3, sent by another of the 3 | 113.50 ETH |
+| `0xd5a21a6a5fa059d54e620fc29f3364ed2e0ffa3e` | NXV threshold | 160,008 USDT |
+| `0x4aa4568e34f97b5cbec9fc8c67dab8b5934959b4` | NXV threshold | 126,064 USDT |
+| `0x98a4def73d8c5ad31c513ca7f8a8008840508cad` | 1 | 82,077 USDT |
+| `0x5978c6153a06b141cd0935569f600a83eb44aeaa` | 1 | 20 ETH in one day |
+
+`scripts/` holds every script: `w*.py` run the simulations, `w_w21.py`, `g1.py` to `g4.py` write the entries, `gap*.py`
+and `cnt.py` make the list. Paths inside them point at one orb and need changing.
+
 A forged signature takes nothing from these:
 
 - WLFI staking `0x196fee96efeaad585483a6d950e70286b6851923`: the signature names no amount. claimRewards pays
