@@ -193,6 +193,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/glm-reader glm-5.3-flash-uncensored {prompt} {folder}: signer-eq/signer-const: quote signer is a code constant; no-1271: no ERC-1271 path; padmin-owner+upgrade-src: only an upgrade replaces it \u2014 PQ-17 holds"
   claims: "f379b5de43cd45e0d686c35788c0acf81b08505ec52cb1cd333ca27b4f0d7636"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: fills pay from the operator's own reserve in one call and the key's owner can upgrade; a refused quote costs takers nothing. All 16 checks ok; whose backed by 3 checks."
+  claims: "43316a8c503aff81d08ca204f6e13925ee90e7554454001a0b88b49e3c791412"
 related: []
 ---
 
