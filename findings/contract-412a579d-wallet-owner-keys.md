@@ -3,9 +3,8 @@ id: contract-412a579d-wallet-owner-keys
 format: 2
 title: 'Wallet with seven fixed ECDSA owners: forging three of their keys moves its LINK'
 status: candidate
-severity: MEDIUM
-justification: Forging three of seven fixed owner keys moves the funds; only the owners moving them to a new wallet
-  fixes it.
+severity: CRITICAL
+justification: Three of seven forged owner keys take everything; nothing changes the owners, and the money isn't shown as theirs.
 category: quantum-exposure
 pattern: PQ-12
 study: eip-8151-impact
@@ -249,7 +248,12 @@ Unverified code, same code hash as the filed card 0x40f9f920. execute requires e
 - Ruled out: Owners already moved: all seven owner accounts have no code at the block (checks o1 to o7).
 - Ruled out: The EIP-8151 effect is a separate notice.
 
+### Questions
+
+- Whose money is it: the owners' own, or others' deposits? No read shows it. The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.
