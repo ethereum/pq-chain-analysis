@@ -333,6 +333,10 @@ family	address	why
 51a9b1614ae411e02e95ed2c5fc029f7	0x5cbf93322d5e9f0991e424d5942daf57e4d6bc50	check period gives FAIL: 100000 here, and the card's what rest on it
 51a9b1614ae411e02e95ed2c5fc029f7	0xa44b11267e1ef458a41ddf05e20a7749b79b335b	check period gives FAIL: 100000 here, and the card's what rest on it
 51a9b1614ae411e02e95ed2c5fc029f7	0xbd08c2be35c1aca9a6d45f53e2d1856090c9d8ff	check period gives FAIL: 100000 here, and the card's what rest on it
+52cb6e8f74a33018cf6226ef0f45f8aa	0x4fb301ab885fee2aeeb8c549e12ed16131aa83e9	check supply-now gives FAIL: 99986000000000000000000 here, and the card's what rest on it	PQ-19
+52cb6e8f74a33018cf6226ef0f45f8aa	0x8b6a7338bfe0917c6b88c9c6a98d5c6ce1c6f661	check supply-now gives FAIL: 0 here, and the card's what rest on it	PQ-19
+52cb6e8f74a33018cf6226ef0f45f8aa	0xb4357054c3da8d46ed642383f03139ac7f090343	check supply-now gives FAIL: 456719261663642346549720710552917484931931258593406204 here, and the card's what rest on it	PQ-19
+52cb6e8f74a33018cf6226ef0f45f8aa	0xd602d5f465ece6d44b8c19494ea9e79ccd24e0aa	check supply-now gives FAIL: 970000000000000000000 here, and the card's what rest on it	PQ-19
 58b8e695129ef8eab1cfe41710150735	0x0396e4880feb28a74b14f927bb6edcf9ddb7a275	check dai gives FAIL: 0 here, and the card's what rest on it
 58b8e695129ef8eab1cfe41710150735	0x07606a4d7091e544572bf6a3bd74afb02ae95f96	check dai gives FAIL: 118035773434912222591 here, and the card's what rest on it
 58b8e695129ef8eab1cfe41710150735	0x07f1bad3969bb1f447404ad3315ee684d4125805	check dai gives FAIL: 0 here, and the card's what rest on it
@@ -407,7 +411,10 @@ family	address	why
 58b8e695129ef8eab1cfe41710150735	0xf8375eb0f79211df5b8b5d6162a69767a352dfe7	check dai gives FAIL: 0 here, and the card's what rest on it
 58b8e695129ef8eab1cfe41710150735	0xf94c04c2e6153eca79275be4c80c7508da1a7ebe	check dai gives FAIL: 710496139902183771496 here, and the card's what rest on it
 58b8e695129ef8eab1cfe41710150735	0xfcda8d056c38eec31f45a75aa9a64abf08c8a78b	check dai gives FAIL: 0 here, and the card's what rest on it
-643a74e6c4169d97a08938ed6a811316	*	not yet asked: tools/copies.py has not asked this family's other addresses
+643a74e6c4169d97a08938ed6a811316	0x7b70bbaa79d8b261a135927a44c95899b024d1c4	check bal gives FAIL: 0 here, and the card's what rest on it	PQ-5
+643a74e6c4169d97a08938ed6a811316	0x7b70bbaa79d8b261a135927a44c95899b024d1c4	check wtx gives FAIL: block 8,845,806, to 0x453095fc585c5fda2756ed1699046303 here, and the card's what rest on it	PQ-17
+643a74e6c4169d97a08938ed6a811316	0xf151fa88ddedd1287f418f912065503dc9bbc098	check bal gives FAIL: 0 here, and the card's what rest on it	PQ-5
+643a74e6c4169d97a08938ed6a811316	0xf151fa88ddedd1287f418f912065503dc9bbc098	check wtx gives FAIL: block 8,845,806, to 0x453095fc585c5fda2756ed1699046303 here, and the card's what rest on it	PQ-17
 65a51c97f0056517699a0b94a12d7e38	0x20edeb88f0a2379957ff2011702538eca721d3b8	check nbets gives FAIL: 0 here, and the card's what rest on it
 7954d619cf6c1f40c3e632e6aac31116	0x8c77b6d3552c90aaa37f2e2f4c121255752d69ef	check cbtx gives FAIL: block 8,986,101, to 0x635d75967707f968101cdc3259461def here, and the card's what rest on it
 7954d619cf6c1f40c3e632e6aac31116	0xcc856ef74c01ea3b18815db18167bff2959ce263	check cbtx gives FAIL: block 8,986,101, to 0x635d75967707f968101cdc3259461def here, and the card's what rest on it
@@ -449,7 +456,8 @@ family	address	why
 93941d18ad05cecc9065126740fec48e	0x72af5c4933a77866aaaf097433412ebb786c938d	check entries gives FAIL: 0 here, and the card's what rest on it
 93941d18ad05cecc9065126740fec48e	0x8350ca1577f9e62d27a54ec59328548c4c1706fc	check entries gives FAIL: 0 here, and the card's what rest on it
 93941d18ad05cecc9065126740fec48e	0xa5d894237a8af64812953b1aee9e34f70800ce94	check entries gives FAIL: 0 here, and the card's what rest on it
-98f05b387a3caac1555165638fcfa61e	*	not yet asked: tools/copies.py has not asked this family's other addresses
+98f05b387a3caac1555165638fcfa61e	0x97eb1a484dd06961db5f559c10bf2123a3fa00fe	check lock gives FAIL: 3000000000000000000 here, and the card's justification, what rest on it	PQ-17
+98f05b387a3caac1555165638fcfa61e	0x97eb1a484dd06961db5f559c10bf2123a3fa00fe	check lock gives FAIL: 3000000000000000000 here, and the card's what rest on it	PQ-5
 a6a478278c0c7743438833db7e04beac	0x5b4a7801badcfe985ac3b5a18d38d6f88e2269ad	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
 a6a478278c0c7743438833db7e04beac	0xcc34aabbcbb69dbd5170a5100ec07954d82e8a52	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
 ac50eb69e17fe784a3a5e80da9fdd8b9	0x7d26e660c3e348e50386bcbf30475ebe4c8b2df5	the study lists it as a copy (direct, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
@@ -464,7 +472,10 @@ c24b5a05c34850eed31fc7c31f4a893f	0xb92584ff37cfc0c4e010208676d09aeccc7085b9	chec
 c24b5a05c34850eed31fc7c31f4a893f	0xf7a4f3af2b630fbce850f997e7dc69f8bbe57eca	check tampered gives FAIL: reverted (eth_call: {'data': '0x08c379a000000000000000 here, and the card's what, justification rest on it
 c24b5a05c34850eed31fc7c31f4a893f	0xff313783839be6717ca9bc2e8cbda05f2aaf1386	check tampered gives FAIL: 0x here, and the card's what, justification rest on it
 cb29fcb8dd7349d673c30c44f906496d	0xc25bd2d532cc424af60e631acc292b3142ccf197	check hourlypot gives FAIL: 0 here, and the card's what rest on it
-d1083aa323d2dd158ab763482c13500c	*	not yet asked: tools/copies.py has not asked this family's other addresses
+d1083aa323d2dd158ab763482c13500c	0x49f2dfd8d2dd77d48edb5c57f2a3adfafd878280	check release-ok gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's what, justification rest on it	PQ-5
+d1083aa323d2dd158ab763482c13500c	0x49f2dfd8d2dd77d48edb5c57f2a3adfafd878280	check wtx gives FAIL: block 6,014,818, to 0x075af08596c26a81384e1f06757f96c9 here, and the card's what rest on it	PQ-17
+d1083aa323d2dd158ab763482c13500c	0x4bcc7e535e1fdb7ad94f4217bde6101ed3469eb5	check release-ok gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's what, justification rest on it	PQ-5
+d1083aa323d2dd158ab763482c13500c	0x4bcc7e535e1fdb7ad94f4217bde6101ed3469eb5	check wtx gives FAIL: block 6,014,818, to 0x075af08596c26a81384e1f06757f96c9 here, and the card's what rest on it	PQ-17
 d286792239233b625b9abf638fb3861f	0x13a9a366d808d874e8c853fafc5851e8559e030e	code hash 0x99363902686647eba43754fa9a4e791c96893c2b48a2f3712e566b6ea2a0222e, the decompiled code is 0x4db901cbc664ba79a4585671f19e6702233ea7c4f44cdbfa406e5126e17b9c1a
 dff94c2a6246d4f784fb55b68c6f26f7	0x809fbbd44d3109822d2fe0aa93687c290b08b484	check s5tx gives FAIL: block 7,265,428, to 0x2a7f996cb706031cc2784d9d14c1ab05 here, and the card's what rest on it
 dff94c2a6246d4f784fb55b68c6f26f7	0x83b6d0ab164eb7556a47ea5f85818cbcf9d05616	check s5tx gives FAIL: block 7,265,428, to 0x2a7f996cb706031cc2784d9d14c1ab05 here, and the card's what rest on it
