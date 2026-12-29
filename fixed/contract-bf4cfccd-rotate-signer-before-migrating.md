@@ -552,3 +552,4 @@ Unverified; read from bytecode. ERC1967Proxy 0xbf4cfccd11257e568a936a7867d138f54
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132. Holds.
