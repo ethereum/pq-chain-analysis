@@ -2,7 +2,7 @@
 id: contract-a27e0cc6-signer-upgrade-only
 format: 2
 title: A vault can't pay depositors once two of three signers' accounts have real code
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Depositors can't make a signer vouch; only an upgrade by the vault's live governance would free their funds."
 category: migration-notice
@@ -242,7 +242,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of three fixed ECDSA signers and a live governance Safe whose one-owner upgrade passes are settled by signers, threshold, no-1271, gov-safe-owners and safe-acts."
+  claims: "8e5edc01a001081fb26c80da335662d94e23f6ce6e0365dff171afbf93aeb754"
 related: []
 ---
 
