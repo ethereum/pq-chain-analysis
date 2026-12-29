@@ -2,7 +2,7 @@
 id: zxmr-4f300416-group-schnorr-mint
 format: 2
 title: A quantum attacker can mint a bridged Monero token that is in use
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "A forged key signature mints without limit, minting is open to anyone, and neither token nor registry can change."
 category: quantum-exposure
@@ -142,7 +142,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SchnorrLib.verify is secp256k1 math via ecrecover against registry.slots, the forged run with a test key mints 1,000 zXMR, and supply reads 440.8 zXMR with 8 batches logged."
+  claims: "b9a7862003dff6a680fe160539cfa7c1b449da1657ceb6e30c420e59ffe3e705"
 related: []
 ---
 
