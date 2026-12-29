@@ -1,0 +1,47 @@
+# Checks to paste into dnsregistrar-08446261 and offchaindnsresolver-a4a2d86b (block 26,722,000).
+- id: root-breaker
+  call: "0xab528d626ec275e3fad363ff1393a41f581c5897"
+  fn: "controllers(address)(bool)"
+  args: ["0x95123b1ec97df0d3c52c728ab38fbbb7a3ca6da6"]
+  is: true
+  says: "the RootSecurityController is a controller of the ENS Root"
+  for: [justification, action, notes]
+- id: breaker-source
+  source: "0x95123b1ec97df0d3c52c728ab38fbbb7a3ca6da6"
+  file: project/contracts/root/RootSecurityController.sol
+  lines: [29, 32]
+  has: "function disableTLD(bytes32 label) external onlyOwner {"
+  says: "its owner can take a top-level node from the registrar and clear its resolver"
+  for: [justification, notes]
+- id: breaker-owner
+  call: "0x95123b1ec97df0d3c52c728ab38fbbb7a3ca6da6"
+  fn: "owner()(address)"
+  is: "0xaa5cd05f6b62c3af58ae9c4f3f7a2acc2cdc2cc7"
+  says: "a Safe owns that controller"
+  for: [justification, action, notes]
+- id: breaker-threshold
+  call: "0xaa5cd05f6b62c3af58ae9c4f3f7a2acc2cdc2cc7"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "that Safe acts on four signatures"
+  for: [justification, action, notes]
+- id: breaker-owners
+  call: "0xaa5cd05f6b62c3af58ae9c4f3f7a2acc2cdc2cc7"
+  fn: "getOwners()(address[])"
+  is: ["0xc3f2db5336f0b7ab8957e835b362d55e4e389499", "0xb34730f47bfefb22f98377a96a3760f6f4d8aeb0", "0x1494811cfd2b51661e3cf2f1a83518c5232dbb06", "0xdfec61c6db417e656f034d98e6adbf2d56b7b4ff", "0x9a23df5042bbd1b0e0889bbdb64444995c3f9318", "0x0f13801fd654ee4280980280a6f6c88a64a5f670", "0xe6e5592530ad4aebbe65103155807a8e3f243aca", "0x7e2bea5ad7be2b632210fa90454f6334976bc307"]
+  says: "that Safe has eight owners"
+  for: [justification, action, notes]
+- id: breaker-runs
+  call: "0x95123b1ec97df0d3c52c728ab38fbbb7a3ca6da6"
+  data: "0xb39e264cb5fcf7e95d62d6d62a9de5c98619595652bd6d90a3ef4a4b23bde43cb10e3035"
+  from: "0xaa5cd05f6b62c3af58ae9c4f3f7a2acc2cdc2cc7"
+  is: "0x"
+  says: "the Safe can take the com node away at once, with no vote"
+  for: [justification, action, notes]
+- id: breaker-refused
+  call: "0x95123b1ec97df0d3c52c728ab38fbbb7a3ca6da6"
+  data: "0xb39e264cb5fcf7e95d62d6d62a9de5c98619595652bd6d90a3ef4a4b23bde43cb10e3035"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "Ownable: caller is not the owner"
+  says: "nobody else can"
+  for: [justification, notes]
