@@ -155,6 +155,27 @@ checks:
   reverts: true
   says: "without the test key registered, the same transfer is refused"
   for: [notes]
+- id: out
+  call: "0x8306c4fdf54e2e0099316f9d93469a1a5f8ca2b0"
+  data: "0x00000000"
+  override:
+    "0x8306c4fdf54e2e0099316f9d93469a1a5f8ca2b0":
+      code: "0x62000024620000a75f395f5f620000245f5f7300000000046534fc66d46673efd54583bf8f38cd5af162000035573d5f5f3e3d5ffd5b62000064620000cb5f395f5f620000645f5f7300000000046534fc66d46673efd54583bf8f38cd5af16200006b573d5f5f3e3d5ffd5b620000246200012f5f3960205f620000245f5f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485af1620000a2573d5f5f3e3d5ffd5b60205ff38fd57b92000000000000000000000000705b622f58d542c0a67c89559a318eb54debe3421593dee1000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000abababababababababababababababababababab00000000000000000000000000000000000000000000000000000000858f2ddf70a08231000000000000000000000000abababababababababababababababababababab"
+  is: "0x00000000000000000000000000000000000000000000000000000000858f2ddf"
+  says: "the admin Safe takes the solver off, then withdraws all the USDC by a direct call"
+  for: [evidence-3, justification, whose, notes]
+- id: safe-threshold
+  call: "0x8306c4fdf54e2e0099316f9d93469a1a5f8ca2b0"
+  fn: getThreshold()(uint256)
+  is: 3
+  says: "the Safe needs this many of its owners"
+  for: [notes, action]
+- id: safe-owners
+  call: "0x8306c4fdf54e2e0099316f9d93469a1a5f8ca2b0"
+  fn: getOwners()(address[])
+  is: ["0xbe83ce55ee335b0942237b58abcb69ca80f9bd98", "0xf60fe19ed7a9293ab1581884722f35373db8e8bd", "0x796c3f536c6bf5cb7661c9a0570da0e1ecd303dd", "0xfdfc45d3ff28670c140be2e1c42eb00a7eac0667", "0x958470a2ade72b7a01a2e160f3286767b9623ad7"]
+  says: "the Safe's owners"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -172,7 +193,7 @@ This settler fills trades from its own inventory and tells other contracts wheth
 
 - [isValidSignature](https://etherscan.io/address/0x000000005b9e4116edc618fea7235160fec4d2ad#code) recovers the signer with ECDSA and accepts any holder of the solver role.
 - In a simulation, one signature of a test solver moves all 2,241 USDC of [the settler](https://etherscan.io/address/0x00000000046534fc66d46673efd54583bf8f38cd) to the attacker through USDC's transfer by signature; another key is refused.
-- [removeSolver](https://etherscan.io/address/0x000000005b9e4116edc618fea7235160fec4d2ad#code) lets the [admin Safe](https://etherscan.io/address/0x8306c4fdf54e2e0099316f9d93469a1a5f8ca2b0) take a solver off; anyone else is refused.
+- [removeSolver](https://etherscan.io/address/0x000000005b9e4116edc618fea7235160fec4d2ad#code) lets the [admin Safe](https://etherscan.io/address/0x8306c4fdf54e2e0099316f9d93469a1a5f8ca2b0) take a solver off; the Safe then still withdraws all the USDC by a direct call.
 
 ## Reviewer notes
 
@@ -180,7 +201,7 @@ This settler fills trades from its own inventory and tells other contracts wheth
 
 USDC's own transfer by signature asks a contract holder's isValidSignature, and pays when it says yes. Any account can submit it. isValidSignature (O2Settler.sol 131) puts no condition on what is signed.
 
-The settler's WETH doesn't follow this route, because WETH has no transfer by signature. Removing the solver stops the signatures at once, one known operator changing a setting: LOW.
+The settler's WETH doesn't follow this route, because WETH has no transfer by signature. The settler has one solver. Removing it stops the signatures at once, one known operator changing a setting. The admin Safe (3 of 5) then still withdraws the tokens directly (check out): LOW.
 
 ### Checks
 
@@ -191,9 +212,9 @@ The settler's WETH doesn't follow this route, because WETH has no transfer by si
 - Sourcify for 0x00000000046534fc66d46673efd54583bf8f38cd: verified, name ERC1967Proxy
 - Sourcify for 0x000000005b9e4116edc618fea7235160fec4d2ad: verified, name O2Settler
 - value at block 26,732,540: 0.00 ETH + 3 priced tokens = $6,577
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: the census's point on #6511, checked here too: ran the withdrawal after the solver is removed; LOW holds.
