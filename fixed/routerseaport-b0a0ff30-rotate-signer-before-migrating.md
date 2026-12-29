@@ -2,7 +2,7 @@
 id: routerseaport-b0a0ff30-rotate-signer-before-migrating
 format: 2
 title: Router stops if its signer account takes real code; rotate the key first
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks until the signer's account takes real code; the signer can rotate the key first.
 category: migration-notice
@@ -208,12 +208,9 @@ AuthorizedBase.authorized (lines 25-50) builds a digest over address(this), nonc
 - Ruled out: The signer is an account with no code at the block and nonce() is 0, so the signed path is live but unused so far.
 - Ruled out: No replay or transaction is cited: the dossier has no scan, use or copy leads for this address; the card rests on the verified source, the chain reads and the pinned EIP-8151 text.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
+- 2026-12-28: re-read: the signer is the router operator's own key, and only the operator loses its router: covered, and it returns to fixed/.
