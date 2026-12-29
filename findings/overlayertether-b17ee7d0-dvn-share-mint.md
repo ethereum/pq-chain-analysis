@@ -23,9 +23,9 @@ contract:
   upgradeable: "no"
   admin: "0xe22a17f54546e5742deca509cdfa6df55a9a2131"
 value:
-  usd: 0
+  usd: 540
   whose: users
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -229,6 +229,180 @@ checks:
   says: "the same redemption without that balance reverts, so the run turns on the balance alone"
   for:
   - notes
+- id: delegate-code
+  code: "0xe22a17f54546e5742deca509cdfa6df55a9a2131"
+  is: contract
+  says: "the delegate and owner is a contract, a Safe"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-version
+  call: "0xe22a17f54546e5742deca509cdfa6df55a9a2131"
+  fn: "VERSION()(string)"
+  is: "1.4.1"
+  says: "the delegate is a Safe of version 1.4.1"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-threshold
+  call: "0xe22a17f54546e5742deca509cdfa6df55a9a2131"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "the delegate Safe needs 4 signatures"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owners
+  call: "0xe22a17f54546e5742deca509cdfa6df55a9a2131"
+  fn: "getOwners()(address[])"
+  is: ["0xdbc4416553e88ec4cb48695dcfcf522a7f50eaf0", "0xac79642574de85dfc953a1cca774dd35f618095c", "0x7b6a51cb3663b7cce6c075e8979f5ade78609bdc", "0xe96e0e27e24a16776b31c7cb3d05affe7f95f059", "0xaa8a0c8b3edd3f3764f7c7064748706b0f145357", "0xc5f68d5e02e4d5cdffa7118e06d1dca099796c4d"]
+  says: "of 6 owners"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-nonce
+  call: "0xe22a17f54546e5742deca509cdfa6df55a9a2131"
+  fn: "nonce()(uint256)"
+  is: 20
+  says: "the delegate Safe has executed 20 transactions, so it acts"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-1-key
+  code: "0xdbc4416553e88ec4cb48695dcfcf522a7f50eaf0"
+  is: empty
+  says: "a delegate Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-1-live
+  nonce: "0xdbc4416553e88ec4cb48695dcfcf522a7f50eaf0"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-2-key
+  code: "0xac79642574de85dfc953a1cca774dd35f618095c"
+  is: empty
+  says: "a delegate Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-2-live
+  nonce: "0xac79642574de85dfc953a1cca774dd35f618095c"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-3-key
+  code: "0x7b6a51cb3663b7cce6c075e8979f5ade78609bdc"
+  is: empty
+  says: "a delegate Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-3-live
+  nonce: "0x7b6a51cb3663b7cce6c075e8979f5ade78609bdc"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-4-key
+  code: "0xe96e0e27e24a16776b31c7cb3d05affe7f95f059"
+  is: empty
+  says: "a delegate Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-4-live
+  nonce: "0xe96e0e27e24a16776b31c7cb3d05affe7f95f059"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-5-key
+  code: "0xaa8a0c8b3edd3f3764f7c7064748706b0f145357"
+  is: empty
+  says: "a delegate Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-5-live
+  nonce: "0xaa8a0c8b3edd3f3764f7c7064748706b0f145357"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-6-key
+  code: "0xc5f68d5e02e4d5cdffa7118e06d1dca099796c4d"
+  is: empty
+  says: "a delegate Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-6-live
+  nonce: "0xc5f68d5e02e4d5cdffa7118e06d1dca099796c4d"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - action
+  - notes
+- id: escrow-start
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xca11bde05977b3631167028862be2a173976ca11"]
+  is: 0
+  says: "Multicall3 holds no USDC before the run"
+  for:
+  - notes
+- id: escrow-run
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000180000000000000000000000000b17ee7d061e076ff1ad6bd2141888cfb39c0ccdc0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a4ae8340c4000000000000000000000000ca11bde05977b3631167028862be2a173976ca11000000000000000000000000ca11bde05977b3631167028862be2a173976ca11000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000002036faf500000000000000000000000000000000000000000000001d4c95bb4e1398500000000000000000000000000000000000000000000000000000000000000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a08231000000000000000000000000ca11bde05977b3631167028862be2a173976ca1100000000000000000000000000000000000000000000000000000000"
+  override: {"0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc": {"stateDiff": {"0x09bb13f746f5cac32a44cd096f88ed5e68e3b41b6597ae92a22b1bf5cc8a7770": "0x00000000000000000000000000000000000000000000001d4c95bb4e13985000"}}}
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000002036faf5"
+  says: "given 540.47 USDT+, Multicall3 redeems them and then holds 540,474,101 units, 540.47 USDC, taken from lent collateral"
+  for:
+  - what
+  - notes
+- id: escrow-control
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000180000000000000000000000000b17ee7d061e076ff1ad6bd2141888cfb39c0ccdc0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a4ae8340c4000000000000000000000000ca11bde05977b3631167028862be2a173976ca11000000000000000000000000ca11bde05977b3631167028862be2a173976ca11000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000002036faf500000000000000000000000000000000000000000000001d4c95bb4e1398500000000000000000000000000000000000000000000000000000000000000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002470a08231000000000000000000000000ca11bde05977b3631167028862be2a173976ca1100000000000000000000000000000000000000000000000000000000"
+  reverts: true
+  says: "the same run without that balance reverts, so the release turns on the minted amount alone"
+  for:
+  - notes
+- id: peers-set
+  logs: "0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc"
+  topic: "0x238399d427b947898edb290f5ff0f9109849b1c3ba196a42e35f00c50a54b98b"
+  from: 25402101
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000000075e8000000000000000000000000ee1f83e766235db707ab7658b3e232e9f6baf959"
+  says: "one PeerSet from creation to the block, for eid 30184, so no other source chain has a peer"
+  for:
+  - evidence-2
+  - notes
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -272,9 +446,10 @@ OverlayerTether is an OFT over USDC collateral. _credit (lines 8499-8508) calls 
 - eth_getCode at block 26,588,000: 24,325 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,588,000: 0xe22a17f54546e5742deca509cdfa6df55a9a2131
+- owner() at block 26,588,000: 0xe22a17f54546e5742deca509cdfa6df55a9a2131, also the endpoint delegate: a Safe 1.4.1 needing 4 of 6 owners, each with no code and a nonce of at least 1; the Safe's nonce() is 20
+- peers: the only PeerSet from creation (block 25,402,101) to the block sets eid 30184, so its config is the only receive path
 - Sourcify/Blockscout for 0xb17ee7d061e076ff1ad6bd2141888cfb39c0ccdc: verified, name OverlayerTether
-- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0
+- value at block 26,588,000: 0.00 ETH + 0 priced tokens = $0 held; value.usd is basis escrow, the 540.47 USDC that a forged mint of the 540.47 USDT+ bridged out releases from the backing contract's lent collateral (`escrow-run`)
 - The backing contract 0xb8ea72da holds 0 USDT, USDC, aUSDT, aUSDC, DAI and WETH itself at the block, and the token holds no USDC, but a redemption of all 540.47 USDT+ passes (`redeem-full`): the backing contract withdraws collateral it has lent out. Where it lends was not read in full; its code is unverified. The mint itself is capped at totalBridgedOut (540.47 by the block) because _credit decrements it under checked arithmetic and reverts below zero.
 - Found for issue #404 from XATU traces of lzReceive calls by EndpointV2, blocks 25,940,000 to 26,588,000.
 
@@ -285,3 +460,4 @@ OverlayerTether is an OFT over USDC collateral. _credit (lines 8499-8508) calls 
 - 2026-12-09: redeem path and value basis added for issue #404 (lead, 2026-12-09: minting shares counts as a release).
 - 2026-12-09: the backing contract read at the block as holding none of the six collateral tokens; the mint cap confirmed by checked arithmetic; confirmed.
 - 2026-12-29: corrected for #6419: a redemption run shows a forged amount redeems in full from lent collateral, not for nothing; back to candidate until a reader checks the change.
+- 2026-12-29: for the census's reading on #6425: delegate Safe checks, value as escrow (540 USDC released by a forged mint, by a run), and every PeerSet read.
