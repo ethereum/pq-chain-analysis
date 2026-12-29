@@ -285,8 +285,8 @@ checks:
 - id: init-tx
   tx: '0x7da8aefba862639730b09561d61f6f17592ca70c18a7fdf3329ce9bcf774b105'
   ok: true
-  says: the proxy's creation transaction, whose input ends with the signer address immediately before the universe
-    address this card's own universe check reads
+  says: the proxy's creation transaction, whose input ends with the signer address just before the universe address
+    the universe check reads
   for:
   - notes
 sources:
