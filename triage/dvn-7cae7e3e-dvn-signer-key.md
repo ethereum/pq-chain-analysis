@@ -12,10 +12,10 @@ as_of: 2026-12-24
 block: 26700000
 contract:
   address: "0x7cae7e3e6b29325907f438ac19aa5d50ca0e6f0f"
-  name: "DVN"
+  name:
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x7cae7e3e6b29325907f438ac19aa5d50ca0e6f0f#code
   proxy_of:
   copies: 68
@@ -182,7 +182,7 @@ Rated MEDIUM by design ("A setting with nothing to switch to"; the census ruling
 ### Checks
 
 - At block 26,700,000: 20,004 bytes of code; no EIP-1967, EIP-1822, beacon or ZeppelinOS slot, not an EIP-1167 clone, no DELEGATECALL and no upgrade selector; owner() and admin() give no answer
-- Routescan for 0x7cae7e3e6b29325907f438ac19aa5d50ca0e6f0f: verified, name DVN
+- Source: only Etherscan's Similar Match of 0x3b0531eb holds it and Sourcify has nothing, so the code is bytecode and the name empty.
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Header facts: this address alone, at block 26,700,000. It is one of the 68 addresses that run code 0xd0ea859f.
 - Its runtime code hash equals that of 0x3b0531eb, a verified LayerZero verifier whose source the checks cite.
@@ -195,3 +195,4 @@ Rated MEDIUM by design ("A setting with nothing to switch to"; the census ruling
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-27: judgment written for issue #5902 (the census ruling on #5863: a verifier that no application names is filed, rated by design).
 - 2026-12-28: ReadLib1002, the read library, added to the libraries the notes searched (parithosh's reading on #5937).
+- 2026-12-29: name emptied and code set to bytecode: only a Similar Match holds the source (#6329).

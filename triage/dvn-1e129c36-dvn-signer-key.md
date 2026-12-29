@@ -4,7 +4,7 @@ format: 2
 title: "LayerZero verifier one read application requires rests on one forgeable key"
 status: candidate
 severity: MEDIUM
-justification: "An application can require this verifier with one setting, and no post-quantum verifier exists yet to choose instead."
+justification: "One read application requires it alone; its owner can switch by one setting, but no post-quantum verifier exists yet."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Replace this verifier by one that checks a post-quantum signature before an application requires it."
+action: "Replace this verifier by one that checks a post-quantum signature, so that 0x04e051ff's owner can switch to it."
 evidence_level: executed
 checks:
 - id: "recover"
@@ -236,6 +236,43 @@ checks:
   has: 1e129c36bc3afc3f0d46a42c9d9cab7586bda94c
   says: "in block 21,181,136 this verifier approved a read result in ReadLib1002"
   for: [notes]
+- id: "app-owner"
+  call: "0x04e051ffa0289654f442f52d8414fc081fe67592"
+  fn: "owner()(address)"
+  is: "0xc13b65f7c53cd6db2ea205a4b574b4a0858720a6"
+  says: "the read application's owner is 0xc13b65f7"
+  for: [justification, action, notes]
+- id: "app-delegate"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x04e051ffa0289654f442f52d8414fc081fe67592"]
+  is: "0xc13b65f7c53cd6db2ea205a4b574b4a0858720a6"
+  says: "the same account is its delegate on the LayerZero endpoint, which may change its settings"
+  for: [justification, action, notes]
+- id: "app-owner-code"
+  code: "0xc13b65f7c53cd6db2ea205a4b574b4a0858720a6"
+  is: empty
+  says: "the owner's account has no code"
+  for: [notes]
+- id: "app-owner-nonce"
+  nonce: "0xc13b65f7c53cd6db2ea205a4b574b4a0858720a6"
+  is: 1305
+  says: "and has sent 1,305 transactions"
+  for: [justification, notes]
+- id: "switch-runs"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  data: "0x6dbd9f9000000000000000000000000004e051ffa0289654f442f52d8414fc081fe6759200000000000000000000000074f55bc2a79a27a0bf1d1a35db5d0fc36b9fdb9d00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000173272739bd7aa6e4e214714048a9fe69945305900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000db979d0a36af0525afa60fc265b1525505c55d79000000000000000000000000f4064220871e3b94ca6ab3b0cee8e29178bf47de0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xc13b65f7c53cd6db2ea205a4b574b4a0858720a6"
+  is: "0x"
+  says: "from the owner, one setConfig replaces this verifier in the application's read setting with the two verifiers of the default"
+  for: [justification, action, notes]
+- id: "switch-refused"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  data: "0x6dbd9f9000000000000000000000000004e051ffa0289654f442f52d8414fc081fe6759200000000000000000000000074f55bc2a79a27a0bf1d1a35db5d0fc36b9fdb9d00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000020000000000000000000000000173272739bd7aa6e4e214714048a9fe69945305900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000db979d0a36af0525afa60fc265b1525505c55d79000000000000000000000000f4064220871e3b94ca6ab3b0cee8e29178bf47de0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "0xc4c52593"
+  says: "the same call from another account is refused (LZ_Unauthorized)"
+  for: [justification, notes]
 sources:
 - who: "skylenet:T-01a2b4e3-aa85-7355-94c4-5bc806382ab1"
   date: 2026-12-27
@@ -259,27 +296,28 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. A 
 
 ### Mechanism
 
-An administrator submits approvals through execute, which checks the signature on each and calls the receive library's verify. The signer can also name a new administrator itself (quorumChangeAdmin takes no role), so the one key is enough for both. The signer is 0xe451542544a031640513cf0c9a6e324b3ca51e15, named in the constructor arguments of deployment 0xed99c2b7 (block 21,180,646). It has sent no transaction on Ethereum, so an attacker waits for a signature here or takes one from another chain (not read) where the operator uses the same key. setSigner takes an address, so the operator can only change to another ECDSA key.
+An administrator submits approvals through execute, which checks the signature on each and calls the receive library's verify. The signer can also name a new administrator itself (quorumChangeAdmin takes no role), so the one key is enough for both. The signer is 0xe451542544a031640513cf0c9a6e324b3ca51e15, named in the constructor arguments of deployment 0xed99c2b7 (block 21,180,646). It has sent no transaction on Ethereum, so an attacker waits for a signature or takes one from another chain where the same key signs (not read). setSigner takes an address, so the operator can only change to another ECDSA key.
 
 0x17201883 named it for messages from endpoint 30101 in block 21,189,497, 0xafc34e2e from endpoint 30102 in block 24,922,717. Both have since set settings without it, in ReceiveUln302 and in 0xbb2ea70c.
 
 0x04e051ff made it the only verifier of its read results in ReadLib1002 in block 21,181,120, and it approved one in block 21,181,136. At the block that setting stands and ReadLib1002 is still its read library.
 
-Rated MEDIUM by design ("A setting with nothing to switch to"; the census ruling on #5863).
+Rated by 0x04e051ff, its one route in use (mixed-module rule). Its owner 0xc13b65f7, a codeless account with 1,305 transactions and its endpoint delegate, replaces this verifier by one setConfig, refused to anyone else. With nothing post-quantum to switch to, that is MEDIUM ("A setting with nothing to switch to").
 
 ### Checks
 
-- At block 26,700,000: 20,004 bytes of code; no EIP-1967, EIP-1822, beacon or ZeppelinOS slot, not an EIP-1167 clone, no DELEGATECALL and no upgrade selector; owner() and admin() give no answer
+- At block 26,700,000: 20,004 bytes of code; no proxy slot, clone, DELEGATECALL or upgrade selector; owner() and admin() give no answer
 - Sourcify for 0x1e129c36bc3afc3f0d46a42c9d9cab7586bda94c: verified, name DVN
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
-- Header facts: this address alone; one of the 68 addresses that run code 0xd0ea859f, the code of 0x3b0531eb, whose verified source the checks cite.
+- Header facts: this address alone; one of 68 that run code 0xd0ea859f, that of 0x3b0531eb, whose source the checks cite.
 - Signers and quorum: constructor arguments, confirmed by quorum(), signerSize() and signers(address); no UpdateSigner event since.
-- Who relies on it: application 0x04e051ff, for read results. From every UlnConfigSet and DefaultUlnConfigsSet event of the LayerZero libraries 0xc02ab410, 0x245b6e8f, 0xbb2ea70c and 0xd231084b, and every settings event of ReadLib1002 0x74f55bc2, up to block 26,700,000, from an index of mainnet's logs: only the settings above ever named it. The no-default checks read every default receive setting of ReceiveUln302 and ReceiveUln301 by a helper put at an empty address (no other range of endpoint ids up to 65,535 holds one), no-default-read ReadLib1002's.
-- Forge pair: quorumChangeAdmin signed by test keys made signers by a state override, from an account with no role, then without it.
-- Settings: each event re-read, and each application's settings re-read at the block.
+- Who relies on it: 0x04e051ff, for read results. Every settings event of the libraries 0xc02ab410, 0x245b6e8f, 0xbb2ea70c, 0xd231084b and ReadLib1002 up to the block, from an index of mainnet's logs: only the settings above named it. The no-default checks read every default setting of ReceiveUln302 and ReceiveUln301 through a helper (no other endpoint id range up to 65,535 holds one), no-default-read ReadLib1002's.
+- Forge pair: quorumChangeAdmin signed by test keys made signers by an override, from an account with no role, then without it.
+- Settings: each event, and each application's settings at the block, re-read.
 
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26700000.
-- 2026-12-27: judgment written for issue #5902 (the census ruling on #5863: a verifier that no application names is filed, rated by design).
-- 2026-12-28: 0x04e051ff requires it for read results (parithosh, #5937): title, text, evidence 2 and notes corrected. Rating unchanged: that application can switch by its own setting, to nothing post-quantum.
+- 2026-12-27: judgment written for issue #5902 (the census ruling on #5863).
+- 2026-12-28: 0x04e051ff requires it for read results (parithosh, #5937): title, text, evidence 2 and notes corrected.
+- 2026-12-29: re-rated by 0x04e051ff (#6111, #6329): its live owner switches by one setConfig; MEDIUM. Justification and action rewritten.
