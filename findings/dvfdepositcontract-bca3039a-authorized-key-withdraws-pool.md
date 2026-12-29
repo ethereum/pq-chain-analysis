@@ -266,6 +266,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawV2 (129-132) pays any token to any address behind authorized[msg.sender] (42); authorized EOA has 6,449 txs; owner is a 2-of-3 ECDSA Safe; no pause; no $ figure in the text"
   claims: "90d44129e5bb9a9f24f391ab90358d78de06ed2f6f1bf9e97559e86794127824"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card describes the current implementation 0xec62213d (impl-slot): payouts sit behind _isAuthorized (lines 122-128, 270-275), four plain keys listed, owner Safe 2-of-3; MEDIUM holds."
+  claims: "314e278d1e33edbc68cfb4672cf45cd60fe6ce7998c63fe703a5b5c4502165b7"
 related: []
 ---
 ## What happens
