@@ -3,8 +3,8 @@ id: ownbitmultisig-ac48c371-owner-ecdsa-keys
 format: 2
 title: "A quantum attacker with two owner keys empties this Ownbit wallet"
 status: candidate
-severity: CRITICAL
-justification: "Two forged keys take everything; nobody can change the signers, and it isn't shown whose money it is."
+severity: MEDIUM
+justification: "Two forged keys take everything; the signers' own money is safe once they move it to another wallet."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1226289
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -113,6 +113,38 @@ checks:
   reverts: true
   says: "without the test keys on the list, the same call is refused"
   for: [notes]
+- id: payer-owners
+  call: "0x0d2fa638754b9d50239139d4d5cebf32f5ae0125"
+  fn: "getOwners()(address[])"
+  is: ["0xdd0da82345d576908dc1d219ce94e4f6f45c57b7", "0x3a84a63c1d324af8808785470271884602b0667f", "0xa905a19a37ccb071a2cc2e5ec89a506865fa5b7d"]
+  at: 12177932
+  says: "the wallet that paid in has three owners, and 0xa905a19a is an owner of both"
+  for: [whose, notes]
+- id: payer-needs-all
+  call: "0x0d2fa638754b9d50239139d4d5cebf32f5ae0125"
+  fn: "getRequired()(uint256)"
+  is: 3
+  at: 12177932
+  says: "it pays only when all three sign, so 0xa905a19a signed the payment"
+  for: [whose, justification, notes]
+- id: paid-in
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000d2fa638754b9d50239139d4d5cebf32f5ae0125", "0x000000000000000000000000ac48c3712cc677d59566c37e6eb5eccccd207d1b"]
+  from: 12177933
+  to: 12177933
+  count: 1
+  says: "that wallet sent this one 1,227,539.83 USDT"
+  for: [whose, justification, notes]
+- id: paid-in-first
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000d2fa638754b9d50239139d4d5cebf32f5ae0125", "0x000000000000000000000000ac48c3712cc677d59566c37e6eb5eccccd207d1b"]
+  from: 12177925
+  to: 12177925
+  count: 1
+  says: "and 100 USDT before it; the two make up the whole balance"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -138,7 +170,7 @@ This Ownbit wallet pays out when two of its two owners sign with ECDSA, and anyo
 
 spendERC20 (OwnbitMultiSig.sol 130) hashes the wallet, the token, the recipient, the amount and a counter, recovers each signature (167) and transfers the tokens. The attacker signs a payment to itself and sends it from any account.
 
-Nobody administers the wallet: no owner change and no upgrade. Rated CRITICAL (exposure rubric, step 4): the one thing left to the signers is to pay the money out, and that is a fix only if the money is theirs, which nothing shows.
+Nobody administers the wallet: no owner change and no upgrade. Rated MEDIUM (exposure rubric, step 3): the money reads as the signers' own, and the wallet lets them pay it out to another one.
 
 ### Checks
 
@@ -148,13 +180,11 @@ Nobody administers the wallet: no owner change and no upgrade. Rated CRITICAL (e
 - owner() and admin() at block 26,732,540: no answer
 - Sourcify for 0xac48c3712cc677d59566c37e6eb5eccccd207d1b: verified, name OwnbitMultiSig
 - value at block 26,732,540: 0.00 ETH + 2 priced tokens = $1,226,289
-
-### Questions
-
-Is the money the signers' own, or deposits of other people? The chain does not show it. A check that shows it is the signers' own makes the card MEDIUM.
+- whose: the payer can't move funds without a signer of this wallet (checks `payer-owners`, `payer-needs-all`, `paid-in`), so the balance is read as the signers' own. The chain can't show an agent moving a client's money.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).
+- 2026-12-29: CRITICAL to MEDIUM by step 3: checks show that a signer controls the account the money came from, so `whose` is operator (the census on #6497, 2026-12-29 18:55).
