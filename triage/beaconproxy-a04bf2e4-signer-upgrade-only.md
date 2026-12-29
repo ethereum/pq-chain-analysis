@@ -208,6 +208,19 @@ checks:
   target: "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
   says: "the beacon's owner is a key with an EIP-7702 delegation, so it still sends transactions itself"
   for: [justification, action, notes]
+- id: same-code
+  call: "0x00000000000000000000000000000000000a77ac"
+  data: "0x00000000"
+  override:
+    "0x00000000000000000000000000000000000a77ac":
+      code: "0x73a04bf2e4d47cefe079f8bc79ebe075b07dba188a3f73c2bc2bb5e29bca493a21d63e9cf66cd400961e8f3f145f5260205ff3"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "this token and emn-c2bc2bb5's token 0xc2bc2bb5 have the same code hash: clones of the same proxy, so of the same beacon and code"
+  for: [notes]
+- id: eth-exits
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c5acde115344706b69efe3688769076aef01f2d6/rewards-exits/README.md"
+  says: "every place where the code sends ETH: only claimRewards pays rewards and counts them as claimed"
+  for: [what, notes]
 sources:
 - who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
   date: 2026-12-24
@@ -230,7 +243,7 @@ This token pays a holder's ETH rewards only on a voucher signed by one key writt
 
 ### Mechanism
 
-Same code as the card emn-c2bc2bb5-signer-upgrade-only; its reading of the code applies unchanged to this copy, which has its own state. Values at the block that differ from that card's: sale-balance 1091691306077874425; eth-balance 1102608219138653164; rewards-total 0x0000000000000000000000000000000000000000000000000026c8dfe50812f3; rewards-claimed 0x0000000000000000000000000000000000000000000000000000000000000000; beacon-owner-nonce 44; token-name Trump.
+Same code as the card emn-c2bc2bb5-signer-upgrade-only (check `same-code`); its reading of the code applies unchanged to this copy, which has its own state. The code sends ETH in four places: a claim, a sale, the refund of a purchase, and the launch of the trading pool; only claimRewards adds to the claimed rewards (slot 0x17). Values at the block that differ from that card's: sale-balance 1091691306077874425; eth-balance 1102608219138653164; rewards-total 0x0000000000000000000000000000000000000000000000000026c8dfe50812f3; rewards-claimed 0x0000000000000000000000000000000000000000000000000000000000000000; beacon-owner-nonce 44; token-name Trump.
 
 Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated HIGH (#6011): the ETH rewards are the holders', only the voucher pays them, and only the beacon owner's upgrade can bring in another key. Rated like emn-c2bc2bb5, which runs the same code.
 
@@ -251,3 +264,4 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-24: checked by a second reader (#5142): whose, upgradeable and the token's name filled.
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
 - 2026-12-29: who owns the beacon is now read (#6034).
+- 2026-12-29: the shared code and every way ETH leaves are now checked (#6034).

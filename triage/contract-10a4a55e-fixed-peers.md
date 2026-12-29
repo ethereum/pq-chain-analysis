@@ -239,6 +239,15 @@ checks:
   bytes: 3431
   says: "this contract's code is 3,431 bytes"
   for: [notes]
+- id: same-code
+  call: "0x00000000000000000000000000000000000a77ac"
+  data: "0x00000000"
+  override:
+    "0x00000000000000000000000000000000000a77ac":
+      code: "0x7310a4a55e4cb59f99dcfe4b15c1f127718a3fe35f3f73164fe081694ccf1963060f3d1ae34ced156294163f147310a4a55e4cb59f99dcfe4b15c1f127718a3fe35f3f73547afff8e3d9b678dbb3ae55d2994a4978859ffc3f14165f5260205ff3"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "this address, 0x164fe081 and 0x547afff8 have the same code hash, so they run the same code"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2a0b8-243a-77bf-84f6-05f764c8126d"
   date: 2026-12-23
@@ -280,3 +289,4 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-28: re-rated from INFORMATIONAL to CRITICAL and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
 - 2026-12-29: the notes' impact follows the header; the registry's answer is now a check, and a line on its use no check showed is dropped (#6034).
 - 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
+- 2026-12-29: the comparison with both twins is now a check (#6034).

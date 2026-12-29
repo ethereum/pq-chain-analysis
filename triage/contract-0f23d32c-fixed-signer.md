@@ -156,6 +156,38 @@ checks:
   absent: true
   says: "the vault never hands a call over to other code, so nobody can change what it does"
   for: [what, justification, notes]
+- id: vault-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: balanceOf(address)(uint256)
+  args: ["0xf993dba1d451716e5620a445c766d515eeecac3a"]
+  at: 26700000
+  is: 0
+  says: "the vault holds no USDT"
+  for: [notes]
+- id: vault-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0xf993dba1d451716e5620a445c766d515eeecac3a"]
+  at: 26700000
+  is: 0
+  says: "the vault holds no USDC"
+  for: [notes]
+- id: vault-dai
+  call: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  fn: balanceOf(address)(uint256)
+  args: ["0xf993dba1d451716e5620a445c766d515eeecac3a"]
+  at: 26700000
+  is: 0
+  says: "the vault holds no DAI"
+  for: [notes]
+- id: vault-weth
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: balanceOf(address)(uint256)
+  args: ["0xf993dba1d451716e5620a445c766d515eeecac3a"]
+  at: 26700000
+  is: 0
+  says: "the vault holds no WETH"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26094-2b55-72d6-9ba9-a70cb9b2cd6b"
   date: 2026-12-10
@@ -187,11 +219,11 @@ threshold from the clone's own code, so they cannot change, and it has no owner.
 threshold signatures with ECDSA.recover and requires them in validator order; there is no ERC-1271 path. Under
 EIP-8151 a validator with real code is not recovered, so once fewer than the threshold remain, nothing verifies. Amended text: any account can deliver a message through the Mailbox (Mailbox.sol line 13115), and a relayer does. The recipient loses the message, not the validator, and neither can run the validator's own code to vouch; no function replaces a validator: unfixed third-party (patterns.md PQ-17).
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 contract reaches this module, by design a token route: the vault 0xf993dba1 (unverified, read from its bytecode). Users deposit listed tokens for chain 766 and take them back on a message from there. The module stands in storage slot 2; the one function that writes it, 0x3bf23140, recovers signatures over the change and compares them with the present module's validators, else 'rotation not authorized'. The governance account 0x185490a4 can list tokens and set limits, but no function of the vault lets it name a module or move tokens. No deposit was on record at the block. Nobody can switch its one reader once the validator is gone: CRITICAL (the census on #6070 and #6118).
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 contract reaches this module, by design a token route: the vault 0xf993dba1 (unverified, read from its bytecode). Users deposit listed tokens for chain 766 and take them back on a message from there. The module stands in storage slot 2; the one function that writes it, 0x3bf23140, recovers signatures over the change and compares them with the present module's validators, else 'rotation not authorized'. The governance account 0x185490a4 can list tokens and set limits, but no function of the vault lets it name a module or move tokens. At that block the vault held no USDT, USDC, DAI or WETH. Nobody can switch its one reader once the validator is gone: CRITICAL (the census on #6070 and #6118).
 
 ### Checks
 
-- Header facts at block 26,590,000; row 477 of the post-snapshot proxy rows (#524), family `0xafbd2e31`; the six
+- Header facts at block 26,590,000; row 477 (#524), family `0xafbd2e31`; the six
   clones of that family each embed their own validator set, one card each. No validator has code at the block.
 - eth_getCode at block 26,590,000: 214 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
@@ -207,3 +239,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-24: moved back from fixed/ with unfixed third-party: the recipient of a message cannot make a validator vouch, and no direct call replaces one (#4920).
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to CRITICAL by who can switch the contracts that rely on it (the census on #6118), and moved to triage/ as a candidate, without its old reviews.
 - 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
+- 2026-12-29: checks for what the vault holds (#6034).
