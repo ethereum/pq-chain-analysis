@@ -276,6 +276,10 @@ checks:
   min: 33
   says: "that account is live: it has sent transactions"
   for: [justification, action, notes]
+- id: received
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/486a462b260f009037f976607707675d94d752ba/holdings/README.md"
+  says: "every token this module ever received, and what it held of each at the block: it never received one"
+  for: [notes]
 sources:
 - study: ecrecover-caller-census
   who: "skylenet:T-01a2a021-e907-7568-ab1b-066251840959"
@@ -319,4 +323,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
 - 2026-12-29: the notes follow the rating; the other four validators, the owner and the holdings are now read (#6034).
-- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
+- 2026-12-29: checks added: ways to change the code, who can act, no token held (#6034).

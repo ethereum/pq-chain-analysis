@@ -165,6 +165,10 @@ checks:
   absent: true
   says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
   for: [notes, evidence-2]
+- id: received
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/486a462b260f009037f976607707675d94d752ba/holdings/README.md"
+  says: "every token that the verifier, the payout contract and the escrow ever received up to the block: none"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -192,7 +196,7 @@ This contract checks signatures for the Octo bridge: its payouts need both signe
 
 ### Mechanism
 
-_verify (line 113) loops over the signatures, calls ecrecover on each, and returns False when one recovers to the zero address or to an address that is not a signer. With a threshold of 2 and two signers, it needs both. propose_rotation and cancel_rotation call the same check, and execute_rotation installs a set already proposed. V1Executor.execute pays a recipient out of the bridge's own tokens, and nothing else moves them, so they lock when the verifier refuses. V1Source.settle pays the solver who filled an order; without it the order's sender takes the deposit back after the deadline (refund_expired), so the solver loses what it paid out. Anyone may submit the signatures. Under the amended EIP-8151 a signer with real code recovers to nothing unless its code vouched in the same transaction, which the submitter can't bring about: third-party.
+_verify (line 113) loops over the signatures, calls ecrecover on each, and returns False when one recovers to the zero address or to an address that is not a signer. With a threshold of 2 and two signers, it needs both. propose_rotation and cancel_rotation call the same check, and execute_rotation installs a set already proposed. V1Executor.execute pays a recipient out of the bridge's own tokens, and nothing else moves them, so whatever it holds locks when the verifier refuses. V1Source.settle pays the solver who filled an order; without it the order's sender takes the deposit back after the deadline (refund_expired), so the solver loses what it paid out. Anyone may submit the signatures. Under the amended EIP-8151 a signer with real code recovers to nothing unless its code vouched in the same transaction, which the submitter can't bring about: third-party.
 
 ### Checks
 
@@ -202,7 +206,7 @@ _verify (line 113) loops over the signatures, calls ecrecover on each, and retur
 - owner() and admin() at block 26,720,000: no answer
 - Sourcify for 0x1f5bd7674b7486a6db574127ddfda18ff055d737: verified, name ThresholdVerifier
 - value at block 26,720,000: 0.00 ETH + 0 priced tokens = $0
-- The verifier, the payout contract and the escrow hold no ETH at the block; an address that holds nothing is filed like any other.
+- The verifier, the payout contract and the escrow hold no ETH at the block and had never received a token (check `received`), so nothing is locked yet; an address that holds nothing is filed like any other.
 - OctoRoutingAdapter 0xa1797efe61bd63c6b3f6e3f22e53ee3c7180e449 names this verifier too.
 - Three more verifiers run this code with no contract found that trusts them: 0x3d33b938e884f910e663babe668c33716f9b8323, 0xc62c691830ec42111bda68d777823b0f79255bab and 0xf754fe0644c7d3baee20c816455a6afb380ef9c3.
 - Ruled out: the users whose deposits wait in the escrow lose nothing: refund_expired needs no signature.
@@ -213,3 +217,4 @@ _verify (line 113) loops over the signatures, calls ecrecover on each, and retur
 - 2026-12-27: filed for #5740 from skylenet's lead on that task.
 - 2026-12-28: their ETH is now read; a line on use that no check showed is dropped (#6034).
 - 2026-12-29: checks added that it has no owner, no proxy and no upgrade (batch 28, #6034).
+- 2026-12-29: the three contracts are shown to hold no token at the block (#6034).
