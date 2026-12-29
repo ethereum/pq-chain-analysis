@@ -137,7 +137,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: no admin; only the signers' own 2-of-31 vote changes them, so Ripple must move the RLUSD; taken moves all of it, three controls revert with real errors; whose backed by burner checks."
+  claims: "c830e2acedf354eb424a6e483bb55049a9775f8a1b14f1e7c919538e682b6206"
 related: [multisign-a2eea193-rotate-signer-before-migrating]
 ---
 
