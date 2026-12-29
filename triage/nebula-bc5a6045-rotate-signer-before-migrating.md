@@ -207,10 +207,11 @@ updateOracles (Nebula.sol, lines 236-248) hashes the new oracle list, reads the 
 
 ### Questions
 
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
+- Who reads this oracle? It has recorded no pulse, and its rating follows its readers (#6070).
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: re-read: its consuls' quorum alone changes its oracles; the rating waits on a search for its readers.

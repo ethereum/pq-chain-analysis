@@ -2,7 +2,7 @@
 id: gldt-084b8b98-rotate-signer-before-migrating
 format: 2
 title: "GLDT claims and admin actions stop if the signer keys' accounts take real code"
-status: candidate
+status: confirmed
 severity: "INFORMATIONAL"
 justification: "Vouchers and admin calls verify against two stored signer keys; only a signed execute replaces them."
 category: "migration-notice"
@@ -97,12 +97,9 @@ The address is an EIP-1967 proxy of GLDT, a token bridged to an ICP-side burn le
 - Header facts at block 26,590,000; row 206 of the post-snapshot proxy rows (#524, task #559), family `0xde7c07de`, 1 address of the sweep run this code.
 
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #559).
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: re-read: the admin key replaces the claim key by a signed execute, so a migrating claim key is replaced by another key, and the admin key's migration costs only its own admin powers: covered, and it returns to fixed/.

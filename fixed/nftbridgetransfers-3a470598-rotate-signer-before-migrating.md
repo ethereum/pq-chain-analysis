@@ -167,6 +167,14 @@ checks:
   says: holds no NFT of the second collection
   for:
   - notes
+- id: pay-gate
+  source: '0x3a47059869d6b650086ca9081ae00e9aad9135a4'
+  file: NFTBridgeTransfers.sol
+  line: 370
+  has: isManager
+  says: setUnlockerApproval, the only release of deposited NFTs, is gated by isManager, so only a manager sends it
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -225,12 +233,9 @@ setBankVault, setGasFee, setUnlocker, setUnlockerApproval and changeManager are 
 - Ruled out: a direct path without a signature for the settings: every setter calls verifyApproval; only bridgeSend and onERC721Received need none.
 - Ruled out: an upgrade path: the contract is not a proxy and has no owner.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: back from fixed/ (#6053), re-read under the census's ruling on #6162 and the lead's rule on #6053 (8156445080): setUnlockerApproval is isManager-gated, so only the managers send the call that releases NFTs: covered.
+- 2026-12-29: census (owner merge of #6171): status back to candidate, as nobody has checked the card as it now stands.

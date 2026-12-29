@@ -2,7 +2,7 @@
 id: multisigcoldstd-35c675f5-rotate-signer-before-migrating
 format: 2
 title: Multisig managers must rotate keys before moving to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until a manager moves to real code; the other managers can then replace that key.
 category: migration-notice
@@ -177,12 +177,9 @@ ecdsa and cmp show each signature recovered and compared with the stored manager
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: an ERC-1271 path for managers with code: cmp shows the only comparison is the recovered address against the stored manager.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its managers' own signatures change the set.
+- 2026-12-28: re-read: the managers' signatures change only settings and sweeps; an operator moves funds to the hot pool by a direct call, so only the managers, whose own accounts can vouch, lose: covered, and it returns to fixed/.

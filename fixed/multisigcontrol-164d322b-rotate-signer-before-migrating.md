@@ -2,7 +2,7 @@
 id: multisigcontrol-164d322b-rotate-signer-before-migrating
 format: 2
 title: Vega validators' multisig stops counting signers that move to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless a signer moves its account to real code, and the signers can replace that key
   first.
@@ -231,12 +231,9 @@ verify_signatures (lines 178-220) splits the bundle into 65-byte signatures, rec
 - Ruled out: a fixed gas amount: ecrecover is called with Solidity's built-in, which forwards all gas (line 211).
 - Ruled out: funds at stake here: the address holds 0 ETH. Vega's asset pool trusted this multisig from block 13,572,047 and moved to 0xdd2df0e7583ff2acfed5e49df4a424129ca9b58f at block 15,345,959, which it reads at the block; an explorer survey of this multisig's events shows 14 SignerAdded and one SignerRemoved, leaving 13 signers, all of them accounts with no code at the block. No contract that still relies on it was found, so no withdrawal bundle a user holds is checked here: not a rechecked signature.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: re-read: Vega's asset pool moved to another multisig at block 15,345,959 and nothing found relies on this one, so only its own signers lose: covered, and it returns to fixed/.
