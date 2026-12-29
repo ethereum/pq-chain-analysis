@@ -33,6 +33,7 @@ checks:
   has: 600954604080516020601f87018190048102820181019092528581529293506001600160a01b03909116916109059184
   says: signed function 1 loads the key from storage slot 9 before it recovers the signature
   for:
+  - action
   - evidence-1
   - what
 - id: cmp1
@@ -40,6 +41,7 @@ checks:
   has: 5b6001600160a01b03161461092b5760405162461bcd60e51b8152600401610474
   says: signed function 1 reverts unless the recovered address equals that key
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -48,6 +50,7 @@ checks:
   has: 600954604080516020601f88018190048102820181019092528681529293506001600160a01b0390911691610b119184
   says: signed function 2 loads the key from storage slot 9 before it recovers the signature
   for:
+  - action
   - evidence-1
   - what
 - id: cmp2
@@ -55,6 +58,7 @@ checks:
   has: 5b6001600160a01b031614610b375760405162461bcd60e51b8152600401610474
   says: signed function 2 reverts unless the recovered address equals that key
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -63,6 +67,7 @@ checks:
   has: 600954604080516020601f87018190048102820181019092528581529293506001600160a01b039091169161107d9184
   says: signed function 3 loads the key from storage slot 9 before it recovers the signature
   for:
+  - action
   - evidence-1
   - what
 - id: cmp3
@@ -70,6 +75,7 @@ checks:
   has: 5b6001600160a01b0316146110a35760405162461bcd60e51b8152600401610474
   says: signed function 3 reverts unless the recovered address equals that key
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -78,6 +84,7 @@ checks:
   has: 600954604080516020601f88018190048102820181019092528681529293506001600160a01b03909116916112cb9184
   says: signed function 4 loads the key from storage slot 9 before it recovers the signature
   for:
+  - action
   - evidence-1
   - what
 - id: cmp4
@@ -85,6 +92,7 @@ checks:
   has: 5b6001600160a01b0316146112f15760405162461bcd60e51b8152600401610474
   says: signed function 4 reverts unless the recovered address equals that key
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -106,6 +114,7 @@ checks:
   is: '0x33fa981ca6300273349b3447f2ef729548ddd320'
   says: storage slot 9 holds the key 0x33fa…d320
   for:
+  - action
   - evidence-1
   - what
 - id: signer-empty
@@ -235,3 +244,4 @@ Unverified code; read from a disassembly and a heimdall decompile of the runtime
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: re-rated from INFORMATIONAL to CRITICAL: decompiled; users' LP tokens come back only on the signature.
+- 2026-12-29: the action now names the checks that back it (#6034).

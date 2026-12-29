@@ -92,6 +92,7 @@ checks:
   is: '0x0000000000000000000000008223a6271d1e0bda019ee55d545d7b86eff1f573'
   says: the proxy's admin is the ProxyAdmin 0x8223a627
   for:
+  - evidence-3
   - action
   - justification
   - what
@@ -101,6 +102,7 @@ checks:
   is: '0x6906f3a09bcc1b7cd3b0c8626724299618df4472'
   says: the ProxyAdmin's owner is 0x6906f3a0
   for:
+  - evidence-3
   - action
   - justification
 - id: safethr
@@ -109,6 +111,7 @@ checks:
   is: 2
   says: that owner is a 2-of-3 Safe, which can upgrade the adapter
   for:
+  - evidence-3
   - action
   - justification
 - id: n0
@@ -246,7 +249,7 @@ checks:
   fn: "getOwners()(address[])"
   is: ["0xded99b7f82a3ddada95bc102f7d172e74d24a981", "0xecad2ed2847e2b5474e95a74e84d9532f7cf66b1", "0x52acd229e2550518400d3af420b80cfa843a5e6d"]
   says: "the Safe's three owners"
-  for: [action, justification, notes]
+  for: [evidence-3, action, justification, notes]
 - id: safe-owner-1
   code: "0xded99b7f82a3ddada95bc102f7d172e74d24a981"
   is: "empty"
@@ -320,3 +323,4 @@ updateDataFeedsValuesPartial parses data packages from calldata; SignatureLib.re
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH: its readers were found, among them live Morpho markets.
 - 2026-12-28: the Safe's owners were read (#6034).
+- 2026-12-29: the third Evidence line now names the checks that back it (#6034).
