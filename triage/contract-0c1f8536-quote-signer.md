@@ -2,7 +2,7 @@
 id: contract-0c1f8536-quote-signer
 format: 2
 title: "One forged key signs away a market maker's trading wallet"
-status: confirmed
+status: candidate
 severity: LOW
 justification: "One forged key empties the wallet through signed orders; its admin can remove this validator with one setting."
 category: quantum-exposure
