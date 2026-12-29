@@ -2,7 +2,7 @@
 id: wfraxtokenoftupgradeable-04acaf8d-dvn-mint
 format: 2
 title: "Wrapped Frax can be minted on forgeable LayerZero verifier signatures"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged signatures of its five ECDSA verifiers mint WFRAX; the owner can switch verifiers by a setting."
 category: quantum-exposure
@@ -180,7 +180,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mint on delivery is capped only by an unlimited Fraxtal inbound limit; the ULN config needs 5 required DVNs and no optional ones; a 3-of-5 Safe can switch them: MEDIUM, nothing to switch to."
+  claims: "8a2ba62f5a2cfef5620816601cbe0652764590646033b6b8b8eea1428fcbf048"
 related: []
 ---
 
