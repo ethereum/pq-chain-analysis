@@ -2,7 +2,7 @@
 id: primaryprodexample-f8325847-fixed-signer
 format: 2
 title: RedStone example reader fails if a fixed signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Once one of its five signers has real code, reads fail and readers can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -28,6 +28,10 @@ action: Keep the five primary-prod signer keys in accounts without real code, or
   a new list.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: ecrecover
   source: '0xf8325847c7c80e51449d3a7b4a83d3ddeca05abf'
   file: '@redstone-finance/evm-connector/contracts/libs/SignatureLib.sol'
@@ -157,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "af6a5f938d666b5677c1c22ceb081cd992cb0d82f5698f5726a3b3ab560ed921"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block; the readers record answers the closed question, and the signed path stays as the card says."
+  claims: "70532dcc543eccf8a979602787136d6324851de6419695ced64ab6a5767613fa"
 related: []
 ---
 
@@ -177,17 +187,16 @@ getLatestPrice and getLatestPricesForManyAssets call the RedStone connector, whi
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for signers with code: the connector recovers with ecrecover only (SignatureLib line 27).
 - Ruled out: a setter for the signer list or threshold: both are constant returns in code; the tool found no proxy and no upgrade path.
 - Ruled out: a signer already with code: all five signer addresses have empty code at the block.
-
-### Questions
-
-- Whether anyone reads prices from this address: it holds nothing, nobody has sent it a transaction, and its functions are views, so off-chain or in-transaction reads by other contracts cannot be listed here.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: the question about its readers is answered by that search and closed (#6131).

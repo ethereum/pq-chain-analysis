@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0x554833698ae0fb22ecc90b01222903fd62ca4b47'
   name: DVN
-  project: layerzero
+  project: mantle
   code: verified
   code_url: https://etherscan.io/address/0x554833698ae0fb22ecc90b01222903fd62ca4b47#code
   copies: 68
@@ -164,6 +164,10 @@ checks:
   is: "0x849738999ba1f3d995d28bdb35efa2e47b4c8203"
   says: "the account that controls the settings of the COOK adapter"
   for: [justification, notes]
+- id: operator
+  ref: "https://github.com/mantlenetworkio/mantle-token-contracts/blob/7f9426121bd4edd94a87ac53b55ec4681fc0bb1d/scripts/foundry/oft.config.mainnet.toml#L73"
+  says: "Mantle's own repository names this verifier as Mantle's"
+  for: [project]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -196,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the applications that require it hold $5,215,525, read at the block, and a delivered message pays out. The settings and the switch by the owner re-ran at block 26,700,000."
   claims: "a3078e32b97717a52f8d9bfd5e05306a757d89a4324f16571e9bcc1a1bb36b27"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the team, its check and History differ from main: Mantle's token repository (oft.config.mainnet.toml:73, pinned) pairs 0x5548..4b47 with the name mantle; every check passes at the block"
+  claims: "b4dcad54f84ff008a93f4e04f103f5d6558f9357ebecbbeabd1adc1d1b7dc92e"
 related: []
 ---
 
@@ -233,3 +243,4 @@ Rated MEDIUM (exposure rubric, step 3; #5229): Mantle's account and the owner of
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: corrected for issue #5278: value from $0 held to what the applications that require it can release, with the verifiers forged with it. Rating unchanged.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code.

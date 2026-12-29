@@ -30,6 +30,10 @@ action: Upgrade the adapter to replace any of the five signer keys whose holder 
   before it does.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: feedid
   call: '0x9cf19d284862a66378c304acacb0e857ebc3f856'
   fn: getDataFeedId()(bytes32)
@@ -285,6 +289,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: four of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
   claims: "d0894e1f2b134452670ff03a874af95666b6bda3f8692f6920426f7a957c2846"
+- who: "CPerezz:census-01a28342-StampF, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Named search (calls, code, storage writes) found no reader and the feed never stored a price; admin upgrade by a 2-of-3 Safe; checks ok; claims hold as a candidate"
+  claims: "dc04ccb3f60bca5fd9859909be7c173b42cd53e8556f1df7e952a7b1e27e16c7"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The pinned readers record says none found, and the feed has never stored a price (round 0, reverts), so nothing relies on it and a halt locks no funds; INFORMATIONAL holds."
+  claims: "96760504fcc543f0086630fba602053184d989dbc7866fc2e6a5945997c7840a"
 related: []
 ---
 
@@ -306,20 +322,17 @@ updateDataFeedsValues (RedstoneAdapterBase, lines 93-105) first requires msg.sen
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for signers with code: getAuthorisedSignerIndex compares the recovered address with constants and reverts otherwise (PrimaryProd lines 12-23).
 - Ruled out: a key already unusable: the five signer addresses hold no code at the block.
-- Ruled out: a fixed gas amount for the recovery: SignatureLib uses Solidity's ecrecover, which forwards all gas (line 25); no transaction of this feed was replayed, so a sender gas-limit effect is not measured.
 - Ruled out: a closed path: the feed was initialized (slot 0 is 1) but never updated (round 0); its main updater 0x8172…93ac is an account with 1,428 transactions at the block, and the admin can upgrade, so updates can start at any time.
 - Ruled out: an unused implementation: this address is the proxy users read, not the implementation 0x7676…7b11.
 - Ruled out: the five updater addresses are checked against msg.sender, not recovered from a signature, so they are outside this notice.
-
-### Questions
-
-- Which contracts read this feed: no check here shows a consumer, so whose service depends on it is not established.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

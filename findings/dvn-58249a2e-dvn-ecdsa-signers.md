@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0x58249a2ec05c1978bf21df1f5ec1847e42455cf4'
   name: DVN
-  project: layerzero
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x58249a2ec05c1978bf21df1f5ec1847e42455cf4#code
   copies: 34
@@ -255,6 +255,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three checks show eleven distinct delegates able to change the verifier settings of eleven applications that require this verifier, each accepting a simulated message that mints or pays out tokens."
   claims: "7f896f7b9493e2579fd07cb3a30a2df514c2be83b93a5190abebe914a5396011"
+- who: "skylenet:T-01a2c0a8-65f7-7314-8d57-15d26b84741b, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team is empty and History says who runs it is not named; only contract.project and History differ from main, and every check passed."
+  claims: "74b62ee113308deb825cf0626f462f2370c70300ee1a32707dcae10d021d3759"
 related: []
 ---
 
@@ -294,3 +300,4 @@ It is also one of two optional verifiers, one of them needed, for the adapters o
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: corrected for issue #5278: value from $0 held to what the applications that require it can release, with the verifiers forged with it. Rating unchanged.
 - 2026-12-25: #5330: MEDIUM to HIGH: more than ten independent owners make the fix (#5341, the owner, 2026-12-25).
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.

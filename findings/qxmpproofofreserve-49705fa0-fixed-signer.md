@@ -31,6 +31,10 @@ action: Keep signer 0x0C39…d7eb free of real code while proofs are needed, or 
   oracle signer can be replaced.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: recover
   source: '0x49705fa01a7952dd1b7c2ddfe432c650520c74f9'
   file: '@redstone-finance/evm-connector/contracts/libs/SignatureLib.sol'
@@ -258,6 +262,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the owner and readers need the key's signature and lose each new proof; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "b6ed5523c61ac890588829d19b85e399eea929b7991988310714e098f0e4365e"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owner-submitted proofs, one constant demo signer; the only holder of its address, registry 0x9df7f7ba, has never called it. whose (operator) has checks, name and code match the tool; nothing locks."
+  claims: "d138e1d180852c6e4db9d1dea10baa905a88a01c5259fcb2ff60179747268493"
 related: []
 ---
 
@@ -278,6 +288,7 @@ submitProof (QXMPProofOfReserve, lines 55-72) is onlyOwner. It calls getOracleNu
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): 0x9df7f7ba stores the address; it has never called it. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for the signer: getAuthorisedSignerIndex compares the recovered address with the constant only (MainDemoConsumerBase lines 16-28).
 - Ruled out: a fixed gas amount for the recovery: the runtime code has one STATICCALL preceded by GAS (forwards all gas) and no PUSH2 0x0bb8; Solidity's ecrecover is used, so this is not a fixed-gas-recovery case and no such row for this address was found in the queue.
@@ -290,3 +301,4 @@ submitProof (QXMPProofOfReserve, lines 55-72) is onlyOwner. It calls getOracleNu
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

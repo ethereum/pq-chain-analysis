@@ -34,6 +34,10 @@ unfixed: third-party
 action: 'Have Pyth list a replacement signing key in its verifier before its current key takes real code.'
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: ecrecover
   source: '0x1e6af43d1f3ad8a38a9efc06021f48058df60616'
   file: src/propamm/libraries/PythProCheck.sol
@@ -157,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers lose the prints of a key with real code; another key enters Pyth's verifier only by a message with Wormhole guardian signatures, which the call check shows"
   claims: "88f1da017de32a79299ebf2e8475027e6870290debea813acb0d5ec63c537877"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks and facts pass; the record found no readers and the source holds nothing, so INFORMATIONAL holds. Pyth's verifier lists the pin and its live owner can list another key."
+  claims: "73ad493636ea1d341a3daf2e37b1652dab17cb296fc3a73368773d4df2d5506b"
 related: [pythlazer-acea761c-wormhole-receiver]
 ---
 
@@ -176,6 +186,7 @@ PythProCheck.check recovers the print's signer with the ecrecover precompile (14
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,590,000; it holds nothing.
 - Ruled out: an ERC-1271 path for a signer with code: the check calls the ecrecover precompile only.
 - Ruled out: a fixed-signer card: the pin is fixed, but any key Pyth's verifier lists also passes, so Pyth can replace its key there.
@@ -187,3 +198,4 @@ PythProCheck.check recovers the print's signer with the ecrecover precompile (14
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000 and judged from verified source.
 - 2026-12-10: checked by skylenet:T-01a261d8 (Claude), task #1427: comparison of the recovered signer re-read, facts re-run at the block; confirmed.
 - 2026-12-24: #4903: moved back from fixed/ with unfixed third-party: another key is listed only by a message signed by the Wormhole guardians, which is no direct replacement (the lead on #4989).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

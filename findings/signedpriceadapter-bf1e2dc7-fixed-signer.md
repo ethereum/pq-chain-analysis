@@ -35,6 +35,10 @@ unfixed: third-party
 action: Keep the signer's account free of real code, or deploy a replacement with a new signer first.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: recover
   source: '0xbf1e2dc7a70e9df68273bae163c09cc2abb6e6ad'
   file: src/adapters/SignedPriceAdapter.sol
@@ -148,6 +152,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signer immutable, no setter. With a test key in the code a post passes; with the real code it reverts. The last price posted here is dated 2026-12-04. Anyone can send a post; readers lose the price and cannot make the key vouch."
   claims: "dbcefbbe2df4cd665a0bd159130c50acec6a0c76565b8f47a351b8b46002f099"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Same code as 3e4b3baf: signer fixed at deployment, no setter; readers record names its search and vault readers whose sweep needs no price; header facts match; every part has a check."
+  claims: "f78982bf67bdcf51743badd60560b8dbe5205ceed9effa7d5340b7a1bdabcd1c"
 related:
 - signedpriceadapter-ecedc5e0-fixed-signer
 ---
@@ -170,6 +180,7 @@ The same verified SignedPriceAdapter as the card signedpriceadapter-ecedc5e0-fix
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): vault factories and price adapters of the time-limited trading vaults (MultiVault, MultiVaultTV); a vault pays out by sweep once its term ends, without this price. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - eth_getCode at block 26,690,000: 1,920 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -183,3 +194,4 @@ The same verified SignedPriceAdapter as the card signedpriceadapter-ecedc5e0-fix
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of signedpriceadapter-ecedc5e0-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: confirmed by a second reader (#5109), who read the code and the signer, and posted a price with a test key in the code at the block.
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

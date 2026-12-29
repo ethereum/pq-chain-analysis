@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Replace any owner key with addOwner and removeOwner before that account takes real code; a 7702 delegation
   keeps working.
 evidence_level: source
@@ -215,12 +216,9 @@ This address is a 45-byte EIP-1167 clone of the MultisigIssuer implementation (c
 - Ruled out: a repair path that needs no signatures: none - only the signed addOwner and removeOwner write the owner mapping, the clone's target is fixed in its 45 bytes, and the implementation has no upgrade function (add-owner, remove-owner, clone, clone-target).
 - Ruled out: a copy nobody uses: a positive burn allowance, which only a signed mint raises, shows the signed path has run (mints-ran).
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its managers' own signatures change the set.
+- 2026-12-28: re-read under the lead's rule on #6053 (8156445080): users send mint, burn and managedTransfer with the owners' signatures themselves: unfixed third-party; nothing locks, so INFORMATIONAL.

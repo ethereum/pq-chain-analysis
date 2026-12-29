@@ -1,10 +1,10 @@
 ---
 id: contract-561426b8-rotate-signer-before-migrating
 format: 2
-title: Two-of-three signer set stops working if two signers take code
+title: "A vault can't pay out once two of its three signers' accounts have real code"
 status: candidate
-severity: INFORMATIONAL
-justification: Two of three stored plain-key signers are needed for the ecrecover path; if two take real code it stops recovering.
+severity: CRITICAL
+justification: Payouts and new signers both need two of three signers; nobody else can pay, replace them or upgrade.
 category: migration-notice
 pattern: PQ-17
 study:
@@ -20,164 +20,310 @@ contract:
   proxy_of:
   copies: 1
   family:
-  upgradeable: "no"
+  upgradeable: 'no'
   admin: "0xc4e5bb484f97a99169732931fcc0b5ab503a798d"
 value:
   usd: 0
-  whose:
   basis: held
 activity:
   txs_90d:
   last:
-impact: liveness
-action:
+impact: funds-locked
+unfixed: third-party
+action: "Have the signers sign in new keys before a second signer's account takes real code."
 evidence_level: bytecode
 checks:
-- id: ecrecover
-  bytecode: "0x561426b8205730f00597bfde802adc549b4b16fc"
-  has: 60019060a0016020604051602081039080840390855afa
-  says: the code calls the ecrecover precompile in the OZ try-recover layout
-  for: [what, evidence-1]
-- id: no-1271
-  bytecode: "0x561426b8205730f00597bfde802adc549b4b16fc"
-  has: 1626ba7e
-  absent: true
-  says: the ERC-1271 isValidSignature selector is nowhere in the code, so a signer with code is never asked
-  for: [what, evidence-1]
-- id: signer-list
+- id: signers
   call: "0x561426b8205730f00597bfde802adc549b4b16fc"
-  data: "0xd24df893"
-  is: "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000030000000000000000000000002d9adbe827b8501dfb71e1b740f443cf38337b830000000000000000000000005b1ea69c8d8e909d6bed3e2363cae89614c1f78f0000000000000000000000008972724215d38e6b8bd3b82b4737221f9945af34"
-  says: the stored signer list holds three addresses at the block
-  for: [what, evidence-2]
+  fn: signerList()(address[])
+  is:
+  - "0x2d9adbe827b8501dfb71e1b740f443cf38337b83"
+  - "0x5b1ea69c8d8e909d6bed3e2363cae89614c1f78f"
+  - "0x8972724215d38e6b8bd3b82b4737221f9945af34"
+  says: three signer addresses are stored
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
 - id: threshold
   call: "0x561426b8205730f00597bfde802adc549b4b16fc"
   fn: threshold()(uint256)
-  is: "0x0000000000000000000000000000000000000000000000000000000000000002"
-  says: the threshold reads 2
-  for: [what, evidence-2, justification]
-- id: signer-1-plain
+  is: 2
+  says: two of them must sign
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: signer-1
   code: "0x2d9adbe827b8501dfb71e1b740f443cf38337b83"
   is: empty
-  says: the first signer's account has no code at the block
-  for: [what, evidence-2, justification]
-- id: signer-2-plain
+  says: signer 1 is an account without code
+  for:
+  - evidence-1
+  - notes
+- id: signer-2
   code: "0x5b1ea69c8d8e909d6bed3e2363cae89614c1f78f"
   is: empty
-  says: the second signer's account has no code at the block
-  for: [what, evidence-2, justification]
-- id: signer-3-plain
+  says: signer 2 is an account without code
+  for:
+  - evidence-1
+  - notes
+- id: signer-3
   code: "0x8972724215d38e6b8bd3b82b4737221f9945af34"
   is: empty
-  says: the third signer's account has no code at the block
-  for: [what, evidence-2, justification]
-- id: paused
+  says: signer 3 is an account without code
+  for:
+  - evidence-1
+  - notes
+- id: ecrecover
+  bytecode: "0x561426b8205730f00597bfde802adc549b4b16fc"
+  has: 60019060a0016020604051602081039080840390855afa
+  says: the code calls the ecrecover precompile on a 65-byte signature
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: no-1271
+  selector: "0x561426b8205730f00597bfde802adc549b4b16fc"
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: "the code never asks a signer's account for an ERC-1271 answer"
+  for:
+  - what
+  - notes
+- id: pay-unsigned
   call: "0x561426b8205730f00597bfde802adc549b4b16fc"
-  fn: paused()(bool)
-  is: false
-  says: the pause flag is off at the block
-  for: [what]
-- id: usdc-balance
-  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
-  fn: balanceOf(address)(uint256)
-  args: ["0x561426b8205730f00597bfde802adc549b4b16fc"]
-  is: "0"
-  says: the contract holds no USDC at the block
-  for: [what]
-- id: setpaused-stranger
+  data: "0x07a1d61d1111111111111111111111111111111111111111111111111111111111111111000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "0x66cadbb4"
+  says: the payout is refused without signatures
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: pay-anyone
   call: "0x561426b8205730f00597bfde802adc549b4b16fc"
-  data: "0x16c38b3c0000000000000000000000000000000000000000000000000000000000000001"
-  from: "0x00000000000000000000000000000000000dead1"
-  reverts_with: "0xef6d0f02"
-  says: setPaused(true) from an arbitrary account reverts
-  for: [what, evidence-3]
-- id: setpaused-guardian
-  call: "0x561426b8205730f00597bfde802adc549b4b16fc"
-  data: "0x16c38b3c0000000000000000000000000000000000000000000000000000000000000001"
-  from: "0xc4e5bb484f97a99169732931fcc0b5ab503a798d"
+  data: "0x07a1d61d1111111111111111111111111111111111111111111111111111111111111111000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x561426b8205730f00597bfde802adc549b4b16fc":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000000": "0x0000000000000000000000000000000000000000000000000000000000000000"
   is: "0x"
-  says: the same call from the guardian address succeeds
-  for: [what, evidence-3]
-- id: sweep-unlisted
+  says: "with the threshold set to zero, the same stranger's payout (of 0 USDC) goes through: signatures are its only gate"
+  for:
+  - what
+  - evidence-2
+  - justification
+  - notes
+- id: pay-guardian
   call: "0x561426b8205730f00597bfde802adc549b4b16fc"
-  data: "0x4aef40701111111111111111111111111111111111111111111111111111111111111111000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
-  from: "0x00000000000000000000000000000000000dead1"
-  reverts_with: "0x665c1c57"
-  says: sweep(id, WETH) from an arbitrary account reverts for a token that is not listed
-  for: [what, evidence-3]
-- id: sweep-base
-  call: "0xabababababababababababababababababababab"
-  data: "0xdeadbeef"
-  from: "0x00000000000000000000000000000000000dead1"
-  override:
-    "0xabababababababababababababababababababab":
-      code: "0x7f70a08231000000000000000000000000000000000000000000000000000000006000527f000000000000000000000000561426b8205730f00597bfde802adc549b4b16fc60045260205f60245f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485afa507f5c975abb00000000000000000000000000000000000000000000000000000000604052602060206004604073561426b8205730f00597bfde802adc549b4b16fc5afa5060405ff3"
-    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48":
-      stateDiff:
-        "0x126260e8d858e029b0ac3868dc05643e4d65aae49c2232634ac55ecfd804cde9": "0x000000000000000000000000000000000000000000000000000000003b9aca00"
-  is: "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
-  says: with 1e9 USDC placed at the deposit address of id 0x11..11 on a stubbed fork, the contract's USDC balance and pause flag read 0 and 0
-  for: [what, evidence-3]
-- id: sweep-open
-  call: "0xabababababababababababababababababababab"
-  data: "0xdeadbeef"
-  from: "0x00000000000000000000000000000000000dead1"
-  override:
-    "0xabababababababababababababababababababab":
-      code: "0x7f4aef4070000000000000000000000000000000000000000000000000000000006000527f11111111111111111111111111111111111111111111111111111111111111116004527f000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb486024525f5f60445f5f73561426b8205730f00597bfde802adc549b4b16fc5af1507f70a08231000000000000000000000000000000000000000000000000000000006000527f000000000000000000000000561426b8205730f00597bfde802adc549b4b16fc60045260205f60245f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485afa507f5c975abb00000000000000000000000000000000000000000000000000000000604052602060206004604073561426b8205730f00597bfde802adc549b4b16fc5afa5060405ff3"
-    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48":
-      stateDiff:
-        "0x126260e8d858e029b0ac3868dc05643e4d65aae49c2232634ac55ecfd804cde9": "0x000000000000000000000000000000000000000000000000000000003b9aca00"
-  is: "0x000000000000000000000000000000000000000000000000000000003b9aca000000000000000000000000000000000000000000000000000000000000000000"
-  says: "same setup, but the stub calls sweep(id, USDC) first; the 1e9 USDC is now in the contract; the stub is no signer"
-  for: [what, evidence-3]
-- id: guardian-setpaused-keeps-funds
-  call: "0xc4e5bb484f97a99169732931fcc0b5ab503a798d"
-  data: "0xdeadbeef"
-  from: "0x00000000000000000000000000000000000dead1"
-  override:
-    "0xc4e5bb484f97a99169732931fcc0b5ab503a798d":
-      code: "0x7f16c38b3c000000000000000000000000000000000000000000000000000000006000527f00000000000000000000000000000000000000000000000000000000000000016004525f5f60245f5f73561426b8205730f00597bfde802adc549b4b16fc5af1507f70a08231000000000000000000000000000000000000000000000000000000006000527f000000000000000000000000561426b8205730f00597bfde802adc549b4b16fc60045260205f60245f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485afa507f5c975abb00000000000000000000000000000000000000000000000000000000604052602060206004604073561426b8205730f00597bfde802adc549b4b16fc5afa5060405ff3"
-    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48":
-      stateDiff:
-        "0xb4ab479f3fc3d474920f8d97df4b67b68f0d3a5f4a823b78ad1a16e91573b3fe": "0x000000000000000000000000000000000000000000000000000000003b9aca00"
-  is: "0x000000000000000000000000000000000000000000000000000000003b9aca000000000000000000000000000000000000000000000000000000000000000001"
-  says: with 1e9 USDC placed in the contract, the guardian's setPaused(true) leaves it there and sets the pause flag to 1
-  for: [what, evidence-3]
-- id: epoch
+  data: "0x07a1d61d1111111111111111111111111111111111111111111111111111111111111111000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xc4e5bb484f97a99169732931fcc0b5ab503a798d"
+  reverts_with: "0x66cadbb4"
+  says: the guardian is refused the same payout
+  for:
+  - justification
+  - notes
+- id: new-signers-unsigned
   call: "0x561426b8205730f00597bfde802adc549b4b16fc"
-  fn: epoch()(uint256)
-  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
-  says: epoch() reads 0 at the block
-  for: [notes]
-- id: start-epoch
+  data: "0xcab8004400000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d10000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "0x66cadbb4"
+  says: a new signer list is refused without signatures
+  for:
+  - what
+  - evidence-3
+  - justification
+  - action
+  - notes
+- id: new-signers-anyone
   call: "0x561426b8205730f00597bfde802adc549b4b16fc"
-  data: "0xa2c8b177"
-  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
-  says: startEpoch() reads 0; its value is a constant in the code and no storage slot holds it
-  for: [notes]
+  data: "0xcab8004400000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d10000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x561426b8205730f00597bfde802adc549b4b16fc":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000000": "0x0000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x"
+  says: "with the stored threshold set to zero the same new list is accepted: the same signatures are its only gate"
+  for:
+  - what
+  - evidence-3
+  - justification
+  - action
+  - notes
+- id: new-signers-guardian
+  call: "0x561426b8205730f00597bfde802adc549b4b16fc"
+  data: "0xcab8004400000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d10000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xc4e5bb484f97a99169732931fcc0b5ab503a798d"
+  reverts_with: "0x66cadbb4"
+  says: the guardian cannot store a new signer list
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
 - id: guardian
   call: "0x561426b8205730f00597bfde802adc549b4b16fc"
   fn: guardian()(address)
   is: "0xc4e5bb484f97a99169732931fcc0b5ab503a798d"
-  says: the guardian address at the block
-  for: [notes, admin]
-- id: factory-vault
-  call: "0x73ee63b459dce9f2ac516f30af520a894c3f3e7f"
-  fn: vault()(address)
-  is: "0x561426b8205730f00597bfde802adc549b4b16fc"
-  says: the deposit-address factory that sweep calls reports this contract as its vault()
-  for: [notes]
+  says: the guardian
+  for:
+  - admin
+  - evidence-3
+  - notes
+- id: guardian-pause
+  call: "0x561426b8205730f00597bfde802adc549b4b16fc"
+  data: "0x16c38b3c0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0xc4e5bb484f97a99169732931fcc0b5ab503a798d"
+  is: "0x"
+  says: the guardian can pause the vault
+  for:
+  - admin
+  - notes
+- id: no-upgrade
+  selector: "0x561426b8205730f00597bfde802adc549b4b16fc"
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: the code has no upgrade function
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+  - upgradeable
+- id: no-impl
+  storage: "0x561426b8205730f00597bfde802adc549b4b16fc"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the EIP-1967 implementation slot is empty
+  for:
+  - what
+  - justification
+  - evidence-3
+  - notes
+  - upgradeable
+- id: no-proxy-admin
+  storage: "0x561426b8205730f00597bfde802adc549b4b16fc"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the EIP-1967 admin slot is empty
+  for:
+  - what
+  - justification
+  - evidence-3
+  - notes
+  - upgradeable
+- id: no-beacon
+  storage: "0x561426b8205730f00597bfde802adc549b4b16fc"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the EIP-1967 beacon slot is empty
+  for:
+  - what
+  - justification
+  - evidence-3
+  - notes
+  - upgradeable
+- id: deposit
+  selector: "0x561426b8205730f00597bfde802adc549b4b16fc"
+  fn: deposit(bytes32,address,uint256)
+  says: users of the vault pay in with deposit
+  for:
+  - what
+  - notes
+- id: payout-usdc
+  tx: "0xa566a68d1f30e10f4ae489f7e586ff7e9e02ba690cb12e162259dd58da19fccd"
+  to: "0x561426b8205730f00597bfde802adc549b4b16fc"
+  ok: true
+  says: a real payout of USDC by this function
+  for:
+  - evidence-2
+  - notes
+- id: payout-eth
+  tx: "0xb11b741b2d9ac5232a984f9da656daba112207a0fe403945d51808a680190a1b"
+  to: "0x561426b8205730f00597bfde802adc549b4b16fc"
+  ok: true
+  says: a real payout of ETH by this function
+  for:
+  - evidence-2
+  - notes
+- id: holds-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args:
+  - "0x561426b8205730f00597bfde802adc549b4b16fc"
+  is: 0
+  says: the vault holds no ETH at the block
+  for:
+  - notes
+- id: takes-usdc
+  call: "0x561426b8205730f00597bfde802adc549b4b16fc"
+  fn: assets(uint256)(address)
+  args:
+  - 0
+  is: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  says: the vault takes USDC
+  for:
+  - notes
+- id: holds-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args:
+  - "0x561426b8205730f00597bfde802adc549b4b16fc"
+  is: 0
+  says: the vault holds no USDC at the block
+  for:
+  - notes
+- id: search
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/3e9e028b2cb8cdba61113c12516bfff7bc43a8e4/self-replacing-signers/README.md
+  says: every function of the vault, whether it needs signatures, and whether it calls out
+  for:
+  - what
+  - justification
+  - evidence-3
+  - notes
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecrecover returns nothing for an account with real code unless that account's own code vouched earlier in the transaction"
+  for:
+  - what
+  - justification
+  - notes
 - id: sweep
   ref: https://github.com/ethereum/pq-chain-analysis/blob/c195e945cb142b34eb671c9b87dadddad77c5ff3/review/sweeps/post-snapshot-rows.tsv#L457
   says: the post-snapshot bytecode sweep found this account comparing an ecrecover result with a stored address
-  for: [notes]
-- id: eip
-  ref: https://github.com/ethereum/EIPs/blob/8194528a2ee9a4893a398a5871c470ab0ac3b09a/EIPS/eip-8151.md
-  says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
-  for: [what, justification]
+  for:
+  - notes
+- id: deposit-callers
+  call: "0x561426b8205730f00597bfde802adc549b4b16fc"
+  data: "0xd954863c1111111111111111111111111111111111111111111111111111111111111111000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000f4240"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48":
+      stateDiff:
+        "0x11b6c2eeb49048ea3cd677b646500a4934ed6cd639a4a8c47372674fed5ab3fb": "0x00000000000000000000000000000000000000000000000000000000000f4240"
+        "0x12eca7a92f5119d604265d735d31425772388e9278f8447b1d0dcf28ce2e6db1": "0x00000000000000000000000000000000000000000000000000000000000f4240"
+  is: "0x"
+  says: a stranger given 1 USDC, who allows the vault to take it, can deposit it
+  for:
+  - what
+  - notes
+- id: deposit-needs-callers
+  call: "0x561426b8205730f00597bfde802adc549b4b16fc"
+  data: "0xd954863c1111111111111111111111111111111111111111111111111111111111111111000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000f4240"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "0xa5fa8d2b0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008408c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002845524332303a207472616e7366657220616d6f756e74206578636565647320616c6c6f77616e636500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: "without the caller's own balance and allowance the same deposit fails: the tokens are the caller's"
+  for:
+  - what
+  - notes
 sources:
-- who: "skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)"
+- who: skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)
   date: 2026-12-10
   by: ai-assisted
   verdict: reported
@@ -187,28 +333,30 @@ related: []
 
 ## What happens
 
-The contract checks signatures with ecrecover against three stored signers, two needed, all plain keys now; if two take code it stops recovering. Anyone may call sweep; on a fork it moved USDC from a deposit address into the contract. A stranger's setPaused reverts, the guardian's succeeds.
+This vault takes deposits and pays out only on ECDSA signatures of two of its three signers; anyone can send the payout. If two signers' accounts take real code, payouts stop. Only the same signatures can replace a signer, and nothing upgrades the code, so what it holds then is locked.
 
 ## Evidence
 
-- The [code](https://etherscan.io/address/0x561426b8205730f00597bfde802adc549b4b16fc#code) calls the ecrecover precompile and holds no ERC-1271 isValidSignature selector.
-- `signerList()` reads three accounts without code and `threshold()` reads 2 at block 26,590,000 ([the account](https://etherscan.io/address/0x561426b8205730f00597bfde802adc549b4b16fc)).
-- `setPaused(true)` from an arbitrary account reverts; `sweep(id, USDC)` from an arbitrary account moved USDC into the contract on a fork ([the account](https://etherscan.io/address/0x561426b8205730f00597bfde802adc549b4b16fc#writeContract)).
+- The vault names [three signers](https://etherscan.io/address/0x561426b8205730f00597bfde802adc549b4b16fc#readContract), all accounts without code, and needs two of them.
+- [Its code](https://etherscan.io/address/0x561426b8205730f00597bfde802adc549b4b16fc#code) refuses a [payout](https://etherscan.io/tx/0xa566a68d1f30e10f4ae489f7e586ff7e9e02ba690cb12e162259dd58da19fccd) without signatures and checks nothing about who sends it.
+- A new signer list needs the same signatures, the [guardian](https://etherscan.io/address/0xc4e5bb484f97a99169732931fcc0b5ab503a798d) can't store one, and the code has no upgrade.
 
 ## Reviewer notes
 
 ### Mechanism
 
-- Signed path: ecrecover present, no ERC-1271 selector (ecrecover, no-1271); three signers, no code, threshold 2 (signer-list, threshold, signer-1-plain to signer-3-plain). No check names which functions move deposits out.
-- sweep(bytes32,address): reverts for an unlisted token from an arbitrary account (sweep-unlisted); for USDC the deposit address's balance moved into the contract (sweep-base against sweep-open).
-- setPaused: one arbitrary account's call reverts, the guardian's succeeds (setpaused-stranger, setpaused-guardian); with funds in the contract it leaves them (guardian-setpaused-keeps-funds). The factory's vault() returns this contract (factory-vault).
-- Live or not: unpaused (paused), no USDC (usdc-balance), so the path is live and empty. epoch() reads 0 (epoch); startEpoch() reads a constant 0 (start-epoch). Nothing here shows what either gates.
+Unverified code, read from the 17,629-byte runtime. The payout (0x07a1d61d) checks a deadline, an unused id and the asset's limits, recovers each signature with the ecrecover precompile, matches it to a stored signer by the bits of a bitmap and needs two. The signer list changes only in 0xcab80044, on the same check (`new-signers-unsigned`, `new-signers-anyone`). An abstract run of every branch (check `search`) finds that the functions that skip ecrecover only bring money in (deposit, and sweep, which moves an order's deposit into the vault), pause, or set limits. The runtime holds no DELEGATECALL, CALLCODE or SELFDESTRUCT.
+
+Under EIP-8151 a signer with real code recovers to nothing, so two such signers leave one, below two. Its code could vouch only in a transaction that runs it first, and whoever waits for a payout can't make it. The code shows no gate that limits the payout to the signers, so the amended text doesn't cover it.
 
 ### Checks
 
-- eth_getCode at block 26,590,000; no EIP-7702 designator; not a proxy.
-- Stub checks (sweep-base, sweep-open, guardian-setpaused-keeps-funds) run hand-written EVM stubs at an empty address and at the guardian address through eth_call overrides; no stub is deployed.
-- The action field is empty: whether a re-key path exists is not shown by any check (see Questions).
+- Whose money it takes: deposit pulls the caller's own tokens and anyone may call it (`deposit-callers`, `deposit-needs-callers`), so by design the vault holds what others paid in.
+- Header facts: this address alone, at block 26,590,000.
+- Rating: no live admin and no upgrade; the signers' own vote is no update path ("Signers who replace their own keys"): CRITICAL. That it holds nothing at the block doesn't lower it.
+- The guardian can pause and set limits, but can't pay out or name a signer.
+- Whose money the vault takes is not established.
+- The earlier questions are answered by check `search`: only the four signed functions that call out move money away, and only 0xcab80044 writes the signer list. epoch() rises with each new signer list and startEpoch() is a constant 0; neither opens another path.
 
 ### History
 
@@ -217,9 +365,5 @@ The contract checks signatures with ecrecover against three stored signers, two 
 - 2026-12-11: second reading on #1553: corrected, the guardian does not re-key the set; question narrowed.
 - 2026-12-12: #1996: read the sweep, setPaused and guardian paths on a local fork; setPaused is guardian-only; title, text and checks rewritten to what checks show; action emptied; questions kept.
 - 2026-12-12: #1996: dropped "only the guardian" (one stranger's revert shows no "only"): now "a stranger's setPaused reverts"; justification names the ecrecover path instead of "signed operations".
-
-### Questions
-
-- Which functions of the code, besides sweep, move deposits out, and to whom? No check names them.
-- Is the quorum-signed 0xcab80044 the only way to change the signer set, and does the guardian's second function (0x127e8745) touch funds or signers? Not shown by a check.
-- What do epoch() and startEpoch() gate? Not shown; if the signers are re-keyed there may be no re-key path once two of them take code.
+- 2026-12-29: INFORMATIONAL to CRITICAL (the census's ruling on #6053, 02:17; skylenet agreed, 03:55): only its own signers replace a signer, and nobody can upgrade it. `unfixed` and the action are filled, and three questions are closed.
+- 2026-12-29: the question on whose deposits it takes is answered from the code; `copies` stays 1 until the list of the family is on main (#6326).

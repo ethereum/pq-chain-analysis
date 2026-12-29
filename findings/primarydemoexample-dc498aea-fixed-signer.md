@@ -27,6 +27,10 @@ unfixed: third-party
 action: Deploy a new reader with new signer addresses before either demo signer key moves its account to real code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: recover
   source: '0xdc498aea83e33ac2df6cd95b2ffdd2d7b6326130'
   file: '@redstone-finance/evm-connector/contracts/libs/SignatureLib.sol'
@@ -173,6 +177,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "0fdc7c77c8845d02426c1486d1d031b89bd8dfa11d43d4aed472883a0a73262a"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: View-only RedStone demo with two constant signers, holds 0 ETH; the named search (calls, code, storage to block 26,730,000) found no reader. All checks ok, name and code match the tool."
+  claims: "b785bfa45650af033d2dc89cd41a6d7b55fe6afd283c493a566c25a335369ff7"
 related: []
 ---
 
@@ -192,6 +202,7 @@ getLatestPrice and getLatestPricesForManyAssets (view functions) call the RedSto
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or second path for signers with code: the connector only recovers with ecrecover and looks up the constant list (SignatureLib.sol line 27, PrimaryDemoDataServiceConsumerBase.sol lines 16-26).
 - Ruled out: a signer already holding code: both signer addresses have no code and nonce 0 at the block, so they sign off chain and are presumed live.
@@ -203,3 +214,4 @@ getLatestPrice and getLatestPricesForManyAssets (view functions) call the RedSto
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

@@ -157,6 +157,36 @@ checks:
   is: 440837825504701
   says: "440.8 zXMR exist at the block (12 decimals)"
   for: [notes]
+- id: no-owner
+  selector: "0x655a6fe216a861ae4341b136346b540e6cd0152c"
+  fn: "owner()"
+  absent: true
+  says: "the contract has no owner"
+  for: [notes, what]
+- id: not-a-proxy
+  storage: "0x655a6fe216a861ae4341b136346b540e6cd0152c"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [notes, what]
+- id: no-upgrade-to
+  selector: "0x655a6fe216a861ae4341b136346b540e6cd0152c"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [notes, what]
+- id: no-upgrade-call
+  selector: "0x655a6fe216a861ae4341b136346b540e6cd0152c"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "nor an upgradeToAndCall function"
+  for: [notes, what]
+- id: no-delegatecall
+  bytecode: "0x655a6fe216a861ae4341b136346b540e6cd0152c"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [notes, what]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -201,3 +231,4 @@ birth binds a slot to a cluster key and hop installs the next committee; each ne
 
 - 2026-12-27: filed for #5740, beside custodyregistry-655a6fe2-rotate-signer-before-migrating, which covers only what happens when a signer migrates.
 - 2026-12-28: the committee's size, its quorum and the token's supply are now read (#6034).
+- 2026-12-29: checks added that it has no owner, no proxy and no upgrade (batch 28, #6034).

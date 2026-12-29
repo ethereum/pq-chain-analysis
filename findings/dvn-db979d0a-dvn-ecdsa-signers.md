@@ -137,6 +137,10 @@ checks:
   at: 26700000
   says: "0xf58f19be can change the verifiers of 0x90b82a0c"
   for: [justification, action, notes]
+- id: operator
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1a9015b0da76b05153de3f2ed2fc3d8b332a601d/lz-verifier-operators/README.md#L51"
+  says: "LayerZero's own list of verifiers names LayerZero Labs as this one's operator (a dated copy)"
+  for: [project]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -169,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Header facts line now names 26,700,000; all checks ok at the block, owner counts (5, 4, 6) stay 'several' so MEDIUM holds; the old block appears only in the re-pin History line."
   claims: "602230c2d6ffc1dbf6b5550d2d325fa81d62b248d5d36a46f8440f99cc46d2b3"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the team, its check and History differ from main: the dated copy of LayerZero's operator list (README.md:51, pinned) names LayerZero Labs for 0xdb97..5d79; every check passes at the block"
+  claims: "b7a9a04fefacbdacb07118f8c11b25a441debb2144b65c0e44b8112eed6a71f5"
 related: []
 ---
 
@@ -202,3 +212,4 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires signatures.length
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. Rating unchanged.
 - 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
+- 2026-12-29: #6359: the team is still LayerZero, now by a source that says it runs this verifier.

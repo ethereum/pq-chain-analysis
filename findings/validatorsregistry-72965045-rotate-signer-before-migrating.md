@@ -29,6 +29,10 @@ action: Replace a validator's key with a signed validator update before that val
   code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: ecdsa
   source: '0x72965045a6691e5a74299d1e878f303264d4d910'
   file: contracts/ValidatorsRegistry.sol
@@ -286,6 +290,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Text says users exit after 200 days by proof alone, backed by dead-time, exit-admin, exit-own (all ok): delayed, not locked for good; unfixed third-party holds; INFORMATIONAL stands"
   claims: "51aa6c136047c86b61e7e30437f2696bfb6adf8df660ec459b53b2497b55244b"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Reader is Sonic's bridge deposit (~1,701 WETH, 11,216 USDC); it refuses deposits when offline, and after 200 days users exit by proof alone (source read); live Safe can upgrade; 24 checks ok."
+  claims: "5e7f90e0a381a9d30e8c094cabadd65513a7050b19c5f587c3555a9b3a482084"
 related: []
 ---
 
@@ -307,13 +317,14 @@ UpdateManager.update (proxy 0xb0becf0f, implementation 0x50c42dea, lines 66-95) 
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): Sonic's UpdateManager 0xb0becf0f, for the bridge deposit 0xa1e2481a; after 200 days without an update, users take their balances out by proof alone. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for validators with code: verifyUpdate has none (lines 74-99), only ECDSA.recover.
 - Ruled out: a direct path that sets the state or the validators without signatures: setValidators is onlyOwner and the owner, the update manager, calls it only inside update after verifyUpdate; only an upgrade of the manager by its admin Safe changes that.
-- Ruled out: keys already with code: all 8 validator addresses have no code and nonce 0 at the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

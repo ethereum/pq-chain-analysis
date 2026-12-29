@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0x380275805876ff19055ea900cdb2b46a94ecf20d'
   name: DVN
-  project: layerzero
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x380275805876ff19055ea900cdb2b46a94ecf20d#code
   copies: 34
@@ -348,6 +348,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three checks show eleven distinct delegates able to change the verifier settings of eleven applications that require this verifier, each accepting a simulated message that mints or pays out tokens."
   claims: "321274ba33eb0ad3b3112a6af154d88a9feb344711340a20551e635fd7453f76"
+- who: "skylenet:T-01a2c0a8-65f7-7314-8d57-15d26b84741b, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team is empty and History says who runs it is not named; only contract.project and History differ from main, and every check passed."
+  claims: "caf6eea8a9d976d51148102334930fc38e9a0757bc00c00fedc9d3ade22cba77"
 related: []
 ---
 
@@ -388,3 +394,4 @@ It is also one of three optional verifiers, two of them needed, for Ethena's USD
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: corrected for issue #5278: value from $0 held to what the applications that require it can release, with the verifiers forged with it. Rating unchanged.
 - 2026-12-25: #5330: MEDIUM to HIGH: more than ten independent owners make the fix (#5341, the owner, 2026-12-25).
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.

@@ -34,6 +34,10 @@ unfixed: third-party
 action: Route the messages this ISM secures to a new ISM before its validators move their accounts to real code.
 evidence_level: source
 checks:
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f764ec3569598fde1e4fda5696fffbb640cb56a6/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [notes]
 - id: vt
   call: "0xc8c3ce4a7b8845520664fa3d9b1954416f9a30e8"
   fn: validatorsAndThreshold(bytes)(address[],uint8)
@@ -135,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Re-run: verify recovers validators fixed in the module's code; a relayer sends, the recipient loses, and nobody but the validator can make its account vouch; no setter: third-party."
   claims: "c9185eb0d1df8a78195dad1cafe225be1a7a85a096f2c6c945cf96b4148aaffe"
+- who: "CPerezz:census-01a28342-StampA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Search named; the record has no row for this module, so none relies on it; 9 checks pass, 3 refs not re-run; INFORMATIONAL holds."
+  claims: "1f7b99dfc14997e4c12c6543500f27ccf4683ec7abe2364b5f94182b0edb8f7a"
 related: []
 ---
 
@@ -154,7 +164,9 @@ This Hyperlane module passes a message only with signatures from two of its thre
 The clone is a meta-proxy of StaticMessageIdMultisigIsm 0x5371942d; validatorsAndThreshold decodes the validators and
 threshold from the clone's own code, so they cannot change, and it has no owner. AbstractMultisigIsm.verify recovers
 threshold signatures with ECDSA.recover and requires them in validator order; there is no ERC-1271 path. Under
-EIP-8151 a validator with real code is not recovered, so once fewer than the threshold remain, nothing verifies. Amended text: any account can deliver a message through the Mailbox (Mailbox.sol line 13115), and a relayer does. The recipient loses the message, not the validator, and neither can run the validator's own code to vouch; no function replaces a validator: unfixed third-party (patterns.md PQ-17). It is still not established which routes use this module.
+EIP-8151 a validator with real code is not recovered, so once fewer than the threshold remain, nothing verifies. Amended text: any account can deliver a message through the Mailbox (Mailbox.sol line 13115), and a relayer does. The recipient loses the message, not the validator, and neither can run the validator's own code to vouch; no function replaces a validator: unfixed third-party (patterns.md PQ-17).
+
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. Searched, none found: no contract reaches this module. So no reader's funds lock for good, and the card stays INFORMATIONAL (the census on #6070).
 
 ### Checks
 
@@ -173,3 +185,4 @@ EIP-8151 a validator with real code is not recovered, so once fewer than the thr
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from the verified implementation, as the registry's card for the Base ISM 0x5bdfda33 (task #561).
 - 2026-12-24: moved back from fixed/ with unfixed third-party: the recipient of a message cannot make a validator vouch, and no direct call replaces one (#4920).
+- 2026-12-28: #6071: the contracts that rely on it were searched and counted; none locks funds.

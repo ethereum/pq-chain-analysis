@@ -28,6 +28,10 @@ unfixed: third-party
 action: Keep the signer's account free of real code, or deploy a replacement with a new signer first.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: recover
   source: '0xecedc5e05f9bff567f7ad976bd0b35c5be6d348c'
   file: src/adapters/SignedPriceAdapter.sol
@@ -110,6 +114,27 @@ checks:
   - what
   - justification
   - notes
+- id: guards
+  source: "0xecedc5e05f9bff567f7ad976bd0b35c5be6d348c"
+  file: src/adapters/SignedPriceAdapter.sol
+  lines: [64, 67]
+  has: "if (timestamp <= lastTimestamp) revert StaleReport();"
+  says: "before the signature, post tests only the token, a price above zero and the time; it has no pause, end or cap"
+  for: [what, justification, notes]
+- id: last-post
+  call: "0xecedc5e05f9bff567f7ad976bd0b35c5be6d348c"
+  fn: "lastTimestamp()(uint256)"
+  is: 1794967595
+  says: "the last price is dated 31 minutes before the block"
+  for: [notes]
+- id: open
+  call: "0xecedc5e05f9bff567f7ad976bd0b35c5be6d348c"
+  data: "0x81741ca700000000000000000000000068749665ff8d2d112fa859aa293f07a622782f38000000000000000000000000000000000000000000000000000000582c476b00000000000000000000000000000000000000000000000000000000006afd082b000000000000000000000000000000000000000000000000000000000000001cc53974afe7ef4db58a2f69040261eaee5cc5f31b3b072e78487125b0bc1bd97467dd896c9bf7f1ab241f963ca4d399a480f29b51557afd90aa07d8ba40603ba7"
+  from: "0x000000000000000000000000000000000000dead"
+  is: "0x"
+  at: 26438844
+  says: "a real post, 154 blocks before the card's, passes from an unrelated account one block before it was mined"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -124,6 +149,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "6107206df189bbdaad92e7b5c3c3ea8285ca15dc4c4f9f94cb55a83895548f25"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim is backed: ECDSA-only check against a signer written once at deployment, an EOA signer, and post read live at the block."
+  claims: "2061af171561970c783169f70f1b01dfe5e5a37f819817dfdc7c504103ec44a0"
 related: []
 ---
 
@@ -145,12 +176,15 @@ post (src/adapters/SignedPriceAdapter.sol, line 61) recovers a signer on line 76
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): vault factories and price adapters of the time-limited trading vaults (MultiVault, MultiVaultTV); a vault pays out by sweep once its term ends, without this price. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 90 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-18, recovering 0x2f30…a35f; 286 transactions called the address in the 90 days before the block.
+- Path: live at the block. post tests only the token, a price above zero, a time later than the last one and at most 60 seconds ahead, then the signature (`guards`); nothing can pause or end it. The last price is dated 31 minutes before the block (`last-post`), and a real post passes from an unrelated account (`open`).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: the state of post read at the block, in place of "not read" (#6194).
