@@ -190,6 +190,16 @@ checks:
   says: "the backing contract is deployed, 21,397 bytes"
   for:
   - notes
+- id: redeem-full
+  call: "0xbfae8c8500cd35b652373a3ad5baa0d604a05a29"
+  data: "0xae8340c400000000000000000000000099999999999999999999999999999999999999990000000000000000000000009999999999999999999999999999999999999999000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000000000000000000000000000000000003030a4a200000000000000000000000000000000000000000000002bd41c8d834eb42000"
+  from: "0x9999999999999999999999999999999999999999"
+  override: {"0xbfae8c8500cd35b652373a3ad5baa0d604a05a29": {"stateDiff": {"0x59150d42864a83efb6c5ff6c907f83f5a83816885f064edb3dac17c423cae03c": "0x00000000000000000000000000000000000000000000002bd41c8d834eb42000"}}}
+  is: "0x"
+  says: "an account given 808.49 T+ redeems them all for USDT, though the token holds 1.07; the backing contract draws on lent collateral"
+  for:
+  - what
+  - notes
 sources:
 - who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
   date: 2026-12-29
@@ -223,7 +233,7 @@ The same OverlayerTether code as overlayertether-b17ee7d0-dvn-share-mint, made b
 - owner() at block 26,733,000: 0xe22a17f54546e5742deca509cdfa6df55a9a2131
 - Sourcify for 0xbfae8c8500cd35b652373a3ad5baa0d604a05a29: verified, name OverlayerTether
 - value at block 26,733,000: 0.00 ETH + 1 priced token = $1
-- the backing contract 0xea667a15 holds no USDT and no aEthUSDT at the block, and the token holds 1.07 USDT; total supply 808.49 T+
+- the backing contract 0xea667a15 holds no USDT and no aEthUSDT itself, and the token holds 1.07 USDT, but a redemption of 808.49 T+, the whole supply, passes (`redeem-full`): the backing contract withdraws collateral it has lent out. Where it lends was not read in full; its code is unverified
 - peers() read at the block for eids 30102, 30106, 30109, 30110, 30111, 30181, 30183, 30184, 30214, 30243, 30280, 30324, 30332, 30339, 30362, 30390 and 30416: only 30416 is set; no PeerSet in the 300,000 blocks after creation (block 25,402,212)
 - deployer 0xabe9a7c88107c55283a211b847f747e26edc09ed; found by listing the creations of the deployer of overlayertether-b17ee7d0 (#6288); filed as a candidate whose condition is something bridged out, by the lead's ruling on #6288
 - Ruled out: a delivery that passes without the DVNs' signatures.
@@ -232,3 +242,4 @@ The same OverlayerTether code as overlayertether-b17ee7d0-dvn-share-mint, made b
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26733000.
 - 2026-12-29: judgment written for #6288; proposed MEDIUM, as a candidate whose condition is that tokens are bridged out.
+- 2026-12-29: redemption run added (#6419): a forged amount redeems in full, drawing on lent collateral.
