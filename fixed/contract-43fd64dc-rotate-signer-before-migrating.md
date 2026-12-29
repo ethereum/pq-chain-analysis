@@ -273,8 +273,8 @@ Unverified code, read from bytecode and a decompilation. Function 0x68a30874(id,
 - Ruled out: a fixed gas amount: the ecrecover call forwards GAS.
 - Ruled out: rechecked later (PQ-15): the price is checked in the same call that uses it.
 - Ruled out: use: Blockscout lists four transactions, all from the owner in 2018, and one position-open event (July 2018); the market's last transactions are from March 2019.
-- The KYC question: the registry grants the role to the market's own owner (also its exposure manager); a combined
-  call (grant, then isAccepted) shows it reads true after, and the same grant is refused to a stranger.
+- The KYC question: the market's owner can give this contract the role that the KYC asks for; a combined call
+  (grant, then isAccepted) shows it reads true after, and the same grant is refused to a stranger.
 
 ### History
 
@@ -284,6 +284,6 @@ Unverified code, read from bytecode and a decompilation. Function 0x68a30874(id,
   replaceable by the live market owner). Tried to settle the KYC question: the KYC contract delegates to an
   unverified rbac() contract with no plaintext role string in its own bytecode and no enumeration function; could
   not settle without a wide log scan. Question stays open. Holds.
-- 2026-12-29: parithosh's reading on #6132 (21:30): the role registry grants the market's own owner/exposure manager
+- 2026-12-29: parithosh's reading on #6132 (21:30): the market's own owner/exposure manager can give this contract
   the role the KYC asks for, so the path isn't closed for good. Confirmed directly: the owner's grant call makes
   isAccepted read true, and the same call is refused to a stranger. Question closed. Holds.
