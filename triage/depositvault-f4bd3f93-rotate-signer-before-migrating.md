@@ -140,6 +140,20 @@ checks:
   says: 'the treasury address holds the treasury role at the block'
   for:
   - notes
+- id: usdc-held
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args: ['0xf4bd3f93cc1acc9ca6a1e18000089c65ecbf4cb7']
+  is: 0
+  says: "the vault holds no USDC"
+  for: [notes]
+- id: usdt-held
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args: ['0xf4bd3f93cc1acc9ca6a1e18000089c65ecbf4cb7']
+  is: 0
+  says: "the vault holds no USDT"
+  for: [notes]
 ---
 
 ## What happens
@@ -161,6 +175,7 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 ### Checks
 
 - Ruled out: the treasury as users' way out: 0xa449e66e holds TREASURY_ROLE, and emergencyTreasuryWithdraw (line 609) sends any token to it, by its own choice.
+- The vault holds no USDC and no USDT at the block; what it holds decides neither the finding nor its rating.
 - The verifier and verification path are read on chain.
 - The Wormhole core's ecrecover path and 13-of-19 quorum are read from the core implementation.
 - The verifier setting is checked for a replacement path: The Wormhole verifier is fixed in the code.
@@ -170,3 +185,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed; quorum wording corrected, and impact liveness, since the treasury role withdraws without a message.
 - 2026-12-28: INFORMATIONAL to CRITICAL: depositors wait on the guardians' signatures, and the treasury's sweep pays the team (the census's rule on #6055, #6070).
+- 2026-12-29: its empty balances were read (#6034).
