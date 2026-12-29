@@ -253,6 +253,30 @@ checks:
   reverts: true
   says: "without the test key on the list, the same call is refused"
   for: [notes]
+- id: not-a-proxy
+  storage: "0x00f2b67b5a5ec2ff88b2be7d5a8d1a39d5929237"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [justification, notes]
+- id: no-upgrade-to
+  selector: "0x00f2b67b5a5ec2ff88b2be7d5a8d1a39d5929237"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0x00f2b67b5a5ec2ff88b2be7d5a8d1a39d5929237"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0x00f2b67b5a5ec2ff88b2be7d5a8d1a39d5929237"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -294,3 +318,4 @@ Money credited to a user on chain, 50.71 ETH and other tokens, can leave without
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
