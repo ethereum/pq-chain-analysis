@@ -2,7 +2,7 @@
 id: fiatminter-896a4f34-rotate-signer-before-migrating
 format: 2
 title: 'FiatMinter: replace a signer before its account moves to real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
 category: migration-notice
@@ -108,3 +108,8 @@ acceptMint (contracts/FiatMinter.sol, line 229) recovers a signer on line 244 an
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: grantRole is gated by definition (onlyRole(getRoleAdmin(role))), but FIAT_MINTER_ROLE(companyId) is parameterized per company and this card names no admin candidate; getRoleMemberCount is absent (not enumerable) and a wider log scan is out of reach here, so who can actually call grantRole for a given company's role is unread. Moved from fixed/ to triage/, still a candidate, pending that answer.
+
+### Questions
+
+- Who holds the role that administers FIAT_MINTER_ROLE(companyId) for the company this contract's acceptMint checks, and is that account live? Not read.

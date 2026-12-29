@@ -1,11 +1,11 @@
 ---
 id: contract-bf4cfccd-rotate-signer-before-migrating
 format: 2
-title: 'StrikeFinanceVault validator, governor, guardian keys: rotate before real code'
+title: 'StrikeFinanceVault validator and guardian keys: rotate them before real code'
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if three validators, governors or guardians move accounts to real code; governors can
-  rotate keys first.
+justification: Breaks only if three validators or guardians move accounts to real code; the governors can replace
+  them first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -27,8 +27,8 @@ value:
 activity:
   txs_90d: 2150
 impact: liveness
-action: Rotate any validator, governor or guardian key with proposeRotateRole and finalizeRotateRole before its
-  account takes real code.
+action: Have the governors replace a validator or guardian key with proposeRotateRole and finalizeRotateRole before
+  its account takes real code.
 evidence_level: bytecode
 checks:
 - id: impl
@@ -518,12 +518,13 @@ reviews:
     ''replaced only by an upgrade'' premise is wrong, hence the issue change. LOW -> INFORMATIONAL PQ-17, liveness,
     users (13,431.71 USDC deposits), candidate (unverified). Refuter objected that guardians were missing; the author
     added them; the same refuter agreed.'
-related: []
+related:
+- contract-bf4cfccd-governor-self-renewal
 ---
 
 ## What happens
 
-StrikeFinanceVault pays withdrawals signed by three of its five validators; three of five governors sign admin actions and three of five guardians sign pauses. A key whose account takes real code stops counting; an EIP-7702 delegation keeps working. Governors can rotate keys after a one-day delay.
+StrikeFinanceVault pays withdrawals signed by three of its five validators; three of five governors sign admin actions and three of five guardians sign pauses. A validator or guardian whose account takes real code stops counting. Governors can replace either after a one-day delay.
 
 ## Evidence
 
@@ -535,7 +536,7 @@ StrikeFinanceVault pays withdrawals signed by three of its five validators; thre
 
 ### Mechanism
 
-Unverified; read from bytecode. ERC1967Proxy 0xbf4cfccd11257e568a936a7867d138f54a43cffa runs 0x81bb05904e3102b4312f855ccee48904deaa0a7c (EIP-712 name StrikeFinanceVault). withdraw and batchWithdraw recover validator signatures with a STATICCALL to address 1 given no fixed gas amount and need signatureThreshold (3) of the five validators. Admin actions go through selector 0x2aba9a28, which delegate-calls the constant governance module 0x62a012bdb4ddeb6b6ac4f48536855493e1c79c23; its propose functions need governorThreshold (3) governor signatures (InsufficientGovernorSignatures otherwise) and queue the action for 86,400 seconds. pause needs guardianThreshold (3) of the five guardians' signatures (InsufficientGuardianSignatures otherwise). proposeRotateRole (0x232097e9) queues a new member list and threshold for a role; finalizeRotateRole (0xfce3ebcc) checks the queued hash and, for role 0, unsets each old validator, deletes the list in slot 1, pushes and flags the new members, and writes count and threshold into slot 2; roles 1 and 2 (governors, guardians) are written to the module's namespaced storage. Neither code holds an ERC-1271 selector, so under EIP-8151 a validator or governor whose account takes real code recovers to nothing and stops counting; an EIP-7702 delegation still recovers. upgradeToAndCall reverts DirectUpgradeDisabled; upgrades too go through governor proposals.
+Unverified; read from bytecode. ERC1967Proxy 0xbf4cfccd11257e568a936a7867d138f54a43cffa runs 0x81bb05904e3102b4312f855ccee48904deaa0a7c (EIP-712 name StrikeFinanceVault). withdraw and batchWithdraw recover validator signatures with a STATICCALL to address 1 given no fixed gas amount and need signatureThreshold (3) of the five validators. Admin actions go through selector 0x2aba9a28, which delegate-calls the constant governance module 0x62a012bdb4ddeb6b6ac4f48536855493e1c79c23; its propose functions need governorThreshold (3) governor signatures (InsufficientGovernorSignatures otherwise) and queue the action for 86,400 seconds. pause needs guardianThreshold (3) of the five guardians' signatures (InsufficientGuardianSignatures otherwise). proposeRotateRole (0x232097e9) queues a new member list and threshold for a role; finalizeRotateRole (0xfce3ebcc) checks the queued hash and, for role 0, unsets each old validator, deletes the list in slot 1, pushes and flags the new members, and writes count and threshold into slot 2; roles 1 and 2 (governors, guardians) are written to the module's namespaced storage. Neither code holds an ERC-1271 selector, so under EIP-8151 a validator or guardian whose account takes real code recovers to nothing and stops counting; an EIP-7702 delegation still recovers. upgradeToAndCall reverts DirectUpgradeDisabled; upgrades too go through governor proposals.
 
 ### Checks
 
@@ -553,3 +554,4 @@ Unverified; read from bytecode. ERC1967Proxy 0xbf4cfccd11257e568a936a7867d138f54
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: re-read for issue #6132. Holds.
+- 2026-12-29: narrowed to the validators' and guardians' keys; the governors, who renew themselves, have their own card (the census on #6259).

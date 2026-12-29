@@ -3,8 +3,8 @@ id: dvn-1e129c36-dvn-signer-key
 format: 2
 title: "LayerZero verifier one read application requires rests on one forgeable key"
 status: candidate
-severity: MEDIUM
-justification: "One read application requires it alone; its owner can switch by one setting, but no post-quantum verifier exists yet."
+severity: LOW
+justification: "Its one user, a read counter, takes forged results but holds and moves no value; its owner can switch by one setting."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: funds-loss
+impact: liveness
 action: "Replace this verifier by one that checks a post-quantum signature, so that 0x04e051ff's owner can switch to it."
 evidence_level: executed
 checks:
@@ -273,6 +273,13 @@ checks:
   reverts_with: "0xc4c52593"
   says: "the same call from another account is refused (LZ_Unauthorized)"
   for: [justification, notes]
+- id: "forged-read"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  data: "0x381fd19000000000000000000000000004e051ffa0289654f442f52d8414fc081fe675920000000000000000000000000000000000000000000000000000000000000309"
+  override: {"0x1a44076050125825900e736c501f859c50fe728c": {"code": "0x608060405260043610610021575f3560e01c8063381fd1901461003b57610022565b5b60015f8082825461003391906102c2565b925050819055005b348015610046575f80fd5b50610061600480360381019061005c919061037d565b61007a565b60405161007194939291906103ca565b60405180910390f35b5f805f805f805490508673ffffffffffffffffffffffffffffffffffffffff166306661abd6040518163ffffffff1660e01b8152600401602060405180830381865afa1580156100cc573d5f803e3d5ffd5b505050506040513d601f19601f820116820180604052508101906100f09190610421565b94505f8773ffffffffffffffffffffffffffffffffffffffff163190508773ffffffffffffffffffffffffffffffffffffffff166313137d65604051806060016040528063ffffffff801681526020018b73ffffffffffffffffffffffffffffffffffffffff165f1b8152602001600167ffffffffffffffff1681525060015f1b8a604051602001610182919061044c565b6040516020818303038152906040525f6040518563ffffffff1660e01b81526004016101b194939291906105c8565b5f604051808303815f87803b1580156101c8575f80fd5b505af11580156101da573d5f803e3d5ffd5b505050508773ffffffffffffffffffffffffffffffffffffffff166306661abd6040518163ffffffff1660e01b8152600401602060405180830381865afa158015610227573d5f803e3d5ffd5b505050506040513d601f19601f8201168201806040525081019061024b9190610421565b9450808873ffffffffffffffffffffffffffffffffffffffff16316102709190610625565b9350815f5461027f9190610625565b9250505092959194509250565b5f819050919050565b7f4e487b71000000000000000000000000000000000000000000000000000000005f52601160045260245ffd5b5f6102cc8261028c565b91506102d78361028c565b92508282019050808211156102ef576102ee610295565b5b92915050565b5f80fd5b5f73ffffffffffffffffffffffffffffffffffffffff82169050919050565b5f610322826102f9565b9050919050565b61033281610318565b811461033c575f80fd5b50565b5f8135905061034d81610329565b92915050565b61035c8161028c565b8114610366575f80fd5b50565b5f8135905061037781610353565b92915050565b5f8060408385031215610393576103926102f5565b5b5f6103a08582860161033f565b92505060206103b185828601610369565b9150509250929050565b6103c48161028c565b82525050565b5f6080820190506103dd5f8301876103bb565b6103ea60208301866103bb565b6103f760408301856103bb565b61040460608301846103bb565b95945050505050565b5f8151905061041b81610353565b92915050565b5f60208284031215610436576104356102f5565b5b5f6104438482850161040d565b91505092915050565b5f60208201905061045f5f8301846103bb565b92915050565b5f63ffffffff82169050919050565b61047d81610465565b82525050565b5f819050919050565b61049581610483565b82525050565b5f67ffffffffffffffff82169050919050565b6104b78161049b565b82525050565b606082015f8201516104d15f850182610474565b5060208201516104e4602085018261048c565b5060408201516104f760408501826104ae565b50505050565b61050681610483565b82525050565b5f81519050919050565b5f82825260208201905092915050565b5f5b83811015610543578082015181840152602081019050610528565b5f8484015250505050565b5f601f19601f8301169050919050565b5f6105688261050c565b6105728185610516565b9350610582818560208601610526565b61058b8161054e565b840191505092915050565b61059f81610318565b82525050565b50565b5f6105b35f83610516565b91506105be826105a5565b5f82019050919050565b5f60e0820190506105db5f8301876104bd565b6105e860608301866104fd565b81810360808301526105fa818561055e565b905061060960a0830184610596565b81810360c083015261061a816105a8565b905095945050505050565b5f61062f8261028c565b915061063a8361028c565b925082820390508181111561065257610651610295565b5b9291505056fea264697066735822122098f19f7e2f6ed0bdafff27fc2cde0bf69b3a21e1a99cc1f9779b11be61cb1f2664736f6c63430008180033"}}
+  is: "0x0000000000000000000000000000000000000000000000000000000000348ed900000000000000000000000000000000000000000000000000000000003491e200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: "a forged read of 777 moves the count from 3,444,441 to 3,445,218; no ETH moves and nothing is called back"
+  for: [what, justification, notes]
 sources:
 - who: "skylenet:T-01a2b4e3-aa85-7355-94c4-5bc806382ab1"
   date: 2026-12-27
@@ -284,7 +291,7 @@ related: []
 
 ## What happens
 
-This LayerZero verifier approves cross-chain messages on one ECDSA signature. A quantum attacker who derives the key can approve fake ones. One application requires it, as its only verifier, for the read results it receives. Two others chose it for messages and later replaced it.
+This LayerZero verifier approves cross-chain messages on one ECDSA signature. A quantum attacker who derives the key can approve fake ones. One application requires it alone for its read results, which only set a counter. Two others chose it for messages and later replaced it.
 
 ## Evidence
 
@@ -298,11 +305,11 @@ This LayerZero verifier approves cross-chain messages on one ECDSA signature. A 
 
 An administrator submits approvals through execute, which checks the signature on each and calls the receive library's verify. The signer can also name a new administrator itself (quorumChangeAdmin takes no role), so the one key is enough for both. The signer is 0xe451542544a031640513cf0c9a6e324b3ca51e15, named in the constructor arguments of deployment 0xed99c2b7 (block 21,180,646). It has sent no transaction on Ethereum, so an attacker waits for a signature or takes one from another chain where the same key signs (not read). setSigner takes an address, so the operator can only change to another ECDSA key.
 
-0x17201883 named it for messages from endpoint 30101 in block 21,189,497, 0xafc34e2e from endpoint 30102 in block 24,922,717. Both have since set settings without it, in ReceiveUln302 and in 0xbb2ea70c.
+0x17201883 (endpoint 30101, block 21,189,497) and 0xafc34e2e (30102, block 24,922,717) named it for messages, then dropped it.
 
-0x04e051ff made it the only verifier of its read results in ReadLib1002 in block 21,181,120, and it approved one in block 21,181,136. At the block that setting stands and ReadLib1002 is still its read library.
+0x04e051ff made it its only read verifier in ReadLib1002 at block 21,181,120 (one approval at 21,181,136); at the block that still stands.
 
-Rated by 0x04e051ff, its one route in use (mixed-module rule). Its owner 0xc13b65f7, a codeless account with 1,305 transactions and its endpoint delegate, replaces this verifier by one setConfig, refused to anyone else. With nothing post-quantum to switch to, that is MEDIUM ("A setting with nothing to switch to").
+Rated by 0x04e051ff, its one route in use (mixed-module rule). A forged read only sets its counter: delivered as the endpoint, it moves no value and calls nothing back (forged-read). So the check guards a feature through which nothing can be taken: LOW. Its owner 0xc13b65f7, a codeless account with 1,305 transactions and its delegate, can switch it by one setConfig.
 
 ### Checks
 
@@ -320,4 +327,5 @@ Rated by 0x04e051ff, its one route in use (mixed-module rule). Its owner 0xc13b6
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-27: judgment written for issue #5902 (the census ruling on #5863).
 - 2026-12-28: 0x04e051ff requires it for read results (parithosh, #5937): title, text, evidence 2 and notes corrected.
-- 2026-12-29: re-rated by 0x04e051ff (#6111, #6329): its live owner switches by one setConfig; MEDIUM. Justification and action rewritten.
+- 2026-12-29: rated by 0x04e051ff (#6111): MEDIUM, its owner switches by one setting.
+- 2026-12-29: LOW from MEDIUM, impact liveness, by the census on #6329 (8176207991): a forged read only sets the counter (forged-read; on a fork its trace makes no call and changes one slot).
