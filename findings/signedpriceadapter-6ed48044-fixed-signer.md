@@ -227,7 +227,7 @@ The same verified SignedPriceAdapter as the card signedpriceadapter-ecedc5e0-fix
 
 ### Checks
 
-- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): the price readers of two unverified trading vaults. 0x5f12e5ae ended its term and paid out; 0xa8385bda never started. Once a term ends, anyone can call sweepUSDC and sweepAsset, which pay the vault's beneficiary without this price (`sweep-usdc`, `sweep-asset`). So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): the price reader of the unverified trading vault 0x5f12e5ae, which ended its term and paid out. Once a term ends, anyone can call sweepUSDC and sweepAsset, which pay the vault's beneficiary without this price (`sweep-usdc`, `sweep-asset`). So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - eth_getCode at block 26,690,000: 1,920 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -243,3 +243,4 @@ The same verified SignedPriceAdapter as the card signedpriceadapter-ecedc5e0-fix
 - 2026-12-24: confirmed by a second reader (#5109), who read the code and the signer, and posted a price with a test key in the code at the block.
 - 2026-12-28: its readers named from a search; the rating stays (#6070).
 - 2026-12-28: shows on the vault itself that anyone can sweep it after its term (#6194).
+- 2026-12-29: names only the reader its checks back (the census on #6136).
