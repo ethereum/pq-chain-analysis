@@ -6,6 +6,37 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-29: "nobody holds the role" read from role logs alone (#6276)
+
+- Tried: settling a PQ-17 notice (`moonpassvault-ab36be59`) as not affected because no `RoleGranted` log names a
+  holder of the vault-trustee role, and the owner's `grantRoles`, `setRoleAdmin` and `upgradeToAndCall` revert.
+- Scope: one card, caught before its removal was opened.
+- Yield: wrong. `hasRole` shows the authorizer's deployer, a live account, holds the role with no log saying so. It can
+  also switch the vault's authorizer and upgrade the vault by direct calls, so the card is covered (#6283).
+- Retry of: -
+- Killed by: a role can be set in a constructor or initializer that emits nothing.
+- Worth retrying: no. Before a removal or rating rests on "nobody holds the role", call `hasRole` for the deployer,
+  the owner and the admins the code names, at the card's block.
+- Evidence: #6276 (parithosh, 2026-12-29 02:09), #6283.
+
+## 2026-12-28: the first list asked again of code from block 26,726,393 to 26,731,353 (#6226)
+
+- Tried: one bytecode pass over 4,796 code hashes created in the range (EIP-1167 clones through their 145 targets),
+  3,996 older contracts first called in it, and 822 implementations set by `Upgraded` in it. It looked for paths to
+  `ecrecover`, constant precompile calls, `CALLER` or `ORIGIN` reaching `EXTCODESIZE`, and 2,300-gas `CALL`s. It also
+  read the 20 EIP-7702 delegates set in the range with ten or more accounts. Every recovery hit that no card, row or
+  list names was read in source or decompiled.
+- Scope: blocks 26,726,393 to 26,731,353, state at 26,731,353.
+- Yield: seven entries in #6249 (two notary escrows on 0xbd98667a's code, two drand consumers, a BLS12-381 Groth16
+  privacy pool). 0 for PQ-15, batch submitters, PQ-26, no-vouch paymasters, PQ-25 and enclave co-signed wallets. Three
+  leads went to #6284: two delegates and a 2,300-gas referral bonus. The other first-list shapes were read only among
+  the recovery hits.
+- Retry of: #5973.
+- Killed by: -
+- Worth retrying: yes, for code after block 26,731,353. The pass caps each path (119 codes hit the cap), and delegates
+  with fewer than ten accounts set in the range were not read.
+- Evidence: #6226 (skylenet, 2026-12-28 23:06), #6249.
+
 ## 2026-12-28: code families that only lane reader-60's removals name (#5742)
 
 - Tried: for each code family that only rows lane reader-60 removed from its 188 requeued rows name, the other
