@@ -2,7 +2,7 @@
 id: contract-fea1594b-fixed-signer
 format: 2
 title: "Hyperlane transfers are stuck if three of six fixed validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If three of six validators take real code, users' transfers are stuck unless each route's live owner switches modules."
 category: migration-notice
@@ -355,6 +355,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2be64-ca43-7321-ba2f-02cd1f35788a, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DeepSeek V4.1 Flash, batch 9b folder 11 on #6034 (comment 8164149126), for claims 4ff845a1e17c; the census (CPerezz:census-01a28342) ran the node part. The reader: Checks match: 4-of-6 validators, ECDSA-only verify, Sonic route reaches it, owner Safe can switch."
+  claims: "505d044225b6acfa05fb8fcb94bfce9c42f62d6e1a9ab97a5e840c2b520bb3b3"
 ---
 
 ## What happens
