@@ -4,7 +4,7 @@ format: 2
 title: Vault withdrawals stop if its trustee signers move to real code
 status: candidate
 severity: INFORMATIONAL
-justification: "Breaks only if the trustee's account moves to real code; that account can switch the authorizer by a direct call."
+justification: "Withdrawals stop if the trustee key moves to real code; a live Safe can grant the role to another key first."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,7 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: "Point the vault to an authorizer that lists another trustee before 0x4d774f9a's account moves to real code."
+action: "Have the Safe 0xf6a5689f grant the trustee role to another key on 0x40ac6207 before 0x4d774f9a takes real code."
 evidence_level: source
 checks:
 - id: project
@@ -196,7 +196,7 @@ checks:
   - '0x74665faf06b8658682dc40fd2301b8639f9682574511fcbf31f52477b20fe57f'
   - '0x4d774f9af460b8662770e27120720cdbcfbd7a14'
   is: 'true'
-  says: the account that created the authorizer holds the vault-trustee role
+  says: the deployer 0x4d774f9a holds the vault-trustee role
   for: [what, justification, action, notes]
 - id: trustee-code
   code: '0x4d774f9af460b8662770e27120720cdbcfbd7a14'
@@ -230,6 +230,55 @@ checks:
   reverts: true
   says: nobody without the role can
   for: [justification, notes]
+- id: parent
+  storage: '0x9209a2ceb2949316e70485f9f6de67c12e27e763'
+  slot: '0xb4631d79838b5f9d9784961d891b692d2dcc39d66c971d73daa17465c4e83d67'
+  is: '0x00000000000000000000000040ac6207b1fffc94bcbd9a67a57f4e5a5fe1d22a'
+  says: the authorizer's parent is 0x40ac6207
+  for: [justification, action, notes]
+- id: inherits
+  source: '0xc963dbf5783b6e09731a4303683b777e202ec433'
+  file: src/auth/MoonpassHierarchicalAuthorizer.sol
+  line: 63
+  has: return IMoonpassAuthorizer(parent).hasRole(role, account);
+  says: a role the authorizer doesn't set itself comes from its parent
+  for: [justification, action, notes]
+- id: safe-grants
+  call: '0x40ac6207b1fffc94bcbd9a67a57f4e5a5fe1d22a'
+  data: '0x2f2ff15d74665faf06b8658682dc40fd2301b8639f9682574511fcbf31f52477b20fe57f0000000000000000000000007e57000000000000000000000000000000000abc'
+  from: '0xf6a5689fb09da6736e2f7d739585e2d8d666fe0c'
+  is: '0x'
+  says: the Safe 0xf6a5689f can grant the trustee role to another key on the parent
+  for: [justification, action, notes]
+- id: safe-grants-other
+  call: '0x40ac6207b1fffc94bcbd9a67a57f4e5a5fe1d22a'
+  data: '0x2f2ff15d74665faf06b8658682dc40fd2301b8639f9682574511fcbf31f52477b20fe57f0000000000000000000000007e57000000000000000000000000000000000abc'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: an account without the role can't
+  for: [justification, notes]
+- id: safe-threshold
+  call: '0xf6a5689fb09da6736e2f7d739585e2d8d666fe0c'
+  fn: getThreshold()(uint256)
+  is: 2
+  says: that Safe acts on two signatures
+  for: [justification, action, notes]
+- id: safe-owners
+  call: '0xf6a5689fb09da6736e2f7d739585e2d8d666fe0c'
+  fn: getOwners()(address[])
+  is: ['0x4d774f9af460b8662770e27120720cdbcfbd7a14', '0x340955a859aaeea8462e752735d885e7cef93741', '0xa20bc170801b0b52f41260758821b82442a9f26b']
+  says: it has three owners, the trustee among them, so the other two can act without it
+  for: [justification, action, notes]
+- id: safe-owner-2
+  code: '0x340955a859aaeea8462e752735d885e7cef93741'
+  is: empty
+  says: this owner is a plain account
+  for: [notes]
+- id: safe-owner-3
+  code: '0xa20bc170801b0b52f41260758821b82442a9f26b'
+  is: empty
+  says: this owner is a plain account
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -289,7 +338,9 @@ withdraw (MoonpassVault, lines 96-113) builds an EIP-712 digest of the request a
 - Ruled out: a fixed gas amount: ECDSA.recover calls ecrecover as a Solidity builtin, which forwards all gas (ECDSA.sol line 142).
 - Ruled out: the vault's owner as a role holder: owner() is 0x3b38e3de...55e7, an account without code, and hasRole returns false for it on the trustee, auth-master, auth-manager and upgrader roles.
 - Ruled out: a paused or uninitialized vault: paused() is false and the authorizer slot is set at the block.
-- The trustee: hasRole is true for 0x4d774f9a, the deployer. The authorizer logged no RoleGranted for it, so a search of the logs misses it. The same account passes the auth-manager and upgrader checks, so it can replace itself by direct calls, with real code too.
+- The trustee: 0x4d774f9a, the deployer, holds the role. The authorizer inherits it from its parent 0x40ac6207, so its own logs don't show it.
+- Who can replace the trustee: the 2-of-3 Safe 0xf6a5689f holds AUTH_MASTER_ROLE on the parent. Run at the block: once it grants the trustee role there to a new key, hasRole on this vault's authorizer reads true for that key. It can take the role from 0x4d774f9a the same way. On the vault's own authorizer the Safe's grant is refused, because this version's caller checks count only roles set there.
+- The trustee's account also passes the auth-manager and upgrader checks of the vault.
 - Not established: whether other accounts hold the role (the authorizer can't list them), and who the team is (the vault's EIP-712 name is wmcapital).
 
 ### History
@@ -297,4 +348,4 @@ withdraw (MoonpassVault, lines 96-113) builds an EIP-712 digest of the request a
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: re-read for issue #6132: no new candidate found for AUTH_MASTER_ROLE; the authorizer stays non-enumerable and the owner is already shown not to hold it. The open questions stand.
-- 2026-12-29: back from triage/ to fixed/ (#6276): a live account holds the trustee role and can switch the authorizer by a direct call, which PQ-17 covers.
+- 2026-12-29: back from triage/ to fixed/ (#6276): the trustee is found, and a live Safe can replace it by a direct call on the authorizer's parent, which PQ-17 covers.
