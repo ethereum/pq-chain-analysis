@@ -209,6 +209,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 7 checks and header facts re-ran ok, no other card covers this issue; the signer set is written by no function and the custodian has no upgrade path: CRITICAL by R3/R4."
   claims: "8ca46b67fd0ee3b9578858049d75d5000087a1fc32b3655a55ca973bbb650b0c"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer code replay fails and delegation succeeds, no caller check, no signer setter, vaults pay only to this custodian, and 2,093.80 ETH matches the helper read."
+  claims: "e0bac6bbc5c0846629539829061de12bd582615b5e4b8755757400aebba6bcd7"
 related:
 - contract-9f42a800-signer-quorum
 ---
