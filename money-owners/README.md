@@ -31,3 +31,17 @@ Deposits are shares of one token per asset. For USDT, `0x4e041b2e`, 4,241,250.56
 | `0x7f341ccb` | 41,170.91 | 1.02% | an account without code, no owner of the Safe |
 
 `reserveFees`, Native's own fee reserve in the vault, reads 0 for USDC, USDT, WETH and WBTC, and `feeWithdrawer` is unset.
+
+# The bridge vault `0xbba3c74a` and its cold store `0x23073152`
+
+Read at block 26,734,000, from every transfer of these assets into and out of the two contracts; transfers between the two are left out.
+
+| Asset | Accounts that paid in | Paid in | Accounts paid | Paid out | Difference | Held by the two |
+|---|--:|--:|--:|--:|--:|--:|
+| ETH | 1,774 | 59,559.48 | 665 | 59,046.75 | 512.73 | 512.64 |
+| USDT | 2,248 | 102,731,197.34 | 2,880 | 101,855,640.84 | 875,556.50 | 875,556.50 |
+| USDC | 403 | 27,281,429.32 | 409 | 27,122,867.85 | 158,561.47 | 158,561.47 |
+| WBTC | 34 | 254.90 | 53 | 244.33 | 10.58 | 10.576 |
+
+So the money is what the bridge's users paid in and haven't been paid back. Much of the ETH came through contracts such as `0x02a9656f`, whose
+`depositToken` takes a user's tokens to the vault. What the operator has earned in fees isn't marked on chain.
