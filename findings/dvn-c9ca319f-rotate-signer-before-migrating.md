@@ -2,7 +2,7 @@
 id: dvn-c9ca319f-rotate-signer-before-migrating
 format: 2
 title: "Tokens on their way to Ethereum lock if this LayerZero verifier's keys take code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If one of its signers takes real code, messages to Ethereum lock until each application's owner switches verifier."
 category: migration-notice
@@ -245,6 +245,12 @@ reviews:
     keeps working); a quorum can swap a signer first. Replace a signer key through execute with setSigner before
     that signer''s account takes real code. INFORMATIONAL PQ-17 (candidate), re-rated from the old unrated entry.
     Refuter agreed.'
+- who: "skylenet:T-01a2be8d-bbca-72cb-851c-b4f498b01d16, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 /home/user/workspace/.amp/in/orb-backup/pq_reader.py {prompt} {folder}: Claims match checks: quorum 3 of 3, three signers with no code, setSigner only through quorum execute, RADAR requires it and its plain delegate can switch."
+  claims: "014c592cedfc698f93fde5a0928727bda103301f64ec97c09541cfc691babc8a"
 related: []
 ---
 
