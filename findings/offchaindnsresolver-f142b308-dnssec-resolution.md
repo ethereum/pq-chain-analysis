@@ -4,7 +4,7 @@ format: 2
 title: ENS lookups of DNS names trust DNSSEC keys a quantum attacker could forge
 status: confirmed
 severity: MEDIUM
-justification: A forged DNSSEC record redirects any name under com, net, org, io or xyz; only an ENS DAO vote switches it off.
+justification: A forged DNSSEC record redirects any name under com, net, org, io or xyz; a safer check takes an ENS DAO vote.
 category: classical-exposure
 pattern: PQ-10
 study:
@@ -127,6 +127,78 @@ checks:
   has: "ENS public immutable ens;"
   says: the verified source holds the ENS registry it resolves for
   for: [project]
+- id: root-breaker
+  call: "0xab528d626ec275e3fad363ff1393a41f581c5897"
+  fn: "controllers(address)(bool)"
+  args: ["0x95123b1ec97df0d3c52c728ab38fbbb7a3ca6da6"]
+  is: true
+  says: "the RootSecurityController is a controller of the ENS Root"
+  for: [justification, action, notes]
+- id: breaker-source
+  source: "0x95123b1ec97df0d3c52c728ab38fbbb7a3ca6da6"
+  file: project/contracts/root/RootSecurityController.sol
+  lines: [29, 32]
+  has: "function disableTLD(bytes32 label) external onlyOwner {"
+  says: "its owner can take a top-level node from the registrar and clear its resolver"
+  for: [justification, notes]
+- id: breaker-owner
+  call: "0x95123b1ec97df0d3c52c728ab38fbbb7a3ca6da6"
+  fn: "owner()(address)"
+  is: "0xaa5cd05f6b62c3af58ae9c4f3f7a2acc2cdc2cc7"
+  says: "a Safe owns that controller"
+  for: [justification, action, notes]
+- id: breaker-threshold
+  call: "0xaa5cd05f6b62c3af58ae9c4f3f7a2acc2cdc2cc7"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "that Safe acts on four signatures"
+  for: [justification, action, notes]
+- id: breaker-owners
+  call: "0xaa5cd05f6b62c3af58ae9c4f3f7a2acc2cdc2cc7"
+  fn: "getOwners()(address[])"
+  is: ["0xc3f2db5336f0b7ab8957e835b362d55e4e389499", "0xb34730f47bfefb22f98377a96a3760f6f4d8aeb0", "0x1494811cfd2b51661e3cf2f1a83518c5232dbb06", "0xdfec61c6db417e656f034d98e6adbf2d56b7b4ff", "0x9a23df5042bbd1b0e0889bbdb64444995c3f9318", "0x0f13801fd654ee4280980280a6f6c88a64a5f670", "0xe6e5592530ad4aebbe65103155807a8e3f243aca", "0x7e2bea5ad7be2b632210fa90454f6334976bc307"]
+  says: "that Safe has eight owners"
+  for: [justification, action, notes]
+- id: breaker-runs
+  call: "0x95123b1ec97df0d3c52c728ab38fbbb7a3ca6da6"
+  data: "0xb39e264cb5fcf7e95d62d6d62a9de5c98619595652bd6d90a3ef4a4b23bde43cb10e3035"
+  from: "0xaa5cd05f6b62c3af58ae9c4f3f7a2acc2cdc2cc7"
+  is: "0x"
+  says: "the Safe can take the com node away at once, with no vote"
+  for: [justification, action, notes]
+- id: breaker-refused
+  call: "0x95123b1ec97df0d3c52c728ab38fbbb7a3ca6da6"
+  data: "0xb39e264cb5fcf7e95d62d6d62a9de5c98619595652bd6d90a3ef4a4b23bde43cb10e3035"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "Ownable: caller is not the owner"
+  says: "nobody else can"
+  for: [justification, notes]
+- id: council-role
+  call: "0xfe89cc7abb2c4183683ab71653c4cdc9b02d44b7"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x2acbf518b3759f6e1fa163294eda55bf1d0ae051"]
+  is: true
+  says: "ENS's Security Council contract holds the timelock role that can cancel a vote"
+  for: [notes]
+- id: council-veto
+  source: "0x2acbf518b3759f6e1fa163294eda55bf1d0ae051"
+  file: src/SecurityCouncil.sol
+  lines: [52, 54]
+  has: "timelock.cancel(proposalId);"
+  says: "with that role it can only cancel, not propose"
+  for: [notes]
+- id: council-owner
+  call: "0x2acbf518b3759f6e1fa163294eda55bf1d0ae051"
+  fn: "owner()(address)"
+  is: "0x7101b78638e34444f0a5ade9e1149fbeec029931"
+  says: "a Safe owns the Security Council contract"
+  for: [notes]
+- id: council-threshold
+  call: "0x7101b78638e34444f0a5ade9e1149fbeec029931"
+  fn: "getThreshold()(uint256)"
+  is: 5
+  says: "that Safe acts on five signatures"
+  for: [notes]
 sources:
 - who: "CPerezz:01a257f1"
   date: 2026-12-08
@@ -175,6 +247,8 @@ resolve (lines 27 and 60) reverts with an offchain lookup to the oracle gateway;
 - value at block 26,588,000: 0.00 ETH + 1 priced token = $0
 - Read at the block: the registry also names this contract the resolver of the io, org, xyz and net nodes; it uses the same oracle as the DNS registrar, whose verifiers and owner are listed in the related entry.
 - Project: the verified source is ENS's dnsregistrar code, and the ENS registry names it the resolver of top-level nodes.
+- Who else can act: the 4-of-8 Safe 0xaa5cd05f, through the RootSecurityController 0x95123b1e, can take a top-level node such as com and clear its resolver at once, with no vote (breaker-runs). That closes the node for honest users too and gives nobody a safer check, so MEDIUM stays (the census on #6280).
+- A vote can be cancelled: ENS's Security Council contract 0x2acbf518 can do so on five signatures of its Safe.
 
 ### History
 
@@ -182,3 +256,4 @@ resolve (lines 27 and 60) reverts with an offchain lookup to the oracle gateway;
 - 2026-12-09: judgment written for issue #269.
 - 2026-12-09: checked by parithosh:01a257b2-46d3. Impact stays funds-loss (step 1: a forged record sends payments to a looked-up name to the forger; value never changes the rating). MEDIUM stays (steps 2-3: the oracle's owner is the DAO timelock, so the fix is a vote).
 - 2026-12-09: the new resolver of ENS's pending proposal gets its own entry once in use; it does not bear on this card.
+- 2026-12-29: corrected "only an ENS DAO vote switches it off": a Safe can close a top-level node (#6280).
