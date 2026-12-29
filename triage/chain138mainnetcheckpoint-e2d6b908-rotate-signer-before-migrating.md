@@ -178,7 +178,7 @@ A proxy of Chain138MainnetCheckpoint. submitCheckpointByRelayer (227, RELAYER_RO
 - Sourcify and Etherscan for 0xe2d6b908fe2535c39c79257faaa2a52457673ba9: not verified
 - Sourcify for 0x99e1195fae31f0be95d79832c59adfe2d07f81ea: verified, name Chain138MainnetCheckpoint
 - value at block 26,732,540: 0.00 ETH + 0 priced tokens = $0
-- The validator signatures passed along go to an extension, 0x91b98db0af5eeb9380f77bde7562c53fd5d1d0ab, a contract of its own with its own row in the review.
+- The validator signatures passed along go to an extension contract, which this entry does not judge.
 
 ### History
 
