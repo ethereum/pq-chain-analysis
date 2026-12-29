@@ -1,10 +1,10 @@
 ---
 id: llamab2e-480f3caf-rotate-signer-before-migrating
 format: 2
-title: 'LlamaB2E: replace the signer before its account moves to real code'
-status: confirmed
+title: "LlamaB2E: no more signed burns once its signer's account takes real code"
+status: candidate
 severity: INFORMATIONAL
-justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
+justification: "Burning a token here needs the signer's signature, and nobody can replace the signer; users keep their tokens."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,7 +24,8 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Replace the signer with updateSigner before moving the current signer's account to real code.
+unfixed: third-party
+action: "Deploy a new contract, with an owner that can act, before the signer's account moves to real code."
 evidence_level: source
 checks:
 - id: recover
@@ -93,6 +94,26 @@ checks:
   - evidence-3
   - justification
   - what
+- id: owner-now
+  call: "0x480f3caff1ba1476c3ca02f4bb7028c1129208b2"
+  fn: "owner()(address)"
+  is: "0x0000000000ffe8b47b3e2130213b802212439497"
+  says: "the owner is the public ImmutableCreate2Factory"
+  for: [what, justification, evidence-2, notes]
+- id: factory-only
+  source: "0x0000000000ffe8b47b3e2130213b802212439497"
+  file: "ImmutableCreate2Factory.sol"
+  line: 34
+  has: "function safeCreate2("
+  says: "that contract only deploys new contracts; none of its functions calls another contract"
+  for: [what, justification, notes]
+- id: user-burns
+  source: "0x480f3caff1ba1476c3ca02f4bb7028c1129208b2"
+  file: "LlamaB2E.sol"
+  line: 49
+  has: "transferFrom(msg.sender, burnAddress, tokenID)"
+  says: "the user burns its own token, so a refusal leaves the token with the user"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -113,19 +134,19 @@ related: []
 
 ## What happens
 
-LlamaB2E checks an ECDSA signature in _checkSignature and accepts only the signer it keeps in storage. If that account takes real code its signatures are refused; an EIP-7702 delegation keeps working. updateSigner changes the signer.
+LlamaB2E lets a user burn a token only with an ECDSA signature from one stored signer. If the signer's account takes real code, burns are refused. Nobody can name another signer: the owner is a public deployment contract that can't call updateSigner. Users keep their tokens.
 
 ## Evidence
 
 - [_checkSignature](https://etherscan.io/address/0x480f3caff1ba1476c3ca02f4bb7028c1129208b2#code) recovers the signature with ECDSA and accepts only the signer it keeps in storage; the code never asks that account.
-- [updateSigner](https://etherscan.io/address/0x480f3caff1ba1476c3ca02f4bb7028c1129208b2#code) changes the signer; only the owner can call it.
+- [updateSigner](https://etherscan.io/address/0x480f3caff1ba1476c3ca02f4bb7028c1129208b2#code) changes the signer; only the owner can call it, and the owner is the [ImmutableCreate2Factory](https://etherscan.io/address/0x0000000000ffe8b47b3e2130213b802212439497#code).
 - The signer at the block is [0x0475…5073](https://etherscan.io/address/0x0475bde21713376928b80d1219ec11e0ea985073), an account without code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-_checkSignature (src/LlamaB2E.sol, line 80) recovers a signer on line 83 and tests it on line 86 against the signer it keeps in storage (signer() returns 0x0475bde21713376928b80d1219ec11e0ea985073). Neither isValidSignature selector is in the code, so that account is never asked. updateSigner (src/LlamaB2E.sol, line 73) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+_checkSignature (src/LlamaB2E.sol, line 80) recovers a signer on line 83 and tests it on line 86 against the signer it keeps in storage (signer() returns 0x0475bde21713376928b80d1219ec11e0ea985073). Neither isValidSignature selector is in the code, so that account is never asked. updateSigner (src/LlamaB2E.sol, line 73) writes it, but only the owner may call it, and the owner is the factory that deployed the contract, which has no function that calls another contract. The user sends burn (line 43) with the signature, so the signer's code never runs to vouch: unfixed third-party (patterns.md, PQ-17). Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -139,3 +160,4 @@ _checkSignature (src/LlamaB2E.sol, line 80) recovers a signer on line 83 and tes
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: from fixed/ to triage/: the owner can't call the setter, so no direct call replaces the signer (#6132).
