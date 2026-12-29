@@ -296,7 +296,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: forged-all/forged-more runs cap the mint at totalBridgedOut (line 8506), redeem-forged redeems all 102.26 for USDG, c6 shows two required ECDSA DVNs, switch-delegate shows the Safe can reset them"
+  claims: "bfc31181f7cc6a2010b792377973dd1b58a498121e3342d536f02b0a0d6f812c"
 related:
 - overlayertether-b17ee7d0-dvn-share-mint
 ---
