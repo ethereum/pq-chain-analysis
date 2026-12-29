@@ -12,9 +12,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0xa7e55efa7177699544a11adc6c51b846c3bdc48f'
-  name: OwnbitMultiSigProxy
+  name:
   project: ownbit
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0xa7e55efa7177699544a11adc6c51b846c3bdc48f#code
   copies: 9
   family: a4064f898bf43deed57e3270131c5ffc
@@ -26,7 +26,7 @@ activity:
   txs_90d: 12
 impact: liveness
 action: Replace a key with changeSigners or changeOwners before moving that key's account to real code.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: recover-signer
   source: '0xc013da3eca3e73cf4aea2dc3a9ecae78f151dfb1'
@@ -184,10 +184,11 @@ The proxy delegates every call to the constant implementation 0xc013da3e. spend 
 
 ### Questions
 
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
+- Is the wallet's money its owners' own? Only that returns it to fixed/ (the census's ruling on #6162 (8156439433)); the owners' 2-of-2 signatures alone replace the keys.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its managers' own signatures change the set.
+- 2026-12-28: re-read under the census's ruling on #6162 (8156439433): stays out of fixed/ until the money is shown to be the owners' own. Code set to bytecode: the explorer shows a Similar Match only.

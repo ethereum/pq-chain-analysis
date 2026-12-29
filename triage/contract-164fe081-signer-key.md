@@ -169,8 +169,9 @@ checks:
   - notes
 - id: last
   tx: '0xe2e1bfc948f13c3cf7d69bd08f5dbb31de28f0fdb6c10aab614bb2ff321cdce0'
+  to: '0x9cfe3bbb4b4cb3fb60f2ea236f96fac8b14ec684'
   ok: 'true'
-  says: the last withdrawal from this address, in block 6,476,986 (2018)
+  says: the last withdrawal from this address, in block 6,476,986 (2018), sent through a relay contract
   for:
   - evidence-2
   - justification
@@ -269,6 +270,15 @@ checks:
   for:
   - what
   - notes
+- id: last-relay
+  logs: '0x9cfe3bbb4b4cb3fb60f2ea236f96fac8b14ec684'
+  topic: '0xa0786e1009edc9cbf8898c0299c4518c0d18ec943fa88b2af645b4dd024d7a49'
+  from: 6476986
+  to: 6476986
+  count: 1
+  has: '164fe081694ccf1963060f3d1ae34ced15629416'
+  says: "in that block the relay contract logged a call to this bridge"
+  for: [evidence-2, notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-24
@@ -310,7 +320,7 @@ This 2018 bridge holds 0.02 ETH and pays it out when its one peer signs a withdr
 ## Evidence
 
 - [withdraw](https://etherscan.io/address/0x164fe081694ccf1963060f3d1ae34ced15629416#code) pays the recipient the peer signs for; one signed withdrawal takes the whole 0.02 ETH to a fresh address.
-- The [last signed withdrawal](https://etherscan.io/tx/0xe2e1bfc948f13c3cf7d69bd08f5dbb31de28f0fdb6c10aab614bb2ff321cdce0) was in 2018.
+- The [last signed withdrawal](https://etherscan.io/tx/0xe2e1bfc948f13c3cf7d69bd08f5dbb31de28f0fdb6c10aab614bb2ff321cdce0) was in 2018, sent through a [relay contract](https://etherscan.io/address/0x9cfe3bbb4b4cb3fb60f2ea236f96fac8b14ec684).
 - [Adding peers](https://etherscan.io/tx/0xaf6ec1444cdab8016cdc238c090b6e4fd655d1bbd45bc1c332d5f280a5e9337a) was switched off in 2018, and nothing removes one.
 
 ## Reviewer notes
@@ -336,3 +346,4 @@ Unverified code. withdraw(token, amount, to, txHash, v, r, s, from) (0xeea29e3e)
 - 2026-12-24: second reading: confirmed CRITICAL (steps 1-4); added checks for the empty implementation and admin slots, the missing upgrade selectors, and the peers and flag writes.
 - 2026-12-25: re-rated CRITICAL to MEDIUM (step 3, the lead's ruling on live signers on #5187): one signed withdrawal pays the whole balance to any address; the one peer can move it to a new vault.
 - 2026-12-25: re-rated MEDIUM to CRITICAL (R1/R2, the owner, 2026-12-25): the signers paying out the pool is not a fix.
+- 2026-12-29: the last withdrawal's route through a relay contract is named (batch 36, #6034).
