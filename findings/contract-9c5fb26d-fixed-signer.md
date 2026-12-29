@@ -113,8 +113,8 @@ reviews:
   date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: purchase 0xda12ea8c recovers ecrecover and compares constant 0xf3f78a32 (bytecode), reverts bad-signer, no writer; owner is same key; tx succeeded; buyers lose, unfixed third-party"
-  claims: "a6e9c83b6825637a841dbfafa33b2371ed12c892f44073c3e7eacd9182ae490f"
+  note: "tools/verify_card.py, another model, from --prepare: purchase checks deadline, unused id and ecrecover == constant 0xf3f78a32 (signer-const, bad-signer); only owner slot and used-id written; signer EOA is also owner; who-sends tx succeeded; buyers lose, unfixed third-party"
+  claims: "5e2e463dfb05cbf1114889cf78c8794459eae99f2fb4e02187af0fb44cf3d24a"
 related: []
 ---
 
@@ -138,7 +138,7 @@ Unverified code (solc 0.8.1). Selectors: purchase(uint256,address,uint256,bytes3
 - Ruled out: a fixed gas amount for the recovery: the STATICCALL to the precompile is given GAS (all remaining), so the 6,100-gas cost does not break it.
 - Ruled out: a signer setter: the signer is a PUSH20 constant in the code; the only storage writes are the owner slot (transferOwnership) and the used-id mapping.
 - Ruled out: an ERC-1271 path: no isValidSignature selector or call besides the precompile STATICCALL and the two value CALLs.
-- The signed path is live: purchase checks only a deadline and an unused id; no pause or end exists in the code.
+- When it was last used is not read; it holds nothing.
 
 ### History
 

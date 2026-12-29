@@ -276,3 +276,4 @@ The proxy delegatecalls every call to the singleton in slot 0 (unverified, read 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: swapOwner/addOwnerWithThreshold/removeOwner are GS031-gated to the Safe itself (self-call only); the mechanical pass's probed caller was a single owner, which this card already confirms is refused. Holds (the real path is a 3-of-5-signed execTransaction).

@@ -148,6 +148,10 @@ checks:
   - what
   - justification
   - notes
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -173,13 +177,13 @@ The imdUSD vault pays redemptions only while this health feed is fresh, and it c
 
 ### Mechanism
 
-submitAttestation (src/SwarmFeed.sol, line 262) recovers a signer on line 273 and tests it on line 273 against a signer fixed at deployment (attester() returns 0x5598aa9146215bc13eb26f2c692ad1461fd32982). Neither isValidSignature selector is in the code, so that account is never asked. attester is written on line 225 of src/SwarmFeed.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Under the amended EIP-8151 only the key's own code could vouch for its signature. Readers of the feed lose here and the contract never calls the key's account, so nobody who loses can make it vouch: third-party. Readers, from internal calls in blocks 22,000,000 to 26,730,000 and a search of every contract's code: the imdUSD vault 0x0b69f8da, OracleAsker 0x00856bd4 and the relay 0x9aeb55c7. In the vault, cash (729) and every other price action run _requireFreshFeeds (1549-1552), which reverts while this feed is stale (1704). wipe (599) and free without debt (510-517) still work, so borrowers get out; holders have only cash. The feed is an immutable (284). By its readers (the census on #6070): CRITICAL.
+submitAttestation (src/SwarmFeed.sol, line 262) recovers a signer on line 273 and tests it on line 273 against a signer fixed at deployment (attester() returns 0x5598aa9146215bc13eb26f2c692ad1461fd32982). Neither isValidSignature selector is in the code, so that account is never asked. attester is written on line 225 of src/SwarmFeed.sol (at deployment); a search of every source file, libraries and constructors included, finds no other write, and the contract's own functions use no sstore and no delegatecall. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers. Under the amended EIP-8151 only the key's own code could vouch for its signature. Readers of the feed lose here and the contract never calls the key's account, so nobody who loses can make it vouch: third-party. Readers (check `readers`): the imdUSD vault 0x0b69f8da, OracleAsker 0x00856bd4 and the relay 0x9aeb55c7. In the vault, cash (729) and every other price action run _requireFreshFeeds (1549-1552), which reverts while this feed is stale (1704). wipe (599) and free without debt (510-517) still work, so borrowers get out; holders have only cash. The feed is an immutable (284). By its readers (the census on #6070): CRITICAL.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-17, recovering 0x5598…2982; 591 transactions called the address in the 90 days before the block.
+- The signed function still runs: it last recovered a signature on record on 2026-11-17, the day before the block, recovering 0x5598…2982; 591 transactions called the address in the 90 days before the block.
 
 ### History
 
@@ -187,3 +191,5 @@ submitAttestation (src/SwarmFeed.sol, line 262) recovers a signer on line 273 an
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
 - 2026-12-28: INFORMATIONAL to CRITICAL: the imdUSD vault holds this feed as an immutable, and its holders can't redeem while it is stale (#6070, #6092).
+- 2026-12-28: the search for its readers is now cited (#6135).
+- 2026-12-28: #6034: the line on whether the signed function can still run now says what the record shows (a reader's objection, batch 5).

@@ -34,6 +34,17 @@ unfixed: third-party
 action: "Upgrade the vault and its strategy to a price check whose signers the owner can replace, before the signers' keys migrate."
 evidence_level: executed
 checks:
+- id: actor
+  code: '0x8fa9aa69a6e94c1cd49fbf214c833b2911d02553'
+  is: empty
+  says: "the owner of the proxy admin, who can upgrade the vault, is a plain key"
+  for: [justification, action, notes]
+- id: owner-of-admin
+  call: "0x019aa9b2465e5d7fe129d95995e0b6d4734d5b62"
+  fn: owner()(address)
+  is: "0x8fa9aa69a6e94c1cd49fbf214c833b2911d02553"
+  says: "the proxy admin's owner is that account"
+  for: [justification, evidence-3, action]
 - id: "withdrawal"
   tx: "0x5fe19218669bd732f7d88b62334f2f9c8fe6503c02052414370f3216b2c13f46"
   to: "0x88508306e43fce43f7f2c1e7d73c88cf6a523f6c"
@@ -143,6 +154,41 @@ checks:
   is: "218865850838239998647"
   says: "the vault counts about 218.9 units of assets for its holders"
   for: [notes]
+- id: "own-sdai"
+  call: "0x83f20f44975d03b1b09e64809b757c47f942beea"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x88508306e43fce43f7f2c1e7d73c88cf6a523f6c"]
+  is: 0
+  says: "the vault holds no sDAI itself"
+  for: [justification, notes]
+- id: "own-dai"
+  call: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x88508306e43fce43f7f2c1e7d73c88cf6a523f6c"]
+  is: 0
+  says: "nor any DAI"
+  for: [justification, notes]
+- id: "strategy-position"
+  call: "0x78f897f0fe2d3b5690ebae7f19862deacedf10a7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf9dba61260527724d567abbab573e751bf26cc7c"]
+  is: "382532040615830359377"
+  says: "the holders' money is a Spark position of about 382.5 sDAI that the strategy holds"
+  for: [justification, notes]
+- id: "sweep-owner"
+  call: "0x88508306e43fce43f7f2c1e7d73c88cf6a523f6c"
+  data: "0x01681a6200000000000000000000000083f20f44975d03b1b09e64809b757c47f942beea"
+  from: "0x8fa9aa69a6e94c1cd49fbf214c833b2911d02553"
+  is: "0x"
+  says: "the owner may sweep a token out of the vault, which holds none of the money"
+  for: [justification, notes]
+- id: "strategy-refuses"
+  call: "0xf9dba61260527724d567abbab573e751bf26cc7c"
+  data: "0x2e1a7d4d0000000000000000000000000000000000000000000000056bc75e2d63100000"
+  from: "0x88508306e43fce43f7f2c1e7d73c88cf6a523f6c"
+  reverts_with: "insufficient-balance"
+  says: "the vault can't draw 100 sDAI from the strategy without the signed step that takes it out of Spark"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-28
@@ -171,8 +217,6 @@ The vault is CIAN's sDAI pool by its own name(); its code is unverified, read as
 
 Rated HIGH: people who did nothing would have funds locked for good, and a live owner's upgrade prevents it.
 
-What forged prices take: with test keys as signers, ETH, wstETH or DAI prices from a twentieth to twenty times the real one moved a deposit's shares by less than one part in a hundred million. No entry for that.
-
 ### Checks
 
 - eth_getCode at block 26,726,400: 2,188 bytes
@@ -181,10 +225,14 @@ What forged prices take: with test keys as signers, ETH, wstETH or DAI prices fr
 - Routescan for 0x88508306e43fce43f7f2c1e7d73c88cf6a523f6c: verified, name TransparentUpgradeableProxy
 - Sourcify and Etherscan for 0x1b6be564b8d34285ad61914b2783f44f4bb0cb4c: not verified
 - value at block 26,726,400: 0.00 ETH + 0 priced tokens = $0
-- The strategy 0xf9dba61260527724d567abbab573e751bf26cc7c has the same five signers and its own entry in fixed/ (contract-f9dba612-signer-upgrade-only), from before the third-party rule.
-- The vault holds nothing itself; three holders had 227.6 shares at the block.
+- The strategy 0xf9dba61260527724d567abbab573e751bf26cc7c has the same five signers and its own entry (contract-f9dba612-signer-upgrade-only).
+- The vault holds no sDAI and no DAI, the only two tokens Etherscan shows it ever received. The money is the strategy's Spark position.
+- The owner's functions can't free it. sweep(address) pays out only what the vault holds itself. updateStrategy names another strategy and leaves the position where it is. The others set fees, limits, the pause, the price source and the redeem manager (selectors read from the implementation).
 
 ### History
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726400.
 - 2026-12-28: filed for #5973.
+- 2026-12-29: the strategy's entry is no longer in fixed/; a forged-price run and a count of shares no check showed are dropped (#6034).
+- 2026-12-29: the check of who can upgrade read a withdrawing holder's account; it reads the proxy admin's owner now (batch 34, #6034).
+- 2026-12-29: checks added for the vault's own balances and the owner's functions (batch 35, #6034).

@@ -93,16 +93,6 @@ checks:
   - evidence-3
   - justification
   - what
-- id: "who-sends"
-  source: "0x6f6208392bc229344f87b954e53463122ba20303"
-  file: "src/wrappers/eNATBurnWrapped20TaxRouter.sol"
-  line: 99
-  has: "function claimDeposit("
-  says: "claimDeposit doesn't limit who sends it: any account can bring the signature"
-  for:
-  - what
-  - justification
-  - notes
 - id: "deposit"
   tx: "0xd6b3dbfd48b78fe98d9631562dbfe166e8d21b6ed02897212ab2890a9f40e2e8"
   to: "0x342bf88482af5e58c8e2868cd8366d4e571c0a21"
@@ -129,6 +119,15 @@ checks:
   for:
   - what
   - justification
+  - notes
+- id: claim-once
+  source: "0x6f6208392bc229344f87b954e53463122ba20303"
+  file: "src/wrappers/eNATBurnWrapped20TaxRouter.sol"
+  line: 139
+  has: "if (_claimedKeys[replayKey]) revert ReceiptReplayed();"
+  says: "each deposit can be claimed once"
+  for:
+  - notes
 - id: pays-user
   source: "0x6f6208392bc229344f87b954e53463122ba20303"
   file: "src/wrappers/eNATBurnWrapped20TaxRouter.sol"
@@ -168,7 +167,8 @@ _claimDeposit (src/wrappers/eNATBurnWrapped20TaxRouter.sol, line 126) recovers a
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; 0 transactions called the address in the 90 days before the block.
+- The signed function can still run: _claimDeposit (lines 126-152) has no end date, cap, pause or owner switch, and neither has the deposit it calls in the token 0x56d06158 (eNATBurnWrapped20.sol, _deposit). It wants a receipt with an open deadline and a deposit not claimed yet. The last claim was on 2026-04-30 (block 24,989,807); 0 transactions called the address in the 90 days before the block. Not read: which deposits are unclaimed.
+- The claimer sends the claim itself (line 131), so nobody can bring it for another user.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 
 ### History
@@ -177,3 +177,4 @@ _claimDeposit (src/wrappers/eNATBurnWrapped20TaxRouter.sol, line 126) recovers a
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: re-rated from INFORMATIONAL to CRITICAL: the user's eNAT is handed in before the signed claim (census on #6037).
+- 2026-12-28: #6034: whether claims can still run was read after a reader's objection (batch 5), and a check that said anyone can send the claim was removed: only the receipt's recipient can.

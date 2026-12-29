@@ -34,6 +34,45 @@ unfixed: third-party
 action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xdc7486f672a19660616add5d4b753c46a3b5d01b']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/da6e97948774f9eb803c6e96d821e4390f562a7a/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
+- id: routing-safe-threshold
+  call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  fn: getThreshold()(uint256)
+  is: '6'
+  at: 26700000
+  says: "Hyperlane's Safe acts on 6 of its owners' approvals"
+  for: [notes]
+- id: routing-safe-owners
+  call: '0x562dfaac27a84be6c96273f5c9594da1681c0da7'
+  fn: getOwners()(address[])
+  is: ["0x67476b5f4f7a812b11d1b25d574376a24d3e9349", "0x3b548e88ba3259a6f45deea91449cdda5cf164b3", "0x861fc61a961f8afdf115b8de274101b9ecea2f26", "0x82950a6356316272df1928c72f5f0a44d9673c88", "0x8c9b09eb2312311bcabc4069ea2329c734e770cd", "0x29ff839f1e3322f8408a25ad29f5092d3a734779", "0x3247fc16763c340eefc1e60eda172ef9db7c96b6", "0x2f43ac3cd6a22e4ba20d3d18d116b1f9420ed84b", "0xc3e966e79ef1aa4751221f55fb8a36589c24c0ca", "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"]
+  at: 26700000
+  says: "that Safe has 10 owners"
+  for: [notes]
+- id: actor-threshold
+  call: '0x995a921d333029512aa166885856c8af760e9381'
+  fn: getThreshold()(uint256)
+  is: '2'
+  at: 26700000
+  says: "the account that can make this change is a Safe that acts on 2 of its owners' approvals"
+  for: [justification, action, notes]
+- id: actor-owners
+  call: '0x995a921d333029512aa166885856c8af760e9381'
+  fn: getOwners()(address[])
+  is: ["0xf834b606657f775ed603bd32ef8507505c3d1dd6", "0x4489f440220e196c7790f1ed873d1c0a8dc8e09d", "0xb2fb5d71ea173f59af5ffdc1e4b6c8a6e6f578ac"]
+  at: 26700000
+  says: "the Safe has 3 owners"
+  for: [justification, action, notes]
 - id: routing-owner
   call: "0x95606143065a1c8fb68040961926a1fd744a3ec1"
   fn: owner()(address)
@@ -356,10 +395,11 @@ Who relies on it, at block 26,700,000 (list: check routes-list). The search is d
 ### Checks
 
 
-- Route check: Routes naming it at the block: hyperc20collateral-69120888-multisig-ism-validators; hypxerc20lockbox-88ac0fc4-multisig-ism-validators; hypertoken-93a2db22-signed-shortcut-lost; hypxerc20lockbox-c59336d8-multisig-ism-validators; hyperc20collateral-e1de9910-multisig-ism-validators; and 18 more in the referenced record. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path. The teams behind the routes are not established here.
+- Route check: Routes naming it at the block: hyperc20collateral-69120888-multisig-ism-validators; hypxerc20lockbox-88ac0fc4-multisig-ism-validators; hypertoken-93a2db22-signed-shortcut-lost; hypxerc20lockbox-c59336d8-multisig-ism-validators; hyperc20collateral-e1de9910-multisig-ism-validators; and 18 more in the referenced record. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
+- 2026-12-28: a line on the routes' teams dropped (#6034).

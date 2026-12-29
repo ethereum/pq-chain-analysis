@@ -404,6 +404,25 @@ checks:
   for:
   - what
   - notes
+- id: bridge
+  call: "0x4f6dcd85edc3c3c323aab9efdac176a563cb85d2"
+  fn: "committee()(address)"
+  is: "0x8fe86a30cc33a21a8086e3b7ccb4453020c2415a"
+  says: "a bridge names this contract as its committee"
+  for: [what, justification, notes]
+- id: vault-owner
+  call: "0x3f42d3353e79368ac2a48c1a5fcbebcb7d0076ac"
+  fn: "owner()(address)"
+  is: "0x4f6dcd85edc3c3c323aab9efdac176a563cb85d2"
+  says: "the vault belongs to that bridge"
+  for: [justification, notes]
+- id: vault-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3f42d3353e79368ac2a48c1a5fcbebcb7d0076ac"]
+  is: 33240000
+  says: "the vault holds 33.24 USDT"
+  for: [justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -460,7 +479,7 @@ This committee's ECDSA signatures approve a bridge's messages. One member holds 
 
 ### Mechanism
 
-The proxy 0x8fe86a30 runs the committee code at 0x03f02cc2. committee() reads slot 0, which holds the proxy itself; config() reads slot 0x38, the bridge config 0x8e3af8a3. verifySignatures(bytes[], (uint8,uint8,uint64,uint8,bytes)) hashes "STARCOIN_BRIDGE_MESSAGE" with the message fields, recovers each 65-byte signature through ecrecover with all remaining gas, rejects a blocklisted signer, a signer with no stake and a duplicate, sums the stakes and compares them with a constant chosen by message type in a switch: 5,001 for types 1, 3, 4, 5, 7 and 8, 450 or 5,001 for type 2, 2 for type 0. Message type 8 (selector 0x38bc6ff8) calls verifySignatures back through the proxy and then writes committeeStake (slot 0x35) and committeeIndex (slot 0x36) for one member, emitting the change; type 5 (0xfa72a6d0) upgrades the proxy; upgradeToAndCall refuses a caller that is not the committee's own. The four members at the block hold 5,001, 1, 1 and 1, so only the first can reach 5,001. Relayers bring the members' signatures. The one who loses can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH, like bridgeimplementation-3ee18b22: others' funds would lock for good, and only an upgrade the large member signs first prevents it. No bridge that relies on it was found holding money, which doesn't set the rating.
+The proxy 0x8fe86a30 runs the committee code at 0x03f02cc2. committee() reads slot 0, which holds the proxy itself; config() reads slot 0x38, the bridge config 0x8e3af8a3. verifySignatures(bytes[], (uint8,uint8,uint64,uint8,bytes)) hashes "STARCOIN_BRIDGE_MESSAGE" with the message fields, recovers each 65-byte signature through ecrecover with all remaining gas, rejects a blocklisted signer, a signer with no stake and a duplicate, sums the stakes and compares them with a constant chosen by message type in a switch: 5,001 for types 1, 3, 4, 5, 7 and 8, 450 or 5,001 for type 2, 2 for type 0. Message type 8 (selector 0x38bc6ff8) calls verifySignatures back through the proxy and then writes committeeStake (slot 0x35) and committeeIndex (slot 0x36) for one member, emitting the change; type 5 (0xfa72a6d0) upgrades the proxy; upgradeToAndCall refuses a caller that is not the committee's own. The four members at the block hold 5,001, 1, 1 and 1, so only the first can reach 5,001. Relayers bring the members' signatures. Unfixed: third-party. Rated HIGH, like bridgeimplementation-3ee18b22: others' funds would lock for good, and only an upgrade the large member signs first prevents it.
 
 ### Checks
 
@@ -471,13 +490,13 @@ The proxy 0x8fe86a30 runs the committee code at 0x03f02cc2. committee() reads sl
 - Ruled out: An owner or admin path: upgradeToAndCall from an unrelated address reverts CommitteeUpgradeable: Unauthorized upgrade, so the only upgrade is a type-5 message with the committee's stake.
 - Ruled out: The implementation 0x03f02cc2 on its own: its committee() is zero and its initializer is disabled, so this card is about the proxy that runs it.
 - Ruled out: The four members are accounts without code at the block (nonce 0), so all four can sign today.
-
-### Questions
-
-- Which team deployed and holds this committee is not established: the deployer 0x6146d5c4071944591ba87962381272cC05bD2C20 is an account without code and no verified source names the project.
+- Who relies on it: the same deployer's bridge 0x4f6dcd85, whose vault 0x3f42d335 holds 33.24 USDT. That bridge has been called 32 times up to the block.
+- Not established: which team runs it. The code signs with the prefix STARCOIN_BRIDGE_MESSAGE; no verified source names a project. It does not change the rating.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: the open questions were answered or stated as not established, so the card can be confirmed (#6034).
+- 2026-12-29: census ruling #6034; triage.

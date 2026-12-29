@@ -30,6 +30,17 @@ action: Before the access signer's account takes real code, upgrade the shared n
   signer key.
 evidence_level: source
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xd29576c3f6dcb3047d13d821f30e90d82a5cbe7c']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/118ace45042b21fd0e748db4dd0ded719c92117c/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
 - id: clone
   bytecode: '0xd29576c3f6dcb3047d13d821f30e90d82a5cbe7c'
   has: 7308299e0fa3eb142122a8a7973888b0c990b097f85af4
@@ -321,6 +332,7 @@ The address is a minimal clone of FlatPriceSale_v_4_0 (0x08299e0f). buyWithToken
 
 ### Checks
 
+- Holds at the block: no ETH; no token was ever sent to it.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: direct-path: no purchase without the signature; _execute, which records a purchase, is reached only from buyWithToken and buyWithNative, both gated by canAccessSale.
 - Ruled out: setter: the clone's owner can change the sale config with update, not the signer; networkConfig is immutable in the implementation; NetworkConfig has no setter for the access authority, and its owner 0xb4b95fc4 has no function that changes it.
@@ -334,3 +346,4 @@ The address is a minimal clone of FlatPriceSale_v_4_0 (0x08299e0f). buyWithToken
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: #6034: a check reads what it holds.

@@ -261,3 +261,4 @@ upgrade (and requestSharedFact) pull the oracle price in IMD from the caller and
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-29: census ruling #6034; triage.

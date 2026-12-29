@@ -151,3 +151,4 @@ makeFullRequest and makeTemplateRequest store, per request, a hash of the airnod
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: no long-lived signer at all (each request names a fresh airnode); the mechanical pass's probed fail(...) call is the sponsor's unsigned close path, not a setter. Holds.

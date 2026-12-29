@@ -225,3 +225,4 @@ Rated CRITICAL: the registry is this contract's own burnTxTotal and burnTxUsed (
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: re-rated from INFORMATIONAL to CRITICAL: the burn registry's credits are GROK users already burned, usable only with the oracle's signature (the census on #6061).
+- 2026-12-29: census ruling #6034; triage.

@@ -411,3 +411,4 @@ AccessManagedProxy running ERC2771ForwarderAccount, an ERC-4337 account (EntryPo
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3781: kept in fixed/: addExecutor replaces the key by a direct caller-checked call.
+- 2026-12-28: re-read for issue #6132: addExecutor is access-manager-gated to a role a live 3-of-6 Safe holds, already confirmed by an explicit unauthorized-caller test on the card. Holds.

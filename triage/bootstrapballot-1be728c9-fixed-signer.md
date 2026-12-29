@@ -219,3 +219,4 @@ Rated CRITICAL: the signer is a constant, the ballot is immutable in InitialDist
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: re-rated from INFORMATIONAL to CRITICAL: 3,000,000 SALT is claimable only by wallets this key admits, with no update path (the census on #6058).
+- 2026-12-29: census ruling #6034; triage.

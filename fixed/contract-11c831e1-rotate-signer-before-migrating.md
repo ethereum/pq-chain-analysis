@@ -231,3 +231,4 @@ Unverified code, read from the bytecode. createOffer(offer, (v,r,s)) builds an E
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132 (the rotate-signer pass's "both callers refused" bucket): the mechanical pass's probed role bytes32 did not match the role's own hash, which is why grantRole reverted for every caller it tried; the role is self-administered and a live holder (41 txs) can grant and revoke it, as this card already documents. Holds.

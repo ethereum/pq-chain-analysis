@@ -69,7 +69,7 @@ checks:
 - id: signer-code
   code: '0x6a6b0c3d0c9123777ea2bf2e6344071a18da3c42'
   is: empty
-  says: 'the address recovered in the latest signature check on record has no code: an ECDSA key controls it'
+  says: 'the signer has no code: an ECDSA key controls it'
   for:
   - action
   - evidence-3
@@ -156,6 +156,11 @@ checks:
   - what
   - justification
   - notes
+- id: signer-const
+  bytecode: "0xa333f9722b4980f4aca6e897f97193b25a719bf5"
+  has: "736a6b0c3d0c9123777ea2bf2e6344071a18da3c42"
+  says: "the code pushes the constant signer 0x6a6b...3c42"
+  for: [what, justification, notes, evidence-3]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -181,7 +186,7 @@ MendelExoodus checks the signer's ECDSA signature for free and presale mints, bu
 
 - [_verifySignature](https://etherscan.io/address/0xa333f9722b4980f4aca6e897f97193b25a719bf5#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
 - The signer is written [at deployment](https://etherscan.io/address/0xa333f9722b4980f4aca6e897f97193b25a719bf5#code) and nothing rewrites it; both signed sales are off, and the owner can turn them on.
-- The address recovered in its latest signature check on record is [0x6a6b…3c42](https://etherscan.io/address/0x6a6b0c3d0c9123777ea2bf2e6344071a18da3c42), an account without code.
+- The signer kept in the code is [0x6a6b…3c42](https://etherscan.io/address/0x6a6b0c3d0c9123777ea2bf2e6344071a18da3c42), an account without code.
 
 ## Reviewer notes
 
@@ -202,3 +207,4 @@ _verifySignature (MendelExoodus.sol, line 150) recovers a signer on line 151 and
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-29: screened for a reader: a check ties the signer to the contract (#209).

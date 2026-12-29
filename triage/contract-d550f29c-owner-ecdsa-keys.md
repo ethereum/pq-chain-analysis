@@ -33,6 +33,17 @@ impact: liveness
 action: "Give the bypasser role to a multisig that checks post-quantum signatures, then revoke this one."
 evidence_level: executed
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xd550f29c833f473e67abc3041c4b2b2aeaf4000e']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/118ace45042b21fd0e748db4dd0ded719c92117c/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
 - id: same-code
   call: "0x000000000000000000000000000000000000c0de"
   data: "0x000000000000000000000000d550f29c833f473e67abc3041c4b2b2aeaf4000e"
@@ -199,6 +210,7 @@ setRoot (ManyChainMultiSig.sol 195) checks the signers' ECDSA signatures over a 
 
 ### Checks
 
+- Holds at the block: no ETH; no token was ever sent to it.
 - eth_getCode at block 26,720,000: 9,795 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -215,3 +227,4 @@ setRoot (ManyChainMultiSig.sol 195) checks the signers' ECDSA signatures over a 
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: judgment and checks written for #5795 from this wallet's own state.
+- 2026-12-28: #6034: a check reads what it holds.

@@ -299,3 +299,4 @@ payOevBid (lines 126-189) hashes chain id, dApp id, sender, bid amount and cut-o
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: auctioneerRole is administered by the manager (a Safe-owned OwnableCallForwarder), grantRole/revokeRole already confirmed; the mechanical pass's probed call was the signed business function, not the setter. Holds.

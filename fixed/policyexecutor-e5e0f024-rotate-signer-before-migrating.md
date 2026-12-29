@@ -146,3 +146,4 @@ executeSwap, executeMultiHopSwap and executeSwapToETH (onlyKeeper, notPaused) ca
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: re-read for issue #6132. Holds.

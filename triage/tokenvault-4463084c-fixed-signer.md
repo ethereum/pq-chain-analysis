@@ -472,3 +472,4 @@ TokenVault.deposit (TokenVault.sol 37-91) pulls USDC from the caller and stores 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: INFORMATIONAL to CRITICAL: a market maker who delivered can't be paid, and nothing replaces the trade's keys (the census's rule on #6055, #6070).
+- 2026-12-29: census ruling #6034; triage.

@@ -130,6 +130,11 @@ checks:
   - what
   - justification
   - notes
+- id: signer-const
+  bytecode: "0xe178e7cf58ca08432e064c472f4b5dc7bf342c2c"
+  has: "736a6b0c3d0c9123777ea2bf2e6344071a18da3c42"
+  says: "the code pushes the constant signer 0x6a6b...3c42"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -176,3 +181,4 @@ _verifySignature (weart.sol, line 144) recovers a signer on line 145 and tests i
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states the free mint that is off and the owner's toggleFreeMintStatus that reopens it; migration notice and rating stand.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-29: screened for a reader: a check ties the signer to the contract (#209).

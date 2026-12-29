@@ -115,3 +115,4 @@ _verifySignature (src/KSBridgeRouter.sol, line 149) recovers a signer on line 15
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: confirmed directly against the node that 0xbe2f0354 (this card's named admin) holds DEFAULT_ADMIN_ROLE on this contract (nonce 4090, clearly live); the mechanical pass's "refused" result traces to an incorrect `role` argument, not a missing gate. Holds.

@@ -4,8 +4,7 @@ format: 2
 title: LayerZero DVN signers must be replaced before their accounts move to real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if a signer moves its own account to real code; a quorum of signers can replace that
-  key first.
+justification: "If its signers take real code, no application's messages stop: none needs this verifier."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -14,8 +13,8 @@ block: 26438999
 contract:
   address: '0x2f0ba3dbb93cf087e32c15aab46726fdb4fb24cf'
   name: DVN
-  project: layerzero
-  code: verified
+  project:
+  code: bytecode
   code_url: https://etherscan.io/address/0x2f0ba3dbb93cf087e32c15aab46726fdb4fb24cf#code
   copies: 1
   upgradeable: 'no'
@@ -24,15 +23,11 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Replace a signer through a signed setSigner instruction in execute before that signer's account moves to
   real code.
 evidence_level: source
 checks:
-- id: layerzero-dvn
-  ref: https://github.com/LayerZero-Labs/LayerZero-v2/blob/9c741e7f9790639537b1710a203bcdfd73b0b9ac/packages/layerzero-v2/evm/messagelib/contracts/uln/dvn/DVN.sol
-  says: LayerZero publishes the DVN contract this address runs
-  for:
-  - project
 - id: ecdsa
   source: '0x2f0ba3dbb93cf087e32c15aab46726fdb4fb24cf'
   file: contracts/uln/dvn/MultiSig.sol
@@ -156,6 +151,23 @@ checks:
   says: the stored signer set
   for:
   - justification
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/0386225466d49a06df836a839c42765f79e6575a/dvn-readers/README.md"
+  says: "the search for the applications that name this verifier, and what it found"
+  for: [notes, justification]
+- id: reader-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/0386225466d49a06df836a839c42765f79e6575a/dvn-readers/applications.tsv"
+  says: "each application, with its owner and delegate"
+  for: [notes]
+- id: declared-name
+  source: '0x2f0ba3dbb93cf087e32c15aab46726fdb4fb24cf'
+  file: contracts/uln/dvn/DVN.sol
+  line: 22
+  has: contract DVN is
+  says: the source Etherscan matches to this bytecode declares DVN
+  for:
+  - name
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -184,7 +196,7 @@ related: []
 
 ## What happens
 
-This LayerZero DVN verifies messages only with ECDSA signatures from two of its two stored signers. If any one of its signers moves to real code, it stops verifying and can no longer change its signers, which needs the same signatures. An EIP-7702 delegation keeps working.
+This LayerZero verifier attests messages only with ECDSA signatures from both signers. If one of them takes real code, it stops attesting and can't change its signers. No application needs it to receive a message.
 
 ## Evidence
 
@@ -199,17 +211,16 @@ MultiSig.verifySignatures (line 93) requires quorum*65 bytes (line 94), recovers
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Readers (check `readers`): at block 26,726,400, it is named only as an optional verifier that others cover. Nobody's money waits on it: INFORMATIONAL (the census on #6053).
+- Header facts: this address alone, at block 26,438,999. Etherscan shows the source only as a Similar Match, so `code` is bytecode.
 - Ruled out: an ERC-1271 path for signers with code: verifySignatures only calls tryRecover.
 - Ruled out: an upgrade path: the DVN is not a proxy.
 - Ruled out: a signer change without signatures: setSigner is onlySelf and only execute or quorumChangeAdmin, both checking quorum signatures, reach it.
-
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: stays INFORMATIONAL: rated by the applications that name it (#6053).
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.

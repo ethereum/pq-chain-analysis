@@ -4,7 +4,7 @@ format: 2
 title: An intent verifier accepts SP1 proofs that a BN254 attacker could forge
 status: confirmed
 severity: LOW
-justification: "A forger also needs the relayer's ECDSA key, and the consumer's owner can name a new relayer account in one call."
+justification: "A forger also needs the key of the one relayer, 0xca153dd5; the consumer's owner can name a new one in one call."
 category: classical-exposure
 pattern: PQ-7
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: liveness
-action: "Name a post-quantum account as the consumer's relayer, and ask Succinct to add a post-quantum route to the gateway."
+action: "Make a post-quantum account the consumer's relayer, drop 0xca153dd5, and move the consumer's ownership to such an account too."
 evidence_level: onchain
 checks:
 - id: gateway-in-code
@@ -168,6 +168,33 @@ checks:
   reverts_with: "0x118cdaa7"
   says: "nobody else can (OwnableUnauthorizedAccount)"
   for: [justification, notes]
+- id: "relayers-all"
+  logs: "0x3edb03e11a5595037bab56eab11547a06ef79ac6"
+  topic: "0x4b36b2e66f38ed349bec532105790177f1283bcbc094e6cd48565195d3033c43"
+  from: 26059000
+  to: 26588000
+  count: 1
+  says: "from its deployment to the block one relayer was ever set, 0xca153dd5"
+  for: [justification, notes]
+- id: "relayer-drop"
+  call: "0x3edb03e11a5595037bab56eab11547a06ef79ac6"
+  data: "0xecd8dc3a000000000000000000000000ca153dd568b648031aebb1e3b9aefa9358001c700000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x4b7ccecc46a7466fcf20bebff9e396b294afd7d6"
+  is: "0x"
+  says: "the owner can take 0xca153dd5 off the relayer list"
+  for: [action, notes]
+- id: "owner-plain"
+  code: "0x4b7ccecc46a7466fcf20bebff9e396b294afd7d6"
+  is: empty
+  says: "the consumer's owner is an account with no code, one ECDSA key"
+  for: [action, notes]
+- id: "owner-hands"
+  call: "0x3edb03e11a5595037bab56eab11547a06ef79ac6"
+  data: "0xf2fde38b000000000000000000000000cccccccccccccccccccccccccccccccccccccccc"
+  from: "0x4b7ccecc46a7466fcf20bebff9e396b294afd7d6"
+  is: "0x"
+  says: "the owner can hand its role on"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
@@ -186,6 +213,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: both the proof and settle calls refuse anyone but relayer 0xca153dd5, an account with no code; the consumer's owner names a new relayer in one call"
   claims: "c3ebe902ce1a97f335852623827ab12ab5250e74cb3fd74fd281acb8bc70190b"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds: BN254 route checked, the relayer gate refuses others, the consumer's plain-key owner (no code, gated by call) names a new relayer; action matches its checks; all checks ok"
+  claims: "b01ecd205cb0f47f79575cc474b9d118d57eb14cabada33981c1b9bba56f0713"
 related: []
 ---
 
@@ -215,6 +248,8 @@ quantum computer. LOW (one known operator) either way: the consumer's owner name
 one call gives the role to a post-quantum account and another takes it from the old one. Succinct can freeze the v6.1.0
 route, but it is an outside party.
 
+The owner 0x4b7ccecc is a plain account too, and can name a relayer again, so the fix moves the ownership as well (owner-hands).
+
 ### Checks
 
 - Block 26,588,000: 1,608 bytes; no owner, no upgrade path; gateway address in the code. Not verified anywhere; $0.
@@ -235,3 +270,4 @@ route, but it is an outside party.
   relayer-gated; rated LOW and confirmed.
 - 2026-12-28: reason corrected for #5908: the relayer that stands as a second lock is an ECDSA account, which a quantum
   computer opens too, and Succinct is an outside party; LOW kept because the consumer's owner can name a new relayer account by one call.
+- 2026-12-28: the reason names the one relayer, and the action takes its role away and moves the owner, a plain key that could name it again (the census's ruling of 04:31 UTC on #5908). LOW kept.

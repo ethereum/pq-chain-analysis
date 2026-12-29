@@ -46,6 +46,7 @@ checks:
   has: 6121e682827f00000000000000000000000008938a61ba9523298dbcacee0cda5b371fb7f1f8613379
   says: the signature check is called with the constant signer
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -214,3 +215,4 @@ DESIGNATED_SIGNER() returns 0x08938a61ba9523298dbcacee0cda5b371fb7f1f8, which th
   #1649).
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: read again before the census: open questions answered or dropped where they change nothing.
+- 2026-12-29: screened for a reader: the check on the fixed signer now backs the action (#209).

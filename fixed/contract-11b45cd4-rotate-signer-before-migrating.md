@@ -193,3 +193,7 @@ or a wrong token (lines 62-64) leave only by refundTo, and stay locked once the 
 - 2026-12-09: corrected on integration: plain refund is closed for a clone with a refund signer, so the impact is
 - 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
   funds-locked, not liveness.
+- 2026-12-28: re-read for issue #6132: the mechanical pass's probed refund(address) is a different, permanently
+  closed function for this clone (no refund address set), not a setter; this card already documents, correctly,
+  that the refund signer has no replacement at all (the "Reviewer notes" and funds-locked rating already say so).
+  Not a coverage gap: holds as a correctly-rated no-setter case.

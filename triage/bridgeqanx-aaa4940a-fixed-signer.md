@@ -300,6 +300,7 @@ bridgeWithdraw (BridgeQANX.sol line 75) builds txid from msg.sender, depositChai
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-16: re-read and rewritten.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: re-rated from INFORMATIONAL to CRITICAL: the QANX held is paid to users only on one signer's signature, with no admin, setter or exit (the census on #6058).
+- 2026-12-29: census ruling #6034; triage.

@@ -296,3 +296,4 @@ executeVAAv1 (selector 0x53c6f0dc) parses the message and verifies it in a helpe
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-29: census ruling #6034; triage.

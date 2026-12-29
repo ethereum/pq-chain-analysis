@@ -501,3 +501,4 @@ Unverified UUPS proxy; bytecode read. withdraw 0x465c4d15(nonce, destination, am
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132. Holds.

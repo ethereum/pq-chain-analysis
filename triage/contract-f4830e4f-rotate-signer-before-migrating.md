@@ -141,6 +141,11 @@ checks:
   - whose
   - admin
   - notes
+- id: actor
+  code: "0x01a494079dcb715f622340301463ce50cd69a4d0"
+  is: empty
+  says: "the bridge's owner is a plain account without code"
+  for: [justification, action, notes]
 ---
 
 ## What happens
@@ -159,9 +164,9 @@ This messenger tells an older Allbridge bridge which Wormhole messages arrived; 
 
 The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The Wormhole verifier is fixed in the code. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
 
-withdrawGasTokens (0x1268cee8) is owner-only and sends the requested ETH to the caller, so the ETH the messenger holds is the operator's gas money and the owner can take it out without any message: whose operator, impact liveness.
+withdrawGasTokens (0x1268cee8) is owner-only and sends the requested ETH to the caller, so the ETH the messenger holds is the operator's gas money and the owner can take it out without any message: whose operator. Users' transfers wait in the bridge: impact funds-locked.
 
-Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated HIGH (#6011): contract-4074ab30, the messenger of Allbridge's newer bridge, has the same code and the same rating. This bridge last moved a user's transfer in 2023 and was never closed.
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated HIGH (#6011): contract-4074ab30, the messenger of Allbridge's newer bridge, has the same code and the same rating.
 
 ### Checks
 
@@ -176,3 +181,4 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-20: #4017 (second reader): read; corrected the face to the 13-of-19 quorum (seven migrated guardians stop it).
 - 2026-12-21: #4222 (third reader): confirmed; withdrawGasTokens is owner-only and pays the owner, so whose operator and impact liveness.
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
+- 2026-12-29: the notes' impact follows the header; the owner's account is now read, and a line on the bridge's use no check showed is dropped (#6034).

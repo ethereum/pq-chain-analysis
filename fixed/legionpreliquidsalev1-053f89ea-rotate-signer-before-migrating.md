@@ -310,3 +310,4 @@ The address is a 44-byte minimal clone that delegate-calls 0x3cd9e6a7..., Legion
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: the mechanical pass's probed caller was the stored legionSigner being replaced, not the registry's owner (the Legion bouncer, itself owned by a live 2-of-3 Safe) that actually gates setLegionAddress; properly gated, as this card already documents. Holds.

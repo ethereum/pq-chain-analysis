@@ -112,3 +112,4 @@ exchange (0x624cf032) takes a base position, token ids, two numbers and a signat
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: judged from bytecode and calls (task #536, rows 421 to 500).
 - 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #2006): the consumer is exchange, not a mint, and the owner rotates the signer with setSigner; the wrong mint selector dropped; question closed, as who initializes it is not a check.
+- 2026-12-28: re-read for issue #6132: setSigner is owner-only (check set-signer-owner-only) and the owner is unset (check owner-unset), so any caller is refused until initialize runs; genuinely closed for now, not a gated-setter gap, exactly as this card already states. Holds.

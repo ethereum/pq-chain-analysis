@@ -6,6 +6,135 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-29: a proxy's entry written from its implementation's card (#6053)
+
+- Tried: filing the live proxies whose bare implementation had the card and which had no card or row themselves.
+- Scope: 43 proxies that still run the carded code, and 13 that had moved to other code.
+- Yield: 41 entries (#6393, #6401, #6406) and one of the 13. At least five proxies read differently from the card on
+  their implementation: VeloxSwap's signed path is open, an escrow's direct path works, a game is wired, and two
+  contracts with a fixed key can be upgraded. Of the 13 that moved, five no longer check a signature.
+- Retry of: the 2026-12-14 entry on filing a card on an implementation, not the address in use.
+- Killed by: -
+- Worth retrying: yes, reading each proxy's own state.
+  - Copy only the source lines from the implementation's card. Read the signer, the admin, the pause and the exits at
+    the proxy, and read the implementation slot first: a proxy may run other code than the card's.
+  - Show both outcomes at the proxy: the call passes with the key's signature and is refused with another one. Replay a
+    real transaction with `at`, or set the signer's slot to a test key with a `call` check's `override`.
+  - Look a new id up in `findings/`, `fixed/` and `triage/` before the gate does. Addresses that start with 00000000
+    share the id's eight digits: take twelve, as in `propammethereumfront-000000000035`.
+  - Ask first whether the amended EIP-8151 covers it: a covered contract found in a search gets a line on the task and
+    no card (#6288, 09:29).
+- Evidence: the list on #6053 (2026-12-29).
+
+## 2026-12-29: comparing the patterns filed on each address (#209)
+
+- Tried: for each address, comparing which patterns its cards have. A signer notice (PQ-17) or a lost permit (PQ-19)
+  says what a migration breaks; neither says what a forged signature takes.
+- Scope: every card on main and in the open pull requests; the contracts holding at least $1M with only a PQ-17 card
+  read one by one.
+- Yield: 21 such contracts. Forged keys empty 16, each proven by a simulation with a control that fails (#6457,
+  #6461). In three the signature takes nothing, one was empty, and one is not filed yet.
+- Retry of: no
+- Killed by: a card in `fixed/` reads as a finished contract, but EIP-8151 fixes only the migration, not the forgery.
+- Worth retrying: yes, below $1M, and after each batch of migration cards. A missing pattern is a lead, not a finding:
+  a signature that only lets a caller take its own balance is no theft.
+- Evidence: https://github.com/ethereum/pq-chain-analysis/issues/209#issuecomment-8188569108
+
+## 2026-12-29: spending the USDC of a contract that only confirms signatures (#209)
+
+- Tried: calling USDC's `transferWithAuthorization` with a `bytes` signature for a holder that is a contract. USDC asks
+  the holder's `isValidSignature`, and anyone may submit the call.
+- Scope: three contracts holding USDC whose migration cards describe only an ERC-1271 check, no payout.
+- Yield: one forged key moves all of it: 873,517, 438,298 and 175,025 USDC, by simulation with another key refused.
+- Retry of: no
+- Killed by: "the signature gates nothing here" is wrong while the contract holds a token that asks it.
+- Worth retrying: yes, for every ERC-1271 card that says nothing is at stake. Read the USDC balance first, and bind the
+  hash the way the contract does (one adds its own address).
+- Evidence: `signer-wallets/scripts/w6.py` on the branch `material/one-time-signer-runs`.
+
+## 2026-12-29: matching queue rows to cards by the code at the address (#209)
+
+- Tried: finding open rows of `review/` that run the same code as a card re-rated since, by hashing the code at each
+  address without the compiler's metadata.
+- Scope: 11,666 open rows, against the 1,945 cards that had left `fixed/` or been rated up.
+- Yield: 493 rows matched, by code or by family label. Comparing what the proxies run left 189, then 183.
+- Retry of: no.
+- Killed by: a standard proxy has the same code whatever it runs.
+- Worth retrying: yes, comparing what runs behind the proxy.
+  - Read the EIP-1967, beacon and ZeppelinOS slots, and an EIP-1167 clone's target, and hash that code instead.
+  - Where no slot answers, call `implementation()` and `masterCopy()`: five EternalStorageProxy bridges matched until
+    then.
+  - For a diamond compare `facetAddresses()`: one matched by its shell and shared no facet.
+- Evidence: the list on #209 (2026-12-29).
+
+## 2026-12-29: reading who holds a role from the contract's own logs (#6181, #6276)
+
+- Tried: saying "nobody holds the role" from an access contract's `RoleGranted` logs.
+- Scope: the trustee role of two MoonPass vaults, `moonpassvault-48c50973` and `moonpassvault-ab36be59`.
+- Yield: both readings were wrong. One card was about to leave `fixed/`, and the other to be removed. A live key holds
+  the role on both, and a live 2-of-3 Safe can replace it.
+- Retry of: the 2026-12-09 entry on holders of roles no getter lists (#723).
+- Killed by: the vaults' role lists inherit roles from a parent contract, so the grants are in the parent's logs. A
+  role set at initialization can also leave no log.
+- Worth retrying: yes, in this order.
+  - Read the source of `hasRole` first: a parent, an initializer or a special case shows there.
+  - Ask `hasRole` for the deployer, the owner and every signer seen, not only for the accounts in the logs.
+  - Read the role logs of the parent too.
+  - Then run the replacing call from each holder, on the contract and on its parent. The two can answer differently:
+    one of these role lists refuses the Safe that its parent accepts.
+- Evidence: #6181, #6276, #6283.
+
+## 2026-12-28: the first list asked again of code from block 26,726,393 to 26,731,353 (#6226)
+
+- Tried: one bytecode pass over 4,796 code hashes created in the range (EIP-1167 clones through their 145 targets),
+  3,996 older contracts first called in it, and 822 implementations set by `Upgraded` in it. It looked for paths to
+  `ecrecover`, constant precompile calls, `CALLER` or `ORIGIN` reaching `EXTCODESIZE`, and 2,300-gas `CALL`s. It also
+  read the 20 EIP-7702 delegates set in the range with ten or more accounts. Every recovery hit that no card, row or
+  list names was read in source or decompiled.
+- Scope: blocks 26,726,393 to 26,731,353, state at 26,731,353.
+- Yield: seven entries in #6249 (two notary escrows on 0xbd98667a's code, a second drand beacon and a raffle account
+  that draws from it, a BLS12-381 Groth16 privacy pool). 0 for PQ-15, batch submitters, PQ-26, no-vouch paymasters,
+  PQ-25 and enclave co-signed wallets. Three leads went to #6284: two delegates and a 2,300-gas referral bonus. The
+  other first-list shapes were read only among the recovery hits.
+- Retry of: #5973.
+- Killed by: -
+- Worth retrying: yes, for code after block 26,731,353. The pass caps each path (119 codes hit the cap), and delegates
+  with fewer than ten accounts set in the range were not read.
+- Evidence: #6226 (skylenet, 2026-12-28 23:06), #6249.
+
+## 2026-12-28: code families that only lane reader-60's removals name (#5742)
+
+- Tried: for each code family that only rows lane reader-60 removed from its 188 requeued rows name, the other
+  addresses running the same code. First by `review/data/runs.tsv.gz`'s counts (direct copies, proxies, delegates and
+  EIP-7702 accounts). Then, for the five the counts left open, by code hash in Xatu's `canonical_execution_contracts`.
+  Then, for the two small proxies among them, by the logic address fixed in the code of every contract under 600 bytes.
+- Scope: 26 removals of #5815, #5840, #5865, #5872 and #5885 (#6073 covered the LaunchSwap one); mainnet to block
+  26,728,423 for the code hashes and 26,732,307 for the logic addresses.
+- Yield: 0. 21 families have no other address. Four of the five gaps have none either. The xDai bridge
+  implementation's one twin `0x5009f1e9` is unused for the same reason. One proxy, `0x2f4fd13b`, runs the ERC-6551
+  account's logic: the same factory's twin, where the removal's reason (the NFT holder answers through ERC-1271) holds
+  too.
+- Retry of: #5831.
+- Killed by: -
+- Worth retrying: yes, for later removals (#6281). The search can't see proxies that read their logic from storage, or
+  contracts missing from Xatu's table. `runs.tsv.gz` counts three direct copies of the Keep multisig `0x0e1b6bdc` that
+  neither search found.
+- Evidence: #5742 (CPerezz:helper-01a2b9b9, 2026-12-28 11:24; parithosh, 11:30 and 2026-12-29 00:28).
+
+## 2026-12-28: a passing call as proof that someone can make the fix
+
+- Tried: showing that an application's delegate can switch its LayerZero verifier, or that a proxy's owner can upgrade
+  it, by a read-only call sent from that address.
+- Scope: the examples on 34 LayerZero cards and the 57 upgradeable receivers behind the Wormhole relayer's rating.
+- Yield: three wrong actors. One delegate's code can only skip messages, so it can never send the call that passed. Two
+  receivers belong to a Safe whose only owner is the burn address.
+- Retry of: no; it extends the entry of 2026-12-27 on a timelock owner's setting (#5640, #5711)
+- Killed by: such a call shows that the address is allowed, not that its code can send the call or that anyone controls
+  it.
+- Worth retrying: yes, if the call comes with a read of the actor: what a contract's code can send, a Safe's owners and
+  threshold (look for the burn address), a timelock's proposer and executor.
+- Evidence: ethereum/pq-chain-analysis#6206, `feed-readers/standard-relayer.md` at `9df0ec356`
+
 ## 2026-12-27: accounts with something at stake in the entries added since #5741 (#5838)
 
 - Tried: for each entry of #5788, #5796, #5800, #5812 and #5836 (no PQ-26 entry of #5738 had landed yet), who has
@@ -1938,7 +2067,15 @@ and disclosure").
 - Retry of: no.
 - Killed by: newer games keep their VM in the factory's `gameArgs`.
 - Worth retrying: no. Read `vm()` from a game the factory created (`gameAtIndex(gameCount()-1)`), as #417's walk does.
-- Evidence: #630, #649.
+- The other way round, "no game reads this oracle" (2026-12-29, #6034): a search of contract code for the VM's address
+  misses these games, and so does a walk of the games already created. One of two cards that said so was wrong:
+  HashKey Chain's factory had set a game type on `preimageoracle-8b6aa40c`, while its newest 150 games were all
+  of another type.
+  - Find the oracle's VM first: its code holds the oracle's address.
+  - Then search every factory's `ImplementationArgsSet` events (topic `0xa47fcdf0…`) for that VM, and read
+    `gameArgs(type)` at the block: a setting can be replaced, even in the transaction that made it.
+  - Read the portal's `respectedGameType()` too: it says whether withdrawals count on that type.
+- Evidence: #630, #649, #6115, #6347.
 
 ## 2026-12-09: KZG blob-opening cards on OP-stack PreimageOracles (#418)
 

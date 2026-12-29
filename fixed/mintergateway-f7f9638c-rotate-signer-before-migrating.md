@@ -194,3 +194,4 @@ updateCollateral (MinterGateway.sol 177-) is called by an active minter and pass
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: re-read for issue #6132. Holds.

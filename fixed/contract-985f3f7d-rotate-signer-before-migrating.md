@@ -217,3 +217,4 @@ Unverified code, read from bytecode. Function ce5cdd77(voucher, signature) hashe
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: the signer setter (selector 0x31cb6105) is gated to the stored operator (slot 0), a live account (nonce 28), already documented; the mechanical pass's probed call (0xce5cdd77) is the signed voucher-redemption function, not the setter. Holds.

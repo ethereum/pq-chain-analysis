@@ -8,8 +8,8 @@ justification: A false batch proof credits withdrawals of what the escrow holds;
 category: classical-exposure
 pattern: PQ-7
 study:
-as_of: 2026-12-16
-block: 26641000
+as_of: 2026-12-27
+block: 26724000
 contract:
   address: "0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7"
   name: "ZkLighter"
@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin: "0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67"
 value:
-  usd: 517420689
+  usd: 539932089
   whose: users
   basis: held
 activity:
@@ -90,18 +90,18 @@ checks:
 - id: verifier-target
   call: '0xac3ce44b6ff4e402858c99d5699ff63131572baa'
   fn: getTarget()(address)
-  is: '0xc3c3fcb808df22f817261d1f1e60250e0bf79b6c'
-  says: the batch verifier runs implementation 0xc3c3fcb8
+  is: '0x62fefe16b5853e9b0faad58788473fa9eed46b03'
+  says: the batch verifier runs implementation 0x62fefe16
   for: [what, evidence-2]
 - id: verifier-curve
-  source: '0xc3c3fcb808df22f817261d1f1e60250e0bf79b6c'
+  source: '0x62fefe16b5853e9b0faad58788473fa9eed46b03'
   file: ZkLighterVerifier.sol
   line: 25
   has: /// @dev gnark Plonk verifier over BLS12-381.
   says: the batch verifier is a PLONK verifier over BLS12-381
   for: [what, evidence-2, justification]
 - id: verifier-pairing
-  source: '0xc3c3fcb808df22f817261d1f1e60250e0bf79b6c'
+  source: '0x62fefe16b5853e9b0faad58788473fa9eed46b03'
   file: ZkLighterVerifier.sol
   line: 932
   has: l_success := staticcall(gas(), BLS12_PAIR, mPtr, 0x300, mPtr, 0x20)
@@ -134,7 +134,7 @@ checks:
   says: desert mode is not active
   for: [notes]
 - id: verify-tx
-  tx: '0xb3ae25e4884bc0f06862305701758ef31b0996d705350abba346169cbf6deefa'
+  tx: '0xd08b4c7a8249b9d25bdea656de81435c49c322d3e4f1d679d29b5aed3bd8c7e5'
   to: '0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7'
   ok: true
   says: a validator verified a batch in the 1,000 blocks to the block
@@ -154,7 +154,7 @@ checks:
   call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
   fn: balanceOf(address)(uint256)
   args: ['0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7']
-  is: 484406589990127
+  is: 495270825951503
   says: USDC held by the escrow, in raw token units
   for: [notes]
 - id: master
@@ -192,17 +192,15 @@ checks:
   call: "0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2"
   fn: "balanceOf(address)(uint256)"
   args: ["0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7"]
-  at: 26700000
-  is: "135834252919569480000000000"
-  says: "at block 26,700,000 it holds 135,834,252.92 LIT"
+  is: "136033409573280330000000000"
+  says: "it holds 136,033,409.57 LIT"
   for: [evidence-3, notes]
 - id: sell-lit
   call: "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
   fn: "quoteExactInputSingle(address,address,uint24,uint256,uint160)(uint256)"
-  args: ["0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", 10000, "135834252919569480000000000", 0]
-  at: 26700000
-  is: "115464961012695968935"
-  says: "Uniswap v3's 1% pool 0xcd4abaf39691dcbb877165b7ba6d04ec6436c22a would pay 115.5 WETH for all of that LIT"
+  args: ["0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", 10000, "136033409573280330000000000", 0]
+  is: "148964098740882228075"
+  says: "Uniswap v3's 1% pool 0xcd4abaf39691dcbb877165b7ba6d04ec6436c22a would pay 149.0 WETH for all of that LIT"
   for: [notes]
 sources:
 - who: "skylenet:T-01a27d94-5486-7730-b069-e2b069b5ca4b"
@@ -228,6 +226,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The quoter pays 115.5 WETH for all the contract's LIT. Same amount as the balance check; the pool is the factory's for that pair and fee. Rest unchanged since my last reading."
   claims: "6ac8684233cd0efec6b5d9ced342b79f1a516b6d794ff54b10eafde57104ea1b"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifyBatch trusts a PLONK verifier over BLS12-381, now 0x62fefe16; a proven batch's withdrawals are paid from this escrow; the 3-of-5 Safe can upgrade it"
+  claims: "51a91ce2aab7503d8de45094d11762ef94b8f6a122e6fb9d88c3ab7e8acbae0f"
 related:
 - zklighterverifier-ac3ce44b-plonk-bn254-verifier
 - contract-3b4d794a-blob-kzg-opening
@@ -240,26 +244,26 @@ This contract holds the collateral of Lighter's exchange. A validator posts each
 ## Evidence
 
 - The [implementation](https://etherscan.io/address/0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a#code) accepts a batch on its verifier's answer, credits its withdrawals and pays them out.
-- The batch [verifier](https://etherscan.io/address/0xc3c3fcb808df22f817261d1f1e60250e0bf79b6c#code) is a gnark PLONK verifier over BLS12-381.
-- It also holds 135.8 million [LIT](https://etherscan.io/token/0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2?a=0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7), which has no approved price.
+- The batch [verifier](https://sourcify.dev/#/lookup/0x62fefe16b5853e9b0faad58788473fa9eed46b03) is a gnark PLONK verifier over BLS12-381.
+- It also holds 136.0 million [LIT](https://etherscan.io/token/0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2?a=0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7), which has no approved price.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Proxy 0x3b4d794a runs ZkLighter 0xabe5f0ea. An active validator commits a batch, then verifyBatch checks its commitment with the verifier in slot 4 (proxy 0xac3ce44b, implementation 0xc3c3fcb8: gnark PLONK over BLS12-381, pairing precompile 0x0f). executeBatches credits the batch's withdraw logs to pending balances, which withdrawPendingBalance pays out. With a forged proof a batch can credit any account; the active validator 0x750bdb90, a key, verified a batch at the block. The forced exit (performDesert, after a priority request expires) checks a proof with the desert verifier 0x8f9e35d7, also PLONK over BLS12-381, so no exit avoids the pairing. Fix: an upgrade of the proxy and verifiers through gatekeeper 0x94da8a99, whose master is a 3-signature Safe, with a three-week notice the council can cut; a new proof system comes first: MEDIUM. The verifier card still describes a BN254 implementation read at an earlier block.
+Proxy 0x3b4d794a runs ZkLighter 0xabe5f0ea. An active validator commits a batch, then verifyBatch checks its commitment with the verifier in slot 4 (proxy 0xac3ce44b, implementation 0x62fefe16: gnark PLONK over BLS12-381, pairing precompile 0x0f). executeBatches credits the batch's withdraw logs to pending balances, which withdrawPendingBalance pays out. With a forged proof a batch can credit any account; the active validator 0x750bdb90, a key, verified a batch at the block. The forced exit (performDesert, after a priority request expires) checks a proof with the desert verifier 0x8f9e35d7, also PLONK over BLS12-381, so no exit avoids the pairing. Fix: an upgrade of the proxy and verifiers through gatekeeper 0x94da8a99, whose master is a 3-signature Safe, with a three-week notice the council can cut; a new proof system comes first: MEDIUM.
 
 ### Checks
 
-- eth_getCode at block 26,641,000: 1,367 bytes
-- EIP-1967 implementation slot at block 26,641,000: 0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a
-- EIP-1967 admin slot at block 26,641,000: 0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67
+- eth_getCode at block 26,724,000: 1,367 bytes
+- EIP-1967 implementation slot at block 26,724,000: 0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a
+- EIP-1967 admin slot at block 26,724,000: 0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67
 - Sourcify/Blockscout/Routescan for 0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7: verified, name Proxy
 - Sourcify/Blockscout/Routescan for 0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a: verified, name ZkLighter
-- value at block 26,641,000: 18,149.84 ETH + 9 priced tokens = $517,420,689
+- value at block 26,724,000: 19,515.72 ETH + 9 priced tokens = $539,932,089
 - isActiveValidator (0x40550a1c) returns empty for a validator and reverts otherwise, as the blob card reads it.
 - Both verifiers' verified source was read: gnark PLONK over BLS12-381, calling precompiles 0x0c and 0x0f.
-- The contract's 135.8 million LIT have no approved price and are not in the value. Uniswap's pool 0xcd4abaf3 would have paid 115.5 WETH for all of them; other pools aren't counted.
+- The contract's 136.0 million LIT have no approved price and are not in the value. Uniswap's pool 0xcd4abaf3 would pay 149.0 WETH for all of them; other pools aren't counted.
 
 ### History
 
@@ -267,3 +271,4 @@ Proxy 0x3b4d794a runs ZkLighter 0xabe5f0ea. An active validator commits a batch,
 - 2026-12-16: judgment written for #3056; proposed MEDIUM, as the lead ruled for verifier setters in #2599.
 - 2026-12-16: confirmed by casparschwa's agent (#3077). MEDIUM stands: the fix is a new proof system and an upgrade through the gatekeeper; added the council check.
 - 2026-12-26: unpriced tokens named for #5394; value unchanged.
+- 2026-12-27: re-pinned at block 26,724,000 for #5830. The batch verifier proxy moved from 0xc3c3fcb8 to 0x4a38a874 (block 26,695,613) and to 0x62fefe16 (block 26,722,618), both gnark PLONK over BLS12-381; a batch verified on it at block 26,723,969. Value $539,932,089 (was $517,420,689); MEDIUM unchanged.
