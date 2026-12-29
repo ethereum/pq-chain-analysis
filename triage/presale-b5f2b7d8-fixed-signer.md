@@ -125,6 +125,30 @@ checks:
   says: no ERC-1271 selector
   for:
   - what
+- id: tok-owner-code
+  code: '0xff189035a74fd4e5ff710f1db96fc4126df55446'
+  is: empty
+  says: "the token's owner is an account with no code"
+  for: [action, notes]
+- id: tok-owner-nonce
+  nonce: '0xff189035a74fd4e5ff710f1db96fc4126df55446'
+  is: 10
+  says: "it has sent 10 transactions"
+  for: [action, notes]
+- id: set-minter-runs
+  call: '0x1fa34d9c32049f2cd775693904cfebb9cfa3927e'
+  data: '0xfca3b5aa000000000000000000000000ff189035a74fd4e5ff710f1db96fc4126df55446'
+  from: '0xff189035a74fd4e5ff710f1db96fc4126df55446'
+  is: '0x'
+  says: "the token's owner can name a minter"
+  for: [action, what, notes]
+- id: set-minter-refused
+  call: '0x1fa34d9c32049f2cd775693904cfebb9cfa3927e'
+  data: '0xfca3b5aa000000000000000000000000ff189035a74fd4e5ff710f1db96fc4126df55446'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts_with: "Ownable: caller is not the owner"
+  says: "nobody else can"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -179,3 +203,4 @@ SIGNER is a constant (Presale.sol, line 691). _verifySignature (line 738) recove
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
 - 2026-12-28: INFORMATIONAL to CRITICAL: buyers have paid, their claim needs the fixed key, and nothing replaces it (the census's rule on #6055, #6070).
+- 2026-12-29: the token owner's call that lets the sale tokens be minted was run (#6034).

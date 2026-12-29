@@ -129,6 +129,13 @@ checks:
   for:
   - whose
   - notes
+- id: eth-held
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xf3dd84c3b47c16d2258e9fec6296885974f1a448']
+  is: 87500000000000000
+  says: "the contract holds 0.0875 ETH"
+  for: [whose, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -169,3 +176,4 @@ bridgeIn (bridge-final/TapBridge.sol, line 37) recovers a signer on line 55 and 
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
 - 2026-12-28: INFORMATIONAL to CRITICAL: users send their tokens before the voucher, and nothing replaces the key (the census's rule on #6055, #6070).
+- 2026-12-29: the ETH it holds is now a check (#6034).

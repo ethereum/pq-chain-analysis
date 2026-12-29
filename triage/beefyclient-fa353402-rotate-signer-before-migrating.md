@@ -1,10 +1,10 @@
 ---
 id: beefyclient-fa353402-rotate-signer-before-migrating
 format: 2
-title: 'A Polkadot bridge''s money locks if a third of its validators take real code'
+title: "A Polkadot bridge's money locks once half of its validators take real code"
 status: candidate
 severity: HIGH
-justification: 'Users can''t make a validator vouch; past a third, no message passes, and only the validators can rotate first.'
+justification: 'Users can''t make a validator vouch; once half have code, almost no message passes; only the validators can rotate first.'
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -155,6 +155,19 @@ checks:
   for:
   - what
   - notes
+- id: sample-min
+  call: "0xfa353402466f95fb7c705f78531ac9e831cf1b4e"
+  fn: minNumRequiredSignatures()(uint256)
+  is: 10
+  says: "the smallest sample before the additions for the set's size and repeated use"
+  for: [what, justification, notes]
+- id: sample-size
+  source: "0xfa353402466f95fb7c705f78531ac9e831cf1b4e"
+  file: src/BeefyClient.sol
+  lines: [466, 470]
+  has: "numRequiredSignatures += Math.log2(validatorSetLen, Math.Rounding.Ceil);"
+  says: "the sample grows with the size of the set"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -198,7 +211,7 @@ related: []
 
 ## What happens
 
-This client tells a Snowbridge gateway what a Polkadot-style chain decided, once 93 of 138 validators claim it and a sample signs with ECDSA. If 46 take real code, updates soon stop, and the gateway's users can't get bridged money out or make a validator vouch. A 7702 delegation still works.
+This client tells a Snowbridge gateway what a Polkadot-style chain decided, once 93 of 138 validators claim it and a sample signs with ECDSA. If 46 take real code, updates start to fail; at half, almost none passes. The gateway's users then can't get bridged money out or make a validator vouch.
 
 ## Evidence
 
@@ -209,7 +222,7 @@ This client tells a Snowbridge gateway what a Polkadot-style chain decided, once
 
 ### Mechanism
 
-submitInitial (BeefyClient.sol 250-301) takes a commitment for the stored current (id 4003) or next (id 4004) set, proves one proof's account into the set's Merkle root (272, isValidatorInSet 580-587), recovers the commitment hash with OpenZeppelin ECDSA.recover and reverts unless it equals proof.account (280), and requires the bitfield to claim computeQuorum(length) = length - (length-1)/3 validators (286, 479-481): 93 of 138. submitFinal (343-391) calls verifyCommitment (486-525), which checks every sampled proof the same way (513, 518); the sample is drawn from the claimed bits. The sets change only in submitFinal: currentValidatorSet = nextValidatorSet and the next set from the leaf of the signed commitment's MMR root (379-383). There is no owner, admin or upgrade function. Under EIP-8151 a validator whose account has real code never recovers to proof.account. The quorum counts only the bits a relayer claims (286), and only the initial proof and a random sample of the claimed validators are recovered (502-518), so once 46 of the 138 cannot sign, a submission that claims them passes only when the sample misses them, and fails more often as more migrate. A validator that replaces its BEEFY key on its chain before migrating reaches the client with the next set. At the block the client has verified up to BEEFY block 3,481,887 and holds no ETH. The client had no call in the 90 days to the block; any relayer can submit again, so it is idle, not closed. submitInitial and submitFinal take any sender. Gateway 0x78a355f2 trusts only this client; 119 accounts sent tokens through it in 2024. Unfixed: third-party. Rated HIGH, like beefyclient-bcbebc20: others' funds would lock for good, and only a message the validators carry first (a gateway upgrade) prevents it.
+submitInitial (BeefyClient.sol 250-301) takes a commitment for the stored current (id 4003) or next (id 4004) set, proves one proof's account into the set's Merkle root (272, isValidatorInSet 580-587), recovers the commitment hash with OpenZeppelin ECDSA.recover and reverts unless it equals proof.account (280), and requires the bitfield to claim computeQuorum(length) = length - (length-1)/3 validators (286, 479-481): 93 of 138. submitFinal (343-391) calls verifyCommitment (486-525), which checks every sampled proof the same way (513, 518); the sample is drawn from the claimed bits. The sets change only in submitFinal: currentValidatorSet = nextValidatorSet and the next set from the leaf of the signed commitment's MMR root (379-383). There is no owner, admin or upgrade function. Under EIP-8151 a validator whose account has real code never recovers to proof.account. The quorum counts only the bits a relayer claims (286), and only the initial proof and a random sample of the claimed validators are recovered (502-518), so once 46 of the 138 cannot sign, a submission that claims them passes only when the sample of at least 19 of 93 misses them: 80 % of the time with 46 migrated, 9 % with 55, 0.2 % with 69, half of the set. A validator that replaces its BEEFY key on its chain before migrating reaches the client with the next set. At the block the client has verified up to BEEFY block 3,481,887 and holds no ETH. Idle for the 90 days to the block, not closed: any relayer can submit. Gateway 0x78a355f2 trusts only this client; 119 accounts sent tokens through it in 2024. Unfixed: third-party. Rated HIGH, like beefyclient-bcbebc20: others' funds would lock for good, and only a message the validators carry first (a gateway upgrade) prevents it.
 
 ### Checks
 
@@ -225,3 +238,4 @@ submitInitial (BeefyClient.sol 250-301) takes a commitment for the stored curren
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: the open questions were answered or stated as not established, so the card can be confirmed (#6034).
+- 2026-12-29: updates fail more often past a third, not always.

@@ -207,3 +207,4 @@ mint(bytes) (selector 0x7ba0e2e7) first checks the pause flag, the start and end
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: owner-gated setAuthorizedSigner re-confirmed, owner live (nonce ≥ 2). Holds.

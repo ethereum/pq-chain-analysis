@@ -246,3 +246,5 @@ hdr is the signed entry; recover-call passes the signature to the internal recov
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: re-read for issue #6132: gating is dormant (both entity lists empty) and sound; who can add a
+  Registrar touches Controller.sol's entity-management logic, out of this task's scope, left open. Holds.

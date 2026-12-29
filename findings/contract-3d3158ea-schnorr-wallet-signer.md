@@ -127,6 +127,11 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: reported
+  pattern: PQ-12
 reviews: []
 related: [contract-40a93f68-schnorr-wallet-signer]
 ---
@@ -165,3 +170,4 @@ Three accounts hold the admin role at the block: the plain key 0xb11b37a4, which
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: confirmed for #5828 by skylenet: the admin's upgrade run at the block; the action now also moves the admin role. MEDIUM unchanged.
 - 2026-12-28: back to a candidate, skylenet's stamp removed: a skylenet scan on #5791 named the implementation 0xbdc1ab9f before this card was filed (#5918).
+- 2026-12-28: skylenet's record of 2026-12-27 on #5791 named this issue before it was filed; added as a source (#5918).
