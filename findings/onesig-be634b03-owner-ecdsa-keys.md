@@ -240,7 +240,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the pools' ownership moves only by a batch 5 of 7 signers sign (several parties, new multisig); escrow = poolBalance of 4 pools at the block; whose backed by balance checks."
+  claims: "9d26fa6bf27786acfe249231360320b6157e4b3ed1aa66dd486ba85e5092517f"
 related: [onesig-be634b03-rotate-signer-before-migrating]
 ---
 

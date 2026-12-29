@@ -118,7 +118,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: each Safe's owners must remove the delegate (many parties, no module owner); forgery shown on the module (taken 1,000 ETH, other key refused); whose=users backed by the allowance check."
+  claims: "5d4c30aaf22b6a1c994efd12da96ef8af2982776d1e868191f343a02bd193f04"
 related: [allowancemodule-cfbfac74-sender-gas-limits, allowancemodule-cfbfac74-signed-shortcut-lost]
 ---
 
