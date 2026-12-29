@@ -549,7 +549,7 @@ related: []
 
 ## What happens
 
-This committee checks signatures for a second Sui bridge, whose vault holds 2.8 USDC and 5.9 USDT. Each member's ECDSA signature adds its stake. A member with real code no longer counts. A transfer takes 4 members and an upgrade 6; only an upgrade replaces one. Users can't make a member vouch.
+This committee checks signatures for a second Sui bridge, whose vault holds 2.8 USDC and 5.9 USDT. Each member's ECDSA signature adds its stake, unless the member has real code. A transfer takes at least 4 members, an upgrade at least 6; only an upgrade replaces one. Users can't make a member vouch.
 
 ## Evidence
 
@@ -576,3 +576,4 @@ The second Sui bridge (0x06b9…59ba) calls committee() and gets this proxy to B
 
 - 2026-12-28: scaffolded at block 26,438,999 and filed for #6250, from the reading of #6238.
 - 2026-12-29: parithosh's reading (#6256): a member with real code no longer counts, the member counts stated, and the signed upgrade run added.
+- 2026-12-29: member counts stated as minimums, as parithosh suggested on #6266: smaller members need more.
