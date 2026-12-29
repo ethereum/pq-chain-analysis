@@ -273,6 +273,31 @@ checks:
   absent: true
   says: "the second custody contract never hands a call over to other code (no GAS, DELEGATECALL in it)"
   for: [justification, notes]
+- id: multisig-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0x9188db2825bd0ad76a2ba3aba21274428dc696e5"]
+  is: "0"
+  says: "the multisig itself holds no ETH"
+  for: [notes]
+- id: multisig-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0x9188db2825bd0ad76a2ba3aba21274428dc696e5"]
+  is: "0"
+  says: "nor USDC"
+  for: [notes]
+- id: multisig-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: balanceOf(address)(uint256)
+  args: ["0x9188db2825bd0ad76a2ba3aba21274428dc696e5"]
+  is: "0"
+  says: "nor USDT"
+  for: [notes]
+- id: received
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/486a462b260f009037f976607707675d94d752ba/holdings/README.md"
+  says: "every token the multisig ever received: USDC, now gone, and three that strangers sent it"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-29
@@ -311,7 +336,7 @@ The PQ-17 card on this address covers what happens if the owners' accounts take 
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,734,000: no answer
 - Sourcify and Etherscan for 0x9188db2825bd0ad76a2ba3aba21274428dc696e5: not verified
-- Value: what the two contracts hold in ETH and priced tokens, $2,900,306 and $31,436. The multisig itself holds nothing.
+- Value: what the two contracts hold in ETH and priced tokens, $2,900,306 and $31,436. The multisig itself holds no ETH, USDC or USDT.
 
 ### Questions
 
@@ -322,3 +347,4 @@ The PQ-17 card on this address covers what happens if the owners' accounts take 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26734000.
 - 2026-12-29: filed for #209; found by parithosh:01a257b2-46d3 when it read which cards show too little of what they guard.
 - 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
+- 2026-12-29: what the multisig itself holds is now checked (#6034).

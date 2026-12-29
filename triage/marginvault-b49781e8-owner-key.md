@@ -126,6 +126,31 @@ checks:
   reverts: true
   says: "without the test key registered, the same transfer is refused"
   for: [notes]
+- id: withdraw
+  source: "0xb49781e8c39c75f413c1178f395bf68b0bee8d00"
+  file: "Vault.sol"
+  lines: [37, 46]
+  has: "_burn(msg.sender, id, shares);"
+  says: "anyone with shares withdraws their tokens; nothing asks the owner or a signature"
+  for: [whose, justification, notes]
+- id: shares
+  call: "0xb49781e8c39c75f413c1178f395bf68b0bee8d00"
+  fn: balanceOf(address,uint256)(uint256)
+  args: ["0xf90f803e3ee13e6ed5d22655d98193bafb1b8355", "318864198050317114806939717249614283050"]
+  is: 77856100543
+  says: "the largest depositor's shares of the AUSD"
+  for: [whose, notes]
+- id: out
+  call: "0xf90f803e3ee13e6ed5d22655d98193bafb1b8355"
+  data: "0x00000000"
+  override:
+    "0x07af1c39ced2c2d47b5ac12fa5c98d10ae556218":
+      code: "0x62000024620000715f395f5f620000245f5f73b49781e8c39c75f413c1178f395bf68b0bee8d005af162000035573d5f5f3e3d5ffd5b62000004620000955f3960205f620000045f5f73b49781e8c39c75f413c1178f395bf68b0bee8d005af16200006c573d5f5f3e3d5ffd5b60205ff3f2fde38b000000000000000000000000ca11bde05977b3631167028862be2a173976ca118da5cb5b"
+    "0xf90f803e3ee13e6ed5d22655d98193bafb1b8355":
+      code: "0x62000004620000a75f395f5f620000045f5f7307af1c39ced2c2d47b5ac12fa5c98d10ae5562185af162000035573d5f5f3e3d5ffd5b62000044620000ab5f395f5f620000445f5f73b49781e8c39c75f413c1178f395bf68b0bee8d005af16200006b573d5f5f3e3d5ffd5b62000024620000ef5f3960205f620000245f5f7300000000efe302beaa2b3e6e1b18d08d69a9012a5af1620000a2573d5f5f3e3d5ffd5b60205ff300000000f3fef3a300000000000000000000000000000000efe302beaa2b3e6e1b18d08d69a9012a000000000000000000000000000000000000000000000000000000122095d0bf70a08231000000000000000000000000f90f803e3ee13e6ed5d22655d98193bafb1b8355"
+  is: "0x00000000000000000000000000000000000000000000000000000012face79dd"
+  says: "after the owner hands ownership to a contract, that depositor still withdraws all its AUSD"
+  for: [evidence-3, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -143,7 +168,7 @@ This vault holds its depositors' money and tells Permit2 whether a transfer is s
 
 - [isValidSignature](https://etherscan.io/address/0xb49781e8c39c75f413c1178f395bf68b0bee8d00#code) accepts a message when ECDSA recovers the owner, and the vault lets Permit2 move all its tokens.
 - In a simulation, one signature of a test owner moves all 87,957 AUSD of [the contract](https://etherscan.io/address/0xb49781e8c39c75f413c1178f395bf68b0bee8d00) to the attacker through Permit2; another key is refused.
-- The [owner](https://etherscan.io/address/0x07af1c39ced2c2d47b5ac12fa5c98d10ae556218) is a plain key and can hand ownership to another account; anyone else is refused.
+- The [owner](https://etherscan.io/address/0x07af1c39ced2c2d47b5ac12fa5c98d10ae556218) is a plain key and can hand ownership to a contract; [a depositor](https://etherscan.io/address/0xf90f803e3ee13e6ed5d22655d98193bafb1b8355) still withdraws all its AUSD after that.
 
 ## Reviewer notes
 
@@ -151,7 +176,7 @@ This vault holds its depositors' money and tells Permit2 whether a transfer is s
 
 Permit2 asks the vault's isValidSignature (Vault.sol 49) and moves the tokens when it says yes. The vault approves each of its assets to Permit2 without limit (88). Any account can submit the signed transfer and name itself as recipient.
 
-The owner's key is the only one that counts. An owner that is a contract never matches a recovered key, so handing ownership over closes the route at once, one known operator changing a setting: LOW. Depositors withdraw by direct calls and don't depend on it.
+The owner's key is the only one that counts. An owner that is a contract never matches a recovered key, so handing ownership over closes the route at once, one known operator changing a setting: LOW. Depositors withdraw by direct calls (Vault.sol 37) and don't depend on it: the run hands ownership over and then withdraws one depositor's whole share.
 
 ### Checks
 
@@ -161,9 +186,9 @@ The owner's key is the only one that counts. An owner that is a contract never m
 - owner() at block 26,732,540: 0x07af1c39ced2c2d47b5ac12fa5c98d10ae556218
 - Sourcify for 0xb49781e8c39c75f413c1178f395bf68b0bee8d00: verified, name MarginVault
 - value at block 26,732,540: 0.00 ETH + 1 priced token = $553
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: the census's point on #6511: added the withdraw function and a depositor's withdrawal after the hand-over; LOW holds.
