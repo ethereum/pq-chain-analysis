@@ -1,8 +1,8 @@
 ---
-id: l1-erc20-bridge-22b1cbb8-amb-validator-signatures
+id: l1-erc20-bridge-3e4a3a47-amb-validator-signatures
 format: 2
-title: "Hop MATIC bridge pays Gnosis transfer roots that Gnosis bridge validators sign"
-status: candidate
+title: "Hop USDT bridge pays Gnosis transfer roots that Gnosis bridge validators sign"
+status: confirmed
 severity: MEDIUM
 justification: "Forging four AMB validator keys confirms a fake Gnosis root; governance can replace the wrapper."
 category: quantum-exposure
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-29
 block: 26733000
 contract:
-  address: "0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2"
+  address: "0x3e4a3a4796d16c0cd582c382691998f7c06420b6"
   name: "L1_ERC20_Bridge"
   project: "hop"
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2#code
+  code_url: https://etherscan.io/address/0x3e4a3a4796d16c0cd582c382691998f7c06420b6#code
   proxy_of:
   copies: 1
   family:
   upgradeable: "no"
   admin: "0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7"
 value:
-  usd: 0
+  usd: 256191
   whose: users
   basis: held
 activity:
@@ -34,7 +34,7 @@ action: "Have governance point the Gnosis wrapper at a messenger with a post-qua
 evidence_level: source
 checks:
 - id: project
-  source: "0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2"
+  source: "0x3e4a3a4796d16c0cd582c382691998f7c06420b6"
   file: "contracts/bridges/Accounting.sol"
   line: 10
   has: " * @dev Accounting is an abstract contract that encapsulates the most critical logic in the Hop contracts."
@@ -42,7 +42,7 @@ checks:
   for:
   - project
 - id: confirm-gate
-  source: "0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2"
+  source: "0x3e4a3a4796d16c0cd582c382691998f7c06420b6"
   file: "contracts/bridges/L1_Bridge.sol"
   line: 217
   has: "onlyL2Bridge(originChainId)"
@@ -51,7 +51,7 @@ checks:
   - what
   - evidence-1
 - id: confirm-verify
-  source: "0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2"
+  source: "0x3e4a3a4796d16c0cd582c382691998f7c06420b6"
   file: "contracts/bridges/L1_Bridge.sol"
   line: 84
   has: "messengerWrapper.verifySender(msg.sender, msg.data);"
@@ -60,7 +60,7 @@ checks:
   - what
   - evidence-1
 - id: confirm-cap
-  source: "0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2"
+  source: "0x3e4a3a4796d16c0cd582c382691998f7c06420b6"
   file: "contracts/bridges/L1_Bridge.sol"
   line: 223
   has: 'chainBalance[originChainId] = chainBalance[originChainId].sub(totalAmount, "L1_BRG: Amount exceeds chainBalance. This indicates a layer-2 failure.");'
@@ -69,7 +69,7 @@ checks:
   - what
   - evidence-3
 - id: confirm-unbonded
-  source: "0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2"
+  source: "0x3e4a3a4796d16c0cd582c382691998f7c06420b6"
   file: "contracts/bridges/L1_Bridge.sol"
   line: 227
   has: "if (transferBond.createdAt == 0) {"
@@ -78,7 +78,7 @@ checks:
   - what
   - evidence-1
 - id: confirm-distribute
-  source: "0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2"
+  source: "0x3e4a3a4796d16c0cd582c382691998f7c06420b6"
   file: "contracts/bridges/L1_Bridge.sol"
   line: 244
   has: "_setTransferRoot(rootHash, totalAmount);"
@@ -87,7 +87,7 @@ checks:
   - what
   - notes
 - id: withdraw-pay
-  source: "0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2"
+  source: "0x3e4a3a4796d16c0cd582c382691998f7c06420b6"
   file: "contracts/bridges/Bridge.sol"
   line: 211
   has: "_fulfillWithdraw(transferId, recipient, amount, uint256(0));"
@@ -96,16 +96,16 @@ checks:
   - what
   - evidence-1
 - id: wrapper
-  call: "0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2"
+  call: "0x3e4a3a4796d16c0cd582c382691998f7c06420b6"
   fn: "crossDomainMessengerWrappers(uint256)(address)"
   args: [100]
-  is: "0xcc0aceb13a902d0bfba37ad5d876320c7b590099"
-  says: "the wrapper for Gnosis Chain (100) is XDaiMessengerWrapper 0xcc0aceb1"
+  is: "0x8796860ca1677bf5d54ce5a348fe4b779a8212f3"
+  says: "the wrapper for Gnosis Chain (100) is XDaiMessengerWrapper 0x8796860c"
   for:
   - what
   - evidence-2
 - id: wrapper-amb
-  call: "0xcc0aceb13a902d0bfba37ad5d876320c7b590099"
+  call: "0x8796860ca1677bf5d54ce5a348fe4b779a8212f3"
   fn: "ambBridge()(address)"
   is: "0x4c36d2919e407f0cc2ee3c993ccf8ac26d9ce64e"
   says: "the wrapper accepts calls from the Gnosis AMB 0x4c36d291"
@@ -113,7 +113,7 @@ checks:
   - what
   - evidence-2
 - id: wrapper-messenger
-  call: "0xcc0aceb13a902d0bfba37ad5d876320c7b590099"
+  call: "0x8796860ca1677bf5d54ce5a348fe4b779a8212f3"
   fn: "l1MessengerAddress()(address)"
   is: "0x4c36d2919e407f0cc2ee3c993ccf8ac26d9ce64e"
   says: "and asks the same AMB who sent the message"
@@ -144,14 +144,14 @@ checks:
   for:
   - what
 - id: wrapper-l2
-  call: "0xcc0aceb13a902d0bfba37ad5d876320c7b590099"
+  call: "0x8796860ca1677bf5d54ce5a348fe4b779a8212f3"
   fn: "l2BridgeAddress()(address)"
-  is: "0x7ac71c29fedf94bac5a5c9ab76e1dd12ea885ccc"
-  says: "the sender it expects is the Gnosis-side bridge 0x7ac71c29"
+  is: "0xfd5a186a7e8453eb867a360526c5d987a00acac2"
+  says: "the sender it expects is the Gnosis-side bridge 0xfd5a186a"
   for:
   - notes
 - id: wrapper-checks
-  source: "0xcc0aceb13a902d0bfba37ad5d876320c7b590099"
+  source: "0x8796860ca1677bf5d54ce5a348fe4b779a8212f3"
   file: "contracts/wrappers/XDaiMessengerWrapper.sol"
   line: 54
   has: 'require(l1MessengerAddress.messageSender() == l2BridgeAddress, "L2_XDAI_BRG: Invalid cross-domain sender");'
@@ -160,7 +160,7 @@ checks:
   - what
   - evidence-2
 - id: wrapper-caller
-  source: "0xcc0aceb13a902d0bfba37ad5d876320c7b590099"
+  source: "0x8796860ca1677bf5d54ce5a348fe4b779a8212f3"
   file: "contracts/wrappers/XDaiMessengerWrapper.sol"
   line: 55
   has: 'require(l1BridgeCaller == ambBridge, "L2_XDAI_BRG: Caller is not the expected sender");'
@@ -169,7 +169,7 @@ checks:
   - what
   - evidence-2
 - id: wrapper-bypass
-  source: "0xcc0aceb13a902d0bfba37ad5d876320c7b590099"
+  source: "0x8796860ca1677bf5d54ce5a348fe4b779a8212f3"
   file: "contracts/wrappers/MessengerWrapper.sol"
   line: 67
   has: 'require(l1Bridge.getIsBonder(msg.sender), "MW: Sender must be a bonder");'
@@ -177,25 +177,25 @@ checks:
   for:
   - notes
 - id: chain-balance
-  call: "0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2"
+  call: "0x3e4a3a4796d16c0cd582c382691998f7c06420b6"
   fn: "chainBalance(uint256)(uint256)"
   args: [100]
-  is: 18062630911247796264239
-  says: "Gnosis Chain has about 18,063 MATIC deposited, the most a fake Gnosis root can take"
+  is: 15008910825
+  says: "Gnosis Chain has about 15,009 USDT deposited, the most a fake Gnosis root can take"
   for:
   - what
   - evidence-3
 - id: held
-  call: "0x7d1afa7b718fb893db30a3abc0cfc608aacfebb0"
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
   fn: "balanceOf(address)(uint256)"
-  args: ["0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2"]
-  is: 371147358233908278684375
-  says: "the bridge holds this much MATIC for users of all its chains"
+  args: ["0x3e4a3a4796d16c0cd582c382691998f7c06420b6"]
+  is: 256472649122
+  says: "the bridge holds this much USDT for users of all its chains"
   for:
   - whose
   - evidence-3
 - id: governance
-  call: "0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2"
+  call: "0x3e4a3a4796d16c0cd582c382691998f7c06420b6"
   fn: "governance()(address)"
   is: "0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7"
   says: "governance is 0x22e3f828"
@@ -204,16 +204,16 @@ checks:
   - action
   - justification
 - id: set-wrapper
-  source: "0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2"
+  source: "0x3e4a3a4796d16c0cd582c382691998f7c06420b6"
   file: "contracts/bridges/L1_Bridge.sol"
-  line: 367
+  line: 365
   has: "function setCrossDomainMessengerWrapper(uint256 chainId, IMessengerWrapper _crossDomainMessengerWrapper) external onlyGovernance {"
   says: "governance can replace a chain's wrapper"
   for:
   - action
   - justification
 - id: project-sdk
-  ref: "https://github.com/hop-protocol/hop/blob/1f73eace40330d191a82050f3675da13a60d60ac/packages/sdk/src/addresses/mainnet.ts#L678"
+  ref: "https://github.com/hop-protocol/hop/blob/1f73eace40330d191a82050f3675da13a60d60ac/packages/sdk/src/addresses/mainnet.ts#L617"
   says: "Hop's SDK lists this address as an l1Bridge"
   for:
   - project
@@ -315,7 +315,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both gaps closed: timelock 0x22e3f828 has the Safe 0x1ec07855 (2 of 3, live key owners) as sole queue/execute admin, 1-day delay; Hop's SDK lists this l1Bridge. MEDIUM, whose users, unchanged."
+  claims: "7b078e16feb5271de26ee026a87f30c8aa798f9027c4d9f968592b2d185eb248"
 related:
 - l1-erc20-bridge-3666f603-amb-validator-signatures
 - l1-erc20-bridge-3d4cc8a6-amb-validator-signatures
@@ -323,19 +329,19 @@ related:
 
 ## What happens
 
-Hop's MATIC bridge pays withdrawals proven against transfer roots. A root from Gnosis Chain is confirmed by a Gnosis AMB message, and a root nobody bonded is paid at once. Forging four AMB validator keys confirms a fake root worth up to the bridge's outstanding Gnosis balance, about 18,063 MATIC.
+Hop's USDT bridge pays withdrawals proven against transfer roots. A root from Gnosis Chain is confirmed by a Gnosis AMB message, and a root nobody bonded is paid at once. Forging four AMB validator keys confirms a fake root worth up to the bridge's outstanding Gnosis balance, about 15,009 USDT.
 
 ## Evidence
 
-- The [bridge](https://etherscan.io/address/0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2#code) confirms a root through the origin chain's wrapper; a root nobody bonded is set at once, with no challenge period, and withdraw pays against it.
-- For Gnosis Chain the [wrapper](https://etherscan.io/address/0xcc0aceb13a902d0bfba37ad5d876320c7b590099#code) accepts the call when the Gnosis AMB delivers it and reports the Gnosis-side bridge as sender.
-- A root can take at most the bridge's outstanding balance for Gnosis Chain, about 18,063 of its 371,147 [MATIC](https://etherscan.io/token/0x7d1afa7b718fb893db30a3abc0cfc608aacfebb0?a=0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2).
+- The [bridge](https://etherscan.io/address/0x3e4a3a4796d16c0cd582c382691998f7c06420b6#code) confirms a root through the origin chain's wrapper; a root nobody bonded is set at once, with no challenge period, and withdraw pays against it.
+- For Gnosis Chain the [wrapper](https://etherscan.io/address/0x8796860ca1677bf5d54ce5a348fe4b779a8212f3#code) accepts the call when the Gnosis AMB delivers it and reports the Gnosis-side bridge as sender.
+- A root can take at most the bridge's outstanding balance for Gnosis Chain, about 15,009 of its 256,473 [USDT](https://etherscan.io/token/0xdac17f958d2ee523a2206206994597c13d831ec7?a=0x3e4a3a4796d16c0cd582c382691998f7c06420b6).
 
 ## Reviewer notes
 
 ### Mechanism
 
-L1_ERC20_Bridge is Hop's MATIC bridge on Ethereum, made by the deployer and run by the governance of the carded USDC and DAI bridges, with the same L1_Bridge code. L1_Bridge.confirmTransferRoot is gated by onlyL2Bridge(originChainId), which calls verifySender on crossDomainMessengerWrappers[originChainId]. For chain 100 that is XDaiMessengerWrapper 0xcc0aceb1: it requires the caller to be the AMB 0x4c36d291, the AMB's messageSender to be the Gnosis-side bridge 0x7ac71c29 and the source chain to be 100. The AMB runs ForeignAMB 0x098f51bd, whose _allowMessageExecution needs 4 validator signatures; the AMB validator set has its own card. confirmTransferRoot subtracts the root's total from chainBalance[100] and, when no bond exists for the root, distributes it at once, and withdraw pays any transfer proven against it. chainBalance[100] is the bridge's outstanding balance for Gnosis Chain, about 18,063 MATIC at the block, the most a fake root can take; the rest backs other chains' wrappers, which this card does not cover. Governance 0x22e3f828 can replace any chain's wrapper with setCrossDomainMessengerWrapper. Rated MEDIUM like the carded USDC bridge: the fix is a post-quantum messenger governance points the Gnosis wrapper at, and none exists today.
+L1_ERC20_Bridge is Hop's USDT bridge on Ethereum, made by the deployer and run by the governance of the carded USDC and DAI bridges, with the same L1_Bridge code. L1_Bridge.confirmTransferRoot is gated by onlyL2Bridge(originChainId), which calls verifySender on crossDomainMessengerWrappers[originChainId]. For chain 100 that is XDaiMessengerWrapper 0x8796860c: it requires the caller to be the AMB 0x4c36d291, the AMB's messageSender to be the Gnosis-side bridge 0xfd5a186a and the source chain to be 100. The AMB runs ForeignAMB 0x098f51bd, whose _allowMessageExecution needs 4 validator signatures; the AMB validator set has its own card. confirmTransferRoot subtracts the root's total from chainBalance[100] and, when no bond exists for the root, distributes it at once, and withdraw pays any transfer proven against it. chainBalance[100] is the bridge's outstanding balance for Gnosis Chain, about 15,009 USDT at the block, the most a fake root can take; the rest backs other chains' wrappers, which this card does not cover. Governance 0x22e3f828 can replace any chain's wrapper with setCrossDomainMessengerWrapper. Rated MEDIUM like the carded USDC bridge: the fix is a post-quantum messenger governance points the Gnosis wrapper at, and none exists today.
 
 ### Checks
 
@@ -343,10 +349,10 @@ L1_ERC20_Bridge is Hop's MATIC bridge on Ethereum, made by the deployer and run 
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,733,000: no answer
-- Sourcify for 0x22b1cbb8d98a01a3b71d034bb899775a76eb1cc2: verified, name L1_ERC20_Bridge
-- value at block 26,733,000: 0.00 ETH + 0 priced tokens = $0
+- Sourcify for 0x3e4a3a4796d16c0cd582c382691998f7c06420b6: verified, name L1_ERC20_Bridge
+- value at block 26,733,000: 0.00 ETH + 2 priced tokens = $256,191
 - deployer 0x924ac9910c09a0215b06458653b30471a152022f, the deployer of the carded USDC and DAI bridges; its creations were all read for governance() 0x22e3f828 (#6288)
-- value.usd is the bridge's whole MATIC balance, by basis held; the part a forged Gnosis root can reach is chainBalance[100], read above
+- value.usd is the bridge's whole USDT balance, by basis held; the part a forged Gnosis root can reach is chainBalance[100], read above
 - Who can act: governance 0x22e3f828 is a Compound Timelock with a one-day delay; its admin, the only account that queues and executes, is the Safe 0x1ec07855, 2 of 3 owners with no code that have sent transactions. Hop's SDK at commit 1f73eace lists this address as l1Bridge.
 
 ### History
