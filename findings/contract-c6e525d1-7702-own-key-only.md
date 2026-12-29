@@ -2,7 +2,7 @@
 id: contract-c6e525d1-7702-own-key-only
 format: 2
 title: "Account's funds lock if it takes this swap-intent logic as real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead."
 category: migration-notice
@@ -196,7 +196,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: copies is now 1 with no family; the delegate acts only on an intent signed by the account's own key (signed-own, signed-other, own, cb-closed, hook-closed), so real code locks it; INFORMATIONAL fits."
+  claims: "d8c7793a807423d4aef3576a97014e5f11d334b918872c3eee4ca897b8f740d4"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: overlayertether-bfae8c85-dvn-share-mint
 format: 2
 title: "Overlayer T+ mints on forgeable DVN signatures once tokens are bridged out"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged delivery mints T+ up to what is bridged out, none yet; the delegate can switch DVNs."
 category: quantum-exposure
@@ -336,7 +336,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The delegate Safe is now read: code 171 bytes, threshold 4 of 6 owners, nonce 20, every owner code-free with sent transactions, so the Safe acts and the DVN switch is one known multisig's."
+  claims: "dcd7d6c197db54976c6cbbe67c979fafce8e0718234309308b99abaa6c7ebb98"
 related:
 - overlayertether-b17ee7d0-dvn-share-mint
 ---
