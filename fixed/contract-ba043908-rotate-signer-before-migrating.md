@@ -212,3 +212,4 @@ mint, mintTo and burn (UniqueIdentity.sol lines 78-126; selectors present in the
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: the mechanical pass's probed role bytes32 did not match SIGNER_ROLE's own hash, which is why grantRole reverted; the owner role (one live contract) administers SIGNER_ROLE and can grant/revoke it, as this card already documents. Holds.
