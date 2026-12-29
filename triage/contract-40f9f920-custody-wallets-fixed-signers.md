@@ -2,7 +2,7 @@
 id: contract-40f9f920-custody-wallets-fixed-signers
 format: 2
 title: Wallet with fixed owners locks its ETH if they move accounts to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Breaks only if owners move their accounts to real code; three owners can first move the ETH to a
   new wallet.
@@ -29,6 +29,22 @@ action: Before any owner moves its account to real code, have three owners sign 
   whose owners can change.
 evidence_level: executed
 checks:
+- id: gate-operator
+  call: '0x40f9f920ece7cce223625c088a6c1281ef396cf2'
+  data: '0xa0ab965300000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000020000000000000000000000000018e24850fdeceee577da1e08c63b260cff69b96200000000000000000000000000000000000000000000000ad78ebc5ac62000000000000000000000000000000000000000000000000000000000000000000280000000000000000000000000b51778381869b007b5f15eaa9fc55c1a96fbbe850000000000000000000000000000000000000000000000000000000000009c400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000003d07727a8a0032a8379ba9ff72f399d949abff39c067b62af29537bbbe00a07d28555b6967896578fc867cd8f3e4228e11a6a49d470d16981e10011873083565a50efbaf20bd68203abdf837be535913160c994b2e60e3dcf8b9247946a58e09a00000000000000000000000000000000000000000000000000000000000000030956dca3ee2778420fe37de9130c7933bb00f4f704e1e3d4336405cc17604d79478269a644480a90347ccd3e1917139edf3fc34ed930d6f6551a2154f2b9505645e828b428b2a4acc1f43fa41592753980a7aa26ddc1085c67d1474a9b9902e40000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xb51778381869b007b5f15eaa9fc55c1a96fbbe85'
+  at: 26636460
+  is: '0x'
+  says: "the wallet's latest payment passes one block before it was made, sent by the account its signers named"
+  for: [notes]
+- id: gate-stranger
+  call: '0x40f9f920ece7cce223625c088a6c1281ef396cf2'
+  data: '0xa0ab965300000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000020000000000000000000000000018e24850fdeceee577da1e08c63b260cff69b96200000000000000000000000000000000000000000000000ad78ebc5ac62000000000000000000000000000000000000000000000000000000000000000000280000000000000000000000000b51778381869b007b5f15eaa9fc55c1a96fbbe850000000000000000000000000000000000000000000000000000000000009c400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000003d07727a8a0032a8379ba9ff72f399d949abff39c067b62af29537bbbe00a07d28555b6967896578fc867cd8f3e4228e11a6a49d470d16981e10011873083565a50efbaf20bd68203abdf837be535913160c994b2e60e3dcf8b9247946a58e09a00000000000000000000000000000000000000000000000000000000000000030956dca3ee2778420fe37de9130c7933bb00f4f704e1e3d4336405cc17604d79478269a644480a90347ccd3e1917139edf3fc34ed930d6f6551a2154f2b9505645e828b428b2a4acc1f43fa41592753980a7aa26ddc1085c67d1474a9b9902e40000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x2222222222222222222222222222222222222222'
+  at: 26636460
+  reverts_with: '0x3221267a'
+  says: "the same payment sent by another account is refused"
+  for: [notes]
 - id: dispatch
   bytecode: '0x40f9f920ece7cce223625c088a6c1281ef396cf2'
   has: 60806040526004361061009f575f3560e01c80639e4e7318116100635780639e4e731814610227578063a0ab965314610251578063a0e67e2b14610279578063affed0e0146102a3578063ba9a91a5146102cd578063f698da25146102f7576100df565b806304622c2e146101435780631279991b1461016d5780632f54bf6e1461019757806333330fe0146101d357806342cde4e8146101fd576100df56
@@ -314,11 +330,6 @@ reviews:
     under EIP-8151, fails with code at a signer, works with a delegation there). Author A-40f9f920; refuter R-40f9f920
     disassembled the code itself and agreed with no objection; the reader changed nothing. Not this row''s card:
     three forged owner keys would move the ETH (PQ-12); no row carries that for this wallet, parked for the study lead.'
-- who: "vs77bb:bc-359c56e1-feab-522e-aa5b-67ecb16b0717"
-  date: 2026-12-17
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: The owners can name an executor or allow any sender. The executor can call the three signing wallets to vouch before execute in the same transaction. The code check concerns the destination, not the owners."
 related: []
 ---
 
@@ -336,20 +347,28 @@ This wallet moves funds only when three of its seven owners sign with ECDSA. Its
 
 ### Mechanism
 
-execute(uint8[],bytes32[],bytes32[],address,uint256,bytes,address,uint256) requires exactly threshold signatures (slot 1, 3 at the block) and the executor argument to be the caller or zero. It hashes the call (destination, value, data, nonce from slot 0, executor, gas limit) under the stored EIP-712 domain separator (slot 3), then for each signature calls the ecrecover precompile with all remaining gas, requires the recovered address to be above the previous one (so address zero never passes) and isOwner[recovered] (mapping at slot 2), and reverts otherwise. It then writes nonce + 1, the only storage write in the runtime code, requires code at a destination that receives data, and calls the destination with the value, data and signed gas limit. Owners and threshold are written only at deployment. The other ten functions are getters (nonce, threshold, isOwner, getOwners, domainSeparator, EIP-712 constants); a call without data emits a deposit event and any other call reverts. No DELEGATECALL, CREATE or SELFDESTRUCT. An owner with real code makes ecrecover return nothing, the recovered address reads as zero and execute reverts; with seven owners and a threshold of three, the wallet keeps working while three owners have no code.
+execute(uint8[],bytes32[],bytes32[],address,uint256,bytes,address,uint256) requires exactly threshold signatures (slot 1, 3 at the block) and the executor argument to be the caller or zero. It hashes the call under the stored EIP-712 domain separator (slot 3), then for each signature calls the ecrecover precompile with all remaining gas, requires the recovered address to be above the previous one (so address zero never passes) and isOwner[recovered] (mapping at slot 2), and reverts otherwise. It then writes nonce + 1, the only storage write in the runtime code and makes the signed call. Owners and threshold are written only at deployment. The other ten functions are getters. No DELEGATECALL, CREATE or SELFDESTRUCT. An owner with real code recovers to zero and execute reverts; the wallet works while three owners have no code.
+
+Who can send: the signers name an executor in what they sign, and execute refuses any other caller. They may also leave it empty, and then anyone can send. So the code does not limit a payment to the signers or the custodian. Every one of the 19 payments this wallet had made by 2026-12-28 named 0xb5177838, which sends every call to this wallet and its sisters, but what past payments did does not decide (the census on #6196).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 622 addresses run this code.
 - Ruled out: an ERC-1271 or code-size path for owners with code: neither ERC-1271 selector is in the code, and its one static call is the recovery.
 - Ruled out: a way to replace owners or upgrade: eleven functions, ten of them getters; execute writes only the nonce; no delegatecall.
-- Ruled out: a direct path: execute needs the signatures whoever calls it; the executor field only limits who submits.
 - Ruled out: breaks by itself: the recovery gets all remaining gas; the replay under EIP-8151 alone succeeds (84,812 gas of a 120,000 limit).
-- Ruled out: unused address: not a proxy; it executed a payout in November 2026 and holds 20,205.93 ETH at the block.
+- Ruled out: unused address: it executed a payout in November 2026 and holds 20,205.93 ETH at the block.
 - Ruled out: owners already with code: all seven accounts are empty at the block.
-- Ruled out: copies: 621 more addresses run this code; the replay is of 0xa712fc560cdb8f7055308c7f160d7450892c11c9, same code, a direct call paying an account without code.
+- Ruled out: copies: 621 more addresses run this code; the replay is of 0xa712fc56.
+
+### Questions
+
+- Whose money does this wallet hold, the custodian's own or its customers'? It exchanges real sums with 0x18e24850, which has paid 220 accounts back that had paid ETH in (#6123). Is that enough to show customers' money?
+- Does anything other than the signers' choice limit who may send a payment? The code itself accepts the named executor or, when none is named, anyone.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: a run shows its latest payment refused when another account sends it (#6123).
+- 2026-12-29: moved from fixed/ to triage/ as a candidate: no gate in the code limits a payment to the signers or the custodian, and whose money it is isn't shown. The `fixed:` review note, which rested on the signers vouching in their own transaction, is dropped (the census and the lead on #6196).

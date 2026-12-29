@@ -27,6 +27,14 @@ action: Before any owner moves its account to real code, have two owners sign a 
   whose owners can change.
 evidence_level: bytecode
 checks:
+- id: any-sender
+  call: '0x982ff7ba2626fad84c5a53ea7abb7cc12d572edd'
+  data: '0x0adcf4640000000000000000000000008ee4e7855a5585f7475c5cafa0c87e2a2671d7f60000000000000000000000000000000000000000000001501a48cefdfde000000000000000000000000000008292bb45bf1ee4d140127049757c2e0ff06317ed00000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000000296b4f81cad419ce9aaccb5d54535b2a2195f3768ab935d0c97ba0aee6984fc7ce2078ea914987240e37cbcdc23383b4ea8cd1a1135fb764652ce4775d7fc2e810000000000000000000000000000000000000000000000000000000000000002024e527e6e3afc844505cb996d11be2834e72bdb469a02195b6d6038dac78e786cb9b693f37a682df01f31b579ecb830e7eef3852c4d860707762af31071a30e'
+  from: '0x2222222222222222222222222222222222222222'
+  at: 26489430
+  is: '0x'
+  says: "the wallet's latest payment also passes when another account sends it, one block before it was made"
+  for: [notes]
 - id: recover
   bytecode: '0x982ff7ba2626fad84c5a53ea7abb7cc12d572edd'
   has: 8281526020019450505050506020604051602081039080840390855afa1580156111ed573d6000803e3d6000fd5b505050602060405103518282815181106112
@@ -140,11 +148,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show ecrecover with an owner-only requirement, signerNum 2, a closed initialize, no ERC-1271 path, and live use (nonce 5 to 19, about 604k RLUSD)."
   claims: "7b2373310a224a342d8f7065637ded8b6d3bf1950ce33223dfcde9f61e2cf900"
-- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: the owners lose; any owner can send the transaction (no caller check approves a spend) and first calls each migrated owner's wallet, which vouches for its own signature."
 related: []
 ---
 
@@ -163,6 +166,8 @@ This wallet pays out only when two owners sign with ECDSA; the owner list was fi
 
 Unverified code, same hash as the parent card's wallet. The spend function requires the signature count to equal signerNum (slot 4), hashes the payout with the nonce (slot 3), calls ecrecover with all remaining gas, and for each recovered address requires an owner flag in the mapping at slot 1 ('Signer must be the owner.'). The owner mapping is written only by initialize, which reverts once slot 0 is set. This address's owners are not listed: they are visible only in its initialize call.
 
+Who can send: the code does not limit it to the signers or the service. The wallet's latest payment by 2026-12-29 also passes when another account sends it (check `any-sender`). One account has sent all its payments since block 14,000,000, but what past payments did does not decide (the census on #6196).
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 139 addresses run this code.
@@ -173,9 +178,12 @@ Unverified code, same hash as the parent card's wallet. The spend function requi
 
 ### Questions
 
-- Who are the owners and how many are there? The owner mapping (slot 1) can only be listed from the initialize transaction's calldata; a reader with log access can read it. Whose money the RLUSD is is also unknown.
+- Who are the owners and how many are there? The owner mapping (slot 1) can only be listed from the initialize transaction's calldata; a reader with log access can read it.
+- Whose money does this wallet hold, the custodian's own or its customers'? Nothing on chain checked so far shows it.
+- Does anything other than the signers' choice limit who may send a payment? The code itself accepts any sender.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: moved from fixed/ to triage/ as a candidate: no gate in the code limits a payment to the signers or the custodian, and whose money it is isn't shown. The `fixed:` review note, which rested on the signers vouching in their own transaction, is dropped (the census and the lead on #6196).

@@ -27,6 +27,14 @@ action: Before any owner moves its account to real code, have two owners sign a 
   whose owners can change.
 evidence_level: bytecode
 checks:
+- id: any-sender
+  call: '0x8c0846c19d02e04727ba077d6257243f9d90da2a'
+  data: '0x0adcf4640000000000000000000000005fecbfb2c998e6f1223216fd2fbeb13d95515b13000000000000000000000000000000000000000000000000000000005958ecc0000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001b000000000000000000000000000000000000000000000000000000000000001b0000000000000000000000000000000000000000000000000000000000000002573336585b2d144dce8edd0dc03b16399d0cdfdc45717478e5fac223554c75e41349e02850c6f1775c8589b15f2f5760ce62143000054fbc0a3f31239a4279040000000000000000000000000000000000000000000000000000000000000002110c838b95855067e4d40929e11624dae629811a924c892aec9bef4afa1a9b580941a3e46ad20ff1ec107284792ce5547caf74734b7f344e2bde4277bca4a0f1'
+  from: '0x2222222222222222222222222222222222222222'
+  at: 26588905
+  is: '0x'
+  says: "the wallet's latest payment also passes when another account sends it, one block before it was made"
+  for: [notes]
 - id: recover
   bytecode: '0x8c0846c19d02e04727ba077d6257243f9d90da2a'
   has: 8281526020019450505050506020604051602081039080840390855afa1580156111ed573d6000803e3d6000fd5b505050602060405103518282815181106112
@@ -139,16 +147,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show ecrecover with all gas, an owner-only require, signerNum 2, initialized flag set and no ERC-1271 selector: a fixed owner set, matching PQ-17."
   claims: "9d48a0d6b0d6353cc5c7943dd241b59dce2e418265e2b1852bbbe50a8679837e"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: 'fixed: a custody deposit address. 0xbd69...aa57 created it through factory 0x6066...5e0d (tx 0xd57c4fad,
-    owners 0x38e7...72ff, 0x4a38...4dd2, 0x6c9d...6cd1, 2 of 3, none with code or a transaction at the block) and
-    sent all 11 spends on record; the USDT came from many unrelated senders and is swept to addresses the operator
-    picks (a sibling wallet of the same factory, 0x14a6...fdba, also feeds it), so it is the custodian''s to move. The
-    operator sends the spend and calls the migrated owners'' wallets first, so they vouch; the destination is in the
-    signed hash and ETH goes by a 20,000-gas call, so nothing else locks.'
 related: []
 ---
 
@@ -167,6 +165,8 @@ This wallet pays out only when two of its owners sign with ECDSA. Owners are set
 
 Unverified code, copy of the card for 0x14a6…fdba (same 6,505-byte runtime, same byte sequences). The spend functions require as many signatures as signerNum (2), hash the payout with the counter (slot 3), call ecrecover with all remaining gas, and require each recovered address to be an owner and not repeated. Owners are written only by initialize, locked once the initialized flag is set. No ERC-1271 selector.
 
+Who can send: the code does not limit it to the signers or the service. The wallet's latest payment by 2026-12-29 also passes when another account sends it (check `any-sender`). One account has sent all its payments since block 14,000,000, but what past payments did does not decide (the census on #6196).
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 139 addresses run this code.
@@ -178,9 +178,11 @@ Unverified code, copy of the card for 0x14a6…fdba (same 6,505-byte runtime, sa
 ### Questions
 
 - Who are the owners and how many are there? The owner mapping (slot 1) can only be listed from the transaction that called initialize; owner codes are therefore not checked.
-- Whose money is the USDT? Not shown.
+- Whose money does this wallet hold, the custodian's own or its customers'? Nothing on chain checked so far shows it.
+- Does anything other than the signers' choice limit who may send a payment? The code itself accepts any sender.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: moved from fixed/ to triage/ as a candidate: no gate in the code limits a payment to the signers or the custodian, and whose money it is isn't shown. The `fixed:` review note, which rested on the signers vouching in their own transaction, is dropped (the census and the lead on #6196).

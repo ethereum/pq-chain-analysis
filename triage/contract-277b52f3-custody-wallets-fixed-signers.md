@@ -26,6 +26,22 @@ action: Before any owner moves its account to real code, have three owners sign 
   whose owners can change.
 evidence_level: bytecode
 checks:
+- id: gate-operator
+  call: '0x277b52f37b83c329b55c583a24dd96c693c5d119'
+  data: '0xa0ab965300000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000020000000000000000000000000018e24850fdeceee577da1e08c63b260cff69b962000000000000000000000000000000000000000000000000000051dac207a0000000000000000000000000000000000000000000000000000000000000000280000000000000000000000000b51778381869b007b5f15eaa9fc55c1a96fbbe850000000000000000000000000000000000000000000000000000000000009c400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000003b6fee8597348cd8d78c546b2d175a3fe77c3101243de0d735c808e7eba40332807faf2659c685bd503f2c1c943f0096039308ae02eef29adb1c907ccecf700eb28efb37bd71a2c7506866a0181d4cbd10e2a86f4ba2f4f7206533cc36bf68ff30000000000000000000000000000000000000000000000000000000000000003375b7d58b81c9e9f506e40a3042f3df464157b24e88f8cdac738e108130e60a346e17b746fd21ba3785295b6efa08fecefc329966ebfaa2efbe30493c352fabb0dbbcdf88762a4961b11df9c047dcdcda482952874711606384da1a0e5e3d6540000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xb51778381869b007b5f15eaa9fc55c1a96fbbe85'
+  at: 26385598
+  is: '0x'
+  says: "the wallet's latest payment passes one block before it was made, sent by the account its signers named"
+  for: [notes]
+- id: gate-stranger
+  call: '0x277b52f37b83c329b55c583a24dd96c693c5d119'
+  data: '0xa0ab965300000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000180000000000000000000000000000000000000000000000000000000000000020000000000000000000000000018e24850fdeceee577da1e08c63b260cff69b962000000000000000000000000000000000000000000000000000051dac207a0000000000000000000000000000000000000000000000000000000000000000280000000000000000000000000b51778381869b007b5f15eaa9fc55c1a96fbbe850000000000000000000000000000000000000000000000000000000000009c400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000003b6fee8597348cd8d78c546b2d175a3fe77c3101243de0d735c808e7eba40332807faf2659c685bd503f2c1c943f0096039308ae02eef29adb1c907ccecf700eb28efb37bd71a2c7506866a0181d4cbd10e2a86f4ba2f4f7206533cc36bf68ff30000000000000000000000000000000000000000000000000000000000000003375b7d58b81c9e9f506e40a3042f3df464157b24e88f8cdac738e108130e60a346e17b746fd21ba3785295b6efa08fecefc329966ebfaa2efbe30493c352fabb0dbbcdf88762a4961b11df9c047dcdcda482952874711606384da1a0e5e3d6540000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x2222222222222222222222222222222222222222'
+  at: 26385598
+  reverts_with: '0x3221267a'
+  says: "the same payment sent by another account is refused"
+  for: [notes]
 - id: loop
   bytecode: '0x277b52f37b83c329b55c583a24dd96c693c5d119'
   has: 5b60015481101561073c575f6001
@@ -181,11 +197,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Fixed 3-of-7 ecrecover owner set (loop, recover, threshold, owners checks), no ERC-1271 or owner change, all owners codeless; PQ-17 fits; the PQ-12 card is a different issue."
   claims: "df34a3d1572ae3f8f76f35c63a8a50f09f54c1f9a9fbb786b4f734cdcdb4232d"
-- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: the owners lose; any owner can send the transaction (no caller check approves a spend) and first calls each migrated owner's wallet, which vouches for its own signature."
 related: [contract-277b52f3-wallet-owner-keys]
 ---
 
@@ -205,6 +216,8 @@ This wallet acts only when three of its seven fixed owners sign with ECDSA. No f
 
 Same runtime code as findings/contract-40f9f920-custody-wallets-fixed-signers (equal code hash 0xde6740cf...a16, read here). execute takes exactly threshold signatures, recovers each with ecrecover, requires ascending addresses that are marked in the owner mapping (slot 2), then writes nonce+1 and calls the signed destination. Own state here: 3 of 7 owners, 49 ETH, nonce 1; the parent holds 20,205 ETH.
 
+Who can send: the signers name an executor in what they sign, and execute refuses any other caller. They may also leave it empty, and then anyone can send. So the code does not limit a payment to the signers or the custodian. The one payment this wallet had made by 2026-12-28 named 0xb5177838, which sends every call to this wallet and its sisters, but what past payments did does not decide (the census on #6196).
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 622 addresses run this code.
@@ -212,7 +225,14 @@ Same runtime code as findings/contract-40f9f920-custody-wallets-fixed-signers (e
 - Ruled out: a function that replaces owners or upgrades: execute writes only the nonce (slot 0).
 - Ruled out: three forged owner keys (PQ-12) is a separate card.
 
+### Questions
+
+- Whose money does this wallet hold, the custodian's own or its customers'? It exchanges real sums with 0x18e24850, which has paid 220 accounts back that had paid ETH in (#6123). Is that enough to show customers' money?
+- Does anything other than the signers' choice limit who may send a payment? The code itself accepts the named executor or, when none is named, anyone.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: a run shows its latest payment refused when another account sends it (#6123).
+- 2026-12-29: moved from fixed/ to triage/ as a candidate: no gate in the code limits a payment to the signers or the custodian, and whose money it is isn't shown. The `fixed:` review note, which rested on the signers vouching in their own transaction, is dropped (the census and the lead on #6196).
