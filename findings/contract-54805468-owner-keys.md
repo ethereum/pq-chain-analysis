@@ -296,6 +296,28 @@ checks:
   says: getRequired never falls below 1
   for:
   - what
+- id: from-store
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000afedf06777839d59eed3163cc3e0a5057b514399", "0x000000000000000000000000548054687ef6c56c6d82e8269e5fd93d8b88fcb2"]
+  from: 22587816
+  to: 22587816
+  count: 1
+  says: "the older store 0xafedf067 sent this wallet 16,567,351.30 USDT"
+  for: [whose, notes]
+- id: emptied
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000548054687ef6c56c6d82e8269e5fd93d8b88fcb2", "0x000000000000000000000000ca7fbeb797927ad0fc5357cacae9e60b25308e79"]
+  from: 26690424
+  to: 26690424
+  count: 1
+  says: "on 23 December 2026, after this card's block, the wallet sent its last 49,283,607.20 USDT away"
+  for: [whose, notes]
+- id: money-record
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/ad44c39915e3a66dd0ea63c2a4e505648a0342c4/money-owners/six-large-wallets.md"
+  says: "what ties the wallet to CoinEx, which closed on 22 December 2026, and what it held before and after"
+  for: [whose, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -345,7 +367,7 @@ This multisig sends tokens and ETH, makes calls and replaces owners when 9 of it
 
 ### Mechanism
 
-The 394-byte wallet keeps factory 0x657975f6 as a constant, staticcalls its getWalletImpl() on every call with data and delegatecalls the answer, 0x8ff1ae80. The factory's runtime has no SLOAD or SSTORE and returns that address as a PUSH32 constant, so the implementation cannot change; the implementation has no DELEGATECALL, CALLCODE or SELFDESTRUCT. Its signed functions (transfer, batchTransfer, execute, addOwner, removeOwner, replaceOwner, changeOwnerRequirement, changeSecurityParams) all jump to one check (0x1230): array lengths equal, count at most the owner count and at least getRequired(); for each (v, r, s) v must be 0 or 1, s at most half the order, then ecrecover at address 1 with all gas; then every recovered address must be in the owner mapping (slot 1) and distinct. No function reads msg.sender. getRequired() is the stored 9 unless the security switch is on and the wallet has been idle past getDeactivatedInterval (180 days): then it falls by one per 3 days, down to 1. At the block the switch is on, the last signed operation was about 40 hours earlier, and 9 of 15 are required. All 15 owners have no code. A CRQC holder who derives 9 owner keys from their on-chain signatures can sign a transfer or execute and take the balance; adding owners does not help, every signature is ECDSA. An added or replacing owner is checked by the same ecrecover, and no run shows the one-time-signer route.
+The 394-byte wallet keeps factory 0x657975f6 as a constant, staticcalls its getWalletImpl() on every call with data and delegatecalls the answer, 0x8ff1ae80. The factory's runtime has no SLOAD or SSTORE and returns that address as a PUSH32 constant, so the implementation cannot change; the implementation has no DELEGATECALL, CALLCODE or SELFDESTRUCT. Its signed functions (transfer, batchTransfer, execute, addOwner, removeOwner, replaceOwner, changeOwnerRequirement, changeSecurityParams) all jump to one check (0x1230): array lengths equal, count at most the owner count and at least getRequired(); for each (v, r, s) v must be 0 or 1, s at most half the order, then ecrecover at address 1 with all gas; then every recovered address must be in the owner mapping (slot 1) and distinct. No function reads msg.sender. getRequired() is the stored 9 unless the security switch is on and the wallet has been idle past getDeactivatedInterval (180 days): then it falls by one per 3 days, down to 1. At the block the switch is on, the last signed operation was about 40 hours earlier, and 9 of 15 are required. All 15 owners have no code. A CRQC holder who derives 9 owner keys from their on-chain signatures can sign a transfer or execute and take the balance; an added or replacing owner is checked by the same ecrecover, and no run shows the one-time-signer route.
 
 ### Checks
 
@@ -353,18 +375,18 @@ The 394-byte wallet keeps factory 0x657975f6 as a constant, staticcalls its getW
 - Ruled out: ERC-1271 path: neither 0x1626ba7e nor 0x20c13b0b is in the implementation; its EXTCODESIZE is a token-call helper.
 - Ruled out: A direct call by an owner: no function reads msg.sender; every signed function jumps to the one signature check.
 - Ruled out: Upgrade: the factory has no SLOAD/SSTORE and returns a constant implementation; it has no DELEGATECALL or upgrade selector.
-- Ruled out: Dormant: 188 calls in the 90 days to the block; last signed operation about 40 hours before it.
-- Ruled out: Lower threshold today: getRequired() and getOwnerRequiredParam() both return 9; inactivity only lowers it after 180 idle days.
+- Ruled out: Dormant: 188 calls in the 90 days to the block.
+- Ruled out: Lower threshold today: getRequired() and getOwnerRequiredParam() both return 9.
 - Ruled out: Copies: dossier lists none. Old finding names 4 sibling wallets by prefix only (0xca7fbeb7, 0x573487d9, 0xe391cca8, 0x5096d787); not reviewed here.
-- Ruled out: Gas: old file also tagged a sender-gas-limit notice; no replay in this dossier and the recovery forwards all gas, so no fixed gas amount here.
-- Ruled out: Whose money: operator not identified; whether the USDT is its own or customers' is not shown, so whose is left empty.
+- Ruled out: a fixed gas amount: the recovery forwards all gas.
 
 ### Questions
 
-- Whose money is it? The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
+- Whose money is it? It came from an exchange's pool of customers' money and the exchange's own; nothing shows each part here. The owners' own makes the card MEDIUM; others' keeps it CRITICAL. The wallet sent its last USDT away on 23 December 2026, after the block: read it again at a later block before confirming it.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.
+- 2026-12-29: deposit checks added (#6493): an exchange's pool, so whose stays open; CRITICAL stands.

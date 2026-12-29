@@ -234,6 +234,28 @@ checks:
   says: signer 0xe4af0df0… has never sent a transaction
   for:
   - notes
+- id: from-collector
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000ed9ab5bc05a0152b9dc2f7902e8369af7bc18771", "0x00000000000000000000000054a679e853281a440911f72eae0e24107e9413dc"]
+  from: 26433581
+  to: 26433581
+  count: 1
+  says: "0xed9ab5bc, where customer deposits are gathered, sent this wallet 5,563,040.40 USDT"
+  for: [whose, notes]
+- id: bitget-hot
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000001ab4973a48dc892cd9971ece8e01dcc7688f8f23", "0x000000000000000000000000770b10b273fc44fe9197d6bf20f145c2e98463ee"]
+  from: 26049254
+  to: 26049254
+  count: 1
+  says: "that account was robbed on 24 September 2026: this payment went to the address that Bitget's own notice names as the thief's"
+  for: [whose, notes]
+- id: money-record
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/ad44c39915e3a66dd0ea63c2a4e505648a0342c4/money-owners/six-large-wallets.md"
+  says: "Bitget's customers and Bitget itself both have a part in its pool; nothing says how much of either is in this wallet"
+  for: [whose, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -288,15 +310,16 @@ The address is an EIP-1167 clone of 0x0d424072 (unverified; read from the disass
 - Ruled out: unused implementation: this address is the initialized clone (initialized() is true) and holds the tool's value; it is the address in use, not the implementation.
 - Ruled out: setter: initialize reverts with "Contract already initialized"; the only other storage write is activateSafeMode, which sets a flag. The arbitrary-call path cannot reach a setter either (none exists, no DELEGATECALL).
 - Ruled out: safe mode (off at the block) only limits destinations to signer addresses, which a forger of those keys controls; it does not stop the forgery.
-- Ruled out: EIP-8151 gas: the recovery forwards all gas, so no fixed-gas break here; the second study's rating is not carried over.
+- Ruled out: EIP-8151 gas: the recovery forwards all gas.
 - Ruled out: Signers: the five addresses of setup transaction 0x99b24ba954… (block 19,146,263), found by Claude in that block and each confirmed by isSigner at the block; all distinct, none has code.
 
 ### Questions
 
-- Whose money is it: the owners' own, or others' deposits? No read shows it. The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
+- Whose money is it? It came from an exchange's pool of customers' money and the exchange's own; nothing shows each part here. The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.
+- 2026-12-29: deposit checks added (#6493): an exchange's pool, so whose stays open; CRITICAL stands.
