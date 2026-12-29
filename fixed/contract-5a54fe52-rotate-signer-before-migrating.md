@@ -12,7 +12,7 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x5a54fe5234e811466d5366846283323c954310b2'
-  project: layerzero
+  project:
   code: bytecode
   code_url: https://etherscan.io/address/0x5a54fe5234e811466d5366846283323c954310b2#code
   proxy_of: '0x3eea8d627ab6983fffc7027ee623fd7699343fc1'
@@ -219,3 +219,4 @@ Proxy 0x5a54fe52 runs unverified 0x3eea8d62, a LayerZero V1 MultiSigOracle in mu
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.

@@ -4,7 +4,7 @@ format: 2
 title: FomoBridge pays any token out on a signer-set ECDSA signature
 status: confirmed
 severity: MEDIUM
-justification: Forging one signer-set key drains whatever is deposited; the fix is the signers signing it to a new bridge.
+justification: "Forging one signer key drains deposits; its signers can hand the set to a post-quantum contract by direct calls."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Move users to a new bridge that checks post-quantum signatures.
+action: "Keep only a contract with a post-quantum check as signer; it adds a fresh key per payout and checks its code. Then move users."
 evidence_level: source
 checks:
 - id: recover
@@ -141,8 +141,30 @@ checks:
   says: 'The code has no upgrade function, so a fix is a new deployment'
   for:
   - action
+- id: only-signer
+  source: '0xab437d6a7ae088fe256b13539b1c2f5258cf69de'
+  file: contracts/SignerRole.sol
+  line: 53
+  has: 'require(isSigner(_msgSender()), "SignerRole: caller does not have the Signer role");'
+  says: addSigner is gated on the caller being a signer, not on a signature
+  for: [justification, action, notes]
+- id: renounce
+  source: '0xab437d6a7ae088fe256b13539b1c2f5258cf69de'
+  file: contracts/SignerRole.sol
+  lines: [65, 66]
+  has: _removeSigner(_msgSender());
+  says: renounceSigner removes the caller's own role, by a direct call
+  for: [justification, action, notes]
+- id: owner-route-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/3c57ba0a5b40404b7126c2fea91f9565c42110e5/owner-check-bridges/README.md'
+  says: 'fork run at the block: a stand-in PQ contract, alone in the set, adds a fresh key for one transaction to take the 210 FOMO; controls refused'
+  for: [justification, action, notes]
+- id: delegation-guard-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/f5aadfad5476addceb362704622b84c794d8abc0/delegation-swap/README.md'
+  says: 'runs on three other route contracts: a forger who swaps the delegated code wins, unless the new owner checks that code'
+  for: [action, notes]
 sources:
-- who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de"
+- who: "skylenet:T-01a26228-ff04-7076-97d4-f9ce8db585de, GLM"
   date: 2026-12-11
   by: ai-assisted
   verdict: reported
@@ -153,6 +175,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card matches source and state at block 26,600,000: operator-key ECDSA path, holdings by balanceOf, exits read in source; MEDIUM by step 3"
   claims: "8a78b9697f489a2dabc7d0ce304d23b91bcbcd19118b1b60182b480c7f21dbfa"
+- who: "CPerezz:census-01a28342-StampG, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: addSigner and renounceSigner are caller-gated, no delay; my cited fork run (3c57ba0a) pays the 210 FOMO. The card says the handover was impersonated and the code check ran elsewhere."
+  claims: "14f8d829012d8fa334191dedad48bd26d9cff4360371fd45098ecdaa02ed4f7a"
 related: []
 ---
 
@@ -170,7 +198,7 @@ The bridge pays any token out to a caller on one signature from its signer set; 
 
 ### Mechanism
 
-deposit (contracts/FomoBridge.sol 36-41) pulls any token the depositor names (38). withdraw (43-50) is open to any caller: it refuses a reused message (45), recovers the signature over (this, sender, token, amount, fromChain, chainId, txhash) with ecrecover and requires the recovered address to be in the signer set (46), then pays the caller (47). The constructor added the deployment's signer (18-20); addSigner (contracts/SignerRole.sol 61-63) is onlySigner — signers add further ECDSA keys. The owner (0x7edcf153) is in the set at the block. withdrawETH (56-58) lets the owner sweep the bridge's ETH. At block 26,600,000 the bridge holds no ETH and 210 of the token 0x2b5d9bc8 (unpriced, so value.usd stays 0). The code is immutable: no proxy, no upgrade selector. The pool's only exit is signer-signed withdrawals, so the fix is a new deployment a signer signs the funds to. Rated MEDIUM (exposure rubric, step 3): a new deployment, a signer acting.
+deposit (contracts/FomoBridge.sol 36-41) pulls any token the depositor names (38). withdraw (43-50) is external with no modifier: it refuses a reused message (45), recovers the signature over (this, sender, token, amount, fromChain, chainId, txhash) with ecrecover and requires the recovered address to be in the signer set (46), then pays the caller (47). The constructor added the deployment's signer (18-20); addSigner (contracts/SignerRole.sol 61-63) is onlySigner and renounceSigner (65-67) removes the caller, both by direct calls. The owner (0x7edcf153) is in the set at the block. withdrawETH (56-58) lets the owner sweep the bridge's ETH. At block 26,600,000 the bridge holds no ETH and 210 of the token 0x2b5d9bc8 (unpriced, so value.usd stays 0). The code is immutable: no proxy, no upgrade selector. The pool's only exit is signer-signed withdrawals. Rated MEDIUM (exposure rubric, step 3, by the one-time-signer route, the owner, 2026-12-27): the live signers, one team, add a contract with its own post-quantum check and renounce. For each payout that contract first checks a fresh key's code hash (0xef0100 plus the approved code's address), then adds it in one EIP-7702 transaction, whose code signs the withdrawal and renounces; no recoverable key stays a signer.
 
 ### Checks
 
@@ -180,11 +208,14 @@ deposit (contracts/FomoBridge.sol 36-41) pulls any token the depositor names (38
 - owner() at block 26,600,000: 0x7edcf153429ac4eba16001911e18d5d544ef88b9
 - Sourcify/Blockscout for 0xab437d6a7ae088fe256b13539b1c2f5258cf69de: verified, name FomoBridge
 - value at block 26,600,000: 0.00 ETH + 0 priced tokens = $0
-- Holds no ETH and no priced token at block 26,600,000; balanceOf gives 210 of 0x2b5d9bc8, the only token XATU transfer logs show sent to it. withdrawETH moves only ETH, so signed withdrawals are the tokens' only exit.
-- addSigner installs further ECDSA keys; it does not end the exposure.
+- Holds no ETH and no priced token at block 26,600,000; balanceOf gives 210 of 0x2b5d9bc8, the only token XATU transfer logs show sent to it.
+- Without that check, a forger who recovers the fresh key while the transaction is pending can swap its code and pay out first; run on three other contracts, not here.
+- The run sent the signers' handover by impersonating them. Constructor signer 0x2f0b has never sent a transaction: no public key on chain.
 - Project left empty: no check names the team.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: confirmed by parithosh:01a257b2-46d3; corrected the holdings (210 of an unpriced token, not about $0); the only exit holds.
+- 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.
+- 2026-12-27: #5477: CRITICAL to MEDIUM at step 3 by the one-time-signer route (the owner, 2026-12-27): addSigner and renounceSigner are gated on the caller, and a fork run shows the route paying the tokens; the route names the code-hash check.

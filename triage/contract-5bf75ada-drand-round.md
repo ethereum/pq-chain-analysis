@@ -107,6 +107,40 @@ checks:
   has: "stop NEW listings and deposits. Running ones go on to their end."
   says: the owner's pause doesn't stop a raffle that is open
   for: [justification, notes]
+- id: verifier-pairing
+  source: "0xf7f785d0f234d79c83bded8d624f6cd326182194"
+  file: DrandQuicknet.sol
+  lines: [92, 95]
+  has: "(bool ok, bytes memory out) = PAIRING.staticcall(input);"
+  says: "the verifier accepts a round only when the pairing of its signature against drand's key holds"
+  for: [what, evidence-1, evidence-2, notes]
+- id: verifier-precompile
+  source: "0xf7f785d0f234d79c83bded8d624f6cd326182194"
+  file: DrandQuicknet.sol
+  line: 39
+  has: "address private constant PAIRING = address(0x0f);"
+  says: "that pairing is the BLS12-381 precompile"
+  for: [what, evidence-1, evidence-2, notes]
+- id: verifier-key
+  source: "0xf7f785d0f234d79c83bded8d624f6cd326182194"
+  file: DrandQuicknet.sol
+  line: 53
+  has: "bytes private constant PK ="
+  says: "drand's key is a constant of the verifier"
+  for: [what, justification, action, notes]
+- id: no-auctions-yet
+  call: "0x5bf75ada6a2b9a73d12342b08cf128913a76f3a9"
+  fn: "auctionCount()(uint256)"
+  is: 0
+  says: "no auction has been opened at the block"
+  for: [notes]
+- id: no-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x5bf75ada6a2b9a73d12342b08cf128913a76f3a9"]
+  is: 0
+  says: "the account holds no ETH"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2be7e-376b-747c-abad-0806d1f6d783, Claude"
   date: 2026-12-28
@@ -148,3 +182,4 @@ draw(id, signature) (UGPWinners.sol 494-520) requires the raffle closed, verifie
 - 2026-12-28: filed for #6226; delegated to UGPWinners at block 26,727,729, one block after the code was created.
 - 2026-12-28: the delegation question restated as not established, from the reading on #6249.
 - 2026-12-29: re-rated from MEDIUM to CRITICAL by the census on #6268 (severity steps 1 to 4): buyers in an open raffle can neither leave nor be helped.
+- 2026-12-29: checks added for the verifier's curve and key, and that no auction is open and no ETH is held (batch 28, #6034).

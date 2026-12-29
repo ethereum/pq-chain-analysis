@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0x02b846285c17c069a05f8eab77a427d7250a398a'
   name: NexusERC20
-  project: layerzero
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x2e0da5cb13bed880de19ed3fa63a2d4565c9b1d3#code
   proxy_of: '0x2e0da5cb13bed880de19ed3fa63a2d4565c9b1d3'
@@ -195,14 +195,6 @@ checks:
   for:
   - evidence-1
   - what
-- id: team
-  source: '0x2e0da5cb13bed880de19ed3fa63a2d4565c9b1d3'
-  file: contracts/NexusERC20.sol
-  line: 16
-  has: '@author LayerZero Labs (tinom.eth)'
-  says: the verified source names LayerZero Labs as the contract's author
-  for:
-  - project
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -267,3 +259,4 @@ permit (ERC20PermitUpgradeable.sol, lines 47-70) checks the deadline, builds the
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: #6359: the team is empty: LayerZero wrote the code this test token uses, and nothing names who runs it.

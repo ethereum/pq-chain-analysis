@@ -151,6 +151,7 @@ checks:
   has: 8385610d8c9190613c44565b3414
   says: after the signature check in the routine at 0xbc8, msg.value must equal amount times price
   for:
+  - whose
   - what
 - id: presale-reopen
   bytecode: '0x630e60345c9ae55effe671bfee2349ecad3cb936'

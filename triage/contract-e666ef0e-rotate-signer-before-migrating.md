@@ -110,7 +110,7 @@ checks:
   bytecode: "0xa2dc2e9899afd9bc11fd4883bddc2b8767ffeaf7"
   has: "6396587b0414"
   says: the dispatcher matches scheduleSettlementAdminChange(address,uint256,uint256,address[],bytes[]) (selector 0x96587b04)
-  for: [what]
+  for: [what, action]
 - id: admin-execute-selector
   bytecode: "0xa2dc2e9899afd9bc11fd4883bddc2b8767ffeaf7"
   has: "637da53faf14"

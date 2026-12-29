@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0x15fadad87913c3bb95f8f9f2e2b287e71ba7817d'
   name: DVN
-  project: layerzero
+  project:
   code: bytecode
   code_url: https://etherscan.io/address/0x15fadad87913c3bb95f8f9f2e2b287e71ba7817d#code
   copies: 1
@@ -28,11 +28,6 @@ action: Replace a signer through a signed setSigner instruction in execute befor
   real code.
 evidence_level: source
 checks:
-- id: layerzero-dvn
-  ref: https://github.com/LayerZero-Labs/LayerZero-v2/blob/9c741e7f9790639537b1710a203bcdfd73b0b9ac/packages/layerzero-v2/evm/messagelib/contracts/uln/dvn/DVN.sol
-  says: LayerZero publishes the DVN contract this address runs
-  for:
-  - project
 - id: ecdsa
   source: '0x15fadad87913c3bb95f8f9f2e2b287e71ba7817d'
   file: contracts/uln/dvn/MultiSig.sol
@@ -220,3 +215,4 @@ MultiSig.verifySignatures (line 93) requires quorum*65 bytes (line 94), recovers
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: stays INFORMATIONAL: rated by the applications that name it (#6053).
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.

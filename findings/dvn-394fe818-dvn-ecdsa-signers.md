@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0x394fe81886baf6e2d5bee37ffa24b07133c320c6'
   name: DVN
-  project: layerzero
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x394fe81886baf6e2d5bee37ffa24b07133c320c6#code
   copies: 68
@@ -168,6 +168,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: Ethena counts it as one of three optional verifiers, two needed; nothing with a priced token requires it. The settings and the switch by the owner re-ran at block 26,700,000."
   claims: "dd6ea644c90c15c58751c149ea6ef3a4465758ecf0990bcc3f2114cd4e4982bc"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the team and History differ from main: the team is emptied, since LayerZero wrote the code and no source names who runs it; every check passes at the block"
+  claims: "65cb5d968c40e9161a88f730afd8b3a650bb67a9e0e1e04780f6523b3077ddcf"
 related: []
 ---
 
@@ -206,3 +212,4 @@ Rated MEDIUM (exposure rubric, step 3; #5229): Ethena (0xe8dc0fab) and the owner
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: corrected for issue #5278: value from $0 held to what the applications that require it can release, with the verifiers forged with it. Rating unchanged.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.

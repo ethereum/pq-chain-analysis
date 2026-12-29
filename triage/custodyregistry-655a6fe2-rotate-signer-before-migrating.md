@@ -123,6 +123,36 @@ checks:
   is: 9
   says: "thirteen members need nine signatures"
   for: [what, notes]
+- id: no-owner
+  selector: "0x655a6fe216a861ae4341b136346b540e6cd0152c"
+  fn: "owner()"
+  absent: true
+  says: "the contract has no owner"
+  for: [notes]
+- id: not-a-proxy
+  storage: "0x655a6fe216a861ae4341b136346b540e6cd0152c"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [notes]
+- id: no-upgrade-to
+  selector: "0x655a6fe216a861ae4341b136346b540e6cd0152c"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [notes]
+- id: no-upgrade-call
+  selector: "0x655a6fe216a861ae4341b136346b540e6cd0152c"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "nor an upgradeToAndCall function"
+  for: [notes]
+- id: no-delegatecall
+  bytecode: "0x655a6fe216a861ae4341b136346b540e6cd0152c"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -169,3 +199,4 @@ hop takes the present roster, the next one and signatures over the change, and r
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: filed for #5740; skylenet named it there too.
 - 2026-12-28: the committee's size and quorum are now read; a line on use that no check showed is dropped (#6034).
+- 2026-12-29: checks added that it has no owner, no proxy and no upgrade (batch 28, #6034).

@@ -250,10 +250,11 @@ verifyHash (ImmutableQuorumGovernanceGroup.sol, lines 65-94) recovers each signa
 
 ### Questions
 
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
+- Is the money this wallet governs its owners' own? It holds no ETH and sends no value at the block, but its propositions call other contracts, and nothing yet shows whose funds those hold. Only that returns it to fixed/ (the census's ruling on #6162 (8156439433)); the owners' 2-of-3 signatures alone replace the keys.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its managers' own signatures change the set.
+- 2026-12-28: re-read under the census's ruling on #6162 (8156439433): stays out of fixed/ until the money it governs is shown to be the owners' own.

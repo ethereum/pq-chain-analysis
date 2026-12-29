@@ -1,10 +1,10 @@
 ---
 id: contract-60f6fb66-fixed-signer
 format: 2
-title: wSPCTR Hyperlane ISM validators are fixed; replace it before they take real code
-status: candidate
-severity: INFORMATIONAL
-justification: 'If 2 validators take real code, recipients lose the message; they cannot make one vouch; only a new ISM helps.'
+title: "Hyperlane transfers are stuck if two of three fixed validators take real code"
+status: confirmed
+severity: HIGH
+justification: "If two of three validators take real code, users' transfers are stuck unless the route's live owner switches modules."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -20,12 +20,38 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Before a validator's account takes real code, deploy an ISM without it and set it on the route and the Mailbox
-  from the owner Safe.
+action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: bytecode
 checks:
+- id: path-route-ism
+  call: "0x3878db7177f351ef73454cabf6cc2d9f45365cfc"
+  data: "0xde523cf3"
+  is: "0x00000000000000000000000060f6fb66e83cdb5044dd3dddd5495baaba61eb32"
+  at: 26700000
+  says: "the contract names its own module"
+  for: [evidence-3, what, justification]
+- id: route-switch
+  call: "0x3878db7177f351ef73454cabf6cc2d9f45365cfc"
+  data: "0x0e72cc0600000000000000000000000060f6fb66e83cdb5044dd3dddd5495baaba61eb32"
+  from: "0x48404063ce801f30357347dbbc6f8ec8eb7ebf72"
+  is: "0x"
+  at: 26700000
+  says: "the owner of this contract can name a module for it in one call"
+  for: [evidence-3, what, justification, action, notes]
+- id: route-switch-other
+  call: "0x3878db7177f351ef73454cabf6cc2d9f45365cfc"
+  data: "0x0e72cc0600000000000000000000000060f6fb66e83cdb5044dd3dddd5495baaba61eb32"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  at: 26700000
+  says: "another account cannot"
+  for: [evidence-3, what, justification, action, notes]
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [what, justification, notes]
 - id: code-stub
   code: '0x60f6fb66e83cdb5044dd3dddd5495baaba61eb32'
   is: contract
@@ -196,7 +222,7 @@ checks:
   says: the route's owner is the Safe
   for:
   - action
-  - evidence-3
+  - notes
   - justification
   - what
 - id: m-owner
@@ -206,14 +232,14 @@ checks:
   says: the Mailbox's owner is the same Safe
   for:
   - action
-  - evidence-3
+  - notes
 - id: safe-thr
   call: '0x48404063ce801f30357347dbbc6f8ec8eb7ebf72'
   fn: getThreshold()(uint256)
   is: '2'
   says: the Safe needs 2 owner signatures
   for:
-  - evidence-3
+  - notes
   - justification
 - id: safe-owners
   call: '0x48404063ce801f30357347dbbc6f8ec8eb7ebf72'
@@ -224,7 +250,7 @@ checks:
   - '0xcca9a385d8ffb151a1faad525995713c2611d376'
   says: the Safe has 3 owners
   for:
-  - evidence-3
+  - notes
 - id: w-set
   call: '0x3878db7177f351ef73454cabf6cc2d9f45365cfc'
   data: '0x0e72cc0600000000000000000000000043d2b448339a46cd1264c19370962037901fc704'
@@ -233,7 +259,7 @@ checks:
   says: setInterchainSecurityModule succeeds when the Safe calls it
   for:
   - action
-  - evidence-3
+  - notes
   - justification
   - what
 - id: w-set-no
@@ -253,7 +279,7 @@ checks:
   says: setDefaultIsm on the Mailbox succeeds when the Safe calls it
   for:
   - action
-  - evidence-3
+  - notes
 - id: m-set-no
   call: '0x0a7520ae3e228a43ae389da617a78c1af3e5c343'
   data: '0xf794687a00000000000000000000000043d2b448339a46cd1264c19370962037901fc704'
@@ -315,43 +341,25 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-60f6fb66, the row's refuter
-  date: 2026-12-14
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-98, the reader who settled the row
-  date: 2026-12-14
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 're-rated: Added row (only clone of Hyperlane ISM 0x43d2b448): 2 of 3 fixed ECDSA validators; Safe 0x48404063ce801f30357347dbbc6f8ec8eb7ebf72
-    can set a new ISM on the wSPCTR route and the Mailbox. PQ-17 INFORMATIONAL candidate. The refuter agrees.'
-- who: "reader-98"
-  date: 2026-12-14
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
-  claims: "6deeac73f7ba39bab8a4c9c9aa90dc223a03ff2c9286cb10837f4cefbf26c12e"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: recipients hold the key's signature and lose their message; the who-sends check shows the sender is not the key; no direct call replaces the key; liveness: impact read at the block"
-  claims: "8a0c01a68b339db0cf4828392326f8bc903ef2c0815f12edbeadfd0b9e8c4fd6"
 related: []
+reviews:
+- who: "skylenet:T-01a2bde8-f984-75f4-bfa1-181262737cc4, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: vt returns 3 validators threshold 2; bytecode has no owner/setter/upgrade/ERC-1271, route and Mailbox owned by Safe can switch."
+  claims: "339fe28721c8d0a080207144c355619cf0fa84ff0d85da485b142543c171f646"
 ---
 
 ## What happens
 
-This Hyperlane ISM passes wSPCTR messages on 2 of 3 fixed validators' signatures. If 2 take real code, delivery fails. A relayer sends the message; its recipient loses it and cannot make a validator vouch. EIP-7702 delegations keep working. The owner Safe can set a new ISM.
+This Hyperlane module passes messages from chain 1397769044 only when two of its three fixed validators sign. One token route relies on it alone. If two take real code, tokens sent through it are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
 - [Its code](https://etherscan.io/address/0x60f6fb66e83cdb5044dd3dddd5495baaba61eb32#code) holds 3 validators and threshold 2 and delegates to code with no owner, setter or upgrade.
 - [A delivery](https://etherscan.io/tx/0xa059a29f32fcdd4ee5995a64a0feac1af3f6f394903cd8e6bc6b3f1c29acd3e9) to route 0x3878db7177f351ef73454cabf6cc2d9f45365cfc, which uses this ISM, minted wSPCTR.
-- [Safe 0x48404063ce801f30357347dbbc6f8ec8eb7ebf72](https://etherscan.io/address/0x48404063ce801f30357347dbbc6f8ec8eb7ebf72) (2 of 3) owns the route and its Mailbox and can set a new ISM on each.
+- [A token route that relies on it](https://etherscan.io/address/0x3878db7177f351ef73454cabf6cc2d9f45365cfc#code) accepts no message from chain 1397769044 that this module's validators have not signed; its owner can name another module in one call.
 
 ## Reviewer notes
 
@@ -359,23 +367,17 @@ This Hyperlane ISM passes wSPCTR messages on 2 of 3 fixed validators' signatures
 
 This address is a 278-byte Hyperlane MetaProxy: it pushes 0x43d2b448339a46cd1264c19370962037901fc704 and delegatecalls it with the calldata plus its own code tail, abi.encode(address[3] validators, uint8 2). The implementation (unverified, a message-id multisig) decodes the set from that tail; it holds no owner, setter, upgrade or ERC-1271 selector. verify recovers each signature (one STATICCALL that forwards all gas, and the OpenZeppelin ECDSA revert string) and walks the validator list, reverting with !threshold when a recovered address does not match. Mailbox 0x0a7520ae3e228a43ae389da617a78c1af3e5c343 (origin domain of the route: 1397769044) uses recipientIsm(route) = this ISM, and it is also its default ISM. Warp route 0x3878db7177f351ef73454cabf6cc2d9f45365cfc stores this ISM; a delivery at block 25,968,415 minted wSPCTR (token 0x3afa0c546c094f03cfe577ee2c21b3e728f08ec4) to its recipient. Safe 1.4.1 0x48404063ce801f30357347dbbc6f8ec8eb7ebf72 (threshold 2 of 3 owners) owns both; it alone can set another ISM on either. The three validators have no code at the block. Amended text: recipients send the key's signature and lose their message when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. 1 is a token route that can't pass a message once these validators are gone, counted by design, empty or not: 0x3878db71. The owner of it can name another module in one call. So most can be switched only by a live owner whom users can't make act: HIGH (the census on #6011 and #6118). The module holds nothing itself.
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: a setter, owner or upgrade on this ISM: the implementation holds no owner(), setValidators, upgradeTo or initialize selector, and owner() on this address reverts; the set is in the code tail.
-- Ruled out: an ERC-1271 path for a validator with code: the implementation holds no isValidSignature(bytes32,bytes) selector.
-- Ruled out: a break with nobody migrating: the only STATICCALL in the implementation forwards all remaining gas (GAS before STATICCALL), so no fixed gas amount is given to the precompile; no replay of a delivery is recorded for this row.
 - Ruled out: unused code: this clone is the route's ISM and the Mailbox's default ISM at the block, and a delivery through it is on chain.
 - Ruled out: a key already unset or a contract: threshold 2 of 3 and each validator has no code at the block.
 - Ruled out: a signature another party already acted on: signatures are checked in the same call that delivers the message.
-
-### Questions
-
-- Whose money depends on this ISM: it holds nothing; the route mints wSPCTR on delivery, but who holds the bridged wSPCTR was not read.
-- The implementation 0x43d2b448339a46cd1264c19370962037901fc704 is unverified; the reading rests on its bytecode and on calls, so the card stays a candidate until a second check.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by who can switch the contracts that rely on it (the census on #6118), and moved to triage/ as a candidate, without its old reviews.
