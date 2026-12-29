@@ -3,8 +3,8 @@ id: contract-e2d86d99-owner-ecdsa-keys
 format: 2
 title: "A quantum attacker with three owner keys empties this fixed-owner wallet"
 status: candidate
-severity: MEDIUM
-justification: "Three forged keys take everything; the signers can't be changed, so they must move the money to a new wallet."
+severity: CRITICAL
+justification: "Three forged keys take everything; nobody can change the signers, and it isn't shown whose money it is."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -143,6 +143,20 @@ checks:
   reverts: true
   says: "without the test keys on the list, the same call is refused"
   for: [notes]
+- id: owners-pay
+  tx: "0xc4975c184ca8c497ca1d69f5cf028348fa7b8d7507e996d454e31513cfb6b6f1"
+  to: "0xe2d86d998a497211648db0a18883e6b9d25d0400"
+  ok: true
+  says: "the signers paid 35 ETH out with their own signatures, in block 22,622,910"
+  for: [action, notes]
+- id: owners-pay-run
+  call: "0xe2d86d998a497211648db0a18883e6b9d25d0400"
+  from: "0x47b36bd35440bda74304dd6bb6055f64b7e415cc"
+  at: 22622909
+  data: "0xa0ab96530000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000002000000000000000000000000005431f6a5b436f3214d6757201dab56a08add0273000000000000000000000000000000000000000000000001e5b8fa8fe2ac000000000000000000000000000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c3500000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000001b000000000000000000000000000000000000000000000000000000000000001b000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000003b914b78f452ad7c65e64ccc1671dc596d888ef03eca0d675ed05b7b216a3ecdb570453f554a1a569ad8fc013ef6132f973ce807d59dce0ef96802c0506b3384fadefb5f3e56579382677e77272cdbb2b66896f1193cdb89cd5a21657843c74ad0000000000000000000000000000000000000000000000000000000000000003203072ec260a4c58899f2d31f5122e86e7cf25298641c774bbec89a5915d07a139881663a1e0f4a822b0bed43fc92113ba6b00710ea12b8b66b1bfbbe7a1aa5c51eb4af7da96366babea71c27845ae9e5460ccd2da169e036b52b55ea81e4f260000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x"
+  says: "the same signed payment, run again one block earlier, passes"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -168,7 +182,7 @@ This wallet makes a payment when three of its five owners sign it with ECDSA, an
 
 Unverified code in the layout of SimpleMultiSig, read from the disassembly. execute hashes the payment, a counter and the sender named to make it, recovers each signature, and makes the call. The sender can be any account, so an attacker names its own.
 
-The owners are set at deployment and nothing writes them later. The only thing they can do is move the money, which is what this card's action asks.
+The owners are set at deployment and nothing writes them later. Rated CRITICAL (exposure rubric, step 4): the one thing left to the signers is to pay the money out, and that is a fix only if the money is theirs, which nothing shows.
 
 ### Checks
 
@@ -178,13 +192,13 @@ The owners are set at deployment and nothing writes them later. The only thing t
 - owner() and admin() at block 26,732,540: no answer
 - Sourcify and Etherscan for 0xe2d86d998a497211648db0a18883e6b9d25d0400: not verified
 - value at block 26,732,540: 118.02 ETH + 1 priced token = $185,750
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
 
 ### Questions
 
-Is the money the signers' own, or deposits of other people? The chain does not show it. If it is other people's, nobody can change the check, and the proposed rating is CRITICAL.
+Is the money the signers' own, or deposits of other people? The chain does not show it. A check that shows it is the signers' own makes the card MEDIUM.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).
