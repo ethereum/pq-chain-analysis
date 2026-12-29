@@ -2,7 +2,7 @@
 id: deri-a487bf43-rotate-signer-before-migrating
 format: 2
 title: 'Deri: replace the signer before its account moves to real code'
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Nothing breaks unless a signer moves its account to real code, and the signer can be replaced first.
 category: migration-notice
@@ -73,6 +73,15 @@ checks:
   - evidence-2
   - justification
   - what
+- id: setter-gate
+  source: '0xa487bf43cf3b10dffc97a9a744cbb7036965d3b9'
+  file: contracts/Deri.sol
+  line: 53
+  has: require(msg.sender == controller
+  says: setController is the current controller's own direct call, behind a plain caller check
+  for:
+  - action
+  - notes
 - id: signer
   call: '0xa487bf43cf3b10dffc97a9a744cbb7036965d3b9'
   fn: controller()(address)
@@ -134,7 +143,7 @@ Deri accepts a call to mint only with an ECDSA signature of the signer it keeps 
 
 ### Mechanism
 
-mint (contracts/Deri.sol, line 99) recovers a signer on line 105 and tests it on line 106 against the signer it keeps in storage (controller() returns 0xc820b7b32a2df674e4e4957576d543e57c3d3c66). Neither isValidSignature selector is in the code, so that account is never asked. setController (contracts/Deri.sol, line 52) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+mint (contracts/Deri.sol, line 99) recovers a signer on line 105 and tests it on line 106 against the signer it keeps in storage (controller() returns 0xc820b7b32a2df674e4e4957576d543e57c3d3c66). Neither isValidSignature selector is in the code, so that account is never asked. setController (contracts/Deri.sol, line 52) writes it, on the current controller's own direct call (line 53). Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -150,3 +159,4 @@ mint (contracts/Deri.sol, line 99) recovers a signer on line 105 and tests it on
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
 - 2026-12-28: re-read: setController is the controller's own direct call, and the signature it takes is the new controller's, the shape the census passes (#6053 step 2): covered, and it returns to fixed/.
+- 2026-12-29: census (owner merge of #6162): the caller check of setController (line 53) is cited; status back to candidate, as nobody has checked the card as it now stands.

@@ -2,7 +2,7 @@
 id: swapboxmultisigdex-3784695e-rotate-signer-before-migrating
 format: 2
 title: SwapBox multisig managers must rotate keys before their accounts take real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Managers' signatures stop counting once their accounts take real code; the other managers can replace
   them first.
@@ -197,3 +197,4 @@ transferTo, callOKXSwapTo and createOrSignManagerChange hash their arguments and
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: #6053 re-read and the census's ruling on #6162: transferTo, callOKXSwapTo and the manager change are isManager-gated, so only the managers send the paying call: covered. Impact set to liveness.
+- 2026-12-29: census (owner merge of #6162): status back to candidate, as nobody has checked the card as it now stands.
