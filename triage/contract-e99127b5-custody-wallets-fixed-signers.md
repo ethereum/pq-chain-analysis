@@ -190,11 +190,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show threshold 3 of 7 ECDSA owners with no code, no ERC-1271 and only a nonce write, so five owners taking code locks the 97.88 ETH; PQ-17 fits a fixed wallet owner set."
   claims: "e26047b74f09d7853583d352b18c40ee59fea91f6a2c324d9fb17c798a982775"
-- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: the owners lose; any owner can send the transaction (no caller check approves a spend) and first calls each migrated owner's wallet, which vouches for its own signature."
 related: [contract-e99127b5-wallet-owner-keys]
 ---
 
@@ -213,7 +208,7 @@ This wallet holds 97.88 ETH and moves it only when three of its seven owners sig
 
 execute requires threshold signatures (3 at the block), recovers each with the ecrecover precompile with all gas, requires each recovered address to be above the previous and listed as owner, then writes nonce+1 and calls the signed destination. The only storage write is the nonce; no delegatecall; no ERC-1271 selector. Same runtime code hash as the filed card's wallet (0xde6740cf...); owners, holdings and nonce here are this address's own.
 
-Who can send: the signers name the sender in what they sign, and execute refuses any other caller. The code also takes an empty name, but the one payment this wallet had made by 2026-12-28 named 0xb5177838, the custodian's own account, which sends every call to this wallet and its sisters. So the custodian sends each payment, and its owners' wallets can vouch in that transaction: covered, also when the money is its customers', who neither sign nor send (patterns.md PQ-17; the census on #6156).
+Who can send: the signers name an executor in what they sign, and execute refuses any other caller. They may also leave it empty, and then anyone can send. So the code does not limit a payment to the signers or the custodian. The one payment this wallet had made by 2026-12-28 named 0xb5177838, which sends every call to this wallet and its sisters, but what past payments did does not decide (the census on #6196).
 
 ### Checks
 
@@ -223,8 +218,14 @@ Who can send: the signers name the sender in what they sign, and execute refuses
 - Ruled out: owners already with code: all seven are empty at the block.
 - Ruled out: forged owner keys by a quantum attacker (PQ-12): a separate issue, not this card.
 
+### Questions
+
+- Whose money does this wallet hold, the custodian's own or its customers'? Nothing on chain checked so far shows it.
+- Does anything other than the signers' choice limit who may send a payment? The code itself accepts the named executor or, when none is named, anyone.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: the caller gate is checked: only the custodian's account sends (#6123, #6156).
+- 2026-12-28: a run shows its latest payment refused when another account sends it (#6123).
+- 2026-12-29: moved from fixed/ to triage/ as a candidate: no gate in the code limits a payment to the signers or the custodian, and whose money it is isn't shown. The `fixed:` review note, which rested on the signers vouching in their own transaction, is dropped (the census and the lead on #6196).

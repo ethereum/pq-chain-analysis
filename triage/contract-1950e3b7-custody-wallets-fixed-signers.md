@@ -27,6 +27,14 @@ action: Before any owner moves its account to real code, have two owners sign a 
   whose owners can change.
 evidence_level: bytecode
 checks:
+- id: any-sender
+  call: '0x1950e3b73e8e1a7eacbc1e25c6767a79c7eb1fc8'
+  data: '0x0adcf464000000000000000000000000dcc2687cfc1a4975e0ead0a0ddcca4067d8d4c3400000000000000000000000000000000000000000003a89a0ac7c5166a5b78000000000000000000000000001a3496c18d558bd9c6c8f609e1b129f67ab0816300000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001b000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000000243adfa0e5cd0634eba8ccbc52ce190698aff7ad23b3f5f1ae48df0275d25436d1b64a0a7e51b1ccad07a25f3bbc4de1106ea7426067f22acdd9880dcaeabd443000000000000000000000000000000000000000000000000000000000000000246f840ed6b3e6e9a044748d3ba1b7cd5ff2a9714c29b4234e635e7c12c4bda5a110061023402b3727ac4373357fa1a9db51c664a66f820934db56f58769d3645'
+  from: '0x2222222222222222222222222222222222222222'
+  at: 26677059
+  is: '0x'
+  says: "the wallet's latest payment also passes when another account sends it, one block before it was made"
+  for: [notes]
 - id: recover
   bytecode: '0x1950e3b73e8e1a7eacbc1e25c6767a79c7eb1fc8'
   has: 8281526020019450505050506020604051602081039080840390855afa1580156111ed573d6000803e3d6000fd5b505050602060405103518282815181106112
@@ -175,11 +183,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show ECDSA-only owner signatures, an owner mapping written only by the locked initialize, no ERC-1271, and codeless owners; fits PQ-17 notice."
   claims: "75bb27985d82c4e78d8f70a453e45e425ad7bdd65b56f7e52c094c99d21b4d1a"
-- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: the owners lose; any owner can send the transaction (no caller check approves a spend) and first calls each migrated owner's wallet, which vouches for its own signature."
 related: []
 ---
 
@@ -198,6 +201,8 @@ This wallet pays out only when two owners sign with ECDSA; owners were fixed at 
 
 Unverified code, read from bytecode and a decompiler. The spend functions (0x0adcf464 for ETH/tokens, 0x98ad68a7 for NFTs) need signerNum signatures, recover each with the ecrecover precompile, require the address to be an owner in the mapping at slot 1, and send. That mapping is written only by initialize, which reverts once the flag in slot 0 is set. Same code hash as the parent card's wallet; this address has its own owners and counter.
 
+Who can send: the code does not limit it to the signers or the service. The wallet's latest payment by 2026-12-29 also passes when another account sends it (check `any-sender`). One account has sent all its payments since block 14,000,000, but what past payments did does not decide (the census on #6196).
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 139 addresses run this code.
@@ -209,8 +214,11 @@ Unverified code, read from bytecode and a decompiler. The spend functions (0x0ad
 ### Questions
 
 - How many owners does this wallet have? The owner mapping can only be listed from the initialize transaction's logs or calldata.
+- Whose money does this wallet hold, the custodian's own or its customers'? Nothing on chain checked so far shows it.
+- Does anything other than the signers' choice limit who may send a payment? The code itself accepts any sender.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: moved from fixed/ to triage/ as a candidate: no gate in the code limits a payment to the signers or the custodian, and whose money it is isn't shown. The `fixed:` review note, which rested on the signers vouching in their own transaction, is dropped (the census and the lead on #6196).

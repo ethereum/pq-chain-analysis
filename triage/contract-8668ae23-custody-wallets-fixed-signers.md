@@ -27,6 +27,14 @@ action: Before any owner moves its account to real code, have two owners sign a 
   whose owners can change.
 evidence_level: bytecode
 checks:
+- id: any-sender
+  call: '0x8668ae237a1ce6ec475a1ca19b1415e56912f025'
+  data: '0x0adcf464000000000000000000000000a3e589b4178b66aabd553caa40b9c10e1e148cc700000000000000000000000000000000000000000000001c30731cec03200000000000000000000000000000eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee00000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001b000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000002945b2a2396d36d5350778ae2a3697127aef8c215878189426519f73f191ba7906851bf8f3afda5148af5010114336037225b06cf6e50568fae332b6c618ab53e000000000000000000000000000000000000000000000000000000000000000208ad46b1185ca7dc70c0ff773f00baa0b1c72f1e9c03a5ed3c4f4c083dde99340d582a0765eebe88c01237c66c8a1750700e21d65185e2c23da00d1919514ea0'
+  from: '0x2222222222222222222222222222222222222222'
+  at: 26640426
+  is: '0x'
+  says: "the wallet's latest payment also passes when another account sends it, one block before it was made"
+  for: [notes]
 - id: recover
   bytecode: '0x8668ae237a1ce6ec475a1ca19b1415e56912f025'
   has: 8281526020019450505050506020604051602081039080840390855afa1580156111ed573d6000803e3d6000fd5b505050602060405103518282815181106112
@@ -140,11 +148,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks show ecrecover against an owner mapping, locked initialize, no ERC-1271, 2-of-N; fits PQ-17 wallet owners (migration notice)."
   claims: "ee46326b3d364bce3a14e3cb46452082b8afe9439bfaabd4ae07a7389237749e"
-- who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude"
-  date: 2026-12-18
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: the owners lose; any owner can send the transaction (no caller check approves a spend) and first calls each migrated owner's wallet, which vouches for its own signature."
 related: []
 ---
 
@@ -163,6 +166,8 @@ This wallet pays out only when two of its owners sign with ECDSA. Owners are fix
 
 Unverified code, same code hash as contract-14a63554. The spend function (0x0adcf464; 0x98ad68a7 for NFTs) requires the signature count to equal signerNum (slot 4), calls the ecrecover precompile with all remaining gas, and for each recovered address requires it to be an owner in the mapping at slot 1. The owner mapping is written only by initialize, which reverts once slot 0 holds the initialized flag. No ERC-1271 selector, no delegatecall.
 
+Who can send: the code does not limit it to the signers or the service. The wallet's latest payment by 2026-12-29 also passes when another account sends it (check `any-sender`). One account has sent all its payments since block 14,000,000, but what past payments did does not decide (the census on #6196).
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999; 139 addresses run this code.
@@ -174,8 +179,11 @@ Unverified code, same code hash as contract-14a63554. The spend function (0x0adc
 ### Questions
 
 - Who are the owners, and do they have code? The owner mapping can only be listed from the initialize call, which is not read here; two signatures of the last payout recovered to accounts that are not marked owners under the message hash tried, so the owners are not established.
+- Whose money does this wallet hold, the custodian's own or its customers'? Nothing on chain checked so far shows it.
+- Does anything other than the signers' choice limit who may send a payment? The code itself accepts any sender.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: moved from fixed/ to triage/ as a candidate: no gate in the code limits a payment to the signers or the custodian, and whose money it is isn't shown. The `fixed:` review note, which rested on the signers vouching in their own transaction, is dropped (the census and the lead on #6196).
