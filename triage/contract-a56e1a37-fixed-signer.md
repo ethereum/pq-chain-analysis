@@ -219,6 +219,20 @@ checks:
   is: 0
   says: "the module holds no ETH"
   for: [notes]
+- id: actor-live
+  call: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
+  fn: "nonce()(uint256)"
+  is: 119
+  says: "that multisig has carried out 119 transactions"
+  for: [justification, action, notes]
+- id: sibling-set
+  call: "0x80406aac6283b86e441007d58a472ebbf813a8a3"
+  fn: "validatorsAndThreshold(bytes)(address[],uint8)"
+  args: ["0x"]
+  is: [["0x4f977a59fdc2d9e39f6d780a84d5b4add1495a36", "0xa2adc5fb1ecdbb65a4ffdc92a6fb6210a5181eee", "0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03", "0xc9ec22da8648563a42882dfe3dcfc004e2d1e842"], 3]
+  at: 26700000
+  says: "the other module on this route has the same four validators and also wants three, so it is no way around them"
+  for: [what, justification, notes]
 sources:
 - who: "skylenet:T-01a26094-2b55-72d6-9ba9-a70cb9b2cd6b"
   date: 2026-12-10
@@ -254,11 +268,9 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 
 ### Checks
 
-- No validator has code at the block.
+- Ruled out: the other module that the route would accept instead, 0x80406aac6283b86e441007d58a472ebbf813a8a3: the same four validators, three needed (check sibling-set).
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,590,000: no answer
 - Sourcify/Blockscout for 0xa56e1a374bfe91885c53702d2f51ddba95f0ec5a: not verified
-- value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 
 ### History
 
@@ -268,3 +280,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
 - 2026-12-29: a line that contradicted the list of routes is dropped; the owners and the holdings are now read (#6034).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
