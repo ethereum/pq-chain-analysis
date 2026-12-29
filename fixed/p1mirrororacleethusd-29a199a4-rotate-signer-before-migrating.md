@@ -210,3 +210,4 @@ poke (lines 462-518) requires exactly _BAR_ messages (line 471, _BAR_ is 13 at t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: re-read for issue #6132. Holds.

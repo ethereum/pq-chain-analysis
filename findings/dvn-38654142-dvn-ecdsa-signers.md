@@ -8,22 +8,23 @@ justification: "Forged signatures help fake messages to 21 applications; ten own
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: '0x38654142f5e672ae86a1b21523aafc765e6a1e08'
   name: DVN
   project: layerzero
   code: bytecode
   code_url: https://etherscan.io/address/0x38654142f5e672ae86a1b21523aafc765e6a1e08#code
-  copies: 1
+  copies: 68
+  family: '0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b'
   upgradeable: 'no'
 value:
   usd: 0
   whose: users
   basis: held
 activity:
-  txs_90d: 5820
+  txs_90d:
 impact: funds-loss
 action: "Have each application switch to a verifier that checks post-quantum signatures, as soon as one exists."
 evidence_level: source
@@ -145,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: at most ten independent owners would each switch."
   claims: "4bd5d335d76e5fbe3119e068663ce724e3317f931fda9837c25ea152b2d3b9df"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Header facts line now names 26,700,000; 8 of 9 checks re-ran ok and the facts hold. MEDIUM follows from up to ten owners; only the dated History line names the old block."
+  claims: "b3fdde6e6063f15db1e942544ee930f98befcab8430fe64c71385d40fcdd1e96"
 related: []
 ---
 
@@ -166,7 +173,7 @@ DVN.execute hashes each target call and checks MultiSig.verifySignatures (MultiS
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Ruled out: The DVN itself holds no funds; the funds sit in the consuming OApps.
 - Ruled out: Not upgradeable: no proxy.
 - Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners, by switching. At block 26,700,000 21 applications of 12 accounts require this verifier on some route. On eleven accounts' applications a forged message can mint, or pay out what is held here (ten simulated; the eleventh is Frax's NFT Fraxiversary). Two of the eleven are Frax's, so at most ten owners are independent. Up to ten is several: MEDIUM. None checks post-quantum signatures today.
@@ -178,3 +185,4 @@ DVN.execute hashes each target call and checks MultiSig.verifySignatures (MultiS
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix. MEDIUM kept, as up to ten owners is several.
+- 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.

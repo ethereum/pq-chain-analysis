@@ -1,10 +1,10 @@
 ---
 id: contract-a461d036-fixed-signer
 format: 2
-title: "Hyperlane module stops if two of three fixed validators take real code"
+title: "Hyperlane transfers are stuck if two of three fixed validators take real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: "Its three validators are fixed in its code; if two take real code, none passes; recipients can't make them vouch."
+severity: HIGH
+justification: "If two of three validators take real code, users' transfers are stuck unless the route's live owner switches modules."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -29,11 +29,78 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: "Move the routes that use this module to a new one before its validators' accounts take real code."
+action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: bytecode
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xa461d0360830599d3b68e4b6fe3d5b3b694ff54c']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/6beb819cd450e54b23c6e3532ff151d4e80eae27/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
+- id: actor
+  code: '0x73d7297753f47414a436c1b4123c5113917a496d'
+  is: empty
+  at: 26700000
+  says: "the account that can make this change is a plain key"
+  for: [justification, action, notes]
+- id: path-route-ism
+  call: "0x250ba4e73a365cefdd170a2b1ff9fc03097d64f3"
+  data: "0xde523cf3"
+  reverts: true
+  at: 26700000
+  says: "the route names no module of its own, so the Mailbox default applies"
+  for: [evidence-3, what, justification]
+- id: path-default-ism
+  call: "0xbc9de608366cb445db704894ecd15e6f1581ab67"
+  data: "0x6e5f516e"
+  is: "0x000000000000000000000000a461d0360830599d3b68e4b6fe3d5b3b694ff54c"
+  at: 26700000
+  says: "the Mailbox's default module"
+  for: [evidence-3, what, justification]
+- id: money-holds-250ba4-dai
+  call: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x250ba4e73a365cefdd170a2b1ff9fc03097d64f3"]
+  is: "155000201471000000000000000"
+  at: 26700000
+  says: "the route 0x250ba4e7 holds 155,000,201.4710 DAI"
+  for: [what, justification, notes]
+- id: money-holds-250ba4-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x250ba4e73a365cefdd170a2b1ff9fc03097d64f3"]
+  is: "4000000"
+  at: 26700000
+  says: "the route 0x250ba4e7 holds 4.0000 USDT"
+  for: [what, justification, notes]
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [what, justification, notes]
+- id: route-switch
+  call: "0x250ba4e73a365cefdd170a2b1ff9fc03097d64f3"
+  data: "0x4f1ef2860000000000000000000000003b76ee52a0d38f2fb0787fb95447b06d07ce278c00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x73d7297753f47414a436c1b4123c5113917a496d"
+  is: "0x"
+  at: 26700000
+  says: "the owner account can upgrade the bridge at the block"
+  for: [evidence-3, what, justification, action, notes]
+- id: route-switch-other
+  call: "0x250ba4e73a365cefdd170a2b1ff9fc03097d64f3"
+  data: "0x4f1ef2860000000000000000000000003b76ee52a0d38f2fb0787fb95447b06d07ce278c00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  at: 26700000
+  says: "another account cannot"
+  for: [evidence-3, what, justification, action, notes]
 - id: "vt"
   call: "0xa461d0360830599d3b68e4b6fe3d5b3b694ff54c"
   fn: "validatorsAndThreshold(bytes)(address[],uint8)"
@@ -164,24 +231,25 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
+related: []
 reviews:
-- who: "skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo"
-  date: 2026-12-24
+- who: "skylenet:T-01a2bf2f-ba7a-7623-b421-fb62aaa2f91f, DeepSeek"
+  date: 2026-12-29
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused; no route names it at the block, so it is dormant."
-  claims: "4fd1bc4427daf7f4d529b4d89792cf010f669665a2849cbf6a07da59ac72062e"
-related: []
+  note: "tools/verify_card.py, another model, from --prepare: Checks on the node back every claim: the clone fixes 2-of-3 validators in its own code, verify recovers ECDSA signatures with no 1271 path, and the route's live owner can switch its module."
+  claims: "59c905e2173644630c9de87d4fe3c23faec25275bdd928241c92ec8c51bb7af0"
 ---
 
 ## What happens
 
-This Hyperlane module passes a message only with signatures from two of its three validators, fixed in its code. Once two of those accounts take real code, it refuses every message. The recipient cannot make a validator vouch, and routes that rely on it must move to a new one.
+This Hyperlane module passes messages from chain 6714 only when two of its three fixed validators sign. One contract holding or paying out users' tokens relies on it. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0xa461d0360830599d3b68e4b6fe3d5b3b694ff54c#code) returns three validators and a threshold of two, which it reads from its own code; it has no owner.
 - [A delivered message](https://etherscan.io/tx/0x56e1cb3ee1306441be09342a610ad2864ce66597c71418cc4aecaa88b42da516) passes its check again at the block; with one digit of one signature changed, it is refused.
+- [A contract that relies on it](https://etherscan.io/address/0x250ba4e73a365cefdd170a2b1ff9fc03097d64f3#code) accepts no message from chain 6714 that this module's validators have not signed; a live owner can point the check at another module in one call.
 
 ## Reviewer notes
 
@@ -189,21 +257,24 @@ This Hyperlane module passes a message only with signatures from two of its thre
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0x4e4d198ffccefd3d3173697a4a6bb89a9f58a31b (unverified; read from bytecode and calls) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by merkle root: it recovers two signatures with ecrecover, all remaining gas forwarded, and refuses with "!threshold" when one matches no listed validator. An empty answer from ecrecover is refused as an invalid signature. Who sends: verify is a view that any contract or account can call; a relayer delivers the messages; the recipient is who loses. The message re-run here came from domain 6714 for recipient 0x250ba4e73a365cefdd170a2b1ff9fc03097d64f3. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
 
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. One of them holds or pays out tokens and can't pass a message once these validators are gone. It can change its module (by a setting of the owner's). Rated HIGH by most of them (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds no ETH and was never sent a token.
+
 ### Checks
 
 - eth_getCode at block 26,690,000: 278 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; the check `clone` shows a fixed implementation
-- owner() and admin() at block 26,690,000: no answer
 - Sourcify and Routescan for 0xa461d0360830599d3b68e4b6fe3d5b3b694ff54c: not verified
 - value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: ERC-1271: verify only calls ecrecover.
 - Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,689,492.
 
-- Route check: No route that used it in the window names it at the block; it is dormant, not removed.
+- Route check: one route, 0x250ba4e7, reaches it at the block (`route-switch`, `routes-list`).
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: second reading: no route that used it in the window names it at the block; dormant, confirmed.
+- 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: the route check called it dormant; a route reaches it, so the line was corrected (#6034).

@@ -1,11 +1,10 @@
 ---
 id: bridgecommittee-0c12c61f-rotate-signer-before-migrating
 format: 2
-title: Haneul bridge committee's signer must rotate before real code
-status: candidate
-severity: INFORMATIONAL
-justification: Users submit its signed messages; a signer with real code cannot vouch and a signed upgrade replaces
-  it.
+title: "Haneul bridge transfers lock if its one committee member takes real code"
+status: confirmed
+severity: HIGH
+justification: "If the one member takes real code, bridge payouts stop for good, unless that member signs an upgrade first."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -23,9 +22,9 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Have the committee's signer replace its key with a signed upgrade before moving its account to real code.
+action: "Have the committee's signer replace its key with a signed upgrade before moving its account to real code."
 evidence_level: bytecode
 checks:
 - id: name
@@ -509,36 +508,19 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-0c12c61f, the row's refuter
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-187, the reader who settled the row
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'kept: Kept as PQ-17 INFORMATIONAL migration notice with unfixed: third-party: the proxy 0x0c12c61f runs
-    unverified BridgeCommittee code 0x9e94f530 that recovers 65-byte committee signatures with ecrecover and sums
-    stored stake against per-type thresholds; the Haneul bridge 0xBbc09582 calls the check for transfers, emergency
-    ops and upgrades from an unrelated sender, and its vault holds 0.0005 WETH and 1 USDC. The member 0x3a2da75b
-    holds 10,000 stake and no code; users submit the signed messages and only a signed upgrade replaces the key,
-    so the amended text does not cover it. Candidate at bytecode evidence. Author and refuter agree; no reader correction.
-    Card checked with verify_card.py.'
-- who: "reader-187"
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: the proxy runs unverified BridgeCommittee code that recovers committee signatures with ecrecover against stored stake; the Haneul bridge calls the check for transfers, emergency ops and upgrades from an unrelated sender; the member holds 10,000 stake and no code; a signed upgrade replaces the key, so unfixed third-party fits; no other card covers this contract."
-  claims: "284b6ca0055eea1ac8ee2ad11c8c80cef051baccebc20c0655ef7dcd9f38bd15"
 related: []
+reviews:
+- who: "skylenet:T-01a2bf16-75a5-750a-9101-17ab179dd4f3, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks match: stake 10,000 \u2265 thresholds 3,334/450/5,001, member plain/nonce 0, bridge paused with 0.0005 WETH + 1 USDC, upgrade needs 5,001 stake and member can sign it."
+  claims: "3925e1a17d7dd39c7ab3ca7367bd57f92f7befe357229e00ed1086fc31f35b54"
 ---
 
 ## What happens
 
-Bridge committee sums stake: 3,334 for transfers, 450 for pause, 5,001 for unpause, upgrades, blocklists. A member holds 10,000. If its account takes real code, signatures fail and warming does not help; users cannot make it vouch, and a signed upgrade replaces it. EIP-7702 delegations keep working.
+This committee releases the Haneul bridge's tokens to users. One member holds all 10,000 stake. If its account takes real code, transfers, the unpause and the upgrade that could replace it all fail, and users can't make it vouch. The bridge is paused and holds 0.0005 WETH and 1 USDC.
 
 ## Evidence
 
@@ -552,19 +534,18 @@ Bridge committee sums stake: 3,334 for transfers, 450 for pause, 5,001 for unpau
 
 The proxy 0x0c12c61f runs unverified BridgeCommittee code 0x9e94f530. verifySignatures(bytes[], (uint8,uint8,uint64,uint8,bytes)) hashes "HANEUL_BRIDGE_MESSAGE" with the message fields, recovers each 65-byte signature with ecrecover (all gas; no ERC-1271), refuses blocklisted, stakeless and duplicate signers, sums committeeStake (slot 3) against a per-type threshold (3,334; 450; 5,001). initialize(address[],uint16[],uint16) writes committeeStake and committeeIndex once (Initializable slot 1); initializeConfig sets config 0x0bb1ea97 once. updateBlocklistWithSignatures (type 1) sets blocklist flags only. upgradeWithSignatures (type 5) checks signatures, chainID 12 and nonce, sets the upgrade flag in slot 2, then upgradeToAndCall installs new code; a direct upgradeToAndCall reverts Unauthorized upgrade. Creation 0xb67f6f5d... initialized the proxy with one member 0x3a2da75b..., stake 10,000, minimum 3,334. The member holds 10,000 stake, index 0, no code, nonce 0, not blocklisted. HaneulBridge proxy 0xBbc09582... records this committee and calls verifySignatures in transferBridgedTokensWithSignatures (type 0), executeEmergencyOpWithSignatures (type 2: 0x00 pauses, 0x01 unpauses) and upgradeWithSignatures (type 5); all three reach the check from an unrelated sender. The bridge is paused; its vault 0x2b7ABfC7... holds 0.0005 WETH and 1 USDC.
 
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated HIGH (#6011): The rating follows bridgecommittee-ee2d5247 and bridgeimplementation-3ee18b22. the bridge pays users only on this check, and only an upgrade the member signs first prevents the lock. The unpause needs its signature too, so the pause does not make this a closed contract its team can reopen.
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path for signers with code: neither selector is in the implementation; a 64-byte signature reverts BridgeCommittee: Invalid signature length.
-- Ruled out: a fixed gas amount: the ecrecover call forwards GAS, not a constant below the new price.
 - Ruled out: a setter for members: initialize reverts InvalidInitialization and the Initializable slot is 1; the only code path that changes the implementation is a committee-signed upgrade.
 - Ruled out: a direct upgrade path: upgradeToAndCall from an unrelated sender reverts CommitteeUpgradeable: Unauthorized upgrade and the upgrade flag in slot 2 is clear.
 - Ruled out: re-pointing the config: initializeConfig reverts BridgeCommittee: Config already initialized.
 - Ruled out: a member with code: 0x3a2da75b... has no code and nonce 0.
 - Ruled out: a second consumer path: the config 0x0bb1ea97 is a BridgeConfig whose message functions also call this committee's verifySignatures; its nonces are 0 and the bridge is paused.
-- Ruled out: an EIP-7702 delegation: it still recovers; only real code is refused.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).

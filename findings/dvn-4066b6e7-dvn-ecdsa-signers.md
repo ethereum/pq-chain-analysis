@@ -8,22 +8,23 @@ justification: "Forged signatures help fake messages to three applications; thei
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-24
+block: 26700000
 contract:
   address: '0x4066b6e7bfd761b579902e7e8d03f4feb9b9536e'
   name: DVN
   project: layerzero
   code: bytecode
   code_url: https://etherscan.io/address/0x4066b6e7bfd761b579902e7e8d03f4feb9b9536e#code
-  copies: 1
+  copies: 68
+  family: '0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b'
   upgradeable: 'no'
 value:
   usd: 0
   whose: users
   basis: held
 activity:
-  txs_90d: 2
+  txs_90d:
 impact: funds-loss
 action: "Have each application switch to a verifier that checks post-quantum signatures, as soon as one exists."
 evidence_level: source
@@ -123,6 +124,21 @@ checks:
   at: 26700000
   says: "0x02f9d861 can change the verifiers of 0xff1d88e3"
   for: [justification, action, notes]
+- id: "uses-3"
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  data: "0x43ea4fa9000000000000000000000000302275e3dbaa05917516d7138f2f900a71dd623d000000000000000000000000000000000000000000000000000000000000759d"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000000020000000000000000000000004066b6e7bfd761b579902e7e8d03f4feb9b9536e000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd0000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  says: "application 0x302275e3 requires this verifier for messages from endpoint 30109"
+  for: [justification, action, notes]
+- id: "owner-3"
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0x302275e3dbaa05917516d7138f2f900a71dd623d"]
+  is: "0xa6724f792002d5677a7bc370986e1b580b8773e7"
+  at: 26700000
+  says: "0xa6724f79 can change the verifiers of 0x302275e3"
+  for: [justification, action, notes]
 - id: declared-name
   source: '0x4066b6e7bfd761b579902e7e8d03f4feb9b9536e'
   file: contracts/uln/dvn/DVN.sol
@@ -164,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their two owners would each have to switch verifiers."
   claims: "4505598f1871cc368eb54598326308a388ef9e41f28446c6f64019969e25122e"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 15 checks and the header facts hold at 26,700,000; three applications and their two owners are now each checked (uses-3, owner-3); MEDIUM stands: two owners must switch verifiers."
+  claims: "d6f6c70a58a01997c286905b5b7e2fa52a9310dabef1f96ab77502f83d83715f"
 related: []
 ---
 
@@ -185,10 +207,10 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,700,000.
 - Ruled out: The DVN holds no material balance of its own at the block (ETH 0, 1 HEX read); no exit of user deposits exists in it.
 - Ruled out: Not upgradeable; no proxy admin read.
-- Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 three applications with two owners name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.
+- Who can fix it (R1/R2, the owner, 2026-12-25): the applications' owners. At block 26,700,000 three applications with two owners name this verifier in their settings, read from every UlnConfigSet event and the settings then in force. The checks show all three applications and their two owners. A new verifier from the operator helps only once they switch to it, and none checks post-quantum signatures today.
 - Etherscan shows the source only as a Similar Match, so `code` is bytecode.
 
 ### History
@@ -197,3 +219,4 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. Rating unchanged.
+- 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.

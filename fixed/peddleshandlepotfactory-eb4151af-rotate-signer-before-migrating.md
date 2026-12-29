@@ -121,3 +121,4 @@ _verify (src/PeddlesHandlePots.sol, line 408) recovers a signer on line 416 and 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: re-read for issue #6132. Holds.

@@ -1,10 +1,10 @@
 ---
 id: staticmessageidmultisigism-a9eee5de-fixed-signer
 format: 2
-title: 'Hyperlane module stops if two of three fixed validators take real code'
+title: "Hyperlane transfers are stuck if two of three fixed validators take real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: 'If two of its three fixed validators take real code, no message passes; recipients can''t make a validator vouch.'
+severity: HIGH
+justification: "If two of three validators take real code, users' transfers are stuck unless the route's live owner switches modules."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -21,12 +21,78 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Deploy a new ISM without that validator and repoint whatever uses this one before a validator's account
-  takes real code.
+action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xa9eee5dea04780ce0b1b1bce0a996d21d10d910e']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/6beb819cd450e54b23c6e3532ff151d4e80eae27/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
+- id: actor-threshold
+  call: '0xa95bcce605fd9a6ed570f33e5004af9de4946365'
+  fn: getThreshold()(uint256)
+  is: '2'
+  at: 26700000
+  says: "the account that can make this change is a Safe that acts on 2 of its owners' approvals"
+  for: [justification, action, notes]
+- id: actor-owners
+  call: '0xa95bcce605fd9a6ed570f33e5004af9de4946365'
+  fn: getOwners()(address[])
+  is: ["0xfbe810101064e326f871bf20576d8e42c75d5dd7", "0x7ceda1f4d12cb1e82cb95585fda78ae05e6ea662", "0x9bff7667c1619d4cf9f309f74584b192bc05513b"]
+  at: 26700000
+  says: "the Safe has 3 owners"
+  for: [justification, action, notes]
+- id: path-route-ism
+  call: "0x01f80bb8e78e79881e8ec7832fb6c2c59f64e353"
+  data: "0xde523cf3"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  says: "the route names no module of its own, so the Mailbox default applies"
+  for: [evidence-3, what, justification]
+- id: path-default-ism
+  call: "0x287cf56e5b1435ae59bf9ce6443f055a0321a063"
+  data: "0x6e5f516e"
+  is: "0x000000000000000000000000a9eee5dea04780ce0b1b1bce0a996d21d10d910e"
+  at: 26700000
+  says: "the Mailbox's default module"
+  for: [evidence-3, what, justification]
+- id: money-holds-01f80b
+  call: "0x9ca8530ca349c966fe9ef903df17a75b8a778927"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x01f80bb8e78e79881e8ec7832fb6c2c59f64e353"]
+  is: "4849452690429558902409201229"
+  at: 26700000
+  says: "the route 0x01f80bb8 holds 4,849,452,690.43 LCAI"
+  for: [what, justification, notes]
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [what, justification, notes]
+- id: route-switch
+  call: "0x01f80bb8e78e79881e8ec7832fb6c2c59f64e353"
+  data: "0x0e72cc06000000000000000000000000a9eee5dea04780ce0b1b1bce0a996d21d10d910e"
+  from: "0xa95bcce605fd9a6ed570f33e5004af9de4946365"
+  is: "0x"
+  at: 26700000
+  says: "the owner of this contract can name a module for it in one call"
+  for: [evidence-3, what, justification, action, notes]
+- id: route-switch-other
+  call: "0x01f80bb8e78e79881e8ec7832fb6c2c59f64e353"
+  data: "0x0e72cc06000000000000000000000000a9eee5dea04780ce0b1b1bce0a996d21d10d910e"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  at: 26700000
+  says: "another account cannot"
+  for: [evidence-3, what, justification, action, notes]
 - id: code-stub
   code: '0xa9eee5dea04780ce0b1b1bce0a996d21d10d910e'
   is: contract
@@ -116,7 +182,7 @@ checks:
   absent: true
   says: the code holds no owner function
   for:
-  - evidence-3
+  - notes
   - what
 - id: noset
   selector: '0xbf25d8d83dfc1fdd094c58b177e8d3ff37cb833b'
@@ -125,7 +191,7 @@ checks:
   says: the code holds no function that sets validators
   for:
   - action
-  - evidence-3
+  - notes
   - justification
   - what
 - id: noupgrade
@@ -135,7 +201,7 @@ checks:
   says: the code holds no upgrade function
   for:
   - action
-  - evidence-3
+  - notes
   - upgradeable
   - what
 - id: no1271
@@ -144,14 +210,14 @@ checks:
   absent: true
   says: the code never asks a signer contract through ERC-1271
   for:
-  - evidence-3
+  - notes
 - id: owner-call
   call: '0xa9eee5dea04780ce0b1b1bce0a996d21d10d910e'
   fn: owner()(address)
   reverts: true
   says: this address answers no owner call
   for:
-  - evidence-3
+  - notes
 - id: v1
   code: '0x389a41ee30dd967c4446a998cda5915016aaadc7'
   is: empty
@@ -238,68 +304,41 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-a9eee5de, the row's refuter
-  date: 2026-12-14
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-63, the reader who settled the row
-  date: 2026-12-14
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'moved: moved to fixed-signer: the clone''s validator set is decoded from its own code and no owner, setter
-    or upgrade can replace it, so nothing rotates; author a-a9eee5de + refuter r-a9eee5de agree, and the mailbox''s
-    owner can only set a new default ISM'
-- who: "reader-63"
-  date: 2026-12-14
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,438,999: the 278-byte clone decodes three validators at threshold 2 from its own code, all three have no code, verification recovers ECDSA signatures only, and no owner, setter or upgrade can replace one, so two migrations stop message verification."
-  claims: "4c4832376b08effdfdb655918a28f0d4114c24522fcf125d3b78a963d65090ea"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-24
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Re-run: verify recovers validators fixed in the module's code; a relayer sends, the recipient loses, and nobody but the validator can make its account vouch; no setter: third-party."
-  claims: "3c3d7f978801d0f21c506b69a33a5eca6531ec40779c6d40336158589fd35235"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-24
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Re-run: verify recovers validators fixed in the module's code; a relayer sends, the recipient loses, and nobody but the validator can make its account vouch; no setter: third-party."
-  claims: "4aa95bf5693e2d92786ddc6b7a42d06ad7c734741cfc26ab26ec13adf3778acf"
 related: []
+reviews:
+- who: "skylenet:T-01a2bf2f-ba7a-7623-b421-fb62aaa2f91f, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node and source checks back every claim: the MetaProxy fixes 3 validators with threshold 2 in its code, verify recovers and matches ECDSA signatures, and the route's owner Safe can switch its module."
+  claims: "57f09a1f6b17aea086c1008a403400a8d171c055198bc713af3152320462fd45"
 ---
 
 ## What happens
 
-This Hyperlane module passes a message only with signatures from two of its three validators, fixed in its code. Once two of those accounts take real code, it refuses every message. The recipient cannot make a validator vouch, and the routes that use it must move to a new module.
+This Hyperlane module passes messages from chain 9200 only when two of its three fixed validators sign. One token route relies on it alone. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
 - [The code it runs](https://eth.blockscout.com/address/0xbf25d8d83dfc1fdd094c58b177e8d3ff37cb833b?tab=contract) recovers each signature with ECDSA and requires a match against the stored validators.
 - [Its own 278 bytes](https://etherscan.io/address/0xa9eee5dea04780ce0b1b1bce0a996d21d10d910e#code) end with the three validators and threshold 2, which it appends to every call.
-- [The same code](https://eth.blockscout.com/address/0xbf25d8d83dfc1fdd094c58b177e8d3ff37cb833b?tab=contract) has no owner, setter, upgrade or ERC-1271 selector, so no one can replace a validator here.
+- [A contract that relies on it](https://etherscan.io/address/0x01f80bb8e78e79881e8ec7832fb6c2c59f64e353#code) accepts no message from chain 9200 that this module's validators have not signed; its owner can name another module in one call.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The 278 bytes at this address are Hyperlane's MetaProxy: 54 bytes that copy the calldata and then the code tail into one buffer and delegatecall a fixed implementation, and a 224-byte tail that is abi.encode(address[] validators, uint8 threshold) followed by its own length. The tail is the set: three validators and threshold 2, appended to every call. The implementation, 0xbf25d8d83dfc1fdd094c58b177e8d3ff37cb833b (3,804 bytes, StaticMessageIdMultisigIsm), reports module type 5, the message-id multisig type. Its verify(metadata, message) builds the checkpoint digest from the metadata (merkle tree hook, root, index) and the message id, then for each of the threshold signatures calls ECDSA.recover(digest, signatureAt(metadata, i)) and walks the validator list until the recovered address matches, reverting with !threshold otherwise. validatorsAndThreshold is pure: it decodes MetaProxy.metadata(), the calldata tail, so the set is in code, not storage, and no function writes it. The implementation holds only moduleType, PACKAGE_VERSION, verify, signatureCount and validatorsAndThreshold, all pure or view. ECDSA.recover reverts with ECDSA: invalid signature when ecrecover answers nothing, which EIP-8151 makes it do for a signer with real code. A replacement needs a new MetaProxy (a different tail is a different Create2 address) and a repoint by whoever uses this one. Amended text: any account can deliver a message through the Mailbox (Mailbox.sol line 13115), and a relayer does. The recipient loses the message, not the validator, and neither can run the validator's own code to vouch; no function replaces a validator: unfixed third-party (patterns.md PQ-17). It is still not established which routes use this module.
+The 278 bytes at this address are Hyperlane's MetaProxy: 54 bytes that copy the calldata and then the code tail into one buffer and delegatecall a fixed implementation, and a 224-byte tail that is abi.encode(address[] validators, uint8 threshold) followed by its own length. The tail is the set: three validators and threshold 2, appended to every call. The implementation, 0xbf25d8d83dfc1fdd094c58b177e8d3ff37cb833b (3,804 bytes, StaticMessageIdMultisigIsm), reports module type 5, the message-id multisig type. Its verify(metadata, message) builds the checkpoint digest from the metadata (merkle tree hook, root, index) and the message id, then for each of the threshold signatures calls ECDSA.recover(digest, signatureAt(metadata, i)) and walks the validator list until the recovered address matches, reverting with !threshold otherwise. validatorsAndThreshold is pure: it decodes MetaProxy.metadata(), the calldata tail, so the set is in code, not storage, and no function writes it. The implementation holds only moduleType, PACKAGE_VERSION, verify, signatureCount and validatorsAndThreshold, all pure or view. ECDSA.recover reverts with ECDSA: invalid signature when ecrecover answers nothing, which EIP-8151 makes it do for a signer with real code. A replacement needs a new MetaProxy (a different tail is a different Create2 address) and a repoint by whoever uses this one. Amended text: any account can deliver a message through the Mailbox (Mailbox.sol line 13115), and a relayer does. The recipient loses the message, not the validator, and neither can run the validator's own code to vouch; no function replaces a validator: unfixed third-party (patterns.md PQ-17).
+
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. 1 is a token route that can't pass a message once these validators are gone, counted by design, empty or not. It can get another module: 1 by a setting of the owner's. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds no ETH and was never sent a token.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 path for a validator with code: the implementation's 3,804 bytes hold no isValidSignature selector, and verify only calls ECDSA.recover.
-- Ruled out: a setter, owner or upgrade that could replace a validator: the code holds no owner(), setValidators or upgradeTo selector, and validatorsAndThreshold is pure, reading only the calldata tail.
-- Ruled out: the set unset, empty or already a contract: threshold 2 with three validators, and each of the three has no code at the block.
-- Ruled out: a signature another party acts on before the check, which would make this a rated finding rather than a notice: the signatures are checked in the same call that delivers the message, so nothing is used before it is checked.
-- Ruled out: a delivery that fails under the change with nobody migrating: ECDSA.recover forwards all gas.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: moved back from fixed/ with unfixed third-party: the recipient of a message cannot make a validator vouch, and no direct call replaces one (#4920).
+- 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).

@@ -245,3 +245,4 @@ registerENSNameOnChain (NFTMinter, lines 1343-1359) hashes the ENSName struct wi
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: approveAdmin/revokeAdmin (onlyOwner) are the replacing setter, already fully documented here; the mechanical pass's probed call (registerENSNameOnChain) is the signed business function, not a setter. Holds.

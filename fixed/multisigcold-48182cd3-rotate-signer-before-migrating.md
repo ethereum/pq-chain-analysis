@@ -224,3 +224,4 @@ The two signature checks (MultiSig.sol 227-232 and the UTC multisig's own list) 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: initOwner is genuinely open to any caller while the owner slot is unset, exactly as this card's title and evidence already state (dormant, not closed). Holds.

@@ -2,7 +2,7 @@
 id: pyusdlocker-fa0e06b5-dvn-escrow
 format: 2
 title: PYUSD lockbox adapter releases its escrow on forgeable DVN signatures
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Forged DVN signatures release the escrow; the delegate can switch DVNs once post-quantum ones exist.
 category: quantum-exposure
@@ -282,13 +282,11 @@ sources:
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-13
+- who: "parithosh:01a257b2-5f1e"
+  date: 2026-12-09
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Peer 30336, receive lib 0xc02ab410 and getConfig (4 required ECDSA DVNs, 0 optional) read at the block; _credit pays escrow (OFTAdapter.sol:102); PYUSDLocker adds no guard"
-  claims: "aa52b1c202ca2dd783fe93b2743138a7c64ebd93a9d0f3ba4cd558c6ab898d36"
+  verdict: reported
+reviews: []
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -327,3 +325,4 @@ An OFT adapter locks on send and pays out of its balance in _credit, called from
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment written for issue #2291; proposed MEDIUM.
 - 2026-12-13: read again for #2331 by another participant: peers, receive library, ULN config, DVN quorums, owner Safe and delegate read at the block; no pause or rate limit; MEDIUM stands (the fix needs DVN operators to ship post-quantum DVNs first).
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #404 named the contract as a lead before this card was filed (#5918).

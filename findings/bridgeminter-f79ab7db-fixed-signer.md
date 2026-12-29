@@ -1,11 +1,10 @@
 ---
 id: bridgeminter-f79ab7db-fixed-signer
 format: 2
-title: BridgeMinter stops minting if its approver or notary account takes real code
+title: "ELMT sent to Ethereum is lost if either bridge key takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: 'Both keys are fixed for good: if either takes real code the bridge stops minting until a new minter
-  is installed.'
+severity: HIGH
+justification: "If either key takes real code, tokens bridged here are never minted, unless ELMT's owner sets a new minter."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,10 +24,9 @@ value:
   basis: held
 activity:
   txs_90d: 84
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Deploy a new minter with replacement keys and make it ELMT's issuer before either key holder moves its account
-  to real code.
+action: "Deploy a new minter with other keys and make it ELMT's issuer before either key holder's account takes real code."
 evidence_level: source
 checks:
 - id: approver-sig
@@ -272,45 +270,19 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-f79ab7db, the row's refuter
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: refuted
-  note: 'disagree: breaks-by-itself: a sender-gas-limits (PQ-18, LOW) row for 0xf79ab7dbc00ce40b3cb8e435a4c1ac37f760c913
-    is missing beside this notice - its real bridge calls (limits 93,327 and 93,310) pass today with 773 and 772
-    gas to spare while its two cold recoveries add 6,200, so as sent they fail under EIP-8151 with nobody migrating;
-    the PQ-17 notice itself holds as written.'
-- who: reader-62, the reader who settled the row
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'kept: BridgeMinter (ELMT), verified. bridge() mints only when two signatures recover to the approver and
-    notary, both written in the constructor and never replaced; the two keys are plain accounts at the block. PQ-17,
-    INFORMATIONAL: if either account takes real code, every bridge call reverts until ELMT''s owner, a 2-of-2 Safe
-    at 0x7621, calls setIssuer to make a new minter the issuer (shown by simulation from that address, no past transaction).
-    The refuter''s objection is resolved: its finding that two real bridge calls also fail under EIP-8151 with nobody
-    migrating is a separate PQ-18 issue on this address, so I added a sender-gas-limits row for 0xf79ab7db rather
-    than folding it into this notice.'
-- who: "reader-62"
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Verified BridgeMinter (ELMT): both signing keys are constructor-written and replaced by no function, so a key taking real code stops bridge() until the token's 2-of-2 Safe owner makes a new minter the issuer. INFORMATIONAL PQ-17; the missing gas finding on this address got its own row."
-  claims: "e22a858cde09c74aac6b2fc0de432f9141fbbfef2f4aaf7ea1ac1f30086c39b8"
-- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: bridge has no caller check (bridge_minter.sol:43-44), keys written only in the constructor (:23-24), and ELMT's 2-of-2 Safe owner can setIssuer, named as the repair path"
-  claims: "5d566c92a01eae5f48c6d2bc9cfd1ae042ee489558f79483053956612c9865b6"
 related: []
+reviews:
+- who: "skylenet:T-01a2bf91-a1bd-751a-b94e-e060b4bf555c, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge needs ecrecover to the stored approver and notary; constructor-only keys; ELMT owner Safe can set issuer; all checks match."
+  claims: "f8377f076b0baa7c1c5b0e7f357dfdb41b07264a742fab7fdeaa892e3ba44890"
 ---
 
 ## What happens
 
-BridgeMinter mints ELMT when its fixed approver and notary both sign; anyone sends the call. A key account with real code cannot vouch there, as its code does not run in that call. No function replaces the keys, so users' mints stop until the token's owner sets another issuer.
+This bridge mints ELMT to users who gave theirs up on another chain, when its two fixed keys both sign. If either key's account takes real code, those users get nothing and can't make it vouch. No function here replaces a key; ELMT's owner, a 2-of-2 Safe, can set another issuer.
 
 ## Evidence
 
@@ -323,6 +295,8 @@ BridgeMinter mints ELMT when its fixed approver and notary both sign; anyone sen
 ### Mechanism
 
 bridge (bridge_minter.sol, lines 43-59) is the contract's only external function. It rebuilds the signed hash from the nonce, the receiver and the amount (lines 47-49) and then requires checkEncoding twice, once against approver (line 51) and once against notary (line 52); both are storage values the constructor wrote (lines 23-24) and no other function writes. checkEncoding (lines 61-68) compares the recovered address with the stored key, and recoverSigner/tryRecover (lines 86-114) call ecrecover (line 108). Under EIP-8151 a key whose account has real code recovers nothing, so the comparison fails and the call reverts before the mint (line 55). There is no setter, no proxy and no upgrade, so the only repair is a new deployment: ELMT's issuer is this contract at the block, and its owner (a 2-of-2 Safe at 0x762157037a7d8c45ada39905fdce1d458c035725) can point the issuer at a new minter. Amended text: bridge takes any caller (open-submit); the key's code never runs there to vouch, and only the constructor (setter) writes the keys.
+
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated HIGH (#6011): the mint pays for tokens users already gave up on the other chain, and nothing gives those back. ELMT's owner can install another minter: an update path, not a way out users can take.
 
 ### Checks
 
@@ -338,3 +312,4 @@ bridge (bridge_minter.sol, lines 43-59) is the contract's only external function
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).

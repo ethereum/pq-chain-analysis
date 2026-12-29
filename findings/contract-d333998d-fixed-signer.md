@@ -1,10 +1,10 @@
 ---
 id: contract-d333998d-fixed-signer
 format: 2
-title: "Hyperlane module stops if two of three fixed validators take real code"
+title: "Hyperlane transfers are stuck if two of three fixed validators take real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: "Its three validators are fixed in its code; if two take real code, none passes; recipients can't make them vouch."
+severity: HIGH
+justification: "If two of three validators take real code, users' transfers are stuck unless the route's live owner switches modules."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -29,11 +29,99 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: "Move the routes that use this module to a new one before its validators' accounts take real code."
+action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: bytecode
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xd333998d75e49efc88037aacc07a357e4b17e808']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/6beb819cd450e54b23c6e3532ff151d4e80eae27/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
+- id: actor
+  code: '0x73d7297753f47414a436c1b4123c5113917a496d'
+  is: empty
+  at: 26700000
+  says: "the account that can make this change is a plain key"
+  for: [justification, action, notes]
+- id: path-route-ism
+  call: "0x8932fe7726c1ee743f662f485c3e5a5d1d595f71"
+  data: "0xde523cf3"
+  reverts: true
+  at: 26700000
+  says: "the route names no module of its own, so the Mailbox default applies"
+  for: [evidence-3, what, justification]
+- id: path-default-ism
+  call: "0x599899e6b3b1362ba2460d125756a738ec1592d6"
+  data: "0x6e5f516e"
+  is: "0x0000000000000000000000000973ca0311c5603460d486ac3e37180c6e92a213"
+  at: 26700000
+  says: "the Mailbox's default module"
+  for: [evidence-3, what, justification]
+- id: path-step-1
+  call: "0x0973ca0311c5603460d486ac3e37180c6e92a213"
+  data: "0x15ce45a2000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000cd03000c4ea6000000380000000000000000000000008932fe7726c1ee743f662f485c3e5a5d1d595f71000000010000000000000000000000008932fe7726c1ee743f662f485c3e5a5d1d595f710000000000000000000000000000000000000000000000000000000000000001a5e92f3efb6826155f1f728e162af9d7cda33a574a1153b58f03ea01cc37e5680000000000000000000000001649cbfe6ca337d4203c19d583a581cef478aa57000000000000000000000000000000000000000000000001e5b8fa8fe2ac000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000d333998d75e49efc88037aacc07a357e4b17e808"
+  at: 26700000
+  says: "for a message from Binance Smart Chain, 0x0973ca03 hands the check to 0xd333998d"
+  for: [evidence-3, what, justification]
+- id: path-step-2
+  call: "0x0973ca0311c5603460d486ac3e37180c6e92a213"
+  data: "0x15ce45a2000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000cd03000c4ea6000000890000000000000000000000008932fe7726c1ee743f662f485c3e5a5d1d595f71000000010000000000000000000000008932fe7726c1ee743f662f485c3e5a5d1d595f710000000000000000000000000000000000000000000000000000000000000001a5e92f3efb6826155f1f728e162af9d7cda33a574a1153b58f03ea01cc37e5680000000000000000000000001649cbfe6ca337d4203c19d583a581cef478aa57000000000000000000000000000000000000000000000001e5b8fa8fe2ac000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000d333998d75e49efc88037aacc07a357e4b17e808"
+  at: 26700000
+  says: "for a message from Polygon, 0x0973ca03 hands the check to 0xd333998d"
+  for: [evidence-3, what, justification]
+- id: path-step-3
+  call: "0x0973ca0311c5603460d486ac3e37180c6e92a213"
+  data: "0x15ce45a2000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000cd03000c4ea600001a3a0000000000000000000000008932fe7726c1ee743f662f485c3e5a5d1d595f71000000010000000000000000000000008932fe7726c1ee743f662f485c3e5a5d1d595f710000000000000000000000000000000000000000000000000000000000000001a5e92f3efb6826155f1f728e162af9d7cda33a574a1153b58f03ea01cc37e5680000000000000000000000001649cbfe6ca337d4203c19d583a581cef478aa57000000000000000000000000000000000000000000000001e5b8fa8fe2ac000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000d333998d75e49efc88037aacc07a357e4b17e808"
+  at: 26700000
+  says: "for a message from chain 6714, 0x0973ca03 hands the check to 0xd333998d"
+  for: [evidence-3, what, justification]
+- id: money-holds-8932fe-dai
+  call: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x8932fe7726c1ee743f662f485c3e5a5d1d595f71"]
+  is: "52888401613158195267015398"
+  at: 26700000
+  says: "the route 0x8932fe77 holds 52,888,401.6132 DAI"
+  for: [what, justification, notes]
+- id: money-holds-8932fe-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x8932fe7726c1ee743f662f485c3e5a5d1d595f71"]
+  is: "1310744421543"
+  at: 26700000
+  says: "the route 0x8932fe77 holds 1,310,744.4215 USDT"
+  for: [what, justification, notes]
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [what, justification, notes]
+- id: route-switch
+  call: "0x8932fe7726c1ee743f662f485c3e5a5d1d595f71"
+  data: "0x4f1ef286000000000000000000000000c625deaabc944b503d81dd2f8b39f844c2b0479100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x73d7297753f47414a436c1b4123c5113917a496d"
+  is: "0x"
+  at: 26700000
+  says: "the owner account can upgrade the bridge at the block"
+  for: [evidence-3, what, justification, action, notes]
+- id: route-switch-other
+  call: "0x8932fe7726c1ee743f662f485c3e5a5d1d595f71"
+  data: "0x4f1ef286000000000000000000000000c625deaabc944b503d81dd2f8b39f844c2b0479100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  at: 26700000
+  says: "another account cannot"
+  for: [evidence-3, what, justification, action, notes]
 - id: "vt"
   call: "0xd333998d75e49efc88037aacc07a357e4b17e808"
   fn: "validatorsAndThreshold(bytes)(address[],uint8)"
@@ -164,24 +252,25 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
+related: []
 reviews:
-- who: "skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo"
-  date: 2026-12-24
+- who: "skylenet:T-01a2bf2f-ba7a-7623-b421-fb62aaa2f91f, DeepSeek"
+  date: 2026-12-29
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused; no route names it at the block, so it is dormant."
-  claims: "3b01a6e6b41462c01953467a413a3a187decda65821db0e641ce2fb628c82697"
-related: []
+  note: "tools/verify_card.py, another model, from --prepare: Node checks back every claim: the meta-proxy fixes 2-of-3 validators in its code, verify recovers ECDSA signatures with no 1271 or setter, and the route's live plain-key owner can switch its module."
+  claims: "2348fdba27308c3710c63ac00e738d2fefca5539a01f8c4273b74719c59a95bb"
 ---
 
 ## What happens
 
-This Hyperlane module passes a message only with signatures from two of its three validators, fixed in its code. Once two of those accounts take real code, it refuses every message. The recipient cannot make a validator vouch, and routes that rely on it must move to a new one.
+This Hyperlane module passes messages from three chains only when two of its three fixed validators sign. One contract holding or paying out users' tokens relies on it. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0xd333998d75e49efc88037aacc07a357e4b17e808#code) returns three validators and a threshold of two, which it reads from its own code; it has no owner.
 - [A delivered message](https://etherscan.io/tx/0x22aeda9cdf0f58fa7966708aa88cdedfebf36ad2b9e3917e3566ab4b1fcbd0bd) passes its check again at the block; with one digit of one signature changed, it is refused.
+- [A contract that relies on it](https://etherscan.io/address/0x8932fe7726c1ee743f662f485c3e5a5d1d595f71#code) accepts no message from some chains that this module's validators have not signed; a live owner can point the check at another module in one call.
 
 ## Reviewer notes
 
@@ -189,21 +278,24 @@ This Hyperlane module passes a message only with signatures from two of its thre
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0x6ce8c44716bd11ffbeacc23687b43b87495a479d (unverified; read from bytecode and calls) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by merkle root: it recovers two signatures with ecrecover, all remaining gas forwarded, and refuses with "!threshold" when one matches no listed validator. An empty answer from ecrecover is refused as an invalid signature. Who sends: verify is a view that any contract or account can call; a relayer delivers the messages; the recipient is who loses. The message re-run here came from domain 6714 for recipient 0x8932fe7726c1ee743f662f485c3e5a5d1d595f71. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
 
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. One of them holds or pays out tokens and can't pass a message once these validators are gone. It can change its module (by a setting of the owner's). Rated HIGH by most of them (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds no ETH and was never sent a token.
+
 ### Checks
 
 - eth_getCode at block 26,690,000: 278 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; the check `clone` shows a fixed implementation
-- owner() and admin() at block 26,690,000: no answer
 - Sourcify and Routescan for 0xd333998d75e49efc88037aacc07a357e4b17e808: not verified
 - value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: ERC-1271: verify only calls ecrecover.
 - Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,695,914.
 
-- Route check: No route that used it in the window names it at the block; it is dormant, not removed.
+- Route check: one route, 0x8932fe77, reaches it at the block (`route-switch`, `routes-list`).
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: second reading: no route that used it in the window names it at the block; dormant, confirmed.
+- 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: the route check called it dormant; a route reaches it, so the line was corrected (#6034).

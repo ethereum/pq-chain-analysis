@@ -1,11 +1,10 @@
 ---
 id: bridgemintertl-d8878a2e-fixed-signer
 format: 2
-title: Bridge mints stop if a signer key moves to real code
+title: "Bridged tokens are never minted if either fixed bridge key takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: Both signer keys are set at deployment; if one moves to real code the mints stop until a new minter
-  replaces this one.
+severity: HIGH
+justification: "If either key takes real code, tokens bridged here are never minted, unless this contract's owner sets a new minter."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,12 +23,23 @@ value:
   basis: held
 activity:
   txs_90d: 36
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Keep both signer accounts free of real code, or deploy a new minter with new keys and move the token's ownership
-  to it first.
+action: "Hand the token to a new minter with new keys before the approver's or the notary's account takes real code."
 evidence_level: source
 checks:
+- id: actor-threshold
+  call: '0x90cf5721a285e71425752b86df434aafe7b259a5'
+  fn: getThreshold()(uint256)
+  is: '2'
+  says: "the owner is a Safe that acts on 2 of its owners' approvals"
+  for: [justification, action, notes]
+- id: actor-owners
+  call: '0x90cf5721a285e71425752b86df434aafe7b259a5'
+  fn: getOwners()(address[])
+  is: ["0x79c26e23c8a7749e2fe6006258488485f71c9a50", "0x003d46b2808c13a2354887112654e4e5aa41c0f0"]
+  says: "the Safe has 2 owners"
+  for: [justification, action, notes]
 - id: recover
   source: '0xd8878a2ec434d1661940d4b2591b03cbef486ca8'
   file: BridgeMinterTL.sol
@@ -150,42 +160,31 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: owner
+  call: "0xd8878a2ec434d1661940d4b2591b03cbef486ca8"
+  fn: "owner()(address)"
+  is: "0x90cf5721a285e71425752b86df434aafe7b259a5"
+  says: "the Safe owns this contract"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-d8878a2e, the row's refuter
-  date: 2026-12-11
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-72, the reader who settled the row
-  date: 2026-12-11
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 're-rated: Refuter agreed.'
-- who: "reader-72"
-  date: 2026-12-11
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: bridge() (BridgeMinterTL.sol:96-125) needs approver and notary ecrecover signatures (134,175); keys set only in ctor (38-39), no ERC-1271, no pause or owner mint."
-  claims: "83157d98670e659d3d91f111758230a57e625511bb6a7e61b8a91f7564c568ae"
-- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Keys written only in the constructor (BridgeMinterTL.sol:38-39), bridge open (96-97), the token is owned by this contract, and the 48-hour hand-off (76-85) settle it"
-  claims: "a985c7dc855228229a4c839136639a9049352e011c08afbd1c8da0ad8babd988"
 related: []
+reviews:
+- who: "skylenet:T-01a2bf16-75a5-750a-9101-17ab179dd4f3, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Source lines 96-125 require both approver and notary signatures, constructor writes keys only, owner Safe 2/2 can transfer token ownership after 48h."
+  claims: "10782c3944cbd28b38110b037aef6e31c7f0af2c3bd2d757cc826f979a1de5db"
 ---
 
 ## What happens
 
-This bridge mints its token when two constructor-set keys sign with ECDSA; anyone sends the call. A key account with real code cannot vouch there, as its code does not run in that call. Nothing replaces the keys, so mints stop until the owner moves the token to a new minter. EIP-7702 still works.
+This bridge mints its token to users who gave theirs up on another chain, when its two fixed keys both sign. If either key's account takes real code, those users get nothing and can't make it vouch. No function here replaces a key; its owner can move the token to a new minter, after 48 hours.
 
 ## Evidence
 
@@ -198,6 +197,8 @@ This bridge mints its token when two constructor-set keys sign with ECDSA; anyon
 
 bridge (lines 96-125) calls checkEncoding for the approver and the notary; checkEncoding (128-135) returns signer == recoverSigner(...), which ends in ecrecover (line 175). Both keys are assigned only in the constructor (lines 38-39); the whole verified source has no other write. No ERC-1271 call exists, so a signer with real code is refused. The owner can call initiateTransferTokenOwnership and, after 48 hours, completeTransferTokenOwnership; the token's owner is this contract, so a new minter with new keys is the way to replace a key. Amended text: bridge takes any caller (open-submit); the key's code never runs there to vouch, and only the constructor (setter) writes the keys.
 
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated HIGH (#6011): the mint pays for tokens users already gave up on the other chain, and nothing gives those back. This contract's owner can install another minter: an update path, not a way out users can take.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -209,3 +210,5 @@ bridge (lines 96-125) calls checkEncoding for the approver and the notary; check
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
+- 2026-12-28: who owns this contract is now read (#6034).

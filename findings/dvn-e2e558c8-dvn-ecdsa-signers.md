@@ -16,7 +16,8 @@ contract:
   project: layerzero
   code: bytecode
   code_url: https://etherscan.io/address/0xe2e558c85e00b4d7529433c1cc78ab678cf62538#code
-  copies: 1
+  copies: 68
+  family: '0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b'
   upgradeable: 'no'
 value:
   usd: 0

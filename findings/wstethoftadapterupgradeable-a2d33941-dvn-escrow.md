@@ -2,7 +2,7 @@
 id: wstethoftadapterupgradeable-a2d33941-dvn-escrow
 format: 2
 title: wstETH lockbox adapter releases its escrow on forgeable DVN signatures
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Forged DVN signatures release the escrow; the delegate can switch DVNs once post-quantum ones exist.
 category: quantum-exposure
@@ -290,13 +290,11 @@ sources:
   date: 2026-12-13
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-13
+- who: "parithosh:01a257b2-5f1e"
+  date: 2026-12-09
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Live release path read at the block: peer 30280 set, not paused, lib 0xc02ab410 with no timeout, 3 required ECDSA MultiSig DVNs; _credit pays 1.99 wstETH users locked via _debit"
-  claims: "2f8de06655ef2750c4250a46bdd8997c2467290ab1a881f68b0e907b54884ea3"
+  verdict: reported
+reviews: []
 related:
 - dvn-a4fe5a5b-dvn-ecdsa-signers
 - dvn-a59ba433-dvn-ecdsa-signers
@@ -337,3 +335,4 @@ An OFT adapter locks on send and pays out of its balance in _credit, called from
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment written for issue #2291; proposed MEDIUM.
 - 2026-12-13: read again for #2331 by another participant: peer and PeerSet logs, receive library, ULN config, pause state and roles, delegate, owner Safe, proxy admin and holdings re-read at the block; release path live; MEDIUM kept.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #404 named the contract as a lead before this card was filed (#5918).

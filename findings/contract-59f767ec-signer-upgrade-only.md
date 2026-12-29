@@ -1,11 +1,10 @@
 ---
 id: contract-59f767ec-signer-upgrade-only
 format: 2
-title: Ankr DOT pool claims stop if its consensus signer takes real code
-status: candidate
-severity: INFORMATIONAL
-justification: Users submit the signer's claim signature; if its account takes real code, claims revert until the
-  proxy is upgraded.
+title: "DOT stakers can't get their Ankr bonds if the pool's one signer takes real code"
+status: confirmed
+severity: HIGH
+justification: "If the signer takes real code, stakers can't mint what they are owed; only the live Safe's upgrade prevents it."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -26,10 +25,9 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Have the admin Safe upgrade the proxy to replace the stored consensus signer before that account takes real
-  code; claims otherwise revert.
+action: "Have the admin Safe upgrade the proxy to replace the stored consensus signer before that account takes real code."
 evidence_level: bytecode
 checks:
 - id: impl-slot
@@ -291,46 +289,56 @@ checks:
   says: that token is Ankr Staked ETH
   for:
   - project
+- id: safe-owners
+  call: "0xa3464e1b86ee6941a600f9f69c61a47322af918f"
+  fn: "getOwners()(address[])"
+  is: ["0xc63a2dc360707b718c534eec2f6dd09d4dd457c8", "0x922a8affe0a3f6bb8940281c05fc65f4993d64dc", "0x57f9672ba603251c9c03b36cabdbbca7ca8cfcf4", "0x39575f3413c727970e4ed642c27e801fa807dfff", "0xe088d9e0498a83f05871f8c09d6ce820586b0dd9"]
+  says: "the Safe's five owners"
+  for: [action, justification, notes]
+- id: safe-owner-1
+  code: "0xc63a2dc360707b718c534eec2f6dd09d4dd457c8"
+  is: "delegation"
+  says: "this owner is an account with an EIP-7702 delegation, which keeps its key"
+  for: [action, justification, notes]
+- id: safe-owner-2
+  code: "0x922a8affe0a3f6bb8940281c05fc65f4993d64dc"
+  is: "empty"
+  says: "this owner is a plain account with no code"
+  for: [action, justification, notes]
+- id: safe-owner-3
+  code: "0x57f9672ba603251c9c03b36cabdbbca7ca8cfcf4"
+  is: "empty"
+  says: "this owner is a plain account with no code"
+  for: [action, justification, notes]
+- id: safe-owner-4
+  code: "0x39575f3413c727970e4ed642c27e801fa807dfff"
+  is: "empty"
+  says: "this owner is a plain account with no code"
+  for: [action, justification, notes]
+- id: safe-owner-5
+  code: "0xe088d9e0498a83f05871f8c09d6ce820586b0dd9"
+  is: "empty"
+  says: "this owner is a plain account with no code"
+  for: [action, justification, notes]
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-59f767ec, the row's refuter
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-187, the reader who settled the row
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'kept: Kept as PQ-17 INFORMATIONAL migration notice with unfixed: third-party: the Ankr DOT pool proxy''s
-    claimBonds and claimFutures recover the signer with ecrecover and compare it with slot 252; initialize is locked
-    and only a proxy upgrade through the ProxyAdmin (owned by a 3-of-5 Safe) can replace the signer; users submit
-    the claims and cannot make the signer vouch. Candidate at bytecode evidence. Author and refuter agree; no reader
-    correction. Card checked with verify_card.py.'
-- who: "reader-187"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: claimBonds and claimFutures recover the signer with ecrecover and compare it with slot 252, which has no code; initialize is locked and only a proxy upgrade through the ProxyAdmin (owned by a 3-of-5 Safe) can replace the signer; users submit the claims and cannot make the signer vouch, so unfixed third-party fits; candidate at bytecode evidence; no other card covers this contract."
-  claims: "10ac95388bb72f238e278cc8bceefd9b444770928c84c28f26d53f778be66a25"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The team name now rests on calls: the pool's owner is the Safe that also owns Ankr Staked ETH; every check passes again and no other claim changed."
-  claims: "932b9241ea2fa42f551ac03af899ef1d73811078619c2059230ec48d109fcc81"
 related: []
+reviews:
+- who: "skylenet:T-01a2bf91-a1bd-751a-b94e-e060b4bf555c, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claim checks ecrecover against slot-252 signer; init locked; ProxyAdmin owned by threshold-3 Safe can upgrade; all checks match."
+  claims: "f8b0130f5700e459a5b1e160fb0ab6af927f85470ab54355c1175e5cd55e2673"
 ---
 
 ## What happens
 
-The pool mints bond shares or future tokens on claims signed by its stored consensus signer. Claims recover it with ecrecover and compare it to that stored address. If the signer takes real code, claims revert; an EIP-7702 delegation keeps working. Users submit it and cannot make the signer vouch.
+Ankr's DOT pool mints bond shares or future tokens to stakers only on a claim signed by its one stored signer. If that signer's account takes real code, every claim reverts and stakers can't make it vouch. Nothing but an upgrade by the admin Safe replaces the signer.
 
 ## Evidence
 
@@ -344,19 +352,18 @@ The pool mints bond shares or future tokens on claims signed by its stored conse
 
 Proxy 0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e is an EIP-1967 proxy: the implementation slot holds 0x010718f989bcc7b521d5e877b102329d94bc4e1c (unverified), and the admin slot holds ProxyAdmin 0x06bc821b2c200968512a4bb4a1636e768088b13c, owned by Safe 0xa3464e1b86ee6941a600f9f69c61a47322af918f (threshold 3), whose code carries upgrade(address,address). The implementation has claimBonds 0x1cdbbf9b, claimFutures 0x4f60f52f, initialize 0xf8c8765e and changeOperator 0x06394c9b. Both claim functions call the check at 0x1149: it returns false when block.number > claimBeforeBlock, hashes abi.encode(token, claimId, amount, claimBeforeBlock, account), loads the signer from slot 0xfc (0x098c562c57330edef0b4b906da54951569c181dc), calls ecrecover with all gas and requires the recovered address to equal that slot. On a match claimBonds marks the claim id used, calls mintSharesTo(account, amount) 0xb87db242 on the bond, and emits TokensClaimed; claimFutures calls mint(account, block.number + maturity, amount) 0x156e29f6. initialize, the only writer of slot 0xfc, is locked (slot 0 = 1; calls revert already initialized). changeOperator writes slot 0xfb (operator), not slot 0xfc. owner slot 0x97 is the Safe; paused slot 0x33 is 0; the signer account in slot 0xfc has no code and nonce 4. With slot 0xfc overridden to test key 0x7e5f4552091a69125d5dfcb7b8c2659029395bdf, claimBonds succeeds for its signature and mints aDOTb shares; without the override it reverts Invalid claim signature.
 
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated HIGH (#6011): a claim here pays for DOT staked outside Ethereum, and no other function pays it. The admin Safe (three signatures, 79 transactions) can upgrade.
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: ERC-1271: the implementation has no isValidSignature selector and the check only calls ecrecover.
 - Ruled out: A replaceable signer: changeOperator (owner-only) writes slot 0xfb (operator), not slot 0xfc; initialize, the only writer of slot 0xfc, is locked, so only a proxy upgrade replaces the consensus signer.
-- Ruled out: A fixed gas amount: the ecrecover call forwards GAS, so no 3,000-gas call breaks for a cold signer.
 - Ruled out: A closed or paused path: paused() is false at the block, the signer in slot 0xfc is set and its account has no code, and the claim probe succeeds.
 - Ruled out: A rated rechecked-later issue: the signature is checked in the same call that mints shares; no other party holds it and acts first.
 - Ruled out: A direct unsigned claim: claimBonds and claimFutures both call the signature check; burnBond burns the caller's own shares and the register functions are operator-only.
-- Ruled out: The address is the proxy in use, not an unused implementation: it has code and the claim probe runs against it; copies is 1.
-- Ruled out: Unverified code: the implementation has no verified source, so evidence_level is bytecode and the card stays candidate.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
+- 2026-12-28: Safe owners read (#6034).

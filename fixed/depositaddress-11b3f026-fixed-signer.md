@@ -224,6 +224,23 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "fixed: the paying wallet loses; it (or anyone) sends refundTo (src/DepositAddress.sol:75, open to any caller), calling the refund signer's wallet first so it vouches; the signer is the payer's own key (lines 28-31), and the payout sends all gas (line 105), so nothing else locks."
+- who: "skylenet:T-01a26bac-af94-7449-be75-3f3557f17c7c, Z.ai GLM"
+  date: 2026-12-12
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the refund signer's ECDSA recovery covers only what the permissionless flush cannot take, the unsigned refund is closed here, and the signer is code-less at the block"
+  claims: "3f855d205b96631155f7a3d2ea8ebba602490dd19fb159fa975c60c475017161"
+- who: "casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1, Claude"
+  date: 2026-12-18
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the paying wallet loses; it (or anyone) sends refundTo (src/DepositAddress.sol:75, open to any caller), calling the refund signer's wallet first so it vouches; the signer is the payer's own key (lines 28-31), and the payout sends all gas (line 105), so nothing else locks."
+- who: "skylenet:T-01a2bd51-1456-749d-95db-52eea9b75d1c, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: refundTo is ECDSA-only against the immutable refund signer; refund reverts (zero refund address), flush pays only burn/fee/referral, no ERC-1271."
+  claims: "ef82121f8d31a0437e0e086e0ba8098f52badcb0f2fb6284a9ff490d254ec8b5"
 related: []
 ---
 
@@ -255,3 +272,5 @@ The address is a 301-byte clone with immutable args that delegates every call to
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: moved back to fixed/ as it was: the refund signer is the paying wallet's own key (DepositAddress.sol lines 28-31), so whoever loses can make it vouch (#6198).

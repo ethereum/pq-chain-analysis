@@ -1,11 +1,10 @@
 ---
 id: contract-12d4f771-rotate-signer-before-migrating
 format: 2
-title: NeoX Bridge executors must rotate their keys before moving to real code
-status: candidate
-severity: INFORMATIONAL
-justification: Works until an executor moves its account to real code; the other three can rotate it, or the admin
-  can upgrade.
+title: "NeoX bridge users' funds lock if two of four executors take real code"
+status: confirmed
+severity: HIGH
+justification: "If two executors take real code, users' releases stop; only the live admin's upgrade prevents a lock."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -23,10 +22,9 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Rotate any executor key with updateExecutors before its account takes real code; the admin can also replace
-  the implementation.
+action: "Rotate any executor key with updateExecutors before its account takes real code, or upgrade the code."
 evidence_level: bytecode
 checks:
 - id: name
@@ -354,38 +352,19 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-12d4f771, the row's refuter
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-179, the reader who settled the row
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'moved: NeoX Bridge lock tunnel proxy (897 bytes, EIP-1967 implementation 0x6379cf5b unverified, 20,111
-    bytes; admin 0x0014eb4a..., one of the executors): executeLock and executeUnlock are open to any caller and
-    require ECDSA signatures of 3 of 4 stored executors (set index 0, threshold 3; all four are EOAs); an executor
-    whose account takes real code stops counting and the submitter cannot make it vouch, so users'' lock and unlock
-    requests carrying its signature fail. updateExecutors replaces the whole set on 3 current executor signatures,
-    and the admin can call upgradeToAndCall (detached is true, slot 0 = 1 since block 26,053,947); upgradeTunnel
-    through the hub reverts EDeploy because the hub version is 20250620. Moved from signer-upgrade-only to rotate-signer-before-migrating,
-    PQ-17 INFORMATIONAL, impact liveness, unfixed: third-party; candidate (bytecode evidence; implementation unverified).
-    Refuter agreed with no objection; no correction by the reader. Card checked and accepted.'
-- who: "reader-179"
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All 37 checks hold at block 26,438,999: the proxy reports four executors (threshold 3), executeLock/executeUnlock revert EInvalidSignature, and the admin can upgradeToAndCall with detached set."
-  claims: "d311ffcd085367353f115bed7f89c168f2fdb10fc3fcd873014a91145898ea1b"
 related: []
+reviews:
+- who: "skylenet:T-01a2bf16-6f09-7421-9abd-d8b79264237a, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4 executors/threshold 3, admin upgrade, detached flag and signature checks match."
+  claims: "48522b169465932dbc9640c26280f5df4df9d9a51a8bfcb2a34b0fa9dd3f14b3"
 ---
 
 ## What happens
 
-NeoX Bridge's lock tunnel runs locks and unlocks on three of four executors' ECDSA signatures. Anyone submits them; an executor whose account takes real code stops counting and cannot vouch; below three transfers fail. The other three can rotate the set with updateExecutors; the admin can upgrade.
+NeoX Bridge's lock tunnel holds what users send and releases it on three of four executors' signatures. If two take real code, releases stop, and so does the change of executors, which needs the same three. Users can't make an executor vouch. Only the admin's upgrade can still help.
 
 ## Evidence
 
@@ -399,18 +378,17 @@ NeoX Bridge's lock tunnel runs locks and unlocks on three of four executors' ECD
 
 The address is an EIP-1967 proxy to 0x6379cf5bb3979e0a3ffac86cf4656d67c63e98ae; the running implementation is unverified (20,111 bytes) and newer than the verified source. getActiveExecutors returns four EOA executors (0x4BD2Cd70..., 0xB4DAa52e..., 0x0014Eb4A..., 0x9E498DD0...) with threshold 3, activeSince 1, index 0; getAdmin returns 0x0014Eb4A..., one of them. executeLock/executeUnlock build an EIP-191 digest and call _checkMultiSignatures: _checkExecutorsForIndex (threshold, active window, unique members of the stored set), then __checkSignature per executor: staticcall to address 1 (ecrecover) compared with the executor; mismatch reverts EInvalidSignature 0x82d4ed4e. updateExecutors builds its own digest and calls the same check, so three of the four current executors can replace the set. upgradeTunnel is onlyProxy and onlyAdmin and calls hub 0x690357e6...; the hub's currentTBMVersion is 20250620 and that call reverts EDeploy 0x1eeef681. upgradeToAndCall is onlyAdmin and requires the detached flag (slot 0 = 1 since block 26,053,947); it succeeds from the admin. The amended vouch does not help: users submit the signatures and cannot make an executor vouch.
 
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated HIGH (#6011): users' locked funds come back only on the executors' signatures. The admin's upgrade succeeds from the admin (the tunnel is detached): an update path, not a way out users can take.
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
 - Ruled out: Not fixed in code: updateExecutors (0x9c20c97c) replaces the stored set when three of four current executors sign; with three executors and zero signatures it passes threshold and membership and reverts EInvalidSignature (0x82d4ed4e).
 - Ruled out: Not closed: the four executors are EOAs (nonces 98, 0, 882, 43); the admin 0x0014eb4a... is one of them; executeLock/executeUnlock have no caller gate and reach the signature check.
-- Ruled out: Not fixed gas or a sender limit: ecrecover is called with GAS (staticcall), no gas amount is fixed, and the dossier has no replay.
 - Ruled out: Detached: slot 0 = 1 at the block, 0 at block 26,053,946, 1 at 26,053,947; detached() returns true; the flag gates upgradeToAndCall (which requires it) and does not gate executeLock, executeUnlock or updateExecutors; upgradeToAndCall from the admin with the current implementation succeeds.
 - Ruled out: Hub path: upgradeTunnel is admin-gated and calls hub 0x690357e6...; currentTBMVersion is 20250620 and upgradeTunnel(20250620) from the admin reverts EDeploy (0x1eeef681), so the working upgrade path is upgradeToAndCall.
-- Ruled out: Source mismatch: the verified source cached for the proxy is an older TunnelContract (22,285 bytes compiled) missing the running code's withdraw/detach functions (20,111 bytes, five extra selectors); the card rests on bytecode and calls.
-- Ruled out: Amended EIP-8151 does not cover it: executeLock/executeUnlock are permissionless, so the user or relayer submitting the signatures cannot make an executor vouch. unfixed: third-party.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).

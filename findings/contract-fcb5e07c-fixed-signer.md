@@ -1,10 +1,10 @@
 ---
 id: contract-fcb5e07c-fixed-signer
 format: 2
-title: "Hyperlane module stops if two of three fixed validators take real code"
+title: "Hyperlane transfers are stuck if two of three fixed validators take real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: "Its three validators are fixed in its code; if two take real code, none passes; recipients can't make them vouch."
+severity: HIGH
+justification: "If two of three validators take real code, users' transfers are stuck unless each route's live owner switches modules."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -12,10 +12,10 @@ as_of: 2026-12-23
 block: 26690000
 contract:
   address: "0xfcb5e07cb29ea6840ef01852113bfba6b556bbda"
-  name:
+  name: StaticMerkleRootMultisigIsm
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xfcb5e07cb29ea6840ef01852113bfba6b556bbda#code
   proxy_of:
   copies: 1
@@ -29,11 +29,78 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: "Move the routes that use this module to a new one before its validators' accounts take real code."
+action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xfcb5e07cb29ea6840ef01852113bfba6b556bbda']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/6beb819cd450e54b23c6e3532ff151d4e80eae27/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
+- id: actor-threshold
+  call: '0x64f6c20eaeaf8418f73e1d399d8b86b9ea26e6f2'
+  fn: getThreshold()(uint256)
+  is: '3'
+  at: 26700000
+  says: "the account that can make this change is a Safe that acts on 3 of its owners' approvals"
+  for: [justification, action, notes]
+- id: actor-owners
+  call: '0x64f6c20eaeaf8418f73e1d399d8b86b9ea26e6f2'
+  fn: getOwners()(address[])
+  is: ["0x74643ea165f3bd9c5a77a09534f3d6b7a82c43bf", "0xbb619449cff5b92e2b015f36e7ec0e93ff77221e", "0xa74ef9155b578c0b00b388ac10304fa14ff363d3", "0x3929cf510cb9cb40ad18af8f79cf24c0c9634ce0", "0x6810a7e5c2ab3fb8c406309590af8b4b93602c3e", "0xfa9ccce21c8f5e5c00a19ebe2674b22e5f5c04d4", "0x0c65e69fdd89b607114455a77fe93c4977c3238c", "0x47b668b880a003465d0d33161a02067680ba3df2"]
+  at: 26700000
+  says: "the Safe has 8 owners"
+  for: [justification, action, notes]
+- id: path-route-ism
+  call: "0x8918b0186136130fe8e02bfb221f23cbbbcdde07"
+  data: "0xde523cf3"
+  is: "0x000000000000000000000000b94e8e80cf43429fb0857037c4d6de6f3be77458"
+  at: 26700000
+  says: "the route names its own module"
+  for: [evidence-3, what, justification]
+- id: path-step-1
+  call: "0xb94e8e80cf43429fb0857037c4d6de6f3be77458"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010000000a0101010101010101010101010101010101010101010101010101010101010101000000010000000000000000000000008918b0186136130fe8e02bfb221f23cbbbcdde0700000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000fcb5e07cb29ea6840ef01852113bfba6b556bbda000000000000000000000000f9fc8804062c3b0ab37fb99646c6bed1c19fa0c8"
+  at: 26700000
+  says: "0xb94e8e80 wants two of its two modules, 0xfcb5e07c among them"
+  for: [evidence-3, what, justification]
+- id: money-holds-8918b0-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x8918b0186136130fe8e02bfb221f23cbbbcdde07"]
+  is: "4842817"
+  at: 26700000
+  says: "the route 0x8918b018 holds 4.8428 USDC"
+  for: [what, justification, notes]
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [what, justification, notes]
+- id: route-switch
+  call: "0x8918b0186136130fe8e02bfb221f23cbbbcdde07"
+  data: "0x0e72cc06000000000000000000000000fcb5e07cb29ea6840ef01852113bfba6b556bbda"
+  from: "0x64f6c20eaeaf8418f73e1d399d8b86b9ea26e6f2"
+  is: "0x"
+  at: 26700000
+  says: "the owner of this contract can name a module for it in one call"
+  for: [evidence-3, what, justification, action, notes]
+- id: route-switch-other
+  call: "0x8918b0186136130fe8e02bfb221f23cbbbcdde07"
+  data: "0x0e72cc06000000000000000000000000fcb5e07cb29ea6840ef01852113bfba6b556bbda"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  at: 26700000
+  says: "another account cannot"
+  for: [evidence-3, what, justification, action, notes]
 - id: "vt"
   call: "0xfcb5e07cb29ea6840ef01852113bfba6b556bbda"
   fn: "validatorsAndThreshold(bytes)(address[],uint8)"
@@ -93,7 +160,7 @@ checks:
   says: "verify recovers one signature per threshold step and wants each to match a listed validator"
   for:
   - what
-  - evidence-3
+  - notes
   - justification
 - id: "zero"
   source: "0xd4dacca08737d2a910b4ad401f805f83d0c170f3"
@@ -193,25 +260,25 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
+related: []
 reviews:
-- who: "skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo"
-  date: 2026-12-24
+- who: "skylenet:T-01a2bf21-c5ae-76ea-aa91-eafe6e56c8b3, DeepSeek"
+  date: 2026-12-29
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3 validators and threshold 2 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block."
-  claims: "26e35d9da21c9f867e59c250f5ccbc59d864898b4cc6e9a07d360e4e1b77c71a"
-related: []
+  note: "tools/verify_card.py, another model, from --prepare: Two validators and threshold 2 are fixed in code; verify recovers two ECDSA signatures on an open Mailbox path, so both taking code locks transfers; unfixed third-party, route owners can switch."
+  claims: "dfb8f5ec43d700a91ca537b243a754ba36144ac52ebcbd276d00cdba67d17bfc"
 ---
 
 ## What happens
 
-This Hyperlane module passes a message only with signatures from two of its three validators, fixed in its code. Once two of those accounts take real code, it refuses every message. The recipient cannot make a validator vouch, and routes that rely on it must move to a new one.
+This Hyperlane module passes messages from other chains only when two of its three fixed validators sign. Five token routes rely on it alone. If two take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0xfcb5e07cb29ea6840ef01852113bfba6b556bbda#code) returns three validators and a threshold of two, which it reads from its own code; it has no owner.
 - [A delivered message](https://etherscan.io/tx/0xbaa515d591b9b49a4cc1a655f22d3eece102eef6700fadea02a6e3e42431bdc1) passes its check again at the block; with one digit of one signature changed, it is refused.
-- [The shared code](https://etherscan.io/address/0xd4dacca08737d2a910b4ad401f805f83d0c170f3#code) recovers each signature with ECDSA, compares it with the listed validators and refuses the message when one does not match.
+- [A contract that relies on it](https://etherscan.io/address/0x8918b0186136130fe8e02bfb221f23cbbbcdde07#code) accepts no message from some chains that this module's validators have not signed; its owner can name another module in one call.
 
 ## Reviewer notes
 
@@ -219,21 +286,19 @@ This Hyperlane module passes a message only with signatures from two of its thre
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0xd4dacca08737d2a910b4ad401f805f83d0c170f3 (StaticMerkleRootMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by merkle root: it recovers two signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 24101 for recipient 0xaccd04ac22bddc7e262d507d6f2ffca540dadd42. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
 
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 5 reach this module. 5 are token routes that can't pass a message once these validators are gone, counted by design, empty or not. Each can get another module: 5 by a setting of the owner's. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds no ETH and was never sent a token.
+
 ### Checks
 
-- eth_getCode at block 26,690,000: 278 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; the check `clone` shows a fixed implementation
 - owner() and admin() at block 26,690,000: no answer
-- Sourcify and Routescan for 0xfcb5e07cb29ea6840ef01852113bfba6b556bbda: not verified
-- value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
-- Ruled out: ERC-1271: verify only calls ecrecover.
-- Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,692,778.
 
-- Route check: Routes naming it at the block: HypERC4626OwnerCollateral 0xaccd04ac22bddc7e262d507d6f2ffca540dadd42; HypERC4626OwnerCollateral 0x7a1e026306164e22e0746d0097b92afcfcc45ba6; HypERC20Collateral 0x8918b0186136130fe8e02bfb221f23cbbbcdde07; and 1 more in the referenced record. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path. The teams behind the routes are not established here.
+- Route check: Routes naming it at the block: HypERC4626OwnerCollateral 0xaccd04ac22bddc7e262d507d6f2ffca540dadd42; HypERC4626OwnerCollateral 0x7a1e026306164e22e0746d0097b92afcfcc45ba6; HypERC20Collateral 0x8918b0186136130fe8e02bfb221f23cbbbcdde07; and 1 more in the referenced record. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: second reading: routes named at block 26,690,000; confirmed.
+- 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
+- 2026-12-28: origin-chain count dropped: no check read it; a line on the routes' teams dropped (#6034).

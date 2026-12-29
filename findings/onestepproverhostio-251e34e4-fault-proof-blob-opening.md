@@ -2,7 +2,7 @@
 id: onestepproverhostio-251e34e4-fault-proof-blob-opening
 format: 2
 title: Arbitrum-stack chain disputes can be won on a forged blob opening
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "No inbox setting refuses blob batches; ending the forged-opening path takes an upgrade by the chain's administration."
 category: classical-exposure
@@ -204,13 +204,11 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-26
+- who: "parithosh:01a25a43-beea"
+  date: 2026-12-09
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: KZG word accepted at lines 199-237; the inbox refuses blobs only on an immutable; chain 2026's rollup is paused with three assertions waiting, so removing the poster alone does not settle withdrawals: MEDIUM"
-  claims: "162b181db12aa68769fc1e742d2be3c089eed70de964a790a995974bd1a05b42"
+  verdict: reported
+reviews: []
 related: []
 ---
 
@@ -249,3 +247,4 @@ executeReadPreImage handles an Ethereum versioned-hash preimage (argumentData 2)
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written for #5394 (lead, 21:27: file the live copies), as a candidate, MEDIUM by the 19:48 ruling on #5409.
 - 2026-12-26: confirmed for #5490 by a second reader: the walk, the batches and the gateways re-read; MEDIUM kept.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our card onestepproverhostio-0003a96b-fault-proof-blob-opening claims this issue on the same code, before this card was filed (#5918).

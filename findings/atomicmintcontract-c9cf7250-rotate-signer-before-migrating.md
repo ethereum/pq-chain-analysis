@@ -1,10 +1,10 @@
 ---
 id: atomicmintcontract-c9cf7250-rotate-signer-before-migrating
 format: 2
-title: pumpBTC bridge executors must rotate keys before moving to real code
+title: "pumpBTC sent to Ethereum is stuck if two of three executors take real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: Nothing breaks unless executors move to real code; two of them can replace the set before one moves.
+severity: HIGH
+justification: "If two of three executors take real code, what users sent here is never minted, unless the live admin upgrades first."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,10 +24,9 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Replace a migrating executor with updateExecutors while two executors can still sign; else the admin must
-  upgrade.
+action: "Replace an executor with updateExecutors, or upgrade the contract, before a second executor's account takes real code."
 evidence_level: source
 checks:
 - id: recover
@@ -269,48 +268,19 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews:
-- who: r-c9cf7250, the row's refuter
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: refuted
-  note: 'disagree: what-3: after two executors move to real code, updateExecutors needs 2 signatures and only one
-    remains, so the set cannot be replaced; the card should say only an admin upgrade then restores mint and burn
-    (the card was edited after this answer)'
-- who: reader-35, the reader who settled the row
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 're-rated: pumpBTC bridge proxy (AtomicMintContract, implementation 0x90a9c0a1): mint and burn requests
-    need ECDSA signatures from 2 of its 3 executors, no ERC-1271. PQ-17, INFORMATIONAL (re-rated from LOW). Refuter''s
-    objection resolved: updateExecutors needs two current executors, so the set must be replaced while two can still
-    sign; after two migrate only an admin upgrade (the admin is an account without code) restores mint and burn;
-    what-3, justification and action now say so, backed by the refuter''s checks.'
-- who: "reader-35"
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: executeMint/executeBurn and updateExecutors require 2 of 3 stored executors via ecrecover (Permissions.sol:265,290,300; 196); no ERC-1271 path; admin upgrade via _authorizeUpgrade line 27"
-  claims: "9ff0be17ce1cae9582efd557b7b7274caaa66f51377504e04cc35d62d8f6d758"
-- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: executeMint has no caller check (AtomicMintContract.sol:68); 2-of-3 executors, only updateExecutors signed by them (line 196) or the live admin's upgrade (line 27) replaces the set"
-  claims: "a91f682e091732a661a0c49f1a3440692305f72bad3e260762e45c59cde1104a"
-- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: executeMint takes any caller (line 68); the set is 2 of 3 codeless executors, replaced only by their signed updateExecutors (line 196) or the live admin's upgrade (line 27)"
-  claims: "7788c04dfa117971dea2a4bc517bc27538d13fb35bc7bb42a45056742a9077d5"
 related: []
+reviews:
+- who: "skylenet:T-01a2bcfc-a34a-7287-9ed6-e41bfd97c075, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 executors; updateExecutors signed by current executors (36h-5d delay); admin UUPS upgrade; burn cancellable after 72h; mint pays tokens the user gave up; HIGH."
+  claims: "6faf9ef5933d813e6bf594594a087a12420cca4a6154d562128c48bc504ea898"
 ---
 
 ## What happens
 
-This pumpBTC bridge mints when 2 of its 3 executors sign with ECDSA; anyone sends executeMint. An executor account with real code cannot vouch there, as its code does not run in that call. Only executor signatures or an admin upgrade replace the set, so requesters' mints stop. EIP-7702 still works.
+This bridge mints pumpBTC for users who sent theirs from another chain, on the signatures of two of its three executors. If two take real code, nothing is minted here and users can't make them vouch. Only the executors' own signatures or the live admin's upgrade can prevent that.
 
 ## Evidence
 
@@ -322,6 +292,8 @@ This pumpBTC bridge mints when 2 of its 3 executors sign with ECDSA; anyone send
 ### Mechanism
 
 executeMint (AtomicMintContract lines 68-90) and executeBurn (lines 132-146) build a digest from the request id and call _checkMultiSignatures (Permissions lines 245-261). It requires at least the stored threshold of distinct executors from the set at exeIndex (lines 263-292) and, for each, require(signer == ecrecover(digest, v, r, s)) (line 300). No ERC-1271 path exists. updateExecutors (lines 180-212) pushes a new set signed by the current set's threshold (line 196), active 36 hours to 5 days later; once two of the three executors have real code, only one can sign and the set can no longer be replaced, so only the admin's upgrade restores mint and burn. The admin can also upgrade the UUPS proxy (_authorizeUpgrade onlyAdmin, line 27). At block 26,438,999 only set 0 exists: three executors, all without code, threshold 2; exeActiveSinceForIndex(1) reverts, so no replacement is pending. The admin is an account without code that has sent 237 transactions. The token at index 193 is pumpBTC (0xf469fbd2...). Amended text: executeMint takes any caller (open-submit); the executor's code never runs there to vouch, and only executor-signed updateExecutors (setter) or an admin upgrade replaces the set.
+
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated HIGH (#6011): a burn that waits here can be cancelled by its sender after 72 hours, but a mint pays for tokens the user already gave up on the other chain, and nothing here gives those back. The admin's upgrade is the update path.
 
 ### Checks
 
@@ -336,3 +308,4 @@ executeMint (AtomicMintContract lines 68-90) and executeBurn (lines 132-146) bui
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).

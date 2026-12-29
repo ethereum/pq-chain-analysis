@@ -1,11 +1,10 @@
 ---
 id: wrappedpqos-ad558001-fixed-signer
 format: 2
-title: WrappedPQOS mints stop if three of five attestors take real code
+title: "Bridged wPQOS never arrives if three of its five fixed attestors take real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only if three of five attestors take real code; their fixed signatures then stop counting
-  and mints fail.
+severity: CRITICAL
+justification: "Users would lose the tokens they bridged: a mint needs three of five fixed attestors, and nothing replaces them."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -23,12 +22,18 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-loss
 unfixed: third-party
-action: Deploy a new contract with fresh attestors before three of the five take real code; tell attestors to stay
-  on EOAs or delegations.
+action: "Mint every open ticket and deploy a contract with fresh attestors before three of the five take real code."
 evidence_level: source
 checks:
+- id: mirror
+  source: "0xad55800116817e3a0884b514bab508afd9e95142"
+  file: "src/WrappedPQOS.sol"
+  lines: [7, 8]
+  has: 'source of truth; this contract is a bounded mirror of it.'
+  says: "the source calls the contract a mirror of the core on NEAR"
+  for: [what, justification, notes]
 - id: recover
   source: '0xad55800116817e3a0884b514bab508afd9e95142'
   file: src/WrappedPQOS.sol
@@ -366,18 +371,18 @@ reviews:
     an attestor vouch; if three attestors take real code, mint fails. All five attestors answer isAttestor true,
     have no code and nonce 0 at the block; totalSupply is 0.5095555 wPQOS. Author and refuter agree; no correction
     needed.'
-- who: "reader-198"
-  date: 2026-12-22
+- who: "skylenet:T-01a2bfcb-33d5-7071-bccc-293bab2bfbad, DeepSeek"
+  date: 2026-12-29
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Card holds: mint needs 3 of 5 fixed attestor ECDSA signatures; the attestors are set in the constructor with no setter or upgrade, and the recipient who submits the ticket cannot make them vouch."
-  claims: "55cdb3dc1e3c01b7648eb6e2362d9170446f661a04f31c65b5347f795724686c"
+  note: "tools/verify_card.py, another model, from --prepare: source and checks settle ecrecover-only three-of-five attestors, constructor-only set, immutable threshold, no upgrade and 0.5095555 wPQOS minted."
+  claims: "adb502c296cdc396d5b7dd372d31a1a3c0387d5490d498d9a96065356a221344"
 related: []
 ---
 
 ## What happens
 
-WrappedPQOS mints tokens to the recipient named in a ticket its fixed attestors signed. If an attestor's account takes real code, its signature stops counting; with fewer than three valid, mint fails. The recipient submits it, cannot make an attestor vouch, and gets nothing; warming does not help.
+WrappedPQOS mints tokens bridged from NEAR to the user named in a ticket that three of five fixed attestors signed. If three attestors' accounts take real code, their signatures stop counting, no ticket passes, and nothing replaces them: tokens already bridged never arrive.
 
 ## Evidence
 
@@ -389,21 +394,19 @@ WrappedPQOS mints tokens to the recipient named in a ticket its fixed attestors 
 
 ### Mechanism
 
-mint (src/WrappedPQOS.sol lines 153-179) takes a Ticket and signatures, builds routeId = encodeTicket(t), and calls _collect (lines 211-231). _collect computes digest = ticketDigest(routeId), recovers each signature with _recover (lines 137-150: ecrecover only, EIP-191 prefixed, no ERC-1271), and skips any signer not in isAttestor (line 217). It sets ticketState TRUE when the unique attestor count reaches threshold (lines 223-225); mint reverts NotTrue(s) otherwise (line 164). On success it credits balanceOf[t.recipient] with t.amount / SCALE (lines 166-178). isAttestor is written only in the constructor loop (lines 88-92); threshold is immutable (line 38); no owner, no proxy, no upgrade selector. Creation tx 0x506bca7a…b9297 (block 26,325,215) decodes to five attestors (0xe038…e38f, 0x667a…417d, 0x086b…2de7, 0xe041…872b, 0x029e…3f2e), routeChainId 1, cap 12.5e18, threshold 3; each answers isAttestor true, has no code and nonce 0 at the block. Under EIP-8151 an attestor with real code returns no address and is skipped at line 217, so fewer than three counting attestors cannot reach TRUE. The amended vouch needs the attestor's own code to run in the transaction; the recipient who submits mint cannot make that happen.
+mint (src/WrappedPQOS.sol lines 153-179) takes a Ticket and signatures, builds routeId = encodeTicket(t), and calls _collect (lines 211-231). _collect computes digest = ticketDigest(routeId), recovers each signature with _recover (lines 137-150: ecrecover only, EIP-191 prefixed, no ERC-1271), and skips any signer not in isAttestor (line 217). It sets ticketState TRUE when the unique attestor count reaches threshold (lines 223-225); mint reverts NotTrue(s) otherwise (line 164). On success it credits balanceOf[t.recipient] with t.amount / SCALE (lines 166-178). isAttestor is written only in the constructor loop (lines 88-92); threshold is immutable (line 38); no owner, no proxy, no upgrade selector. Creation tx 0x506bca7a…b9297 (block 26,325,215) decodes to five attestors (0xe038…e38f, 0x667a…417d, 0x086b…2de7, 0xe041…872b, 0x029e…3f2e), routeChainId 1, cap 12.5e18, threshold 3; each answers isAttestor true, has no code and nonce 0 at the block. Under EIP-8151 an attestor with real code returns no address and is skipped at line 217, so fewer than three counting attestors cannot reach TRUE. The amended vouch needs the attestor's own code to run in the transaction; the recipient who submits mint cannot make that happen. The contract's own comment (lines 4-15) calls it a bounded mirror of the core at unog.near, which is the source of truth. No update path: CRITICAL.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for an attestor with real code: _recover calls ecrecover only (lines 137-150) and the runtime has no isValidSignature selector.
-- Ruled out: a fixed gas amount: Solidity's ecrecover forwards all remaining gas (GAS before the staticcall); gas price is not the fault.
 - Ruled out: a way to replace an attestor or upgrade: isAttestor is written only in the constructor (line 91), threshold is immutable (line 38), not a proxy, no owner or admin, no upgrade selectors.
 - Ruled out: a mint without attestor signatures: mint needs _collect TRUE (line 164); burn only burns the caller's own balance (lines 182-197) and refute checks the direct caller (line 201), both without a signature.
 - Ruled out: a closed path: totalSupply() is 509,555,500,000,000,000 (0.5095555 wPQOS), highestNonce() is 2, two Minted events (nonces 1, 2 at blocks 26,325,877 and 26,326,505), attestors have no code and nonce 0.
-- Ruled out: a sender-gas-limits issue: no replay is listed for this row; the recovery forwards all gas.
-- Ruled out: the amended text covering this contract: the recipient submits the ticket, not the attestor whose account must vouch; mint has no sender restriction making the attestor the sender, so this is the third-party case.
 - Ruled out: an operator-only loss: the code credits the ticket's named recipient (lines 168, 176); the two real mints so far credit the deployer 0xcb5aa2f2…2179 (who holds all 0.5095555 wPQOS), but the recipient field is not restricted to the operator.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: INFORMATIONAL to CRITICAL: bridged tokens need the fixed attestors' signatures, and nothing replaces them (the census's rule on #6055, #6070).

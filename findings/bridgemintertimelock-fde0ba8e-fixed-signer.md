@@ -1,11 +1,10 @@
 ---
 id: bridgemintertimelock-fde0ba8e-fixed-signer
 format: 2
-title: Bridge signing keys are fixed; a signer taking real code stops minting
+title: "GROW sent to Ethereum is lost if either bridge key takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: Both signing keys are fixed for good, so a signer whose account takes real code would stop the bridge's
-  minting.
+severity: HIGH
+justification: "If either key takes real code, tokens bridged here are never minted, unless this contract's owner sets a new minter."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,10 +24,9 @@ value:
   basis: held
 activity:
   txs_90d: 114
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Keep the approver and notary accounts free of real code; if either must take real code, deploy a replacement
-  minter first.
+action: "Hand the token to a new minter with new keys before the approver's or the notary's account takes real code."
 evidence_level: source
 checks:
 - id: gate
@@ -338,49 +336,19 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-fde0ba8e, the row's refuter
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: refuted
-  note: 'disagree: breaks-by-itself: a rated finding is missing - the replay of real mint 0x941486...f4f0 succeeds
-    today and reverts under EIP-8151 alone with no code at either signer (102,458 of 107,563 gas used today, less
-    than the 6,200 two cold recoveries add), so a PQ-18 sender-gas-limits row (LOW, action for the sender 0xCFC4...C6B0
-    that sets the limit) belongs beside this notice; the notice itself can stay.; the bridging-clear check reads
-    slot 1 and calls it the re-entrancy flag: slot 1 is pendingOwner (0x0 (the card was edited after this answer)'
-- who: reader-62, the reader who settled the row (also its author)
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'kept: BridgeMinterTimeLock, verified. bridge() mints only when two signatures recover to the immutable
-    approver 0x5cfd... and notary 0x2c46..., both written in the constructor with no setter and no upgrade, both
-    code-free with nonce 0 at the block; the token''s owner and issuer are this contract, and a real mint 0x941486a3
-    succeeded. PQ-17, INFORMATIONAL: a key whose account takes real code stops minting until the token''s owner
-    (a Safe 1.3.0 that can hand the token over after 48 hours) makes a new minter the issuer. The refuter''s two
-    objections are resolved: (1) its finding that the family''s mint also fails under EIP-8151 with nobody migrating
-    is a separate PQ-18 issue on this address, so I added a sender-gas-limits row for 0xfde0ba8e rather than folding
-    it into this notice; (2) its correction of my check label: the re-entrancy flag packs with the owner in slot
-    0, not slot 1, so the check now reads slot 0 (owner in the low 20 bytes, flag byte zero) and the ruled-out sentence
-    says so. PQ-15 was ruled out: both signatures are checked in the same call that mints.'
-- who: "reader-62"
-  date: 2026-12-10
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Verified timelock: two immutable signing keys with no setter, both code-free, mint only when both recover; a key taking real code stops minting until the token's owner (Safe 1.3.0, 48-hour delay) hands the token over. INFORMATIONAL PQ-17; the family's failing gas replay on this address got its own row; the re-entrancy flag was corrected to slot 0."
-  claims: "276c7224ddf98c8c090d95436b4530927cd879064f6baff1489c1af5ff11f330"
-- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Immutable keys set only in the constructor (lines 49-50), bridge open (109-110), GROW mints from here at the block, and the owner Safe can hand the token over after 48 hours"
-  claims: "f08ee44ca2ec9da4bd4255482de2ba28ec3c55dc92f8bfa69aea1bd89e6ecefe"
 related: []
+reviews:
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bridge() needs both immutable keys, both code-less; GROW's owner and issuer are this contract and its Safe owner can transfer ownership after 48 hours."
+  claims: "00885f360ce201704c4f831a71f4bafb2a3ad0231e1eaa329ad271b35743930f"
 ---
 
 ## What happens
 
-It mints GROW for bridged transfers when its fixed approver and notary sign; anyone sends the call. A key account with real code cannot vouch there, as its code does not run in that call. No function replaces the keys, so users' mints stop until its owner moves the token to a new minter.
+This bridge mints GROW to users who gave theirs up on another chain, when its two fixed keys both sign. If either key's account takes real code, those users get nothing and can't make it vouch. No function here replaces a key; its owner, a Safe, can move the token to a new minter, after 48 hours.
 
 ## Evidence
 
@@ -394,10 +362,10 @@ It mints GROW for bridged transfers when its fixed approver and notary sign; any
 
 bridge() (BridgeMinterTimeLock.sol lines 109-126) rebuilds the signed hash from the nonce, sender and amount, then calls checkEncoding twice, once with the immutable approver and once with the immutable notary (lines 118-119). checkEncoding (lines 129-136) rebuilds the EIP-712 digest and returns signer == recoverSigner(...); recoverSigner -> tryRecover (lines 165-182) calls ecrecover (line 176) and answers address(0) for a bad s, a bad v or an empty recovery. Under the change a recovery answers nothing once the recovered account has real code, so a key whose account takes real code can never match and bridge() reverts for every sender. When both match, nonces[nonce] is set and ERC20(tokenAddress).mint(sender, bridgedAmount) runs (line 122). Both keys are immutables written in the constructor (lines 49-50); no function writes them. The token is GROW at 0x1223, whose owner (slot 0) and issuer (slot 2) are both this contract: mint is only(issuer) and succeeds from here at the block, and setIssuer is only(owner). Replacing the keys therefore needs a new deployment: this contract's owner, a Safe (VERSION 1.3.0) at 0xe933, can initiate and, after 48 hours, complete a transfer of the token's ownership (lines 87-98), after which the token's new owner names a new issuer. Amended text: bridge takes any caller (open-submit); the key's code never runs there to vouch, and only the constructor (setter) writes the keys.
 
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated HIGH (#6011): the mint pays for tokens users already gave up on the other chain, and nothing gives those back. This contract's owner can install another minter: an update path, not a way out users can take.
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 6 addresses run this code.
-- Ruled out: an ERC-1271 or other path for a key whose account has real code: the code compares the recovery's answer with the key and never calls the key's account.
 - Ruled out: a function that replaces either key: setApprover, setNotary and updateSigners are absent from the code, and the two keys are immutables, which only the constructor writes.
 - Ruled out: the keys being lost already: both accounts hold no code and have never sent a transaction at the block, so both can sign today.
 - Ruled out: the re-entrancy guard: the flag packs with the owner in slot 0 and is zero at the block (the owner occupies the low 20 bytes), so bridge() is not stuck there.
@@ -408,3 +376,4 @@ bridge() (BridgeMinterTimeLock.sol lines 109-126) rebuilds the signed hash from 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).

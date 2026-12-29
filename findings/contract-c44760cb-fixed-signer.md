@@ -1,10 +1,10 @@
 ---
 id: contract-c44760cb-fixed-signer
 format: 2
-title: "Hyperlane module stops if three of five fixed validators take real code"
+title: "Hyperlane transfers are stuck if three of five fixed validators take real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: "Its five validators are fixed in its code; if three take real code, none passes; recipients can't make them vouch."
+severity: HIGH
+justification: "If three of five validators take real code, users' transfers are stuck unless each route's live owner switches modules."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -12,10 +12,10 @@ as_of: 2026-12-23
 block: 26690000
 contract:
   address: "0xc44760cb390d802df4a65f35a2a8c21d09c1982f"
-  name:
+  name: StaticMessageIdMultisigIsm
   project:
   label:
-  code: bytecode
+  code: verified
   code_url: https://etherscan.io/address/0xc44760cb390d802df4a65f35a2a8c21d09c1982f#code
   proxy_of:
   copies: 1
@@ -29,11 +29,91 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: "Move the routes that use this module to a new one before its validators' accounts take real code."
+action: "Switch every contract that relies on this module to one with other validators before they move to real code."
 evidence_level: source
 checks:
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0xc44760cb390d802df4a65f35a2a8c21d09c1982f']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
+- id: received
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/6beb819cd450e54b23c6e3532ff151d4e80eae27/holdings/README.md'
+  says: "every token this address ever received, and what it held of each at the block: it never received one"
+  for: [notes]
+- id: actor
+  code: '0x2ee05a650b3c13020d7425c77e5b129f0248e2be'
+  is: empty
+  at: 26700000
+  says: "the account that can make this change is a plain key"
+  for: [justification, action, notes]
+- id: path-route-ism
+  call: "0xaff06a0cdcd30965160709f8e56e9b0eb54b177a"
+  data: "0xde523cf3"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  at: 26700000
+  says: "the contract names no module of its own, so the Mailbox's default applies"
+  for: [evidence-3, what, justification]
+- id: path-default-ism
+  call: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  data: "0x6e5f516e"
+  is: "0x0000000000000000000000009890de74337228ffbef0a4d512ea1e77d8e97d61"
+  at: 26700000
+  says: "the Mailbox's default module"
+  for: [evidence-3, what, justification]
+- id: path-step-1
+  call: "0x9890de74337228ffbef0a4d512ea1e77d8e97d61"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010001e790010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000aff06a0cdcd30965160709f8e56e9b0eb54b177a00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000123039db6c480f8383e2c6bc6e164233aac94f880000000000000000000000005777ee08c03e71a7381166d263bd67319a323adf"
+  at: 26700000
+  says: "0x9890de74 wants two of its two modules, 0x5777ee08 among them"
+  for: [evidence-3, what, justification]
+- id: path-step-2
+  call: "0x5777ee08c03e71a7381166d263bd67319a323adf"
+  data: "0x15ce45a20000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010001e790010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000aff06a0cdcd30965160709f8e56e9b0eb54b177a00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  is: "0x000000000000000000000000ce6027984a42b101103a95d8d70b5d092034fe4a"
+  at: 26700000
+  says: "for a message from Mitosis, 0x5777ee08 hands the check to 0xce602798"
+  for: [evidence-3, what, justification]
+- id: path-step-3
+  call: "0xce6027984a42b101103a95d8d70b5d092034fe4a"
+  data: "0x6f72df750000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d03000000010001e790010101010101010101010101010101010101010101010101010101010101010100000001000000000000000000000000aff06a0cdcd30965160709f8e56e9b0eb54b177a00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000033b2e3c9fd0803ce800000000000000000000000000000000000000000000"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000004042f8e0701e81bbbf749cb8cc3b7db90b31e777000000000000000000000000c44760cb390d802df4a65f35a2a8c21d09c1982f"
+  at: 26700000
+  says: "0xce602798 wants one of its two modules, 0xc44760cb among them"
+  for: [evidence-3, what, justification]
+- id: money-nfts
+  call: "0x027da47d6a5692c9b5cb64301a07d978ce3cb16c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xaff06a0cdcd30965160709f8e56e9b0eb54b177a"]
+  is: "1290"
+  at: 26700000
+  says: "this contract holds 1,290 MorseDN404 NFTs for users"
+  for: [what, justification, notes]
+- id: routes-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
+  says: "the contracts that reach this module, what they pay out, and who can switch each"
+  for: [what, justification, notes]
+- id: route-switch
+  call: "0xaff06a0cdcd30965160709f8e56e9b0eb54b177a"
+  data: "0x0e72cc06000000000000000000000000c44760cb390d802df4a65f35a2a8c21d09c1982f"
+  from: "0x2ee05a650b3c13020d7425c77e5b129f0248e2be"
+  is: "0x"
+  at: 26700000
+  says: "the owner of this contract can name a module for it in one call"
+  for: [evidence-3, what, justification, action, notes]
+- id: route-switch-other
+  call: "0xaff06a0cdcd30965160709f8e56e9b0eb54b177a"
+  data: "0x0e72cc06000000000000000000000000c44760cb390d802df4a65f35a2a8c21d09c1982f"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  at: 26700000
+  says: "another account cannot"
+  for: [evidence-3, what, justification, action, notes]
 - id: "vt"
   call: "0xc44760cb390d802df4a65f35a2a8c21d09c1982f"
   fn: "validatorsAndThreshold(bytes)(address[],uint8)"
@@ -93,7 +173,7 @@ checks:
   says: "verify recovers one signature per threshold step and wants each to match a listed validator"
   for:
   - what
-  - evidence-3
+  - notes
   - justification
 - id: "zero"
   source: "0x5371942d3ed75b10d77f0f4184ddc85cc35a1420"
@@ -226,25 +306,25 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
+related: []
 reviews:
-- who: "skylenet:T-01a2a5c3-1cb5-7452-89e3-032accb68578, Ergo"
-  date: 2026-12-24
+- who: "skylenet:T-01a2bf21-c5ae-76ea-aa91-eafe6e56c8b3, DeepSeek"
+  date: 2026-12-29
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 5 validators and threshold 3 are fixed in the module's code, a delivered message passes and a one-digit change is refused, and the route checks name it at the block."
-  claims: "187aa5777ffe62fc9165f8b53cb1b1abac2ccda1516dcbfdcae351557b538d81"
-related: []
+  note: "tools/verify_card.py, another model, from --prepare: Five validators and threshold 3 are fixed in code; verify recovers three ECDSA signatures on an open Mailbox path, so three taking code locks transfers; unfixed third-party, route owners can switch."
+  claims: "966a9776b573b0a6cbb9fcb37e8d323c5d8a1528ced7915ea7f731e7ec9f69de"
 ---
 
 ## What happens
 
-This Hyperlane module passes a message only with signatures from three of its five validators, fixed in its code. Once three of those accounts take real code, it refuses every message. The recipient cannot make a validator vouch, and routes that rely on it must move to a new one.
+This Hyperlane module passes messages from Mitosis only when three of its five fixed validators sign. Two contracts holding or paying out users' tokens rely on it. If three take real code, tokens sent there are stuck, and users can't make one vouch. Only a live owner can switch modules.
 
 ## Evidence
 
 - [The module](https://etherscan.io/address/0xc44760cb390d802df4a65f35a2a8c21d09c1982f#code) returns five validators and a threshold of three, which it reads from its own code; it has no owner.
 - [A delivered message](https://etherscan.io/tx/0x3390d4c43a4df4721afdf29a8a4135dfaffbdafd0b25e91d14da161eee8b6e36) passes its check again at the block; with one digit of one signature changed, it is refused.
-- [The shared code](https://etherscan.io/address/0x5371942d3ed75b10d77f0f4184ddc85cc35a1420#code) recovers each signature with ECDSA, compares it with the listed validators and refuses the message when one does not match.
+- [A contract that relies on it](https://etherscan.io/address/0xaff06a0cdcd30965160709f8e56e9b0eb54b177a#code) accepts no message from Mitosis that this module's validators have not signed; its owner can name another module in one call.
 
 ## Reviewer notes
 
@@ -252,21 +332,21 @@ This Hyperlane module passes a message only with signatures from three of its fi
 
 The address runs Hyperlane's meta-proxy: small code that forwards to 0x5371942d3ed75b10d77f0f4184ddc85cc35a1420 (StaticMessageIdMultisigIsm, verified) and appends its own tail, which holds the validators and the threshold. verify(metadata, message) checks a checkpoint by message id: it recovers three signatures with ecrecover, all remaining gas forwarded, and AbstractMultisigIsm.sol lines 86-96 want each to match the next listed validator, else it refuses with "!threshold". An empty answer from ecrecover is refused as an invalid signature. Who sends: the Mailbox's process is open to any account, and a relayer sends it; the recipient is who loses. The message re-run here came from domain 124816 for recipient 0x12481632d68d6cab9de4fb03b65a5fe2cf51e87a. Under the amended text a vouch needs the validator's own code to run in the relayer's transaction, which neither the relayer nor the recipient can bring about: unfixed third-party (patterns.md PQ-17). A validator with an EIP-7702 delegation still counts. Where a route asks for one of two modules, the other one may still pass the message.
 
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 5 reach this module. 2 of them hold or pay out tokens and can't pass a message once these validators are gone. Each can change its module (2 by a setting of the owner's). The other 3 hold no tokens; 2 of them have no switch of their own. Rated HIGH by most of them (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds no ETH and was never sent a token.
+
 ### Checks
 
-- eth_getCode at block 26,690,000: 342 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; the check `clone` shows a fixed implementation
 - owner() and admin() at block 26,690,000: no answer
-- Sourcify and Routescan for 0xc44760cb390d802df4a65f35a2a8c21d09c1982f: not verified
 - value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: ERC-1271: verify only calls ecrecover.
 - Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,556,079.
 
-- Route check: Routes naming it at the block: 0x12481632d68d6cab9de4fb03b65a5fe2cf51e87a; xMorseCollateral 0xaff06a0cdcd30965160709f8e56e9b0eb54b177a. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path. The teams behind the routes are not established here.
+- Route check: Routes naming it at the block: 0x12481632d68d6cab9de4fb03b65a5fe2cf51e87a; xMorseCollateral 0xaff06a0cdcd30965160709f8e56e9b0eb54b177a. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: second reading: routes named at block 26,690,000; confirmed.
+- 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: a line on the routes' teams dropped (#6034).

@@ -1,11 +1,10 @@
 ---
 id: bridgecontract-e2d8707a-fixed-signer
 format: 2
-title: Bridge withdrawals stop if the fixed hotwallet's account takes real code
+title: "Users' bridged NFTs lock if the bridge's fixed key takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: One fixed key gates every withdrawal and cannot be replaced; only its holder can cause this, so it
-  is a notice.
+severity: CRITICAL
+justification: "If the key takes real code, users' NFTs held for this bridge lock; no function returns them or replaces the key."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -22,11 +21,20 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Keep the hotwallet key's account free of real code, since this contract cannot take another signing key.
+action: "Return users' NFTs, or approve a bridge with a replaceable signer, before the hot wallet's account takes real code."
 evidence_level: onchain
 checks:
+- id: user-deposit
+  tx: "0x8c0bd314f6097ef1731ea090c8b24f1135524f33d785c4511c49b7500e93fbd8"
+  to: "0xe2d8707a7f994159bbcb196eb3d4212856597561"
+  ok: true
+  says: "a user minted an NFT through the bridge, which passed it on to the hot wallet"
+  for:
+  - what
+  - justification
+  - notes
 - id: src-const
   source: '0xe2d8707a7f994159bbcb196eb3d4212856597561'
   file: BridgeContract.sol
@@ -205,34 +213,19 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-e2d8707a, the row's refuter
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection (the card was edited after this answer)
-- who: reader-202, the reader who settled the row (also its author)
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'kept: BridgeContract (verified, not a proxy): withdraw checks an ECDSA signature against the constant hotwallet
-    (lines 15, 188, 191) and moves the hotwallet''s token to the submitter; no setter, no upgrade, no ERC-1271.
-    Hotwallet 0x51d8 has no code and nonce 65; the token approves the bridge and refuses bridge mints at the block.
-    Users submit signatures and cannot make the hotwallet vouch: unfixed third-party, INFORMATIONAL, impact liveness.
-    Reopened to reword a check says and reviewer notes; re-verified and settled kept.'
-- who: "reader-202"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Claims hold: withdraw checks an ECDSA signature against the constant hotwallet, no setter or upgrade, no ERC-1271; users submit the hotwallet's signatures and cannot make it vouch: unfixed: third-party is right; the token refuses bridge mints at the block and withdrawals move the hotwallet's token to the submitter."
-  claims: "fc6161effea0d979e64c3a1c2efc3981944ad12125123116cfb690802ad03864"
 related: []
+reviews:
+- who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover signer compared to constant hotwallet; withdraw/lazyWithdraw need it, no setter or upgrade, hotwallet holds 19 and approved the bridge."
+  claims: "39c3f045759960a301ed5c6e849c5823e6a8ade869026fbaf12ec5f2a67f9049"
 ---
 
 ## What happens
 
-A user who submits a withdrawal signed by the fixed hotwallet key receives a token the hotwallet holds. The key is set in the code and nothing replaces it; if its account takes real code, withdrawals fail. A delegation under EIP-7702 still recovers; the token refuses the bridge's mints at the block.
+Users hand their NFTs to a hot wallet and get them back here only on that wallet's signature. The key is fixed in the code. If its account takes real code, withdrawals fail for good and users can't make it vouch. It holds 19. The holder may return them, but doesn't have to.
 
 ## Evidence
 
@@ -246,19 +239,18 @@ A user who submits a withdrawal signed by the fixed hotwallet key receives a tok
 
 withdraw (lines 114-126) is open to all callers and checks that the withdrawal id is unused. _checkWithdrawSignature (lines 152-165) requires the timestamp not to have passed and hashes the contract version, the timestamp, msg.sender, the withdrawal id and the token id (line 162), so a signature names its submitter. _checkSig (lines 182-192) recovers the signer with ecrecover (line 188) and requires it to equal the constant hotwallet (line 191). A pass calls _withdrawFromHotwallet (lines 142-150), which calls the token's transferFrom(hotwallet, msg.sender, tokenID) (line 147). The bridge calls only the token, never the hotwallet, so the hotwallet's code does not run in a withdrawal and cannot vouch. The key is a constant (line 15), compiled into the runtime code (bytecode check). The selector checks show no setter and no upgrade function, and the verified source writes the key nowhere. Not a proxy: no proxy slot, no upgrade function (facts). Live: the token approves the bridge for the hotwallet's tokens, and the hotwallet holds 19. Mint paths (mint, batchMint, mintBySelf, batchMintBySelf, lazyWithdraw) check the same signature, but the token reverts the bridge's mint with no-access at the block. The token's owner is the hotwallet; the reads did not settle whether that owner can give the bridge mint rights again.
 
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated CRITICAL (#6011): the NFTs users handed in come back only on the key's signature, nothing can be updated, and the wallet's holder sending them by hand is its own choice, no way out for users.
+
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: Gas: ecrecover is called with no gas amount of its own (line 188), so a fixed-gas failure is not the cause.
 - Ruled out: Vouch: the bridge calls only the token (lines 43, 139, 147), so the hotwallet's code never runs in a withdrawal and cannot vouch.
 - Ruled out: Setters and upgrades: setSigner, setHotwallet, transferOwnership, upgradeTo and upgradeToAndCall are absent from the code; the key is a constant (line 15).
 - Ruled out: Mint paths: mint, batchMint, mintBySelf, batchMintBySelf and lazyWithdraw check the same signature, but the token refuses the bridge's mint at the block, so they revert today (mint-refused).
 - Ruled out: Migration notice, not a voucher: the user holds a signature, but the hotwallet holds the tokens and can move them itself without migrating (hot-bal, approved), so migrating adds nothing.
-- Ruled out: Signature scheme: ECDSA only, with no ERC-1271 branch (line 188).
 - Ruled out: Value: the bridge holds 0 ETH and no tokens at the block (eth-bal, token-bal).
-- Ruled out: Use before the block: not read, since no logs are read; the study's tables hold no lead for this address.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).

@@ -3,8 +3,8 @@ id: pangeadvnv3-6a9f3126-dvn-signer-key
 format: 2
 title: "PangeaDVNV3 rests on one forgeable key, and two bridges can never replace it"
 status: confirmed
-severity: CRITICAL
-justification: "Forged with LayerZero Labs' keys, it mints two bridges' coins; nobody can put another verifier there."
+severity: MEDIUM
+justification: "Forged with LayerZero Labs' keys, it mints two bridges' coins; its admin can hand it to a contract with another check."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d: 3946
   last:
 impact: funds-loss
-action: "Open a new bridge that checks post-quantum signatures for holders to move to, and tell token creators to switch."
+action: "Hand the verifier to a contract that checks a post-quantum signature and sets a fresh signer for one message at a time."
 evidence_level: executed
 checks:
 - id: "recover"
@@ -305,7 +305,10 @@ checks:
   absent: true
   says: "nor upgradeTo"
   for: [justification, notes]
-
+- id: "route-run"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md"
+  says: "the record of the fork run: a contract with its own check in charge, one bridge message delivered, forgeries refused"
+  for: [what, justification, action, evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -330,6 +333,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _quorumSigned recovers each signer by ECDSA (PangeaDVNV3.sol:302-315); setSigners (:350) only takes addresses, the other admin functions touch fees, receive libraries and the admin; no proxy slot or upgrade selector"
   claims: "26d0bc6eccadd4d3d4d76cbe083c76ddcae75ec0f048507d39bfead5014bdc95"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover, quorum and signers show one ECDSA signer of 1; three adapters pin it with LayerZero Labs and refuse replacement; admin-rotates-only and no-upgrade checks hold; owner-set-signers run at f4c38d4b delivers one bridge and one GROYPER message through a new admin, forgeries refused: MEDIUM by the one-time-signer route, named on the card."
+  claims: "f1b1a9fc17ac120250d7c2a7bcf21a4f98ff0ab5a7b6ff9215973be1de89c1bf"
 related: [pangeadvnv3-6a9f3126-rotate-signer-before-migrating]
 ---
 
@@ -341,34 +350,34 @@ PangeaDVNV3 approves cross-chain messages on one ECDSA signature. Two bridges wi
 
 - [_quorumSigned](https://etherscan.io/address/0x6a9f3126c0ea3eeb9cbe53205175c9673da6565f#code) recovers the signer with ECDSA, and verify is open to any account that holds one valid signature.
 - [GROYPER](https://etherscan.io/address/0x77c695ddcf01e5b00d66e928d9288673ac93e6ea) mints on a message that any two of its listed verifiers approve, this one among them; its creator can choose others.
-- [PangeaBridgeV4](https://etherscan.io/address/0x52a4b40fa6d72f44fbaadb0e38cbc087b3af0880#code) mints on a delivered message, and nobody can replace [its adapter](https://etherscan.io/address/0x2d6333e483098cb8858d85eec03f891ccbeff486#code), which fixes this verifier and LayerZero Labs.
+- [PangeaBridgeV4](https://etherscan.io/address/0x52a4b40fa6d72f44fbaadb0e38cbc087b3af0880#code) is bound to this verifier. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/f4c38d4b65c44e48ed6379be9003f82b61b93cab/owner-set-signers/README.md) a new admin contract set a fresh signer for one message to it; forged ones were refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-_quorumSigned (line 302-315) recovers each signature with ECDSA and checks the signer list; quorum is 1 of 1 and the signer is 0xe6a37e65, which signs for both Pangea verifiers. setSigners is admin-only and takes addresses, so a new signer is an ECDSA key too.
+_quorumSigned (line 302-315) recovers each signature with ECDSA and checks the signer list; quorum is 1 of 1 and the signer is 0xe6a37e65, which signs for both Pangea verifiers. setSigners is admin-only and takes addresses.
 
-Adapters 0x2d6333e4, 0x06f2e616 and 0x7fd91f62 serve bridges 0x52a4b40f (31 coins), 0x61713f12 (one) and 0xb6655c52 (none). They pin this verifier and LayerZero Labs: addRoute accepts only that pair and setTransport refuses to replace an adapter. An attacker needs this key and two of LayerZero Labs' three. The admin has no upgrade, no pause of arrivals and no function that moves coins.
+Adapters 0x2d6333e4, 0x06f2e616 and 0x7fd91f62 serve bridges 0x52a4b40f (31 coins), 0x61713f12 (one) and 0xb6655c52 (none). They pin this verifier and LayerZero Labs: addRoute accepts only that pair and setTransport refuses to replace an adapter. An attacker needs this key and two of LayerZero Labs' three.
 
-138 applications list this verifier: 135 launch tokens (2 of 5 optional verifiers, or 2 of 3 from Robinhood Chain; factory 0x228cf77d can't change that after launch, each creator can) and the three bridge adapters (requiring this verifier and LayerZero Labs). Horizen has 2 of 2 signers, LayerZero Labs 2 of 3, Canary 1 of 1, Twinstake 1 of 2; forging this key and Canary or Twinstake mints a token. The pools hold 7.185 ETH ($11,204).
+138 applications list this verifier: 135 launch tokens (2 of 5 optional verifiers, or 2 of 3 from Robinhood Chain; factory 0x228cf77d can't change that after launch, each creator can) and the three bridge adapters (requiring this verifier and LayerZero Labs). Canary has one signer and Twinstake 1 of 2; forging this key and either mints a token.
 
-Rated CRITICAL (exposure rubric; R2, the owner, 2026-12-25), for the bridges: their verifiers' operators could remove signers, but that closes the route and strands coins on other chains, outside the bridges' administration. The tokens alone would be HIGH: 135 creators would each have to act.
+Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 2026-12-26). A new contract with its own check can become the admin. In one transaction it sets a fresh signer, passes one message with that signature and takes the signer out; between messages the slot names an address with no key. It never calls the fresh key's account, so swapping that account's delegated code gains nothing. The admin is a plain account, so it has to hand over before its key can be forged. The bridges need this verifier, so forging LayerZero Labs' alone then gets nothing. The tokens take any two of their verifiers, so other pairs can still pass a message; those verifiers have cards of their own.
 
 ### Checks
 
 - 7,575 bytes of code; not a proxy (proxy slots empty, no DELEGATECALL)
 - admin(): 0x93620a4a7d45a770ff2e801eb84b03a7630ae8b6; Sourcify: verified, name PangeaDVNV3
-- value: contract holds 0 ETH + 0 priced tokens = $0; locked pools 7.154 ETH + 32 bridge coins 0.031 ETH = 7.185 ETH ($11,204 at $1,559.36/ETH; tools/tokens.json has no price for these tokens)
-- Applications: latest UlnConfigSet per application and chain in both receive libraries, re-read at the block: 138 applications, 377 rows 2 of 5, 130 rows 2 of 3, 12 requiring this verifier and LayerZero Labs; tokens counted from UlnConfigSet and DelegateSet
-- Other verifiers: Horizen 2 of 2 signers, LayerZero Labs 2 of 3, Canary 1 of 1, Twinstake 1 of 2
-- Pools: 104 Uniswap v4 ETH pools hold 7.154 ETH; largest 0x19993b3c 6.784 ETH; 4 times the locked side returns 6.325 ETH; hook fee 30 to 500 bps
-- setConfig without this verifier is refused from the controller and another account
-- A delivered message mints 1,000,000 E/ACC on 0x52a4b40f and 1,000,000 PANGEAV2 on 0x61713f12: balance 0 to 1,000,000, supply +1,000,000 (Multicall3)
+- value: contract holds 0 ETH + 0 priced tokens = $0; locked pools 7.154 ETH + 32 bridge coins 0.031 ETH = 7.185 ETH ($11,204 at $1,559.36/ETH)
+- Applications: latest UlnConfigSet per application and chain in both receive libraries, re-read at the block: 138 applications, 377 rows 2 of 5, 130 rows 2 of 3, 12 requiring this verifier and LayerZero Labs
+- Pools: 104 Uniswap v4 ETH pools hold 7.154 ETH; largest 0x19993b3c 6.784 ETH
+- Fork run at the block: one E/ACC and one GROYPER message delivered through the new admin. Refused: messages by the old key, by the fresh key before and after it, and a copied proof.
+- A delivered message mints 1,000,000 E/ACC on 0x52a4b40f and 1,000,000 PANGEAV2 on 0x61713f12 (Multicall3)
 
 ### History
 
 - 2026-12-25: scaffolded at block 26700000 and written for #5279.
 - 2026-12-25: HIGH to CRITICAL (R2, the owner): forged messages mint on two bridges and nobody can replace their verifiers.
-- 2026-12-25: confirmed by a second reader; applications recounted (138), other verifier quorums read, pool and bridge coin value measured (7.185 ETH, $11,204).
-- 2026-12-26: checks added: no upgrade path, and the admin can only change signer addresses. CRITICAL kept.
+- 2026-12-25: confirmed by a second reader.
+- 2026-12-26: no-upgrade checks added.
+- 2026-12-27: CRITICAL to MEDIUM at step 3 (#5890): a new signer had counted as one more forgeable key; the route, run on a fork, leaves none usable.

@@ -100,6 +100,31 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0x00000707fe2c9416baf1df3df986c31de293aef4'
+  data: '0xe0ff95e600000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111b00000000000000000000000000000000000000000000000000000000000000'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  reverts_with: "Invalid signature"
+  says: "a rescue call with a wrong signature stops at the signature"
+  for: [notes]
+- id: guard-1
+  source: '0x00000707fe2c9416baf1df3df986c31de293aef4'
+  file: "n00bRescueExecutor.sol"
+  lines: [76, 77]
+  has: "require(block.timestamp <= expiry, \"Signature expired\");\n        require(verify(msg.sender, calls, nonce, expiry, signature), \"Invalid signature\");"
+  says: "a deadline and the signature are all it tests"
+  for: [notes]
+- id: guard-2
+  source: '0x00000707fe2c9416baf1df3df986c31de293aef4'
+  file: "n00bRescueExecutor.sol"
+  line: 75
+  has: "uint256 nonce = nonces[msg.sender];"
+  says: "the caller's own nonce goes into the signed data"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -114,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: rescuers need the key's signature and lose the rescue call; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "e0c3f2d3f16fe4f2fe8a1f914df31526576440fdaea896f447f8908a22471cb7"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block, and the new reading of whether the signed function can still run holds against the source and the state."
+  claims: "8d1af451d0404d28b705852415d9c9b3705d15353f97fe9716ae80801a59762d"
 related: []
 ---
 
@@ -137,10 +168,12 @@ verify (n00bRescueExecutor.sol, line 43) recovers a signer on line 52 and tests 
 
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-11-17, recovering 0x0000…aec2; 286 transactions called the address in the 90 days before the block.
+- The signed function can still run: n00bRescueCall has no flag, window, cap, pause or owner. The signature covers the caller's next nonce and a deadline. With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2026-11-17, recovering 0x0000…aec2; 286 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

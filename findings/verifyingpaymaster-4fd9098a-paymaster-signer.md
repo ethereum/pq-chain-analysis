@@ -2,7 +2,7 @@
 id: verifyingpaymaster-4fd9098a-paymaster-signer
 format: 2
 title: Verifying paymaster's gas deposit open to forged ECDSA sponsorships
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Rotating the ECDSA signer does not help; MEDIUM because the fix is a contract upgrade.
 category: quantum-exposure
@@ -81,19 +81,11 @@ sources:
   date: 2026-12-09
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257ba-645f, Claude"
+- who: "parithosh:01a257b2-46d3"
   date: 2026-12-09
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: _validatePaymasterUserOp compares an ECDSA recovery to verifyingSigner (line 205), a codeless key; updateVerifyingSigner swaps keys only; the proxy can be upgraded"
-  claims: "2534154db109565dbe705b3c52bdd044971afe8fdc5405bf1e87c253137939fd"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Only the value changed: the EntryPoint v0.6 records 2.1531 ETH for this paymaster at the block, which a forged sponsorship spends as gas; the rest of the card is as before."
-  claims: "014833107ff6539037840e943fd39c4a4477b56e396fe72a3205c4eaf438f900"
+  verdict: reported
+reviews: []
 related:
 - verifyingpaymaster-4fd9098a-rotate-signer-before-migrating
 ---
@@ -124,3 +116,4 @@ A proxy to VerifyingPaymaster. _validatePaymasterUserOp recovers the paymaster s
 - 2026-12-09: filed from checks re-run on the node at block 26,588,000.
 - 2026-12-09: confirmed for #671 by a participant other than the finder (parithosh:01a257ba-645f).
 - 2026-12-25: value 0 (held) to 3,092 (escrow): the EntryPoint deposit counted, for #5321. MEDIUM kept.
+- 2026-12-28: back to a candidate, parithosh's stamp removed: our comment on #325 named the contract as a lead before this card was filed (#5918).

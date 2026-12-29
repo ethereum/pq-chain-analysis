@@ -1,11 +1,10 @@
 ---
 id: delegator-71518580-rotate-signer-before-migrating
 format: 2
-title: Verus bridge notaries must replace their keys before moving them to real code
+title: "Verus bridge users' money locks if six of 13 active notaries take real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: If 8 of 15 notary main keys take real code, notarizations stop and bridge users lose; no direct call
-  replaces a key.
+severity: HIGH
+justification: "Users' transfers would lock with no notarization; only the notaries' own vote can upgrade the bridge first."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -23,12 +22,53 @@ value:
   whose: mixed
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Have each notary revoke and replace its main and recovery keys, one at a time, before moving either key to
-  real code.
+action: "Have the notaries replace their main keys one at a time, or vote in an upgrade, before six of them move to real code."
 evidence_level: source
 checks:
+- id: upgrade-logic
+  call: "0x71518580f36feceffe0721f06ba4703218cd7f63"
+  fn: "contracts(uint256)(address)"
+  args: ["10"]
+  is: "0xfc98c062c682c6681cb1d954552fd6291e477f3c"
+  says: "the UpgradeManager logic this contract runs"
+  for: [what, justification, notes]
+- id: upgrade-votes
+  source: "0xfc98c062c682c6681cb1d954552fd6291e477f3c"
+  file: "contracts/VerusBridge/UpgradeManager.sol"
+  line: 65
+  has: 'if (getVoteCount(contractsHash) > WINNINGAMOUNT'
+  says: "an upgrade needs more than 25 votes for the same proposal"
+  for: [what, justification, notes]
+- id: upgrade-sets
+  source: "0xfc98c062c682c6681cb1d954552fd6291e477f3c"
+  file: "contracts/VerusBridge/UpgradeManager.sol"
+  line: 76
+  has: 'contracts[j] = _newContractPackage.contracts[j];'
+  says: "a passed vote replaces the bridge's logic contracts"
+  for: [justification, action, notes]
+- id: vote-logic
+  call: "0x71518580f36feceffe0721f06ba4703218cd7f63"
+  fn: "contracts(uint256)(address)"
+  args: ["9"]
+  is: "0x95b8005c4d9fe80f0aee5b7adce53766080600fb"
+  says: "the logic that reads each signed notarization"
+  for: [notes]
+- id: vote-stored
+  source: "0x95b8005c4d9fe80f0aee5b7adce53766080600fb"
+  file: "contracts/VerusNotarizer/NotarizationSerializer.sol"
+  line: 382
+  has: 'rollingUpgradeVotes[rollingVoteIndex] = votetxid;'
+  says: "a vote is stored from the notarization that carries it"
+  for: [what, justification, notes]
+- id: revoked-refused
+  source: "0x9ce91aa0f6d1d316a9535a36951143bc141318b8"
+  file: "contracts/VerusNotarizer/VerusNotarizer.sol"
+  lines: [100, 102]
+  has: 'revert("Notary revoked");'
+  says: "a revoked notary's signature is refused"
+  for: [what, notes]
 - id: deleg
   source: '0x71518580f36feceffe0721f06ba4703218cd7f63'
   file: contracts/Main/Delegator.sol
@@ -311,36 +351,18 @@ reviews:
     and installs new keys with its recovery key''s signature, so the holder can rotate first: PQ-17 INFORMATIONAL
     with no unfixed. Two notaries are already revoked; a fourth revocation halts imports, so notaries rotate one
     at a time. Refuter agreed; no correction by the reader.'
-- who: "reader-178"
-  date: 2026-12-21
+- who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
+  date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: setLatestData reverts unless each recovered signer equals the notary's stored main key, 8 of 15 needed (VerusNotarizer.sol:96,106); a main key is replaced by a direct revoke plus a recovery-key signature (NotaryTools.sol:67-72,130-136)."
-  claims: "f3776c677634c5cf7da113e131fc9b7d25b04b51cb7e1e247035f9aeed73ee5a"
-- who: "CPerezz:lead-01a252b1.Fix4253, Claude Opus 5.5"
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: rec/quorum confirm the 8-of-15 ECDSA gate; revoke (no signature, open sender) and recover (recovery-key signature, also open sender) confirm the Mechanism's corrected wording that the main key never signs its own replacement."
-  claims: "1abeb582bc54e7223f14f80561673cc75e4951cceaa71352d40221668ef44e9c"
-- who: "skylenet:T-01a2a52c-8788-7331-be3f-c8a36973e07e, DeepSeek"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: NotaryTools.sol:128-133 needs the stored recovery key's ECDSA signature and VerusNotarizer.sol:96 the stored main key; revokeWithMainAddress only marks revoked, so no direct call replaces the key."
-  claims: "e19fc015598bc6d3d1437703e38df647e4073d48fdc4d5b0ee899f08867fb00c"
-- who: "skylenet:T-01a2a52c-8788-7331-be3f-c8a36973e07e, DeepSeek"
-  date: 2026-12-24
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: VerusNotarizer.sol:96,106 needs 8 of 15 main keys; setLatestData (Delegator.sol:88) is relayer-submitted, stores proofs (265) getProof returns (337) and imports read (401); bridge users lose."
-  claims: "9da8f628c7bf517cfe592a6af1eda963ac0a0de3a91235b0c2d4e4143ed06135"
+  note: "tools/verify_card.py, another model, from --prepare: setLatestData needs 8 of 15 notary keys, notaries 10 and 13 are revoked leaving 13 active, and the notaries' vote is the only upgrade path."
+  claims: "21b08477afe75f3b45dadba19b6829099046f6f12726ffd09fa77edc1efacba2"
 related: []
 ---
 
 ## What happens
 
-This bridge records a notarization only with 8 of 15 notaries' ECDSA main-key signatures. If 8 of 15 main keys take real code, notarizations stop and bridge users waiting on one lose; they cannot make a notary vouch, and replacing a main key needs the recovery key's signature, not a direct call.
+This bridge pays users only after a notarization that eight notaries signed with ECDSA. Two of its 15 notaries are revoked, so 13 can sign. If six of them take real code, seven are left, no notarization passes and users' transfers lock. Only the notaries' own vote can upgrade the bridge first.
 
 ## Evidence
 
@@ -352,21 +374,17 @@ This bridge records a notarization only with 8 of 15 notaries' ECDSA main-key si
 
 ### Mechanism
 
-The Delegator delegatecalls its logic; setLatestData calls contracts(4). VerusNotarizer.setLatestData recovers each signature with ecrecover, requires notaryAddressMapping[notary].main, and needs 8 of 15 signatures (notaries.length/2+1). Its entry is external and checks no sender: a relayer submits the signatures. A passing call stores bestForks[0] and proofs[height] (setNotarizationProofRoot), which SubmitImports reads and getProof returns; bridge users waiting on them depend on it. With 8 of 15 main keys unable to sign, notarizations stop and those users lose; they cannot make a notary vouch. NotaryTools (contracts(6)): revokeWithMainAddress marks the caller's notary revoked by msg.sender without a signature; recoverWithRecoveryAddress installs new keys on the stored recovery key's ECDSA signature; recoverWithMultiSig needs 8 valid notaries' recovery-key signatures. _checkAutoHalt halts imports above 3 revoked notaries; 2 are revoked. Amended text: recovery needs the recovery key's own signature (NotaryTools.sol 128-133) or 8 recovery-key signatures (164-169); the recovery key is the notary's own, so the notary could vouch and is not the loser. Bridge users lose and cannot make a notary vouch; replacing a main key needs a signature, not a direct call (only revoke at 67-78 is direct): unfixed third-party.
+The Delegator delegatecalls its logic. VerusNotarizer.setLatestData recovers each signature with ecrecover, requires that notary's stored main key (96) and needs eight signatures (106: notaries.length/2+1). It checks no sender: a relayer submits them. A passing call stores bestForks[0] and proofs[height], which SubmitImports reads and getProof returns, so bridge users wait on it. In NotaryTools, revokeWithMainAddress takes a direct call and only marks the notary revoked (67-78); recoverWithRecoveryAddress installs new keys on the recovery key's ECDSA signature (128-133), and recoverWithMultiSig needs eight recovery-key signatures (164-169). Users can't make a notary vouch: unfixed third-party (patterns.md, PQ-17). Two of the 15 notaries, 10 and 13, are revoked, and a revoked notary's signature is refused (VerusNotarizer.sol 100-102), so 13 can sign and six migrations leave seven. An upgrade exists: UpgradeManager.upgradeContracts swaps the bridge's logic contracts once a proposal has more than 25 of the last 50 votes (lines 65-76). Votes come only inside signed notarizations (NotarizationSerializer.sol 381-382), so the notaries must vote while eight can still sign: HIGH.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271 or code-size path: setLatestData compares ecrecover only (VerusNotarizer.sol:96); NotaryTools recovers with ecrecover only (64).
-- Ruled out: fixed gas: Solidity ecrecover calls forward all gas.
 - Ruled out: keys already with code: all 15 notaries' main and recovery keys hold none.
 - Ruled out: bridge halted: halt flags are 0.
-- Who submits setLatestData: Delegator.sol:88 is external and VerusNotarizer.sol:49-50 checks no sender; a relayer submits the signatures.
 - What waits on it: setNotarizationProofRoot stores proofs[height] (VerusNotarizer.sol:265) that getProof returns (337); SubmitImports.sol:401 reads bestForks[0] and Delegator.sol:60 submitImports uses it.
-- Ruled out: activity: no NewNotarization log in blocks 26,419,000 to 26,438,999.
-- Ruled out: sender gas limits: no replay in the dossier.
 - Ruled out: direct call replacing a key: recoverWithRecoveryAddress needs the recovery key's signature (128-133) and recoverWithMultiSig 8 (164-169); revoke only marks revoked (67-78).
-- Ruled out: upgrade path: owner() is zero.
+- Ruled out: an upgrade by an owner: owner() is zero. The notaries' vote is the only upgrade.
 
 ### History
 
@@ -375,3 +393,5 @@ The Delegator delegatecalls its logic; setLatestData calls contracts(4). VerusNo
 - 2026-12-21: corrected after casparschwa's second reading on #4253
 - 2026-12-23: #4942: unfixed third-party: recovery needs the recovery key's signature; no direct call replaces a main key.
 - 2026-12-24: #4958 review: loser is bridge users when notarizations stop; the notary's recovery key is its own and could vouch; main-key replacement needs the recovery key's signature.
+- 2026-12-28: INFORMATIONAL to HIGH: transfers wait on the notaries, and only the notaries' own recovery signatures free them (the census's rule on #6055, #6070).
+- 2026-12-28: by the census's reading of #6097: 13 notaries can sign, not 15, so six migrations are enough; the notaries' own upgrade vote is shown, which keeps HIGH.

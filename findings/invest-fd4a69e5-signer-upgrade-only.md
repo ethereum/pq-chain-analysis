@@ -1,11 +1,10 @@
 ---
 id: invest-fd4a69e5-signer-upgrade-only
 format: 2
-title: Bincentive's follow trades stop settling if their oracle moves to real code
+title: "Bincentive followers' margin stays locked if their oracle moves to real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: Nothing breaks unless an oracle account takes real code (a delegation still works); no margin was
-  held at the block.
+severity: HIGH
+justification: "A follower's margin would be locked: only the oracle's signature settles it, unless the platform upgrades the profiles."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -25,10 +24,9 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Upgrade the trade profile implementation so a follow can settle without its oracle's signature, before an
-  oracle account takes real code.
+action: "Upgrade the trade profiles so a follow settles without its oracle's signature, before an oracle account takes real code."
 evidence_level: source
 checks:
 - id: clear-recover
@@ -223,6 +221,30 @@ checks:
   says: the registration ran as a successful transaction to this proxy
   for:
   - evidence-2
+- id: platform-code
+  code: '0xbf7ddeb00de22d24795c48367e89af1d2b5a70ff'
+  is: empty
+  says: "the platform's key is an account with no code"
+  for: [justification, action, notes]
+- id: platform-nonce
+  nonce: '0xbf7ddeb00de22d24795c48367e89af1d2b5a70ff'
+  is: 174
+  says: "the platform's key has sent 174 transactions"
+  for: [justification, action, notes]
+- id: upgrade-runs
+  call: '0xfd4a69e5c19a5d3399c707a1724cd5d54f034a39'
+  data: '0x542157670000000000000000000000003826791310eb120011bd8053b5c9d2a5ca44f976'
+  from: '0xbf7ddeb00de22d24795c48367e89af1d2b5a70ff'
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the platform's key can set the profiles' implementation"
+  for: [justification, action, notes]
+- id: upgrade-refused
+  call: '0xfd4a69e5c19a5d3399c707a1724cd5d54f034a39'
+  data: '0x542157670000000000000000000000003826791310eb120011bd8053b5c9d2a5ca44f976'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: "nobody else can"
+  for: [justification, notes]
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -249,18 +271,18 @@ reviews:
     and the holdings on chain, and added that the oracle binds at the profile''s first follow rather than at each
     top-up follow, which the card''s wording already covers. The fix is the platform''s implementation upgrade,
     whose key is live; a migrated oracle keeps working only while its account holds an EIP-7702 delegation.'
-- who: "reader-180"
-  date: 2026-12-21
+- who: "skylenet:T-01a2bfcb-33d5-7071-bccc-293bab2bfbad, DeepSeek"
+  date: 2026-12-29
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Every claim's check re-ran ok at the block: the verified source recovers the settlement signature and the profile releases a follow only to the oracle stored at its first follow with no setter, the platform's 49-year periods leave only its live key to settle or upgrade, and the proxy held no margin at the block, so the card states the state it read."
-  claims: "e5a679d6855a0e09c471bd540e54aae8a2111a939d67303cdd8a42548a35be9e"
+  note: "tools/verify_card.py, another model, from --prepare: checks settle the oracle-only clearTrade path, 49-year periods, zero BCNT margin, active profiles and the live bincentive upgrade (upgrade-runs ok, upgrade-refused reverts)."
+  claims: "72cb8272e95a43d4757faaf9040a50697e817dab870998ef7bc21357d3a41f6e"
 related: []
 ---
 
 ## What happens
 
-A follow's margin returns only against a signature that recovers to the oracle stored when that follow began; no function replaces it while the follow is active. If that oracle's account takes real code, only its own code could vouch and the follower cannot make it: the margin waits for an upgrade.
+A follower's margin comes back only against a signature of the oracle stored when the follow began, and no function replaces that oracle. If its account takes real code, the margin is locked until the platform's key upgrades the trade profiles. No margin was held at the block.
 
 ## Evidence
 
@@ -271,7 +293,7 @@ A follow's margin returns only against a signature that recovers to the oracle s
 
 ### Mechanism
 
-followTrader recovers the follower's own signature (Invest.sol 504-507), debits that follower's margin balance and calls the profile, which stores the follow's chosen oracle only on the follower's first follow (TradeProfile.sol 1193-1195). The two profile proxies name this contract as their InvestContractAddress and read their implementation from its tradeProfileImplementation, 0x3826791310Eb120011bD8053b5c9D2a5CA44F976 at the block. clearTrade (Invest.sol 573-594) lets the platform's key call it at any time and anyone else only once the follow's period ends; both profiles hold periods of about 1.55 billion seconds (49 years), so only the platform's key can settle a real follow. It recovers the submitted signature and passes the recovered address to profile.clear, which requires it to equal the stored oracle, then splits the invested margin between the trader's and follower's margin balances. Clearing deletes the oracle, and a later follow would store a new one, so only an active follow is exposed. Tokens leave the contract only through withdrawMargin or its presigned variant, which debit the withdrawer's own margin balance, so margin inside a follow leaves only by a successful clear. At the block the proxy held no BCNT, so no follow was open; both profiles are active, so follows can open again. Under EIP-8151 an oracle account with real code recovers nothing; only the oracle's own code can vouch. The platform's key can point every profile proxy at a new implementation.
+followTrader recovers the follower's own signature (Invest.sol 504-507), debits that follower's margin balance and calls the profile, which stores the follow's chosen oracle only on the follower's first follow (TradeProfile.sol 1193-1195). The two profile proxies name this contract as their InvestContractAddress and read their implementation from its tradeProfileImplementation, 0x3826791310Eb120011bD8053b5c9D2a5CA44F976 at the block. clearTrade (Invest.sol 573-594) lets the platform's key call it at any time and anyone else only once the follow's period ends; both profiles hold periods of about 1.55 billion seconds (49 years), so only the platform's key can settle a real follow. It recovers the submitted signature and passes the recovered address to profile.clear, which requires it to equal the stored oracle, then splits the invested margin between the trader's and follower's margin balances. Clearing deletes the oracle, and a later follow would store a new one, so only an active follow is exposed. Tokens leave the contract only through withdrawMargin or its presigned variant, which debit the withdrawer's own margin balance, so margin inside a follow leaves only by a successful clear. At the block the proxy held no BCNT, so no follow was open; both profiles are active, so follows can open again. Under EIP-8151 an oracle account with real code recovers nothing; only the oracle's own code can vouch. The platform's key can point every profile proxy at a new implementation. An update exists, the live platform key's upgrade, and only it prevents the lock: HIGH.
 
 ### Checks
 
@@ -279,12 +301,12 @@ followTrader recovers the follower's own signature (Invest.sol 504-507), debits 
 - Ruled out: an ERC-1271 path for a signer with code: none in either verified file; the profile only compares the recovered address with its stored oracle.
 - Ruled out: a function that replaces the oracle: the verified source writes it only on the follower's first follow and deletes it in clear, which itself needs the current oracle's signature; only an upgrade of the code the profiles run can change the check.
 - Ruled out: a direct settlement of a follow without the oracle's signature: none in either verified file.
-- Ruled out: a fixed gas amount in the recovery: the compiled code pushes GAS before every CALL and a constant nowhere, so nothing here fails under the change by itself.
 - Ruled out: margin outside a follow: withdrawMargin and its presigned variant pay the holder without any signature, so only margin inside a follow is affected.
 - Ruled out: other signed shortcuts of the same parties (a follower's presigned follow, a depositor's presigned deposit or withdrawal): the party that loses there is the party that signed, which the amended text covers; this card keeps only the oracle's failure.
-- Ruled out: other use before the block: log reads are capped at 2,000 blocks here, so no transaction count is claimed and the header's activity is empty.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: INFORMATIONAL to HIGH: a follower's margin waits on the oracle, and only the platform's upgrade frees it (the census's rule on #6055, #6070).
+- 2026-12-29: the platform's key was read, and its upgrade call run (#6034).

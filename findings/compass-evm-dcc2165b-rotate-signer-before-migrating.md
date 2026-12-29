@@ -1,10 +1,10 @@
 ---
 id: compass-evm-dcc2165b-rotate-signer-before-migrating
 format: 2
-title: Compass bridge stops if its largest validator moves to real code first
+title: "Compass bridge users' tokens lock if validators take real code unreplaced"
 status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only if validators move to real code unreplaced; a new set needs the current set's signatures.
+severity: CRITICAL
+justification: "If a third of validator power takes real code, tokens sent here lock; only the validators' signatures change the set."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -21,12 +21,20 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Sign a new set with update_valset that leaves a validator out before that validator's account moves to real
-  code.
+action: "Have the validators replace a member with update_valset before its account takes real code; there is no other fix."
 evidence_level: source
 checks:
+- id: deposit
+  source: "0xdcc2165bb534d48aa5abba5e73a7934b895fdd8b"
+  file: "Compass-EVM.vy"
+  line: 188
+  has: "assert ERC20(token).transferFrom(msg.sender, self, amount, default_return_value=True), \"TF fail\""
+  says: "users send their tokens into the bridge"
+  for:
+  - what
+  - justification
 - id: ecdsa
   source: '0xdcc2165bb534d48aa5abba5e73a7934b895fdd8b'
   file: Compass-EVM.vy
@@ -215,30 +223,19 @@ sources:
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-dcc2165b, the row's refuter
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-201, the reader who settled the row (also its author)
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'moved: Refuter agreed'
-- who: "reader-201"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. Refuter agreed"
-  claims: "d8f7aa31c5c0c954f4d41612ed7dfca5e0d27104948b54959c4c9ffc4db14867"
 related: []
+reviews:
+- who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ecrecover validators need 2/3 power, update_valset needs current signatures, stored set 15 is 50/33.3/16.7%, events show no deposit/batch; no owner."
+  claims: "0f15fe326fe4910f431f50304cb7f3d5f6621e5953092ae27562ad59e65e9362"
 ---
 
 ## What happens
 
-This bridge sends tokens and calls when validators with two thirds of the power sign with ECDSA. If the largest of its three moves to real code first, both stop and no new set can be signed; anyone submits, so users cannot make it vouch. The path is open; no token deposit is recorded here.
+Users send tokens into this bridge, and it pays them out only on validators' signatures worth two thirds of the power. If more than a third of the power takes real code, payouts and changes of the set stop for good, and users can't make a validator vouch. There is no owner or upgrade. Never used.
 
 ## Evidence
 
@@ -256,6 +253,8 @@ The set in force, number 15, is 0x8bcd6c5b with 2,147,483,648, 0xcfa34068 with 1
 
 State: open. A batch without signatures passes the deadline, batch number and stored set and stops at the power check. The event counter is 2: the set update and one logic call, both of March 2024. A deposit or a batch would have raised it, so none was made. Whether the team still uses this address is not known.
 
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated CRITICAL (#6011): nothing can be updated without the validators' quorum. compass-061a4424, compassevm-7f859e0a and compassevm-bcd0f2fb, the same design, are rated CRITICAL too.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -271,3 +270,4 @@ State: open. A batch without signatures passes the deadline, batch number and st
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).

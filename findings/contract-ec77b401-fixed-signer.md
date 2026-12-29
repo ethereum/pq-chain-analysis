@@ -1,10 +1,10 @@
 ---
 id: contract-ec77b401-fixed-signer
 format: 2
-title: "Refunds from this vault stop if two of its three attestors take real code"
+title: "Vault deposits lock if two of its three attestors take real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: "Releases and refunds need two of three attestors, whom depositors can't make vouch; only one account's sweep remains."
+severity: CRITICAL
+justification: "If two attestors take real code, deposits are never released or refunded; only the attestors can replace one before."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -29,7 +29,7 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
+impact: funds-locked
 unfixed: third-party
 action: "Replace an attestor, or release every deposit, before two attestors' accounts take real code."
 evidence_level: bytecode
@@ -225,19 +225,19 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
+related: []
 reviews:
-- who: "skylenet:T-01a2a6f0-05e7-71fa-81ca-a0f92f2499c8, Anthropic Claude"
-  date: 2026-12-24
+- who: "skylenet:T-01a2bd2a-87a0-77cf-8be7-1f4da1c4dabf, DeepSeek"
+  date: 2026-12-28
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 attestors gate release, refund and rotation (rotate-signed refuses junk even from an attestor); confirm also passes from an unrelated account; emergencySweep moves the 0.001 ETH to 0xf8cfa890."
-  claims: "caab9353da820823e67b9682b1dc2e1ebc435b534823f651092786e069ddd17f"
-related: []
+  note: "tools/verify_card.py, another model, from --prepare: Threshold 2 of 3 attestors, confirm signatures checked (altered reverts), release/refund selectors, no owner/upgrade, 0.001 ETH locked, fixed sweep."
+  claims: "b6056d9896abc0b083b68a0e49624309a3bcf0338c425be026c45a46670cb2b5"
 ---
 
 ## What happens
 
-Users deposit ETH or tokens in this vault. It pays them back only when two of its three attestors sign, and only their own signatures can replace one. Once two of their accounts take real code, releases and refunds stop. One account fixed in the code can still sweep the vault's balance to itself.
+Users deposit ETH or tokens here, and get them released or refunded only when two of three attestors sign. Only their own signatures replace one. Once two of their accounts take real code, deposits lock for users, who can't make them vouch. One fixed account can sweep the vault, but only to itself.
 
 ## Evidence
 
@@ -250,6 +250,8 @@ Users deposit ETH or tokens in this vault. It pays them back only when two of it
 ### Mechanism
 
 The code is unverified; its functions match the verified newer vault 0x8888da0d17469ed2e4498cc4415224e669bc8888, which names the same three attestors and the same relayer: releaseReturn, refundDeposit and confirmDeposit take bytes[] signatures and check them against the attestor list with ecrecover. 130aca37(address[],uint8,bytes[]) proposes a new attestor list and 5c8b32b4(bytes[]) writes it; both take the attestors' signatures. The release and refund bodies never read the sender, and the confirmation passes from an unrelated account, so neither the sender nor the depositor can make an attestor vouch. emergencySweep(address), for the fixed account 0xf8cfa890a8478d36e4f692bced6a3c74e41a4caa alone (no code, no transaction sent), sends the vault's whole balance of a token to that account. deposit also needs a fee quote by the fixed relayer 0xc85b7ac8e7699ec03d9915f09381c593871c1d1f.
+
+Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated CRITICAL (#6011): the sweep pays only its own fixed account and is that account's choice, no way out for depositors. Nothing can be updated without the attestors.
 
 ### Checks
 
@@ -268,3 +270,4 @@ The code is unverified; its functions match the verified newer vault 0x8888da0d1
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: confirmed (#5054). Impact funds-locked to liveness: emergencySweep still moves the balance out. The team question closed; the vault's name dropped from the card.
+- 2026-12-28: re-rated from INFORMATIONAL to CRITICAL and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).

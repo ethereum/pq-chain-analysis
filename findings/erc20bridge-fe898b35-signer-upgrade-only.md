@@ -1,11 +1,10 @@
 ---
 id: erc20bridge-fe898b35-signer-upgrade-only
 format: 2
-title: Erc20Bridge releases stop if its signer's account takes real code
+title: "Users' NGL stays locked in this bridge if its signer's account takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: Releases stop if the signer's account takes real code; replacing the signer needs an upgrade by the
-  admin role.
+severity: HIGH
+justification: "Users' deposits would be locked: only the signer's signature releases them, unless the live admin upgrades the bridge."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,9 +23,9 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Upgrade the bridge to code that can replace the signer before the signer's account takes real code.
+action: "Upgrade the bridge to code that can replace the signer before the signer's account takes real code."
 evidence_level: source
 checks:
 - id: impl
@@ -264,24 +263,18 @@ reviews:
     admin-role upgrade can replace it. At block 26,438,999 the signer 0x5297...4444 has no code and the admin-role
     holder 0xf0df...1111 can upgrade; release is live and the bridge holds 428,541.8955 unpriced NGL (value.usd
     0, whose users). Refuter agreed; no correction.'
-- who: "reader-130"
-  date: 2026-12-16
+- who: "skylenet:T-01a2bf21-c5ae-76ea-aa91-eafe6e56c8b3, DeepSeek"
+  date: 2026-12-29
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: release recovers ECDSA signer and compares; signer set only in initialize (spent), change needs UUPS upgrade by DEFAULT_ADMIN_ROLE; signer code-less; holds 428,541.8955 NGL"
-  claims: "3245df5a238a30734012c44b32efdd3ed4a5801f5712c7c6e4b5b600ddc8ccad"
-- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: open-submit (release, any caller) pays NGL to the request recipient on the stored signer's ECDSA signature; signer set only in initializer (init-again reverts), else an upgrade"
-  claims: "ceb6b3f60b331585047a99be3098236959267e3f9c521050c29431ae2c7e8029"
+  note: "tools/verify_card.py, another model, from --prepare: release recovers ECDSA against the init-only signer with no setter or ERC-1271; only an admin-role upgrade can replace it, and the proxy holds 428,541.9 NGL, so the signer taking code locks releases."
+  claims: "5dc1b57695463e7cc279311741979c7ef04411e3cac078a8f0472b98dd8091e3"
 related: []
 ---
 
 ## What happens
 
-Users deposit NGL; anyone may call release, which pays NGL when an ECDSA signature recovers the stored signer. A signer whose account takes real code cannot vouch, as its code does not run in that transaction; EIP-7702 still works. Only an admin upgrade replaces the signer, so releases stop.
+Users deposit NGL here and get it back only when one stored signer signs the release with ECDSA. If the signer's account takes real code, every release fails and no function replaces the signer. The admin can upgrade the bridge or take the tokens; users can't make it do either.
 
 ## Evidence
 
@@ -293,7 +286,7 @@ Users deposit NGL; anyone may call release, which pays NGL when an ECDSA signatu
 
 ### Mechanism
 
-verifyReleaseRequest (BridgeErc20.sol lines 154-172) hashes the EIP-712 ReleaseRequest and calls ECDSAUpgradeable.recover; release (lines 132-152) requires the recovered address to equal the stored signer (line 171) and transfers supportedToken to the request recipient. The signer is assigned at line 93 inside __Erc20Bridge_init, called by initialize (lines 62-76, initializer); the proxy's initializer slot is 1, so initialize reverts on a second call. Reading every function in BridgeErc20.sol (lines 62-218) and the inherited OpenZeppelin contracts, no other function assigns signer. _authorizeUpgrade (lines 216-218) is gated by onlyRole(DEFAULT_ADMIN_ROLE) and upgradeToAndCall (UUPSUpgradeable lines 85-88) replaces the implementation, so an upgrade by an admin-role holder is the way to change the signer. ECDSAUpgradeable.tryRecover calls ecrecover at line 152; under EIP-8151 that returns nothing once the recovered account has real code, so recover throws and release fails. Amended text: release takes any caller (open-submit); the signer's code never runs there to vouch, and only an upgrade by the admin role (init, init-again, upgrade) replaces the signer.
+verifyReleaseRequest (BridgeErc20.sol lines 154-172) hashes the EIP-712 ReleaseRequest and calls ECDSAUpgradeable.recover; release (lines 132-152) requires the recovered address to equal the stored signer (line 171) and transfers supportedToken to the request recipient. The signer is assigned at line 93 inside __Erc20Bridge_init, called by initialize (lines 62-76, initializer); the proxy's initializer slot is 1, so initialize reverts on a second call. Reading every function in BridgeErc20.sol (lines 62-218) and the inherited OpenZeppelin contracts, no other function assigns signer. _authorizeUpgrade (lines 216-218) is gated by onlyRole(DEFAULT_ADMIN_ROLE) and upgradeToAndCall (UUPSUpgradeable lines 85-88) replaces the implementation, so an upgrade by an admin-role holder is the way to change the signer. ECDSAUpgradeable.tryRecover calls ecrecover at line 152; under EIP-8151 that returns nothing once the recovered account has real code, so recover throws and release fails. Amended text: release takes any caller (open-submit); the signer's code never runs there to vouch, and only an upgrade by the admin role (init, init-again, upgrade) replaces the signer. An owner's own choice to pay is no way out for users (the census on #6055). An update exists, the live admin's upgrade, and only it prevents the lock: HIGH.
 
 ### Checks
 
@@ -309,3 +302,4 @@ verifyReleaseRequest (BridgeErc20.sol lines 154-172) hashes the EIP-712 ReleaseR
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-28: INFORMATIONAL to HIGH: releases need the one signer, and only the admin's upgrade frees the money (the census's rule on #6055, #6070).

@@ -94,6 +94,92 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0x8575b2dbbd7608a1629adaa952aba74bcc53d22a'
+  data: '0x0034d9fe0000000000000000000000007e57000000000000000000000000000000000abc00000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000011111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000001b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  reverts_with: "Invalid coupon"
+  says: "a claim of token 1 with a wrong signature passes the flag and stops at the signature"
+  for: [notes]
+- id: stops-1
+  call: '0x8575b2dbbd7608a1629adaa952aba74bcc53d22a'
+  data: '0xcd923b84000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000011111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000001b'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  value: 25000000000000000
+  reverts_with: "Requested number of tokens not available"
+  says: "the presale mint has no supply left"
+  for: [notes]
+- id: stops-2
+  call: '0x8575b2dbbd7608a1629adaa952aba74bcc53d22a'
+  data: '0x91a622610000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000011111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000001b'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  reverts_with: "Requested number of tokens not available"
+  says: "the author claim has no supply left"
+  for: [notes]
+- id: stops-3
+  call: '0x8575b2dbbd7608a1629adaa952aba74bcc53d22a'
+  data: '0x6352211e0000000000000000000000000000000000000000000000000000000000000001'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  reverts_with: "ERC721: owner query for nonexistent token"
+  says: "token 1 is unclaimed"
+  for: [notes]
+- id: state-1
+  call: '0x8575b2dbbd7608a1629adaa952aba74bcc53d22a'
+  fn: claimActive()(bool)
+  is: true
+  says: "the claim flag is on"
+  for: [notes]
+- id: state-2
+  call: '0x8575b2dbbd7608a1629adaa952aba74bcc53d22a'
+  fn: tokenCount()(uint256)
+  is: "1236"
+  says: "1,236 tokens of the open supply minted"
+  for: [notes]
+- id: state-3
+  call: '0x8575b2dbbd7608a1629adaa952aba74bcc53d22a'
+  fn: maxAvailableSupply()(uint256)
+  is: "1236"
+  says: "the open supply, 1,236 tokens"
+  for: [notes]
+- id: guard-1
+  source: '0x8575b2dbbd7608a1629adaa952aba74bcc53d22a'
+  file: "contracts/HumansERC721.sol"
+  line: 423
+  has: "assert(id <= NUMBER_OF_GENESIS_HUMANS + NUMBER_OF_RESERVED_HUMANS);"
+  says: "a claim takes one of the reserved tokens"
+  for: [notes]
+- id: guard-2
+  source: '0x8575b2dbbd7608a1629adaa952aba74bcc53d22a'
+  file: "contracts/WithLimitedSupply.sol"
+  line: 11
+  has: "uint256 private immutable _maxAvailableSupply;"
+  says: "the open supply is fixed at deployment"
+  for: [notes]
+- id: guard-3
+  source: '0x8575b2dbbd7608a1629adaa952aba74bcc53d22a'
+  file: "contracts/HumansERC721.sol"
+  line: 173
+  has: "claimActive = true;"
+  says: "the one place that writes the claim flag turns it on"
+  for: [notes]
+- id: guard-4
+  source: '0x8575b2dbbd7608a1629adaa952aba74bcc53d22a'
+  file: "contracts/HumansERC721.sol"
+  line: 62
+  has: "uint256 private constant NUMBER_OF_GENESIS_HUMANS = 229; // there are 229 Humans in the Genesis Collection"
+  says: "229 genesis tokens"
+  for: [notes]
+- id: guard-5
+  source: '0x8575b2dbbd7608a1629adaa952aba74bcc53d22a'
+  file: "contracts/HumansERC721.sol"
+  line: 63
+  has: "uint256 private constant NUMBER_OF_RESERVED_HUMANS = 35;"
+  says: "and 35 more are reserved: 264 in all"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -108,6 +194,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters need the key's signature and lose the mint; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "3471a14f39861a82ea06af7a94b4fcf75b2b42f990d741ea3e01bdfa3a343e79"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block, and the new reading of whether the signed function can still run holds against the source and the state."
+  claims: "7bc42db08968aa7818cf713bd6e01bed6a0e6ab42263f1e6546b5567fbf6b72b"
 related: []
 ---
 
@@ -131,10 +223,12 @@ _isVerifiedCoupon (contracts/HumansERC721.sol, line 399) recovers a signer on li
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-06-29, recovering 0xc7eb…843d; 13 transactions called the address in the 90 days before the block. 3 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signed function can still run: the two claims of reserved tokens do. onERC1155Received swaps an older token sent in from OpenSea's shared contract and has no flag. claimReservedTokensByIds needs claimActive on, as it is now; the only function that sets it turns it on. Tokens 1 to 264 are reserved for claims, and token 1 is still unclaimed. The other two are closed for good: mintPresale and claimAuthorTokens need free supply, and all 1,236 tokens of that supply are minted; the cap is fixed at deployment. With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2022-06-29, recovering 0xc7eb…843d; 13 transactions called the address in the 90 days before the block. 3 different addresses were recovered on record (a wrong signature recovers a random one).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

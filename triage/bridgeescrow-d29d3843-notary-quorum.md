@@ -127,6 +127,46 @@ checks:
   reverts: true
   says: "the same signatures are refused while the real notaries are stored"
   for: [what, evidence-3, notes]
+- id: deposited
+  call: "0xd29d3843304f1dd43ca686ef4f6100e03bb6b186"
+  fn: "totalDeposited()(uint256)"
+  is: 31964400
+  says: "users have deposited 31.9644 USDC so far"
+  for: [notes]
+- id: withdrawn
+  call: "0xd29d3843304f1dd43ca686ef4f6100e03bb6b186"
+  fn: "totalWithdrawn()(uint256)"
+  is: 31964400
+  says: "as much was withdrawn"
+  for: [notes]
+- id: cap
+  call: "0xd29d3843304f1dd43ca686ef4f6100e03bb6b186"
+  fn: "escrowCap()(uint256)"
+  is: 50000000
+  says: "the escrow takes up to 50 USDC"
+  for: [notes]
+- id: held-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd29d3843304f1dd43ca686ef4f6100e03bb6b186"]
+  is: 0
+  says: "it holds no USDC at the block"
+  for: [notes]
+- id: notary-1-nonce
+  nonce: "0x0222a33fb8ddd39fe7b66f410199a97d130929dd"
+  is: 0
+  says: "this notary has never sent a transaction"
+  for: [notes]
+- id: notary-2-nonce
+  nonce: "0x462580c30e73535e239472f71e5d64a479c55f20"
+  is: 0
+  says: "this notary has never sent a transaction"
+  for: [notes]
+- id: notary-3-nonce
+  nonce: "0xc6f5e790e866587d0db878ad6b972519265ac5f4"
+  is: 0
+  says: "this notary has never sent a transaction"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -173,3 +213,4 @@ withdraw (line 464 of the published file) takes a destination, an amount and the
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: filed for #5740; skylenet's scan named it too (its lead on that task).
+- 2026-12-28: deposits, withdrawals, the cap and the balance are now read (#6034).

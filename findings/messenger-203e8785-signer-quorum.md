@@ -3,8 +3,8 @@ id: messenger-203e8785-signer-quorum
 format: 2
 title: "Allbridge messenger confirms messages on two ECDSA keys"
 status: confirmed
-severity: LOW
-justification: "Swaps are stopped, so a forged message releases nothing; the owner could start them, and two keys would then decide."
+severity: MEDIUM
+justification: "Two forged keys fake a message once swaps restart; nothing shows that no transfer waits behind the stop."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: "Point the bridge to a messenger that checks post-quantum signatures before restarting swaps."
+impact: funds-loss
+action: "Move the bridge's ownership from the key 0x01a49407 to a post-quantum account, and point it to a messenger that checks such signatures."
 evidence_level: source
 checks:
 - id: "primary"
@@ -180,9 +180,43 @@ checks:
   for:
   - what
   - notes
+- id: "waiting-read"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f0baaad0dbed19e4e348d6274daa06848970e996/closed-paths/README.md"
+  says: "the record of the count: every recorded message was paid out"
+  for: [justification, notes]
+- id: "set-messenger"
+  source: "0x609c690e8f7d68a59885c9132e812eebdaaf0c9e"
+  file: "contracts/MessengerGateway.sol"
+  line: 27
+  has: "function setAllbridgeMessenger(Messenger allbridgeMessenger_) external onlyOwner {"
+  says: "the bridge's owner can point it to another messenger"
+  for: [action, notes]
+- id: "bowner-key"
+  nonce: "0x01a494079dcb715f622340301463ce50cd69a4d0"
+  min: 1670
+  says: "that owner has sent transactions, so its public key is known"
+  for: [action, notes]
+- id: "bowner-hand"
+  call: "0x609c690e8f7d68a59885c9132e812eebdaaf0c9e"
+  data: "0xf2fde38b0000000000000000000000002222222222222222222222222222222222222222"
+  from: "0x01a494079dcb715f622340301463ce50cd69a4d0"
+  is: "0x"
+  says: "the bridge's owner can hand its role to another account"
+  for: [action, notes]
+- id: "bowner-hand-other"
+  call: "0x609c690e8f7d68a59885c9132e812eebdaaf0c9e"
+  data: "0xf2fde38b0000000000000000000000002222222222222222222222222222222222222222"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts_with: "caller is not the owner"
+  says: "another account cannot"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-24
+  by: ai-assisted
+  verdict: reported
+- who: "skylenet:T-01a261d8-b065-7686-84b2-a0cefe093544"
+  date: 2026-12-10
   by: ai-assisted
   verdict: reported
 reviews:
@@ -198,6 +232,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: receiveTokens carries whenCanSwap and canSwap is 0 at the block, so nothing is released; only the owner restarts swaps. LOW per step 1."
   claims: "d0b9d628d70a4e3c842cbeadc52596e0ed1c640d05ba045491c04e0e5bfaf528"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at 26,700,000; guard (canSwap 0) and owner-only startSwap are read, nobody-waits is not shown (record leaves unrecorded transfers unread), so MEDIUM as if open."
+  claims: "003bc93eb6bc4a2521ea59f06b0b449967ce7e0c3463e943cebc4dfea3884d2b"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two-ECDSA-key messenger the Allbridge bridge reads; swaps stopped at the block (canSwap 0), live plain-key owner can restart them; MEDIUM fits the #5908 closed-path ruling; 22 checks ok."
+  claims: "721fd963fd19533a5dcc7f5e391445289cc11e94a06970f393dbc870cf348310"
 related:
 - messenger-203e8785-rotate-signer-before-migrating
 ---
@@ -215,7 +261,9 @@ Allbridge's bridge pays out on messages that this contract marks as received. It
 
 ### Mechanism
 
-The bridge pays out only when this messenger has recorded the message, and only while swaps are on: receiveTokens carries whenCanSwap, and canSwap is 0 at the block, so the path is dormant. The owner, a live key account that also owns the bridge, can start swaps and replace the validators with other keys. receiveMessage has no pause; the primary validator is a key without code. Rated LOW (exposure rubric, step 1): while swaps are stopped nothing can be released, and only the owner can start them.
+The bridge pays out only when this messenger has recorded the message, and only while swaps are on: receiveTokens carries whenCanSwap, and canSwap is 0 at the block, so the path is dormant. The owner, a live key account that also owns the bridge, can start swaps and replace the validators with other keys. receiveMessage has no pause; the primary validator is a key without code. Rated MEDIUM (exposure rubric, step 3) as if it were open (the census on #5908): the stop also refuses the payout of a transfer already sent. All 262 messages recorded here from block 25,500,000 to the stop in July 2026 were paid out. Whether a transfer was sent on another chain and never recorded here is not known; none was found. A read of every other chain's transfers to Ethereum before the stop, each recorded here, would make it LOW. The owner can only name other ECDSA validators here; the fix is a new messenger that the bridge points to.
+
+Who can reopen it: the bridge's owner 0x01a49407, a plain account that also owns this messenger. Whoever derives its key can start swaps and name other validators, or another messenger (set-messenger), so the action moves the ownership (bowner-hand).
 
 ### Checks
 
@@ -233,3 +281,5 @@ The bridge pays out only when this messenger has recorded the message, and only 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 
 - 2026-12-24: confirmed by a second reader: the swap flag, the receive guard, the primary validator and the owner read at the block; re-rated MEDIUM to LOW (exposure rubric, step 1): swaps are stopped, so a forged message releases nothing at the block; impact set to liveness.
+- 2026-12-28: LOW to MEDIUM for #5908 (the census ruling on closed paths, 2026-12-28): nothing shows that no transfer is waiting; none was found. skylenet's earlier lead (#1435) added as a source.
+- 2026-12-28: the owner's plain key added to the action (the census's clarification of 05:04 UTC on #5908).
