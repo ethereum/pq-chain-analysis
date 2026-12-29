@@ -310,7 +310,7 @@ proveAndClaim (line 104) requires the sunrise to be open (line 108) and the labe
 - owner() at block 26,722,000: 0x589198af132aa196866478677535ee2f343a945c
 - Sourcify for 0xe78ec9d71ab25a62821ae2f6473f4f628ed3afc0: verified, name ASIDNSClaim
 - value at block 26,722,000: 0.00 ETH + 0 priced tokens = $0
-- 314 labels reserved, 31 assigned by the Safe and 1 claimed with a proof (the team's own test name), so 282 stay open to a proof at the block.
+- 314 labels reserved, 31 assigned by the Safe and 1 claimed with a proof, so 282 stay open to a proof at the block.
 - Who can act: the owner is a Safe 1.5.0, two of three owners, which sent the 31 assignments. Run on a fork of block 26,722,000: two owners approve the hash of unreserve(0x53728f23…) and the Safe's execTransaction runs it; claimDomain of that label then reads 0, so proveAndClaim reverts NotReserved. One known operator closes each label and can assign it by hand.
 - The path closes for good at sunriseEnd, an immutable value (about 2027-01-27).
 - The same Safe owns the oracle and the base registrar, so it can also change the oracle (line 61).
