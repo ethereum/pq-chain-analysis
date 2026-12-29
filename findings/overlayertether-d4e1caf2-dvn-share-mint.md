@@ -2,7 +2,7 @@
 id: overlayertether-d4e1caf2-dvn-share-mint
 format: 2
 title: "Overlayer G+ hub mints on forgeable DVN signatures, capped by outflow"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged delivery mints G+ up to what was bridged out; the delegate can switch DVNs."
 category: quantum-exposure
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-loss
 action: "Move the receive config to DVNs that verify post-quantum signatures, once such DVNs exist."
-evidence_level: source
+evidence_level: executed
 checks:
 - id: c1
   source: "0xd4e1caf200b29585aadc9af39c16d57c8c82ebf1"
@@ -51,16 +51,6 @@ checks:
   for:
   - what
   - evidence-1
-- id: arith
-  source: "0xd4e1caf200b29585aadc9af39c16d57c8c82ebf1"
-  file: "OverlayerTether.sol"
-  line: 9
-  has: "pragma solidity >=0.8.0;"
-  says: "checked arithmetic, so the totalBridgedOut decrement reverts below zero and caps a mint at what was bridged out"
-  for:
-  - what
-  - justification
-  - notes
 - id: c3
   call: "0xd4e1caf200b29585aadc9af39c16d57c8c82ebf1"
   fn: "hubChainId()(uint256)"
@@ -199,6 +189,69 @@ checks:
   says: "the backing contract is deployed, 21,397 bytes"
   for:
   - notes
+- id: forged-all
+  call: "0xd4e1caf200b29585aadc9af39c16d57c8c82ebf1"
+  data: "0x13137d6500000000000000000000000000000000000000000000000000000000000076d00000000000000000000000002d4ed1202514c226f87304a5bcb771261481f73a0000000000000000000000000000000000000000000000000000000000000001010101010101010101010101010101010101010101010101010101010101010100000000000000000000000000000000000000000000000000000000000000e000000000000000000000000099999999999999999999999999999999999999990000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000002800000000000000000000000099999999999999999999999999999999999999990000000006185b530000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1a44076050125825900e736c501f859c50fe728c"
+  is: "0x"
+  says: "called as the LayerZero endpoint, a delivery of all 102.259539 G+ to a fresh address passes"
+  for: [what, evidence-1, justification, notes]
+- id: forged-more
+  call: "0xd4e1caf200b29585aadc9af39c16d57c8c82ebf1"
+  data: "0x13137d6500000000000000000000000000000000000000000000000000000000000076d00000000000000000000000002d4ed1202514c226f87304a5bcb771261481f73a0000000000000000000000000000000000000000000000000000000000000001010101010101010101010101010101010101010101010101010101010101010100000000000000000000000000000000000000000000000000000000000000e000000000000000000000000099999999999999999999999999999999999999990000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000002800000000000000000000000099999999999999999999999999999999999999990000000006185b540000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x1a44076050125825900e736c501f859c50fe728c"
+  reverts_with: "arithmetic underflow"
+  says: "a delivery of the smallest unit more reverts: the bridged-out amount is the cap"
+  for: [what, evidence-1, justification, notes]
+- id: deliver-others
+  call: "0xd4e1caf200b29585aadc9af39c16d57c8c82ebf1"
+  data: "0x13137d6500000000000000000000000000000000000000000000000000000000000076d00000000000000000000000002d4ed1202514c226f87304a5bcb771261481f73a0000000000000000000000000000000000000000000000000000000000000001010101010101010101010101010101010101010101010101010101010101010100000000000000000000000000000000000000000000000000000000000000e000000000000000000000000099999999999999999999999999999999999999990000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000002800000000000000000000000099999999999999999999999999999999999999990000000006185b530000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: True
+  says: "a delivery from anyone but the endpoint is refused"
+  for: [what, notes]
+- id: redeem-forged
+  call: "0xd4e1caf200b29585aadc9af39c16d57c8c82ebf1"
+  data: "0xae8340c400000000000000000000000099999999999999999999999999999999999999990000000000000000000000009999999999999999999999999999999999999999000000000000000000000000e343167631d89b6ffc58b88d6b7fb0228795491d0000000000000000000000000000000000000000000000000000000006185b530000000000000000000000000000000000000000000000058b22dced1e343000"
+  from: "0x9999999999999999999999999999999999999999"
+  override: {"0xd4e1caf200b29585aadc9af39c16d57c8c82ebf1": {"stateDiff": {"0x59150d42864a83efb6c5ff6c907f83f5a83816885f064edb3dac17c423cae03c": "0x0000000000000000000000000000000000000000000000058b22dced1e343000"}}}
+  is: "0x"
+  says: "a fresh account given those 102.259539 G+ in storage redeems them all for USDG"
+  for: [what, evidence-1, justification, notes]
+- id: redeem-deep
+  call: "0xd4e1caf200b29585aadc9af39c16d57c8c82ebf1"
+  data: "0xae8340c400000000000000000000000099999999999999999999999999999999999999990000000000000000000000009999999999999999999999999999999999999999000000000000000000000000e343167631d89b6ffc58b88d6b7fb0228795491d000000000000000000000000000000000000000000000000000000104aba0233000000000000000000000000000000000000000000000ed140f5369947023000"
+  from: "0x9999999999999999999999999999999999999999"
+  override: {"0xd4e1caf200b29585aadc9af39c16d57c8c82ebf1": {"stateDiff": {"0x59150d42864a83efb6c5ff6c907f83f5a83816885f064edb3dac17c423cae03c": "0x00000000000000000000000000000000000000000000152d02c7e14af6800000"}}}
+  is: "0x"
+  says: "with more G+, 69,973 USDG can be redeemed: the backing contract draws on collateral it has lent out"
+  for: [notes]
+- id: dvn-a
+  call: "0x380275805876ff19055ea900cdb2b46a94ecf20d"
+  fn: "quorum()(uint64)"
+  is: 2
+  says: "this required DVN needs two signatures"
+  for: [what, evidence-2, notes]
+- id: dvn-a-ecdsa
+  source: "0x380275805876ff19055ea900cdb2b46a94ecf20d"
+  file: "contracts/uln/dvn/MultiSig.sol"
+  line: 91
+  has: "ECDSA.tryRecover(messageDigest, signature)"
+  says: "and recovers each one with ECDSA"
+  for: [what, evidence-2, notes]
+- id: dvn-b
+  call: "0x589dedbd617e0cbcb916a9223f4d1300c294236b"
+  fn: "quorum()(uint64)"
+  is: 2
+  says: "this required DVN needs two signatures"
+  for: [what, evidence-2, notes]
+- id: dvn-b-ecdsa
+  source: "0x589dedbd617e0cbcb916a9223f4d1300c294236b"
+  file: "contracts/uln/dvn/MultiSig.sol"
+  line: 91
+  has: "ECDSA.tryRecover(messageDigest, signature)"
+  says: "and recovers each one with ECDSA"
+  for: [what, evidence-2, notes]
 sources:
 - who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
   date: 2026-12-29
@@ -211,12 +264,12 @@ related:
 
 ## What happens
 
-This Overlayer G+ token mints when LayerZero delivers a transfer from its other chain, up to the 102.26 G+ bridged out. A holder may redeem it for the USDG collateral the token holds. A forged delivery from DVNs that check ECDSA keys could mint up to that amount and redeem it.
+This Overlayer G+ token mints when LayerZero delivers a transfer from its other chain, up to the 102.26 G+ bridged out. Any holder may redeem G+ for USDG collateral. Someone who forges the ECDSA signatures of the two required DVNs could mint that amount and redeem it in full.
 
 ## Evidence
 
-- [_credit](https://etherscan.io/address/0xd4e1caf200b29585aadc9af39c16d57c8c82ebf1#code) mints up to totalBridgedOut (102.26 G+); redeem pays collateral, drawing on the backing contract when the token holds too little.
-- Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) needs 2 required DVNs for messages from eid 30416.
+- In a run at the block, [the token](https://etherscan.io/address/0xd4e1caf200b29585aadc9af39c16d57c8c82ebf1#code) accepts a delivery of 102.26 G+, refuses the smallest unit more, and redeems the 102.26 for USDG.
+- Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) needs two DVNs for messages from eid 30416, and each takes two ECDSA signatures.
 
 ## Reviewer notes
 
@@ -232,10 +285,11 @@ The same OverlayerTether code as overlayertether-b17ee7d0-dvn-share-mint, made b
 - owner() at block 26,733,000: 0xe22a17f54546e5742deca509cdfa6df55a9a2131
 - Sourcify for 0xd4e1caf200b29585aadc9af39c16d57c8c82ebf1: verified, name OverlayerTether
 - value at block 26,733,000: 0.00 ETH + 1 priced token = $10
-- the backing contract 0x3d406208 holds no USDG and no aEthUSDG at the block, so a forged G+ redeems for at most the 9.65 USDG the token holds until it is funded
+- the backing contract 0x3d406208 holds no USDG and no aEthUSDG itself, but it has collateral lent out and withdraws it for a redemption (`redeem-deep`), so the whole forged amount redeems. Its code is unverified; where it lends was not read in full
 - deployer 0xabe9a7c88107c55283a211b847f747e26edc09ed; found by listing the creations of the deployer of overlayertether-b17ee7d0 (#6288)
 - Ruled out: a delivery that passes without the DVNs' signatures.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26733000.
+- 2026-12-29: confirmed for #6419, with corrections: the first text said a forged G+ redeems for at most the 9.65 USDG the token holds. In a run, all 102.26 redeem, because the backing contract withdraws collateral it has lent out.
