@@ -296,11 +296,11 @@ Unverified code, read from the disassembly. The withdrawal function (selector 0x
 - Ruled out: a closed path: the contract is paused at the block, but the admin is a live EOA (nonce 29) and an unpause call from it succeeds at the block.
 - Ruled out: a break by EIP-8151 alone: the replay under EIP-8151 with nobody migrating passes.
 - Ruled out: copies: the dossier lists none and no proxies point here.
-- Received (checks `support`, `deposits`, `withdrawals`): ETH, USDC and LINK, each paid out in full in blocks 26,369,796 to 26,369,799; USDC, USDT and LINK are the only tokens ever supported; all four balances are 0 at the block. A plain transfer outside `depositERC20` would leave no event of the bridge.
+- Received: ETH, USDC and LINK, all paid out by block 26,369,799; only USDC, USDT and LINK were ever supported; all four read 0 at the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to triage/ as a candidate (census ruling on closed contracts): someone other than the signer loses and can't make it vouch (#6011).
-- 2026-12-29: its question answered from the bridge's own events (support, deposit and withdrawal logs from its creation), and confirmed (#6336).
+- 2026-12-28: moved from fixed/ to triage/ (census ruling on closed contracts, #6011).
+- 2026-12-29: question answered from the bridge's events; confirmed (#6336).
