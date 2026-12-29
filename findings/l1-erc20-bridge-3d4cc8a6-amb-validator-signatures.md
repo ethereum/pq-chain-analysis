@@ -2,7 +2,7 @@
 id: l1-erc20-bridge-3d4cc8a6-amb-validator-signatures
 format: 2
 title: "Hop DAI bridge pays Gnosis transfer roots that Gnosis bridge validators sign"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forging four AMB validator keys confirms a fake Gnosis root; governance can replace the wrapper."
 category: quantum-exposure
