@@ -2,7 +2,7 @@
 id: contract-0c45b0ba-fixed-signer
 format: 2
 title: No payee can be approved once the fixed signing key's account has real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Spent today. If the deployer funds it again and the fixed key has real code, no payee can be approved.
 category: migration-notice
@@ -38,13 +38,12 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2a193-7f9f-7654-bc90-2a628ccb135a, DeepSeek"
-  date: 2026-12-23
+- who: "skylenet:T-01a29d9b-e3c6-7012-a70e-8d764642a0f5"
+  date: 2026-12-22
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Funding succeeds from the deployer with the minimum plus fee; with the funded state override the payee's approval reaches the fixed-signer check; the signer is fixed and there is no ERC-1271 path."
-  claims: "6ca957a34277a643e97b6fe2d7a1c87d7e67571e26b456eecadd8b61d07b74eb"
+  verdict: reported
+  pattern: PQ-17
+reviews: []
 related: []
 unfixed: third-party
 checks:
@@ -218,3 +217,4 @@ The ETH form of 0x0c79f913e05fa33bd090e342fac8032ef90722fc's design, with its ow
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: the lead on #4657: a spent escrow whose signed path a new funding reopens is dormant and gets an entry. First read as closed, because only token funding had been tried.
+- 2026-12-28: skylenet's record of 2026-12-22 on #4548 named this issue before it was filed; added as a source, and skylenet's stamp removed (#5918).
