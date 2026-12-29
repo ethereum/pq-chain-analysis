@@ -40,6 +40,18 @@ and disclosure").
   a signature that only lets a caller take its own balance is no theft.
 - Evidence: https://github.com/ethereum/pq-chain-analysis/issues/209#issuecomment-8188569108
 
+## 2026-12-29: spending the USDC of a contract that only confirms signatures (#209)
+
+- Tried: calling USDC's `transferWithAuthorization` with a `bytes` signature for a holder that is a contract. USDC asks
+  the holder's `isValidSignature`, and anyone may submit the call.
+- Scope: three contracts holding USDC whose migration cards describe only an ERC-1271 check, no payout.
+- Yield: one forged key moves all of it: 873,517, 438,298 and 175,025 USDC, by simulation with another key refused.
+- Retry of: no
+- Killed by: "the signature gates nothing here" is wrong while the contract holds a token that asks it.
+- Worth retrying: yes, for every ERC-1271 card that says nothing is at stake. Read the USDC balance first, and bind the
+  hash the way the contract does (one adds its own address).
+- Evidence: `signer-wallets/scripts/w6.py` on the branch `material/one-time-signer-runs`.
+
 ## 2026-12-29: matching queue rows to cards by the code at the address (#209)
 
 - Tried: finding open rows of `review/` that run the same code as a card re-rated since, by hashing the code at each
