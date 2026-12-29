@@ -188,6 +188,12 @@ checks:
   has: "emit Deposit(msg.sender, msg.value);"
   says: "ETH sent to the contract is logged as a deposit of its sender"
   for: [whose, notes]
+- id: no-owner
+  selector: "0x38741a69785e84399fcf7c5ad61d572f7ecb1dab"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-29
@@ -234,3 +240,4 @@ Rated CRITICAL (exposure rubric, step 3): the money is the users', nobody can ch
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
