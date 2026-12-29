@@ -104,6 +104,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignature compares one fixed key; the key acts by direct call and swaps the code by direct call (others refused); the contract holds 0 ETH. INFORMATIONAL, covered, no unfixed."
   claims: "46f87c8cd577fc23b970d34fe2bca81cbdc959def0b5f70e03cbc2b890a30723"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: isValidSignature compares the ecrecover result with one fixed key (the proxy's slot 1, read); the key acts by direct calls and can switch the code, nobody else can; no ETH held, so empty whose fits."
+  claims: "67c376b2b5efd2d340aa0357abcb9c323b7c3c82ed8c0d06032dca3c2d6f43ce"
 related: []
 ---
 
