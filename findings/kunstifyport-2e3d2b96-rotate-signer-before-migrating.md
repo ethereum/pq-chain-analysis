@@ -149,7 +149,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: fillOrder and its fee need the stored backend signer's ECDSA signature (test order accepted/refused); the signer is also the owner (97 txs) and names another with setBackendSigner; no NFTs rest here."
+  claims: "fb98d24159330b7facc5246d29b26ebb4050921625f7c582f5356669dd68a98f"
 related: []
 ---
 

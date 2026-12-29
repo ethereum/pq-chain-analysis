@@ -124,7 +124,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Withdrawal messages need the stored signer (slot 0, plain key); the owner names another by direct changeSigner, others refused; proxy slot read. Only the signer's own migration harms: INFORMATIONAL."
+  claims: "7ec05d96e3c8c416b74f560cfcaf32b944ce21f46bb12791b0c0cb7c791fa8d9"
 related: []
 ---
 

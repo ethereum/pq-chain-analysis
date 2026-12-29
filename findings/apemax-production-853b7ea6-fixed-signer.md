@@ -163,7 +163,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The presale mint needs a quote signed by a constant key (real mint passes, other signature refused); only the proxy owner's upgrade replaces it; whose=operator backed by sent-usdt and owner-takes."
+  claims: "487ac81499fe1ef8c433e24e04eacab45e67c2e5ed65917df1503c0ec689dbde"
 related: []
 ---
 

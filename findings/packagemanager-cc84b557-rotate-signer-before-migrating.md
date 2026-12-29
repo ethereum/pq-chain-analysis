@@ -144,7 +144,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Purchases need the platform signer, also the owner (plain key, nonce 97); setBackendSigner is its direct call, others refused; proxy slot read; payment goes to the fee recipient. INFORMATIONAL."
+  claims: "a7881082f1bd374de1553e2cd8897b695a9adb6bf6b17b090354df4470e863fe"
 related: []
 ---
 
