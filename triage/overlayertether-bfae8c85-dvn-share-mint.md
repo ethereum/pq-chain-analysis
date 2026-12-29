@@ -112,6 +112,137 @@ checks:
   for:
   - justification
   - action
+- id: delegate-code
+  code: "0xe22a17f54546e5742deca509cdfa6df55a9a2131"
+  is: contract
+  says: "the delegate and owner is a contract, a Safe"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-threshold
+  call: "0xe22a17f54546e5742deca509cdfa6df55a9a2131"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "the delegate Safe needs 4 signatures"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owners
+  call: "0xe22a17f54546e5742deca509cdfa6df55a9a2131"
+  fn: "getOwners()(address[])"
+  is: ["0xdbc4416553e88ec4cb48695dcfcf522a7f50eaf0", "0xac79642574de85dfc953a1cca774dd35f618095c", "0x7b6a51cb3663b7cce6c075e8979f5ade78609bdc", "0xe96e0e27e24a16776b31c7cb3d05affe7f95f059", "0xaa8a0c8b3edd3f3764f7c7064748706b0f145357", "0xc5f68d5e02e4d5cdffa7118e06d1dca099796c4d"]
+  says: "of 6 owners"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-nonce
+  call: "0xe22a17f54546e5742deca509cdfa6df55a9a2131"
+  fn: "nonce()(uint256)"
+  is: 20
+  says: "the delegate Safe has executed 20 transactions, so it acts"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-1-key
+  code: "0xdbc4416553e88ec4cb48695dcfcf522a7f50eaf0"
+  is: empty
+  says: "a delegate Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-1-live
+  nonce: "0xdbc4416553e88ec4cb48695dcfcf522a7f50eaf0"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-2-key
+  code: "0xac79642574de85dfc953a1cca774dd35f618095c"
+  is: empty
+  says: "a delegate Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-2-live
+  nonce: "0xac79642574de85dfc953a1cca774dd35f618095c"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-3-key
+  code: "0x7b6a51cb3663b7cce6c075e8979f5ade78609bdc"
+  is: empty
+  says: "a delegate Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-3-live
+  nonce: "0x7b6a51cb3663b7cce6c075e8979f5ade78609bdc"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-4-key
+  code: "0xe96e0e27e24a16776b31c7cb3d05affe7f95f059"
+  is: empty
+  says: "a delegate Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-4-live
+  nonce: "0xe96e0e27e24a16776b31c7cb3d05affe7f95f059"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-5-key
+  code: "0xaa8a0c8b3edd3f3764f7c7064748706b0f145357"
+  is: empty
+  says: "a delegate Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-5-live
+  nonce: "0xaa8a0c8b3edd3f3764f7c7064748706b0f145357"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-6-key
+  code: "0xc5f68d5e02e4d5cdffa7118e06d1dca099796c4d"
+  is: empty
+  says: "a delegate Safe owner with no code, so one ECDSA key"
+  for:
+  - justification
+  - action
+  - notes
+- id: delegate-owner-6-live
+  nonce: "0xc5f68d5e02e4d5cdffa7118e06d1dca099796c4d"
+  min: 1
+  says: "that owner has sent transactions, so its key is live"
+  for:
+  - justification
+  - action
+  - notes
 - id: r1
   source: "0xbfae8c8500cd35b652373a3ad5baa0d604a05a29"
   file: "OverlayerTether.sol"
@@ -230,7 +361,7 @@ The same OverlayerTether code as overlayertether-b17ee7d0-dvn-share-mint, made b
 - eth_getCode at block 26,733,000: 24,325 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,733,000: 0xe22a17f54546e5742deca509cdfa6df55a9a2131
+- owner() at block 26,733,000: 0xe22a17f54546e5742deca509cdfa6df55a9a2131, also the endpoint delegate: a Safe needing 4 of 6 owners, each with no code and a nonce of at least 1; the Safe's nonce() is 20
 - Sourcify for 0xbfae8c8500cd35b652373a3ad5baa0d604a05a29: verified, name OverlayerTether
 - value at block 26,733,000: 0.00 ETH + 1 priced token = $1
 - the backing contract 0xea667a15 holds no USDT and no aEthUSDT itself, and the token holds 1.07 USDT, but a redemption of 808.49 T+, the whole supply, passes (`redeem-full`): the backing contract withdraws collateral it has lent out. Where it lends was not read in full; its code is unverified
@@ -243,3 +374,4 @@ The same OverlayerTether code as overlayertether-b17ee7d0-dvn-share-mint, made b
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26733000.
 - 2026-12-29: judgment written for #6288; proposed MEDIUM, as a candidate whose condition is that tokens are bridged out.
 - 2026-12-29: redemption run added (#6419): a forged amount redeems in full, drawing on lent collateral.
+- 2026-12-29: checks on the delegate Safe added for the census's reading on #6458: 4 of 6 code-free owners, Safe nonce 20.
