@@ -181,7 +181,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The pool's DAI history backs whose=users: it was empty after the operator's sweep (block 26,618,865), no DAI left since, and 2 Deposit events followed; the 72 DAI at the block is deposits."
+  claims: "357679aca3eb2809531b919e93f430dd185fea065c8e00659d4cb5bb6241f284"
 related:
 - contract-4dac8619-signer-quorum
 - contract-18f03421-signer-quorum
