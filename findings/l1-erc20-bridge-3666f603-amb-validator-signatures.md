@@ -325,6 +325,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, cmd:python3 -I /home/user/workspace/repo/.amp/in/orb-backup/lean_reader.py {folder} deepseek-v4.1-flash: The card correctly identifies a PQ-5 committee-of-signers pattern: the Hop L1 bridge trusts a Gnosis AMB message verified by 4 validator signatures, and forging those keys can confirm a fake transfer root up to chainBalance[100] (~16,332 USDC). Governance can replace the wrapper, making the fix a governance action and the MEDIUM rating consistent with the rules."
   claims: "a8693ce3abf7f331169247d488fb3827bfd0a396ca78e51dfcffcfa0598487c4"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both gaps closed: timelock 0x22e3f828 has the Safe 0x1ec07855 (2 of 3, live key owners) as sole queue/execute admin, 1-day delay; Hop's SDK lists this l1Bridge. MEDIUM, whose users, unchanged."
+  claims: "257b158fd31cdbf6e00ef1e00aabf083041abd8b0e76c5473aeb92025f2a656c"
 related:
 - eternalstorageproxy-4c36d291-validator-signatures
 ---
