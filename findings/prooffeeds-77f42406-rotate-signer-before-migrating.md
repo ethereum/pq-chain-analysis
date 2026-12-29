@@ -2,7 +2,7 @@
 id: prooffeeds-77f42406-rotate-signer-before-migrating
 format: 2
 title: "ProofFeeds takes no new value once its one signer's account has real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Nobody is found to lose by it: a search found no contract that reads this feed, and it never recorded a value."
 category: migration-notice
@@ -179,7 +179,13 @@ sources:
   verdict: reported
   rating: LOW
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MultipartyCommons.sol:85 checks mpOwner 0x4060..4158, a plain key; changeOwner is selfCall and only privilegedCall on that signature reaches it, as the refused direct call shows"
+  claims: "1ee56950cff13d590eac5b86347e2700550372c6230e2cef1fc0d4f440a7334c"
 related: []
 ---
 
