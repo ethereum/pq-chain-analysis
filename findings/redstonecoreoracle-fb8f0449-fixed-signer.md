@@ -230,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Five signer constants, threshold 3, ecrecover only, no setter; signers have no code; cache (0,0), so it never priced; the record names reader 0x07307c77, which relies on no stored price."
   claims: "cf6743c5f3142b807d964fb6982169d96962497e5348d8cecd7f25ff5a42f1b9"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Check anchor-oracle and the pinned record back the notes: oracle 0x07307c77 anchors on it, Euler's router names that oracle, no one of 927 factory vaults uses the router; a halt locks no funds."
+  claims: "e449cfe669df3ebef74ce686e50c09b15a821ec8ab5f5713fddf9c9a43d12201"
 related: []
 ---
 
