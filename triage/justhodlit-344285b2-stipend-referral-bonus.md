@@ -77,7 +77,27 @@ checks:
   line: 115
   has: "msg.sender.transfer(deposit + dividends);"
   says: "a holder's own withdrawal pays the caller itself"
-  for: [notes]
+  for: [notes, whose]
+- id: "own-dividends"
+  source: "0x344285b2082d9c7981241dcc160beca6057637e6"
+  file: "JustHodlIt.sol"
+  line: 129
+  has: "msg.sender.transfer(payout);"
+  says: "the other exit pays a holder its own dividends"
+  for: [notes, whose]
+- id: "no-owner"
+  call: "0x344285b2082d9c7981241dcc160beca6057637e6"
+  fn: "owner()(address)"
+  is: "0x0000000000000000000000000000000000000000"
+  says: "no owner is set"
+  for: [notes, whose]
+- id: "default-referrer-claim"
+  call: "0x344285b2082d9c7981241dcc160beca6057637e6"
+  fn: "getAll(address)(uint256)"
+  args: ["0x263a17c25c3927079926445d34f0f37af1e2095e"]
+  is: "0"
+  says: "the default referrer has no claim on the pool"
+  for: [notes, whose]
 - id: "last-bonus"
   logs: "0x344285b2082d9c7981241dcc160beca6057637e6"
   topic: "0xf4c34c56693dc38fd35563fe26023526ee6d5d9ec8f964e303dc91f53f7c64e0"
@@ -124,7 +144,8 @@ invest (line 53) calls _invest with the investor as sender. _invest credits the 
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,733,000: no answer
 - Sourcify for 0x344285b2082d9c7981241dcc160beca6057637e6: verified, name JustHodlIt
-- value at block 26,733,000: 15.24 ETH + 1 priced token = $23,864; the pool is the investors' deposits
+- value at block 26,733,000: 15.24 ETH + 1 priced token = $23,864; the token is 0.0000001 WETH, so the value is the ETH pool
+- whose: ETH leaves only by withdrawAll and withdrawDividends, which pay a holder its own deposit and dividends (lines 115, 129); owner() is zero and the default referrer's claim is 0, so the operator's accounts own none of it
 - The referrer's own withdrawals (withdrawAll, withdrawDividends) pay msg.sender with transfer in its own transaction (lines 115, 129), so they are not this pattern: only the bonus and the cashback are pushed by someone else.
 - 60 OnRefBonus events from block 10,800,073 to 26,363,309, from an index of mainnet's logs.
 - The source has no admin function and no proxy, so nothing can change the send.
@@ -133,3 +154,4 @@ invest (line 53) calls _invest with the investor as sender. _invest credits the 
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26733000.
 - 2026-12-29: judgment written for issue #6284 (the census ruling of 02:18: PQ-40 case 1, a notice).
+- 2026-12-29: checks for whose added (#6454).

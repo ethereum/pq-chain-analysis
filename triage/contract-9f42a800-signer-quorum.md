@@ -147,6 +147,44 @@ checks:
   is: "Gemini dollar"
   says: "that token is the Gemini dollar"
   for: [project, notes]
+- id: no-owner
+  selector: "0x9f42a800c80c18646a9e9e475e6451196e16888e"
+  fn: "owner()"
+  absent: true
+  says: "the contract has no owner"
+  for: [notes, justification]
+- id: not-a-proxy
+  storage: "0x9f42a800c80c18646a9e9e475e6451196e16888e"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [notes, justification]
+- id: no-upgrade-to
+  selector: "0x9f42a800c80c18646a9e9e475e6451196e16888e"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [notes, justification]
+- id: no-upgrade-call
+  selector: "0x9f42a800c80c18646a9e9e475e6451196e16888e"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "nor an upgradeToAndCall function"
+  for: [notes, justification]
+- id: no-delegatecall
+  bytecode: "0x9f42a800c80c18646a9e9e475e6451196e16888e"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [notes, justification]
+- id: dispatch
+  bytecode: '0x9f42a800c80c18646a9e9e475e6451196e16888e'
+  has: 6080604052600436106100955763ffffffff60e060020a6000350416631d972d41811461009a5780633b3d5b88146100cf5780635badbe4c146101015780639c36e14114610128578063a5ee79d31461013d578063a706a2e214610157578063c6dbdf6114610182578063c8ccaebc146101b3578063d4ecba4f146101c8578063da4b667214610226578063ea21d12d14610254575b
+  says: 'the full dispatcher: eleven selectors, none a signer setter'
+  for:
+  - notes
+  - justification
+  - what
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-29
@@ -194,3 +232,4 @@ The signer set has no setter, the custodian no upgrade, and the vaults keep this
 - 2026-12-29: filed for #6288, while the value of contract-9f42a800-fixed-signer was corrected.
 - 2026-12-29: the team named from the deployer; a check added that no function of a vault changes its custodian.
 - 2026-12-29: the census rated it MEDIUM (#6288, 11:15), counting the signers' payouts to any address as a fix, and withdrew that at 11:29: AGENTS.md leaves such payouts out. CRITICAL stands.
+- 2026-12-29: checks added that it has no owner, no proxy and no upgrade (batch 28, #6034).

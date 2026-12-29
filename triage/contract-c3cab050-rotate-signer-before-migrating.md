@@ -182,6 +182,30 @@ checks:
   reverts_with: "0x71036c35"
   says: "the same refund, claimed by the same depositor, is refused without the notaries' signatures"
   for: [what, notes]
+- id: not-a-proxy
+  storage: "0xc3cab050d74f9bc21e078b3e20f2f1ff57916824"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [notes, justification, evidence-3]
+- id: no-upgrade-to
+  selector: "0xc3cab050d74f9bc21e078b3e20f2f1ff57916824"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [notes, justification, evidence-3]
+- id: no-upgrade-call
+  selector: "0xc3cab050d74f9bc21e078b3e20f2f1ff57916824"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "nor an upgradeToAndCall function"
+  for: [notes, justification, evidence-3]
+- id: no-delegatecall
+  bytecode: "0xc3cab050d74f9bc21e078b3e20f2f1ff57916824"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [notes, justification, evidence-3]
 sources:
 - who: "skylenet:T-01a2be7e-376b-747c-abad-0806d1f6d783, Claude"
   date: 2026-12-28
@@ -226,3 +250,4 @@ Unverified code, 10,587 bytes. It equals the code of 0xbd98667ac2fd3fa19024cb00b
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26731353.
 - 2026-12-28: filed for #6226; the code is that of 0xbd98667ac2fd3fa19024cb00bfdbb7a72fc2c039 with another signing domain, created at block 26,727,153.
 - 2026-12-28: refund checks added from the reading on #6249.
+- 2026-12-29: checks added that it has no owner, no proxy and no upgrade (batch 28, #6034).

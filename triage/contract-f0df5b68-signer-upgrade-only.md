@@ -450,6 +450,34 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/4cfcc6e4e3ccbf0499ecdc9a2664bfddad4296e2/reading-6281/members.txt"
   says: "that transaction, decoded: 17 members with 9,703 stake units, and no others; 4 are the fewest for a transfer, 6 for an upgrade"
   for: [what, notes]
+- id: vault-wbtc
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x9008343c8ab905118ee7e9cfbd5d28557966ab3a"]
+  is: 0
+  says: "nor any WBTC"
+  for: [what, notes]
+- id: vault-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x9008343c8ab905118ee7e9cfbd5d28557966ab3a"]
+  is: 0
+  says: "nor any USDC"
+  for: [what, notes]
+- id: vault-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x9008343c8ab905118ee7e9cfbd5d28557966ab3a"]
+  is: 0
+  says: "nor any USDT"
+  for: [what, notes]
+- id: vault-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x9008343c8ab905118ee7e9cfbd5d28557966ab3a"]
+  is: 0
+  says: "nor ETH itself"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-29
@@ -485,3 +513,4 @@ The bridge 0x84f1…98cd calls committee() and gets this proxy to 0x63cd…5aee,
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26438999 and filed for #6281: the census ruled that the set is in use.
+- 2026-12-29: checks added that the vault holds none of the bridge's other tokens (batch 36, #6034).
