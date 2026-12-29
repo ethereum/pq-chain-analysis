@@ -231,6 +231,11 @@ checks:
   says: setProxyLogic is refused for anyone but the owner
   for:
   - upgradeable
+- id: impl-unused
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/e13c0e712e7b282b858fc88857f0820f9adae34c/implementation-removals/README.md#L32
+  says: 'the search of storage and calls over all blocks: only this proxy runs the implementation, and nobody called it directly'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
