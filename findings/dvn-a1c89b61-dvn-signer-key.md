@@ -2,7 +2,7 @@
 id: dvn-a1c89b61-dvn-signer-key
 format: 2
 title: "LayerZero verifier no application lists rests on one forgeable key"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "An application can require this verifier with one setting, and no post-quantum verifier exists yet to choose instead."
 category: quantum-exposure
@@ -153,12 +153,22 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000173272739bd7aa6e4e214714048a9fe69945305900000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000db979d0a36af0525afa60fc265b1525505c55d79000000000000000000000000f4064220871e3b94ca6ab3b0cee8e29178bf47de0000000000000000000000000000000000000000000000000000000000000000"
   says: "the default read setting of ReadLib1002, which an application without its own gets, requires two other verifiers and names no optional one"
   for: [notes]
+- id: settings-record
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/86425fd0e8d588163f8098e1f5a00e6660d94ea8/lz-verifier-settings/README.md"
+  says: "every settings event of the five LayerZero libraries up to the block, read one by one: none has ever named this verifier"
+  for: [what, evidence-2, justification, notes]
 sources:
 - who: "skylenet:T-01a2b4e3-aa85-7355-94c4-5bc806382ab1"
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: quorum()=1, signerSize()=1, signer 0x50ade509 true, the forge pair and MultiSig.sol:104 settle the one-key claim; the settings record and default reads show no application names it"
+  claims: "0fb4a67b77121fc79deb021e429520f7f9e2694e6f65072c759de5bb5442e90d"
 related: []
 ---
 
@@ -196,3 +206,4 @@ Rated MEDIUM by design ("A setting with nothing to switch to"; the census ruling
 - 2026-12-27: judgment written for issue #5902 (the census ruling on #5863: a verifier that no application names is filed, rated by design).
 - 2026-12-28: ReadLib1002, the read library, added to the libraries the notes searched (parithosh's reading on #5937).
 - 2026-12-29: name emptied and code set to bytecode: only a Similar Match holds the source (#6329).
+- 2026-12-29: the search of the settings events was repeated and its record linked (#6329).
