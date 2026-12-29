@@ -203,6 +203,51 @@ checks:
   is: true
   says: "it answers yes for two test accounts it never saw"
   for: [notes]
+- id: not-a-proxy
+  storage: "0x10a4a55e4cb59f99dcfe4b15c1f127718a3fe35f"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [justification, notes]
+- id: no-upgrade-to
+  selector: "0x10a4a55e4cb59f99dcfe4b15c1f127718a3fe35f"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0x10a4a55e4cb59f99dcfe4b15c1f127718a3fe35f"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0x10a4a55e4cb59f99dcfe4b15c1f127718a3fe35f"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
+- id: twin-code
+  code: "0x164fe081694ccf1963060f3d1ae34ced15629416"
+  is: contract
+  bytes: 3431
+  says: "the twin contract-164fe081 has code of the same length, 3,431 bytes"
+  for: [notes]
+- id: own-code
+  code: "0x10a4a55e4cb59f99dcfe4b15c1f127718a3fe35f"
+  is: contract
+  bytes: 3431
+  says: "this contract's code is 3,431 bytes"
+  for: [notes]
+- id: same-code
+  call: "0x00000000000000000000000000000000000a77ac"
+  data: "0x00000000"
+  override:
+    "0x00000000000000000000000000000000000a77ac":
+      code: "0x7310a4a55e4cb59f99dcfe4b15c1f127718a3fe35f3f73164fe081694ccf1963060f3d1ae34ced156294163f147310a4a55e4cb59f99dcfe4b15c1f127718a3fe35f3f73547afff8e3d9b678dbb3ae55d2994a4978859ffc3f14165f5260205ff3"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "this address, 0x164fe081 and 0x547afff8 have the same code hash, so they run the same code"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2a0b8-243a-77bf-84f6-05f764c8126d"
   date: 2026-12-23
@@ -243,3 +288,5 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-23: confirmed for task #4736 (parithosh:01a25a43-beea): the code is byte for byte that of the confirmed contract-164fe081-fixed-peers; the peer, the flag and the refused addPeer were re-read at the block. It was set up and never used, which doesn't decide whether it has a card.
 - 2026-12-28: re-rated from INFORMATIONAL to CRITICAL and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
 - 2026-12-29: the notes' impact follows the header; the registry's answer is now a check, and a line on its use no check showed is dropped (#6034).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
+- 2026-12-29: the comparison with both twins is now a check (#6034).

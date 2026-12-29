@@ -315,10 +315,7 @@ Rated HIGH (protocol-change rubric): if nobody acts, others' funds lock, and an 
 - Value: all 4,570 vaults, read on the node: 386,597.29 ETH at $1,581.99 and $47,997,923 of priced tokens. The checks add up 99.8% of the ETH and the largest holding of five tokens; the record lists every vault and how to repeat the sum. GUSD (13.5 million), PEPE, QNT and others have no price in our list and are left out.
 - Ruled out: a fixed gas amount: both recoveries forward all remaining gas.
 - Ruled out: another exit: a vault refuses a payout call from any other account (`vault-refuses-others`).
-
-### Questions
-
-- How much of what the vaults hold belongs to customers and how much to Gemini? The deployer and the wallet lists name Gemini, not the owners. `whose` stays empty until the census answers.
+- Who loses: whoever waits for a payout from a vault. The card shows neither a gate that limits the sender to Gemini nor that the money is Gemini's own, so the amended text doesn't cover it: third-party (the census on #6034, 2026-12-29). The deployer names the team, not the owner of the ETH, so `whose` stays empty. If Gemini shows the money is its own, the card becomes covered.
 
 ### History
 
@@ -326,3 +323,4 @@ Rated HIGH (protocol-change rubric): if nobody acts, others' funds lock, and an 
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-29: INFORMATIONAL to HIGH and back from `fixed/` (#6288). The open question is answered: 4,570 vaults trust this contract as their custodian. The old card said only the primary account sends an unlock; any account can. Read again at block 26,734,000, without its old reviews.
 - 2026-12-29: every vault read, with tokens; the team named from the deployer. The census agrees with HIGH (#6288).
+- 2026-12-29: the question on whose money it is answered by the census (#6034): `third-party` stands while `whose` is empty.

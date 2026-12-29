@@ -201,6 +201,11 @@ checks:
   reverts: true
   says: "the same call from another account is refused"
   for: [justification, action, notes]
+- id: actor-live
+  nonce: "0xe01605f6b6dc593b7d2917f4a0940db2a625b09e"
+  min: 21
+  says: "that account is live: it has sent transactions"
+  for: [justification, action, notes]
 sources:
 - who: skylenet:T-01a28e35-9d4c-7749-beea-2f6fe8802d31, Anthropic Claude
   date: 2026-12-19
@@ -245,3 +250,4 @@ executeVAAv1 (SecuritizeBridge.sol 328-400) has the Wormhole core verify the mes
 - 2026-12-19: review settled the upgrade question: SecuritizeBridge inherits BaseContract, whose _authorizeUpgrade is the only one in its chain and is onlyOwner, and its code has upgradeToAndCall.
 - 2026-12-28: INFORMATIONAL to HIGH: transfers already sent need the guardians' signatures, and only an upgrade frees them (the census's rule on #6055, #6070).
 - 2026-12-29: the owner and its upgrade are now read; a line on the issuer's own choice, no way out for users, is dropped (#6034).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

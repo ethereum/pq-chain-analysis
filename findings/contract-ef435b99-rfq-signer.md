@@ -2,7 +2,7 @@
 id: contract-ef435b99-rfq-signer
 format: 2
 title: "Native's busiest quote pool pays vault money on signatures that can be forged"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys empty the vault; the fix is a new pool that the vault's owner connects."
 category: quantum-exposure
@@ -236,7 +236,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks pass: two forged keys take the vault's whole USDC in one swap; one live 3-of-5 Safe runs router, pool and vault, so the fix is a new deployment it connects: MEDIUM."
+  claims: "a2625834e217f90f00ee95b34e87921977529220adeb85bb7113efd6b990489a"
 related: [contract-ef435b99-rotate-signer-before-migrating, contract-4777a6b3-rfq-signer]
 ---
 

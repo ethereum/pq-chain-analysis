@@ -2,7 +2,7 @@
 id: contract-4777a6b3-rfq-signer
 format: 2
 title: "Native's current swap router trusts a quote signer an attacker could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys empty the vault behind it; the fix is a new router and pool that the vault's owner connects."
 category: quantum-exposure
@@ -242,7 +242,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks pass: two forged keys take the vault's whole USDC in one swap; one live 3-of-5 Safe runs router, pool and vault, so the fix is a new deployment it connects: MEDIUM."
+  claims: "fd41f9b4fb5c32865b4fd45d35ecadab0726614a1c7901337d59d41a6803ec33"
 related: [contract-4777a6b3-rotate-signer-before-migrating, contract-ef435b99-rfq-signer]
 ---
 

@@ -13,9 +13,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x1c61d49eef44ef278d2fd8ae7d2c6806a8ac4263'
-  name: Proxy
-  code: verified
-  code_url: https://etherscan.io/address/0x6d104cb9ba954fcff85d8a83cf9cf35f596ab56c#code
+  name:
+  code: bytecode
+  code_url: https://etherscan.io/address/0x1c61d49eef44ef278d2fd8ae7d2c6806a8ac4263#code
   proxy_of: '0x6d104cb9ba954fcff85d8a83cf9cf35f596ab56c'
   copies: 1
   upgradeable: 'yes'
@@ -120,6 +120,11 @@ checks:
   says: the owner can replace the implementation
   for:
   - upgradeable
+- id: impl-unused
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/e13c0e712e7b282b858fc88857f0820f9adae34c/implementation-removals/README.md#L51
+  says: 'the search of storage and calls over all blocks: only this proxy names the implementation, and nobody called it directly'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -145,7 +150,7 @@ related: []
 
 ## What happens
 
-This proxy runs The Compact Emissary 0x6d104cb9, which has its own card. setConfig lets any sponsor store an ECDSA signer for itself. Once that signer's account takes real code its signatures fail; an EIP-7702 delegation keeps working. No config is set here yet.
+This proxy runs The Compact Emissary 0x6d104cb9. setConfig lets any sponsor store an ECDSA signer for itself. Once that signer's account takes real code its signatures fail; an EIP-7702 delegation keeps working. No config is set here yet.
 
 ## Evidence
 
@@ -163,9 +168,11 @@ _validateSignature (Emissary.sol 301-303) loads the signer stored for the sponso
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a stored ECDSA signer: the ECDSA validator only compares the recovery with the stored address (lines 301-303).
 - Ruled out: a closed path: setConfig is open to any sponsor at any time (lines 114-218), so the empty event history does not close it.
-- Ruled out: the implementation 0x6d104cb9ba954fcff85d8a83cf9cf35f596ab56c alone: it has its own card.
+- Ruled out: the implementation 0x6d104cb9ba954fcff85d8a83cf9cf35f596ab56c alone: nobody uses it on its own.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: the note on the implementation is corrected, because its own card is removed: its address is not used on its own (#6053).
+- 2026-12-29: the name is removed and the code is marked as unverified: Etherscan shows the source of a similar contract, not one verified for this proxy (#6391).
