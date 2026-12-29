@@ -2,7 +2,7 @@
 id: contract-3cfc1c8f-signer-upgrade-only
 format: 2
 title: Sandwich RFQ quotes stop if its quote key's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, takers lose the quote and can''t make it vouch; only an upgrade replaces it.'
 category: migration-notice
