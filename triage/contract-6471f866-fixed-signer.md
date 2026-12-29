@@ -170,6 +170,12 @@ checks:
   for:
   - what
   - justification
+- id: actor-live
+  call: "0x400e7d720785d2d18c32e65db7133708d2e650a1"
+  fn: "nonce()(uint256)"
+  is: 4
+  says: "that multisig has carried out 4 transactions"
+  for: [justification, action, notes]
 sources:
 - who: "skylenet:T-01a26094-2b55-72d6-9ba9-a70cb9b2cd6b"
   date: 2026-12-10
@@ -221,3 +227,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-24: moved back from fixed/ with unfixed third-party: the recipient of a message cannot make a validator vouch, and no direct call replaces one (#4920).
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by who can switch the contracts that rely on it (the census on #6118), and moved to triage/ as a candidate, without its old reviews.
 - 2026-12-28: checks show who acts for the owner that can switch the module (#5805, step 7).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

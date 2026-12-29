@@ -153,6 +153,36 @@ checks:
   is: 1000001
   says: "the contract holds 1.000001 USDC"
   for: [notes]
+- id: not-a-proxy
+  storage: "0x738014d1320c063b3c0ee041b5655a03b0897562"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [justification, notes]
+- id: no-upgrade-to
+  selector: "0x738014d1320c063b3c0ee041b5655a03b0897562"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0x738014d1320c063b3c0ee041b5655a03b0897562"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0x738014d1320c063b3c0ee041b5655a03b0897562"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
+- id: no-slot-5-write
+  bytecode: "0x738014d1320c063b3c0ee041b5655a03b0897562"
+  has: "600555"
+  absent: true
+  says: "no instruction pair in the code writes to slot 5, where the signer stands"
+  for: [what, justification, evidence-1, notes]
 sources:
 - study: ecrecover-caller-census
   who: "skylenet:T-01a2a021-e907-7568-ab1b-066251840959"
@@ -203,3 +233,4 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-23: confirmed for task #4706 from the code, and the real withdrawal run again with another stored signer. Whose money is held (users) and what withdraw pays (ETH) are now established.
 - 2026-12-28: re-rated from INFORMATIONAL to CRITICAL and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
 - 2026-12-29: the notes' impact follows the header; the USDC held is now read (#6034).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

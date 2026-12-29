@@ -217,6 +217,36 @@ checks:
   for:
   - name
   - notes
+- id: not-a-proxy
+  storage: "0x53af943a880b93eb53c8e39def519ae4dcaab0ef"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [justification, notes]
+- id: no-upgrade-to
+  selector: "0x53af943a880b93eb53c8e39def519ae4dcaab0ef"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0x53af943a880b93eb53c8e39def519ae4dcaab0ef"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-owner
+  selector: "0x53af943a880b93eb53c8e39def519ae4dcaab0ef"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0x53af943a880b93eb53c8e39def519ae4dcaab0ef"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -276,3 +306,4 @@ MultiSig.verifySignatures (line 93) requires quorum*65 bytes (line 94), recovers
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, which their owners can switch (#6053).
 - 2026-12-28: names who can switch the example application.
 - 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

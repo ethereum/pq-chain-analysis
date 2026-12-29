@@ -162,6 +162,11 @@ checks:
   reverts: true
   says: "the same call from another account is refused"
   for: [justification, action, notes]
+- id: actor-live
+  nonce: "0xd937666c647b2723a5b000e9ee1d461ff3dbee70"
+  min: 14
+  says: "that account is live: it has sent transactions"
+  for: [justification, action, notes]
 ---
 
 ## What happens
@@ -193,3 +198,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 - 2026-12-20: #4017 (second reader): confirmed; quorum wording corrected, and impact liveness, since providers withdraw directly.
 - 2026-12-28: INFORMATIONAL to HIGH: transfers on their way need the guardians' signatures, and only an upgrade frees them (the census's rule on #6055, #6070).
 - 2026-12-29: the owner and its upgrade are now read (#6034).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

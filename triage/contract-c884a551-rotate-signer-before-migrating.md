@@ -396,6 +396,24 @@ checks:
   for:
   - what
   - notes
+- id: no-upgrade-to
+  selector: "0xc884a55146d8aac61982bab13bb505dbc7b8d3cc"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [justification, notes]
+- id: no-owner
+  selector: "0xc884a55146d8aac61982bab13bb505dbc7b8d3cc"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0xc884a55146d8aac61982bab13bb505dbc7b8d3cc"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -438,3 +456,4 @@ Under EIP-8151 a signer with real code recovers to nothing, so two such signers 
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3673: moved to fixed/: anyone may send the payout and the signer-set update, so the signers send them and vouch for each other.
 - 2026-12-29: back from fixed/ (the census on #6053): only its own signers' signatures replace a signer. INFORMATIONAL to CRITICAL; the old confirmations are removed.
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

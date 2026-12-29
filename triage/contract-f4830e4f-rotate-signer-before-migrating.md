@@ -146,6 +146,35 @@ checks:
   is: empty
   says: "the bridge's owner is a plain account without code"
   for: [justification, action, notes]
+- id: not-a-proxy
+  storage: "0xf4830e4f739c8eb04efdbf346bae5c82163da83f"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [justification, notes]
+- id: no-upgrade-to
+  selector: "0xf4830e4f739c8eb04efdbf346bae5c82163da83f"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0xf4830e4f739c8eb04efdbf346bae5c82163da83f"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0xf4830e4f739c8eb04efdbf346bae5c82163da83f"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
+- id: actor-live
+  nonce: "0x01a494079dcb715f622340301463ce50cd69a4d0"
+  min: 1670
+  says: "that account is live: it has sent transactions"
+  for: [justification, action, notes]
 ---
 
 ## What happens
@@ -182,3 +211,4 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-21: #4222 (third reader): confirmed; withdrawGasTokens is owner-only and pays the owner, so whose operator and impact liveness.
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
 - 2026-12-29: the notes' impact follows the header; the owner's account is now read, and a line on the bridge's use no check showed is dropped (#6034).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

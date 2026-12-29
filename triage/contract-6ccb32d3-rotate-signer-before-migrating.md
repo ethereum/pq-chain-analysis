@@ -157,6 +157,11 @@ checks:
   reverts: true
   says: "the same call from another account is refused"
   for: [justification, action, notes]
+- id: actor-live
+  nonce: "0xb741a35956aa2365c767734a5ad6b8b60a41f8dd"
+  min: 185
+  says: "that account is live: it has sent transactions"
+  for: [justification, action, notes]
 ---
 
 ## What happens
@@ -193,3 +198,4 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-21: #4222 (third reader): confirmed; recoverTokens sweeps tokens to the proxy admin's owner without a message, so impact liveness.
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
 - 2026-12-29: the notes' impact follows the header; the owner and its upgrade are now read (#6034).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
