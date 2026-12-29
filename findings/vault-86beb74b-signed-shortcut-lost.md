@@ -2,7 +2,7 @@
 id: vault-86beb74b-signed-shortcut-lost
 format: 2
 title: "Vault users with real code lose signed approvals of contracts"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Only the user's own move to real code stops its signed approvals; it still moves its funds by a direct call."
 category: migration-notice
