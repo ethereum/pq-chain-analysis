@@ -2,7 +2,7 @@
 id: mergedadapterwithroundspufethethv1-76a495b0-signer-upgrade-only
 format: 2
 title: RedStone pufETH/ETH and ETH+/ETH feeds refuse oracle keys moved to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, readers of the feed lose the fresh price and can''t make it vouch.'
 category: migration-notice
@@ -359,6 +359,12 @@ reviews:
     The redone card names RedStone''s pufETH/ETH and ETH+/ETH feeds (same five keys fixed in code, threshold 2,
     the same ProxyAdmin owned by a 2-of-3 Safe) and says pufETH/USD feeds read the pufETH/ETH one; the third proxy
     0x1bb8…144b has never updated. A fresh refuter agrees; sheet read by Claude. INFORMATIONAL.'
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: PrimaryProd lines 15-22 hard-code five signers, threshold 2; zero recovery reverts; only ProxyAdmin 0x8223, owned by a 2-of-3 Safe, can upgrade; updates are permissionless after 40 s"
+  claims: "88db2e5889dfd10fb8a84066d7c50a5999a4a8d1be1dc19cb1d310089471d7b5"
 related: []
 ---
 

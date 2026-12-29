@@ -2,7 +2,7 @@
 id: mintenginev1-18a6c23c-rotate-signer-before-migrating
 format: 2
 title: "Mint passes stop for good if the signer takes real code before it is replaced"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Only the current signer can sign in a new one; pass holders would be refused, but the owner can still mint to them."
 category: migration-notice
@@ -158,6 +158,32 @@ checks:
   for:
   - justification
   - notes
+- id: not-paused
+  call: "0x18a6c23c88a6fd575410ae971960d3dcd77fdbb6"
+  fn: "isSalePaused()(bool)"
+  is: false
+  says: "the sale is not paused at the block, the other guard mintPassMint reads"
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x18a6c23c88a6fd575410ae971960d3dcd77fdbb6"]
+  is: 0
+  says: "the contract holds no ETH at the block"
+  for:
+  - what
+- id: withdraw-owner
+  source: "0x18a6c23c88a6fd575410ae971960d3dcd77fdbb6"
+  file: "contracts/MintEngine_Base.sol"
+  line: 209
+  has: "function withdraw() external onlyOwner {"
+  says: "the owner takes out any sale proceeds with no signature"
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -165,7 +191,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MintEngineContract.sol:94 checks slot 14's signer and setMintEngineSigner (108-111) needs that signer's own signature, as the owner's refused and overridden runs show; passes on, sale not paused"
+  claims: "537f09fbef0d0021872d9899b42c6817f185172ca5fafcb52146021b689a8513"
 related: []
 ---
 
@@ -197,3 +229,4 @@ verifySigner (contracts/MintEngineContract.sol, line 93) recovers a signer (94) 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: #6046: the setter needs the replaced signer's own signature, so no direct call replaces it. Moved from fixed/ to triage/ as unfixed third-party; the action corrected.
+- 2026-12-29: confirmed; the sale pause, the ETH held and the owner's withdrawal read (#6335).

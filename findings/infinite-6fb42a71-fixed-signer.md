@@ -2,7 +2,7 @@
 id: infinite-6fb42a71-fixed-signer
 format: 2
 title: 'Infinite: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, holders lose the signed burn and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -114,7 +114,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Infinite.sol:52 checks the slot-9 signer set only in the constructor (line 27); the override run burns with a test key and the real slot refuses it; no setter exists"
+  claims: "e905efa0c39c93ebd30dcf67ada601271c56da6788aef5659f75716a63c24f7d"
 related: []
 ---
 

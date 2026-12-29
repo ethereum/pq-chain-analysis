@@ -2,7 +2,7 @@
 id: contract-d163cc01-fixed-signer
 format: 2
 title: Signed functions stop if the fixed signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A token holder can't make the owner-signer vouch if its account takes real code, and nothing replaces the key.
 category: migration-notice
@@ -185,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The code compares the recovered address with the constant 0x923a\u2026ba30, used only once, after its single all-gas STATICCALL; the signer has no code at the block and is owner()."
   claims: "e13ea24417ed0a31000fba2f806c3250b116b419215870517fc1aecd6ba2b423"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bytecode compares the recovery with the PUSH32 constant 0x923a..ba30, also owner(); all six selectors reach that check from an unrelated sender for minted token 0"
+  claims: "6f55f6cf1e553d6864539a9e960d56a789501aff8a63cd4b34b1b65929befed4"
 related: []
 ---
 

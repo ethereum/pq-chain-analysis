@@ -2,7 +2,7 @@
 id: omredpackets-a5cff7b2-fixed-signer
 format: 2
 title: 'OMRedPackets'' claim key can never be rotated: no upgrade role was granted'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose their share and can''t make it vouch; nobody can replace it.'
 category: migration-notice
@@ -184,6 +184,12 @@ reviews:
   note: 'moved: OMRedPackets (UUPS proxy whose initializer was disabled, so nobody holds the admin or upgrader role):
     packet claims need the fixed signer''s signature; the packet''s sender can reclaim its balance with retrieveFund
     without a signature. Moved to fixed-signer, PQ-17, INFORMATIONAL, liveness. Refuter agreed with no objection.'
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: RedPackets.sol:209 fixes the signer; slot 0 = 0xff shows initialize() never ran so no role holder can upgrade; retrieveFund from packet 2's sender succeeds"
+  claims: "575e2a3e273c2343b5faf4b4ec73935d2c802e45ceffbc851de9a3b799819892"
 related: []
 ---
 

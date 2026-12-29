@@ -2,7 +2,7 @@
 id: yodlrouter-33a57dbf-fixed-signer
 format: 2
 title: 'YodlRouter: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, payers lose a payment at an outside rate and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -122,7 +122,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: AbstractYodlRouter.sol:18 makes RATE_VERIFIER a constant checked at line 253 with no 1271 path; a wrongly signed rate reaches the signature test and reverts there"
+  claims: "8ddcd0bb7315407dce6911ed59eec5bc19d8fee231830b15e8dc7c09572bd1cc"
 related: []
 ---
 

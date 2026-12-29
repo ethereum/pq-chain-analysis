@@ -2,7 +2,7 @@
 id: contract-e88fc588-fixed-signer
 format: 2
 title: Quotes stop settling if the fixed quote signer moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the quote signer takes real code, takers lose the quote and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -92,6 +92,23 @@ checks:
   is: 0
   says: "the contract holds no USDC"
   for: [notes]
+- id: signer-nonce
+  nonce: "0xd1a8eac394f34d54a5f368ab6d78cbf0ec893f5b"
+  is: 0
+  says: "the quote signer has sent no transaction at the block"
+  for: [notes]
+- id: owner
+  call: "0xe88fc588ea54cc568d263b2fb6934a20138346f3"
+  fn: "owner()(address)"
+  is: "0x0ba6fdcd222c85bc45bbb0443f6c82780a47b9dc"
+  says: "the owner is 0x0ba6...b9dc"
+  for: [notes]
+- id: owner-safe
+  call: "0x0ba6fdcd222c85bc45bbb0443f6c82780a47b9dc"
+  fn: "VERSION()(string)"
+  is: "1.5.0"
+  says: "the owner answers as a Safe, version 1.5.0"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -122,6 +139,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the quote signer is the code constant 0xd1a8\u20263f5b compared at 0x13ef after ecrecover; it is the only key constant (the other is the owner Safe), and the signer has no code"
   claims: "ac31f778341f277391e7962010088aa98ecc3f9d8f2dee90d896e7a0a62cb50e"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bytecode EQ-compares the ecrecover result with the PUSH32 constant 0xd1a8..3f5b that 0xf413bdb3 returns; not paused; a settled quote's trace shows the taker sending it"
+  claims: "02f86c4e40fbe6f3486c736ad980541a315e7f49e768a9830950790ce9eddd3c"
 related: []
 ---
 
@@ -154,3 +177,4 @@ Unverified code, read from the disassembly. The quote path hashes the quote, app
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: the open questions are answered from a settled quote (#6055).
+- 2026-12-29: confirmed; the signer's nonce and the owner Safe read at the block (#6335).

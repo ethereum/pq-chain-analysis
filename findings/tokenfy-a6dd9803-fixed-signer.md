@@ -2,7 +2,7 @@
 id: tokenfy-a6dd9803-fixed-signer
 format: 2
 title: 'Tokenfy: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -149,6 +149,28 @@ checks:
   - what
   - justification
   - notes
+- id: cap-guard
+  source: "0xa6dd98031551c23bb4a2fbe2c4d524e8f737c6f7"
+  file: "Tokenfy.sol"
+  line: 86
+  has: "require(total <= MAX_SUPPLY, \"Tokenfy: > max supply\");"
+  says: "claim stops once the supply would pass MAX_SUPPLY"
+  for:
+  - notes
+- id: cap-room
+  call: "0xa6dd98031551c23bb4a2fbe2c4d524e8f737c6f7"
+  fn: totalSupply()(uint256)
+  is: "991757762824924472892319364"
+  says: "the supply is about 8.2 million tokens below the 1 billion MAX_SUPPLY at the block, so the cap leaves room for claims"
+  for:
+  - notes
+- id: treasury-done
+  call: "0xa6dd98031551c23bb4a2fbe2c4d524e8f737c6f7"
+  fn: treasuryMint()(bool)
+  is: true
+  says: "the unclaimed airdrop was already minted to the treasury, which needs claimLive off; setClaimLive does not read treasuryMint"
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -163,6 +185,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claim needs claimLive (false); owner's setClaimLive reopens; signerAddress set only in constructor (line 73); signer has no code; no 1271"
   claims: "f5a36f663633664440e1420c8a1df14577a86e3b9cc925692b06dba676762843"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Tokenfy.sol:113 checks the deploy-time signerAddress with no other write or 1271 path; claimLive off but owner (EOA, nonce 37) can reopen, cap has room"
+  claims: "273ea700e3d0d626807c568baa84333865a1730f000df1dc76bcc134d6141f72"
 related: []
 ---
 
@@ -186,7 +214,7 @@ signerValid (Tokenfy.sol, line 104) recovers a signer on line 113 and tests it o
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- The signature path is dormant: claimLive is off at the block and claim (line 81) requires it. The owner, an account without code that has sent transactions, can turn it on with setClaimLive (line 119); the path is not closed for good.
+- The signature path is dormant: claimLive is off at the block and claim (line 81) requires it. The owner, an account without code that has sent transactions, can turn it on with setClaimLive (line 119); the path is not closed for good. The supply cap (line 86) still leaves about 8.2 million tokens of room at the block, and transferToTreasury has already run (treasuryMint is true), which does not stop setClaimLive.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 
 ### History
@@ -195,3 +223,4 @@ signerValid (Tokenfy.sol, line 104) recovers a signer on line 113 and tests it o
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading states claimLive off at the block and how it reopens; migration notice and rating stand.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-29: confirmed; the supply cap's room and the treasury mint read at the block (#6335).

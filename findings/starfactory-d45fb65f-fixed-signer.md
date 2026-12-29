@@ -2,7 +2,7 @@
 id: starfactory-d45fb65f-fixed-signer
 format: 2
 title: 'StarFactory: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -129,7 +129,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: StarFactory.sol:50 sets relaySigner only in the constructor and line 90 requires it; claim has no window or pause and a wrong signature on an unclaimed repo reverts BadSignature"
+  claims: "7c48034d261fae79722ea777f785c8d3ac18a532bba8d9e289cec6feed75e3f7"
 related: []
 ---
 
