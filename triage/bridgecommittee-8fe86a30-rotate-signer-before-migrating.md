@@ -2,7 +2,7 @@
 id: bridgecommittee-8fe86a30-rotate-signer-before-migrating
 format: 2
 title: 'Bridge releases can stop for good if committee members take real code'
-status: confirmed
+status: candidate
 severity: HIGH
 justification: 'Whoever bridges can''t make a member vouch; if the large member moves, no upgrade or new set can pass.'
 category: migration-notice
@@ -462,12 +462,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The proxy's code recovers each signature through ecrecover and counts member stake against a threshold that depends on the message type (2 for a transfer, 450 for a one-byte emergency op, 5,001 for types 1, 3, 4, 5, 7 and 8). The four members hold 5,001, 1, 1 and 1, so without the largest signer upgrades and committee updates fall short while transfers still pass. PQ-17 and INFORMATIONAL fit a notice; the card is a candidate from unverified code."
   claims: "d113a9f455d66e6284b156461c4b1273f6bad8f41cd173e536b4ed59252414e1"
-- who: "skylenet:T-01a2bf16-6628-7608-8329-4e03ceb26090, DeepSeek"
-  date: 2026-12-29
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, cmd:python3 /home/user/workspace/.amp/in/orb-backup/reader.py {prompt} {folder}: Claims match checks: stakes 5,001/1/1/1, type thresholds, update/upgrade paths, 33.24 USDT vault, largest member plain account."
-  claims: "ff82e506c40370b4cff342a479f3ba69417a9e3eca9c7c631250ae420e405473"
 related: []
 ---
 
@@ -505,3 +499,4 @@ The proxy 0x8fe86a30 runs the committee code at 0x03f02cc2. committee() reads sl
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: the open questions were answered or stated as not established, so the card can be confirmed (#6034).
+- 2026-12-29: census ruling #6034; triage.
