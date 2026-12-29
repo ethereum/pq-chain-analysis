@@ -3,8 +3,8 @@ id: breviseigen-9fc952bd-operator-bls-bn254
 format: 2
 title: "Brevis service manager trusts BN254 operator signatures quantum can forge"
 status: candidate
-severity: MEDIUM
-justification: "Forged operator keys mark any request verified, and anyone may submit; a proxy upgrade can fix it."
+severity: LOW
+justification: "Forged keys mark any request verified, but no contract was found that still reads it: nothing can be taken here."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -123,6 +123,10 @@ checks:
   for:
   - what
   - notes
+- id: search
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/6c10cab2ea7b26dbf1ed227b0ca2cdb783940790/triage-questions/README.md
+  says: "every contract that ever called this manager, with the function and the last block"
+  for: [justification, what, notes]
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-11
@@ -134,7 +138,7 @@ related: []
 
 ## What happens
 
-This Brevis service manager marks a request verified after checking its operators' aggregate BLS signature on BN254. Their BLS public keys are on chain, so a quantum attacker could mark any request verified. Brevis's request contract stopped reading it at block 21,735,336.
+This Brevis service manager marks a request verified after checking its operators' aggregate BLS signature on BN254. Their BLS public keys are on chain, so a quantum attacker could mark any request verified. Brevis's request contract, the only reader found, stopped using it at block 21,735,336.
 
 ## Evidence
 
@@ -149,10 +153,10 @@ verifyRequest (src/BrevisEigen.sol line 37) checks the aggregate signature with 
 
 ### Checks
 
+- Rating: LOW, a feature through which nothing can be taken. Every call since block 19,000,000 was read (check `search`): only the request contract 0x63a825ad ever read a verified request, and since block 21,735,337 it names another manager (`reader-after`).
 - Upgrade path: the proxy admin 0x7808a8c1 is owned by 0x0e4b4517, a plain key, at the block.
 - Path state: Idle: the latest use XATU's traces show is at block 20,586,965; no pause flag was read.
 - Owner: an account 0x0e4b4517; the implementation sits behind a proxy whose admin (header) can upgrade it.
-- What reads these records on Ethereum was not traced; the rating rests on this contract alone.
 - eth_getCode at block 26,590,000: 2,151 bytes
 - EIP-1967 implementation slot at block 26,590,000: 0xae7ebccb6c209ee392485866dcc0888d6d0b2699
 - EIP-1967 admin slot at block 26,590,000: 0x7808a8c116aa1a3c18291159018c708dee1c56fa
@@ -160,12 +164,9 @@ verifyRequest (src/BrevisEigen.sol line 37) checks the aggregate signature with 
 - Sourcify/Blockscout for 0xae7ebccb6c209ee392485866dcc0888d6d0b2699: verified, name BrevisEigen
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 
-### Questions
-
-- Does any other contract call this manager's mustVerified? Brevis's request contract 0x63a825ad read it until block 21,735,336 and reads 0x0328635b from the next block (reader-before, reader-after); its last verifyRequest is at block 20,586,965. To settle it, read XATU's traces for calls to 0x9fc952bd with the mustVerified selector from a contract, any block. With no reader it is LOW; with one, MEDIUM like 0x0328635b.
-
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-11: second reading on #1639: stays a candidate: same code as 0x0328635b, but the reader that makes it matter is not this address; proxy admin owner read.
 - 2026-12-11: #1732: third reading: the request contract's switch away from this manager found at block 21,735,337 (bisected on the node); the reader question now names what to read.
+- 2026-12-29: MEDIUM to LOW: every call to this manager was read, and only Brevis's request contract ever asked it, last in block 20,586,965; nothing can be taken through it (#6034).

@@ -1,10 +1,10 @@
 ---
 id: timeout-1a4076c2-fixed-signer
 format: 2
-title: Time Out Origin's fixed coupon signer must not take real code
+title: "Holders' royalty share stays locked if Time Out Origin's fixed key takes code"
 status: candidate
-severity: INFORMATIONAL
-justification: 'If the key takes real code, buyers lose the coupon mint or claim and can''t make it vouch; nothing replaces it.'
+severity: CRITICAL
+justification: "Holders' share of royalties would be locked for good: a claim needs the fixed key, and nothing replaces it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -20,15 +20,29 @@ contract:
   admin: '0x99a7130dc775db71e5252de59f0f156df1b96d89'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Keep the signer's account free of real code, or deploy a new contract with a replaceable signer before opening
-  sales.
+action: "Deploy a contract with a replaceable signer before opening sales, and keep this signer's account free of real code."
 evidence_level: source
 checks:
+- id: set-aside
+  source: "0x1a4076c26842501da0d6d879dd7a78810f8da727"
+  file: "contracts/Timeout.sol"
+  line: 139
+  has: 'claimFunds += value * 25 / 100;'
+  says: "receive() sets a quarter of an incoming payment aside for holders"
+  for: [what, justification, notes, whose]
+- id: claim-pays
+  source: "0x1a4076c26842501da0d6d879dd7a78810f8da727"
+  file: "contracts/Timeout.sol"
+  lines: [710, 711]
+  has: 'uint256 totalClaim = claimFunds / portionForClaim * portion;'
+  says: "claim pays a holder from that money, after the coupon check on line 704"
+  for: [what, justification, notes]
 - id: recover
   source: '0x1a4076c26842501da0d6d879dd7a78810f8da727'
   file: contracts/lib/FunctionLib.sol
@@ -186,18 +200,12 @@ reviews:
     INFORMATIONAL, PQ-17 (was LOW, rotate-signer-before-migrating). The signer and owner are one account with no
     code (218 transactions); the sale is in phase 0 with no token minted, so the path is dormant and the owner can
     open it with setPhase. No ERC-1271 path; holds 0 ETH. Refuter agreed, including on the move; no corrections.'
-- who: "reader-125"
-  date: 2026-12-15
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Mint and claim coupons are bare ecrecover compared with WhiteListSigner (FunctionLib.sol 25, 83, 114), set only at Timeout.sol:67; no 1271; phase 0, supply 0, owner live"
-  claims: "c946b2482eeea33593995c6f8472386d383cd6a73c7b563c595c52bd167a81c2"
 related: []
 ---
 
 ## What happens
 
-Time Out Origin checks mint and claim coupons against one ECDSA signer fixed at deployment. Its sale has not started and no token exists; the owner can open the signed phases. If the signer's account takes real code, coupons fail. Buyers cannot make it vouch; an EIP-7702 delegation keeps working.
+This NFT contract sets 25% of incoming royalties aside for holders, who claim them only with a coupon of one ECDSA key fixed at deployment. If that key's account takes real code, every claim fails, and nothing replaces the key. The owner can take the money, but holders can't make it pay them.
 
 ## Evidence
 
@@ -208,7 +216,7 @@ Time Out Origin checks mint and claim coupons against one ECDSA signer fixed at 
 
 ### Mechanism
 
-privatesalesmint (Timeout.sol 283-310) and whitelistsalesmint (319-338) call FunctionLib.verifyCoupon with WhiteListSigner; claim (693-715) calls verifyCouponForClaim. Both hash the coupon fields and call _isVerifiedCoupon (FunctionLib.sol 109-116), a bare ecrecover, and revert InvalidCoupon unless the result equals WhiteListSigner (lines 25 and 83). WhiteListSigner is a private storage variable initialised on Timeout.sol line 67 (slot 16 holds 0x99a7...6d89 at the block); no function in the sources writes it again, and the contract is not a proxy. Under EIP-8151 ecrecover returns nothing for an account with real code, so every coupon fails; a delegated account still recovers. At the block phase() is 0 (Phase01) and totalSupply() is 0: premint was never called and no signed phase has run. setPhase (180-186) is onlyOwner and the owner is a live EOA (nonce 218), so the signed phases can be opened. Amended text: buyers need the key's signature and lose the coupon mint or claim when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+privatesalesmint (Timeout.sol 283-310) and whitelistsalesmint (319-338) call FunctionLib.verifyCoupon with WhiteListSigner; claim (693-715) calls verifyCouponForClaim. Both hash the coupon fields and call _isVerifiedCoupon (FunctionLib.sol 109-116), a bare ecrecover, and revert InvalidCoupon unless the result equals WhiteListSigner (lines 25 and 83). WhiteListSigner is a private storage variable initialised on Timeout.sol line 67 (slot 16 holds 0x99a7...6d89 at the block); no function in the sources writes it again, and the contract is not a proxy. Under EIP-8151 ecrecover returns nothing for an account with real code, so every coupon fails; a delegated account still recovers. At the block phase() is 0 (Phase01) and totalSupply() is 0: premint was never called and no signed phase has run. setPhase (180-186) is onlyOwner and the owner is a live EOA (nonce 218), so the signed phases can be opened. Amended text: buyers need the key's signature and lose the coupon mint or claim when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). receive() adds 25% of each payment to claimFunds, and claim is the holders' only way to it. An owner's own choice to pay is no way out for users (the census on #6055). No update path: CRITICAL.
 
 ### Checks
 
@@ -216,10 +224,11 @@ privatesalesmint (Timeout.sol 283-310) and whitelistsalesmint (319-338) call Fun
 - Ruled out: an ERC-1271 path: neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the runtime code.
 - Ruled out: path closed for good: the sale is dormant (Phase01, no supply) but the owner, a live EOA, can call setPhase.
 - Ruled out: a replaceable signer: no setter writes WhiteListSigner; only the constructor-time initialiser on line 67 sets it.
-- Ruled out: funds stuck behind the signature: claimFunds and gameFunds are 0 and the owner can withdraw both without a signature (withdrawClaimFunds, withdrawGameFunds, lines 151-168).
+- Ruled out: the owner's withdrawClaimFunds (lines 151-168) as holders' way out: it pays the owner's choice. claimFunds is 0 at the block; no token is minted yet.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: INFORMATIONAL to CRITICAL: royalties set aside for holders leave only on the fixed key's coupon (the census on #6088).

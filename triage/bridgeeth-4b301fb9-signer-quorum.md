@@ -40,6 +40,7 @@ checks:
   has: (address signer, ) = ECDSAUpgradeable.tryRecover(
   says: signaturesValid recovers a signer with ECDSA
   for:
+  - action
   - what
   - evidence-1
   - justification
@@ -77,6 +78,7 @@ checks:
   has: function unPause() external onlyAdmin {
   says: The owner can unpause it with unPause
   for:
+  - action
   - what
   - notes
 - id: admin

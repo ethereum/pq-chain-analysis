@@ -123,6 +123,10 @@ checks:
   says: 'a signer recovered 137 times in the traced window has no code: an ECDSA key controls it'
   for:
   - notes
+- id: search
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/6c10cab2ea7b26dbf1ed227b0ca2cdb783940790/triage-questions/README.md
+  says: "who reads the headers stored here, and what those contracts do on a message"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -177,18 +181,16 @@ Unverified; read from the disassembly. Selector 0x2a940fa0 takes an RLP header a
 
 ### Checks
 
+- Who reads the headers: one contract, 0xc62826cc, for the message endpoint 0xcd0729ab and its application 0x6834000d (check `search`). None of the contracts seen behind them pays anyone out on a message, so nobody was found who loses money when no header is stored: INFORMATIONAL stays.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for signers with code: the only STATICCALL is the ecrecover at 0x189c and selector 0x1626ba7e is absent.
 - Ruled out: an owner or admin that could replace the set: no owner() selector, no CALLER or ORIGIN opcode, and slot 2 is written only at 0x46c, inside the signed-header path.
 - Ruled out: a proxy or upgrade: the tool reads no proxy and upgradeable no.
 - Ruled out: a separate rated issue: the replays of 0xf7833708... and 0x395789a0... fail under EIP-8151 alone with OutOfGas at the sender's gas limit (310,230 and 309,230 used), while the recovery forwards all gas. That is a sender-gas-limit issue of the relayer, not this notice; the reader may file it as its own finding.
 
-### Questions
-
-- Which contracts read the headers stored here, and what do they release on them? If the signers migrate first, no new header is stored, and nobody else can change the set.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: re-read for #6132: the signer set changes only by a header the current signers sign, and nothing upgrades the code. Moved from `fixed/` to `triage/`.
+- 2026-12-29: the question is answered: one contract reads the headers, and nothing behind it was found that pays out on them (#6034).
