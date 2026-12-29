@@ -1,26 +1,26 @@
 ---
-id: contract-ef435b99-rfq-signer
+id: contract-4777a6b3-rfq-signer
 format: 2
-title: "Native's busiest quote pool pays vault money on signatures that can be forged"
-status: candidate
+title: "Native's current swap router trusts a quote signer an attacker could forge"
+status: confirmed
 severity: MEDIUM
-justification: "Two forged keys empty the vault; the fix is a new pool that the vault's owner connects."
+justification: "Two forged keys empty the vault behind it; the fix is a new router and pool that the vault's owner connects."
 category: quantum-exposure
 pattern: PQ-4
 study:
 as_of: 2026-12-29
 block: 26732540
 contract:
-  address: "0xef435b99c2108d0309211d0cc05b70d202c0b5df"
+  address: "0x4777a6b3a9a889abfd4c7666bdd2a7ab633293be"
   name:
   project: native
   label:
   code: bytecode
-  code_url: https://etherscan.io/address/0xef435b99c2108d0309211d0cc05b70d202c0b5df#code
+  code_url: https://etherscan.io/address/0x4777a6b3a9a889abfd4c7666bdd2a7ab633293be#code
   proxy_of:
   copies: 1
   family:
-  upgradeable: "no"
+  upgradeable:
   admin: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
 value:
   usd: 4282615
@@ -30,32 +30,38 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Deploy a pool that checks a post-quantum signature, and move the vault's credit pool to it."
+action: "Deploy a router and pool that check a post-quantum signature, and move the vault's credit pool to them."
 evidence_level: executed
 checks:
 - id: domain
-  call: "0xef435b99c2108d0309211d0cc05b70d202c0b5df"
+  call: "0x4777a6b3a9a889abfd4c7666bdd2a7ab633293be"
   fn: eip712Domain()(bytes1,string,string,uint256,address,bytes32,uint256[])
-  is: ["0x0f", "Native RFQ Pool", "1", 1, "0xef435b99c2108d0309211d0cc05b70d202c0b5df", "0x0000000000000000000000000000000000000000000000000000000000000000", []]
+  is: ["0x0f", "Native Router", "1", 1, "0x4777a6b3a9a889abfd4c7666bdd2a7ab633293be", "0x0000000000000000000000000000000000000000000000000000000000000000", []]
   says: "the contract signs under this name"
   for: [project, what]
 - id: erc1271
-  selector: "0xef435b99c2108d0309211d0cc05b70d202c0b5df"
+  selector: "0x4777a6b3a9a889abfd4c7666bdd2a7ab633293be"
   fn: isValidSignature(bytes32,bytes)
   absent: true
   says: "the code asks no contract for a signature, so only recovery counts"
   for: [evidence-1]
 - id: setter
-  selector: "0xef435b99c2108d0309211d0cc05b70d202c0b5df"
+  selector: "0x4777a6b3a9a889abfd4c7666bdd2a7ab633293be"
   fn: setSigner(address,bool)
   says: "the owner can list or remove a signer"
   for: [evidence-3, justification]
 - id: owner
-  call: "0xef435b99c2108d0309211d0cc05b70d202c0b5df"
+  call: "0x4777a6b3a9a889abfd4c7666bdd2a7ab633293be"
   fn: owner()(address)
   is: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
   says: "the owner, a Safe"
   for: [evidence-3, notes, admin]
+- id: paused
+  call: "0x4777a6b3a9a889abfd4c7666bdd2a7ab633293be"
+  fn: paused()(bool)
+  is: false
+  says: "the router is open"
+  for: [what]
 - id: vault-usdc
   call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   fn: balanceOf(address)(uint256)
@@ -232,45 +238,45 @@ checks:
   says: "the Safe has carried out 214 transactions, so it is live"
   for: [action, justification, notes]
 - id: not-a-proxy
-  storage: "0xef435b99c2108d0309211d0cc05b70d202c0b5df"
+  storage: "0x4777a6b3a9a889abfd4c7666bdd2a7ab633293be"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
   is: 0
   says: "no implementation is stored: it is not an EIP-1967 proxy"
   for: [notes]
 - id: no-upgrade-to
-  selector: "0xef435b99c2108d0309211d0cc05b70d202c0b5df"
+  selector: "0x4777a6b3a9a889abfd4c7666bdd2a7ab633293be"
   fn: "upgradeTo(address)"
   absent: true
   says: "it has no upgradeTo function"
   for: [notes]
 - id: no-upgrade-call
-  selector: "0xef435b99c2108d0309211d0cc05b70d202c0b5df"
+  selector: "0x4777a6b3a9a889abfd4c7666bdd2a7ab633293be"
   fn: "upgradeToAndCall(address,bytes)"
   absent: true
   says: "it has no upgradeToAndCall function"
-  for: [notes]
-- id: no-delegatecall
-  bytecode: "0xef435b99c2108d0309211d0cc05b70d202c0b5df"
-  has: "5af4"
-  absent: true
-  says: "it never hands a call over to other code (no GAS, DELEGATECALL in it)"
   for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
-related: [contract-ef435b99-rotate-signer-before-migrating, contract-4777a6b3-rfq-signer]
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks pass: two forged keys take the vault's whole USDC in one swap; one live 3-of-5 Safe runs router, pool and vault, so the fix is a new deployment it connects: MEDIUM."
+  claims: "fd41f9b4fb5c32865b4fd45d35ecadab0726614a1c7901337d59d41a6803ec33"
+related: [contract-4777a6b3-rotate-signer-before-migrating, contract-ef435b99-rfq-signer]
 ---
 
 ## What happens
 
-This pool pays traders from Native's credit vault when a listed market-maker key signs the quote with ECDSA. A quantum attacker who recovers that key and the router's signer key writes its own quote and takes the vault's tokens.
+This router settles swaps on quotes that its listed signer approves with ECDSA. The pool behind it pays from Native's credit vault. A quantum attacker who recovers the router's signer key and the pool's market-maker key writes its own quote and takes the vault's tokens.
 
 ## Evidence
 
-- The pool's [bytecode](https://etherscan.io/address/0xef435b99c2108d0309211d0cc05b70d202c0b5df#code) accepts a quote only by its recovered signer; it never asks the signer's account.
+- The router's [bytecode](https://etherscan.io/address/0x4777a6b3a9a889abfd4c7666bdd2a7ab633293be#code) accepts a quote only by its recovered signer; it never asks the signer's account.
 - In a simulation, a swap of 1 wei signed by two test keys takes all 679,424 USDC of [the vault](https://etherscan.io/address/0xe3d41d19564922c9952f692c5dd0563030f5f2ef); with either key missing it fails.
 - Its owner, [a Safe](https://etherscan.io/address/0x83fc28e6962e41e38f7854308eff827e3f6b906b), can list another signer, but that signer signs with ECDSA too.
 
@@ -285,11 +291,11 @@ The signature check cannot be changed here: neither contract is a proxy, and the
 ### Checks
 
 - Whose money: liquidity providers deposit it and hold shares through wrapped tokens. An owner of Native's Safe holds 23.6% of the USDT ones, worth about 1.0 million USDT, and other accounts hold the rest: `mixed`. No reserve fee stood in the vault for the four tokens (reserveFees).
-- eth_getCode at block 26,732,540: 15,414 bytes
+- eth_getCode at block 26,732,540: 18,168 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() at block 26,732,540: 0x83fc28e6962e41e38f7854308eff827e3f6b906b
-- Sourcify and Etherscan for 0xef435b99c2108d0309211d0cc05b70d202c0b5df: not verified
+- Sourcify and Etherscan for 0x4777a6b3a9a889abfd4c7666bdd2a7ab633293be: not verified
 - value at block 26,732,540: 0.00 ETH + 0 priced tokens = $0
 - The value is the USDC, USDT, WETH and WBTC of the vault at the block, not what this contract holds. The vault, the router and the pool each have a card for the same money.
 - XATU traces of blocks 26,400,000 to 26,735,000 show about 48,000 trades through this router and pool.

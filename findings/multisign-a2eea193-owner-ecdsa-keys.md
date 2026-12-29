@@ -2,7 +2,7 @@
 id: multisign-a2eea193-owner-ecdsa-keys
 format: 2
 title: "A quantum attacker with two signer keys empties this Ripple wallet"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take its RLUSD; new signers would use ECDSA too, so Ripple must move the RLUSD."
 category: quantum-exposure
@@ -154,7 +154,19 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: no admin; only the signers' own 2-of-31 vote changes them, so Ripple must move the RLUSD; taken moves all of it, three controls revert with real errors; whose backed by burner checks."
+  claims: "c830e2acedf354eb424a6e483bb55049a9775f8a1b14f1e7c919538e682b6206"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds. The new checks back project ripple and whose=operator beyond authorship: Ripple's docs name the token, its repo says internal accounts are MultiSign, a Ripple MultiSign paid 6M in."
+  claims: "64e5107cc4222739839585b3e69f9518c804b6c0e05e674481ba53a75275d585"
 related: [multisign-a2eea193-rotate-signer-before-migrating]
 ---
 
