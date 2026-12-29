@@ -177,8 +177,6 @@ The vault is CIAN's sDAI pool by its own name(); its code is unverified, read as
 
 Rated HIGH: people who did nothing would have funds locked for good, and a live owner's upgrade prevents it.
 
-What forged prices take: with test keys as signers, ETH, wstETH or DAI prices from a twentieth to twenty times the real one moved a deposit's shares by less than one part in a hundred million. No entry for that.
-
 ### Checks
 
 - eth_getCode at block 26,726,400: 2,188 bytes
@@ -187,10 +185,11 @@ What forged prices take: with test keys as signers, ETH, wstETH or DAI prices fr
 - Routescan for 0x88508306e43fce43f7f2c1e7d73c88cf6a523f6c: verified, name TransparentUpgradeableProxy
 - Sourcify and Etherscan for 0x1b6be564b8d34285ad61914b2783f44f4bb0cb4c: not verified
 - value at block 26,726,400: 0.00 ETH + 0 priced tokens = $0
-- The strategy 0xf9dba61260527724d567abbab573e751bf26cc7c has the same five signers and its own entry in fixed/ (contract-f9dba612-signer-upgrade-only), from before the third-party rule.
-- The vault holds nothing itself; three holders had 227.6 shares at the block.
+- The strategy 0xf9dba61260527724d567abbab573e751bf26cc7c has the same five signers and its own entry (contract-f9dba612-signer-upgrade-only).
+- The vault holds nothing itself.
 
 ### History
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726400.
 - 2026-12-28: filed for #5973.
+- 2026-12-29: the strategy's entry is no longer in fixed/; a forged-price run and a count of shares no check showed are dropped (#6034).

@@ -73,6 +73,7 @@ checks:
   has: address private _signerAddress = 0x542eA56F66bbCe7A7704b96fB130f08C03306061;
   says: the signer address is set when the contract is deployed
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -202,3 +203,4 @@ bookSlot (LobstarsBot.sol 117-135) requires the caller to own the token (line 11
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: census reading: action filled in; the log question answered.
 - 2026-12-28: #6034: a check reads what it holds.
+- 2026-12-29: screened for a reader: the check on the fixed signer now backs the action (#209).

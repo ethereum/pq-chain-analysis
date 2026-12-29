@@ -78,7 +78,7 @@ checks:
 - id: signer-code
   code: '0x719dec089084c98d505695a2cdc82238024d0bad'
   is: empty
-  says: 'the address recovered in the latest signature check on record has no code: an ECDSA key controls it'
+  says: 'the signer has no code: an ECDSA key controls it'
   for:
   - action
   - evidence-3
@@ -134,6 +134,11 @@ checks:
   - what
   - justification
   - notes
+- id: signer-const
+  bytecode: "0x080632eeb199b94e835fff3348d6bf58d1c0b2ea"
+  has: "73719dec089084c98d505695a2cdc82238024d0bad"
+  says: "the code pushes the constant signer 0x719d...0bad"
+  for: [what, justification, notes, evidence-3]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -159,7 +164,7 @@ MetaMoose checks the signer's ECDSA signature for private mints, but the private
 
 - [privateMint](https://etherscan.io/address/0x080632eeb199b94e835fff3348d6bf58d1c0b2ea#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
 - The signer is written [at deployment](https://etherscan.io/address/0x080632eeb199b94e835fff3348d6bf58d1c0b2ea#code) and nothing rewrites it; the private sale is off, and the owner can turn it on with setPrivateSaleState.
-- The address recovered in its latest signature check on record is [0x719d…0bad](https://etherscan.io/address/0x719dec089084c98d505695a2cdc82238024d0bad), an account without code.
+- The signer kept in the code is [0x719d…0bad](https://etherscan.io/address/0x719dec089084c98d505695a2cdc82238024d0bad), an account without code.
 
 ## Reviewer notes
 
@@ -180,3 +185,4 @@ privateMint (contracts/MetaMoose.sol, line 289) recovers a signer on line 299 an
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-29: screened for a reader: a check ties the signer to the contract (#209).

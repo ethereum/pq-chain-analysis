@@ -318,6 +318,30 @@ checks:
   has: "numRequiredSignatures += Math.log2(validatorSetLen, Math.Rounding.Ceil);"
   says: "the sample grows with the size of the set"
   for: [what, justification, notes]
+- id: caller-1
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0x16dbee3682f7387cbf31c7057c323915146c8c32"]
+  at: 26730000
+  is: 0
+  says: "this contract, which once called the client, holds no ETH"
+  for: [what, notes]
+- id: caller-2
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0x31894e185be062a37a0b8e755c8005453bf167bf"]
+  at: 26730000
+  is: 0
+  says: "this contract, which once called the client, holds no ETH"
+  for: [what, notes]
+- id: caller-3
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0x36ff91f2090f9f5d26f07fafa3f7fc59c0af2c39"]
+  at: 26730000
+  is: 0
+  says: "this contract, which once called the client, holds no ETH"
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -366,7 +390,7 @@ related: []
 
 ## What happens
 
-It accepts Polkadot commitments signed with ECDSA by its stored validator set. If over a third take real code, updates start to fail; at half, almost none passes. A sender can't make a validator vouch. Snowbridge's gateway now names another client, and no other reader was found.
+It accepts Polkadot commitments signed with ECDSA by its stored validator set. If over a third take real code, updates start to fail; at half, almost none passes. A sender can't make a validator vouch. Snowbridge's gateway now names another client, and nothing else in use was found to rely on this.
 
 ## Evidence
 
@@ -382,18 +406,16 @@ submitInitial (src/BeefyClient.sol 250-301) proves proof.account into vset.root 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: A fixed gas amount: the code calls precompile 1 with GAS, so it fixes no gas.
 - Ruled out: An ERC-1271 path: selector 0x1626ba7e is absent; proofs are compared with a recovered address only.
 - Ruled out: A proxy, upgrade or owner: the tool reads no proxy or delegation and upgradeable no.
 - Ruled out: A live dependency of Snowbridge's gateway: BEEFY_CLIENT() is 0xbcbebc20, another client at block 33,923,005; this client's last write was block 23,582,549.
 
-- Readers: searched, none holds funds. Internal calls to this client since block 20,000,000 came from Snowbridge's gateway (4,376 transactions, the last at block 23,582,509, before it moved to another client) and from three contracts called four times between blocks 25,078,171 and 25,078,436, which hold no ETH. The gateway's address for its client is fixed in its code until the next upgrade.
+- Readers: searched, none holds funds. Internal calls to this client since block 20,000,000 came from Snowbridge's gateway (4,376 transactions, the last at block 23,582,509, before it moved to another client) and, in four calls between blocks 25,078,171 and 25,078,436, from three small contracts that one account had just created, each run once or twice and holding no ETH since (`caller-1` to `caller-3`). The gateway's address for its client is fixed in its code until the next upgrade.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-17: reviewed again and rewritten from checks that were re-run.
+- 2026-12-17: rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: says who reads the client, from a search of its callers (#6055).
-- 2026-12-29: past a third, updates only fail more often.
+- 2026-12-29: the three other callers were read: none is in use (batch 32, #6034).

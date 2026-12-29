@@ -120,6 +120,7 @@ execute and invalidateNonce build an EIP-712 digest and call _isOwnerSignature (
 
 ### Checks
 
+- Category: the card shows its pattern's category, as AGENTS.md sets it for every card, so the RSA key's size doesn't change it.
 - eth_getCode at block 26,598,000: 9,321 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
@@ -136,7 +137,4 @@ execute and invalidateNonce build an EIP-712 digest and call _isOwnerSignature (
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: for #1341 the modulus is 512 bytes (4,096 bits); the RSA-4096 category is the owners' question #1160, so the entry stays a candidate.
 - 2026-12-10: second reading for #1448; every fact checked, MEDIUM kept. The modulus is shown on chain in the account's own execute calldata. Stays a candidate on the owners' category question #1160.
-
-### Questions
-
-- Category: the key is RSA-4096. The card shows the pattern's category (quantum-exposure); whether an RSA-4096 key is quantum or classical exposure is the owners' question #1160, left open.
+- 2026-12-29: the category question is closed: a card's category is its pattern's (AGENTS.md) (#6034).

@@ -2,7 +2,7 @@
 id: dprbridge-0215cc1e-rotate-signer-before-migrating
 format: 2
 title: "Users' DPR stays locked if the bridge's submitter key takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Users' deposits would be locked for good: every payout needs the submitter's signature, and nobody can replace it."
 category: migration-notice
@@ -196,6 +196,12 @@ reviews:
   rating: INFORMATIONAL
   note: 're-rated: PQ-17 INFORMATIONAL: Confirmations stop counting once the submitter account takes real code;
     the setter is owner-only. (candidate); the refuter was agree, with no objections.'
+- who: "skylenet:T-01a2bfcb-33d5-7071-bccc-293bab2bfbad, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: source and checks settle submitter-only confirmWithdrawTransfer, unreachable contract-owner setters, CONFIRMED-only deposits and 1,083,224.18 DPR held."
+  claims: "2c362df1c64776f44f9ecaa5828dc97c3ee0f80d38239b0a355e31f7aa8757f3"
 related: []
 ---
 

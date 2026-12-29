@@ -230,6 +230,13 @@ checks:
   is: 0
   says: "the vault holds no ETH at the block"
   for: [what, notes]
+- id: usdc-limits
+  call: "0xa27e0cc6928c91e0e09a4f358cc4281f4129f225"
+  fn: "limits(address)(bool,uint256,uint256)"
+  args: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]
+  is: [true, 0, 0]
+  says: "USDC is listed, with both payout limits at zero"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -257,14 +264,12 @@ A proxy (EIP-1967) of 0x283890327b4c6080404b1174cbf8436bd446888c, unverified, re
 
 ### Checks
 
-- eth_getCode at block 26,720,000: 163 bytes
 - EIP-1967 implementation slot at block 26,720,000: 0x283890327b4c6080404b1174cbf8436bd446888c
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,720,000: no answer
-- Sourcify for 0xa27e0cc6928c91e0e09a4f358cc4281f4129f225: verified, name ERC1967Proxy
 - Sourcify and Etherscan for 0x283890327b4c6080404b1174cbf8436bd446888c: not verified
 - value at block 26,720,000: 0.00 ETH + 0 priced tokens = $0
 - An abstract run of the whole runtime code, every branch: which functions reach ecrecover, what the recovered address is compared with, and which functions write state without a signature.
-- Runs: a payment that two test keys signed, stored as two of the signers, leaves the vault; the same payment is refused while the real signers are stored. No token is listed at the block, so the signers must list one before the first deposit; the run lists WETH first.
+- Runs: a payment that two test keys signed, stored as two of the signers, leaves the vault; the same payment is refused while the real signers are stored. The run lists WETH first, because only USDC is listed at the block; USDC's payout limits are zero there (`usdc-limits`), so the signers have to set them before a USDC payout.
 - HIGH, not CRITICAL: the governance is live and its upgrade call passes at the block. It is a Safe that any one of its three owners can act for.
 - 0x0c654db9 sets the first signers and has already run, from the creation transaction; which of the four settings functions changes them later is not established.
 - Upgradeable: yes. The implementation's upgradeToAndCall passes when governance calls it and reverts for anyone else (`upgrade`, `upgrade-other`).
@@ -276,3 +281,4 @@ A proxy (EIP-1967) of 0x283890327b4c6080404b1174cbf8436bd446888c, unverified, re
 - 2026-12-28: filed for #5740, the same design as the vault skylenet named there. The question on the upgrade path is answered by the two upgrade checks (#6034).
 - 2026-12-29: the governance Safe's owners were read and a signed payment was run (readers' objections, batches 21 and 23, #6034).
 - 2026-12-29: its token list and its ETH were read (batch 30, #6034).
+- 2026-12-29: the notes no longer say that no token is listed: USDC is (batch 32, #6034).
