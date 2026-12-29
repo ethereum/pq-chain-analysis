@@ -456,8 +456,8 @@ family	address	why
 93941d18ad05cecc9065126740fec48e	0x72af5c4933a77866aaaf097433412ebb786c938d	check entries gives FAIL: 0 here, and the card's what rest on it
 93941d18ad05cecc9065126740fec48e	0x8350ca1577f9e62d27a54ec59328548c4c1706fc	check entries gives FAIL: 0 here, and the card's what rest on it
 93941d18ad05cecc9065126740fec48e	0xa5d894237a8af64812953b1aee9e34f70800ce94	check entries gives FAIL: 0 here, and the card's what rest on it
-98f05b387a3caac1555165638fcfa61e	0x97eb1a484dd06961db5f559c10bf2123a3fa00fe	check lock gives FAIL: 3000000000000000000 here, and the card's justification, what rest on it	PQ-17
-98f05b387a3caac1555165638fcfa61e	0x97eb1a484dd06961db5f559c10bf2123a3fa00fe	check lock gives FAIL: 3000000000000000000 here, and the card's what rest on it	PQ-5
+98f05b387a3caac1555165638fcfa61e	0x97eb1a484dd06961db5f559c10bf2123a3fa00fe	check lastvalid gives FAIL: 0x0000000000000000000000000000000000000000000000000000000000 here, and the card's what rest on it	PQ-17
+98f05b387a3caac1555165638fcfa61e	0x97eb1a484dd06961db5f559c10bf2123a3fa00fe	check nsig gives FAIL: 0x0000000000000000000000000000000000000000000000000000000000 here, and the card's what rest on it	PQ-5
 a6a478278c0c7743438833db7e04beac	0x5b4a7801badcfe985ac3b5a18d38d6f88e2269ad	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
 a6a478278c0c7743438833db7e04beac	0xcc34aabbcbb69dbd5170a5100ec07954d82e8a52	check ncos gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it
 ac50eb69e17fe784a3a5e80da9fdd8b9	0x7d26e660c3e348e50386bcbf30475ebe4c8b2df5	the study lists it as a copy (direct, flagged_addresses) but its parent card's address runs the code through a proxy or delegate, which tools/copies.py cannot read (it reads own code and EIP-1167 targets); a hand reading
