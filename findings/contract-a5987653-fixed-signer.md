@@ -2,7 +2,7 @@
 id: contract-a5987653-fixed-signer
 format: 2
 title: "Hyperlane transfers are stuck if this module's one validator takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If its one validator takes real code, users' transfers are stuck unless each route's live owner switches modules."
 category: migration-notice
@@ -230,6 +230,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf16-6628-7608-8329-4e03ceb26090, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 /home/user/workspace/.amp/in/orb-backup/reader.py {prompt} {folder}: Claims match checks: one validator threshold 1, MetaProxy tail, route tree 1-of-2, owner switch."
+  claims: "9b530a92abb363a1ff0980f814d40a7f53cb25b11fa3a2a7f045887095f9b6de"
 ---
 
 ## What happens

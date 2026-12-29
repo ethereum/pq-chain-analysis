@@ -2,7 +2,7 @@
 id: octralightclient-c01ca57d-fixed-signer
 format: 2
 title: "OCT on its way to Ethereum is stuck if the one validator takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "OCT sent to Ethereum is minted only on this key's signed header; only a new bridge by the admin prevents a loss."
 category: migration-notice
@@ -258,6 +258,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: submitHeader requires ecrecover to return a stored validator (lines 138-140); validators are written only in the constructor (82-88); QUORUM=1, one validator, 7702-delegated at the block"
   claims: "fbb6a0cb8dbb97fd5a4c8445f3428b657175b9cb296b569d4c7956d94f55a151"
+- who: "skylenet:T-01a2bf16-6628-7608-8329-4e03ceb26090, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:python3 /home/user/workspace/.amp/in/orb-backup/reader.py {prompt} {folder}: Claims match checks: one validator with 7702 delegation, ecrecover-only, immutable bridge light client, admin plain key can grant mint role."
+  claims: "73ec3c241c8824863db06b460718018693a9f975a04042f9927242b2dd5a5513"
 related: []
 ---
 
