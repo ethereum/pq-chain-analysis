@@ -224,7 +224,7 @@ StrikeFinanceVault holds traders' USDC. Three of its five governors must sign to
 
 Unverified; read from bytecode, split from the validators' and guardians' card, contract-bf4cfccd-rotate-signer-before-migrating (the census on #6259). callGovernanceModule (0x2aba9a28) delegate-calls the module 0x62a012bd, whose propose functions, proposeRotateRole and proposeUpgrade among them, need three governor signatures and wait 86,400 seconds. Role 1 is the governors: the set renews itself, with no other key above it. The owner can't upgrade directly (DirectUpgradeDisabled). unpause also needs three governors, while pause needs three guardians; the flag has no expiry. While the vault is open, users don't need a governor: the validators sign withdrawals, and executeLargeWithdrawal takes no signature. So the money waits on the governors only while the vault is paused. Amended text: a governor could vouch, but the users who lose can't make one do so: unfixed third-party.
 
-Rating: an upgrade counts as an update path even when only those same signers can vote for it (AGENTS.md, "Signers who replace their own keys"), so HIGH if a pause counts, INFORMATIONAL if it doesn't.
+Rating: an upgrade counts as an update path even when only those same signers can vote for it (AGENTS.md, "Signers who replace their own keys"), so HIGH, not CRITICAL.
 
 ### Checks
 
@@ -234,10 +234,7 @@ Rating: an upgrade counts as an update path even when only those same signers ca
 - Governors: five accounts without code. None of them is a validator or a guardian.
 - Ruled out: another way to unpause: unpause is the only function that clears the flag in the vault's dispatcher.
 
-### Questions
-
-- Does a pause by the guardians count, so that users' money waits on a governor's act? The census's INFORMATIONAL on #6259 holds only if it does not.
-
 ### History
 
-- 2026-12-29: split from the validators' card for #6259 at block 26,700,000. HIGH proposed.
+- 2026-12-29: split from the validators' card for #6259 at block 26,700,000.
+- 2026-12-29: the census first read it as INFORMATIONAL, since validators sign withdrawals without the governors. Re-rated to HIGH by the census (severity step 1): a pause closes that exit, and only the governors can lift it (#6259).
