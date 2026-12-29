@@ -2,7 +2,7 @@
 id: contract-97ade239-fixed-signer
 format: 2
 title: "Hyperlane transfers are stuck if two of two fixed validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If both validators take real code, users' transfers are stuck unless each route's live owner switches modules."
 category: migration-notice
@@ -290,6 +290,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf2f-ba7a-7623-b421-fb62aaa2f91f, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:pq-reader --model starflinger-openai: Card matches the code and node: module is a MetaProxy with two fixed validators and threshold 1 read from code, verify recovers ECDSA per step, validators are EOAs, and 7 token routes reach it via the checked ISM tree with a Safe-switchable module."
+  claims: "a015edeb28f83f9c61449410d36281c1fbddc78cda86997ab19e0156b3b2ce12"
 ---
 
 ## What happens

@@ -2,7 +2,7 @@
 id: contract-a10f8a67-fixed-signer
 format: 2
 title: "Hyperlane transfers are stuck if two of two fixed validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If both validators take real code, users' transfers are stuck unless each route's live owner switches modules."
 category: migration-notice
@@ -290,6 +290,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf2f-ba7a-7623-b421-fb62aaa2f91f, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:pq-reader --model starflinger-openai: Fixed validators/threshold of 1 read from the module's own code, no owner, verify only ecrecovers against them, delivery is open and the routes' owners can switch the module \u2014 all checks hold at the block, and the issue differs from the PQ-5 signer-quorum card."
+  claims: "d4038abf3d757358f5a51ab07286a96819836513c97819a54ba6202a674c8170"
 ---
 
 ## What happens

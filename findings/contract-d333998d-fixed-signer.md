@@ -2,7 +2,7 @@
 id: contract-d333998d-fixed-signer
 format: 2
 title: "Hyperlane transfers are stuck if two of three fixed validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If two of three validators take real code, users' transfers are stuck unless the route's live owner switches modules."
 category: migration-notice
@@ -253,6 +253,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf2f-ba7a-7623-b421-fb62aaa2f91f, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:pq-reader --model starflinger-openai: Checks hold: verify recovers two of the three in-code validators with ecrecover and all gas (no ERC-1271, no setter, no owner); replay passes and the altered one refuses; the relying route 0x8932fe77 is switchable by its live plain-key owner, so unfixed third-party is right."
+  claims: "2348fdba27308c3710c63ac00e738d2fefca5539a01f8c4273b74719c59a95bb"
 ---
 
 ## What happens

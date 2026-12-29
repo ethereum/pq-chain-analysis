@@ -2,7 +2,7 @@
 id: contract-eb2a48dd-fixed-signer
 format: 2
 title: "Hyperlane transfers are stuck if three of five fixed validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If three of five validators take real code, users' transfers are stuck unless each route's live owner switches modules."
 category: migration-notice
@@ -356,6 +356,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf2f-ba7a-7623-b421-fb62aaa2f91f, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:pq-reader --model starflinger-openai: verify recovers three of five code-fixed validators with ECDSA only (no ERC-1271, no setter), users cannot vouch, and route-switch/actor-threshold checks show a live 3-of-5 Safe owner; no other card covers this issue."
+  claims: "32fbae51e5792280268ef07b096cdfbdf6f302605f2a0c1ac781c9405117eb10"
 ---
 
 ## What happens

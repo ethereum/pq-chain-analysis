@@ -2,7 +2,7 @@
 id: contract-90a9554e-fixed-signer
 format: 2
 title: "Hyperlane transfers are stuck if three of six fixed validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If three of six validators take real code, users' transfers are stuck unless each route's live owner switches modules."
 category: migration-notice
@@ -311,6 +311,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf2f-ba7a-7623-b421-fb62aaa2f91f, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:pq-reader --model starflinger-openai: Card matches the code and the node: verify recovers threshold signatures by ecrecover against validators embedded in the meta-proxy's own code (AbstractMultisigIsm.sol:86-96, StaticMultisigIsm.sol:25), no owner, unfixed third-party with each route's owner named and checked."
+  claims: "627a0dfffd20a20cae71e95677870e3314a840e196fa50a8845e2c4e4f7ac8fa"
 ---
 
 ## What happens

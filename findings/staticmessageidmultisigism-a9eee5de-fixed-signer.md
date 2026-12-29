@@ -2,7 +2,7 @@
 id: staticmessageidmultisigism-a9eee5de-fixed-signer
 format: 2
 title: "Hyperlane transfers are stuck if two of three fixed validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If two of three validators take real code, users' transfers are stuck unless the route's live owner switches modules."
 category: migration-notice
@@ -305,6 +305,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf2f-ba7a-7623-b421-fb62aaa2f91f, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, cmd:pq-reader --model starflinger-openai: Source shows verify recovers each of 2 signatures with ECDSA against the validator list taken from the MetaProxy tail (StaticMultisigIsm/AbstractMultisigIsm, ECDSA.recover reverts on address(0)); no setter, owner or upgrade exists; the one route 0x01f80bb8 relies on the Mailbox default (this module) with a Safe-switchable ISM, and Mailbox.process is callable by anyone, so unfixed third-party holds."
+  claims: "57f09a1f6b17aea086c1008a403400a8d171c055198bc713af3152320462fd45"
 ---
 
 ## What happens
