@@ -237,6 +237,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-3 live plain-key managers (getManagerInfo, code reads); MultiSig.sol 227-232 compares ecrecover with managers; addManager 134-137 replay passes with two test keys, refuses one"
   claims: "7a7089a10ea2c687442e816d1cdcb9445fe267e690b07d52d872c9dd96b2c9ed"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Asks met: the `fixed:` note and Mechanism now rest on the managers' own pools (own-pools, payout-unsigned, hot-pool-owner, zero balances). PQ-17 INFORMATIONAL liveness, no unfixed, fixed/."
+  claims: "801e6d3d6c8056f97938995c8ce1976685e0d8bab2b85ab8383776f3935177ef"
 related: []
 ---
 
