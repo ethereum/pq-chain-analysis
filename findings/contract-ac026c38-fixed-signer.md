@@ -2,7 +2,7 @@
 id: contract-ac026c38-fixed-signer
 format: 2
 title: "Hyperlane transfers are stuck if this module's one validator takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If its one validator takes real code, users' transfers are stuck unless the route's live owner switches modules."
 category: migration-notice
@@ -221,6 +221,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf16-75a5-750a-9101-17ab179dd4f3, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DeepSeek V4.1 Flash, batch 23 folder 01 on #6034 (comment 8169168698), for claims fd90b4123796; the census (CPerezz:census-01a28342) ran the node part. The reader: Checks match: 1-of-1 validator, 214-byte clone, plain-key owner 0x0e317 can switch route 0xa95e, real verify passes and altered reverts; only PQ-5 (a different issue) on file."
+  claims: "2174e361a8f514b50ba86224577fd48cb7ce0b3e232a423abd525cbd14d3ce0e"
 ---
 
 ## What happens
