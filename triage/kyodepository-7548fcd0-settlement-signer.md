@@ -165,6 +165,15 @@ checks:
   reverts: true
   says: "without the test key in the signer's place, the same call is refused"
   for: [notes]
+- id: off-then-out
+  call: "0x7b99bed47a9faba58a431d5456d5edfde012d3a3"
+  data: "0x00000000"
+  override:
+    "0x7b99bed47a9faba58a431d5456d5edfde012d3a3":
+      code: "0x62000024620000a75f395f5f620000245f5f737548fcd0191a3372c00943e2f8ba21a3218ddeb55af162000035573d5f5f3e3d5ffd5b62000044620000cb5f395f5f620000445f5f737548fcd0191a3372c00943e2f8ba21a3218ddeb55af16200006b573d5f5f3e3d5ffd5b620000246200010f5f3960205f620000245f5f73ca11bde05977b3631167028862be2a173976ca115af1620000a2573d5f5f3e3d5ffd5b60205ff316c38b3c00000000000000000000000000000000000000000000000000000000000000019b78850400000000000000000000000000000000000000000000000000000000000a77b0000000000000000000000000000000000000000000000000784dfab4a7b1c1424d2301cc00000000000000000000000000000000000000000000000000000000000a77b0"
+  is: "0x000000000000000000000000000000000000000000000000784dfab4a7b1c142"
+  says: "after the owner pauses withdrawals, it still moves all the ETH out"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -209,3 +218,4 @@ Whose money is this? The chain does not name an owner. If it is not the signer's
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: the census's point on #6511, checked here too: ran the switch and the withdrawal in one sequence; LOW holds.

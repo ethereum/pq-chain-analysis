@@ -177,6 +177,15 @@ checks:
   reverts: true
   says: "without the test key in the signer's place, the same call is refused"
   for: [notes]
+- id: off-then-out
+  call: "0x4e84774e08c979b00fe0f39edca0b1d732d03310"
+  data: "0x00000000"
+  override:
+    "0x4e84774e08c979b00fe0f39edca0b1d732d03310":
+      code: "0x62000044620000dd5f395f5f620000445f5f737411f667ceb2c7049f38c2b4dd78a9ec3f757cbe5af162000035573d5f5f3e3d5ffd5b62000004620001215f395f5f620000045f5f737411f667ceb2c7049f38c2b4dd78a9ec3f757cbe5af16200006b573d5f5f3e3d5ffd5b62000044620001255f395f5f620000445f5f737411f667ceb2c7049f38c2b4dd78a9ec3f757cbe5af1620000a1573d5f5f3e3d5ffd5b62000024620001695f3960205f620000245f5f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485af1620000d8573d5f5f3e3d5ffd5b60205ff3d547741f7152ed35a66ea5d76ed1a917f7d7aeb0a1d5de578ceed77e7acce25f4b26d1630000000000000000000000006034a515bea3505e56cb8c0d062fb119df58762c8456cb59f3fef3a3000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000004db92df2d70a082310000000000000000000000004e84774e08c979b00fe0f39edca0b1d732d03310"
+  is: "0x00000000000000000000000000000000000000000000000000000004db92df2d"
+  says: "after the manager revokes the signer and pauses, it still withdraws all the USDC"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -217,3 +226,4 @@ The manager revokes the role or pauses, and withdraw (159) needs no signature: o
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: the census's point on #6511, checked here too: ran the switch and the withdrawal in one sequence; LOW holds.

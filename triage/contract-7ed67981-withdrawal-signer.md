@@ -150,6 +150,15 @@ checks:
   reverts: true
   says: "without the test key in the signer's place, the same call is refused"
   for: [notes]
+- id: off-then-out
+  call: "0xe848e0cb822f17be8b0df5d376946af81f08a87f"
+  data: "0x00000000"
+  override:
+    "0xe848e0cb822f17be8b0df5d376946af81f08a87f":
+      code: "0x62000024620000a75f395f5f620000245f5f737ed67981362846fe5c49f90c2f8c54ab1147a41d5af162000035573d5f5f3e3d5ffd5b62000024620000cb5f395f5f620000245f5f737ed67981362846fe5c49f90c2f8c54ab1147a41d5af16200006b573d5f5f3e3d5ffd5b62000024620000ef5f3960205f620000245f5f73dac17f958d2ee523a2206206994597c13d831ec75af1620000a2573d5f5f3e3d5ffd5b60205ff3faa156cf000000000000000000000000000000000000000000000000000000000000dead6b63d697000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec770a08231000000000000000000000000e848e0cb822f17be8b0df5d376946af81f08a87f"
+  is: "0x0000000000000000000000000000000000000000000000000000000c6a9c4af4"
+  says: "after the owner switches the signer off, it still withdraws all the USDT"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -194,3 +203,4 @@ Whose money is this? The chain does not name an owner. If it is not the signer's
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: the census's point on #6511, checked here too: ran the switch and the withdrawal in one sequence; LOW holds.

@@ -170,6 +170,23 @@ checks:
   reverts: true
   says: "without the test key in the signer's place, the same call is refused"
   for: [notes]
+- id: off-then-out
+  call: "0xb3dff85e6d173db754ef2e617713dcab2a37e7c3"
+  data: "0x00000000"
+  override:
+    "0xa91e2c32e46f4fd87be2ba3de5594e052d22cfb6":
+      code: "0x620000446200028d5f395f5f620000445f5f73ab5ff3bc7343cca575ae0e94b79377182364458d5af162000035573d5f5f3e3d5ffd5b62000044620002d15f395f5f620000445f5f73ab5ff3bc7343cca575ae0e94b79377182364458d5af16200006b573d5f5f3e3d5ffd5b62000044620003155f395f5f620000445f5f73ab5ff3bc7343cca575ae0e94b79377182364458d5af1620000a1573d5f5f3e3d5ffd5b62000044620003595f395f5f620000445f5f73ab5ff3bc7343cca575ae0e94b79377182364458d5af1620000d7573d5f5f3e3d5ffd5b620000446200039d5f395f5f620000445f5f73ab5ff3bc7343cca575ae0e94b79377182364458d5af16200010d573d5f5f3e3d5ffd5b62000044620003e15f395f5f620000445f5f73ab5ff3bc7343cca575ae0e94b79377182364458d5af162000143573d5f5f3e3d5ffd5b62000044620004255f395f5f620000445f5f73ab5ff3bc7343cca575ae0e94b79377182364458d5af162000179573d5f5f3e3d5ffd5b62000044620004695f395f5f620000445f5f73ab5ff3bc7343cca575ae0e94b79377182364458d5af1620001af573d5f5f3e3d5ffd5b62000044620004ad5f395f5f620000445f5f73ab5ff3bc7343cca575ae0e94b79377182364458d5af1620001e5573d5f5f3e3d5ffd5b62000044620004f15f395f5f620000445f5f73ab5ff3bc7343cca575ae0e94b79377182364458d5af16200021b573d5f5f3e3d5ffd5b62000044620005355f395f5f620000445f5f73ab5ff3bc7343cca575ae0e94b79377182364458d5af162000251573d5f5f3e3d5ffd5b62000044620005795f3960205f620000445f5f73ab5ff3bc7343cca575ae0e94b79377182364458d5af162000288573d5f5f3e3d5ffd5b60205ff3d547741fe098e2e7d2d4d3ca0e3877ceaaf3cdfbd47483f6699688ad12b1d6732deef10b0000000000000000000000007dd8568fd75381749566ee0a12bbfb89b79f732ad547741fe098e2e7d2d4d3ca0e3877ceaaf3cdfbd47483f6699688ad12b1d6732deef10b000000000000000000000000aa3dc2214edb89f020d243ad259024cda3d938d8d547741fe098e2e7d2d4d3ca0e3877ceaaf3cdfbd47483f6699688ad12b1d6732deef10b00000000000000000000000030125a466d8e6ef30d7fb14a86adad4578727ceed547741fe098e2e7d2d4d3ca0e3877ceaaf3cdfbd47483f6699688ad12b1d6732deef10b0000000000000000000000008336dc8eb63e9654767c1b8903b580c8a99e351ad547741fe098e2e7d2d4d3ca0e3877ceaaf3cdfbd47483f6699688ad12b1d6732deef10b00000000000000000000000010eb4cfe3711d9502faef72f467622bfb697a040d547741fe098e2e7d2d4d3ca0e3877ceaaf3cdfbd47483f6699688ad12b1d6732deef10b0000000000000000000000008973b105a8d5a829874a59aec77b96b68193a0e8d547741fe098e2e7d2d4d3ca0e3877ceaaf3cdfbd47483f6699688ad12b1d6732deef10b00000000000000000000000051aa3becd8e04d7239abf3538f376df7155e09bed547741fe098e2e7d2d4d3ca0e3877ceaaf3cdfbd47483f6699688ad12b1d6732deef10b000000000000000000000000571fa108caf47c05377fcdacd5af0d2d487faa09d547741fe098e2e7d2d4d3ca0e3877ceaaf3cdfbd47483f6699688ad12b1d6732deef10b0000000000000000000000003df73ae097d4f076d01ed35a9025d2409d4fa713d547741fe098e2e7d2d4d3ca0e3877ceaaf3cdfbd47483f6699688ad12b1d6732deef10b00000000000000000000000032aa2725e127e3c7256e27b3bda16958c70d5885d547741fe098e2e7d2d4d3ca0e3877ceaaf3cdfbd47483f6699688ad12b1d6732deef10b000000000000000000000000c80ed50921e086d8323f0349bd56df2c228c62d591d14854e098e2e7d2d4d3ca0e3877ceaaf3cdfbd47483f6699688ad12b1d6732deef10b000000000000000000000000c80ed50921e086d8323f0349bd56df2c228c62d5"
+    "0xb3dff85e6d173db754ef2e617713dcab2a37e7c3":
+      code: "0x62000004620000a75f395f5f620000045f5f73a91e2c32e46f4fd87be2ba3de5594e052d22cfb65af162000035573d5f5f3e3d5ffd5b62000064620000ab5f395f5f620000645f5f73ab5ff3bc7343cca575ae0e94b79377182364458d5af16200006b573d5f5f3e3d5ffd5b620000246200010f5f3960205f620000245f5f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485af1620000a2573d5f5f3e3d5ffd5b60205ff300000000127f87cd000000000000000000000000000000000000000000000000000000003b9aca0000000000000000000000000000000000000000000000000000000000000a77b0000000000000000000000000b3dff85e6d173db754ef2e617713dcab2a37e7c370a0823100000000000000000000000000000000000000000000000000000000000a77b0"
+  is: "0x000000000000000000000000000000000000000000000000000000003b9aca00"
+  says: "the admin Safe revokes all 11 orchestrators; a staker then still withdraws its 1,000 USDC"
+  for: [justification, action, notes]
+- id: admin-threshold
+  call: "0xa91e2c32e46f4fd87be2ba3de5594e052d22cfb6"
+  fn: getThreshold()(uint256)
+  is: 2
+  says: "the role admin is a Safe that needs two of its owners"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -195,7 +212,7 @@ This vault takes an order's USDC here and the order is paid out on another chain
 
 revertOrder (GeniusVaultCore.sol 216) hashes the order, requires its state to be created (221), recovers the signer (575) and pays the trader the amount less the fee. fillOrder runs on the other chain and changes nothing here, so 75 past orders still read as created. The attacker places an order, waits until it is paid elsewhere, and signs its refund.
 
-Twelve accounts got the orchestrator role; the admin can revoke each (143) and grant it to a contract, which then calls the functions that need the role itself. Stakers can still withdraw: one operator's settings, LOW. The admin can also upgrade the vault.
+Eleven accounts hold the orchestrator role. The admin, a Safe, can revoke each (143) and grant it to a contract, which then calls the functions that need the role itself. The run revokes all eleven, and a staker then still withdraws (check off-then-out): one operator's settings, LOW. The admin can also upgrade the vault.
 
 ### Checks
 
@@ -206,6 +223,7 @@ Twelve accounts got the orchestrator role; the admin can revoke each (143) and g
 - Etherscan for 0xab5ff3bc7343cca575ae0e94b79377182364458d: verified, name ERC1967Proxy
 - Sourcify for 0x6d97fa2f822098794767ac84d28f57b94b7a25dc: verified, name GeniusVault
 - value at block 26,732,540: 0.00 ETH + 1 priced token = $10,925
+- The orchestrators: twelve role grants less one revocation, from the vault's RoleGranted and RoleRevoked events up to the block; hasRole is true for the eleven.
 
 ### Questions
 
@@ -215,3 +233,4 @@ Whose money is this? The chain does not name an owner. If it is not the signer's
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: the census's point on #6511, checked here too: ran the switch and the withdrawal in one sequence; LOW holds.

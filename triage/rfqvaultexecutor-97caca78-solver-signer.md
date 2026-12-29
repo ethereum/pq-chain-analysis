@@ -167,6 +167,15 @@ checks:
   reverts: true
   says: "without the test key in the signer's place, the same call is refused"
   for: [notes]
+- id: off-then-out
+  call: "0xf76e73720ec93df7e823b755e10c38a877c34bd5"
+  data: "0x00000000"
+  override:
+    "0xf76e73720ec93df7e823b755e10c38a877c34bd5":
+      code: "0x62000024620000a75f395f5f620000245f5f7397caca78ac2a94c67643d07843f85afaa44a3ea55af162000035573d5f5f3e3d5ffd5b62000064620000cb5f395f5f620000645f5f7397caca78ac2a94c67643d07843f85afaa44a3ea55af16200006b573d5f5f3e3d5ffd5b620000246200012f5f3960205f620000245f5f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485af1620000a2573d5f5f3e3d5ffd5b60205ff3444eac45000000000000000000000000000000000000000000000000000000000000dead6ccae054000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000a77b00000000000000000000000000000000000000000000000000000001126b1c8a570a0823100000000000000000000000000000000000000000000000000000000000a77b0"
+  is: "0x0000000000000000000000000000000000000000000000000000001126b1c8a5"
+  says: "after the owner switches the signer off, it still moves all the USDC out"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -211,3 +220,4 @@ Whose money is this? The chain does not name an owner. If it is not the signer's
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: the census's point on #6511, checked here too: ran the switch and the withdrawal in one sequence; LOW holds.

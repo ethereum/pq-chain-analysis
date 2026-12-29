@@ -132,6 +132,15 @@ checks:
   reverts: true
   says: "without the test key in the signer's place, the same call is refused"
   for: [notes]
+- id: off-then-out
+  call: "0xb9e29984fe50602e7a619662ebed4f90d93824c7"
+  data: "0x00000000"
+  override:
+    "0xb9e29984fe50602e7a619662ebed4f90d93824c7":
+      code: "0x62000024620001135f395f5f620000245f5f7310735575e14fc4ed86d68fea5bcbdc2455c7154a5af162000035573d5f5f3e3d5ffd5b62000024620001375f395f5f620000245f5f7310735575e14fc4ed86d68fea5bcbdc2455c7154a5af16200006b573d5f5f3e3d5ffd5b620000446200015b5f395f5f620000445f5f7310735575e14fc4ed86d68fea5bcbdc2455c7154a5af1620000a1573d5f5f3e3d5ffd5b620000646200019f5f395f5f620000645f5f7310735575e14fc4ed86d68fea5bcbdc2455c7154a5af1620000d7573d5f5f3e3d5ffd5b62000024620002035f3960205f620000245f5f73ca11bde05977b3631167028862be2a173976ca115af16200010e573d5f5f3e3d5ffd5b60205ff36c19e783000000000000000000000000000000000000000000000000000000000000dead0d174c24000000000000000000000000b9e29984fe50602e7a619662ebed4f90d93824c72daf3bf100000000000000000000000000000000000000000000000000000000000a77b00000000000000000000000000000000000000000000000000000000000000001d9caed12000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc200000000000000000000000000000000000000000000000000000000000a77b0000000000000000000000000000000000000000000000000626fcd1ca27252004d2301cc00000000000000000000000000000000000000000000000000000000000a77b0"
+  is: "0x000000000000000000000000000000000000000000000000626fcd1ca2725200"
+  says: "the operator switches the signer off, names itself withdrawer, lists an address and withdraws all the WETH as ETH"
+  for: [justification, action, notes, whose, evidence-3]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -149,7 +158,7 @@ This market maker's wallet approves 0x to take its WETH and LINK and says yes to
 
 - [isValidSignature](https://etherscan.io/address/0x10735575e14fc4ed86d68fea5bcbdc2455c7154a#code) recovers the signature with ecrecover and compares it with one stored signer. It does not look at the price.
 - In a simulation, a test key as signer sells all 7.09 WETH of [the wallet](https://etherscan.io/address/0x10735575e14fc4ed86d68fea5bcbdc2455c7154a) through 0x for one unit of the attacker's own token; another key is refused.
-- The [operator](https://etherscan.io/address/0xb9e29984fe50602e7a619662ebed4f90d93824c7) can replace the signer without a signature.
+- The [operator](https://etherscan.io/address/0xb9e29984fe50602e7a619662ebed4f90d93824c7) can replace the signer and then withdraw everything, both without a signature.
 
 ## Reviewer notes
 
@@ -157,7 +166,7 @@ This market maker's wallet approves 0x to take its WETH and LINK and says yes to
 
 Unverified code. The wallet holds unlimited approvals to 0x's ERC20 proxy from its market-making days. Anyone may fill an order on 0x Exchange v2.1, which asks the maker's contract whether the signature is good. The wallet signs a hash of the order hash, the taker and a fee field, so the attacker names itself. The LINK goes the same way.
 
-setSigner answers to the operator alone. With an address nobody has a key for there, no order passes: one operator's setting, LOW. The last fill found is from December 2021.
+setSigner answers to the operator alone. With an address nobody has a key for there, no order passes: one operator's setting. The operator can also name the withdrawer and list the address it pays, so the money stays reachable (check off-then-out): LOW. The last fill found is from December 2021.
 
 ### Checks
 
@@ -172,3 +181,4 @@ setSigner answers to the operator alone. With an address nobody has a key for th
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: the census's point on #6511, checked here too: ran the switch and the withdrawal in one sequence; LOW holds.

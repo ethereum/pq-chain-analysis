@@ -159,6 +159,28 @@ checks:
   reverts: true
   says: "without the test keys in place, the same sale is refused"
   for: [notes]
+- id: exit-paid
+  call: "0x2cbe14b7f60fbe6a323cba7db56f2d916c137f3c"
+  data: "0x2ff4e454000000000000000000000000000000000000000000000000000000006b30621e0000000000000000000000000000000000000000000000000000000000000001"
+  override:
+    "0x2cbe14b7f60fbe6a323cba7db56f2d916c137f3c":
+      stateDiff:
+        "0xb20e3fddf89c7b32ef48427c66abad852e9252b48e9a87651b943688dad6524e": "0x00000000000000000000000000000000000000000000000006f05b59d3b20000"
+  from: "0x0f045a0d77d24c326316e0315354e7df28b4ac50"
+  is: "0x"
+  says: "a real buyer's withdrawal of its whole balance, started two days earlier, is paid with no signature"
+  for: [justification, action, evidence-3, notes]
+- id: exit-too-much
+  call: "0x2cbe14b7f60fbe6a323cba7db56f2d916c137f3c"
+  data: "0x2ff4e454000000000000000000000000000000000000000000000000000000006b30621e0000000000000000000000000000000000000000000000000000000000000001"
+  override:
+    "0x2cbe14b7f60fbe6a323cba7db56f2d916c137f3c":
+      stateDiff:
+        "0xb20e3fddf89c7b32ef48427c66abad852e9252b48e9a87651b943688dad6524e": "0x00000000000000000000000000000000000000000000000014d1120d7b160000"
+  from: "0x0f045a0d77d24c326316e0315354e7df28b4ac50"
+  reverts: true
+  says: "the same withdrawal for more than the buyer's balance is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -199,3 +221,4 @@ Without the sequencer no sale can settle. changeSequencer (75) answers to the ow
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: the census's point on #6511, checked here too: ran a buyer's withdrawal without the sequencer; LOW holds.

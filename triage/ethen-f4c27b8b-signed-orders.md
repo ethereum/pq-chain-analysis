@@ -153,6 +153,27 @@ checks:
   reverts: true
   says: "without the test keys in place, the same trade is refused"
   for: [notes]
+- id: paused-exit
+  call: "0xf4c27b8b002389864ac214cb13bfeef4cc5c4e8d"
+  data: "0x3bed33ce0000000000000000000000000000000000000000000000017d2c7d0da6112200"
+  override:
+    "0xf4c27b8b002389864ac214cb13bfeef4cc5c4e8d":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000000": "0x0000000000000000000000018a1ff1f8a84c78d89cbc3d2fd4e6442e68af4a9b"
+  from: "0x8d7cdbecfbc01d98ca7fbfaf9a6cacb9bc82f032"
+  is: "0x"
+  says: "with trading paused, the largest depositor still withdraws its whole ETH"
+  for: [justification, action, evidence-3, notes]
+- id: paused-is-on
+  call: "0xf4c27b8b002389864ac214cb13bfeef4cc5c4e8d"
+  data: "0x5c975abb"
+  override:
+    "0xf4c27b8b002389864ac214cb13bfeef4cc5c4e8d":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000000": "0x0000000000000000000000018a1ff1f8a84c78d89cbc3d2fd4e6442e68af4a9b"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "that stored value is the paused flag"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -193,3 +214,4 @@ pause (51) stops trade, the only function that moves one user's balance to anoth
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: the census's point on #6511, checked here too: ran a depositor's withdrawal while paused; LOW holds.
