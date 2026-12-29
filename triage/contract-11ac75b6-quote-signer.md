@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 36346
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -100,7 +100,7 @@ checks:
       code: "0x62000044620000a75f395f5f620000445f5f7311ac75b61c0974f71a6e171e1e36714c4f105e355af162000035573d5f5f3e3d5ffd5b62000064620000eb5f395f5f620000645f5f7311ac75b61c0974f71a6e171e1e36714c4f105e355af16200006b573d5f5f3e3d5ffd5b620000246200014f5f3960205f620000245f5f732260fac5e5542a773aa44fbcfedf7c193bc2c5995af1620000a2573d5f5f3e3d5ffd5b60205ff35f594a6300000000000000000000000000000000000000000000000000000000000a77b00000000000000000000000000000000000000000000000000000000000000001d9caed120000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c59900000000000000000000000000000000000000000000000000000000000a77b000000000000000000000000000000000000000000000000000000000046ba0c870a0823100000000000000000000000000000000000000000000000000000000000a77b0"
   is: "0x00000000000000000000000000000000000000000000000000000000046ba0c8"
   says: "the admin lists an address and withdraws the whole WBTC to it"
-  for: [justification, action, evidence-3]
+  for: [whose, justification, action, evidence-3]
 - id: held
   call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
   fn: balanceOf(address)(uint256)
@@ -150,6 +150,12 @@ checks:
   is: "0x00000000000000000000000000000000000000000000000000000000046ba0c8"
   says: "after the admin switches the quote signer off, it still withdraws all the WBTC"
   for: [justification, action, notes]
+- id: no-deposit
+  selector: "0x79716351946d8b61c765b4614461096c3573a665"
+  fn: deposit(uint256)
+  absent: "true"
+  says: "no function credits a deposit to anyone; the contract keeps one stock for its swaps"
+  for: [whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -185,10 +191,6 @@ setPriceQuoteSigner (0x7c8b0e6f), the withdrawal list (0x5f594a63) and withdraw 
 - Sourcify for 0x11ac75b61c0974f71a6e171e1e36714c4f105e35: verified, name ERC1967Proxy
 - Sourcify and Etherscan for 0x79716351946d8b61c765b4614461096c3573a665: not verified
 - value at block 26,732,540: 0.00 ETH + 1 priced token = $36,346
-
-### Questions
-
-Whose money is this? The chain does not name an owner. If it is not the signer's own, whose liquidity is it? The rating does not depend on it.
 
 ### History
 

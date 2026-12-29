@@ -186,6 +186,11 @@ checks:
   is: "0x00000000000000000000000000000000000000000000000000000004db92df2d"
   says: "after the manager revokes the signer and pauses, it still withdraws all the USDC"
   for: [justification, action, notes]
+- id: manager-live
+  nonce: "0x4e84774e08c979b00fe0f39edca0b1d732d03310"
+  min: 78
+  says: "the manager is a live account, 78 transactions sent"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29

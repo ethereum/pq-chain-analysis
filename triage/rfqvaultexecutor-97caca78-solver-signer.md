@@ -24,7 +24,7 @@ contract:
   admin: "0xf76e73720ec93df7e823b755e10c38a877c34bd5"
 value:
   usd: 73649
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -176,6 +176,25 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000001126b1c8a5"
   says: "after the owner switches the signer off, it still moves all the USDC out"
   for: [justification, action, notes]
+- id: owner-live
+  nonce: "0xf76e73720ec93df7e823b755e10c38a877c34bd5"
+  min: 439
+  says: "the owner is a live account, 439 transactions sent"
+  for: [notes, action]
+- id: customers
+  source: "0x97caca78ac2a94c67643d07843f85afaa44a3ea5"
+  file: "RFQVaultExecutor.sol"
+  lines: [65, 77]
+  has: "function receiveERC20("
+  says: "anyone pays tokens in for a quote"
+  for: [whose]
+- id: inventory
+  source: "0x97caca78ac2a94c67643d07843f85afaa44a3ea5"
+  file: "RFQVaultExecutor.sol"
+  line: 102
+  has: "/// @notice Swap vault inventory then transfer swap output to the receiver."
+  says: "the vault also trades from its operator's own inventory"
+  for: [whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -211,10 +230,6 @@ setSolverSigner (204) and rescueFunds (228) check only the owner. With the signe
 - owner() at block 26,732,540: 0xf76e73720ec93df7e823b755e10c38a877c34bd5
 - Sourcify for 0x97caca78ac2a94c67643d07843f85afaa44a3ea5: verified, name RFQVaultExecutor
 - value at block 26,732,540: 0.00 ETH + 4 priced tokens = $73,649
-
-### Questions
-
-Whose money is this? The chain does not name an owner. If it is not the signer's own, which team or depositors does it belong to? The rating does not depend on it.
 
 ### History
 

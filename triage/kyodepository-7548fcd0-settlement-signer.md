@@ -24,7 +24,7 @@ contract:
   admin: "0x7b99bed47a9faba58a431d5456d5edfde012d3a3"
 value:
   usd: 15949
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -174,6 +174,18 @@ checks:
   is: "0x000000000000000000000000000000000000000000000000784dfab4a7b1c142"
   says: "after the owner pauses withdrawals, it still moves all the ETH out"
   for: [justification, action, notes]
+- id: owner-live
+  nonce: "0x7b99bed47a9faba58a431d5456d5edfde012d3a3"
+  min: 42
+  says: "the owner is a live account, 42 transactions sent"
+  for: [notes, action]
+- id: depositors
+  source: "0x7548fcd0191a3372c00943e2f8ba21a3218ddeb5"
+  file: "KyoDepository.sol"
+  line: 185
+  has: "emit DepositRecorded(requestId, action, depositor, address(0), msg.value, true);"
+  says: "each deposit is recorded for the user who made it"
+  for: [whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -209,10 +221,6 @@ The owner is the same key as the signer today. setPaused (143) stops withdraw, a
 - owner() at block 26,732,540: 0x7b99bed47a9faba58a431d5456d5edfde012d3a3
 - Sourcify for 0x7548fcd0191a3372c00943e2f8ba21a3218ddeb5: verified, name KyoDepository
 - value at block 26,732,540: 8.67 ETH + 8 priced tokens = $15,949
-
-### Questions
-
-Whose money is this? The chain does not name an owner. If it is not the signer's own, are these users' deposits? The rating does not depend on it.
 
 ### History
 

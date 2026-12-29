@@ -174,6 +174,11 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "that stored value is the paused flag"
   for: [notes]
+- id: owner-live
+  nonce: "0x8a1ff1f8a84c78d89cbc3d2fd4e6442e68af4a9b"
+  min: 58
+  says: "the owner is a live account, 58 transactions sent"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29

@@ -170,6 +170,11 @@ checks:
   reverts: true
   says: "without the test key in the signer's place, the same call is refused"
   for: [notes]
+- id: owner-live
+  nonce: "0xc537f5856084ffbb1447059f84efd7d6102e1918"
+  min: 8
+  says: "the owner is a live account, 8 transactions sent"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29

@@ -153,6 +153,11 @@ checks:
   reverts: true
   says: "without the test key in the signer's place, the same call is refused"
   for: [notes]
+- id: guardian-code
+  code: "0x3b155c09802a124ffab2898a37f54614b37e5d1a"
+  is: empty
+  says: "the guardian is a plain key; it has sent no transaction yet"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29

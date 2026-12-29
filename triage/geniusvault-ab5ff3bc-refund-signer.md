@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 10925
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -187,6 +187,20 @@ checks:
   is: 2
   says: "the role admin is a Safe that needs two of its owners"
   for: [notes, action]
+- id: own-stake
+  call: "0xab5ff3bc7343cca575ae0e94b79377182364458d"
+  fn: balanceOf(address)(uint256)
+  args: ["0xa91e2c32e46f4fd87be2ba3de5594e052d22cfb6"]
+  is: 14602053675
+  says: "the admin Safe staked most of the USDC, 14,602"
+  for: [whose]
+- id: other-stake
+  call: "0xab5ff3bc7343cca575ae0e94b79377182364458d"
+  fn: balanceOf(address)(uint256)
+  args: ["0xc881a3baf6c1bd7a131d67a5b2cceac7aa935f58"]
+  is: 20000000
+  says: "another account staked 20"
+  for: [whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -224,10 +238,6 @@ Eleven accounts hold the orchestrator role. The admin, a Safe, can revoke each (
 - Sourcify for 0x6d97fa2f822098794767ac84d28f57b94b7a25dc: verified, name GeniusVault
 - value at block 26,732,540: 0.00 ETH + 1 priced token = $10,925
 - The orchestrators: twelve role grants less one revocation, from the vault's RoleGranted and RoleRevoked events up to the block; hasRole is true for the eleven.
-
-### Questions
-
-Whose money is this? The chain does not name an owner. If it is not the signer's own, it is a mix of stakes and order money; how much is whose? The rating does not depend on it.
 
 ### History
 

@@ -24,7 +24,7 @@ contract:
   admin: "0xe848e0cb822f17be8b0df5d376946af81f08a87f"
 value:
   usd: 53269
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -159,6 +159,24 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000c6a9c4af4"
   says: "after the owner switches the signer off, it still withdraws all the USDT"
   for: [justification, action, notes]
+- id: own-money
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 21465946
+  to: 21465946
+  topics: ["0x000000000000000000000000e848e0cb822f17be8b0df5d376946af81f08a87f", "0x0000000000000000000000007ed67981362846fe5c49f90c2f8c54ab1147a41d"]
+  has: "0x000000000000000000000000000000000000000000000000000000012a05f200"
+  says: "the owner itself paid in 5,000 USDT at once"
+  for: [whose]
+- id: others-money
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 20921376
+  to: 20921376
+  topics: ["0x00000000000000000000000069925f289f664e5ad1e3e06267e398d402520d5d", "0x0000000000000000000000007ed67981362846fe5c49f90c2f8c54ab1147a41d"]
+  has: "0x000000000000000000000000000000000000000000000000000000012a05f200"
+  says: "so did another account"
+  for: [whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -194,10 +212,6 @@ setSignerAddresses and ownerWithdrawERC20 check only the owner. With the signer 
 - owner() at block 26,732,540: 0xe848e0cb822f17be8b0df5d376946af81f08a87f
 - Sourcify and Etherscan for 0x7ed67981362846fe5c49f90c2f8c54ab1147a41d: not verified
 - value at block 26,732,540: 0.00 ETH + 2 priced tokens = $53,269
-
-### Questions
-
-Whose money is this? The chain does not name an owner. If it is not the signer's own, are these users' deposits? The rating does not depend on it.
 
 ### History
 

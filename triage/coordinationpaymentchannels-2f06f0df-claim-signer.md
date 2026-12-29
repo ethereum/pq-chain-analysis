@@ -176,6 +176,11 @@ checks:
   reverts: true
   says: "without the test key in the signer's place, the same call is refused"
   for: [notes]
+- id: operator-live
+  nonce: "0x3a8f4dff08c45814d730b5f6b268ad8378bebb36"
+  min: 312
+  says: "the operator is a live account, 312 transactions sent"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29

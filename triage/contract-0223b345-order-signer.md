@@ -123,6 +123,11 @@ checks:
   reverts: true
   says: "without the test key in the signer's place, the same call is refused"
   for: [notes]
+- id: admin-live
+  nonce: "0xa9d635ef85bc37eb9ff9d6165481ea230ed32392"
+  min: 311
+  says: "the admin account is live, 311 transactions sent"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29

@@ -182,6 +182,21 @@ checks:
   is: "0x00000000000000000000000000000000000000000000000000000009b46fb34b"
   says: "after the owner switches the signer off, it still pays all the USDC out"
   for: [justification, action, notes]
+- id: owner-live
+  nonce: "0x2cb083d315844f0b05d472094d1ed31fb0dae478"
+  min: 6
+  says: "the owner is a live account, 6 transactions sent"
+  for: [notes, action]
+- id: deposit
+  selector: "0x0b8626ca7fa6befbe493cffb1eda528741fdef64"
+  fn: deposit(uint256)
+  says: "any player pays in through deposit"
+  for: [whose]
+- id: deposit-for
+  selector: "0x0b8626ca7fa6befbe493cffb1eda528741fdef64"
+  fn: depositFor(address,uint256)
+  says: "and for another player through depositFor"
+  for: [whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29

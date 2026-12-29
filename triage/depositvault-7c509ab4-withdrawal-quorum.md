@@ -179,6 +179,59 @@ checks:
   reverts: true
   says: "without the test keys in the snapshot, the same call is refused"
   for: [notes]
+- id: committee
+  call: "0x7c509ab4ebff0377c91b373a4d165d44db660e4f"
+  fn: committeeThreshold()(uint256)
+  is: 2
+  says: "an upgrade needs two signatures of the committee"
+  for: [evidence-3, notes, action]
+- id: member-0
+  call: "0x7c509ab4ebff0377c91b373a4d165d44db660e4f"
+  fn: isOperator(address)(bool)
+  args: ["0x1473d24f3d08f27fb6ccf5e1d70990979da75ca6"]
+  is: true
+  says: "this account is one of the two committee members"
+  for: [notes, action]
+- id: member-0-code
+  code: "0x1473d24f3d08f27fb6ccf5e1d70990979da75ca6"
+  is: empty
+  says: "it is a plain key"
+  for: [notes]
+- id: member-1
+  call: "0x7c509ab4ebff0377c91b373a4d165d44db660e4f"
+  fn: isOperator(address)(bool)
+  args: ["0xde93668ef8b8d0cb1941f0a7d5f3c1b3b31f454d"]
+  is: true
+  says: "this account is one of the two committee members"
+  for: [notes, action]
+- id: member-1-code
+  code: "0xde93668ef8b8d0cb1941f0a7d5f3c1b3b31f454d"
+  is: empty
+  says: "it is a plain key"
+  for: [notes]
+- id: members-count
+  storage: "0x7c509ab4ebff0377c91b373a4d165d44db660e4f"
+  slot: "0xa"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000002"
+  says: "the committee has two members"
+  for: [notes, action]
+- id: deposit
+  source: "0xb38b57285a31c92189fa49b714ed8f20e477836d"
+  file: src/DepositVault.sol
+  line: 626
+  has: "function deposit(bytes32 user, address tokenAddress, uint256 amount) external {"
+  says: "depositors pay in for a named user"
+  for: [whose]
+- id: member-0-live
+  nonce: "0x1473d24f3d08f27fb6ccf5e1d70990979da75ca6"
+  min: 256
+  says: "the committee member is live, 256 transactions sent"
+  for: [notes, action]
+- id: member-1-live
+  nonce: "0xde93668ef8b8d0cb1941f0a7d5f3c1b3b31f454d"
+  min: 270
+  says: "the committee member is live, 270 transactions sent"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -204,7 +257,7 @@ This vault holds deposits for trading and pays a withdrawal that its two adminis
 
 withdraw (DepositVault.sol 1077) hashes the token, the amount, a user id, a nonce and the target, recovers each signer (1129), requires administrators (1133) and counts different ones up to the quorum (1153). The user id is only a label: the vault keeps no balance for it.
 
-The administrators come from a snapshot that the credential manager delivers, and they stay ECDSA keys. The fix is new code. The committee schedules and executes an upgrade with its members' signatures, which GovernanceCore checks by ERC-1271 for a member that is a contract: MEDIUM.
+The administrators come from a snapshot that the credential manager delivers, and they stay ECDSA keys. The fix is new code. The committee has two members and needs both: `0x1473d24f3d08f27fb6ccf5e1d70990979da75ca6` and `0xde93668ef8b8d0cb1941f0a7d5f3c1b3b31f454d`. It schedules and executes an upgrade with its members' signatures, which GovernanceCore checks by ERC-1271 for a member that is a contract: MEDIUM.
 
 ### Checks
 
@@ -216,11 +269,8 @@ The administrators come from a snapshot that the credential manager delivers, an
 - Sourcify for 0xb38b57285a31c92189fa49b714ed8f20e477836d: verified, name DepositVault
 - value at block 26,732,540: 0.00 ETH + 12 priced tokens = $57,260
 
-### Questions
-
-Which accounts sit on the governance committee, and how many must sign? No getter answers it.
-
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: the committee read from storage slot 10 and confirmed by isOperator; the question is settled.

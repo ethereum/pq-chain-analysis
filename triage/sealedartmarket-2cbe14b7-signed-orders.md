@@ -181,6 +181,12 @@ checks:
   reverts: true
   says: "the same withdrawal for more than the buyer's balance is refused"
   for: [notes]
+- id: owner-threshold
+  call: "0xe4fa009d01b2cd9c9b0f81fd3e45095ef0f1005c"
+  fn: getThreshold()(uint256)
+  is: 2
+  says: "the owner is a Safe that needs this many of its owners"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29

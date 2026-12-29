@@ -153,6 +153,11 @@ checks:
   is: "0x00000000000000000000000000000000000000000000000000000004cae2c56a"
   says: "after the admin switches the claim signer off, it still takes the USDT and the ETH out"
   for: [justification, action, notes]
+- id: admin-live
+  nonce: "0x725299a972572c60e3e83d51082c3fbae1f25dd4"
+  min: 349
+  says: "the admin is a live account, 349 transactions sent"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29

@@ -141,6 +141,11 @@ checks:
   is: "0x000000000000000000000000000000000000000000000000626fcd1ca2725200"
   says: "the operator switches the signer off, names itself withdrawer, lists an address and withdraws all the WETH as ETH"
   for: [justification, action, notes, whose, evidence-3]
+- id: operator-live
+  nonce: "0xb9e29984fe50602e7a619662ebed4f90d93824c7"
+  min: 754
+  says: "the operator is a live account, 754 transactions sent"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
