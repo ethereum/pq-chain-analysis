@@ -1,11 +1,10 @@
 ---
 id: hashflowpool-ee39daec-pool-quote-signer
 format: 2
-title: Hashflow Kipseli pool pays out on quotes a quantum attacker could forge
+title: Hashflow maker pool pays out on quotes a quantum attacker could forge
 status: candidate
 severity: MEDIUM
-justification: Signer rotates only to another ECDSA key; Hashflow must ship a new pool implementation and the maker
-  must move.
+justification: "One forged signer key signs away tokens of the pool and of accounts that approved it; its operator can replace it."
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -29,8 +28,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: Deploy a pool implementation that verifies quotes with a post-quantum signature, then move liquidity and
-  approvals to it.
+action: "Point the signer at an address nobody has a key for, revoke approvals, and move to a pool with post-quantum checks."
 evidence_level: source
 checks:
 - id: c1
@@ -118,6 +116,37 @@ checks:
   ref: "https://github.com/hashflownetwork/x-protocol/tree/e41cfaadac7d9bacfa368be904a93bd98b5a2df6/evm/deployed-contracts"
   says: Hashflow's own deployment record names its factory 0xdE828fdc and pool implementation 0xCa310B1B, which this pool runs
   for: [project]
+- id: pool-name
+  call: "0xee39daecddf79749ea1cfd2dfbce9c2050f58c83"
+  fn: name()(string)
+  is: "r0"
+  says: "the maker's own name for this pool"
+  for: [notes]
+- id: signer
+  call: "0xee39daecddf79749ea1cfd2dfbce9c2050f58c83"
+  fn: signerConfiguration()(address,bool)
+  is: ["0x0cb73e4c7216de9e4e85b7e927de7bc0d1f85826", true]
+  says: "the one signer the pool trusts, switched on"
+  for: [what, evidence-1]
+- id: switch-off
+  call: "0xee39daecddf79749ea1cfd2dfbce9c2050f58c83"
+  data: "0xa7ecd37e000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x829f3eb4ca4f7519228a79f5b0cdc45b4e58d40c"
+  is: "0x"
+  says: "the operations account can point the signer at an address nobody has a key for"
+  for: [evidence-3, justification, action]
+- id: switch-off-other
+  call: "0xee39daecddf79749ea1cfd2dfbce9c2050f58c83"
+  data: "0xa7ecd37e000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "another account is refused"
+  for: [evidence-3, notes]
+- id: operations-code
+  code: "0x829f3eb4ca4f7519228a79f5b0cdc45b4e58d40c"
+  is: contract
+  says: "the operations account is a contract"
+  for: [notes, action]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -144,7 +173,7 @@ This pool pays out RFQ trades when the quote's ECDSA signature recovers to the c
 
 - [tradeRFQT](https://etherscan.io/address/0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1#code) requires the quote signature to recover to the configured signer.
 - [tradeRFQT](https://etherscan.io/address/0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1#code) pays from the quote's external account when one is named.
-- [updateSigner](https://etherscan.io/address/0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1#code) only swaps the signer address that ecrecover must return.
+- [updateSigner](https://etherscan.io/address/0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1#code) lets the [operations account](https://etherscan.io/address/0x829f3eb4ca4f7519228a79f5b0cdc45b4e58d40c) put any address in the signer's place; anyone else is refused.
 
 ## Reviewer notes
 
@@ -157,7 +186,12 @@ The same code family as 0x478eca1b93865dca0b9f325935eb123c8a4af011 (the same cod
 - Every other check of that card was asked here at block 26,438,999 and gave the card's result: those on the card's address of this address, the values it read from its contract (operations) from this one, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 
+### Questions
+
+Who controls the operations contract `0x829f3eb4ca4f7519228a79f5b0cdc45b4e58d40c`? Its code is not verified and names no owner.
+
 ### History
 
 - 2026-12-17: Written by script from the reviewed card of the same code (hashflowpool-478eca1b-pool-quote-signer), by tools/copies.py; no reader has read this address.
 - 2026-12-17: project check added by hand for #3362: a ref to Hashflow's deployment record of the factory, as tools/copies.py does not carry one.
+- 2026-12-29: title made to fit this pool, which calls itself "r0"; its operations account, a contract, read and its updateSigner call run.

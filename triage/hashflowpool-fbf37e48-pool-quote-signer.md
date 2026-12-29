@@ -1,11 +1,10 @@
 ---
 id: hashflowpool-fbf37e48-pool-quote-signer
 format: 2
-title: Hashflow Kipseli pool pays out on quotes a quantum attacker could forge
+title: Hashflow maker pool pays out on quotes a quantum attacker could forge
 status: candidate
 severity: MEDIUM
-justification: Signer rotates only to another ECDSA key; Hashflow must ship a new pool implementation and the maker
-  must move.
+justification: "One forged signer key signs away tokens of the pool and of accounts that approved it; its operator can replace it."
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -29,8 +28,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: Deploy a pool implementation that verifies quotes with a post-quantum signature, then move liquidity and
-  approvals to it.
+action: "Point the signer at an address nobody has a key for, revoke approvals, and move to a pool with post-quantum checks."
 evidence_level: source
 checks:
 - id: c1
@@ -118,6 +116,37 @@ checks:
   ref: "https://github.com/hashflownetwork/x-protocol/tree/e41cfaadac7d9bacfa368be904a93bd98b5a2df6/evm/deployed-contracts"
   says: Hashflow's own deployment record names its factory 0xdE828fdc and pool implementation 0xCa310B1B, which this pool runs
   for: [project]
+- id: pool-name
+  call: "0xfbf37e48236cecca4d48d2411e7fbd9e7c9742dc"
+  fn: name()(string)
+  is: "ant"
+  says: "the maker's own name for this pool"
+  for: [notes]
+- id: signer
+  call: "0xfbf37e48236cecca4d48d2411e7fbd9e7c9742dc"
+  fn: signerConfiguration()(address,bool)
+  is: ["0x595744b06ee5df7c88b65ef5894fae36f2fc4a59", true]
+  says: "the one signer the pool trusts, switched on"
+  for: [what, evidence-1]
+- id: switch-off
+  call: "0xfbf37e48236cecca4d48d2411e7fbd9e7c9742dc"
+  data: "0xa7ecd37e000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x9e9954856cb2082ce6e0e4bcc99bb3f6fcb37589"
+  is: "0x"
+  says: "the operations account can point the signer at an address nobody has a key for"
+  for: [evidence-3, justification, action]
+- id: switch-off-other
+  call: "0xfbf37e48236cecca4d48d2411e7fbd9e7c9742dc"
+  data: "0xa7ecd37e000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "another account is refused"
+  for: [evidence-3, notes]
+- id: operations-live
+  nonce: "0x9e9954856cb2082ce6e0e4bcc99bb3f6fcb37589"
+  min: 32
+  says: "the operations account has sent 32 transactions"
+  for: [justification, action, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -144,7 +173,7 @@ This pool pays out RFQ trades when the quote's ECDSA signature recovers to the c
 
 - [tradeRFQT](https://etherscan.io/address/0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1#code) requires the quote signature to recover to the configured signer.
 - [tradeRFQT](https://etherscan.io/address/0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1#code) pays from the quote's external account when one is named.
-- [updateSigner](https://etherscan.io/address/0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1#code) only swaps the signer address that ecrecover must return.
+- [updateSigner](https://etherscan.io/address/0xca310b1b942a30ff4b40a5e1b69ab4607ec79bc1#code) lets the [operations account](https://etherscan.io/address/0x9e9954856cb2082ce6e0e4bcc99bb3f6fcb37589) put any address in the signer's place; anyone else is refused.
 
 ## Reviewer notes
 
@@ -161,3 +190,4 @@ The same code family as 0x478eca1b93865dca0b9f325935eb123c8a4af011 (the same cod
 
 - 2026-12-17: Written by script from the reviewed card of the same code (hashflowpool-478eca1b-pool-quote-signer), by tools/copies.py; no reader has read this address.
 - 2026-12-17: project check added by hand for #3362: a ref to Hashflow's deployment record of the factory, as tools/copies.py does not carry one.
+- 2026-12-29: title made to fit this pool, which calls itself "ant"; its operations account, a live account, read and its updateSigner call run.
