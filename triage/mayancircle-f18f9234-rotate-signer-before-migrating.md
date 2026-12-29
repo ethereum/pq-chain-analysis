@@ -1,10 +1,10 @@
 ---
 id: mayancircle-f18f9234-rotate-signer-before-migrating
 format: 2
-title: MayanCircle fills stop if Wormhole guardians take real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner cannot replace the verifier.
+title: "Users' USDC on its way here stays locked if seven Wormhole guardians take code"
+status: candidate
+severity: CRITICAL
+justification: "If seven guardians' accounts take real code, USDC on its way here locks; only guardians can change keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -29,24 +29,32 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: Deploy a successor before any Wormhole guardian account takes real code; the owner cannot change the verifier.
+impact: funds-locked
+action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
 evidence_level: source
 sources:
 - who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-20
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: redeem, unlock and refund verify through the fixed Wormhole core, whose 13-of-19 guardian quorum relayers submit (third-party); the guardian's rescueToken and rescueEth move holdings directly, so impact is liveness; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
-  claims: "e6135b997486fc42ae02ff821b980b77b8f0bfa56c6e4826ca3e4086f6346df7"
+reviews: []
 related: []
 unfixed: third-party
 checks:
+- id: refund
+  source: "0xf18f923480dc144326e6c65d4f3d47aa459bb41c"
+  file: "src/MayanCircle.sol"
+  line: 546
+  has: 'wormhole.parseAndVerifyVM(encodedVm);'
+  says: "a refund needs a Wormhole message too"
+  for: [what, justification, notes]
+- id: fulfil
+  source: "0xf18f923480dc144326e6c65d4f3d47aa459bb41c"
+  file: "src/MayanCircle.sol"
+  line: 478
+  has: 'wormhole.parseAndVerifyVM(encodedVm);'
+  says: "so does filling an order"
+  for: [what, justification, notes]
 - id: core
   call: '0xf18f923480dc144326e6c65d4f3d47aa459bb41c'
   fn: wormhole()(address)
@@ -138,7 +146,7 @@ checks:
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. The owner cannot replace the Wormhole verifier.
+Users' USDC sent from other chains is paid out here only when a Wormhole message says so. Once seven of the 19 guardians' accounts take real code, no message passes, and nothing here replaces Wormhole. Mayan's guardian can take the money out, but users can't make it pay them.
 
 ## Evidence
 
@@ -150,12 +158,11 @@ This contract verifies Wormhole messages before it acts. Relayers submit the gua
 
 ### Mechanism
 
-The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The owner cannot replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
+The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The owner cannot replace the Wormhole verifier. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum. redeemWithFee (303), fulfillOrder (471) and refund (539) all need a message. The guardian's rescue is its own choice. An owner's own choice to pay is no way out for users (the census on #6055). No update path: CRITICAL.
 
 ### Checks
 
-- Not locked: rescueToken and rescueEth (lines 887-900) let the contract's guardian move what it holds without a
-  message, so the stopped path costs users time (impact liveness).
+- Ruled out: rescueToken and rescueEth (lines 887-900) as users' way out: Mayan's guardian sends the money where it chooses.
 - The verifier and verification path are read on chain.
 - The Wormhole core's ecrecover path and 13-of-19 quorum are read from the core implementation.
 - The verifier setting is checked for a replacement path: The owner cannot replace the Wormhole verifier.
@@ -164,3 +171,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed; quorum wording corrected, and impact liveness, since the guardian rescues tokens directly.
+- 2026-12-28: INFORMATIONAL to CRITICAL: payouts and refunds need the guardians' signatures, and the rescue pays whom Mayan's guardian chooses (the census's rule on #6055, #6070).

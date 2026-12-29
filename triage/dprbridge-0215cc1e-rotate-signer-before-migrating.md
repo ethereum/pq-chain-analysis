@@ -1,10 +1,10 @@
 ---
 id: dprbridge-0215cc1e-rotate-signer-before-migrating
 format: 2
-title: Withdrawal confirmations depend on a submitter key without real code
+title: "Users' DPR stays locked if the bridge's submitter key takes real code"
 status: candidate
-severity: INFORMATIONAL
-justification: Confirmations stop counting once the submitter account takes real code; the setter is owner-only.
+severity: CRITICAL
+justification: "Users' deposits would be locked for good: every payout needs the submitter's signature, and nobody can replace it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -20,11 +20,13 @@ contract:
   admin: '0x0215cc1eed633665d3cd385f7a891df616ab1706'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
+action: "Sign every withdrawal owed to depositors before the submitter's account takes real code: the key can't be replaced."
 evidence_level: source
 checks:
 - id: name
@@ -128,6 +130,41 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: users-deposit
+  source: "0x0215cc1eed633665d3cd385f7a891df616ab1706"
+  file: "DPRBridge.sol"
+  line: 662
+  has: 'token.transferFrom(msg.sender, address(this), amount);'
+  says: "setTransfer moves the user's DPR into the bridge"
+  for: [what, justification, notes, whose]
+- id: deposit-confirmed
+  source: "0x0215cc1eed633665d3cd385f7a891df616ab1706"
+  file: "DPRBridge.sol"
+  line: 666
+  has: 'Status.CONFIRMED);'
+  says: "a deposit is stored as confirmed"
+  for: [what, justification, notes]
+- id: refund-pending
+  source: "0x0215cc1eed633665d3cd385f7a891df616ab1706"
+  file: "DPRBridge.sol"
+  line: 528
+  has: 'require(messages[messageID].status ==  Status.PENDING'
+  says: "revertTransfer refunds only a pending message"
+  for: [what, justification, notes]
+- id: payout
+  source: "0x0215cc1eed633665d3cd385f7a891df616ab1706"
+  file: "DPRBridge.sol"
+  line: 721
+  has: 'token.safeTransfer(message.spender, withdraw_amount);'
+  says: "the confirmed withdrawal pays the user"
+  for: [what, justification, notes]
+- id: sweep-owner
+  source: "0x0215cc1eed633665d3cd385f7a891df616ab1706"
+  file: "DPRBridge.sol"
+  line: 729
+  has: 'function withdrawAllTokens(IERC20 _token, uint256 amount) external onlyOwner{'
+  says: "only the owner, the contract itself, may take the tokens"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -149,24 +186,12 @@ reviews:
   rating: INFORMATIONAL
   note: 're-rated: PQ-17 INFORMATIONAL: Confirmations stop counting once the submitter account takes real code;
     the setter is owner-only. (candidate); the refuter was agree, with no objections.'
-- who: "reader-124"
-  date: 2026-12-15
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: confirmWithdrawTransfer (DPRBridge.sol:710-716) requires ecrecover result == submiter; submiter reads 0x304f..., no code, nonce 0; changeSubmiter onlyOwner, owner() reads the contract itself."
-  claims: "7c31b673211df640a434195af5b8fdc489e4b4fb66f36cd3b79b85cc991b829a"
-- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: open-submit and DPRBridge.sol 710-724 show any caller and payout to message.spender; changeSubmiter is onlyOwner and owner is the contract itself, which never calls it"
-  claims: "0437d4a3148c91c64964f9a0878704d2e0ed47794a21f15415580ec6dbab7584"
 related: []
 ---
 
 ## What happens
 
-Anyone may call confirmWithdrawTransfer; it confirms a withdrawal when an ECDSA signature recovers to the stored submitter. A submitter with real code cannot vouch, as its code does not run in that transaction. changeSubmiter needs the owner, the contract's own address, so confirmations stop.
+Users deposit DPR here to use it on another chain and get it back only when the stored submitter signs the withdrawal with ECDSA. If the submitter's account takes real code, no withdrawal passes. Nobody can name another submitter: the contract's owner is the contract itself.
 
 ## Evidence
 
@@ -176,18 +201,15 @@ Anyone may call confirmWithdrawTransfer; it confirms a withdrawal when an ECDSA 
 
 ### Mechanism
 
-confirm: the function recovers the signature and compares the result with the stored submitter. setter and guard: changeSubmiter carries onlyOwner, which compares the caller with owner; owner reads the contract's own address. Amended text: confirmWithdrawTransfer takes any caller (open-submit); the submitter's code never runs there to vouch, and only changeSubmiter (setter, guard, owner), whose owner is the contract itself, replaces the submitter.
+confirm: the function recovers the signature and compares the result with the stored submitter. setter and guard: changeSubmiter carries onlyOwner, which compares the caller with owner; owner reads the contract's own address. Amended text: confirmWithdrawTransfer takes any caller (open-submit); the submitter's code never runs there to vouch, and only changeSubmiter (setter, guard, owner), whose owner is the contract itself, replaces the submitter. The contract makes no call that could reach its own onlyOwner functions: it calls only the token, with transfer, transferFrom, allowance and balanceOf (660-721), so changeSubmiter, transferOwnerShip and withdrawAllTokens are out of reach. setTransfer (657) stores a deposit as CONFIRMED, so revertTransfer, which needs PENDING (528), refunds nobody. No update path: CRITICAL.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-
-### Questions
-
-- Can the contract itself reach changeSubmiter (its owner is its own address)? Not read here.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-28: INFORMATIONAL to CRITICAL: depositors wait on the submitter, whom nobody can replace; the open question is answered (the census's rule on #6055, #6070).

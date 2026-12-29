@@ -1,10 +1,10 @@
 ---
 id: ghbounties-ff82f1ec-fixed-signer
 format: 2
-title: Bounty money is locked if the fixed authorizer account takes real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Breaks only if the authorizer's account takes real code; ETH in a bounty already paid from then has no way out.
+title: "Bounty money is locked if the fixed authorizer account takes real code"
+status: candidate
+severity: CRITICAL
+justification: "Money in a bounty already paid from would be locked for good: only the fixed key moves it, and nothing replaces it."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -24,8 +24,7 @@ value:
 activity: {}
 impact: funds-locked
 unfixed: third-party
-action: Keep the authorizer's account free of real code (an EIP-7702 delegation is safe), or deploy a new contract
-  with a replaceable authorizer.
+action: "Pay or refund every bounty already paid from, before the authorizer's account takes real code; take no new funding here."
 evidence_level: source
 checks:
 - id: payout-auth
@@ -382,30 +381,12 @@ reviews:
     move a funder''s own contribution without a signature while no payout has occurred. The contract holds 0.021
     ETH and 0.01 USDC; the authorizer has no code and nonce 0. Refuter agreed with no objection; reader reworded
     two reviewer-note phrases before the refuter answered.'
-- who: "reader-203"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Immutable payoutAuthorizer recovered by ECDSA with no ERC-1271 path; unsigned funder exits stay; no other card."
-  claims: "6dd5e63d7f7cef36f27ee7c9825a291535e6ae5ac3a3783fb987e5b23719b876"
-- who: "skylenet:T-01a29eae-21f9-7469-8448-04db55caf5ad, DeepSeek"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Immutable payoutAuthorizer recovered by ECDSA with no ERC-1271 path; unsigned funder exits stay; no other card."
-  claims: "6dd5e63d7f7cef36f27ee7c9825a291535e6ae5ac3a3783fb987e5b23719b876"
-- who: "CPerezz:lead-01a252b1, Claude"
-  date: 2026-12-27
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: After any payout, funderPayout and withdrawAfterTimeout revert, and the DAO is immutable zero, so a paid bounty leaves only on the fixed authorizer's ECDSA signature."
-  claims: "91e8a9bbd5ea18b1f543b091715c4e53ae7070f10dabfcfe5e05e3b546f0a6eb"
 related: []
 ---
 
 ## What happens
 
-This escrow pays and refunds bounties on the signature of one fixed account, the authorizer. If that account takes real code, those calls fail and submitters cannot make it vouch. Funders can take back their own money only until a bounty's first payout. One bounty is past that, with 0.01 ETH in it.
+This escrow pays and refunds bounties on the signature of one fixed account, the authorizer. If that account takes real code, both fail and nothing replaces it. Funders can take back their own money only until a bounty's first payout. One bounty is past that, with 0.01 ETH in it.
 
 ## Evidence
 
@@ -417,15 +398,13 @@ This escrow pays and refunds bounties on the signature of one fixed account, the
 
 ### Mechanism
 
-payoutWithAuthorization (GHBounties.sol 286-307), refundWithAuthorization (309-325) and submitClaimWithAuthorization (236-254) call _verifyAuth (403-429) or _verifyClaimAuth (431-448), which build the digest and call _recoverSigner (450-467). _recoverSigner calls ecrecover (line 464) and reverts when it returns address(0) (line 465); the recovered address must equal expectedSigner (lines 428, 447), passed as payoutAuthorizer. payoutAuthorizer is immutable (line 73), set only in the constructor (line 121); the contract is not a proxy and no selector writes it. A valid payout authorization calls _payout (369-382) to send ETH or tokens to recipient and sets anyPayoutOccurred[bountyId]; a refund authorization calls _refund (384-401) to pay funder; a claim authorization records a claim. submitClaim (225-234) reverts ClaimAuthRequired while payoutAuthorizer is nonzero. dao is zero, so daoPayout and daoRefund always revert; payout, refund and setStatus always revert. funderPayout (346-358) and withdrawAfterTimeout (473-497) move a funder's own contribution without a signature, but both revert once anyPayoutOccurred[bountyId] is true. At the block payoutAuthorizer is 0x1f42242ae2a56b0bec176c4e0d1d4adc5f68fced.
+payoutWithAuthorization (GHBounties.sol 286-307), refundWithAuthorization (309-325) and submitClaimWithAuthorization (236-254) call _verifyAuth (403-429) or _verifyClaimAuth (431-448), which build the digest and call _recoverSigner (450-467). _recoverSigner calls ecrecover (line 464) and reverts when it returns address(0) (line 465); the recovered address must equal expectedSigner (lines 428, 447), passed as payoutAuthorizer. payoutAuthorizer is immutable (line 73), set only in the constructor (line 121); the contract is not a proxy and no selector writes it. A valid payout authorization calls _payout (369-382) to send ETH or tokens to recipient and sets anyPayoutOccurred[bountyId]; a refund authorization calls _refund (384-401) to pay funder; a claim authorization records a claim. submitClaim (225-234) reverts ClaimAuthRequired while payoutAuthorizer is nonzero. dao is zero, so daoPayout and daoRefund always revert; payout, refund and setStatus always revert. funderPayout (346-358) and withdrawAfterTimeout (473-497) move a funder's own contribution without a signature, but both revert once anyPayoutOccurred[bountyId] is true. At the block payoutAuthorizer is 0x1f42242ae2a56b0bec176c4e0d1d4adc5f68fced. No update path: CRITICAL.
 
 ### Checks
 
-- Ruled out: ERC-1271: the runtime has no isValidSignature selector, and _recoverSigner calls ecrecover directly (line 464).
 - Ruled out: A setter or upgrade for payoutAuthorizer: it is immutable (line 73), set only in the constructor (line 121); no setter, owner or upgrade selector exists and the EIP-1967 implementation slot is zero.
 - Ruled out: A DAO path: dao() returns the zero address, so daoPayout and daoRefund always revert (line 363).
 - Ruled out: An unsigned payout for recipients: funderPayout (346-358) and withdrawAfterTimeout (473-497) pay only a funder's own contribution, and both revert once anyPayoutOccurred[bountyId] is true.
-- Ruled out: Breaks with nobody migrating: ecrecover forwards all remaining gas and there is no fixed gas amount; the dossier lists no replay.
 - Read at block 26,438,999. payoutAuthorizer has no code and nonce 0: presumed live.
 - Ruled out: An EIP-7702 delegation at the authorizer: it still recovers under EIP-8151; only real code stops it.
 - Ruled out: Covered by the amended vouch: users who submit the authorizer's signatures cannot make its account vouch, and the key is fixed with no upgrade path, so it stays unfixed: third-party (#3442, #3437).
@@ -436,3 +415,4 @@ payoutWithAuthorization (GHBounties.sol 286-307), refundWithAuthorization (309-3
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-26: impact liveness to funds-locked, with one bounty's state as checks, as the second reading of #4665 says (#4672).
+- 2026-12-28: INFORMATIONAL to CRITICAL: a bounty past its first payout can only leave with the fixed key's signature (the census's rule on #6055, #6070).

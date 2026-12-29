@@ -1,29 +1,29 @@
 ---
-id: robotliability-bb722f40-fixed-signer
+id: robotliability-7ef009b8-fixed-signer
 format: 2
-title: 'Robonomics liability: the promisee loses if the promisor takes real code'
-status: confirmed
-severity: INFORMATIONAL
-justification: Only the promisor's own code could vouch, and the lighthouse sends finalize; nothing replaces the promisor.
+title: "A Robonomics customer's payment stays locked once the promisor takes real code"
+status: candidate
+severity: CRITICAL
+justification: "The customer's payment would be locked for good: paying out and refunding both need the promisor's signature."
 category: migration-notice
 pattern: PQ-17
 study:
 as_of: 2026-12-23
 block: 26690000
 contract:
-  address: "0xbb722f40d96f2854b05af0163467888ff996443f"
+  address: "0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e"
   name: "RobotLiability"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0xbb722f40d96f2854b05af0163467888ff996443f#code
+  code_url: https://etherscan.io/address/0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e#code
   proxy_of:
   copies: 70
   family: "0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3"
   upgradeable:
   admin:
 value:
-  usd: 303
+  usd: 152
   whose: users
   basis: held
 activity:
@@ -31,11 +31,11 @@ activity:
   last:
 impact: funds-locked
 unfixed: third-party
-action: Have the promisor sign the result and the lighthouse finalize before the promisor's account takes real code.
+action: "Have the promisor sign the result and the lighthouse finalize before the promisor's account takes real code."
 evidence_level: bytecode
 checks:
 - id: fwd
-  source: '0xbb722f40d96f2854b05af0163467888ff996443f'
+  source: '0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e'
   file: RobotLiability.sol
   lines:
   - 545
@@ -136,7 +136,7 @@ checks:
   - notes
   - what
 - id: slot
-  storage: '0xbb722f40d96f2854b05af0163467888ff996443f'
+  storage: '0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e'
   slot: '0xe'
   is: '0x00000000000000000000000002b133a8daa10f1ce6e3a75dc93959c0cfbc7bc2'
   says: the library this liability delegates to
@@ -145,7 +145,7 @@ checks:
   - notes
   - proxy_of
 - id: promisor
-  call: '0xbb722f40d96f2854b05af0163467888ff996443f'
+  call: '0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e'
   fn: promisor()(address)
   is: '0xf73724fe11598f413dbe1f33e5816bbd26ced028'
   says: the stored promisor
@@ -162,15 +162,15 @@ checks:
   - evidence-2
   - what
 - id: promisee
-  call: '0xbb722f40d96f2854b05af0163467888ff996443f'
+  call: '0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e'
   fn: promisee()(address)
-  is: '0xd91b73c3594d36c0e68677478270901fe8ec35c4'
+  is: '0x00646b87655ef94ec224ee6489fc98fbe0efab6e'
   says: the promisee who paid the cost
   for:
   - evidence-3
   - whose
 - id: lighthouse
-  call: '0xbb722f40d96f2854b05af0163467888ff996443f'
+  call: '0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e'
   fn: lighthouse()(address)
   is: '0xd06eda15582ce766000f0e88ef94e34217bf8fb7'
   says: the lighthouse that submits the result
@@ -178,7 +178,7 @@ checks:
   - action
   - evidence-2
 - id: unfinal
-  call: '0xbb722f40d96f2854b05af0163467888ff996443f'
+  call: '0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e'
   fn: isFinalized()(bool)
   is: false
   says: not finalized at the block
@@ -186,7 +186,7 @@ checks:
   - justification
   - what
 - id: token
-  call: '0xbb722f40d96f2854b05af0163467888ff996443f'
+  call: '0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e'
   fn: token()(address)
   is: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
   says: the cost is paid in WETH
@@ -194,10 +194,10 @@ checks:
   - evidence-3
   - what
 - id: cost
-  call: '0xbb722f40d96f2854b05af0163467888ff996443f'
+  call: '0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e'
   fn: cost()(uint256)
-  is: '200000000000000000'
-  says: the cost is 0.2 WETH
+  is: '100000000000000000'
+  says: the cost is 0.1 WETH
   for:
   - evidence-3
   - what
@@ -205,15 +205,15 @@ checks:
   call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
   fn: balanceOf(address)(uint256)
   args:
-  - '0xbb722f40d96f2854b05af0163467888ff996443f'
-  is: '200000000000000000'
-  says: the liability holds 0.2 WETH
+  - '0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e'
+  is: '100000000000000000'
+  says: the liability holds 0.1 WETH
   for:
   - evidence-3
   - what
   - whose
 - id: validator
-  call: '0xbb722f40d96f2854b05af0163467888ff996443f'
+  call: '0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e'
   fn: validator()(address)
   is: '0x0000000000000000000000000000000000000000'
   says: no validator is set, so the stored lighthouse must send finalize
@@ -223,36 +223,36 @@ checks:
   - justification
   - what
 - id: factory
-  call: '0xbb722f40d96f2854b05af0163467888ff996443f'
+  call: '0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e'
   fn: factory()(address)
   is: '0xbd127854f5f9022b72459ca97ece166df9b3012d'
   says: the factory that created this liability
   for:
   - notes
 - id: open
-  call: '0xbb722f40d96f2854b05af0163467888ff996443f'
-  data: '0xc5213e310000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000221220111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000413720e83ebc1a66711ce846a342452a80b9f48b31ec4bcf76c316ab91cd9773665012d22293fb09911fabe35c722f38007058ba11d69460fe3b43544a1b5bae5e1c00000000000000000000000000000000000000000000000000000000000000'
+  call: '0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e'
+  data: '0xc5213e310000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000022122011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041a9236d975ee46cce18b2283051bfc7604b102782d89c78a7d46a5bd53ed18c716e2b6243f8abfcfb0f8f49bf6bc8d1de6c346455c282a2df9ab40bb5bb3c2d731b00000000000000000000000000000000000000000000000000000000000000'
   from: '0xd06eda15582ce766000f0e88ef94e34217bf8fb7'
   override:
-    '0xbb722f40d96f2854b05af0163467888ff996443f':
+    '0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e':
       stateDiff:
         '0x0000000000000000000000000000000000000000000000000000000000000009': '0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8'
   is: '0x'
   says: "with a test key as promisor, a result it signed finalizes when the lighthouse sends it"
   for: [what, evidence-2, justification]
 - id: wrong-signer
-  call: '0xbb722f40d96f2854b05af0163467888ff996443f'
-  data: '0xc5213e310000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000221220111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000413720e83ebc1a66711ce846a342452a80b9f48b31ec4bcf76c316ab91cd9773665012d22293fb09911fabe35c722f38007058ba11d69460fe3b43544a1b5bae5e1c00000000000000000000000000000000000000000000000000000000000000'
+  call: '0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e'
+  data: '0xc5213e310000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000022122011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041a9236d975ee46cce18b2283051bfc7604b102782d89c78a7d46a5bd53ed18c716e2b6243f8abfcfb0f8f49bf6bc8d1de6c346455c282a2df9ab40bb5bb3c2d731b00000000000000000000000000000000000000000000000000000000000000'
   from: '0xd06eda15582ce766000f0e88ef94e34217bf8fb7'
   reverts: true
   says: "the same result is refused with the real promisor stored"
   for: [what, evidence-1, justification]
 - id: lighthouse-only
-  call: '0xbb722f40d96f2854b05af0163467888ff996443f'
-  data: '0xc5213e310000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000221220111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000413720e83ebc1a66711ce846a342452a80b9f48b31ec4bcf76c316ab91cd9773665012d22293fb09911fabe35c722f38007058ba11d69460fe3b43544a1b5bae5e1c00000000000000000000000000000000000000000000000000000000000000'
+  call: '0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e'
+  data: '0xc5213e310000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000022122011111111111111111111111111111111111111111111111111111111111111110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041a9236d975ee46cce18b2283051bfc7604b102782d89c78a7d46a5bd53ed18c716e2b6243f8abfcfb0f8f49bf6bc8d1de6c346455c282a2df9ab40bb5bb3c2d731b00000000000000000000000000000000000000000000000000000000000000'
   from: '0x000000000000000000000000000000000000dead'
   override:
-    '0xbb722f40d96f2854b05af0163467888ff996443f':
+    '0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e':
       stateDiff:
         '0x0000000000000000000000000000000000000000000000000000000000000009': '0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8'
   reverts: true
@@ -263,32 +263,26 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-24
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Promisor read; not finalized. With a test promisor both results finalize from the lighthouse, not from another account or with the real promisor stored; nothing rewrites the promisor."
-  claims: "d7a8ec00d4ab16d61b0b8f8bd0ba2c7e8621ecbc5de91f767e9e5053f289a878"
+reviews: []
 related:
 - robotliability-367b3f1a-fixed-signer
 ---
 
 ## What happens
 
-This liability holds 0.2 WETH and is not finalized. Finalize needs the stored promisor's ECDSA signature and can only be sent by the stored lighthouse. If the promisor's account takes real code, the lighthouse cannot make it vouch, and the promisee's WETH stays locked.
+This contract holds a customer's payment of 0.1 WETH. Paying the promisor and refunding the customer both need the promisor's ECDSA signature. If the promisor's account takes real code, neither can happen, and nothing replaces the promisor.
 
 ## Evidence
 
-- [The liability](https://etherscan.io/address/0xbb722f40d96f2854b05af0163467888ff996443f#code) delegates to unverified code at 0x02b133a8, whose finalize recovers the result signer and requires the stored promisor.
+- [The liability](https://etherscan.io/address/0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e#code) delegates to unverified code at 0x02b133a8, whose finalize recovers the result signer and requires the stored promisor.
 - With no validator set, only the stored [lighthouse](https://etherscan.io/address/0xd06eda15582ce766000f0e88ef94e34217bf8fb7) can send finalize; the promisor [0xf737...d028](https://etherscan.io/address/0xf73724fe11598f413dbe1f33e5816bbd26ced028) has no code.
-- The liability holds 0.2 [WETH](https://etherscan.io/token/0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2), its cost of 0.2 WETH; success pays the promisor, failure the promisee, and both need the promisor's signature.
+- The liability holds 0.1 [WETH](https://etherscan.io/token/0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2), its cost of 0.1 WETH; success pays the promisor, failure the promisee, and both need the promisor's signature.
 
 ## Reviewer notes
 
 ### Mechanism
 
-RobotLiability light contract, verified, the same code as the card robotliability-367b3f1a-fixed-signer: its fallback delegatecalls the library in slot 0xe, 0x02b133a8daa10f1ce6e3a75dc93959c0cfbc7bc2 (unverified). finalize requires isFinalized false, recovers the result signer with ecrecover (all gas) and requires the promisor in slot 9; with validator zero the caller must be the lighthouse in slot 0x0b. Both branches need that signature. Only the offer path, gated to the factory, writes slot 9, and the factory calls it only inside createLiability. At the block: promisor 0xf73724fe11598f413dbe1f33e5816bbd26ced028 (no code), promisee 0xd91b73c3594d36c0e68677478270901fe8ec35c4, lighthouse 0xd06eda15582ce766000f0e88ef94e34217bf8fb7, validator zero, cost 200000000000000000 wei of WETH, balance 200000000000000000. The lighthouse sends finalize and only the promisor's own code could vouch: unfixed third-party.
+RobotLiability light contract, verified, the same code as the card robotliability-367b3f1a-fixed-signer: its fallback delegatecalls the library in slot 0xe, 0x02b133a8daa10f1ce6e3a75dc93959c0cfbc7bc2 (unverified). finalize requires isFinalized false, recovers the result signer with ecrecover (all gas) and requires the promisor in slot 9; with validator zero the caller must be the lighthouse in slot 0x0b. Both branches need that signature. Only the offer path, gated to the factory, writes slot 9, and the factory calls it only inside createLiability. At the block: promisor 0xf73724fe11598f413dbe1f33e5816bbd26ced028 (no code), promisee 0x00646b87655ef94ec224ee6489fc98fbe0efab6e, lighthouse 0xd06eda15582ce766000f0e88ef94e34217bf8fb7, validator zero, cost 100000000000000000 wei of WETH, balance 100000000000000000. The lighthouse sends finalize and only the promisor's own code could vouch: unfixed third-party. The customer (promisee) can't take the payment back alone, and the library has no other writer of the promisor: CRITICAL.
 
 ### Checks
 
@@ -296,8 +290,8 @@ RobotLiability light contract, verified, the same code as the card robotliabilit
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,690,000: no answer
-- Sourcify for 0xbb722f40d96f2854b05af0163467888ff996443f: verified, name RobotLiability
-- value at block 26,690,000: 0.00 ETH + 1 priced token = $303
+- Sourcify for 0x7ef009b8bfbfdd0562b9f446f0cd8e693b2c568e: verified, name RobotLiability
+- value at block 26,690,000: 0.00 ETH + 1 priced token = $152
 - Path: open. With a test key in slot 9, both a success and a failure result finalize from the lighthouse at the block, and neither does from another account.
 
 ### History
@@ -305,3 +299,4 @@ RobotLiability light contract, verified, the same code as the card robotliabilit
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of robotliability-367b3f1a-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: confirmed by a second reader (#5108), who ran finalize with a test promisor from the lighthouse and from another account at the block.
+- 2026-12-28: INFORMATIONAL to CRITICAL: the customer's payment waits on the promisor's signature either way, and nothing replaces the promisor (the census's rule on #6055).

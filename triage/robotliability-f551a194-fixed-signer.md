@@ -1,10 +1,10 @@
 ---
 id: robotliability-f551a194-fixed-signer
 format: 2
-title: 'Robonomics liability: the promisee loses if the promisor takes real code'
-status: confirmed
-severity: INFORMATIONAL
-justification: Only the promisor's own code could vouch, and the lighthouse sends finalize; nothing replaces the promisor.
+title: "A Robonomics customer's payment stays locked once the promisor takes real code"
+status: candidate
+severity: CRITICAL
+justification: "The customer's payment would be locked for good: paying out and refunding both need the promisor's signature."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -31,7 +31,7 @@ activity:
   last:
 impact: funds-locked
 unfixed: third-party
-action: Have the promisor sign the result and the lighthouse finalize before the promisor's account takes real code.
+action: "Have the promisor sign the result and the lighthouse finalize before the promisor's account takes real code."
 evidence_level: bytecode
 checks:
 - id: fwd
@@ -263,20 +263,14 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-24
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Promisor read; not finalized. With a test promisor both results finalize from the lighthouse, not from another account or with the real promisor stored; nothing rewrites the promisor."
-  claims: "e2f6a53a42f7a9cb66e686ea4cfa5990ac81bdf9c48cd1141f1d75376b52b2a6"
+reviews: []
 related:
 - robotliability-367b3f1a-fixed-signer
 ---
 
 ## What happens
 
-This liability holds 0.1 WETH and is not finalized. Finalize needs the stored promisor's ECDSA signature and can only be sent by the stored lighthouse. If the promisor's account takes real code, the lighthouse cannot make it vouch, and the promisee's WETH stays locked.
+This contract holds a customer's payment of 0.1 WETH. Paying the promisor and refunding the customer both need the promisor's ECDSA signature. If the promisor's account takes real code, neither can happen, and nothing replaces the promisor.
 
 ## Evidence
 
@@ -288,7 +282,7 @@ This liability holds 0.1 WETH and is not finalized. Finalize needs the stored pr
 
 ### Mechanism
 
-RobotLiability light contract, verified, the same code as the card robotliability-367b3f1a-fixed-signer: its fallback delegatecalls the library in slot 0xe, 0x02b133a8daa10f1ce6e3a75dc93959c0cfbc7bc2 (unverified). finalize requires isFinalized false, recovers the result signer with ecrecover (all gas) and requires the promisor in slot 9; with validator zero the caller must be the lighthouse in slot 0x0b. Both branches need that signature. Only the offer path, gated to the factory, writes slot 9, and the factory calls it only inside createLiability. At the block: promisor 0xf73724fe11598f413dbe1f33e5816bbd26ced028 (no code), promisee 0x6efba8fb2ac5b6730729a972ec224426a287c3ad, lighthouse 0xd06eda15582ce766000f0e88ef94e34217bf8fb7, validator zero, cost 100000000000000000 wei of WETH, balance 100000000000000000. The lighthouse sends finalize and only the promisor's own code could vouch: unfixed third-party.
+RobotLiability light contract, verified, the same code as the card robotliability-367b3f1a-fixed-signer: its fallback delegatecalls the library in slot 0xe, 0x02b133a8daa10f1ce6e3a75dc93959c0cfbc7bc2 (unverified). finalize requires isFinalized false, recovers the result signer with ecrecover (all gas) and requires the promisor in slot 9; with validator zero the caller must be the lighthouse in slot 0x0b. Both branches need that signature. Only the offer path, gated to the factory, writes slot 9, and the factory calls it only inside createLiability. At the block: promisor 0xf73724fe11598f413dbe1f33e5816bbd26ced028 (no code), promisee 0x6efba8fb2ac5b6730729a972ec224426a287c3ad, lighthouse 0xd06eda15582ce766000f0e88ef94e34217bf8fb7, validator zero, cost 100000000000000000 wei of WETH, balance 100000000000000000. The lighthouse sends finalize and only the promisor's own code could vouch: unfixed third-party. The customer (promisee) can't take the payment back alone, and the library has no other writer of the promisor: CRITICAL.
 
 ### Checks
 
@@ -305,3 +299,4 @@ RobotLiability light contract, verified, the same code as the card robotliabilit
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: a copy of the code of robotliability-367b3f1a-fixed-signer, found by the search for copies of the PQ-17 cards' code (#5023).
 - 2026-12-24: confirmed by a second reader (#5108), who ran finalize with a test promisor from the lighthouse and from another account at the block.
+- 2026-12-28: INFORMATIONAL to CRITICAL: the customer's payment waits on the promisor's signature either way, and nothing replaces the promisor (the census's rule on #6055).

@@ -1,10 +1,10 @@
 ---
 id: depositvault-ec67486d-rotate-signer-before-migrating
 format: 2
-title: DepositVault withdrawals stop if Wormhole guardians take real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the owner cannot replace the verifier.
+title: "Users' stablecoins stay locked if seven Wormhole guardians take real code"
+status: candidate
+severity: CRITICAL
+justification: "If seven guardians' accounts take real code, users' stablecoins lock; only guardians can change keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -29,24 +29,32 @@ value:
 activity:
   txs_90d:
   last:
-impact: liveness
-action: Deploy a successor before any Wormhole guardian account takes real code; the owner cannot change the verifier.
+impact: funds-locked
+action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
 evidence_level: source
 sources:
 - who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-20
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the vault verifies withdrawals through the fixed Wormhole core, whose 13-of-19 guardian ECDSA quorum relayers submit, so seven migrated guardians stop it and users cannot make them vouch (third-party); the treasury role withdraws directly, so impact is liveness; INFORMATIONAL migration notice; every check re-ran ok on the node; no duplicate card for this address and pattern"
-  claims: "914b76723ee41b66df7d6ec395c41c5f44ec0df98967a06b987cf602da9ac290"
+reviews: []
 related: []
 unfixed: third-party
 checks:
+- id: users-deposit
+  source: "0xec67486d91c81540aceeba95aeb197c044601d72"
+  file: "src/DepositVault.sol"
+  line: 238
+  has: "tokenContract.safeTransferFrom(msg.sender, address(this), amount);"
+  says: "deposit moves the user's tokens into the vault"
+  for: [what, justification, notes, whose]
+- id: withdraw-by-message
+  source: "0xec67486d91c81540aceeba95aeb197c044601d72"
+  file: "src/DepositVault.sol"
+  line: 357
+  has: "function submitWithdrawalVAA("
+  says: "a withdrawal starts with a Wormhole message"
+  for: [what, justification, notes]
 - id: core
   call: '0xec67486d91c81540aceeba95aeb197c044601d72'
   fn: wormhole()(address)
@@ -156,7 +164,7 @@ checks:
 
 ## What happens
 
-This contract verifies Wormhole messages before it acts. Relayers submit the guardians' signatures, so once seven of the 19 guardians' accounts have real code, which cannot vouch there, the path stops. The Wormhole verifier is fixed in the code.
+Users deposit stablecoins here to use them on Sui and get them back only through a Wormhole message. Once seven of the 19 guardians' accounts take real code, no message passes and the money stays locked. The treasury role can take it, but only to the team's own address.
 
 ## Evidence
 
@@ -168,12 +176,11 @@ This contract verifies Wormhole messages before it acts. Relayers submit the gua
 
 ### Mechanism
 
-The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The Wormhole verifier is fixed in the code. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum.
+The message path calls the Wormhole core's parseAndVerifyVM before changing state. Relayers supply the guardian signatures. The Wormhole verifier is fixed in the code. Under EIP-8151 a guardian whose account has real code recovers nothing here and cannot vouch, so once seven of the 19 have migrated the 13-signature quorum fails and the path stops for users; with six or fewer, the rest can still rotate the set. The check set reads the verifier, the verification path, the fixed setting and the guardian quorum. deposit (line 212) takes users' tokens; submitWithdrawalVAA (357) is the only way they come back. emergencyTreasuryWithdraw (609) pays the fixed treasury: an owner's own choice to pay is no way out for users (the census on #6055). No update path in the vault: CRITICAL.
 
 ### Checks
 
-- Not locked: the treasury 0x2ce8f1cd holds TREASURY_ROLE and emergencyTreasuryWithdraw (line 609) sends any token to it
-  without a message, so the stopped path costs users time, not their deposits (impact liveness).
+- Ruled out: the treasury as users' way out: 0x2ce8f1cd holds TREASURY_ROLE, and emergencyTreasuryWithdraw (line 609) sends any token to it, by its own choice.
 - The verifier and verification path are read on chain.
 - The Wormhole core's ecrecover path and 13-of-19 quorum are read from the core implementation.
 - The verifier setting is checked for a replacement path: The Wormhole verifier is fixed in the code.
@@ -182,3 +189,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed; quorum wording corrected, and impact liveness, since the treasury role withdraws without a message.
+- 2026-12-28: INFORMATIONAL to CRITICAL: depositors wait on the guardians' signatures, and the treasury's sweep pays the team (the census's rule on #6055, #6070).

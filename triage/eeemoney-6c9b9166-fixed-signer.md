@@ -1,11 +1,10 @@
 ---
 id: eeemoney-6c9b9166-fixed-signer
 format: 2
-title: Withdrawals stop if the fixed signing key's account takes real code
-status: confirmed
-severity: INFORMATIONAL
-justification: Nothing breaks until the key's account takes real code; the key is fixed in the contract and users
-  cannot make it vouch.
+title: "EEEMoney users can't withdraw if the fixed signing key's account takes real code"
+status: candidate
+severity: CRITICAL
+justification: "Users' money would be locked for good: every withdrawal needs the fixed key, and nothing replaces it."
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
@@ -23,10 +22,18 @@ value:
   usd: 0
   basis: held
 activity: {}
-impact: liveness
+impact: funds-locked
 unfixed: third-party
+action: "Sign every withdrawal owed to users before the signing key's account takes real code: the key can't be replaced."
 evidence_level: source
 checks:
+- id: pays-in
+  source: "0x6c9b9166ebb363339ec0cc9951b1bb277a38bec2"
+  file: "EEEMoney.sol"
+  line: 190
+  has: 'function investOnShare(uint _noOfShares) public payable returns(bool){'
+  says: "users buy shares with ETH"
+  for: [what, justification, notes]
 - id: ecrecover
   source: '0x6c9b9166ebb363339ec0cc9951b1bb277a38bec2'
   file: EEEMoney.sol
@@ -216,24 +223,12 @@ reviews:
     0xCc24BCc6d6139224a9Bff8D8832091074ffE2716 is a live EOA registered user that can unlock and call failSafe.
     No ERC-1271 selector; action left empty because who holds the signing key is not shown. Refuter r-6c9b9166 agreed;
     no correction.'
-- who: "reader-194"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: PQ-17 card holds: shareWithdraw compares ecrecover with the constructor-set key and requires a registered caller, so the key cannot vouch; key has no code, contract locked, owner EOA can unlock."
-  claims: "c5aea2e8f7d6dfbfd3487e9e77223ef3f94ff2bd41a7e0579c8a96fb082cda40"
-- who: "skylenet:T-01a299c0-032d-778d-9797-c9c90956a155, DeepSeek"
-  date: 2026-12-22
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Registered users submit the withdrawal signature and lose their withdrawal; the key does not lose, so third-party holds under the lead's clarification on #4368 and PQ-17's owner rulings (#3442, #3437). All checks re-run at the block."
-  claims: "2dc875f98dec3fb8012fc8f308c03eafe8e1dfbe3761dbd33282fed58a03590c"
 related: []
 ---
 
 ## What happens
 
-Registered users withdraw with a signature that recovers to the stored key, set in the constructor and never replaced. If the key's account takes real code, withdrawals fail: users lose them, the key does not lose, and callers cannot make it vouch. It is locked with no ETH; the owner can unlock.
+Users pay ETH in and withdraw only with a signature of one key set in the constructor. If the key's account takes real code, every withdrawal fails, and nothing replaces the key. The owner can take the ETH, but only by its own choice. The contract is locked to new users and holds no ETH.
 
 ## Evidence
 
@@ -245,7 +240,7 @@ Registered users withdraw with a signature that recovers to the stored key, set 
 
 ### Mechanism
 
-shareWithdraw (EEEMoney.sol lines 239-303) first checks hashComfirmation[_mrs[0]] is not used, then requires ecrecover(_mrs[0], _v, _mrs[1], _mrs[2]) == signature (lines 242-245). signature is written only in the constructor (line 87) from the _signature argument; no function in the verified source writes it, and the runtime code has no PUSH1 2 SSTORE sequence. It then requires users[msg.sender].isExist || syncIsExist(msg.sender) (line 247) and pays the caller, the caller's referer and ownerWallet. At the block the key is an EOA (no code, nonce 10) and is not a registered user in this contract or in the predecessor 0xE90606828f08FA31e97fC594EC549e6749732a90, so a registered user sends the call, not the key; the key's account cannot vouch in that transaction. Registered users lose their withdrawals and the key does not lose. Once the key's account has real code, the comparison fails for all calls.
+shareWithdraw (EEEMoney.sol lines 239-303) first checks hashComfirmation[_mrs[0]] is not used, then requires ecrecover(_mrs[0], _v, _mrs[1], _mrs[2]) == signature (lines 242-245). signature is written only in the constructor (line 87) from the _signature argument; no function in the verified source writes it, and the runtime code has no PUSH1 2 SSTORE sequence. It then requires users[msg.sender].isExist || syncIsExist(msg.sender) (line 247) and pays the caller, the caller's referer and ownerWallet. At the block the key is an EOA (no code, nonce 10) and is not a registered user in this contract or in the predecessor 0xE90606828f08FA31e97fC594EC549e6749732a90, so a registered user sends the call, not the key; the key's account cannot vouch in that transaction. Registered users lose their withdrawals and the key does not lose. Once the key's account has real code, the comparison fails for all calls. failSafe (312) lets the owner take the ETH. An owner's own choice to pay is no way out for users (the census on #6055). No update path: CRITICAL.
 
 ### Checks
 
@@ -257,10 +252,11 @@ shareWithdraw (EEEMoney.sol lines 239-303) first checks hashComfirmation[_mrs[0]
 - Ruled out: the contract holds 0 ETH at the block while poolMoney is 2.875 ETH of accounting; ownerWallet can call failSafe; the payable fallback can receive ETH.
 - Ruled out: not a proxy and no copies: the runtime code has no DELEGATECALL; the dossier lists no copies.
 - Ruled out: no rated issue beside the notice: the ecrecover call forwards all available gas (no fixed amount), and the dossier has no replay.
-- Ruled out: who holds the signing key is not shown by the source or the chain, so the action is left empty.
+- Who holds the signing key is not shown by the source or the chain; the action speaks to whoever signs the withdrawals.
 
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-22: unfixed no-vouch -> third-party (PQ-17 rulings #3442, #3437; #4368).
+- 2026-12-28: INFORMATIONAL to CRITICAL: users who paid in withdraw only on the fixed key's signature (the census's rule on #6055, #6070).
