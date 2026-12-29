@@ -2,7 +2,7 @@
 id: contract-f3f27d32-fixed-signer
 format: 2
 title: 'USDT locks in a payment contract if its fixed signer takes real code'
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'If the signer takes real code, nothing takes the money out; its payees can''t make it vouch and no function replaces it.'
 category: migration-notice
@@ -148,6 +148,12 @@ reviews:
     itself. The operator sends its own payout and calls the migrated signer''s wallet first, so it vouches. The USDT
     cannot leave by this path even today: eth_call of the deployer''s USDT calls passes the signature and reverts
     with empty data at the transfer''s return (USDT returns nothing), so migration locks nothing more.'
+- who: "skylenet:T-01a2c0e8-cc0e-7663-9f38-8bbf63076e0a, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Signer slot 0 has no code and no setter or admin; a bad signature is refused, a caller was paid by a signed withdraw, and the vault holds 297.9 USDT."
+  claims: "24a2d9f379862ab2bf6c1c3a56476128a7932d69354999237c0c3019aacf51b8"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: relay-5a2eb0cd-rotate-signer-before-migrating
 format: 2
 title: "Transfers checked by this relay are stuck if too many voters take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Two tokens rely on it alone for Flare; users' transfers are stuck unless each token's live owner switches verifier."
 category: migration-notice
@@ -317,7 +317,13 @@ sources:
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c0e8-cc0e-7663-9f38-8bbf63076e0a, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: relay() recovers each voter and needs weight over threshold, reverts with signer code and passes with 7702; two tokens require this verifier alone and their owners can switch it; epoch 451 live."
+  claims: "3f27704b93cb162db7532deb0c90f1ded82fa07656fef2cbf0776a8a5e56412c"
 related: []
 ---
 
