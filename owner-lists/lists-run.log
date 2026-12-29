@@ -1,0 +1,28 @@
+== ca0f
+a signer listed today ok
+C can move money ok
+receiver allowed ok
+signer out ok
+keyless members in ok
+all real members out ok
+C at the planned address True members left 2
+old members add a signer refused: {'code': 3, 'message': 'execution reverted: E', 'data': '0x08c379a00000000000000000000000000000000000000000000
+stranger moves money refused: {'code': 3, 'message': 'execution reverted: B', 'data': '0x08c379a00000000000000000000000000000000000000000000
+receiver changed refused: {'code': 3, 'message': 'execution reverted: pq signature', 'data': '0x08c379a000000000000000000000000000000000
+payout by C ok paid 2862.035235 of 5724.07047
+second payout ok left 0
+back True
+== a892
+a signer listed today ok
+C can move money ok
+receiver allowed ok
+signer out ok
+keyless members in ok
+all real members out ok
+C at the planned address True members left 3
+old members add a signer refused: {'code': 3, 'message': 'execution reverted: 5', 'data': '0x08c379a00000000000000000000000000000000000000000000
+stranger moves money refused: {'code': 3, 'message': 'execution reverted: 2', 'data': '0x08c379a00000000000000000000000000000000000000000000
+receiver changed refused: {'code': 3, 'message': 'execution reverted: pq signature', 'data': '0x08c379a000000000000000000000000000000000
+payout by C ok paid 1263.415306 of 2526.830613
+second payout ok left 0
+back True

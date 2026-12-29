@@ -1,0 +1,18 @@
+safe owners 6 threshold 4 version 1.1.1
+add C ok
+remove 0 ok
+remove 1 ok
+remove 2 ok
+remove 3 ok
+remove 4 ok
+remove 5 ok
+safe owners now True
+bridge owners 5 WBTC 2.71969806
+old keys out ok ('0x000000000000000000000000000000000000dead',)
+receiver changed refused: {'code': 3, 'message': 'execution reverted: pq signature', 'data': '0x08c379a000000000000000000000000000000000
+one-time key before its payout refused: {'code': 3, 'message': 'execution reverted: WRAP: INVALID_OWNER_PROVIDED', 'data': '0x08c379a00000000000000000
+payout ok 703850 gas; paid 1.35984903
+one-time key after it refused: {'code': 3, 'message': 'execution reverted: WRAP: INVALID_OWNER_PROVIDED', 'data': '0x08c379a00000000000000000
+second payout ok left 0 paid 2.71969806 owners ('0x000000000000000000000000000000000000dead',)
+back True
+WDONE

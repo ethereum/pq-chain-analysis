@@ -1,0 +1,16 @@
+keys 11 drop calldata 0xc23c033c 00000000000000000000000032552b430ad057cfb36e3aa0400e703fca747d87 0x23e8bbeef63328620d9029d97cc12d306713d666
+owner 0x23e8bbeef63328620d9029d97cc12d306713d666 transfer ok
+stranger lists a key refused: {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a0000000000000
+old keys off ok [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+receiver changed refused: {'code': 3, 'message': 'execution reverted: pq signature', 'data': '0x08c379a000000000000000000000000000000000
+key before its use refused: {'code': 3, 'message': 'execution reverted: Invalid matching engine signature', 'data': '0x08c379a000000000000
+pool credits the user ok 694820
+key after it refused: {'code': 3, 'message': 'execution reverted: Invalid matching engine signature', 'data': '0x08c379a000000000000 listed 0
+exit started ok
+too early refused: {'code': 3, 'message': 'execution reverted: Not enough blocks have passed since withdrawal initiation', 'data'
+exit 100 blocks later, no signature: {'err': {'code': 3, 'message': 'execution reverted: Not enough blocks have passed since withdrawal initiation', 'data': 
+exit 34400 blocks later, no signature: {'err': {'code': 3, 'message': 'execution reverted: Not enough blocks have passed since withdrawal initiation', 'data': 
+exit 34500 blocks later, no signature: 0x
+pays [('0x981f1baf9dc2f82513a5a7e9d6688c46e2d6e4cc', 10.0)]
+back True
+EDONE
