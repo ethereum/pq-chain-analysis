@@ -2,7 +2,7 @@
 id: dtarequestsettlementu-d0572f71-ccip-commit-signers
 format: 2
 title: "Fund share minter would trust forgeable CCIP messages if its owner opens a lane"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "No other chain is allowed, so a forged message mints nothing; requests on Ethereum settle without signatures."
 category: quantum-exposure
