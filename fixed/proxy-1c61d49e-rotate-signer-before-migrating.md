@@ -145,7 +145,7 @@ related: []
 
 ## What happens
 
-This proxy runs The Compact Emissary 0x6d104cb9, which has its own card. setConfig lets any sponsor store an ECDSA signer for itself. Once that signer's account takes real code its signatures fail; an EIP-7702 delegation keeps working. No config is set here yet.
+This proxy runs The Compact Emissary 0x6d104cb9. setConfig lets any sponsor store an ECDSA signer for itself. Once that signer's account takes real code its signatures fail; an EIP-7702 delegation keeps working. No config is set here yet.
 
 ## Evidence
 
@@ -163,9 +163,10 @@ _validateSignature (Emissary.sol 301-303) loads the signer stored for the sponso
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a stored ECDSA signer: the ECDSA validator only compares the recovery with the stored address (lines 301-303).
 - Ruled out: a closed path: setConfig is open to any sponsor at any time (lines 114-218), so the empty event history does not close it.
-- Ruled out: the implementation 0x6d104cb9ba954fcff85d8a83cf9cf35f596ab56c alone: it has its own card.
+- Ruled out: the implementation 0x6d104cb9ba954fcff85d8a83cf9cf35f596ab56c alone: nobody uses it on its own.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: the note on the implementation is corrected, because its own card is removed: its address is not used on its own (#6053).
