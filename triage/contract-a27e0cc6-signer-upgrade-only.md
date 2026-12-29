@@ -211,6 +211,25 @@ checks:
   is: "0x0"
   says: "no guard limits what the Safe can do"
   for: [justification, notes]
+- id: listed
+  storage: "0xa27e0cc6928c91e0e09a4f358cc4281f4129f225"
+  slot: "0x4"
+  is: "0x1"
+  says: "the list of tokens the vault takes has one entry"
+  for: [what, notes]
+- id: listed-usdc
+  storage: "0xa27e0cc6928c91e0e09a4f358cc4281f4129f225"
+  slot: "0x8a35acfbc15ff81a39ae7d344fd709f28e8600b4aa8c65c6b64bfe7fe36bd19b"
+  is: "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  says: "that entry is USDC"
+  for: [what, notes]
+- id: no-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0xa27e0cc6928c91e0e09a4f358cc4281f4129f225"]
+  is: 0
+  says: "the vault holds no ETH at the block"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -222,7 +241,7 @@ related: []
 
 ## What happens
 
-This vault takes users' deposits and pays out only on two of its three signers' signatures, checked with ecrecover only. Once two of them take real code, payouts stop: users can't make a signer vouch, and only an upgrade by the vault's governance frees the money. It held no USDC at the block.
+This vault takes users' deposits and pays out only on two of its three signers' signatures, checked with ecrecover only. Once two of them take real code, payouts stop: users can't make a signer vouch, and only an upgrade by the vault's governance frees the money. It held nothing at the block.
 
 ## Evidence
 
@@ -249,10 +268,11 @@ A proxy (EIP-1967) of 0x283890327b4c6080404b1174cbf8436bd446888c, unverified, re
 - HIGH, not CRITICAL: the governance is live and its upgrade call passes at the block. It is a Safe that any one of its three owners can act for.
 - 0x0c654db9 sets the first signers and has already run, from the creation transaction; which of the four settings functions changes them later is not established.
 - Upgradeable: yes. The implementation's upgradeToAndCall passes when governance calls it and reverts for anyone else (`upgrade`, `upgrade-other`).
-- Use: no token has ever moved in or out.
+- Use: no token has ever moved in or out. The list of tokens it takes holds one entry, USDC (`listed`, `listed-usdc`), and it holds no USDC and no ETH.
 
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-28: filed for #5740, the same design as the vault skylenet named there. The question on the upgrade path is answered by the two upgrade checks (#6034).
 - 2026-12-29: the governance Safe's owners were read and a signed payment was run (readers' objections, batches 21 and 23, #6034).
+- 2026-12-29: its token list and its ETH were read (batch 30, #6034).
