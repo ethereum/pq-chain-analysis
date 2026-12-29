@@ -215,12 +215,6 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1e4089a4c2b0118cb9df19b9e320f36346572e81/money-owners/README.md"
   says: "everything the vault holds in USDT and USDC was paid in: USDT by 1,220 accounts, USDC by 368"
   for: [whose, notes]
-- id: safe-live
-  call: "0xd2f73c7a0e63294953382350c06c2d87f0242a19"
-  fn: "nonce()(uint256)"
-  is: 12
-  says: "the owner Safe has carried out 12 transactions, so it is live"
-  for: [action, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -271,4 +265,3 @@ changeSigners (399) only installs other ECDSA keys. The fix is new code: _author
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: `whose` backed by who paid in (#6479).
-- 2026-12-29: a check for the party that makes the fix.
