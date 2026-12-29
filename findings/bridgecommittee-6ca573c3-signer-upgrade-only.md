@@ -2,7 +2,7 @@
 id: bridgecommittee-6ca573c3-signer-upgrade-only
 format: 2
 title: "Second Sui bridge's vault locks if enough committee members take real code"
-status: candidate
+status: confirmed
 severity: "HIGH"
 justification: "Users can't make a member vouch; if enough move, the vault's money locks unless the members sign an upgrade first."
 category: "migration-notice"
@@ -543,7 +543,13 @@ sources:
   date: 2026-12-28
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Stakes sum to 9,703; top 4 give 3,936 of 3,334 and top 6 give 5,582 of 5,001; tryRecover zero has no stake, upgrade-runs passes at 5,001, vault reads 2.8 USDC and 5.9 USDT."
+  claims: "fba039a4a461c8b9a23daec95862872137fa29e9a4f6247c726b1e4a8c00f06e"
 related: []
 ---
 

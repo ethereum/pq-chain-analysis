@@ -2,7 +2,7 @@
 id: bridgeescrow-d29d3843-notary-quorum
 format: 2
 title: Two forged notary keys empty a bridge escrow that nobody can upgrade
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Two forged notary keys send every deposit anywhere, and nobody can change the contract to a safer check."
 category: quantum-exposure
@@ -242,7 +242,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw sends any amount on two notary ECDSA signatures (BridgeEscrow.sol:464-477), the forged run moves 20 USDC, and no owner or upgrade exists; held-usdc reads 0 as stated."
+  claims: "ee271776a2acf9657959b5319d68dca8d609fa7607c6a7c12200510282bb8429"
 related:
 - bridgeescrow-d29d3843-rotate-signer-before-migrating
 ---
