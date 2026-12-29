@@ -13,8 +13,8 @@ block: 26438999
 contract:
   address: '0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28'
   name: MayhemInferencePool
-  code: decompiled
-  code_url: code/0xde4d718457a07daf0ad9cf9bc9b0079bf633aa874340e225e5dd92b28de987e3.sol
+  code: verified
+  code_url: https://etherscan.io/address/0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28#code
   copies: 1
   upgradeable: 'no'
   admin: '0x3f9404848cc6e13bdd9a59150aa8d26481566acd'
@@ -26,7 +26,7 @@ activity:
 impact: funds-locked
 unfixed: third-party
 action: 'Pay depositors out before the governance signer''s account takes real code, and move to a pool whose signer can be replaced.'
-evidence_level: bytecode
+evidence_level: source
 checks:
 - id: sigcmp
   bytecode: '0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28'
@@ -156,6 +156,34 @@ checks:
   count: 2
   says: "2 of them came from 0x0afebca4, which is not the owner"
   for: [what, justification, notes]
+- id: signer-immutable
+  source: "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28"
+  file: MayhemInferencePool.sol
+  line: 51
+  has: 'address public immutable governanceSigner;'
+  says: "the governance signer is fixed at deployment"
+  for: [what, evidence-1, justification, notes]
+- id: signer-check
+  source: "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28"
+  file: MayhemInferencePool.sol
+  line: 176
+  has: 'require(recovered == governanceSigner, "bad governance signature");'
+  says: "a signature by anyone else is refused"
+  for: [what, evidence-1, justification, notes]
+- id: root-owner
+  source: "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28"
+  file: MayhemInferencePool.sol
+  lines: [253, 258]
+  has: 'bytes calldata governanceSignature ) external onlyOwner {'
+  says: "only the owner proposes a root, with that signature"
+  for: [what, notes]
+- id: claim-refund
+  source: "0xcfea9a256f1f96269d848cabf1ecb00fd2dd6a28"
+  file: MayhemInferencePool.sol
+  line: 307
+  has: 'AND buyer refunds (same root)'
+  says: "providers' earnings and buyers' refunds are claimed against the same root"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -192,7 +220,7 @@ related: []
 
 ## What happens
 
-This pool pays deposited TAP out only against roots the owner posts with an ECDSA signature of a signer fixed in the code. If that signer takes real code, no root, cap change or rescue passes: of 2,207 TAP held, all but what posted roots cover stays locked. Nobody can make it vouch.
+Buyers deposit TAP here to pay for inference. Providers' pay and buyers' refunds go out only against roots that a fixed signer signs with ECDSA. If its account takes real code, no new root passes: of 2,207 TAP held, all but what posted roots cover stays locked. Nobody can make it vouch.
 
 ## Evidence
 
@@ -202,13 +230,13 @@ This pool pays deposited TAP out only against roots the owner posts with an ECDS
 
 ### Mechanism
 
-Unverified code read from the runtime and decompiler. The root proposal (0x1f27734a), the epoch-cap change (0x4d15c753) and the rescue proposal (0xa01ed07e) require the owner as caller and a signature that a shared routine recovers with the precompile (all gas) and compares with the constant 0x199e54a7... (bytes at 0x1d3e), reverting with 'bad governance signature'. Executions (0x51303620, 0xa104045e, 0x94c12786) apply them after a delay. Roots record cumulative spend, which must stay at or below total deposited; claims pay against posted roots, and withdrawOperator is capped at 15% of cumulative spend. transferOwnership refuses the governance signer as owner. The signer is a code constant; the contract is not a proxy. Who loses: whoever deposited the TAP or is owed it. The owner sends the call and can't replace the signer. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated CRITICAL: others' funds would lock for good, and no update path exists.
+MayhemInferencePool, verified on Sourcify since 2026-12-25. proposeRoot (line 253), proposeMaxEpochDelta and proposeRescue are for the owner only and need a signature that _requireGovernanceSignature (line 174) recovers with ECDSA and compares with the immutable governanceSigner. After a delay anyone executes them. A root records the total spent, at most what was deposited. claim pays providers and refunds buyers against a posted root; withdrawOperator and burn take at most 15% and 10% of the spend. A rescue reaches only what exceeds the deposits still owed. So without the signer no deposit beyond the posted roots leaves. There is no proxy, and no function changes the signer. The owner sends the call and can't replace the signer; buyers and providers lose and can't make it vouch: unfixed third-party (patterns.md, PQ-17). Rated CRITICAL: others' funds would lock for good, and no update path exists.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a direct path for the signer: the only CALLER comparisons are with the owner in slot 0 and the pending owner; the signer is compared only with the recovered address.
-- Ruled out: an ERC-1271 path: neither ERC-1271 selector is in the runtime.
+- Ruled out: an ERC-1271 path: the source recovers with ECDSA only, and neither ERC-1271 selector is in the runtime.
 - Ruled out: the signer already having code: empty account, nonce 0 at the block.
 - Who deposited: three accounts, none of them the owner, sent all 2,222.8 TAP: 0xdb79386b 2,052.7, 0x48885e37 100.1 and 0x0afebca4 70.0. Whether one of them belongs to the owner's team is not established; the TAP has no price here, so `whose` stays empty.
 
@@ -218,3 +246,4 @@ Unverified code read from the runtime and decompiler. The root proposal (0x1f277
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: the open questions were answered or stated as not established, so the card can be confirmed (#6034).
+- 2026-12-29: rewritten from the verified source (a reader noted it, batch 22, #6034). The rating stays.

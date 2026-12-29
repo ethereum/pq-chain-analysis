@@ -43,7 +43,7 @@ checks:
   args:
   - "0xb10f60b4ea978ca02afbac57fa84907e8439766e"
   is: 6886442073938515999999999988
-  says: "it also holds 6.9 million ZKF"
+  says: "it also holds 6.9 billion ZKF"
   for:
   - what
   - notes
@@ -199,3 +199,4 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
 - 2026-12-28: the admin Safe's owners are now read (#6034).
+- 2026-12-29: the ZKF amount in a check corrected from million to billion (batch 23, #6034).

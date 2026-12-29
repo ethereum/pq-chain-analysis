@@ -297,6 +297,13 @@ checks:
   reverts_with: "0x47556579"
   says: "function 0xe5669047 refuses anyone but the admin, with the same error as the code change"
   for: [notes]
+- id: usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: balanceOf(address)(uint256)
+  args: ["0xfc383f148f221eb72e17d9a1a2f198ce90f9b46c"]
+  is: 0
+  says: "the proxy holds no USDT"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -350,9 +357,9 @@ The address is a 613-byte proxy: admin in slot 0, implementation in slot 1; its 
 - Ruled out: an ERC-1271 path: neither isValidSignature selector (0x1626ba7e, 0x20c13b0b) is in the implementation code.
 - Ruled out: a gas amount fixed in the code: the recovery passes all remaining gas (GAS before STATICCALL), and the replay under the change alone succeeds.
 - Ruled out: a stored, replaceable key: the comparison reads a constant from the code, not storage; no function compares the caller with the signer.
-- Ruled out: an unused address: this proxy is the address users call; a real call to it succeeded in block 26,417,005.
+- In use: a real call to this proxy succeeded in block 26,417,005.
 - Ruled out: a way out through the four functions that need no signature (0x49006539, 0x6c0784b8, 0x85fda8e5, 0xe5669047): only the admin can call them, and an admin's own choice to pay is no way out for users (the census on #6055).
-- Ruled out: the signer key has no code and has sent no transaction at the block; the proxy holds no ETH, USDC or aUSDC at the block.
+- Ruled out: the signer key has no code and has sent no transaction at the block; the proxy holds no ETH, USDC, USDT or aUSDC at the block. The only other token on Etherscan's list is an unasked airdrop that reports made-up balances.
 
 ### History
 
@@ -360,3 +367,4 @@ The address is a 613-byte proxy: admin in slot 0, implementation in slot 1; its 
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: who acts for the admin contract is now read, and that four unsigned functions are the admin's alone (#6034).
+- 2026-12-29: every token the proxy received was read (batch 23, #6034).

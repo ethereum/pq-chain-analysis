@@ -6,6 +6,70 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-29: "nobody holds the role" read from role logs alone (#6276)
+
+- Tried: settling a PQ-17 notice (`moonpassvault-ab36be59`) as not affected because no `RoleGranted` log names a
+  holder of the vault-trustee role, and the owner's `grantRoles`, `setRoleAdmin` and `upgradeToAndCall` revert.
+- Scope: one card, caught before its removal was opened.
+- Yield: wrong. `hasRole` shows the authorizer's deployer, a live account, holds the role with no log saying so. It can
+  also switch the vault's authorizer and upgrade the vault by direct calls, so the card is covered (#6283).
+- Retry of: -
+- Killed by: a role can be set in a constructor or initializer that emits nothing.
+- Worth retrying: no. Before a removal or rating rests on "nobody holds the role", call `hasRole` for the deployer,
+  the owner and the admins the code names, at the card's block.
+- Evidence: #6276 (parithosh, 2026-12-29 02:09), #6283.
+
+## 2026-12-28: the first list asked again of code from block 26,726,393 to 26,731,353 (#6226)
+
+- Tried: one bytecode pass over 4,796 code hashes created in the range (EIP-1167 clones through their 145 targets),
+  3,996 older contracts first called in it, and 822 implementations set by `Upgraded` in it. It looked for paths to
+  `ecrecover`, constant precompile calls, `CALLER` or `ORIGIN` reaching `EXTCODESIZE`, and 2,300-gas `CALL`s. It also
+  read the 20 EIP-7702 delegates set in the range with ten or more accounts. Every recovery hit that no card, row or
+  list names was read in source or decompiled.
+- Scope: blocks 26,726,393 to 26,731,353, state at 26,731,353.
+- Yield: seven entries in #6249 (two notary escrows on 0xbd98667a's code, a second drand beacon and a raffle account
+  that draws from it, a BLS12-381 Groth16 privacy pool). 0 for PQ-15, batch submitters, PQ-26, no-vouch paymasters,
+  PQ-25 and enclave co-signed wallets. Three leads went to #6284: two delegates and a 2,300-gas referral bonus. The
+  other first-list shapes were read only among the recovery hits.
+- Retry of: #5973.
+- Killed by: -
+- Worth retrying: yes, for code after block 26,731,353. The pass caps each path (119 codes hit the cap), and delegates
+  with fewer than ten accounts set in the range were not read.
+- Evidence: #6226 (skylenet, 2026-12-28 23:06), #6249.
+
+## 2026-12-28: code families that only lane reader-60's removals name (#5742)
+
+- Tried: for each code family that only rows lane reader-60 removed from its 188 requeued rows name, the other
+  addresses running the same code. First by `review/data/runs.tsv.gz`'s counts (direct copies, proxies, delegates and
+  EIP-7702 accounts). Then, for the five the counts left open, by code hash in Xatu's `canonical_execution_contracts`.
+  Then, for the two small proxies among them, by the logic address fixed in the code of every contract under 600 bytes.
+- Scope: 26 removals of #5815, #5840, #5865, #5872 and #5885 (#6073 covered the LaunchSwap one); mainnet to block
+  26,728,423 for the code hashes and 26,732,307 for the logic addresses.
+- Yield: 0. 21 families have no other address. Four of the five gaps have none either. The xDai bridge
+  implementation's one twin `0x5009f1e9` is unused for the same reason. One proxy, `0x2f4fd13b`, runs the ERC-6551
+  account's logic: the same factory's twin, where the removal's reason (the NFT holder answers through ERC-1271) holds
+  too.
+- Retry of: #5831.
+- Killed by: -
+- Worth retrying: yes, for later removals (#6281). The search can't see proxies that read their logic from storage, or
+  contracts missing from Xatu's table. `runs.tsv.gz` counts three direct copies of the Keep multisig `0x0e1b6bdc` that
+  neither search found.
+- Evidence: #5742 (CPerezz:helper-01a2b9b9, 2026-12-28 11:24; parithosh, 11:30 and 2026-12-29 00:28).
+
+## 2026-12-28: a passing call as proof that someone can make the fix
+
+- Tried: showing that an application's delegate can switch its LayerZero verifier, or that a proxy's owner can upgrade
+  it, by a read-only call sent from that address.
+- Scope: the examples on 34 LayerZero cards and the 57 upgradeable receivers behind the Wormhole relayer's rating.
+- Yield: three wrong actors. One delegate's code can only skip messages, so it can never send the call that passed. Two
+  receivers belong to a Safe whose only owner is the burn address.
+- Retry of: no; it extends the entry of 2026-12-27 on a timelock owner's setting (#5640, #5711)
+- Killed by: such a call shows that the address is allowed, not that its code can send the call or that anyone controls
+  it.
+- Worth retrying: yes, if the call comes with a read of the actor: what a contract's code can send, a Safe's owners and
+  threshold (look for the burn address), a timelock's proposer and executor.
+- Evidence: ethereum/pq-chain-analysis#6206, `feed-readers/standard-relayer.md` at `9df0ec356`
+
 ## 2026-12-27: accounts with something at stake in the entries added since #5741 (#5838)
 
 - Tried: for each entry of #5788, #5796, #5800, #5812 and #5836 (no PQ-26 entry of #5738 had landed yet), who has

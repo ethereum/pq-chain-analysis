@@ -185,3 +185,4 @@ sig-header, sig-recover and sig-require show a meta-transaction signer recovered
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: confirmed directly against the node that addAuthKey reverts "BA: Auth key or self is invalid" for a stranger; with exactly one stored auth key, that key can call addAuthKey/removeAuthKey for itself before migrating (the guard is self-referential by construction). Holds; who that key is stays an open, unrelated question.
