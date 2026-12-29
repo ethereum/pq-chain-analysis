@@ -34,6 +34,10 @@ unfixed: third-party
 action: 'Have Pyth list a replacement signing key in its verifier before its current key takes real code.'
 evidence_level: bytecode
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: ecrecover
   source: "0x4a36d583406f59b75b9c921fa197c7079434feed"
   file: src/propamm/libraries/PythProCheck.sol
@@ -192,6 +196,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Code facts corrected: this code has no verified source of its own. The hashes match the verified twin the source lines are read at; the issue, rating and other claims hold as the checks show."
   claims: "c7c85f13b39d54ca3572c92ddd3e9ab3be06a67f73eb4035047c6fc4c598173c"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pyth price source; search named, none found; code is bytecode with a Similar Match only, as the card says (name empty matches the tool); 17 checks ok, one untraceable tx is a gateway limit."
+  claims: "8a9946c59bb625ae10f8f4e78eaa9ee8b3f86ea5076f6b3895680c6eaaf3f166"
 related: [printlanesource-1e6af43d-rotate-signer-before-migrating, printlanesource-badee271-fixed-signer]
 ---
 
@@ -212,17 +222,16 @@ post(bytes,bool) (0xde015fde) calls PythProCheck.check, which recovers the print
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Etherscan shows source for 0xc2b1711041926c5184031dc04a019d9071d05fd6 only as a Similar Match of 0x4a36d583406f59b75b9c921fa197c7079434feed (PrintLaneSource), which is verified. The two codes are the same but for immutable words (`same-code`, `same-code-twin`), so the source lines are read there.
 - eth_getCode at block 26,590,000: 3,477 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,590,000: no answer
-- verified source read from Sourcify at the block: src/propamm/PrintLaneSource.sol, PythProBase.sol, libraries/PythProCheck.sol
 - config() at the block returns front 0x35d750d1, verifier 0xacea761c, pin 0x26fb61a8, pin end 2077357410, lead 3000
 - Live: the pin is valid until 2077357410 (2035) and Pyth's verifier lists it.
 - Ruled out: a fixed-signer card in the strict sense: any key Pyth's verifier lists also passes, so Pyth can replace its key there; the verifier is Pyth's own contract.
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
-- ruled out: an ERC-1271 path (no 0x1626ba7e in the runtime)
 
 ### History
 
@@ -230,3 +239,4 @@ post(bytes,bool) (0xde015fde) calls PythProCheck.check, which recovers the print
 - 2026-12-10: second reading (#1506): same verified code as printlanesource-1e6af43d; config, the verifier's listing of the pin and the pin's code read at the block; confirmed.
 - 2026-12-24: #4903: moved back from fixed/ with unfixed third-party: another key is listed only by a message signed by the Wormhole guardians, which is no direct replacement (the lead on #4989).
 - 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

@@ -2,7 +2,7 @@
 id: redstonemainnetpriceprovider-7efc392f-fixed-signer
 format: 2
 title: Price feed stops updating if its fixed RedStone signers take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Once three of five signers have real code, updates stop and readers can''t make them vouch; nothing replaces them.'
 category: migration-notice
@@ -28,6 +28,10 @@ action: Deploy a new provider whose signers can be replaced, and point its reade
   take real code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: recover
   source: '0x7efc392f66af226903f8952dce674f15c24b560a'
   file: '@redstone-finance/evm-connector/contracts/libs/SignatureLib.sol'
@@ -146,6 +150,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: three of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and nothing replaces them"
   claims: "a012f3a4d117744c63a5a5d2a829f84f1e9e95e664baa196575539a20a420c1c"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block; the readers record answers the closed question, and the signed path stays as the card says."
+  claims: "b8b47b5db6284c513178748bc7ad5e311b094470ba112447249afb9ba1547aff"
 related: []
 ---
 
@@ -166,18 +176,17 @@ updatePrice (RedstonePriceProvider.sol line 48, callable by anyone) calls _secur
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for signers: getAuthorisedSignerIndex only compares the recovered address with constants.
 - Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which forwards the gas it needs.
 - Ruled out: a closed path: updatePrice has no access control, so anyone can submit signed packages at any time.
 - Ruled out: signers already with code: all five have no code at the block.
 
-### Questions
-
-- Which Metronome contract, if any, reads prices from this provider? No dependents are recorded and logs are needed to tell.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: the question about its readers is answered by that search and closed (#6131).

@@ -32,6 +32,10 @@ action: Ask Wormhole to replace a guardian's key before that guardian's account 
   can upgrade the vault.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: anyone
   source: '0xebcf4e782f06f36a1568867ad6951addc72ce060'
   file: src/machine/Machine.sol
@@ -245,6 +249,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: updateSpokeCaliberAccountingData is ungated (Machine.sol:469-473) and checks 13 of 19 Wormhole guardian ecrecovers (CoreBridge.sol:51,332); updateTotalAum reverts stale at the block; node reads match."
   claims: "5c70971564cb26256a735df505e866860cb8a608b9519509c163611a1063ea27"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CoreBridge compares each ecrecover result with Wormhole's guardian key, 13 of 19 (source checks); the update path doesn't check msg.sender and is dormant, stale Base data; redeem prices from stored total (Machine.sol 437-462)"
+  claims: "51eed0be9a34cb39fe6ec6d99bc69af26c5a44b79a2c2557a48972957c7e550c"
 related: []
 ---
 
@@ -266,6 +276,7 @@ updateSpokeCaliberAccountingData (Machine.sol 469-483) has no caller gate (only 
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): the vault's own depositor, redeemer and accounting contracts, such as 0x76e53a34; redeem prices shares from the stored total (Machine.sol 437-462) and doesn't ask for a fresh one. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for guardians with code: _failsVerification compares the ecrecover result with the key only (CoreBridge.sol 332-351).
 - Ruled out: a guardian already with code: the 19 keys of set 7 have no code at the block.
@@ -278,3 +289,4 @@ updateSpokeCaliberAccountingData (Machine.sol 469-483) has no caller gate (only 
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

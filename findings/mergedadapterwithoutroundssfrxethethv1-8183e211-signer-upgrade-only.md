@@ -29,6 +29,10 @@ unfixed: third-party
 action: Upgrade the adapter to a new signer list before any of its five fixed signer accounts moves to real code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: recover
   source: '0xab60b9a76c5e92aafb05d927166cbd4786c1f406'
   file: '@redstone-finance/evm-connector/contracts/core/RedstoneConsumerBase.sol'
@@ -175,6 +179,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: four of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
   claims: "7ad663fb62ec575c4066af21ca3b81626b2595692ece0afe160eda4e7737d8b9"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sfrxETH/ETH adapter never stored a price (timestamp 0, latestRoundData reverts); record names the search, none found; live 2-of-3 Safe can upgrade; 12 checks ok, header facts match."
+  claims: "a8ba67cfd12ef11fa0c66b22b92e166042e13a790e4ec52c8ab0b7725ed329dd"
 related: []
 ---
 
@@ -195,6 +205,7 @@ updateDataFeedsValues (RedstoneAdapterBase.sol line 93) checks the updater, then
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for signers with code: getAuthorisedSignerIndex only compares the recovered address with five constants (PrimaryProd lines 15-21).
 - Ruled out: a fixed gas amount: recoverSignerAddress uses Solidity's ecrecover, which forwards all gas (SignatureLib.sol line 25).
@@ -208,3 +219,4 @@ updateDataFeedsValues (RedstoneAdapterBase.sol line 93) checks the updater, then
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).
