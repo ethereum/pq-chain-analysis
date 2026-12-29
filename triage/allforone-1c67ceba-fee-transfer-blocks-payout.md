@@ -151,7 +151,6 @@ At the block no bet is waiting and the contract holds no ETH. A new bet can stil
 - owner() at block 26,726,393: 0x38349ab77efc329bfd751387497de3bcae6a775f
 - Sourcify for 0x1c67ceba2f78e8af111279dc6d59fa5ef1707781: verified, name AllForOne
 - value at block 26,726,393: 0.00 ETH + 0 priced tokens = $0
-- The last bet was simulated at the block, with 99 bets waiting set by a state override: it goes through with the owner as it is, and reverts with code at the owner's address that writes storage on receipt.
 - Ruled out: another function that pays players: the whole source has none, and placeBet is its only payable function.
 
 ### History
@@ -159,3 +158,4 @@ At the block no bet is waiting and the contract holds no ETH. A new bet can stil
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726393.
 - 2026-12-28: #5973: filed as a candidate, from the 2,300-gas pushes in code called from block 26,720,600 on.
 - 2026-12-28: #6041: INFORMATIONAL to HIGH after two readings outside parithosh: the players lose, not the owner, and only the owner's setting prevents it. $0 at the block does not change that.
+- 2026-12-28: a simulation no check re-ran is dropped (#6034).

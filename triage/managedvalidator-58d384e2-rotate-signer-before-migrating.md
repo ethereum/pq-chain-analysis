@@ -399,6 +399,12 @@ checks:
   has: "function deposit(IERC20 token, uint256 amount) public isAllowToken(token) whenNotPaused"
   says: "any user can deposit an allowed token into the bridge"
   for: [what, justification, notes]
+- id: owner-safe-owners
+  call: "0x734eedad58606eff1aaf6ff3699fa4ae4f36e8c1"
+  fn: "getOwners()(address[])"
+  is: ["0x0035139522f34c8e160d29c01c3da530bcb1a149", "0xc724229e4ac9831d1c9d2ba119189fbfa2d6b690", "0x12a6a20ff20d08a6145b57d24f7fa5db0c0ce45f", "0x3cb9d331272fa64f109dadeed808bab25fe68390", "0xc27bd738197d76976c235cbc1773260da90ec300"]
+  says: "the Safe has 5 owners"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -450,9 +456,9 @@ The bridge proxy 0xb1632e7d (ChromiaTokenBridge, 0xf4cffc5c) calls isValidSignat
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: An ERC-1271 or code-size branch for a validator with code: none in the source (lines 86-112); 1626ba7e and 0b135d3f are absent from the runtime code.
-- Ruled out: An owner, admin or upgrade path to the set: the source has no owner; validators is written only in _updateValidators (lines 67-76), called at line 58; the tool found no proxy slot and no DELEGATECALL.
+- Ruled out: An owner, admin or upgrade path to the set: the source has no owner; validators is written only in _updateValidators; the tool found no proxy slot and no DELEGATECALL.
 - Ruled out: A direct call in place of a signature: none here; the bridge's pause() asks isValidator(msg.sender) and recovers nothing.
-- Ruled out: Unused code or a closed path: the bridge returns this address from validator(); paused() and isMassExit() are false, its RID is set and a token is allowed. A validator can pause; the owner unpauses.
+- Ruled out: Unused code or a closed path: the bridge returns this address from validator(); paused() and isMassExit() are false, its RID is set and a token is allowed.
 
 ### History
 
@@ -460,3 +466,4 @@ The bridge proxy 0xb1632e7d (ChromiaTokenBridge, 0xf4cffc5c) calls isValidSignat
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: INFORMATIONAL to HIGH: users' money waits on the signatures, and only an upgrade by the bridge's owner frees it (#6055).
+- 2026-12-28: the owner Safe's owners are now read (#6034).

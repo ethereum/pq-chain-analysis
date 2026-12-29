@@ -234,7 +234,7 @@ This committee's ECDSA signatures release a bridge's tokens. One member read hol
 
 ### Mechanism
 
-recover and ecrecover: each signature goes through ECDSA tryRecover. stake and sum: a recovered address needs stake above zero and its stake is added. setup and init: stake is written only in the initializer. blk: a blocklist update sets only a flag. authz, flag and signedup: an upgrade passes only after the committee's signed upgrade message, which needs the stake of need. mstake, mblk, mcode, mnonce and cfg: the state at the block. Relayers bring the members' signatures, and users of the bridge lose when too few count. No bridge that relies on it was found holding money, which doesn't set the rating. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Like bridgeimplementation-3ee18b22, rated HIGH: users' funds would lock for good, and only an upgrade the members sign first prevents it.
+recover and ecrecover: each signature goes through ECDSA tryRecover. stake and sum: a recovered address needs stake above zero and its stake is added. setup and init: stake is written only in the initializer. blk: a blocklist update sets only a flag. authz, flag and signedup: an upgrade passes only after the committee's signed upgrade message, which needs the stake of need. mstake, mblk, mcode, mnonce and cfg: the state at the block. Relayers bring the members' signatures, and users of the bridge lose when too few count. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Like bridgeimplementation-3ee18b22, rated HIGH: users' funds would lock for good, and only an upgrade the members sign first prevents it.
 
 ### Checks
 
@@ -247,3 +247,4 @@ recover and ecrecover: each signature goes through ECDSA tryRecover. stake and s
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: a search result no check showed is dropped (#6034).

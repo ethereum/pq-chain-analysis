@@ -235,6 +235,42 @@ checks:
   says: this is the connection manager's replica for domain 1667591279 (Celo)
   for:
   - evidence-3
+- id: safe-owners
+  call: "0x5fa96b622d1f4e920b92040c10fa297ca496ad37"
+  fn: "getOwners()(address[])"
+  is: ["0x7d7cd2ed526f99d05a05a93ccf42c1addbe78552", "0x63c079444e07d82d33399de7d56d6e48740494c7", "0x5c95fed053997f30b7aa69979c208a5d15479f5d", "0x229d3a236158482728f1dc107e3b01514053307b", "0xbcd15f82ae461335257d0851a18948784cf79e9d", "0xb98e1f5358cd8a285a34ae59898309baa2e2e712", "0x07f5bfe05c5c4bf4a86af7baf667e3737a3ba18f"]
+  says: "the Safe's seven owners"
+  for: [action, justification, notes]
+- id: safe-owner-1
+  code: "0x7d7cd2ed526f99d05a05a93ccf42c1addbe78552"
+  is: "empty"
+  says: "this owner is a plain account with no code"
+  for: [action, justification, notes]
+- id: safe-owner-2
+  code: "0x63c079444e07d82d33399de7d56d6e48740494c7"
+  is: "empty"
+  says: "this owner is a plain account with no code"
+  for: [action, justification, notes]
+- id: safe-owner-3
+  code: "0x5c95fed053997f30b7aa69979c208a5d15479f5d"
+  is: "empty"
+  says: "this owner is a plain account with no code"
+  for: [action, justification, notes]
+- id: safe-owner-4
+  code: "0x229d3a236158482728f1dc107e3b01514053307b"
+  is: "empty"
+  says: "this owner is a plain account with no code"
+  for: [action, justification, notes]
+- id: safe-owner-6
+  code: "0xb98e1f5358cd8a285a34ae59898309baa2e2e712"
+  is: "empty"
+  says: "this owner is a plain account with no code"
+  for: [action, justification, notes]
+- id: safe-owner-7
+  code: "0x07f5bfe05c5c4bf4a86af7baf667e3737a3ba18f"
+  is: "empty"
+  says: "this owner is a plain account with no code"
+  for: [action, justification, notes]
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -284,7 +320,7 @@ The address is an UpgradeBeaconProxy whose immutable beacon 0x10a4…29ee return
 - Ruled out: an unused implementation: this proxy is initialized (state 1, Active), committed a root on 2026-09-21 and is the Celo replica of the connection manager.
 - Ruled out: a key already with code: the updater 0xDB20…dd81 has no code and nonce 0 at the block; it signs off chain and is presumed live.
 - Ruled out: a fixed gas amount: OpenZeppelin ECDSA.recover calls ecrecover with all gas, so nothing breaks with nobody migrating.
-- Ruled out: doubleUpdate (Common.sol lines 117-131) rechecks two updater signatures as a fraud proof; that is a separate issue (signature-rechecked) for the reader to link, not folded here.
+- Ruled out: doubleUpdate (Common.sol lines 117-131) rechecks two updater signatures as a fraud proof; that is a separate issue (signature-rechecked).
 - Ruled out: a second path: the connection manager's owner (the same governance router) can enroll a new replica deployment with ownerEnrollReplica, which is also governance action, not a key setter on this contract.
 
 ### History
@@ -293,3 +329,4 @@ The address is an UpgradeBeaconProxy whose immutable beacon 0x10a4…29ee return
 - 2026-12-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: INFORMATIONAL to HIGH: transfers from Celo wait on one fixed key, and only governance's upgrade frees them (the census's rule on #6055, #6070).
 - 2026-12-28: rated by its reader, the token bridge 0x6a39909e, named from a search with what it holds (the census on #6097); HIGH stays.
+- 2026-12-28: Safe owners read (#6034).

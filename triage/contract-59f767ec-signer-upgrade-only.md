@@ -289,6 +289,37 @@ checks:
   says: that token is Ankr Staked ETH
   for:
   - project
+- id: safe-owners
+  call: "0xa3464e1b86ee6941a600f9f69c61a47322af918f"
+  fn: "getOwners()(address[])"
+  is: ["0xc63a2dc360707b718c534eec2f6dd09d4dd457c8", "0x922a8affe0a3f6bb8940281c05fc65f4993d64dc", "0x57f9672ba603251c9c03b36cabdbbca7ca8cfcf4", "0x39575f3413c727970e4ed642c27e801fa807dfff", "0xe088d9e0498a83f05871f8c09d6ce820586b0dd9"]
+  says: "the Safe's five owners"
+  for: [action, justification, notes]
+- id: safe-owner-1
+  code: "0xc63a2dc360707b718c534eec2f6dd09d4dd457c8"
+  is: "delegation"
+  says: "this owner is an account with an EIP-7702 delegation, which keeps its key"
+  for: [action, justification, notes]
+- id: safe-owner-2
+  code: "0x922a8affe0a3f6bb8940281c05fc65f4993d64dc"
+  is: "empty"
+  says: "this owner is a plain account with no code"
+  for: [action, justification, notes]
+- id: safe-owner-3
+  code: "0x57f9672ba603251c9c03b36cabdbbca7ca8cfcf4"
+  is: "empty"
+  says: "this owner is a plain account with no code"
+  for: [action, justification, notes]
+- id: safe-owner-4
+  code: "0x39575f3413c727970e4ed642c27e801fa807dfff"
+  is: "empty"
+  says: "this owner is a plain account with no code"
+  for: [action, justification, notes]
+- id: safe-owner-5
+  code: "0xe088d9e0498a83f05871f8c09d6ce820586b0dd9"
+  is: "empty"
+  says: "this owner is a plain account with no code"
+  for: [action, justification, notes]
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -328,3 +359,4 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
+- 2026-12-28: Safe owners read (#6034).

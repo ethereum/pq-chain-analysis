@@ -384,6 +384,26 @@ checks:
   says: any sender reaches the signature count of the minter
   for:
   - what
+- id: safe-owners
+  call: "0xfad2c3b926a2751aa27b4b24acbac3b13eed9771"
+  fn: "getOwners()(address[])"
+  is: ["0x73de2bda50339061d0710fc0d4b614d3c22a60e9", "0x8e096e9bfb6bf33de549cb6f1f35af1ac6edef8d", "0xb083c5ad9b7eea0fc4bdea56ccf0462fd905752d"]
+  says: "that multisig has 3 owners"
+  for: [justification, action, notes]
+- id: lock-repoint
+  call: "0x41670d468d078771f31b3c1c54dd8d4e2226e669"
+  data: "0xed528109000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000003e8"
+  from: "0xfad2c3b926a2751aa27b4b24acbac3b13eed9771"
+  is: "0x"
+  says: "the multisig can point the USDT lock at another bridge"
+  for: [justification, action, notes]
+- id: lock-repoint-other
+  call: "0x41670d468d078771f31b3c1c54dd8d4e2226e669"
+  data: "0xed528109000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec7000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000003e8"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "another account cannot"
+  for: [justification, action, notes]
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -425,3 +445,4 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
+- 2026-12-28: the multisig's owners and its call to a lock are now read (#6034).

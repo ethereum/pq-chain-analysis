@@ -189,3 +189,4 @@ executeSignatures (check exec) passes validatorContract() (check vcsrc, reads ze
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: initialize is genuinely open only to the proxy owner (a live, code-less account) or a self-call, exactly as this card already documents; the mechanical pass's probed caller was neither. Holds (dormant: the validator contract is unset).

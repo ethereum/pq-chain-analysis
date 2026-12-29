@@ -1,7 +1,7 @@
 ---
 id: bridgecommittee-e528717b-signer-upgrade-only
 format: 2
-title: 'Bridge releases lock if two of three committee members take real code'
+title: Bridge releases lock for good if all three committee members take real code
 status: candidate
 severity: HIGH
 justification: 'Users can''t make a member vouch; if enough move, the bridge''s money locks unless the members sign an upgrade first.'
@@ -237,6 +237,18 @@ checks:
   is: "0x505e6c0e03f9d933c5834dffc7b925b7e3d9be2ec9be6162eedf93ac341e52d7"
   says: "so does the code of the contract the source lines are read at: the same code but for that"
   for: [action, evidence-1, evidence-2, justification, what]
+- id: bridge
+  call: "0xd5e3c26d9fd7004efe5811ad5d7291e4f6484449"
+  fn: "committee()(address)"
+  is: "0xe528717b25959fe5f93a8301bb489b609dd767cb"
+  says: "a bridge names this contract as its committee"
+  for: [what, justification, notes]
+- id: vault-owner
+  call: "0x65a82bd170714d622109a963d6b534d84c12e650"
+  fn: "owner()(address)"
+  is: "0xd5e3c26d9fd7004efe5811ad5d7291e4f6484449"
+  says: "the vault belongs to that bridge"
+  for: [justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -281,7 +293,7 @@ Three members with equal stake sign this bridge committee's releases with ECDSA.
 
 ### Mechanism
 
-The address is an ERC-1967 proxy running BridgeCommittee 0xcac8…9d9. verifySignatures (BridgeCommittee.sol lines 75-106) recovers each 65-byte signature with ECDSA.tryRecover over the hash of the bridge message, requires the recovered address not blocklisted and with stake above zero, and sums the stake against the type's requirement (BridgeUtils.sol lines 56-63: 3,334 for a token transfer, 5,001 for an upgrade). Under EIP-8151 a member with real code recovers address(0), which has no stake, so the whole call reverts unless that signature is left out. committeeStake is written only in initialize (line 51), which ran once (initializer at line 32; the Initializable slot reads 1). updateBlocklistWithSignatures only blocks addresses, it adds none. upgradeWithSignatures (CommitteeUpgradeable.sol lines 47-65) needs an UPGRADE message signed by 5,001 stake, then sets the flag that _authorizeUpgrade (lines 72-75) requires; it is the only way to change the member set. The proxy's creation transaction 0x4ac4…73e9 calls initialize with three members of 3,334 stake each (total 10,002, minimum 6,667); the stake reads confirm the three. With one member migrated, the two others still hold 6,668 and can upgrade; with two migrated, no upgrade can pass. No upgrade has happened yet (nonces(5) is 0). The three members have no code and nonce 0, so they are presumed live. Relayers bring the signatures; users lose when too few count. No bridge that relies on it was found holding money, which doesn't set the rating. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Like bridgeimplementation-3ee18b22, rated HIGH: users' funds would lock for good, and only an upgrade the members sign first prevents it.
+The address is an ERC-1967 proxy running BridgeCommittee 0xcac8…9d9. verifySignatures (BridgeCommittee.sol lines 75-106) recovers each 65-byte signature with ECDSA.tryRecover over the hash of the bridge message, requires the recovered address not blocklisted and with stake above zero, and sums the stake against the type's requirement (BridgeUtils.sol lines 56-63: 3,334 for a token transfer, 5,001 for an upgrade). Under EIP-8151 a member with real code recovers address(0), which has no stake, so the whole call reverts unless that signature is left out. committeeStake is written only in initialize (line 51), which ran once (initializer at line 32; the Initializable slot reads 1). updateBlocklistWithSignatures only blocks addresses, it adds none. upgradeWithSignatures (CommitteeUpgradeable.sol lines 47-65) needs an UPGRADE message signed by 5,001 stake, then sets the flag that _authorizeUpgrade (lines 72-75) requires; it is the only way to change the member set. The proxy's creation transaction 0x4ac4…73e9 calls initialize with three members of 3,334 stake each (total 10,002, minimum 6,667); the stake reads confirm the three. With one member migrated, the two others still hold 6,668 and can upgrade; with two migrated, no upgrade can pass. No upgrade has happened yet (nonces(5) is 0). The three members have no code and nonce 0, so they are presumed live. Relayers bring the signatures; users lose when too few count. Unfixed: third-party. Like bridgeimplementation-3ee18b22, rated HIGH: users' funds would lock for good, and only an upgrade the members sign first prevents it.
 
 ### Checks
 
@@ -290,13 +302,12 @@ The address is an ERC-1967 proxy running BridgeCommittee 0xcac8…9d9. verifySig
 - Ruled out: an ERC-1271 path or code-size branch for a member with code: verifySignatures has none (BridgeCommittee.sol lines 75-106).
 - Ruled out: a setter for members: committeeStake and committeeIndex are written only in initialize (lines 51-52); the blocklist update only removes signing rights.
 - Ruled out: re-initialization: the proxy's Initializable slot is 1 and initialize carries the initializer modifier.
-
-### Questions
-
-- Which bridge contract calls verifySignatures on this committee, what it holds, and whether it has released transfers? Its address is in no state this review can read without logs (the committee's config 0xa94a…16ca points back here but names no bridge).
+- Who relies on it: the bridge 0xd5e3c26d, which the same deployer made 13 blocks later. Its vault 0x65a82bd1 has never received a token, and nobody has called the bridge. The deployer used a later set: the bridge 0xa8d914cc with the committee 0x822779c4. The rating doesn't rest on use.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-11: reviewed again, checks re-run.
+- 2026-12-28: from fixed/, INFORMATIONAL to HIGH: users lose and can't make a member vouch (#6011).
+- 2026-12-28: title corrected: releases need all three to move (#6034).
+- 2026-12-28: its open question answered (#6034).

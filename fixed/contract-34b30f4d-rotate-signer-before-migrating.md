@@ -193,3 +193,4 @@ Unverified code, read from the bytecode. execute((address,bytes)[],uint256,bytes
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: the mechanical pass's probed caller was the stored signer (slot 1), not the fixed admin Safe (0x26c82fef...) the setter checks against (check rotate); properly gated, executed evidence already on file. Holds.

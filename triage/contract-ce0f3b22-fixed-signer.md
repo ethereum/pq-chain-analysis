@@ -328,7 +328,7 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - owner() and admin() at block 26,690,000: no answer
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,695,663.
 
-- Route check: Routes naming it at the block: hyperc20collateral-69120888-multisig-ism-validators; HypNative 0x2bbdc933196334c6cd3f16f131b62f7c567bb27d; HypERC20Collateral 0x7396b724a43c1d654a89b44996da84d1e1a9b568. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path. The teams behind the routes are not established here.
+- Route check: Routes naming it at the block: hyperc20collateral-69120888-multisig-ism-validators; HypNative 0x2bbdc933196334c6cd3f16f131b62f7c567bb27d; HypERC20Collateral 0x7396b724a43c1d654a89b44996da84d1e1a9b568. The list comes from the messages the module verified in blocks 26,046,000-26,696,000 and the recipients' ISM trees at the block (the referenced record); the checks above read one path.
 
 ### History
 
@@ -336,3 +336,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-24: second reading: routes named at block 26,690,000; confirmed.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
+- 2026-12-28: a line on the routes' teams dropped (#6034).
