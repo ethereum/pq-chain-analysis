@@ -22,7 +22,7 @@ key and weren't read.
 
 ## `0x8c33d309`: the custodian of `0x9188db28`
 
-- **Its ETH comes from that custodian's contracts.** 11,406 ETH reached it, all through `0x78ac344d`, a contract that the wallet's own
+- **Its ETH comes from that custodian's contracts.** In payments of 1 ETH or more, 11,406 ETH reached it, all through `0x78ac344d`, a contract that the wallet's own
   deployer `0x218b88f1` made. `0x78ac344d` got 8,001 ETH from `0x0ae7106b` and 2,729 from `0x1ce24ad9`, the two contracts that
   obey the multisig `0x9188db28` (`../custody-leads/README.md`), and 676 from `0x7b596c8f`. Both multisigs run the same scheme.
 - **It also stakes.** It paid 6,011 ETH into the deposit contract in 33 payments between blocks 25,254,454 and 25,825,666. They fund 30
@@ -38,5 +38,5 @@ key and weren't read.
 
 ## `0xe7bfde72`
 
-- Also NexVault software. It deals with one account, `0x3124c06f`: 163 USDT payments in and 21 out, and nearly all of its ETH. Nobody else pays in
-  or is paid more than small sums. `0x3124c06f` is busy with exchanges and bridges. Its owner isn't named anywhere that was searched.
+- Also NexVault software. In its last 200 token transfers and its last 200 transactions, it deals almost only with one account, `0x3124c06f`: 163 USDT
+  payments in, 21 out, and nearly all of the ETH. `0x3124c06f` is busy with exchanges and bridges. Its owner isn't named anywhere that was searched.
