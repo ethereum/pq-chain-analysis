@@ -6,6 +6,20 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-28: a passing call as proof that someone can make the fix
+
+- Tried: showing that an application's delegate can switch its LayerZero verifier, or that a proxy's owner can upgrade
+  it, by a read-only call sent from that address.
+- Scope: the examples on 34 LayerZero cards and the 57 upgradeable receivers behind the Wormhole relayer's rating.
+- Yield: three wrong actors. One delegate's code can only skip messages, so it can never send the call that passed. Two
+  receivers belong to a Safe whose only owner is the burn address.
+- Retry of: no; it extends the entry of 2026-12-27 on a timelock owner's setting (#5640, #5711)
+- Killed by: such a call shows that the address is allowed, not that its code can send the call or that anyone controls
+  it.
+- Worth retrying: yes, if the call comes with a read of the actor: what a contract's code can send, a Safe's owners and
+  threshold (look for the burn address), a timelock's proposer and executor.
+- Evidence: ethereum/pq-chain-analysis#6206, `feed-readers/standard-relayer.md` at `9df0ec356`
+
 ## 2026-12-27: accounts with something at stake in the entries added since #5741 (#5838)
 
 - Tried: for each entry of #5788, #5796, #5800, #5812 and #5836 (no PQ-26 entry of #5738 had landed yet), who has
