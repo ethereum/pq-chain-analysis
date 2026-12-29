@@ -2,7 +2,7 @@
 id: noteerc20-cfeaead4-signed-shortcut-lost
 format: 2
 title: "NOTE holders whose accounts take real code lose signed vote delegation"
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: "A holder loses only the signed way, and only by moving its account to real code; the direct call still works."
 category: migration-notice
