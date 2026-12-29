@@ -26,8 +26,22 @@ value:
 activity: {}
 impact: liveness
 unfixed: third-party
+action: "Upgrade to code that can replace the claim signer before its account moves to real code."
 evidence_level: source
 checks:
+- id: admin-owner
+  call: '0x9d2efa062ab5b3cef05ec569fa5f6d8044c03466'
+  fn: owner()(address)
+  is: '0xb754601d2c8c1389e6633b1449b84cce57788566'
+  says: "the proxy admin's owner"
+  for: [action, notes]
+- id: admin-can-upgrade
+  call: '0x9d2efa062ab5b3cef05ec569fa5f6d8044c03466'
+  data: '0x99a88ec40000000000000000000000000769747d4cac06bc2320e0bb1efb31d53fa0aaa1000000000000000000000000cf55b32955abece275cd67406e1da6815b33da71'
+  from: '0xb754601d2c8c1389e6633b1449b84cce57788566'
+  is: '0x'
+  says: "an upgrade of the proxy, sent by that owner, succeeds"
+  for: [action, notes]
 - id: claim
   source: '0xcf55b32955abece275cd67406e1da6815b33da71'
   file: MoverNFT1v2.sol
@@ -155,10 +169,11 @@ claim: claimNFTToAddress. ecdsa: it requires the recovered signer to equal the s
 
 ### Questions
 
-- Are claims still open, and who can still claim? Only an upgrade by the proxy's admin replaces the signer.
+- Who can still claim? Claims have no end date or pause, and 75 of 5,341 were made, but the signer alone decides whom it signs for.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: re-read for #6132: the signer is set once, at initialization, and users submit its claim signatures; only an upgrade replaces it. Moved from `fixed/` to `triage/`.
+- 2026-12-28: the action is filled: only an upgrade replaces the signer, and the proxy admin's owner can send one (the census on #6181).
