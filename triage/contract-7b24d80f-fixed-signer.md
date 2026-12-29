@@ -271,6 +271,11 @@ checks:
   is: empty
   says: "validator 5 has no code at the block"
   for: [notes]
+- id: actor-live
+  nonce: "0x88999248a629a7db08e6f68991e0a4757402841b"
+  min: 33
+  says: "that account is live: it has sent transactions"
+  for: [justification, action, notes]
 sources:
 - study: ecrecover-caller-census
   who: "skylenet:T-01a2a021-e907-7568-ab1b-066251840959"
@@ -294,7 +299,7 @@ This Hyperlane module passes messages from chain 1943 only when three of its fiv
 
 ### Mechanism
 
-The 342-byte code is a Hyperlane meta-proxy: a 54-byte prefix delegatecalls 0x75dce5ce with the code tail, abi.encode(address[] validators, uint8 threshold), appended. validatorsAndThreshold returns 5 validators and threshold 3; moduleType() is 4 (merkle-root multisig). The implementation verifies the message id's merkle proof, then recovers threshold signatures with ecrecover in validator order (!threshold on failure). It has no SSTORE or SLOAD, so nothing at this address can replace the set. It is the ISM of warp route 0x20e2ae0f and the default ISM of Mailbox 0x2a100bf6; relayers call process, not the validators. A validator whose account takes real code recovers to nothing; only its own code could vouch, which a relayer cannot run first: unfixed third-party. The route owner 0x88999248 can point the route at another ISM; until it does, delivery stops.
+The 342-byte code is a Hyperlane meta-proxy: a 54-byte prefix delegatecalls 0x75dce5ce with the code tail, abi.encode(address[] validators, uint8 threshold), appended. validatorsAndThreshold returns 5 validators and threshold 3; moduleType() is 4 (merkle-root multisig). The implementation verifies the message id's merkle proof, then recovers threshold signatures with ecrecover in validator order (!threshold on failure). It has no SSTORE, so nothing here can replace the set. It is the ISM of warp route 0x20e2ae0f and the default ISM of Mailbox 0x2a100bf6; relayers call process, not the validators. A validator whose account takes real code recovers to nothing; only its own code could vouch, which a relayer cannot run first: unfixed third-party. The route owner 0x88999248 can point the route at another ISM; until it does, delivery stops.
 
 Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 reaches this module. 1 is a token route that can't pass a message once these validators are gone, counted by design, empty or not. It can get another module: 1 by a setting of the owner's. Rated HIGH by most of its token routes (the census on #6011 and #6098): users' transfers are stuck unless a live owner, whom users can't make act, switches the module. The module holds nothing itself.
 
@@ -305,7 +310,6 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - The route's collateral is wVTRS, unpriced: not in value.usd. Bridgers from domain 1943 wait on this ISM.
 - Ruled out: a set that can change: the code tail is part of the runtime and the implementation writes no storage.
 - Ruled out: ERC-1271 or another path for a validator with code: none in the implementation.
-- The five validators have no code at the block.
 
 ### History
 
@@ -315,3 +319,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
 - 2026-12-29: the notes follow the rating; the other four validators, the owner and the holdings are now read (#6034).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

@@ -2,7 +2,7 @@
 id: posalightclient-2802e5fa-rotate-signer-before-migrating
 format: 2
 title: "Tokens sent from Darwinia are stuck if three bridge relayers take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If three relayers take real code, tokens on their way from Darwinia lock, unless the token bridge's owner switches."
 category: migration-notice
@@ -280,6 +280,35 @@ checks:
   - what
   - justification
   - notes
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
+- id: bridge-switch-run
+  call: "0xfbad806bdf9cec2943be281fb355da05068de925"
+  fn: "setMessageEndpoint(address)()"
+  args: ["0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11"]
+  from: "0x4710573b853fdd3561cb4f60ec9394f0155d5105"
+  is: []
+  at: 26726400
+  says: "a call from that multisig names another endpoint"
+  for: [what, justification, notes]
+- id: bridge-switch-other
+  call: "0xfbad806bdf9cec2943be281fb355da05068de925"
+  fn: "setMessageEndpoint(address)"
+  args: ["0x5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11"]
+  from: "0x7777777777777777777777777777777777777713"
+  reverts: true
+  at: 26726400
+  says: "any other account is refused"
+  for: [notes]
+- id: bridge-admin-list
+  call: "0x4710573b853fdd3561cb4f60ec9394f0155d5105"
+  fn: "getOwners()(address[])"
+  is: ["0x00e3993566b34e5367d1c602439997bd08c11ff7", "0x52386be2397e8eac26298f733b390684203fb580", "0x570fca2c6f902949dbb90664be5680fec94a84f6"]
+  at: 26726400
+  says: "the multisig has three owners"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -303,6 +332,12 @@ reviews:
     the relayers can swap a key with swap_relayer; last import March 2024. Correction: dropped the author''s open
     question (who still reads merkle_root), since the card claims nothing about use and an INFORMATIONAL notice
     does not depend on it'
+- who: "skylenet:T-01a2be8d-b1cb-7612-86fb-45628262da92, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks match the 3/5 relayer threshold, last imported root, unpaused bridge and 2-of-3 admin switch."
+  claims: "a81194501dcb223efac544c311cae0d537e26f7066633b69361a1f7068ed980c"
 related: []
 ---
 
@@ -319,7 +354,7 @@ A token bridge pays out transfers from the Darwinia chain only on message roots 
 
 ### Mechanism
 
-import_message_commitment (lines 501-516) requires the commitment's nonce to equal the stored nonce, then _check_relayer_signatures (409-419) builds an EIP-712 hash and _check_n_signatures (426-441) recovers threshold signatures with ECDSA.recover (ecrecover, all gas forwarded) and requires each recovered address to be a stored relayer, in ascending order. The relayer set changes only through add_relayer, remove_relayer, swap_relayer and change_threshold, each approved by threshold relayer signatures through the same check (387-403). There is no owner, admin or upgrade path. At the block the threshold is 3 and the count is 5; the five relayers added at deployment (block 17,129,468) are all still relayers and are plain accounts with no code. The relayer nonce is 0, so the set was never changed. If three relayers move their accounts to real code before a swap, neither imports nor rotation can pass again. Like posalightclient-f46349a3: import_message_commitment has no gate on its sender. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Readers, from a search of internal calls in blocks 11,000,000 to 26,730,000: only DarwiniaMessageVerifier 0x1829ee0c. It serves SerialInboundLane 0x9bd2f907, which serves the endpoint 0xe420ae2e, which calls the Helix token bridge 0xfbad806b (Erc20Sub2EthMappingTokenFactory). That bridge mints what was locked on Darwinia. Its admin, the 2-of-3 multisig 0x4710573b, can set another endpoint: HIGH.
+import_message_commitment (lines 501-516) requires the commitment's nonce to equal the stored nonce, then _check_relayer_signatures (409-419) builds an EIP-712 hash and _check_n_signatures (426-441) recovers threshold signatures with ECDSA.recover (ecrecover, all gas forwarded) and requires each recovered address to be a stored relayer, in ascending order. The relayer set changes only through add_relayer, remove_relayer, swap_relayer and change_threshold, each approved by threshold relayer signatures through the same check (387-403). There is no owner, admin or upgrade path. At the block the threshold is 3 and the count is 5; the five relayers added at deployment (block 17,129,468) are all still relayers and are plain accounts with no code. The relayer nonce is 0, so the set was never changed. If three relayers move their accounts to real code before a swap, neither imports nor rotation can pass again. Like posalightclient-f46349a3: import_message_commitment has no gate on its sender. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Readers (check `readers`): only DarwiniaMessageVerifier 0x1829ee0c. It serves SerialInboundLane 0x9bd2f907, which serves the endpoint 0xe420ae2e, which calls the Helix token bridge 0xfbad806b (Erc20Sub2EthMappingTokenFactory). That bridge mints what was locked on Darwinia. Its admin, the 2-of-3 multisig 0x4710573b, can set another endpoint: HIGH.
 
 ### Checks
 
@@ -335,3 +370,5 @@ import_message_commitment (lines 501-516) requires the commitment's nonce to equ
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: INFORMATIONAL to HIGH: rated by its reader, a token bridge whose users wait on these signatures and whose admin can switch (the census on #6070, 11:59).
+- 2026-12-28: the search for its readers is now cited (#6135).
+- 2026-12-28: the token bridge's switch run from its 2-of-3 multisig 0x4710573b.

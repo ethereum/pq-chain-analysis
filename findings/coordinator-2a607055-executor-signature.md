@@ -2,7 +2,7 @@
 id: coordinator-2a607055-executor-signature
 format: 2
 title: "Two forged signatures take the collateral of any user"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged executor and admin keys take the collateral; the owner's operator and admin can name a new coordinator."
 category: quantum-exposure
@@ -179,7 +179,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: two parties (credit-line admin allows, operator names a new coordinator) plus a new deployment; executor and one admin signature both needed; whose=users backed by admin and held."
+  claims: "84d854b7a1a6ad653c3519bea8a4b017c4b672d818951494f9c06f6fb0561b8e"
 related: [coordinator-2a607055-rotate-signer-before-migrating, coordinator-2a607055-sender-gas-limits]
 ---
 

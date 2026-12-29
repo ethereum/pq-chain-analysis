@@ -1,10 +1,10 @@
 ---
 id: contract-0892eca8-fixed-signer
 format: 2
-title: "Large wallet locks if 13 of its 15 fixed signers take real code"
-status: confirmed
-severity: INFORMATIONAL
-justification: "Payments need three of 15 signers that no function replaces; it locks only when fewer than three plain keys remain."
+title: "Customers' money locks if 13 of a custodian's 15 keys take real code"
+status: candidate
+severity: CRITICAL
+justification: "If 13 of 15 keys take real code, customers' money locks for good: nothing replaces a key or upgrades the wallet."
 category: migration-notice
 pattern: PQ-17
 study:
@@ -30,9 +30,14 @@ activity:
   txs_90d:
   last:
 impact: funds-locked
-action: "Keep at least three signer accounts free of real code, or move the funds to a new wallet first."
+unfixed: third-party
+action: "Before the keys' accounts take real code, move the money to a wallet whose signers can be replaced."
 evidence_level: bytecode
 checks:
+- id: customers
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/9f5c8c4c88d4911a9d3d1bef83825e594ed87901/custody-wallets/README.md
+  says: "the wallet's money comes from or goes to an account that takes many customers' deposits and pays them back"
+  for: [what, justification, whose, notes]
 - id: "signers"
   call: "0x0892eca88e3967fe1148b982df1376a8c6367815"
   fn: "getSigners()(address[])"
@@ -480,24 +485,12 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2a5c2-fb3d-764f-b11f-9652b1492d93, Anthropic Claude"
-  date: 2026-12-24
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: 15 signers, threshold 3, no setter (selectors, getSigners); test-key calls: three keys pay with 12 signers given code, a third empty recovery or two signatures revert"
-  claims: "7bb3e9e693ef7dd737f0b918ed7e869a752b8424a58421ac07003394099825aa"
-- who: "CPerezz:lead-01a252b1, Claude"
-  date: 2026-12-24
-  by: ai-assisted
-  verdict: confirmed
-  note: "fixed: the custodian's own account sends every payment and carries the signatures, no signer has ever sent a transaction, and a lock leaves the custodian owing its customers. One party runs the keys and sends, so its signers' wallets vouch first in its own payment."
 related: []
 ---
 
 ## What happens
 
-This wallet pays out on signatures by three of its 15 signers, all set at deployment. A signer whose account takes real code stops counting, and no function replaces one. Once 13 have moved, nothing can leave unless their wallets vouch in the same transaction. An EIP-7702 delegation keeps working.
+This custody wallet pays out only when three of its 15 fixed signers sign with ECDSA. A custodian runs the keys, and the money is its customers'. If 13 of those accounts take real code, the money locks for good. Customers can't sign or vouch, and nothing replaces a key.
 
 ## Evidence
 
@@ -509,18 +502,16 @@ This wallet pays out on signatures by three of its 15 signers, all set at deploy
 
 ### Mechanism
 
-Unverified code, read from bytecode, a decompilation and calls. The payment 0x92e2d31b takes a recipient, a token, an amount, its decimals, a symbol, a nonce and exactly THRESHOLD signatures over a text message (recipient, wallet, token, amount, chain id, decimals, nonce) with the personal-sign prefix. It recovers each with ecrecover, wants different listed signers, and reverts when a recovery returns nothing. The code does not check who sends it; the account that deployed the wallet has sent all 14 payments. Of its eight functions, 0x3bb4d99e and 0x248876ef add and remove a nonce-blocking authority with signatures, blockNonce burns a nonce, and the rest are the payment and views. None writes the signer list.
+Unverified code, read from bytecode, a decompilation and calls. The payment 0x92e2d31b takes a recipient, a token, an amount, its decimals, a symbol, a nonce and exactly THRESHOLD signatures over a text message (recipient, wallet, token, amount, chain id, decimals, nonce) with the personal-sign prefix. It recovers each with ecrecover, wants different listed signers, and reverts when a recovery returns nothing. The code does not check who sends it. None of its eight functions writes the signer list.
 
-Whose money: the wallet took 39,537 ETH from the multisig 0x3d9256ad, which it emptied, and 5,641 ETH from 0x0b0f7ebf, an account that pays out to many accounts and takes deposits from many; its payments went only to 0x0b0f7ebf and to 0xd871c03d, a wallet of the same kind deployed in the same block. It is a custodian's reserve, holding deposits its customers take back through 0x0b0f7ebf: `users`. The customers neither sign nor send, and a lock leaves the custodian owing them what it cannot move: the custodian loses. Its account sends every payment with the signatures, and no signer has ever sent a transaction: one party runs the keys, so its signer wallets vouch in its own payment: covered, no `unfixed`.
+Whose money: the wallet took 39,537 ETH from the multisig 0x3d9256ad, which it emptied, and 5,641 ETH from 0x0b0f7ebf, an account that pays out to many accounts and takes deposits from many; its payments went only to 0x0b0f7ebf and to 0xd871c03d, a wallet of the same kind deployed in the same block. It is a custodian's reserve, holding deposits its customers take back through 0x0b0f7ebf: `users`. The customers neither sign nor send, and they can't make the custodian's keys vouch.
+
+The caller gate (the census on #6156, 2026-12-28): the code doesn't limit who sends a payment, so by that ruling the card is `unfixed: third-party`. The account that deployed the wallet has sent every payment so far, and customers never hold or submit the signatures. Who sent past payments is use, which does not decide. CRITICAL: no function replaces a key and nothing upgrades the code.
 
 ### Checks
 
-- eth_getCode at block 26,690,000: 15,967 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
-- not a proxy: no DELEGATECALL opcode and no upgrade selector
 - owner() and admin() at block 26,690,000: no answer
 - Sourcify and Routescan for 0x0892eca88e3967fe1148b982df1376a8c6367815: not verified
-- value at block 26,690,000: 45,023.47 ETH + 2 priced tokens = $78,275,145
 - Test keys: with three signer entries (slot 1's array) set to test keys by stateDiff and the other 12 signers given one byte of code, a payment of 1.5 LINK signed by the three passes; with a third signature that recovers nothing it reverts ("Could not recover signer"); with two it reverts (threshold).
 - One account funded the deployers of this wallet and of 0xd871c03d, two blocks apart.
 - Funding and payments: Xatu's transfer and log tables, by address; the wallet's own Deposit and Payment logs back them.
@@ -533,3 +524,5 @@ Whose money: the wallet took 39,537 ETH from the multisig 0x3d9256ad, which it e
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: whose set to users from the wallet's funding and payments; confirmed by a second reader.
 - 2026-12-24: #4980: moved to fixed/: one party signs and sends.
+- 2026-12-28: #6123: the money is customers' and the keys are the custodian's; re-rated from INFORMATIONAL to CRITICAL and moved to triage/ as a candidate, without its old reviews.
+- 2026-12-28: the caller gate is read: any account can send a payment (the census on #6156).
