@@ -24,7 +24,7 @@ contract:
   admin: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
 value:
   usd: 4282615
-  whose: users
+  whose: mixed
   basis: escrow
 activity:
   txs_90d:
@@ -68,28 +68,28 @@ checks:
   args: ["0xe3d41d19564922c9952f692c5dd0563030f5f2ef"]
   is: 679424953897
   says: "the vault's USDC, 6 decimals"
-  for: [whose, evidence-2]
+  for: [evidence-2]
 - id: vault-usdt
   call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
   fn: balanceOf(address)(uint256)
   args: ["0xe3d41d19564922c9952f692c5dd0563030f5f2ef"]
   is: 1012650747799
   says: "the vault's USDT, 6 decimals"
-  for: [whose, notes]
+  for: [notes]
 - id: vault-weth
   call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
   fn: balanceOf(address)(uint256)
   args: ["0xe3d41d19564922c9952f692c5dd0563030f5f2ef"]
   is: 1271497349297958751563
   says: "the vault's WETH, 18 decimals"
-  for: [whose, notes]
+  for: [notes]
 - id: vault-wbtc
   call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
   fn: balanceOf(address)(uint256)
   args: ["0xe3d41d19564922c9952f692c5dd0563030f5f2ef"]
   is: 1202610650
   says: "the vault's WBTC, 8 decimals"
-  for: [whose, notes]
+  for: [notes]
 - id: taken
   call: "0x00000000000000000000000000000000000a77ac"
   data: "0x00000000"
@@ -164,6 +164,79 @@ checks:
   reverts: true
   says: "others cannot"
   for: [notes]
+- id: docs
+  ref: "https://github.com/June-native/native-documents-gitbook/blob/c6895e518bf32f19ec130b6926a19b7a84466e25/resources/addresses/README.md"
+  says: "Native's documentation lists this router, this pool and the vault; docs.native.org links this repository as its source"
+  for: [project, what]
+- id: vault-readme
+  ref: "https://github.com/Native-org/native-v2-core/blob/994758815ac44c6902a36a2e0b2aebe6533288ec/README.md"
+  says: "Native's README: liquidity providers deposit assets, and the credit vault holds them"
+  for: [notes]
+- id: lp-wrapped
+  call: "0x4e041b2e9a366cd80b8fa01bb7bebb8eb4c1243d"
+  fn: balanceOf(address)(uint256)
+  args: ["0xc31daeeb822790e9ca730e7e34a9ef497fffc959"]
+  is: 4240313155250
+  says: "nearly all of the vault's USDT deposits, 4,240,313 USDT, belong to holders of one wrapped token"
+  for: [whose, notes]
+- id: wrapped-all
+  call: "0xc31daeeb822790e9ca730e7e34a9ef497fffc959"
+  fn: totalSupply()(uint256)
+  is: 4050167587380
+  says: "the wrapped token's supply, 6 decimals"
+  for: [whose, notes]
+- id: wrapped-team
+  call: "0xc31daeeb822790e9ca730e7e34a9ef497fffc959"
+  fn: balanceOf(address)(uint256)
+  args: ["0x011c99220db1b61d535e4615710cacf158f9911f"]
+  is: 956811089858
+  says: "one account holds 956,811 of them, 23.6% of the deposits"
+  for: [whose, notes]
+- id: team-signer
+  call: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
+  fn: isOwner(address)(bool)
+  args: ["0x011c99220db1b61d535e4615710cacf158f9911f"]
+  is: true
+  says: "that account is an owner of Native's Safe, so this part is the team's"
+  for: [whose, notes]
+- id: wrapped-user
+  call: "0xc31daeeb822790e9ca730e7e34a9ef497fffc959"
+  fn: balanceOf(address)(uint256)
+  args: ["0x7f341ccbdab12bb68de250713ccbf0c1561877aa"]
+  is: 41170914363
+  says: "another account, which is no owner of the Safe, holds 41,171 of them"
+  for: [whose, notes]
+- id: user-not-signer
+  call: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
+  fn: isOwner(address)(bool)
+  args: ["0x7f341ccbdab12bb68de250713ccbf0c1561877aa"]
+  is: false
+  says: "it is no owner of the Safe"
+  for: [whose, notes]
+- id: vault-owner
+  call: "0xe3d41d19564922c9952f692c5dd0563030f5f2ef"
+  fn: owner()(address)
+  is: "0x9b9dc7c56e18cfda57d402ca7ded491b1544dc56"
+  says: "the vault's owner is a contract"
+  for: [action, justification, notes]
+- id: vault-owner-safe
+  call: "0x9b9dc7c56e18cfda57d402ca7ded491b1544dc56"
+  fn: owner()(address)
+  is: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
+  says: "that contract obeys the same Safe as the router and the pool"
+  for: [action, justification, notes]
+- id: safe-threshold
+  call: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
+  fn: getThreshold()(uint256)
+  is: 3
+  says: "three of the Safe's owners must agree"
+  for: [action, justification, notes]
+- id: safe-live
+  call: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
+  fn: nonce()(uint256)
+  is: 214
+  says: "the Safe has carried out 214 transactions, so it is live"
+  for: [action, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -189,10 +262,11 @@ This router settles swaps on quotes that its listed signer approves with ECDSA. 
 
 The contracts are unverified; their signing names and functions match Native's verified router and pool. A swap needs two signatures: the pool's market-maker key over the quote, and the router's signer key over the quote with its fee fields. The router then calls the pool, which takes the tokens from the vault 0xe3d41d19564922c9952f692c5dd0563030f5f2ef. The simulated swap sells 1 wei of WETH for the vault's whole USDC to the caller.
 
-The signature check cannot be changed here: neither contract is a proxy, and the owner can only list another ECDSA signer. The fix is a new router and pool with a post-quantum check; the vault's owner then cuts this pool off with setCreditPool. One team, a new deployment: MEDIUM.
+The signature check cannot be changed here: neither contract is a proxy, and the owner can only list another ECDSA signer. The fix is a new router and pool with a post-quantum check; the vault's owner, a contract under the same Safe (3 of 5 owners), then cuts this pool off with setCreditPool. One team, a new deployment: MEDIUM.
 
 ### Checks
 
+- Whose money: liquidity providers deposit it and hold shares through wrapped tokens. An owner of Native's Safe holds 23.6% of the USDT ones, worth about 1.0 million USDT, and other accounts hold the rest: `mixed`. No reserve fee stood in the vault for the four tokens (reserveFees).
 - eth_getCode at block 26,732,540: 18,168 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
@@ -206,3 +280,4 @@ The signature check cannot be changed here: neither contract is a proxy, and the
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209, from a search for contracts with money that obey a carded address.
+- 2026-12-29: `project` backed by Native's documentation, `whose` corrected from users to mixed, and the vault's owner traced to the Safe (#6479).
