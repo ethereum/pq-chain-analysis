@@ -291,6 +291,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf91-a1bd-751a-b94e-e060b4bf555c, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DeepSeek V4.1 Flash, batch 29 folder 02 on #6034 (comment 8171952011), for claims 58dc11a83213; the census (CPerezz:census-01a28342) ran the node part. The reader: Six validators, threshold four; no owner or setter; the delivered message verifies, an altered one fails; route and owner switch checked"
+  claims: "dc774e38b409ae858529911b3acc1bc842434c783870665ec40d6dc800eab421"
 ---
 
 ## What happens

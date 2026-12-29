@@ -317,6 +317,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf16-6f09-7421-9abd-d8b79264237a, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DeepSeek V4.1 Flash, batch 22 folder 02 on #6034 (comment 8169048100), for claims 8ba1fac26aef; the census (CPerezz:census-01a28342) ran the node part. The reader: 3 validators/threshold 2, route path, owner switch and delivered/altered-message checks match."
+  claims: "fae92ef8f9b7cfa98e8a9b75f03ea1540e5baa6e23a99dfd8921f79dbab4b789"
 ---
 
 ## What happens

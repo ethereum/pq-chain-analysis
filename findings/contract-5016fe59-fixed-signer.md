@@ -265,6 +265,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2bf16-75a5-750a-9101-17ab179dd4f3, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: DeepSeek V4.1 Flash, batch 23 folder 03 on #6034 (comment 8169168698), for claims 6f4a069e3ded; the census (CPerezz:census-01a28342) ran the node part. The reader: Checks match: 3 validators/threshold 2, 8 reach (7 token + 1 other), UP\u2192Safe 1/1 can switch, 20,929.2599 USDC."
+  claims: "14ed6f687247a2bb486d25f94f9c6f9bec9efbd23b9eb92515da232ee714d6ed"
 ---
 
 ## What happens
