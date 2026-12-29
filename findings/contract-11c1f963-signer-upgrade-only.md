@@ -2,7 +2,7 @@
 id: contract-11c1f963-signer-upgrade-only
 format: 2
 title: "Buyers who paid can't get their token if the sale's one signer takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If the key takes real code, buyers who paid can't get their token; only an upgrade by the live owner prevents it."
 category: migration-notice
@@ -235,6 +235,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claim checks the eth_sign signer against slot 0x163, written only in the run initializer; signer() is the owner, sole upgrader; totalMinted 0 and tokens() has no code"
   claims: "9aed051ca15c079b1f3b1e7e36d7edad8b21305ed9aecda9b3de1fcc05a33dbf"
+- who: "skylenet:T-01a2c0bf-6cb5-72d2-9813-d2c02a0ae703, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks confirm signer=owner=plain EOA, claim checks ECDSA and refuses wrong signer, no setter, initializer ran, totalMinted 0, mint costs 0.1 ETH, owner gate refuses non-owner."
+  claims: "e5f5b064dc74b25fdf4ff020eb74c20121447e5e3ba07b32c03de4632b03bd35"
 related: []
 ---
 

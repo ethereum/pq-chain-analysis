@@ -2,7 +2,7 @@
 id: aox-b3f2f559-rotate-signer-before-migrating
 format: 2
 title: "Users' money locks if two of this bridge's three signers take real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: Payouts and new signers both need two of the three signers; no other account can pay, replace one or upgrade.
 category: migration-notice
@@ -384,7 +384,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c0bf-6cb5-72d2-9813-d2c02a0ae703, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks confirm 3 signers/threshold 2, ecrecover submit, signature-only replaceOwner, no operator/upgrade, and zero ETH/USDC/USDT held."
+  claims: "40a4828d858f8fcaabb17815717d31c9c92e4b35d59cc3c9e1257eeeefc31c14"
 related:
 - everpay-38741a69-rotate-signer-before-migrating
 ---
