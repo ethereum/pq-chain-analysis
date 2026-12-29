@@ -313,4 +313,4 @@ Unverified code, read from the disassembly. The withdrawal function (selector 0x
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ (census ruling on closed contracts, #6011).
-- 2026-12-29: token question answered (#6034) and from the bridge's events; confirmed (#6336).
+- 2026-12-29: token question answered (#6034); confirmed (#6336).
