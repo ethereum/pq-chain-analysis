@@ -12,6 +12,7 @@ as_of: 2026-12-29
 block: 26734000
 contract:
   address: '0x9f42a800c80c18646a9e9e475e6451196e16888e'
+  project: gemini
   code: decompiled
   code_url: code/0x8d063c670c8bbb934e7275ad68627a24357d7bcc409365b52ac404499a3dd90c.sol
   copies: 3
@@ -119,7 +120,7 @@ checks:
   says: "an hour after the request the same call pays nothing: a time lock runs first"
   for: [notes]
 - id: fork-run
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b952bbdd684b8c66c7fef73a8d4d0eec157b8a23/custody-vaults/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/85f20ca8e1c6e74912bbe23ba77b6a2b9801b20a/custody-vaults/README.md"
   says: "the record of the vaults found and of the fork runs: request, time lock and payout, all sent by a stranger"
   for: [what, evidence-1, evidence-2, justification, notes]
 - id: vaults-eth
@@ -154,6 +155,24 @@ checks:
   has: "632c8ef841"
   says: "the ETH payout function"
   for: [justification, notes]
+- id: vault-functions
+  bytecode: "0xeb4d872069a0f97e631df36dc58d8274038c0bc5"
+  has: "6080604052600436106100b95763ffffffff7c0100000000000000000000000000000000000000000000000000000000600035041663150b7a0281146100ff5780632c8ef8411461016d578063375b74c314610185578063441e15d0146101b6578063522b3d17146101f1578063526327f2146102335780635aa79b6b1461026957806360de3a2614610281578063bab8965d146102ab578063cb81fecf146102c3578063eb9b6816146102d8578063ecf644f1146102f0575b"
+  says: "all twelve functions of the largest vault: three requests, three payouts, five reads and the NFT receiver; none sets a custodian"
+  for: [what, justification, action, notes]
+- id: deployer
+  call: "0x000000000000000000000000000000000000c0de"
+  data: "0x0000000000000000000000004c2f150fc90fed3d8281114c2349f1906cde5346000000000000000000000000000000000000000000000000000000000000006a0000000000000000000000000000000000000000000000000000000000000078"
+  override: {"0x000000000000000000000000000000000000c0de": {"code": "0x5f5b8060051b602001361115610083578060051b6020013580610100116100435761d89460f01b5f3560501b175f52608260f81b8160e81b1760165250601961005a565b61d69460f01b5f3560501b175f5260f81b60165260175b5f2073ffffffffffffffffffffffffffffffffffffffff168160051b6101000152600101610001565b60051b610100f3"}}
+  is: "0x000000000000000000000000056fd409e1d7a124bd7017459dfea2f387b6d5cd0000000000000000000000009f42a800c80c18646a9e9e475e6451196e16888e"
+  says: "two contracts 0x4c2f150f created: the Gemini dollar and this custodian"
+  for: [project, notes]
+- id: gusd-name
+  call: "0x056fd409e1d7a124bd7017459dfea2f387b6d5cd"
+  fn: "name()(string)"
+  is: "Gemini dollar"
+  says: "that token is the Gemini dollar"
+  for: [project, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -223,7 +242,7 @@ The rating stands: no update path, and funds lock for good. The newer vaults of 
 
 ### Questions
 
-- Whose ETH do the vaults hold? The chain shows payouts to about a dozen accounts, one of which has since paid thousands of others. That fits a platform holding its customers' money, and it doesn't show it. `whose` stays empty until the census or the team answers.
+- How much of what the vaults hold belongs to customers and how much to Gemini? The deployer and the wallet lists name Gemini, not the owners. `whose` stays empty until the census answers.
 
 ### History
 
@@ -232,3 +251,4 @@ The rating stands: no update path, and funds lock for good. The newer vaults of 
 - 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.
 - 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
 - 2026-12-29: value corrected for #6288: the card showed $0. 455 vaults name this custodian, not one, and they held 2,093.80 ETH. Read again at block 26,734,000 instead of 26,438,999, when one vault alone held 10,547 ETH. A candidate again until `whose` is settled and it is checked anew.
+- 2026-12-29: the team named from the deployer; a check added that no function of a vault changes its custodian.
