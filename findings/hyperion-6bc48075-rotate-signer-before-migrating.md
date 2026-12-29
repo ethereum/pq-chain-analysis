@@ -2,7 +2,7 @@
 id: hyperion-6bc48075-rotate-signer-before-migrating
 format: 2
 title: "Users' tokens stay locked if this bridge's one validator takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Users' deposits would be locked for good: a payout and a new validator both need the one validator's signature."
 category: migration-notice
@@ -200,6 +200,12 @@ reviews:
   note: 're-rated: PQ-17 INFORMATIONAL: validator signatures are checked with ecrecover alone and updateValset stores
     a new set''s checkpoint; reader corrections after two reviewer rejections (unproven): the batch and power-threshold
     sentences and the owner-shortcut remark, no check reading them, were cut; refuter agreed on the earlier draft.'
+- who: "skylenet:T-01a2bffe-51b3-7155-9cbc-e7830a824901, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node and source checks confirm the single validator is also the owner, payouts and set changes check ecrecover, and updateValset refuses without that validator's signature."
+  claims: "681931432766911d070c4fe33f0acbe944af02d8c0565a173cd06cdc2156a94f"
 related: []
 ---
 

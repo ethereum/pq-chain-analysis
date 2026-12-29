@@ -2,7 +2,7 @@
 id: managedvalidator-58d384e2-rotate-signer-before-migrating
 format: 2
 title: "Chromia bridge withdrawals stay locked if four of its validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Users' withdrawals would be locked for good; only the bridge's owner prevents it, by upgrading the bridge."
 category: migration-notice
@@ -458,6 +458,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: isValidSignatures needs nine of twelve stored keys by ECDSA and reverts on an empty recovery; only updateValidators replaces the set, via the directory validator; the bridge is stated not paused"
   claims: "70e5e09b88a92f160e2ba82a0546dfba57ce9ed8ce4b9c34423fefe34b3d74c3"
+- who: "skylenet:T-01a2bffe-51b3-7155-9cbc-e7830a824901, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node and source checks confirm 9 of 12 stored validators must sign by ECDSA, the directory validator holds the same 12 keys, and the 3-of-5 Safe owns the bridge proxy admin."
+  claims: "b4b35307e4e6e7309267e34379aa9a8186e5595bbccc03fd660efc7b7248e65d"
 related: [managedvalidator-58d384e2-sender-gas-limits, chromiatokenbridge-b1632e7d-sender-gas-limits]
 ---
 

@@ -2,7 +2,7 @@
 id: presale-b5f2b7d8-fixed-signer
 format: 2
 title: "Presale buyers can never claim their tokens once its fixed key takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Buyers who paid USDT would never get their tokens: a claim needs the key, and nothing replaces it."
 category: migration-notice
@@ -172,6 +172,12 @@ reviews:
     and could still pay if the token''s owner funds the presale, and then needs the signer: liveness. Re-rated MEDIUM
     to INFORMATIONAL, PQ-17. The first refuter''s objection was applied by the author; a second refuter checked
     the claim path and agreed.'
+- who: "skylenet:T-01a2bffe-51b3-7155-9cbc-e7830a824901, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node and source checks confirm claim needs ECDSA recovery equal to the constant SIGNER, finalize reverts, the sale holds 50,614 USDT, and the token supply is 0."
+  claims: "800e04692272ac0d6a52881cba113a124fb717247089a0029b8a6187a267d598"
 related: []
 ---
 

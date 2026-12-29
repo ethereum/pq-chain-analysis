@@ -2,7 +2,7 @@
 id: monkestake-ed6552d7-fixed-signer
 format: 2
 title: "Staked Cool Monkes stay locked if the contract's fixed key takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Stakers' NFTs would be locked for good: unstake needs the fixed key, and nothing replaces it."
 category: migration-notice
@@ -223,6 +223,12 @@ reviews:
     the owner''s emergencyRescue returns NFTs without a signature, so impact is liveness. Re-rated MEDIUM to INFORMATIONAL,
     PQ-17 (a migration notice). Refuter agreed (it notes the Boost contract''s own stake call needs no signature,
     which changes nothing for users); no correction by the reader.'
+- who: "skylenet:T-01a2bffe-51b3-7155-9cbc-e7830a824901, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node and source checks confirm stake and unstake need the constant enforcer key by ecrecover, holdings are 7,749 Monkes and 8,377 Boosts, and only the owner's rescue moves NFTs."
+  claims: "65b0c428166f4815ddd2b1949d4e6f0b2e655e39f8e5cebb9117f53354d7de5d"
 related: []
 ---
 

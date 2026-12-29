@@ -53,7 +53,7 @@ checks:
   line: 79
   has: "if (amount > redeemedOut) revert ExceedsRedeemed();"
   says: "a mint cannot exceed what holders have moved out to Bitcoin"
-  for: ["what", "evidence-2", "justification", "notes"]
+  for: ["what", "whose", "evidence-2", "justification", "notes"]
 - id: "threshold"
   call: "0x5cdd25efc258d56bf362713aa55c58265ee64372"
   fn: "threshold()(uint256)"
@@ -150,3 +150,4 @@ Rated MEDIUM (exposure rubric, step 3; the one-time-signer route, the owner, 202
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26724900.
+- 2026-12-28: a check now shows whose money it is (the census on #6115).

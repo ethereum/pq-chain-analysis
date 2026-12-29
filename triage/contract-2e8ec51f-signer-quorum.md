@@ -127,6 +127,13 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/d5a1ddcb033aec54044be87197793350dda56e07/new-bridges/README.md"
   says: "the record of the fork run: forged signatures pay when sent with a relayer key too, and a new contract as the only relayer ends that"
   for: ["what", "justification", "evidence-2", "action", "notes"]
+- id: "users-mint"
+  source: "0x47ab5ce1fba3b429634bfd51c35cdccf51ffe8c4"
+  file: "LockMintBridge.sol"
+  line: 245
+  has: "reg.wrapped.bridgeMint(recipient, amount);"
+  says: "the wrapped coins go to the user who locked the originals"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-27
@@ -169,3 +176,4 @@ Rated LOW (exposure rubric, step 3; the census rule on #209, 2026-12-26: a setti
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26724900.
 - 2026-12-28: MEDIUM to LOW at step 3: first rated for the relayer's key being forgeable too, which the fork run shows; the admin can give that role to a post-quantum account by one call (the census rule on #209, 2026-12-26).
+- 2026-12-28: a check now shows whose money it is (the census on #6115).

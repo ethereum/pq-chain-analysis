@@ -49,6 +49,7 @@ checks:
   has: "verifier.checkDACertReverts(cert);"
   says: "it reverts unless the verifier accepts the certificate"
   for:
+  - action
   - what
   - evidence-1
 - id: verifier
@@ -123,6 +124,7 @@ checks:
   is: 6
   says: "the proxy's admin is a Safe that needs 6 owner approvals"
   for:
+  - action
   - notes
   - justification
 - id: team

@@ -2,7 +2,7 @@
 id: contract-8407b504-fixed-signer
 format: 2
 title: "Users' LP tokens lock if this contract's fixed signer takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Users get their LP tokens back only with this fixed key's signature; no function replaces it or returns them otherwise."
 category: migration-notice
@@ -242,6 +242,12 @@ reviews:
     it): not added to the card; owner: the tool''s value ignores unpriced tokens; (2) action empty: nothing shows
     who holds the key, so the rule leaves it empty (a fixed key can only be replaced by a new deployment); (3) dormancy
     not stated beyond the header (same call as ccdea297). whose null.'
+- who: "skylenet:T-01a2bffe-51b3-7155-9cbc-e7830a824901, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node and bytecode checks confirm four signed selectors load the key from slot 9 and compare ecrecover, the contract holds 0.00043 LP, and the owner can sweep only to a fixed address."
+  claims: "b225866a0140f23049e156f3ea920018dd9abe690d50c0062ee4aefa0588001e"
 related: []
 ---
 
