@@ -24,7 +24,7 @@ contract:
   admin: "0x3305184a01049d7c1e850c6be565bc447212e976"
 value:
   usd: 606829
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -150,6 +150,27 @@ checks:
   is: 37
   says: "the admin Safe has carried out 37 transactions, so it is live"
   for: [action, justification, notes]
+- id: funder-owners
+  call: "0xf63392356a985ead50b767a3e97a253ff870e91a"
+  fn: "getOwners()(address[])"
+  is: ["0xd6970196ff8cef3cdd61256c1841a085eecd3ae8", "0xd8a6a3ca1739423de5f634dfaa8ba224eaf16d0e", "0xc2cce431123b3afd5b7f5183fab5f544e30cacd4", "0x223c0ef36fee905a40175d92704b1d3624218ee7"]
+  says: "the Safe that funded this contract has four owners; three of them are owners of the admin Safe too"
+  for: [whose, notes]
+- id: funder-threshold
+  call: "0xf63392356a985ead50b767a3e97a253ff870e91a"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "three must sign, so at least two of the admin Safe's owners signed each payment"
+  for: [whose, notes]
+- id: funded
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000f63392356a985ead50b767a3e97a253ff870e91a", "0x00000000000000000000000033b41fe18d3a39046ad672f8a0c8c415454f629c"]
+  from: 20734552
+  to: 20735815
+  count: 5
+  says: "that Safe paid in 1,000,000 USDC in five payments, the first large sums the contract got"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -186,13 +207,11 @@ The three keys can also move the money by direct calls, so an attacker holding o
 - Sourcify and Etherscan for 0x53ca894d205fce72e3fa094432520f44347deae6: not verified
 - value at block 26,732,540: 0.13 ETH + 51 priced tokens = $606,829
 - The rating follows the split proposed to the census on #209 on 2026-12-29.
-
-### Questions
-
-Whose money is it? Only the fixed keys move it, which points to the operator, but nothing on chain names one. The rating does not depend on it.
+- whose: the owners of the admin Safe control the Safe that funded the contract (checks `funder-owners`, `funder-threshold`, `funded`), so the balance is read as the operator's own. What came later came mostly from trades.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: a check for the party that makes the fix.
+- 2026-12-29: whose money it is, from who funded it.
