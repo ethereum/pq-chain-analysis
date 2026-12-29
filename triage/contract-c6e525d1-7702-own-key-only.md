@@ -2,7 +2,7 @@
 id: contract-c6e525d1-7702-own-key-only
 format: 2
 title: "Account's funds lock if it takes this swap-intent logic as real code"
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: "Breaks only if this account takes this logic as real code; its holder can keep the EIP-7702 delegation instead."
 category: migration-notice

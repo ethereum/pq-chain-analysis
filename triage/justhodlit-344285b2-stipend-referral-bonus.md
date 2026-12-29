@@ -2,7 +2,7 @@
 id: justhodlit-344285b2-stipend-referral-bonus
 format: 2
 title: "JustHodlIt: a referrer with code loses the bonus an investor pays it"
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: "Breaks only if a referrer's account takes code that can't take a 2,300-gas send; that referrer then loses its bonus."
 category: migration-notice
