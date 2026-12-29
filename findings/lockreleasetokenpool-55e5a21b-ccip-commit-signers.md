@@ -8,8 +8,8 @@ justification: Forged commit signatures let an off-ramp release the pool's token
 category: quantum-exposure
 pattern: PQ-5
 study:
-as_of: 2026-12-09
-block: 26590000
+as_of: 2026-12-29
+block: 26738500
 contract:
   address: "0x55e5a21b4ccc7fa502434ab1109d4ede0397ab25"
   name: "LockReleaseTokenPool"
@@ -21,9 +21,9 @@ contract:
   copies: 1
   family:
   upgradeable: "no"
-  admin: "0xb3696a817d01c8623e66d156b6798291fa10a46d"
+  admin: "0x49bd9989e31ad35b0a62c20be86335196a3135b1"
 value:
-  usd: 18538797
+  usd: 20147077
   whose: users
   basis: held
 activity:
@@ -80,8 +80,8 @@ checks:
   fn: balanceOf(address)(uint256)
   args:
   - '0x55e5a21b4ccc7fa502434ab1109d4ede0397ab25'
-  is: 12085104881037789794714
-  says: the pool holds 12,085 rsETH at block 26,590,000
+  is: 12080155057037789794714
+  says: the pool holds 12,080 rsETH
   for:
   - what
 - id: chain
@@ -159,11 +159,18 @@ checks:
 - id: owner
   call: '0x55e5a21b4ccc7fa502434ab1109d4ede0397ab25'
   fn: owner()(address)
-  is: '0xb3696a817d01c8623e66d156b6798291fa10a46d'
-  says: the pool's owner, who can set its router, is 0xb3696a81
+  is: '0x49bd9989e31ad35b0a62c20be86335196a3135b1'
+  says: the pool's owner, who can set its router, is the timelock 0x49bd9989
   for:
   - evidence-3
   - action
+- id: owner-delay
+  call: '0x49bd9989e31ad35b0a62c20be86335196a3135b1'
+  fn: getMinDelay()(uint256)
+  is: '864000'
+  says: that owner is a timelock that waits at least ten days
+  for:
+  - evidence-3
 - id: docs
   ref: https://github.com/smartcontractkit/documentation/blob/1524868a6b135e02faa4c22e6c8bd08ba57e79df/src/config/data/ccip/v1_2_0/mainnet/tokens.json
   says: Chainlink's own CCIP token list names this address as the Ethereum pool for rsETH
@@ -172,7 +179,7 @@ checks:
 - id: limit
   call: '0x55e5a21b4ccc7fa502434ab1109d4ede0397ab25'
   data: '0xaf58d59f000000000000000000000000000000000000000000000000dda641cfe44aff82'
-  is: '0x00000000000000000000000000000000000000000000001b1ae4d6e2ef500000000000000000000000000000000000000000000000000000000000006b18cd6b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000001b1ae4d6e2ef50000000000000000000000000000000000000000000000000000000148f478ee505ed'
+  is: '0x00000000000000000000000000000000000000000000001b1ae4d6e2ef500000000000000000000000000000000000000000000000000000000000006b341ed7000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000001b1ae4d6e2ef50000000000000000000000000000000000000000000000000000000148f478ee505ed'
   says: "its inbound limit for that chain lets out 500 rsETH now and refills 500 a day"
   for:
   - what
@@ -233,7 +240,7 @@ This pool holds the rsETH CCIP users send from Ethereum and pays it out when an 
 
 - [releaseOrMint](https://etherscan.io/address/0x55e5a21b4ccc7fa502434ab1109d4ede0397ab25#code) pays only for an off-ramp the router lists, such as [this one](https://etherscan.io/address/0x418dcbcf229897d0ccf1b8b464db06c23879fbb4#code), whose [commit store](https://etherscan.io/address/0x9f592c28590595f3f78a8881e8dbb9984ed705cd#code) checks signers with ECDSA.
 - It then [sends the amount](https://etherscan.io/address/0x55e5a21b4ccc7fa502434ab1109d4ede0397ab25#code) in the message to its receiver.
-- The pool's [owner](https://etherscan.io/address/0xb3696a817d01c8623e66d156b6798291fa10a46d#code) can set its router; the router's off-ramps decide what a valid message is.
+- The pool's [owner](https://etherscan.io/address/0x49bd9989e31ad35b0a62c20be86335196a3135b1#code), a timelock that waits ten days, can set its router; the router's off-ramps decide what a valid message is.
 
 ## Reviewer notes
 
@@ -243,15 +250,15 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 
 ### Checks
 
-- eth_getCode at block 26,590,000: 18,717 bytes
+- eth_getCode at block 26,738,500: 18,717 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,590,000: 0xb3696a817d01c8623e66d156b6798291fa10a46d
+- owner() at block 26,738,500: 0x49bd9989e31ad35b0a62c20be86335196a3135b1, a TimelockController; until block 26,629,369 it was 0xb3696a817d01c8623e66d156b6798291fa10a46d, a Safe
 - Sourcify/Blockscout for 0x55e5a21b4ccc7fa502434ab1109d4ede0397ab25: verified, name LockReleaseTokenPool
-- value at block 26,590,000: 0.00 ETH + 1 priced token = $18,538,797
-- The pool holds 12,085 rsETH (the balance check), priced by tools/tokens.json's rsETH entry (#2076).
+- value at block 26,738,500: 0.00 ETH + 1 priced token = $20,147,077
+- The pool holds 12,080 rsETH (the balance check), priced by tools/tokens.json's rsETH entry (#2076).
 - No card or review row on this address before.
-- Inbound limits by source chain (most at once, a day), read at the block on the 5 the router lists an off-ramp for: 300, 300 (on 3 chains); 42.00, 9e-14; 500, 500. The pool holds 12,085 rsETH; the release on the widest lane, 15971525489660198786, was simulated.
+- Inbound limits by source chain (most at once, a day), read at block 26,590,000 on the 5 the router lists an off-ramp for: 300, 300 (on 3 chains); 42.00, 9e-14; 500, 500. The pool holds 12,080 rsETH; the release on the widest lane, 15971525489660198786, was simulated.
 - Rated MEDIUM: a fix needs new commit verification in CCIP and a router or pool change (several parties).
 
 ### History
@@ -259,3 +266,4 @@ releaseOrMint calls _validateReleaseOrMint: the source chain must be supported, 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-12: value re-run at the block with tokens.json's rsETH entry (#2076): $18,538,797, was 0.
 - 2026-12-26: every lane's inbound limit read and the widest release simulated; the card now says how fast the tokens can go.
+- 2026-12-29: read again at block 26,738,500 (#209): the pool's owner is now a timelock; balance and limit re-read. The rating stands.
