@@ -143,6 +143,31 @@ checks:
   has: 'halted = true;'
   says: 'emergency clears the administrator and the TSS key and halts; it moves no funds'
   for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0xa98706106f7710d743186031be2245f33acea106"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-owner
+  selector: "0xa98706106f7710d743186031be2245f33acea106"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0xa98706106f7710d743186031be2245f33acea106"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
+- id: held-wbtc
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa98706106f7710d743186031be2245f33acea106"]
+  is: "170588"
+  says: "the bridge holds 0.0017 WBTC at the block"
+  for: [what, notes]
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
@@ -191,3 +216,4 @@ unwrap (Bridge.sol 1380-1395) pulls the user's tokens into the bridge (1385), bu
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for #1638 against verified source; backed immutability with checks and tied the evidence and action to their checks; read the halt flag on redeem; aligned the held value with the header.
 - 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

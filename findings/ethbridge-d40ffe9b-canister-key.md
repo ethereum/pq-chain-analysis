@@ -176,6 +176,24 @@ checks:
   for:
   - justification
   - action
+- id: no-upgrade-call
+  selector: "0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-owner
+  selector: "0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0xd40ffe9bfcc977051029c01f0fd4c93f10ed6413"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
@@ -230,3 +248,4 @@ bridgeIn (EthBridge.sol 1696-1726) hashes (account, value, token, nonce, chainid
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for #1638 against verified source; backed immutability with checks and tied the evidence and action to their checks.
 - 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

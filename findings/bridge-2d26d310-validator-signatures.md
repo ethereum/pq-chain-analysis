@@ -176,6 +176,58 @@ checks:
   absent: true
   says: 'the code has no owner function'
   for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0x2d26d31052c7d4696b6522a5f680b2c3dfc7bd61"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0x2d26d31052c7d4696b6522a5f680b2c3dfc7bd61"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
+- id: held-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2d26d31052c7d4696b6522a5f680b2c3dfc7bd61"]
+  is: "608818470"
+  says: "the bridge holds 608.82 USDT at the block"
+  for: [what, notes]
+- id: hot-set
+  call: "0x2d26d31052c7d4696b6522a5f680b2c3dfc7bd61"
+  fn: hotValidatorSetHash()(bytes32)
+  is: "0xa702b82852a1df86b4445209a98c3ecb417b605efd3bb97bd2aa4b753042d489"
+  says: "the bridge stores this hash of its hot validator set"
+  for: [notes]
+- id: hot-addresses
+  call: "0x00000000000000000000000000000000000a77ac"
+  data: "0x000000000000000000000000dc7ee1a3769ef6e536352de9aabd0277b33477000000000000000000000000001ecde56978dee8e551251783d8c51e8aae2634b2000000000000000000000000cd2d0dfa5471f224792e8a35359029b6039c3701000000000000000000000000bd6ead25ac8abf0f76dc7d63e76c01420949e5e9000000000000000000000000e7fb615ef9da408f898a41d371107087f1dd23ed"
+  override:
+    "0x00000000000000000000000000000000000a77ac":
+      code: "0x365f5f37365f205f5260205ff3"
+  is: "0xffb84b42c2df73f8a01125155453614b9747ee7e163a213abc2631d9bfa50018"
+  says: "the hash of five validator addresses"
+  for: [notes]
+- id: hot-powers
+  call: "0x00000000000000000000000000000000000a77ac"
+  data: "0x00000000000000000000000000000000000000000000000000000000000000c800000000000000000000000000000000000000000000000000000000000000c800000000000000000000000000000000000000000000000000000000000000c800000000000000000000000000000000000000000000000000000000000000c80000000000000000000000000000000000000000000000000000000000000001"
+  override:
+    "0x00000000000000000000000000000000000a77ac":
+      code: "0x365f5f37365f205f5260205ff3"
+  is: "0xc84f9a65b5dc8d32c6ffb3962f8fbc218a2445226962bafea9d12380fab7caeb"
+  says: "the hash of the powers 200, 200, 200, 200 and 1"
+  for: [notes]
+- id: hot-set-matches
+  call: "0x00000000000000000000000000000000000a77ac"
+  data: "0xcf7a991d34f65202b9a5ebe03e28c3fd6f86e1f75fabbddd532864507554c6670000000000000000000000000000000000000000000000000000000000000000ffb84b42c2df73f8a01125155453614b9747ee7e163a213abc2631d9bfa50018c84f9a65b5dc8d32c6ffb3962f8fbc218a2445226962bafea9d12380fab7caeb"
+  override:
+    "0x00000000000000000000000000000000000a77ac":
+      code: "0x365f5f37365f205f5260205ff3"
+  is: "0xa702b82852a1df86b4445209a98c3ecb417b605efd3bb97bd2aa4b753042d489"
+  says: "the two hashes, with epoch 0, give the bridge's stored hash, so these five validators and powers are its hot set"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
@@ -223,3 +275,5 @@ requestWithdrawal (Bridge.sol 351-411, through batchedRequestWithdrawals 413-433
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-11: checked for #1543 against verified source; tied the action to its checks.
 - 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
+- 2026-12-29: the five hot validators and their powers are now shown from the stored hash (#6034).
