@@ -282,6 +282,22 @@ checks:
   is: "0x00000000000000000000000059665fea2aaaab35b7afddbb5753770d618f34fa"
   says: "the bridge, the vault's owner, runs SuiBridge 0x59665fea"
   for: [evidence-2, notes]
+- id: created
+  tx: "0xba6fc8a261746d79ba17a368533f52c03a7a220ec80f30f883c2ed7a8f1ace15"
+  ok: true
+  says: "the committee was created and initialized in this transaction"
+  for: [what, justification, notes]
+- id: created-members
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/38129dd996022e01adc6b183505d3610e05150ff/reading-6276/members.txt"
+  says: "that transaction, decoded: 17 members with 9,703 stake units, and no others; 4 are the fewest for a transfer, 6 for an upgrade"
+  for: [what, justification, notes]
+- id: set-once
+  source: "0x1757944e10325e8f44e8cff4974dcc3857411b37"
+  file: "contracts/BridgeCommittee.sol"
+  lines: [30, 51]
+  has: "committeeStake[committee[i]] = stake[i];"
+  says: "members and their stake are written in initialize, the only place that writes them"
+  for: [what, justification, notes]
 sources:
 - who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
   date: 2026-12-29
