@@ -2,7 +2,7 @@
 id: contract-1f2788f8-rotate-signer-before-migrating
 format: 2
 title: Multisig owners must swap keys before their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: An owner's signature stops counting once its account takes real code; the owners can replace that
   key by approving it.
@@ -249,3 +249,5 @@ Unverified, 11,112 bytes, no proxy, no admin. Eleven functions take (sigs[], dea
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: no open question remains (casparschwa's 2026-12-18 review confirmed it
+  too); bumped status to confirmed. Holds.

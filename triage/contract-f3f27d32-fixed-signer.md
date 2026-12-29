@@ -170,7 +170,7 @@ Unverified, read from the disassembled runtime. withdraw (0x8dff17c5) takes a to
 - Header facts: this address alone, at block 26,438,999; 4 addresses run this code.
 - Ruled out: an admin rescue: contractAdmin() is zero (call at the block).
 - No other way out: the runtime has four CALLs. Three are in pay (0x7ade1d5e), which takes the payer's tokens and sends all of them on; the fourth is withdraw's transfer. There is no DELEGATECALL and no SELFDESTRUCT.
-- Whose money: the 297.9 USDT came in one plain transfer (`usdt-in`), and the contract records no balance for anyone, so by its books nobody is owed it: `whose` is operator. Only the deployer 0x0c993cf9 has ever called it; its attempts to draw USDT were refused.
+- Whose money: the 297.9 USDT came in one plain transfer (`usdt-in`), and the contract records no balance for anyone, so by its books nobody is owed it: `whose` is operator.
 - Rated by who it is built to pay, as ethertipgateway-ac1b45f9: a payee with a signed payout loses it, and the money locks for good.
 
 ### History
@@ -179,3 +179,4 @@ Unverified, read from the disassembled runtime. withdraw (0x8dff17c5) takes a to
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to CRITICAL: someone other than the signer loses and can't make it vouch (#6011).
 - 2026-12-28: the runtime was disassembled: the one write is the caller's nonce, and only the signed withdraw moves the held USDT. `whose` corrected from users to operator (#6034).
+- 2026-12-29: a line on who called it is dropped: no check showed it (#6034).

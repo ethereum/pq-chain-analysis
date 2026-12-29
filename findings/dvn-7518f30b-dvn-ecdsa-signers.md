@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0x7518f30bd5867b5fa86702556245dead173afe46'
   name: DVN
-  project: layerzero
+  project: superform
   code: verified
   code_url: https://etherscan.io/address/0x7518f30bd5867b5fa86702556245dead173afe46#code
   copies: 11
@@ -139,6 +139,10 @@ checks:
   at: 26700000
   says: "0x6e3dadca can change the verifiers of 0xe6230c71"
   for: [justification, action, notes]
+- id: operator
+  ref: "https://github.com/superform-xyz/v2-periphery/blob/078a99343e454d1964299dc9fbc46b4eb937399d/script/UpdateDVNsETHBase.s.sol#L26"
+  says: "Superform's own repository names this verifier as Superform's"
+  for: [project]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -165,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their four owners would each have to switch verifiers."
   claims: "860456d7ef50e248a6942fc539aa301c8259c2f7aedcdc9cbdabbc6010b3c3d4"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the team, its check and History differ from main: Superform's repository (UpdateDVNsETHBase.s.sol:26, pinned) names 0x7518..fe46 DVN_SUPERFORM; every check passes at the block"
+  claims: "567b50d317e4dc9c9ba8aa677cb455cd1fa3baebd9c23343b0f2b9c47f7b9f14"
 related: []
 ---
 
@@ -197,3 +207,4 @@ MultiSig.verifySignatures (lines 81-99) requires _signatures.length == quorum*65
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. Rating unchanged.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code.

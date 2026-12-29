@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0xaf75bfd402f3d4ee84978179a6c87d16c4bd1724'
   name: DVN
-  project: layerzero
+  project: omni-x
   code: verified
   code_url: https://etherscan.io/address/0xaf75bfd402f3d4ee84978179a6c87d16c4bd1724#code
   copies: 34
@@ -191,6 +191,10 @@ checks:
   at: 26700000
   says: "0x56b0a1ec can change the verifiers of 0x2ed93041"
   for: [justification, action, notes]
+- id: operator
+  ref: "https://github.com/Omni-X-NFT/omnix-multisender/blob/f9f12cf9586e1fe8ef6630dfe0ae524e6012b307/constants/deploymentAddresses.ts#L18"
+  says: "Omni X's own repository lists this verifier as Omni X's"
+  for: [project]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -223,6 +227,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their three owners would each have to switch verifiers."
   claims: "62ac431bbbd0f1a23680ad3406b4bb15fa96c24fc1247e92549d0571b9a65338"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the team, its check and History differ from main: Omni X's repository (deploymentAddresses.ts:18, pinned) lists 0xaf75..1724 as OmniXDVNAddresses ethereum; every check passes at the block"
+  claims: "5b724702912855fac5be4c87d5e2a38cc4f71695c79fac49d99d013e32f3b715"
 related: []
 ---
 
@@ -258,3 +268,4 @@ State at the block: the signed path is live. quorum is 1 and signerSize is 1 (ca
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. Rating unchanged.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code.

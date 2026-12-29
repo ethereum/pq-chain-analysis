@@ -164,12 +164,9 @@ claim: claimNFTToAddress. ecdsa: it requires the recovered signer to equal the s
 
 ### Checks
 
+- What a claim is worth: a free NFT, to whomever the signer chose to sign for. No money waits on it, so the rating stays INFORMATIONAL. Claims have no end date; 75 of 5,341 were made.
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 branch: the recovery function (recover) returns ecrecover's result with nothing else in its body.
-
-### Questions
-
-- Who can still claim? Claims have no end date or pause, and 75 of 5,341 were made, but the signer alone decides whom it signs for.
 
 ### History
 
@@ -177,3 +174,4 @@ claim: claimNFTToAddress. ecdsa: it requires the recovered signer to equal the s
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: re-read for #6132: the signer is set once, at initialization, and users submit its claim signatures; only an upgrade replaces it. Moved from `fixed/` to `triage/`.
 - 2026-12-28: the action is filled: only an upgrade replaces the signer, and the proxy admin's owner can send one (the census on #6181).
+- 2026-12-29: the question is closed: a claim is an NFT the signer chooses to give, and no money waits on it (#6034).

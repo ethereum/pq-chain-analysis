@@ -206,3 +206,4 @@ Both contracts are unverified and were read from their bytecode only. Function 0
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132. Holds.

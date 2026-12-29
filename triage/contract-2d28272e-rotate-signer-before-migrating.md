@@ -1,10 +1,10 @@
 ---
 id: contract-2d28272e-rotate-signer-before-migrating
 format: 2
-title: Contract stops taking a signer's approval once its account has real code
+title: "Tokens sent to this bridge lock once three of five signers take real code"
 status: candidate
-severity: INFORMATIONAL
-justification: Breaks only if a signer moves its account to real code; the signers can replace that key first.
+severity: CRITICAL
+justification: "Releases and new signers both need three of five signers; nobody else can release, replace them or upgrade."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,9 +22,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
-action: Replace a signer with addSigner and removeSigner, signed by three signers, before moving that signer's account
-  to real code.
+impact: funds-locked
+unfixed: third-party
+action: "Have the signers sign in new keys before a third signer's account takes real code."
 evidence_level: bytecode
 checks:
 - id: ecdsa
@@ -159,6 +159,141 @@ checks:
   says: signer 0x04977f55aadf5b24a1d7c5a2bb5bc8988572d578 has no code at the block
   for:
   - notes
+- id: release-unsigned
+  call: "0x2d28272ebfb04f21a675e9955df09507c6b28b25"
+  data: "0xfb1a408700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bfc000000000000000000000000d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d100000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002400000000000000000000000000000000000000000000000000000000000000260000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000eacb1e79425236dacd5df3d0bd3f73e3dc6fb11e00000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000967616961746f6b656e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: INSUFFICIENT_SIGNERS
+  says: "a release of 1 GAIA is refused without signatures"
+  for: [what, evidence-1, justification, notes]
+- id: release-anyone
+  call: "0x2d28272ebfb04f21a675e9955df09507c6b28b25"
+  data: "0xfb1a408700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bfc000000000000000000000000d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d100000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002400000000000000000000000000000000000000000000000000000000000000260000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000eacb1e79425236dacd5df3d0bd3f73e3dc6fb11e00000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000967616961746f6b656e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x2d28272ebfb04f21a675e9955df09507c6b28b25":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000002": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x"
+  says: "with the stored quorum set to zero, the same release goes through for a stranger: signatures are its only gate"
+  for: [what, evidence-1, justification, notes]
+- id: eth-unsigned
+  call: "0x2d28272ebfb04f21a675e9955df09507c6b28b25"
+  data: "0xd05ad241000000000000000000000000d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d10000000000000000000000000000000000000000000000000000000000000bfc0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002386f26fc10000000000000000000000000000d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d100000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: INSUFFICIENT_SIGNERS
+  says: "a release of ETH is refused without signatures"
+  for: [what, justification, notes]
+- id: add-unsigned
+  call: "0x2d28272ebfb04f21a675e9955df09507c6b28b25"
+  data: "0xaf94411c000000000000000000000000d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: INSUFFICIENT_SIGNERS
+  says: "a new signer is refused without signatures"
+  for: [what, evidence-3, justification, action, notes]
+- id: add-anyone
+  call: "0x2d28272ebfb04f21a675e9955df09507c6b28b25"
+  data: "0xaf94411c000000000000000000000000d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d100000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x2d28272ebfb04f21a675e9955df09507c6b28b25":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000002": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x"
+  says: "with the stored quorum set to zero the same new signer is accepted: the same signatures are its only gate"
+  for: [what, evidence-3, justification, action, notes]
+- id: quorum-zeroed
+  call: "0x2d28272ebfb04f21a675e9955df09507c6b28b25"
+  fn: quorum()(uint256)
+  override:
+    "0x2d28272ebfb04f21a675e9955df09507c6b28b25":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000002": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: 0
+  says: "slot 2 packs the quorum above a signing nonce: the value the two runs above write there makes the quorum 0 and the nonce 1"
+  for: [what, evidence-1, evidence-3, justification, notes]
+- id: release-two
+  call: "0x2d28272ebfb04f21a675e9955df09507c6b28b25"
+  data: "0xfb1a408700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bfc000000000000000000000000d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d100000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002400000000000000000000000000000000000000000000000000000000000000260000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000eacb1e79425236dacd5df3d0bd3f73e3dc6fb11e00000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000967616961746f6b656e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000de0b6b3a7640000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000021111111111111111111111111111111111111111111111111111111111111111222222222222222222222222222222222222222222222222222222222222222211111111111111111111111111111111111111111111111111111111111111112222222222222222222222222222222222222222222222222222222222222222"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: INSUFFICIENT_SIGNERS
+  says: "a release with two signatures is refused for having too few, so with three signers gone the other two can't release"
+  for: [what, evidence-1, justification, notes]
+- id: release-three
+  call: "0x2d28272ebfb04f21a675e9955df09507c6b28b25"
+  data: "0xfb1a408700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bfc000000000000000000000000d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d100000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002400000000000000000000000000000000000000000000000000000000000000260000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000eacb1e79425236dacd5df3d0bd3f73e3dc6fb11e00000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000967616961746f6b656e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000de0b6b3a764000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003111111111111111111111111111111111111111111111111111111111111111122222222222222222222222222222222222222222222222222222222222222221111111111111111111111111111111111111111111111111111111111111111222222222222222222222222222222222222222222222222222222222222222211111111111111111111111111111111111111111111111111111111111111112222222222222222222222222222222222222222222222222222222222222222"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "ECDSA: invalid signature"
+  says: "with three, the count passes and each signature is recovered"
+  for: [what, justification, notes]
+- id: add-two
+  call: "0x2d28272ebfb04f21a675e9955df09507c6b28b25"
+  data: "0xaf94411c000000000000000000000000d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000021111111111111111111111111111111111111111111111111111111111111111222222222222222222222222222222222222222222222222222222222222222211111111111111111111111111111111111111111111111111111111111111112222222222222222222222222222222222222222222222222222222222222222"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: INSUFFICIENT_SIGNERS
+  says: "a new signer needs more than two signatures too"
+  for: [what, evidence-3, justification, notes]
+- id: sent-in
+  tx: "0x177a8e309240e4995d77f7d1247e19b0bf979fa2c946edd871bc30f2498d8966"
+  to: "0x2d28272ebfb04f21a675e9955df09507c6b28b25"
+  ok: true
+  says: "an account sent 1 GAIA into the bridge, for another chain"
+  for: [what, evidence-2, notes]
+- id: sent-in-log
+  logs: "0xeacb1e79425236dacd5df3d0bd3f73e3dc6fb11e"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008b2a97bf13d44fb1a2b3eb5a14a69f75aff1eeb1", "0x0000000000000000000000002d28272ebfb04f21a675e9955df09507c6b28b25"]
+  from: 17292328
+  to: 17292328
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000de0b6b3a7640000"
+  says: "the GAIA moved from that account to the bridge"
+  for: [evidence-2, notes]
+- id: holds-gaia
+  call: "0xeacb1e79425236dacd5df3d0bd3f73e3dc6fb11e"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2d28272ebfb04f21a675e9955df09507c6b28b25"]
+  is: "2000000000000000000"
+  says: "the bridge holds 2 GAIA"
+  for: [what, evidence-2, notes]
+- id: gaia
+  call: "0xeacb1e79425236dacd5df3d0bd3f73e3dc6fb11e"
+  fn: "symbol()(string)"
+  is: GAIA
+  says: "the token calls itself GAIA"
+  for: [notes]
+- id: no-upgrade
+  selector: "0x2d28272ebfb04f21a675e9955df09507c6b28b25"
+  fn: upgradeToAndCall(address,bytes)
+  absent: true
+  says: the code has no upgrade function
+  for: [what, evidence-3, justification, notes, upgradeable]
+- id: no-impl
+  storage: "0x2d28272ebfb04f21a675e9955df09507c6b28b25"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the EIP-1967 implementation slot is empty
+  for: [what, evidence-3, justification, notes, upgradeable]
+- id: no-proxy-admin
+  storage: "0x2d28272ebfb04f21a675e9955df09507c6b28b25"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the EIP-1967 admin slot is empty
+  for: [what, evidence-3, justification, notes, upgradeable]
+- id: no-beacon
+  storage: "0x2d28272ebfb04f21a675e9955df09507c6b28b25"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: the EIP-1967 beacon slot is empty
+  for: [what, evidence-3, justification, notes, upgradeable]
+- id: search
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/7a21bd7696f8e483a1dd17f7134f7cd5f6f4ac00/self-replacing-signers/README.md
+  says: every function that sends money out or writes storage, and whether it needs signatures
+  for: [what, justification, notes]
+- id: amended
+  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  says: "ecrecover returns nothing for an account with real code unless that account's own code vouched earlier in the transaction"
+  for: [what, justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -167,62 +302,40 @@ sources:
   verdict: reported
   rating: HIGH
   pattern: PQ-17
-reviews:
-- who: reader-11, the reader who settled the row (also its author)
-  date: 2026-12-08
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 'moved: Unverified contract (bytecode, decompiled reading) with five stored ECDSA signers and a quorum of
-    3, deployed by an address the explorer tags Soulink; its functions (send, tokenInfo, sentAt, isTokensReceived)
-    read like a cross-chain token bridge. Moved from wallets-fixed-signers to rotate-signer-before-migrating (PQ-17,
-    INFORMATIONAL, from the study''s HIGH): addSigner and removeSigner replace any signer with 3 signer signatures,
-    recovery forwards all gas, no ERC-1271. Refuter was unsure: (1) the card left out that the same quorum gates
-    pause and the signed release 0x1d2e11b9; I added that to the mechanism; (2) whether 0x1d2e11b9 releases bridged
-    tokens against signatures a user already holds, which could make it PQ-15. I read the decompiled function: it
-    takes a fresh 3-of-5 attestation that the signers can issue again after rotating, so I keep the notice, and
-    I left the question open on the card, which stays a candidate.'
-- who: "reader-11"
-  date: 2026-12-08
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: calls show signer functions revert without 3-of-5 signatures and addSigner/removeSigner replace signers; all-gas recovery, no 1271: rotate-first notice"
-  claims: "3a7c36ca05392d4530a5d0acc5290efccc06509e1d4589362b622f161df2df6a"
+reviews: []
 related: []
 ---
 
 ## What happens
 
-Changing this contract's signers, quorum or fee setting needs ECDSA signatures from 3 of its 5 stored signers. A signer whose account takes real code no longer counts; an EIP-7702 delegation keeps working. The contract holds no ETH.
+This bridge takes tokens in and releases them only on ECDSA signatures of three of its five signers; anyone can send a release. If three signers' accounts take real code, nothing leaves. Only the same signatures can replace a signer, and nothing upgrades the code. It holds 2 GAIA now.
 
 ## Evidence
 
-- The [contract's code](https://etherscan.io/address/0x2d28272ebfb04f21a675e9955df09507c6b28b25#code) calls the ECDSA recovery with all its gas and has no ERC-1271 check for signers with code.
-- Its [signer functions](https://etherscan.io/address/0x2d28272ebfb04f21a675e9955df09507c6b28b25#code) reject calls without signer signatures and recover each signature with ECDSA; 3 of the 5 signers are needed.
+- [Its code](https://etherscan.io/address/0x2d28272ebfb04f21a675e9955df09507c6b28b25#code) refuses a release without signatures, and checks nothing about who sends it.
+- [An account sent 1 GAIA in](https://etherscan.io/tx/0x177a8e309240e4995d77f7d1247e19b0bf979fa2c946edd871bc30f2498d8966) for another chain; the bridge holds 2 GAIA.
+- [A new signer](https://etherscan.io/address/0x2d28272ebfb04f21a675e9955df09507c6b28b25#code) needs the same signatures, and the code has no upgrade.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Unverified code; judged from the bytecode, a decompiled reading and calls at the block. addSigner (0xaf94411c), removeSigner (0xa9ac06d9), updateQuorum (0x3f63bafd), updateFeeDB (0xfd06fdc1) and a pause function (0xd53e6ecb) take an array of (r, vs) compact signatures, check that the array is at least the quorum (else INSUFFICIENT_SIGNERS), recover each one with the precompile at address 1 forwarding all gas, and require each recovered address to be a stored signer (INVALID_SIGNERS). The quorum (3) and a signing nonce share one storage slot; the signers are a stored list of 5. A signer whose account takes real code recovers nothing under EIP-8151, so its signature no longer counts. With 3 of 5, the other signers can still remove it while at most two have migrated. The unresolved function 0x1d2e11b9 also requires three signer signatures. The same 3-of-5 signer quorum also gates the pause function (0xd53e6ecb) and the signed function 0x1d2e11b9, which reverts with INSUFFICIENT_SIGNERS when called without signatures.
+Unverified code, read from the bytecode and run. 0xbc78a768 and 0xe246cbae take tokens and ETH in for another chain. 0xfb1a4087 releases a token, 0xd05ad241 ETH and 0x1d2e11b9 a list of tokens; each wants at least the stored quorum (3) of compact signatures, recovers each through the ecrecover precompile with all remaining gas, and requires a stored signer (INVALID_SIGNERS). addSigner (0xaf94411c), removeSigner (0xa9ac06d9) and updateQuorum (0x3f63bafd) run the same check. An abstract run of every branch (check `search`) finds no other way out and no other writer of the signers.
+
+Under EIP-8151 a signer with real code recovers to nothing, so three such signers leave two, below three. Whoever waits for a release can't make a signer's code vouch, and no gate limits the release to the signers: unfixed third-party (patterns.md PQ-17; the census on #6053).
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: a fixed gas amount: the only recovery site forwards all remaining gas (GAS before STATICCALL).
-- Ruled out: an ERC-1271 path: the selector 0x1626ba7e is absent from the code.
-- Ruled out: a signer already with real code: all five signers have no code at the block.
-- Ruled out: the old root issue (fixed signers): the signer set is stored and addSigner and removeSigner change it with three signatures.
-- Ruled out: a pause closing the path: paused() is false at the block, and pausing does not gate the signer functions in the decompiled reading.
-
-### Questions
-
-- What does the signed function 0x1d2e11b9 do? Anyone can submit it and it reverts with INSUFFICIENT_SIGNERS without signatures. If it releases bridged tokens against the signers' signatures that a user already holds after locking assets elsewhere, a signer who migrates voids that signature, and the row would be PQ-15 (signature-rechecked), not a notice.
-- Who runs this contract and holds the five signer keys? The only lead is the explorer's deployer tag (Soulink).
-- Does a bridge deposit made elsewhere depend on this contract's signed release? The decompile shows no sender check on it, and only three of the five signers' signatures change the set.
+- Rating: no live admin and no upgrade; the signers' own vote is no update path ("Signers who replace their own keys"; the census on #6053): CRITICAL. What it holds doesn't change that.
+- Whose money: by design tokens of whoever sends them in; the one transfer read here came from one of the signers.
+- 2 GAIA isn't in `value.usd`: the token has no price here. No ETH is held.
+- Ruled out: an ERC-1271 path (no 1626ba7e), and a pause: paused() is false at the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: re-read for #6132: only signatures of the signers themselves change the set, and the signed bridge function takes a call from any sender. Moved from `fixed/` to `triage/`.
+- 2026-12-29: INFORMATIONAL to CRITICAL, liveness to funds-locked (the census on #6053, 2026-12-29 02:17): the unknown functions were run and are the bridge's releases, which any account may send; only its own signers replace a signer, and nobody can upgrade it. The questions are answered and the old confirmations removed (#6034).
+- 2026-12-29: checks added that the quorum is really zero in the two runs, that two signatures are refused, and that three pass the count; the release runs use the function's full argument list (batch 34, #6034).
