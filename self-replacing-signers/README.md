@@ -53,4 +53,15 @@ ETH deposits are the contract's `Deposit` events; token deposits are transfers t
 
 ## The LayerZero verifier `0xff3fcda6eba25710389fad96c46dfd5119943672`
 
-The search in `../dvn-readers/README.md` covers every verifier's applications. This one is named by two: the EXPAT token `0x49d443a94023ae742813f8738d9aab94bf3097be` and the EXPAT collection `0x3b58aa6fad2a0917bed498e3be403e5ee2dfc116`, for chains 30102, 30184 and 30416, as one of three optional verifiers of which two must attest (block 26,726,400).
+**How its applications were found.** The search in `../dvn-readers/README.md` read every `UlnConfigSet` event of the two receive libraries, ReceiveUln302 `0xc02ab410f0734efa3f14628780e6e695156024c2` and ReceiveUln301 `0x245b6e8ffe9ea5fc301e32d16f66bd4c2123eefc`, from block 19,100,000 to 26,726,400: 13,170 pairs of an application and a source chain, 66 of them on ReceiveUln301. `getUlnConfig` at block 26,726,400 gives each pair's setting. That record's table lists 47 other verifiers; this one was looked up in the same data on 29 December.
+
+**What names it: six pairs, all on ReceiveUln302.**
+
+| Application | Source chains | Required | Optional | Must attest |
+|---|---|---|---|---|
+| EXPAT token `0x49d443a94023ae742813f8738d9aab94bf3097be` | 30102, 30184, 30416 | none | `0x589dedbd617e0cbcb916a9223f4d1300c294236b`, `0xa59ba433ac34d2927232918ef5b2eaafcf130ba5`, this one | 2 of 3 |
+| EXPAT collection `0x3b58aa6fad2a0917bed498e3be403e5ee2dfc116` | the same three | none | the same three | 2 of 3 |
+
+- No pair on ReceiveUln301 names it.
+- The endpoint's default settings don't name it, on any source chain in the data, and neither does the setting of any of the 28 applications of ReadLib1002 `0x74f55bc2a79a27a0bf1d1a35db5d0fc36b9fdb9d`.
+- **Not covered:** a setting made before block 19,100,000 or after 26,726,400, and other message libraries.
