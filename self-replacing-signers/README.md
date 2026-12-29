@@ -42,7 +42,7 @@ So nothing leaves either contract, and neither signer set changes, without the s
 
 Each of the first contract's four functions was called with an empty list of signatures, and each refused with "not enough signatures for quorum". So did the second contract's three outgoing functions, with `INSUFFICIENT_SIGNERS`. `0xbc78a768` and `0xe246cbae` reach `ecrecover` only on some branches; both take money in, and a real transfer in ([`0x177a8e30`](https://etherscan.io/tx/0x177a8e309240e4995d77f7d1247e19b0bf979fa2c946edd871bc30f2498d8966)) carried no signature.
 
-**How the arguments of the second contract's functions were found:** each layout was tried in a read-only call with the stored quorum set to zero. `0xfb1a4087(uint256,uint256,address,(uint256,string,address,uint256[],uint256[]),bytes,(bytes32,bytes32)[])` then sends the token named in the fourth argument. The names of the first two arguments aren't known.
+**How the arguments of the second contract's functions were found:** each layout was tried in a read-only call with the stored quorum set to zero. `0xfb1a4087(uint256,uint256,address,(uint256,string,address,uint256[],uint256[]),uint256,bytes,(bytes32,bytes32)[])` then sends the token named in the fourth argument. The names of the first two arguments and of the fifth aren't known. The last argument holds the signatures: with the real quorum of 3, two are refused with `INSUFFICIENT_SIGNERS`, and with three the call goes on to recover them (`ECDSA: invalid signature` for made-up ones).
 
 ## EverPay
 
