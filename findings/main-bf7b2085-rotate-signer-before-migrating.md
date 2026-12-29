@@ -2,7 +2,7 @@
 id: main-bf7b2085-rotate-signer-before-migrating
 format: 2
 title: "Whitelist mints would stop if the verifier's account took real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the signer's account takes real code; the owner can name another signer by a direct call."
 category: migration-notice

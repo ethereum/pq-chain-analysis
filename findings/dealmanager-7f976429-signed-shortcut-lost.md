@@ -2,7 +2,7 @@
 id: dealmanager-7f976429-signed-shortcut-lost
 format: 2
 title: "Deal principals lose relayed offers if their account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Only the principal's own move to real code stops its signatures; the same act stays open to it by a direct call."
 category: migration-notice

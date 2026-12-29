@@ -2,7 +2,7 @@
 id: contract-fe49643a-rotate-signer-before-migrating
 format: 2
 title: "A game contract refuses signed messages if its signer takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the signer's account takes real code; the owner can name another signer by a direct call."
 category: migration-notice

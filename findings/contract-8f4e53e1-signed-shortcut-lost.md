@@ -2,7 +2,7 @@
 id: contract-8f4e53e1-signed-shortcut-lost
 format: 2
 title: "Game players' relayed redos stop if their key's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Only the signer's own move to real code stops its signatures; the same act stays open to it by a direct call."
 category: migration-notice

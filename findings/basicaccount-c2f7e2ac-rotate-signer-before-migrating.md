@@ -2,7 +2,7 @@
 id: basicaccount-c2f7e2ac-rotate-signer-before-migrating
 format: 2
 title: "An account's owner loses signed orders if it takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the owner's account takes real code; the recovery account can take the ownership over by direct calls."
 category: migration-notice

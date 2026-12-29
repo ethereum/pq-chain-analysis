@@ -2,7 +2,7 @@
 id: productionnativeoftadapter-99c880f0-dvn-escrow
 format: 2
 title: "Native ETH adapter releases its escrow on forgeable DVN signatures"
-status: candidate
+status: confirmed
 severity: "MEDIUM"
 justification: "Forged DVN signatures release the escrow; the delegate can switch DVNs once post-quantum ones exist."
 category: "quantum-exposure"

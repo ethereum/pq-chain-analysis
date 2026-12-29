@@ -2,7 +2,7 @@
 id: contract-c533cb95-signer-key
 format: 2
 title: One forged key unlocks everything in this USDT bridge
-status: candidate
+status: confirmed
 severity: LOW
 justification: "One key signs, owns and administers the bridge; it can hand its roles to a post-quantum account by direct calls."
 category: quantum-exposure

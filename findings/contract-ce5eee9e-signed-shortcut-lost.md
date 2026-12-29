@@ -2,7 +2,7 @@
 id: contract-ce5eee9e-signed-shortcut-lost
 format: 2
 title: "testy's bridge minter loses signed mints if it takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Only the signer's own move to real code stops its signatures; the same act stays open to it by a direct call."
 category: migration-notice

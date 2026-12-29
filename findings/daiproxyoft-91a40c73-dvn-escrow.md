@@ -2,7 +2,7 @@
 id: daiproxyoft-91a40c73-dvn-escrow
 format: 2
 title: "DAI adapter releases its escrow on forgeable DVN signatures"
-status: candidate
+status: confirmed
 severity: "MEDIUM"
 justification: "Forged DVN signatures release the escrow; the owner can switch DVNs once post-quantum ones exist."
 category: "quantum-exposure"

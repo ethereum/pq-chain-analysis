@@ -2,7 +2,7 @@
 id: contract-01372be9-signed-shortcut-lost
 format: 2
 title: "A trading bot's signatures stop if its key's account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Only the key's own move to real code stops its signatures; its direct calls keep working and it can change the code."
 category: migration-notice
