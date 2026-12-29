@@ -56,6 +56,7 @@ checks:
   has: require(!initialized, "only initialized once");
   says: initialize writes root once, guarded by a flag
   for:
+  - action
   - evidence-2
   - justification
   - what
@@ -168,3 +169,4 @@ claimWL and claimDC (Light.sol 46-60) hash msg.sender with a label and require i
 - 2026-12-07: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: census reading: the action is filled in; who holds the key does not change it.
+- 2026-12-29: screened for a reader: the check on the fixed signer now backs the action (#209).

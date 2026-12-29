@@ -2,7 +2,7 @@
 id: contract-c340779f-signer-upgrade-only
 format: 2
 title: A vault can't pay depositors once two of three signers' accounts have real code
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Depositors can't make a signer vouch; only an upgrade by the vault's live governance would free their funds."
 category: migration-notice
@@ -159,7 +159,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bf91-99cb-70cb-8be2-5f00e3de5956, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three signers/2-of-3, forged-short payment and refusal, no-1271, USDC 0 and live governance upgrade settle the vault lock."
+  claims: "0bb72ce460cd8836f698d953ad888373ea2f222f285136941c43ff0fa2c23a51"
 related: []
 ---
 
