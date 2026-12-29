@@ -4,7 +4,7 @@ format: 2
 title: "ProofFeeds takes no new value once its one signer's account has real code"
 status: candidate
 severity: INFORMATIONAL
-justification: "Nobody is found to lose by it: no contract reads this feed, and it has never recorded a value."
+justification: "Nobody is found to lose by it: a search found no contract that reads this feed, and it never recorded a value."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -202,7 +202,7 @@ setValue (ProofFeeds.sol, 101) and setValues (112) need a signed root: isMessage
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Readers (check `search`): ethPandaOps Xatu, blocks 10,000,000 to 26,800,000. The only transaction that ever called it is its own setup, in block 18,362,740. No contract's code holds its address and none ever stored it. INFORMATIONAL (the census on #6053).
+- Readers (check `search`): ethPandaOps Xatu, blocks 10,000,000 to 26,800,000. The only transaction that ever called it is its own setup, in block 18,362,740. No contract was found whose code holds its address or that ever stored it. INFORMATIONAL (the census on #6053).
 - A reader that only calls it off chain would leave no trace; its answers there depend on the same signer.
 
 ### History

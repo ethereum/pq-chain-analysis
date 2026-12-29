@@ -232,6 +232,29 @@ checks:
   - evidence-3
   - notes
   - upgradeable
+- id: deposit-callers
+  call: "0xc884a55146d8aac61982bab13bb505dbc7b8d3cc"
+  data: "0xd954863c1111111111111111111111111111111111111111111111111111111111111111000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000f4240"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48":
+      stateDiff:
+        "0x11b6c2eeb49048ea3cd677b646500a4934ed6cd639a4a8c47372674fed5ab3fb": "0x00000000000000000000000000000000000000000000000000000000000f4240"
+        "0x1b0d80d1059bcf0ca2177d2fc0dac25eed8a41232204d42ed22fa49cd486b4d7": "0x00000000000000000000000000000000000000000000000000000000000f4240"
+  is: "0x"
+  says: a stranger given 1 USDC, who allows the vault to take it, can deposit it
+  for:
+  - what
+  - notes
+- id: deposit-needs-callers
+  call: "0xc884a55146d8aac61982bab13bb505dbc7b8d3cc"
+  data: "0xd954863c1111111111111111111111111111111111111111111111111111111111111111000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000f4240"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: transfer amount exceeds allowance
+  says: "without the caller's own balance and allowance the same deposit fails: the tokens are the caller's"
+  for:
+  - what
+  - notes
 - id: deposit
   selector: "0xc884a55146d8aac61982bab13bb505dbc7b8d3cc"
   fn: deposit(bytes32,address,uint256)
@@ -406,12 +429,8 @@ Under EIP-8151 a signer with real code recovers to nothing, so two such signers 
 - Header facts: this address alone, at block 26,438,999. 11 addresses run this code; each in use is its own finding.
 - Rating: no live admin and no upgrade; the signers' own vote is no update path ("Signers who replace their own keys"): CRITICAL. That it holds nothing at the block doesn't lower it.
 - The guardian can pause, but can't pay out or name a signer.
-- Whose money the vault takes is not established.
+- Whose money it takes: deposit pulls the caller's own tokens and anyone may call it (`deposit-callers`, `deposit-needs-callers`), so by design the vault holds what others paid in.
 - The replay is a payout of another address with this code: it passes under EIP-8151, reverts with real code at a signer, and passes with a delegation there.
-
-### Questions
-
-- Which team runs this vault, and whose deposits does it take?
 
 ### History
 
