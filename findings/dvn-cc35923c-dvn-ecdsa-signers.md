@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0xcc35923c43893cc31f2815e216afd7efb60f1fb0'
   name: DVN
-  project: layerzero
+  project: curve
   code: bytecode
   code_url: https://etherscan.io/address/0xcc35923c43893cc31f2815e216afd7efb60f1fb0#code
   copies: 68
@@ -127,6 +127,10 @@ checks:
   for:
   - name
   - notes
+- id: operator
+  ref: "https://github.com/curvefi/fast-bridge/blob/078591fe2784da13fff947969dc0b1145d2cb0c6/scripts/deploy.py#L82"
+  says: "Curve's own repository names this verifier as Swiss Stake's, the company behind Curve"
+  for: [project]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -200,3 +204,4 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. MEDIUM to LOW: one owner can do it with one setting.
 - 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).
 - 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code.

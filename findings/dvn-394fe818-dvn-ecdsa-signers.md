@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0x394fe81886baf6e2d5bee37ffa24b07133c320c6'
   name: DVN
-  project: layerzero
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x394fe81886baf6e2d5bee37ffa24b07133c320c6#code
   copies: 68
@@ -206,3 +206,4 @@ Rated MEDIUM (exposure rubric, step 3; #5229): Ethena (0xe8dc0fab) and the owner
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: corrected for issue #5278: value from $0 held to what the applications that require it can release, with the verifiers forged with it. Rating unchanged.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.

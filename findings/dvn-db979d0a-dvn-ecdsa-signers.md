@@ -137,6 +137,10 @@ checks:
   at: 26700000
   says: "0xf58f19be can change the verifiers of 0x90b82a0c"
   for: [justification, action, notes]
+- id: operator
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1a9015b0da76b05153de3f2ed2fc3d8b332a601d/lz-verifier-operators/README.md#L51"
+  says: "LayerZero's own list of verifiers names LayerZero Labs as this one's operator (a dated copy)"
+  for: [project]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -202,3 +206,4 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires signatures.length
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. Rating unchanged.
 - 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
+- 2026-12-29: #6359: the team is still LayerZero, now by a source that says it runs this verifier.

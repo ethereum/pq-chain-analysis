@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0x554833698ae0fb22ecc90b01222903fd62ca4b47'
   name: DVN
-  project: layerzero
+  project: mantle
   code: verified
   code_url: https://etherscan.io/address/0x554833698ae0fb22ecc90b01222903fd62ca4b47#code
   copies: 68
@@ -164,6 +164,10 @@ checks:
   is: "0x849738999ba1f3d995d28bdb35efa2e47b4c8203"
   says: "the account that controls the settings of the COOK adapter"
   for: [justification, notes]
+- id: operator
+  ref: "https://github.com/mantlenetworkio/mantle-token-contracts/blob/7f9426121bd4edd94a87ac53b55ec4681fc0bb1d/scripts/foundry/oft.config.mainnet.toml#L73"
+  says: "Mantle's own repository names this verifier as Mantle's"
+  for: [project]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -233,3 +237,4 @@ Rated MEDIUM (exposure rubric, step 3; #5229): Mantle's account and the owner of
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: corrected for issue #5278: value from $0 held to what the applications that require it can release, with the verifiers forged with it. Rating unchanged.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code.

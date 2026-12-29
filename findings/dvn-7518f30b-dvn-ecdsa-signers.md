@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0x7518f30bd5867b5fa86702556245dead173afe46'
   name: DVN
-  project: layerzero
+  project: superform
   code: verified
   code_url: https://etherscan.io/address/0x7518f30bd5867b5fa86702556245dead173afe46#code
   copies: 11
@@ -139,6 +139,10 @@ checks:
   at: 26700000
   says: "0x6e3dadca can change the verifiers of 0xe6230c71"
   for: [justification, action, notes]
+- id: operator
+  ref: "https://github.com/superform-xyz/v2-periphery/blob/078a99343e454d1964299dc9fbc46b4eb937399d/script/UpdateDVNsETHBase.s.sol#L26"
+  says: "Superform's own repository names this verifier as Superform's"
+  for: [project]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -197,3 +201,4 @@ MultiSig.verifySignatures (lines 81-99) requires _signatures.length == quorum*65
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. Rating unchanged.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code.

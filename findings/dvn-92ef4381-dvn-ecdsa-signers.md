@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
   name: DVN
-  project: layerzero
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x92ef4381a03372985985e70fb15e9f081e2e8d14#code
   copies: 34
@@ -174,3 +174,4 @@ MultiSig.verifySignatures (MultiSig.sol lines 81-99) requires signatures.length 
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. MEDIUM to LOW: one owner can do it with one setting.
 - 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.

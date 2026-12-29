@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0x38179d3bfa6ef1d69a8a7b0b671ba3d8836b2ae8'
   name: DVN
-  project: layerzero
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x38179d3bfa6ef1d69a8a7b0b671ba3d8836b2ae8#code
   copies: 34
@@ -163,3 +163,4 @@ MultiSig.verifySignatures (lines 81-99) requires _signatures.length == quorum*65
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. Rating unchanged.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.

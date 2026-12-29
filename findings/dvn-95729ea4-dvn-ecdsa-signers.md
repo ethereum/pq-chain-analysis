@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0x95729ea44326f8add8a9b1d987279dbdc1dd3dff'
   name: DVN
-  project: layerzero
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x95729ea44326f8add8a9b1d987279dbdc1dd3dff#code
   copies: 34
@@ -256,3 +256,4 @@ State at the block: the signed path is live. quorum is 1 and signerSize is 1 (ca
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. Rating unchanged.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.
