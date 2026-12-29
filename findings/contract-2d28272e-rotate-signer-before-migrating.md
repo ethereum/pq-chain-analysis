@@ -2,7 +2,7 @@
 id: contract-2d28272e-rotate-signer-before-migrating
 format: 2
 title: "Tokens sent to this bridge lock once three of five signers take real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Releases and new signers both need three of five signers; nobody else can release, replace them or upgrade."
 category: migration-notice
@@ -302,7 +302,13 @@ sources:
   verdict: reported
   rating: HIGH
   pattern: PQ-17
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c1b5-8235-758e-8f95-533c2df06642, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The bridge holds 2 GAIA; releases and signer/quorum changes all revert without three signatures, a stranger can release only when quorum is zeroed, and no upgrade exists."
+  claims: "d84fc9028e56a30826dbe9d4de8e51e7ef1e98e664bf2b231e40bb02023bd75a"
 related: []
 ---
 

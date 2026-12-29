@@ -2,7 +2,7 @@
 id: wormholeoracle-940a87f1-rotate-signer-before-migrating
 format: 2
 title: 'Solvers who delivered go unpaid if Wormhole guardians take real code'
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: 'If seven guardians'' accounts take real code, solvers who delivered aren''t paid; only guardians can change keys first.'
 category: migration-notice
@@ -162,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover at WormholeVerifier.sol:124 compared with guardian key at line 144 (reverts line 128); quorum check at line 78; no ERC-1271 or alternate signer path in source."
   claims: "73d758bd4ed437d3ce5751f2782953a56075a43ef815ed0a32a843e1f83c5769"
+- who: "skylenet:T-01a2c1b5-8235-758e-8f95-533c2df06642, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignatures recovers each guardian key and reverts on zero or mismatch; quorum is 13 of 19, so seven coded guardians leave 12 and the escrow refunds users at expiry while the solver goes unpaid."
+  claims: "dcb27a5c03a4dc2983ee4e2f8ad084241c14417d185627073e46d6397645d912"
 related: []
 ---
 
