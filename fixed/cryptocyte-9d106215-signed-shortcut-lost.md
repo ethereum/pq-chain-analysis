@@ -76,6 +76,11 @@ checks:
   for:
   - evidence-2
   - what
+- id: impl-unused
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/e13c0e712e7b282b858fc88857f0820f9adae34c/implementation-removals/README.md#L52
+  says: 'the search of storage and calls over all blocks: only this proxy runs the implementation; its one direct call set it up'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -114,9 +119,10 @@ This address is an ERC-1967 proxy whose implementation is CryptoCyte 0x7ff43e65 
 - Ruled out: an ERC-1271 path for holders with code: permit has none (lines 4730-4753).
 - Ruled out: the guardian freeze and unfreeze functions (lines 5718-5738) use no signature; they only lock balances.
 - Ruled out: not-affected as an unused address: the proxy runs this code and tokens are in supply at the block (supply check).
-- Ruled out: the implementation 0x7ff43e65 has its own card; this card covers the proxy only.
+- Ruled out: the implementation 0x7ff43e65, which nobody uses on its own; this card covers the proxy only.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: the note on the implementation is corrected, because its own card is removed: its address is not used on its own (#6053).
