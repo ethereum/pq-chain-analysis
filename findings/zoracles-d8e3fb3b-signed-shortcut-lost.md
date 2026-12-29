@@ -2,7 +2,7 @@
 id: zoracles-d8e3fb3b-signed-shortcut-lost
 format: 2
 title: "ZORA holders whose accounts take real code lose signed vote delegation"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A holder loses only the signed way, and only by moving its account to real code; the direct call still works."
 category: migration-notice

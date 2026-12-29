@@ -2,7 +2,7 @@
 id: overlayertether-bfae8c85-dvn-share-mint
 format: 2
 title: "Overlayer T+ mints on forgeable DVN signatures once tokens are bridged out"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged delivery mints T+ up to what is bridged out, none yet; the delegate can switch DVNs."
 category: quantum-exposure
