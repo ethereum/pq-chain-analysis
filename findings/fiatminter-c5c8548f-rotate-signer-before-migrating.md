@@ -2,7 +2,7 @@
 id: fiatminter-c5c8548f-rotate-signer-before-migrating
 format: 2
 title: "A company signer must be replaced before its account takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if a signer's account takes real code; each company's Safe names another signer by a direct call."
 category: migration-notice
@@ -208,18 +208,30 @@ checks:
   has: "if (msg.sender != _walletFactory.multisigAddress() && msg.sender != deployer)"
   says: "the platform's multisig and the deployer may upgrade the contract"
   for: [upgradeable, notes]
+- id: two-companies
+  call: "0xc5c8548f758e72160727775925653a2b25857b75"
+  data: "0x2813d19d0000000000000000000000000000000000000000000000000000000000000003"
+  is: "0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: "companies(3) is empty: the contract has no third company"
+  for: [what]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: FiatMinter.sol:234-235 needs FIAT_MINTER_ROLE of the order's company; both companies' Safes (1-of-1, 1-of-2) replace a signer through grantCompanyRole (line 625), run by an owner's own call"
+  claims: "cb7435379d717190d9a55b771dcb4e15bf3c0194b28c5b526051ddac5e8391ed"
 related: []
 ---
 
 ## What happens
 
-FiatMinter mints a stablecoin order only with an ECDSA signature of the company that took the payment. Each of its two companies signs with one plain account. If that account takes real code, its signatures are refused until the company's Safe names another signer by a direct call.
+FiatMinter mints a stablecoin order only with an ECDSA signature of the company that took the payment. Each of its two companies signs with a plain account. If that account takes real code, its signatures are refused until the company's Safe names another signer by a direct call.
 
 ## Evidence
 
@@ -251,3 +263,4 @@ The signed path is live: minting is switched on, one order of November 2024 is s
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: filed for #6363, in place of the entries on its two implementations.
+- 2026-12-29: confirmed; the count of companies checked, and "one plain account" made "a plain account", since the signing roles cannot be listed (#6363).
