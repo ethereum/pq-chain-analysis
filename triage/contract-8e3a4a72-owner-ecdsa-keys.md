@@ -160,6 +160,24 @@ checks:
   reverts: true
   says: "without the test keys on the list, the same call is refused"
   for: [notes]
+- id: owner-search
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/deb5a9f714db7475087df1c906fd554771e55eb0/money-owners/five-wallets.md"
+  says: "who might own the wallet: what was searched and what it showed"
+  for: [notes]
+- id: owners-pay
+  tx: "0x0cef64246e7d0374699195ebabceb8fab7b5378d0e14c2412beb72da1b13d1a1"
+  to: "0x8e3a4a7208aa489cc0a1c7290070811b07e60c87"
+  ok: true
+  says: "the signers paid 3,321 ETH out with their own signature and call, in block 13,036,820"
+  for: [action, notes]
+- id: owners-pay-run
+  call: "0x8e3a4a7208aa489cc0a1c7290070811b07e60c87"
+  from: "0x6791a83771016bc79672ee1a03575b1fc76b13d5"
+  at: 13036819
+  data: "0x97f6c4480000000000000000000000000000000000000000000000b4082220968044000000000000000000000000000000000000000000000000000000000000611a7d9900000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000050000000000000000000000000b6755ab841484901708fbbf76367037200c6c3100000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000410324a794787741477a58e53211f21626f3249965f6fb25e89483e5404f41837c4dda301f4c356b99b9b2a4b232a3d155b4eb1fd5aba315e7d726aa4f2bd4b9da1c00000000000000000000000000000000000000000000000000000000000000"
+  is: "0x"
+  says: "the same signed payment, run again one block earlier, passes"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -199,9 +217,10 @@ The signers are set at deployment and nothing writes them later. The only thing 
 
 ### Questions
 
-Is the money the signers' own, or deposits of other people? The chain does not show it. If it is other people's, nobody can change the check, and the proposed rating is CRITICAL.
+Is the money the signers' own, or deposits of other people? The chain does not show it. If it is other people's, nobody can change the check, and the proposed rating is CRITICAL. Searched, not settled: one account, 0x14e318c0, paid in all 20,409 ETH on one day in 2020, and four payments left in 2021. No crowd of depositors shows, and no source names the owner (check owner-search).
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: a check for `action`; searched for the owner without finding one (#6482).

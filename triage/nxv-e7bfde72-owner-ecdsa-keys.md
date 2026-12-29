@@ -173,6 +173,10 @@ checks:
   reverts: true
   says: "without the test keys on the list, the same call is refused"
   for: [notes]
+- id: owner-search
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/deb5a9f714db7475087df1c906fd554771e55eb0/money-owners/five-wallets.md"
+  says: "who might own the wallet: what was searched and what it showed"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -213,9 +217,10 @@ The fix is in place: a signed transaction may be a delegatecall (Executor.sol 28
 
 ### Questions
 
-Whose money is it: the owners' own, or deposits of other people? The rating does not depend on it, because the owners can replace the code.
+Whose money is it: the owners' own, or deposits of other people? The rating does not depend on it, because the owners can replace the code. Searched, not settled: lately the wallet has dealt almost only with one account, 0x3124c06f. No source names the owner (check owner-search).
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: searched for the owner without finding one (#6482).
