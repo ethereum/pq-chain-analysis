@@ -24,6 +24,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+unfixed: third-party
 action: Replace the signer with changeAdmin before moving the current signer's account to real code.
 evidence_level: source
 checks:
@@ -83,6 +84,18 @@ checks:
   - evidence-3
   - justification
   - what
+- id: still-runs
+  call: '0x5e7655cf936f7ba811a9e09e8c732c73dcd3bdee'
+  data: '0xfc6180710000000000000000000000007e57000000000000000000000000000000000abc0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000011111111111111111111111111111111111111111111111111111111111111111'
+  reverts_with: 'RiemannNFT: invalid sig'
+  says: 'a mint with a wrong signature gets as far as the signature test, the first thing mint does'
+  for: [notes]
+- id: minted
+  call: '0x5e7655cf936f7ba811a9e09e8c732c73dcd3bdee'
+  fn: totalSupply()(uint256)
+  is: '0'
+  says: 'no token exists'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -121,16 +134,13 @@ _verifySiganture (RiemannNFT.sol, line 2066) recovers a signer on line 2067 and 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). No signature recovery by this address is on record; calls in the last 90 days were not read.
+- The signed functions can still run: mint and changeAdmin have no window, cap or pause (check `still-runs`). No token has been minted yet. No signature recovery by this address is on record; calls in the last 90 days were not read.
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
-
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
+- 2026-12-28: re-read: unfixed third-party: recipients lose the free mint and cannot make the admin vouch, and only its own signature replaces it; nothing locks, so it stays INFORMATIONAL.

@@ -35,7 +35,7 @@ action: "Install a new Wormhole guardian set, signed by 13 guardians, before sev
 evidence_level: source
 checks:
 - id: readers
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e5c0f9f841785e37e277bf17f16f6d2bca3b0752/feed-readers/standard-relayer.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9df0ec356d16fad6d9d1ab461d79344f43e48ef6/feed-readers/standard-relayer.md"
   says: "the 118 contracts this relayer has delivered to, and what can change each"
   for: [what, justification, notes]
 - id: verify
@@ -177,6 +177,52 @@ checks:
   for:
   - what
   - justification
+- id: l3-relayer
+  call: "0x6c55f346c20ca2b0c62e30790907f0a41c978ccc"
+  fn: "wormholeRelayer()(address)"
+  is: "0x27428dd2d3dd32a4d7f7c497eaaa23130d894911"
+  at: 26726400
+  says: "the L3 token's bridge receives through this relayer"
+  for: [what, justification, evidence-3, notes]
+- id: l3-owner
+  call: "0x6c55f346c20ca2b0c62e30790907f0a41c978ccc"
+  fn: "owner()(address)"
+  is: "0xbbd75391d0054ce80be31908b9b3b38187a0f0cd"
+  at: 26726400
+  says: "a multisig owns that bridge"
+  for: [what, justification, evidence-3, notes]
+- id: l3-upgrade
+  call: "0x6c55f346c20ca2b0c62e30790907f0a41c978ccc"
+  fn: "upgrade(address)()"
+  args: ["0xf26ac92ff8617622bcf77c04317c009a8134dce2"]
+  from: "0xbbd75391d0054ce80be31908b9b3b38187a0f0cd"
+  is: []
+  at: 26726400
+  says: "the multisig can replace the bridge's code"
+  for: [what, justification, evidence-3, notes]
+- id: l3-upgrade-other
+  call: "0x6c55f346c20ca2b0c62e30790907f0a41c978ccc"
+  fn: "upgrade(address)"
+  args: ["0xf26ac92ff8617622bcf77c04317c009a8134dce2"]
+  from: "0x7777777777777777777777777777777777777713"
+  reverts: true
+  at: 26726400
+  says: "any other account is refused"
+  for: [notes]
+- id: l3-threshold
+  call: "0xbbd75391d0054ce80be31908b9b3b38187a0f0cd"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  at: 26726400
+  says: "the multisig acts on three signatures"
+  for: [what, justification, evidence-3, notes]
+- id: l3-owners
+  call: "0xbbd75391d0054ce80be31908b9b3b38187a0f0cd"
+  fn: "getOwners()(address[])"
+  is: ["0x40bd8928f3539d546058a9f2205790bf0b7d040c", "0xa56989baa84c5cf61b3e6d919279af0c1dfcab52", "0xc1b3ddba70ec9cb6697a0a1400ff593ff552265a", "0xbc1e878357dd9bc8dd7bd6f1f3e2a2864e7cc556", "0xdffc83ac244c8cd337b419d95f8ea6f9242fbe5a"]
+  at: 26726400
+  says: "it has five owners"
+  for: [what, justification, evidence-3, notes]
 sources:
 - who: skylenet:T-01a28e35-9d4c-7749-beea-2f6fe8802d31, Anthropic Claude
   date: 2026-12-19
@@ -196,12 +242,13 @@ Bridges receive messages through this relayer only when 13 of Wormhole's 19 guar
 
 - [deliver](https://etherscan.io/address/0x90995dbd1aae85872451b50a569de947d34ac4ee#code) calls the receiver only after the Wormhole core, fixed in its code, verifies 13 of 19 guardians' ECDSA signatures.
 - Its [governance](https://etherscan.io/address/0x90995dbd1aae85872451b50a569de947d34ac4ee#code), upgrades included, takes only messages the current guardians sign; [set 8](https://etherscan.io/tx/0x52e03cb81a19a89e816e383eaf228d664c80080cd172815fbac234af2ba50ebc) was sent by a relayer.
+- The [L3 token's bridge](https://etherscan.io/address/0x6c55f346c20ca2b0c62e30790907f0a41c978ccc) is one receiver; its owner, a [3-of-5 multisig](https://etherscan.io/address/0xbbd75391d0054ce80be31908b9b3b38187a0f0cd), can replace its code.
 
 ## Reviewer notes
 
 ### Mechanism
 
-deliver (WormholeRelayerDelivery.sol 58-132) has the immutable Wormhole core (WormholeRelayerBase.sol 39) verify the delivery message (67), checks the registered relayer emitter, then calls receiveWormholeMessages on the target (312-332). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch. Governance, upgrades included, runs only on a message from the core's governance emitter (WormholeRelayerGovernance.sol 104, 198-199); new guardian sets need the current set (Governance.sol 79, 197-199). Delivery providers submit, so a guardian's code never runs to vouch; seven guardians with code leave 12, below 13, and no delivery, set change or upgrade passes again. Readers (check `readers`): 118 contracts have received messages through it since block 17,000,000. 113 still have code: 60 are upgradeable proxies, 27 have an owner, and for 26 nobody was found who can change them; the record names those. Rated by most of them (the census on #6070): HIGH.
+deliver (WormholeRelayerDelivery.sol 58-132) has the immutable Wormhole core (WormholeRelayerBase.sol 39) verify the delivery message (67), checks the registered relayer emitter, then calls receiveWormholeMessages on the target (312-332). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch. Governance, upgrades included, runs only on a message from the core's governance emitter (WormholeRelayerGovernance.sol 104, 198-199); new guardian sets need the current set (Governance.sol 79, 197-199). Delivery providers submit, so a guardian's code never runs to vouch; seven guardians with code leave 12, below 13, and no delivery, set change or upgrade passes again. Readers (check `readers`): 118 contracts have received messages through it since block 17,000,000. 113 still have code. 57 are proxies whose upgrader passed a simulated upgrade, which alone is more than half; two more belong to a Safe that only the burn address owns; 27 owned contracts may be switchable; for 27 nobody was found who can change them, and the record names those. Rated by most of them (the census on #6070): HIGH.
 
 ### Checks
 
@@ -212,7 +259,7 @@ deliver (WormholeRelayerDelivery.sol 58-132) has the immutable Wormhole core (Wo
 - Sourcify/Blockscout/Routescan for 0x90995dbd1aae85872451b50a569de947d34ac4ee: verified, name WormholeRelayer
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
 - The proxy's EIP-1967 admin slot is empty; upgrades run only through a signed governance message.
-- The relayer holds nothing; what stops is every delivery to Ethereum receivers that use it.
+- What stops is every delivery to Ethereum receivers that use it.
 
 ### History
 
@@ -220,3 +267,5 @@ deliver (WormholeRelayerDelivery.sol 58-132) has the immutable Wormhole core (Wo
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-22: team name backed by a re-run check (#4199).
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the contracts that receive through it, most of which their owners can change (the census on #6070, 11:59).
+- 2026-12-28: its readers checked again: 57 of the 113 receivers are proxies with a live upgrader (the census on #6127, #6135).
+- 2026-12-28: two of the 57 can't upgrade and two others can, so 57 of 113 stands; one receiver and its owner named.

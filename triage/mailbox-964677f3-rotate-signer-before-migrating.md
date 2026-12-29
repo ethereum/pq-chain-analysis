@@ -197,6 +197,41 @@ checks:
   says: the timelock waits one day before an upgrade runs
   for:
   - what
+- id: timelock-roles
+  logs: "0x055e84e7fe8955e2781010b866f10ef6e1e77e59"
+  topic: "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d"
+  from: 19973818
+  to: 19973818
+  count: 6
+  says: "every role of the timelock was granted in its first block, to itself, to the Safe 0x251a604e and to the account 0x3f6bf1c3"
+  for: [notes]
+- id: timelock-proposer
+  call: "0x055e84e7fe8955e2781010b866f10ef6e1e77e59"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x251a604e8e8f6906d60f8dedc5aaeb8cd38f4892"]
+  is: true
+  says: "the Safe 0x251a604e may propose an upgrade"
+  for: [what, justification, action, notes]
+- id: timelock-executor
+  call: "0x055e84e7fe8955e2781010b866f10ef6e1e77e59"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x251a604e8e8f6906d60f8dedc5aaeb8cd38f4892"]
+  is: true
+  says: "and is the one account that may run it"
+  for: [what, justification, action, notes]
+- id: timelock-proposer-2
+  call: "0x055e84e7fe8955e2781010b866f10ef6e1e77e59"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x3f6bf1c36ccbb59eaf8415301a0cec73c344a079"]
+  is: true
+  says: "the plain account 0x3f6bf1c3 may propose too"
+  for: [what, justification, action, notes]
+- id: timelock-safe
+  call: "0x251a604e8e8f6906d60f8dedc5aaeb8cd38f4892"
+  fn: getThreshold()(uint256)
+  is: 3
+  says: "that Safe acts on three of its five owners' signatures"
+  for: [justification, notes]
 - id: project
   source: '0x052359563d104867a42c48cb7e688b1af22f0080'
   file: contracts/gmp/Mailbox.sol
@@ -211,6 +246,13 @@ checks:
   for:
   - what
   - justification
+- id: timelock-safe-owners
+  call: "0x251a604e8e8f6906d60f8dedc5aaeb8cd38f4892"
+  fn: "getOwners()(address[])"
+  is: ["0xd7b78bf124eb327f23f75f5c49de0c3fa5d2265a", "0x116744098070508c080b120a555b5453422b66ef", "0x70b9b04b19d9015efbe1db37bbe30dd304737950", "0xd775959eb15f6dff24a267f988f6c2e2f769deda", "0xdd48b7cfd0c2256e008b7c690fbe47ca77cd6071"]
+  at: 26726400
+  says: "the five owners of that Safe"
+  for: [what, justification, action, notes]
 sources:
 - who: skylenet:T-01a28e35-9d4c-7749-beea-2f6fe8802d31, Anthropic Claude
   date: 2026-12-19
@@ -245,7 +287,7 @@ deliverAndHandle (Mailbox.sol 441-463) carries no role check, only the pause; _d
 - Sourcify/Blockscout/Routescan for 0x052359563d104867a42c48cb7e688b1af22f0080: verified, name Mailbox
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
 - The consortium's own rotate notice is filed separately and is not re-read here.
-- Not read: which messages wait at the block, or which other contracts trust this consortium.
+- Who runs the timelock: read from its RoleGranted and RoleRevoked logs up to block 26,730,000. All grants are in its first block; the only change since took the canceller role from 0x3f6bf1c3. The Safe 0x251a604e (3 of 5) proposes and is the only executor; the plain account 0x3f6bf1c3 can only propose. None of these keys belongs to a validator of epoch 23, so the validators' migration doesn't block the upgrade.
 
 ### History
 
@@ -253,3 +295,6 @@ deliverAndHandle (Mailbox.sol 441-463) carries no role check, only the pause; _d
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: review corrected the face: a timelocked upgrade of the consortium can also replace the validator set; justification, what happens and action now say so.
 - 2026-12-28: INFORMATIONAL to HIGH: transfers on their way need the validators' signatures, and only an upgrade frees them (the census's rule on #6055, #6070).
+- 2026-12-28: the timelock's proposers and executor read from its logs (#5805).
+- 2026-12-28: the Safe's five owners read too.
+- 2026-12-29: a line on messages not read is dropped; the rating doesn't rest on them (#6034).

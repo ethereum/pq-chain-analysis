@@ -156,6 +156,58 @@ checks:
   is: contract
   says: "the admin is a contract"
   for: [notes]
+- id: admin-operator
+  call: "0xead36b75004d7a89e09abfc337e5c0597f21e70f"
+  fn: admin()(address)
+  is: "0xefa739469128a43c2d526063357359d2ea3d835a"
+  says: "one account makes the admin contract's calls"
+  for: [evidence-3, notes]
+- id: admin-author
+  storage: "0xead36b75004d7a89e09abfc337e5c0597f21e70f"
+  slot: "0x2"
+  is: "0x0000000000000000000000006cc1bda666644f79bbec34aa40b3d44fac6357bb"
+  says: "a second account switches those calls on"
+  for: [evidence-3, notes]
+- id: operator-key
+  code: "0xefa739469128a43c2d526063357359d2ea3d835a"
+  is: empty
+  says: "the calling account is a plain key"
+  for: [evidence-3, notes]
+- id: author-key
+  code: "0x6cc1bda666644f79bbec34aa40b3d44fac6357bb"
+  is: empty
+  says: "the switching account is a plain key"
+  for: [evidence-3, notes]
+- id: author-live
+  tx: "0x1868ba9ea100e3d0fd0588faa7c57e23436805eaae5935affcba64d106890f52"
+  to: "0xead36b75004d7a89e09abfc337e5c0597f21e70f"
+  ok: true
+  says: "in block 26,596,698 the second account switched the calls on"
+  for: [justification, notes]
+- id: operator-live
+  tx: "0x2a31db524d991bef2683775f1b3452c8921c9be66bb17b68d6c1bda20ad4ed0c"
+  to: "0xead36b75004d7a89e09abfc337e5c0597f21e70f"
+  ok: true
+  says: "seven blocks later the first account changed a setting of this wallet through the admin contract"
+  for: [justification, notes]
+- id: both-off
+  call: "0x6cc1bda666644f79bbec34aa40b3d44fac6357bb"
+  data: "0x00000000"
+  override:
+    "0x6cc1bda666644f79bbec34aa40b3d44fac6357bb":
+      code: "0x62000024620000a75f395f5f620000245f5f73ead36b75004d7a89e09abfc337e5c0597f21e70f5af162000035573d5f5f3e3d5ffd5b62000001620000cb5f395f5f620000015f5f73efa739469128a43c2d526063357359d2ea3d835a5af16200006b573d5f5f3e3d5ffd5b62000004620000cc5f3960205f620000045f5f73724c1cb224a93f352abd6eef79aa1044a1acffd45af1620000a2573d5f5f3e3d5ffd5b60205ff33b1a2053000000000000000000000000000000000000000000000000000000006b33136b00dcda0b62"
+    "0xefa739469128a43c2d526063357359d2ea3d835a":
+      code: "0x620000a4620000715f395f5f620000a45f5f73ead36b75004d7a89e09abfc337e5c0597f21e70f5af162000035573d5f5f3e3d5ffd5b62000004620001155f3960205f620000045f5f73724c1cb224a93f352abd6eef79aa1044a1acffd45af16200006c573d5f5f3e3d5ffd5b60205ff31cff79cd000000000000000000000000724c1cb224a93f352abd6eef79aa1044a1acffd4000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000242e46b284000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f851a440"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the two accounts together remove the validator: the wallet then names none"
+  for: [justification, action, evidence-3]
+- id: one-off
+  call: "0xead36b75004d7a89e09abfc337e5c0597f21e70f"
+  data: "0x1cff79cd000000000000000000000000724c1cb224a93f352abd6eef79aa1044a1acffd4000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000242e46b284000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xefa739469128a43c2d526063357359d2ea3d835a"
+  reverts_with: "admin disabled"
+  says: "the calling account alone cannot, until the other one switches it on"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -173,7 +225,7 @@ A market maker's wallet asks this contract whether a trade order is signed. It s
 
 - The [bytecode](https://etherscan.io/address/0x0c1f853649bb66c14864d73f1e3b616ff0ef43d1#code) recovers the signer with ecrecover and compares it with one fixed key.
 - In a simulation, one order signed by a test key takes all 1,382,936 USDC of [the wallet](https://etherscan.io/address/0x724c1cb224a93f352abd6eef79aa1044a1acffd4) through 1inch; another key is refused.
-- The wallet's [admin](https://etherscan.io/address/0xead36b75004d7a89e09abfc337e5c0597f21e70f) can replace or remove this validator; nobody else can.
+- The wallet's [admin](https://etherscan.io/address/0xead36b75004d7a89e09abfc337e5c0597f21e70f) is a contract that two accounts of its operator use together. In a simulation the two remove this validator.
 
 ## Reviewer notes
 
@@ -181,7 +233,7 @@ A market maker's wallet asks this contract whether a trade order is signed. It s
 
 The wallet's isValidSignature passes the question to the validator in its slot 14. The validator recovers the key from the order's hash and accepts the order on that alone: the simulated order names a worthless token and a price of one unit. The fixed key is 0x690441f9b0b8cc61fa1dc8b56c23504b6f536e24. The wallet allows the 1inch router to take its USDT, USDC, WETH and WBTC without a practical limit, so a signed order can sell each.
 
-The key cannot be changed here, but the wallet's validator is one setting of its admin, setZeroExValidation. Naming none stops signed orders at once; that is one known operator changing a setting, so LOW. The money is the maker's own inventory.
+The key cannot be changed here, but the wallet's validator is one setting of its admin, setZeroExValidation. Naming none stops signed orders at once. The admin is a contract ("MultiSign v1.0", unverified): `0x6cc1bda6…` switches its calls on until a time it names, and `0xefa73946…` then makes them. Both are plain keys and both acted in November and December 2026, on this wallet too, so they are live. In the simulation they clear the validator. That is one known operator changing a setting with two keys, so LOW. The money is the maker's own inventory.
 
 ### Checks
 
@@ -199,3 +251,4 @@ The key cannot be changed here, but the wallet's validator is one setting of its
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209, from a search for contracts with money that obey a carded address.
+- 2026-12-29: who controls the wallet's admin read and run, after the census's question (#6475). The rating stays.

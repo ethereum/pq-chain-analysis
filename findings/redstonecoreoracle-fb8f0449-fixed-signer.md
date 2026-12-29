@@ -29,7 +29,7 @@ action: Deploy a new adapter with RedStone's current signer keys before three of
 evidence_level: source
 checks:
 - id: readers
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/42dc589b66c6bda4b7fa877627affebf17c6c8ee/feed-readers/README.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
   says: "the search for contracts that read this one, and what it found"
   for: [notes, justification]
 - id: author
@@ -196,6 +196,13 @@ checks:
   - what
   - justification
   - notes
+- id: anchor-oracle
+  call: "0x07307c7706ecffd2748353bbc661207cb3a3c1ee"
+  fn: "anchorOracle()(address)"
+  is: "0xfb8f044995655fef33a49f3ff39ca33e5eefc14a"
+  at: 26726400
+  says: "the one contract found that reads it: an oracle that uses it as its anchor"
+  for: [notes, justification]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -223,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Five signer constants, threshold 3, ecrecover only, no setter; signers have no code; cache (0,0), so it never priced; the record names reader 0x07307c77, which relies on no stored price."
   claims: "cf6743c5f3142b807d964fb6982169d96962497e5348d8cecd7f25ff5a42f1b9"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Check anchor-oracle and the pinned record back the notes: oracle 0x07307c77 anchors on it, Euler's router names that oracle, no one of 927 factory vaults uses the router; a halt locks no funds."
+  claims: "e449cfe669df3ebef74ce686e50c09b15a821ec8ab5f5713fddf9c9a43d12201"
 related: []
 ---
 
@@ -243,7 +256,7 @@ updatePrice (RedstoneCoreOracle.sol lines 78-103) calls getOracleNumericValueFro
 
 ### Checks
 
-- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): 0x07307c77 holds the address in its code. It has never stored a price, so nothing can rely on one. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): the oracle 0x07307c77, which uses it as its anchor. Euler's router 0xc8570fa0 names that oracle for NVDAon, and none of the 927 vaults of Euler's factory uses the router. So a halt locks nobody's money: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 5 addresses run this code.
 - Ruled out: an ERC-1271 or code-size branch for signers with code: recoverSignerAddress (SignatureLib lines 11-31) uses ecrecover only and getAuthorisedSignerIndex compares the result with constants.
 - Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover, which forwards the remaining gas.
@@ -257,3 +270,4 @@ updatePrice (RedstoneCoreOracle.sol lines 78-103) calls getOracleNumericValueFro
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: its reader checked: no Euler vault uses the router that names it, so the rating stays; that it has never stored a price is no longer a reason (the census on #6127, #6135).

@@ -225,6 +225,54 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1956c47fa105ef0cb3b9c88f65f3d299c3542222/custody-leads/README.md"
   says: "the fork runs: all ETH, USDC and USDT of both contracts were paid to an account with no role"
   for: [evidence-1, justification, notes]
+- id: not-a-proxy
+  storage: "0x9188db2825bd0ad76a2ba3aba21274428dc696e5"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0x9188db2825bd0ad76a2ba3aba21274428dc696e5"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-owner
+  selector: "0x9188db2825bd0ad76a2ba3aba21274428dc696e5"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0x9188db2825bd0ad76a2ba3aba21274428dc696e5"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
+- id: custody-not-a-proxy
+  storage: "0x1ce24ad9908a0964acc91b8edbd104dd6f9ffac4"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "the larger custody contract stores no implementation: it is not an EIP-1967 proxy"
+  for: [justification, notes]
+- id: custody-no-delegatecall
+  bytecode: "0x1ce24ad9908a0964acc91b8edbd104dd6f9ffac4"
+  has: "5af4"
+  absent: true
+  says: "the larger custody contract never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
+- id: second-not-a-proxy
+  storage: "0x0ae7106b8022a771bf1e81dcdd1eacd9a5814c94"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "the second custody contract stores no implementation: it is not an EIP-1967 proxy"
+  for: [justification, notes]
+- id: second-no-delegatecall
+  bytecode: "0x0ae7106b8022a771bf1e81dcdd1eacd9a5814c94"
+  has: "5af4"
+  absent: true
+  says: "the second custody contract never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-29
@@ -273,3 +321,4 @@ The PQ-17 card on this address covers what happens if the owners' accounts take 
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26734000.
 - 2026-12-29: filed for #209; found by parithosh:01a257b2-46d3 when it read which cards show too little of what they guard.
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

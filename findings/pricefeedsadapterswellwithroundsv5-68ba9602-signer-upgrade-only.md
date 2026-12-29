@@ -2,7 +2,7 @@
 id: pricefeedsadapterswellwithroundsv5-68ba9602-signer-upgrade-only
 format: 2
 title: swETH/ETH price feed stops updating once signers move to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Once four of five signers have real code, updates stop and readers can''t make them vouch; only an upgrade helps.'
 category: migration-notice
@@ -28,6 +28,10 @@ unfixed: third-party
 action: Upgrade the adapter to replace a data-signer key before that signer moves its account to real code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: ecrecover
   source: '0x293af9ca6c6f4b1ec799328d1759ef213a5e57a3'
   file: contracts/__C0/@redstone-finance/evm-connector/contracts/libs/SignatureLib.sol
@@ -244,6 +248,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: four of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and only an upgrade replaces them"
   claims: "1a4a355b60bcde9ed1de371ae6fa571bbf89179cb0dba1e2f2375886ca4c71c1"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block; the readers record answers the closed question, and the signed path stays as the card says."
+  claims: "07dc4ba68c7dc724d34579aaa3adaf74ddf78d0f52dca50168bb0f79670a8d3e"
 related: []
 ---
 
@@ -264,6 +274,7 @@ updateDataFeedsValues (RedstoneAdapterBase.sol lines 66-77) is the only function
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): the swETH price feed 0x061bb36f until block 22,582,039, and three older price feeds; that feed was upgraded to another source then. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for signers with real code: getAuthorisedSignerIndex compares the recovered address with constants only (PriceFeedsAdapterSwellWithRounds.sol lines 33-44).
 - Ruled out: a fixed gas budget for the recovery: SignatureLib calls ecrecover in Solidity, which forwards all gas (line 25).
@@ -271,12 +282,10 @@ updateDataFeedsValues (RedstoneAdapterBase.sol lines 66-77) is the only function
 - Ruled out: signers that already hold code: all five data-signer addresses hold no code at block 26,438,999.
 - Ruled out: an unused implementation: this address is the proxy that holds the feed's state (round 10,835, last update 2025-05-30); its implementation 0x293af9ca has its own row.
 
-### Questions
-
-- Who holds the five data-signer keys, and which contracts read this swETH/ETH price?
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: the question about its readers is answered by that search and closed (#6131).

@@ -28,6 +28,10 @@ action: Deploy a new showroom with a replaceable signer before the demo signer's
   cannot change.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: ecrecover
   source: '0xf5839a9ef554ad59453d78867e3d7de2cd7e80aa'
   file: ExampleRedstoneShowroom.sol
@@ -161,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: readers of the feed need the key's signature and lose the fresh price; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "8eef12c4e171f50a0b0bf6f80e6b92cdc79c2918b5df1b17a5905c18c6fe4a09"
+- who: "CPerezz:census-01a28342-StampE, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Demo showroom, getPrices is view-only and holds no ETH; the readers record (commit 01e8fec) names the search, none found; INFORMATIONAL holds; header facts match; 11 checks ok, every part covered."
+  claims: "e4fd261c1c6180dc069df8aa83a7a8c3d86aafa1f5de90c3d9bc6fe6c40014cd"
 related: []
 ---
 
@@ -180,6 +190,7 @@ getPrices (lines 1011-1019) asks getOracleNumericValuesFromTxMsg for BTC, ETH, B
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a signer with code: the recovered address is only compared with the constant (lines 978-982).
 - Ruled out: a fixed gas amount: Solidity's ecrecover forwards all remaining gas, so nothing breaks with nobody migrating.
@@ -192,3 +203,4 @@ getPrices (lines 1011-1019) asks getOracleNumericValuesFromTxMsg for BTC, ETH, B
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

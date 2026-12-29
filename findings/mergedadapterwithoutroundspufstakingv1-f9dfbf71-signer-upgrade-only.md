@@ -30,6 +30,10 @@ unfixed: third-party
 action: Upgrade the proxy to code with a new signer list before any listed signer moves its account to real code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: push
   source: '0x26dc62470d4fa7f9cbcd597f9862345a2b3515aa'
   file: contracts/ethereumPufStaking/MergedAdapterWithoutRoundsPufStakingV1.sol
@@ -195,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are constants (PrimaryProd.sol:15-21), 2 must sign; anyone updates after 40 s (MergedAdapter...sol:52-55); only the ProxyAdmin, owned by a 2-of-n Safe, upgrades"
   claims: "19632835c75d901f1ae9140d0e969a783308765e1f1c85f54b765c2a486d5d49"
+- who: "CPerezz:census-01a28342-StampB, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-5 constant signers, all codeless; only the Safe-owned ProxyAdmin upgrades (checked); sole reader is a keeper writing daily numbers for a ticket pricer, no users' money; INFORMATIONAL holds"
+  claims: "60043638fbc89899b5c3ae7fb1329545fe71ed9c9be8f6ce9b651a951d475f84"
 related: []
 ---
 
@@ -215,6 +225,7 @@ updateDataFeedsValues (RedstoneAdapterBase, line 93) reads the signed data packa
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): a keeper, 0xcd6bfda4; it writes daily numbers for a ticket pricer and holds no users' money. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for signers with code: the recovery path (RedstoneConsumerBase lines 235-239, SignatureLib line 25) has none.
 - Ruled out: signers already with code: all five listed signers have empty code at the block.
@@ -225,3 +236,4 @@ updateDataFeedsValues (RedstoneAdapterBase, line 93) reads the signed data packa
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).
