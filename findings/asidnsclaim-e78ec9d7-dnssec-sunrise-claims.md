@@ -2,7 +2,7 @@
 id: asidnsclaim-e78ec9d7-dnssec-sunrise-claims
 format: 2
 title: .asi sunrise claims rest on DNSSEC keys a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged DNSSEC chain claims a reserved .asi name until the sunrise ends; the team's Safe can close each
   label.
@@ -281,7 +281,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: proveAndClaim (ASIDNSClaim.sol:108-133) gives a reserved name per oracle-verified DNSSEC proof; oracle has only RSA/P-256 verifiers (bitmap 0x21a0); 2-of-3 Safe can unreserve (run ok)"
+  claims: "fe5a502e11e951e2cd8edd4d19a8e8cb75ed07447621a2acdebb033c4e20dc1c"
 related: []
 ---
 
