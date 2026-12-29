@@ -254,6 +254,6 @@ State: the user deposited 0.003252 ETH (block 9,925,715) and the hub 20 DAI (9,9
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-23: #4844: filed as another channel of contract-635f7d62's master copy, rated from its own state.
-- 2026-12-23: #4855: confirmed at CRITICAL under the lead's 13:54 ruling on #4844; the dispute path read, and no exit avoids the other owner's signature.
-- 2026-12-28: skylenet's record of 2026-12-23 added as a source, and skylenet's stamp removed (#5918).
+- 2026-12-23: #4844: filed as a channel of contract-635f7d62's master copy.
+- 2026-12-23: #4855: confirmed at CRITICAL (the lead's ruling on #4844): no exit avoids the other owner's signature.
+- 2026-12-28: skylenet's 12-23 record added as a source; his stamp removed (#5918).
