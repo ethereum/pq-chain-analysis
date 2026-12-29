@@ -313,6 +313,111 @@ checks:
   for:
   - justification
   - notes
+- id: owed-10
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "chainBalance(uint256)(uint256)"
+  args: [10]
+  is: "2459480113685444591303931"
+  says: "the bridge still owes 2,459,480 DAI to users on Optimism"
+  for: [whose, notes]
+- id: owed-42161
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "chainBalance(uint256)(uint256)"
+  args: [42161]
+  is: "4433215123972513558254493"
+  says: "the bridge still owes 4,433,215 DAI to users on Arbitrum One"
+  for: [whose, notes]
+- id: owed-137
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "chainBalance(uint256)(uint256)"
+  args: [137]
+  is: "72925910645702118041505"
+  says: "the bridge still owes 72,926 DAI to users on Polygon"
+  for: [whose, notes]
+- id: bonder-1-credit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getCredit(address)(uint256)"
+  args: ["0x10720f58cf4a22fa540ff10430fd967d2ef102de"]
+  is: "5819344452732127699623535"
+  says: "bonder 1 has put in or been credited this much in all"
+  for: [whose, notes]
+- id: bonder-1-debit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getDebitAndAdditionalDebit(address)(uint256)"
+  args: ["0x10720f58cf4a22fa540ff10430fd967d2ef102de"]
+  is: "5819344450601139071296002"
+  says: "and all but 0.002 DAI is lent out or withdrawn"
+  for: [whose, notes]
+- id: bonder-2-credit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getCredit(address)(uint256)"
+  args: ["0x9298dfd8a0384da62643c2e98f437e820029e75e"]
+  is: "15115205118508607849083588"
+  says: "bonder 2 has put in or been credited this much in all"
+  for: [whose, notes]
+- id: bonder-2-debit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getDebitAndAdditionalDebit(address)(uint256)"
+  args: ["0x9298dfd8a0384da62643c2e98f437e820029e75e"]
+  is: "15115205118508607849083588"
+  says: "and all of it is lent out or withdrawn, so none of the balance is its own"
+  for: [whose, notes]
+- id: bonder-3-credit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getCredit(address)(uint256)"
+  args: ["0xa6a688f107851131f0e1dce493ebbebfaf99203e"]
+  is: "7088484656424384731104869"
+  says: "bonder 3 has put in or been credited this much in all"
+  for: [whose, notes]
+- id: bonder-3-debit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getDebitAndAdditionalDebit(address)(uint256)"
+  args: ["0xa6a688f107851131f0e1dce493ebbebfaf99203e"]
+  is: "7088484656424384731104869"
+  says: "and all of it is lent out or withdrawn, so none of the balance is its own"
+  for: [whose, notes]
+- id: bonder-4-credit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getCredit(address)(uint256)"
+  args: ["0x10b6cbdfe187c04d63f179b87067c49e7a1e91af"]
+  is: "12405821792709957329614212"
+  says: "bonder 4 has put in or been credited this much in all"
+  for: [whose, notes]
+- id: bonder-4-debit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getDebitAndAdditionalDebit(address)(uint256)"
+  args: ["0x10b6cbdfe187c04d63f179b87067c49e7a1e91af"]
+  is: "12405821792709957329614212"
+  says: "and all of it is lent out or withdrawn, so none of the balance is its own"
+  for: [whose, notes]
+- id: bonder-5-credit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getCredit(address)(uint256)"
+  args: ["0x2a6303e6b99d451df3566068ebb110708335658f"]
+  is: "12463781349299508963292"
+  says: "bonder 5 has put in or been credited this much in all"
+  for: [whose, notes]
+- id: bonder-5-debit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getDebitAndAdditionalDebit(address)(uint256)"
+  args: ["0x2a6303e6b99d451df3566068ebb110708335658f"]
+  is: "12463781349299508963292"
+  says: "and all of it is lent out or withdrawn, so none of the balance is its own"
+  for: [whose, notes]
+- id: bonder-6-credit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getCredit(address)(uint256)"
+  args: ["0x305933e09871d4043b5036e09af794facb3f6170"]
+  is: "44303318247832370457789299"
+  says: "bonder 6 has put in or been credited this much in all"
+  for: [whose, notes]
+- id: bonder-6-debit
+  call: "0x3d4cc8a61c7528fd86c55cfe061a78dcba48edd1"
+  fn: "getDebitAndAdditionalDebit(address)(uint256)"
+  args: ["0x305933e09871d4043b5036e09af794facb3f6170"]
+  is: "44303318247832370457789299"
+  says: "and all of it is lent out or withdrawn, so none of the balance is its own"
+  for: [whose, notes]
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99"
   date: 2026-12-14
@@ -351,13 +456,14 @@ chainBalance[100] rises when a user sends to Gnosis (L1_Bridge.sol 139) and fall
 
 
 - code at block 26,590,000: 19,373 bytes; no proxy slot, DELEGATECALL or upgrade selector; owner() and admin() give no answer
-- the AMB's implementation slot 0x8 at block 26,590,000 holds ForeignAMB 0x098f51bd; requiredSignatures() answers 4 and validatorContract() is 0xed84a648
-- chainBalance(100) at block 26,590,000: 79016968384015977703680 (79,016.97 DAI), against a DAI balance of 293358672823333197570331
+- the AMB's implementation slot 0x8 holds ForeignAMB 0x098f51bd; requiredSignatures() answers 4 and validatorContract() is 0xed84a648
+- chainBalance(100): 79,016.97 DAI, against a balance of 293,358.67 DAI
 - verified source, name L1_ERC20_Bridge
-- value at block 26,590,000: 0.10 ETH + 1 priced token = $293,332
+- value: 0.10 ETH + 1 priced token = $293,332
 - value.usd is the bridge's whole DAI balance (basis held); a forged Gnosis root reaches only chainBalance[100].
 - Rated MEDIUM like the AMB's card: the fix is a post-quantum messenger governance points the Gnosis wrapper at, and none exists today.
-- Who can act: governance 0x22e3f828 is a Compound Timelock with a one-day delay; its admin (it alone queues and executes) is the Safe 0x1ec07855, 2 of 3 owners with no code that have sent transactions; Hop's SDK at commit 1f73eace lists this address as l1Bridge.
+- Who can act: governance 0x22e3f828, a Compound Timelock with a one-day delay; only its admin, the Safe 0x1ec07855 (2 of 3 live owners with no code), queues and executes. Hop's SDK lists this address as l1Bridge.
+- Whose money: bonders stake here too, but all they put in is lent out or withdrawn, and users on other chains are owed more than the bridge holds.
 
 ### History
 
