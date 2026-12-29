@@ -4,7 +4,7 @@ format: 2
 title: Puzzle pot game builds its boards from drand rounds a key holder foresees
 status: candidate
 severity: MEDIUM
-justification: A drand key holder knows each board a week early and solves it first, so it holds the slot that claims the pot.
+justification: A drand key holder knows each board up to a week early and can solve it first, taking the slot that claims the pot.
 category: classical-exposure
 pattern: PQ-6
 study:
