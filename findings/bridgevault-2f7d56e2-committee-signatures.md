@@ -2,7 +2,7 @@
 id: bridgevault-2f7d56e2-committee-signatures
 format: 2
 title: "Second Sui bridge vault pays out on committee keys a quantum computer can forge"
-status: candidate
+status: confirmed
 severity: "MEDIUM"
 justification: "Forged keys of 4 members empty this vault; a bridge upgrade that at least 6 of the 17 members sign fixes it."
 category: "quantum-exposure"
@@ -303,7 +303,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: owner() is the bridge, transferERC20 is onlyOwner (BridgeVault.sol:37-44), forged-release pays from vault with test stake, upgrade at 5,001 runs; s01-s17 give 4/6 members"
+  claims: "40277ff1c8e12ac86650b8603d66286608325f059c01507d4db60359b26bdb9a"
 related: []
 ---
 
