@@ -142,7 +142,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mintForMe recovers the voucher signer and compares it with the config proxy's constant broker (no code); a real mint passes, a forged one reverts; a paid mint exists; INFORMATIONAL fits."
+  claims: "3f7f5278432a3aa22b8894130306436fd08b3a57800aa55125d7ec6cfaaa7295"
 related: []
 ---
 
