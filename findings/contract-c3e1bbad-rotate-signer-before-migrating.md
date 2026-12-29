@@ -2,7 +2,7 @@
 id: contract-c3e1bbad-rotate-signer-before-migrating
 format: 2
 title: "Bridge withdrawals stop if the one minter key takes real code first"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Breaks only if the minter's account takes real code; the live admin replaces that key by a direct call."
 category: migration-notice
@@ -146,9 +146,14 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Withdrawals need the one stored minter's ECDSA signature, and the live admin alone replaces it by setMinter, a direct call; checks pass, so INFORMATIONAL under PQ-17."
+  claims: "dce6f5ebb3883b34e5310cd464acefa7e60c4c34212e475940f252a8a40cc12d"
 related:
-- contract-c3e1bbad-signer-key
 - contract-c3e1bbad-signer-key
 ---
 
