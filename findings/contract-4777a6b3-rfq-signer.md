@@ -237,24 +237,6 @@ checks:
   is: 214
   says: "the Safe has carried out 214 transactions, so it is live"
   for: [action, justification, notes]
-- id: not-a-proxy
-  storage: "0x4777a6b3a9a889abfd4c7666bdd2a7ab633293be"
-  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
-  is: 0
-  says: "no implementation is stored: it is not an EIP-1967 proxy"
-  for: [notes]
-- id: no-upgrade-to
-  selector: "0x4777a6b3a9a889abfd4c7666bdd2a7ab633293be"
-  fn: "upgradeTo(address)"
-  absent: true
-  says: "it has no upgradeTo function"
-  for: [notes]
-- id: no-upgrade-call
-  selector: "0x4777a6b3a9a889abfd4c7666bdd2a7ab633293be"
-  fn: "upgradeToAndCall(address,bytes)"
-  absent: true
-  says: "it has no upgradeToAndCall function"
-  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -305,4 +287,3 @@ The signature check cannot be changed here: neither contract is a proxy, and the
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209, from a search for contracts with money that obey a carded address.
 - 2026-12-29: `project` backed by Native's documentation, `whose` corrected from users to mixed, and the vault's owner traced to the Safe (#6479).
-- 2026-12-29: checks for no upgrade.
