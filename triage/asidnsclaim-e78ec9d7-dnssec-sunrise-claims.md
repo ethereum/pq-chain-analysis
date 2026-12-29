@@ -106,6 +106,7 @@ checks:
   says: the .asi base registrar still lets this contract renew and hand over names
   for:
   - notes
+  - evidence-3
 - id: reserved-count
   logs: '0xe78ec9d71ab25a62821ae2f6473f4f628ed3afc0'
   topic: '0x4764a9165455d33a5a73d80dedc8a3247133dc47add2476e3fcbeafd47cdce7c'
