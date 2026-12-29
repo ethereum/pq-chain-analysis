@@ -210,8 +210,10 @@ The proxy delegates every call to the address in its implementation slot (slot 8
 ### Questions
 
 - Holdings of tokens outside the priced list were not read (no list of tokens it received was available); only ETH and the priced tokens are shown to be zero.
+- Can the validators be replaced by a direct call? No validator contract is set at the block, so there is no call to run.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for #6132: no validator contract is set at the block, so no replacing call could be run. Moved from `fixed/` to `triage/`.
