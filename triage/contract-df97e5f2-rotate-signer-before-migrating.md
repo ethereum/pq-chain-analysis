@@ -238,7 +238,12 @@ Unverified code, read from the bytecode. The signed payout (selector 0x07a1d61d)
 - Ruled out: the address being unused: its signer list and threshold are set, and it was called 13 times in the 90 days to the block (the dossier's lead).
 - Ruled out: a second way to change signers: the code that stores the signer list is reached from one place only, the signed update. A guardian fixed in the code (0xc4e5bb484f97a99169732931fcc0b5ab503a798d) can only pause; sweep(bytes32,address) moves a listed asset's balance to the fixed contract 0x7df48e6e84e5729b81955d839aaf5fb666db7099 without signatures, so the card does not claim signed payouts are the only way funds leave.
 
+### Questions
+
+- Whose deposits does the signed payout pay? The decompile shows no sender check on it, and only two of the three signers' signatures change the set. If they are users', their money locks when two signers migrate.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for #6132: only signatures of the signers themselves change the set, and the signed payout takes a call from any sender. Moved from `fixed/` to `triage/`.

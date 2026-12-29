@@ -23,6 +23,7 @@ value:
 activity:
   txs_90d: 406
 impact: liveness
+unfixed: third-party
 action: Rotate a signer's key out of the stored set, through a header the current signers approve, before moving
   its account to real code.
 evidence_level: bytecode
@@ -182,7 +183,12 @@ Unverified; read from the disassembly. Selector 0x2a940fa0 takes an RLP header a
 - Ruled out: a proxy or upgrade: the tool reads no proxy and upgradeable no.
 - Ruled out: a separate rated issue: the replays of 0xf7833708... and 0x395789a0... fail under EIP-8151 alone with OutOfGas at the sender's gas limit (310,230 and 309,230 used), while the recovery forwards all gas. That is a sender-gas-limit issue of the relayer, not this notice; the reader may file it as its own finding.
 
+### Questions
+
+- Which contracts read the headers stored here, and what do they release on them? If the signers migrate first, no new header is stored, and nobody else can change the set.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for #6132: the signer set changes only by a header the current signers sign, and nothing upgrades the code. Moved from `fixed/` to `triage/`.

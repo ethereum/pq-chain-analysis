@@ -3,8 +3,8 @@ id: contract-5bf75ada-drand-round
 format: 2
 title: UGPWinners raffles pick winners from drand rounds a key holder foresees
 status: candidate
-severity: MEDIUM
-justification: "A drand key holder knows each draw before tickets close and buys the winners; the round source is fixed in code."
+severity: CRITICAL
+justification: "A drand key holder buys the winning tickets; an open raffle's check is fixed in code and its buyers can't leave."
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -86,6 +86,27 @@ checks:
   is: 0
   says: no raffle has been opened at the block
   for: [notes]
+- id: refund-only-failed
+  source: "0x59ad410823197b040ac5b3532d42b54337097185"
+  file: UGPWinners.sol
+  lines: [533, 535]
+  has: "if (r.status != FAILED) revert NotReady();"
+  says: a buyer gets a refund only once the raffle has failed
+  for: [justification, notes]
+- id: fails-only
+  source: "0x59ad410823197b040ac5b3532d42b54337097185"
+  file: UGPWinners.sol
+  lines: [522, 526]
+  has: "Close a raffle that sold fewer tickets than its minimum, or was not drawn for 7 days."
+  says: a raffle fails only when too few tickets sold or nobody drew it for seven days
+  for: [justification, notes]
+- id: pause-new-only
+  source: "0x59ad410823197b040ac5b3532d42b54337097185"
+  file: UGPWinners.sol
+  lines: [844, 845]
+  has: "stop NEW listings and deposits. Running ones go on to their end."
+  says: the owner's pause doesn't stop a raffle that is open
+  for: [justification, notes]
 sources:
 - who: "skylenet:T-01a2be7e-376b-747c-abad-0806d1f6d783, Claude"
   date: 2026-12-28
@@ -109,7 +130,7 @@ This account runs UGPWinners NFT raffles through an EIP-7702 delegation. A raffl
 
 ### Mechanism
 
-draw(id, signature) (UGPWinners.sol 494-520) requires the raffle closed, verifies the signature for round _roundOf (the round at its end plus DRAW_DELAY, line 600) with DRAND, then seeds _pick with keccak256 of the signature, chain, address and id, and delivers each prize NFT to a winning ticket's buyer; the creator gets the ticket money less the fee. BLS signatures are unique: a drand key holder cannot choose a round, but it knows the round's signature in advance, so it can compute the winning tickets for each sold count and buy them before sales close. DRAND is immutable, and the owner's powers (source 45-48) do not touch draws. No raffle or auction is open at the block, and the account holds no ETH.
+draw(id, signature) (UGPWinners.sol 494-520) requires the raffle closed, verifies the signature for round _roundOf (the round at its end plus DRAW_DELAY, line 600) with DRAND, then seeds _pick with keccak256 of the signature, chain, address and id, and delivers each prize NFT to a winning ticket's buyer; the creator gets the ticket money less the fee. BLS signatures are unique: a drand key holder cannot choose a round, but it knows the round's signature in advance, so it can compute the winning tickets for each sold count and buy them before sales close. DRAND is immutable, and the owner's powers (source 45-48) do not touch draws: a pause stops new raffles only (844-845). A buyer can't leave an open raffle: a refund needs a failed one (533-535), and it fails only when too few tickets sold or no draw came for seven days (522-526). The key holder can bring the draw. So an open raffle has no fix: CRITICAL, as the census ruled on #6268. That new raffles can start elsewhere, and that none is open now, doesn't change the rating. No raffle or auction is open at the block, and the account holds no ETH.
 
 ### Checks
 
@@ -119,14 +140,11 @@ draw(id, signature) (UGPWinners.sol 494-520) requires the raffle closed, verifie
 - Sourcify and Routescan for 0x5bf75ada6a2b9a73d12342b08cf128913a76f3a9: not verified
 - Sourcify for 0x59ad410823197b040ac5b3532d42b54337097185: verified, name UGPWinners
 - value at block 26,731,353: 0.00 ETH + 0 priced tokens = $0
+- Not established: who can change the delegation. The source says the account has no private key; its authorization in transaction 0xab629b9f51be1fb77434bea0d8ec811cf63fc12ee0fafda77132be6fae769aa6 (block 26,727,729) has nonce 0, which proves neither that nor the opposite. The rating is as if nobody can. If a live key holder is shown, that is an upgrade path, and the card becomes MEDIUM.
 
 ### History
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26731353.
 - 2026-12-28: filed for #6226; delegated to UGPWinners at block 26,727,729, one block after the code was created.
 - 2026-12-28: the delegation question restated as not established, from the reading on #6249.
-
-### Questions
-
-- Who can change the delegation is not established. The source says this account has no private key; its authorization in transaction 0xab629b9f51be1fb77434bea0d8ec811cf63fc12ee0fafda77132be6fae769aa6 (block 26,727,729) has nonce 0, and nothing in it proves that no one holds the key. If someone does, they can delegate to other code, so whether it is upgradeable is open.
-- MEDIUM follows the drand consumer cards, where the fix is raffles moving elsewhere. Entrants of a raffle that is already open cannot leave it before the draw; does that make it CRITICAL?
+- 2026-12-29: re-rated from MEDIUM to CRITICAL by the census on #6268 (severity steps 1 to 4): buyers in an open raffle can neither leave nor be helped.

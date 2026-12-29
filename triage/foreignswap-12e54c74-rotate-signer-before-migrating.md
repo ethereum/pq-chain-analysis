@@ -2,7 +2,7 @@
 id: foreignswap-12e54c74-rotate-signer-before-migrating
 format: 2
 title: Claim key signatures stop counting once its account takes real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: Claims signed by the stored key stop counting if its account takes real code.
 category: migration-notice
@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Stop relying on the stored key for claims before its account takes real code.
 evidence_level: source
 checks:
@@ -179,7 +180,12 @@ ecdsa and claim show claimFromForeign requires check(), which compares the recov
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: ERC-1271 for a signer with code: the ecdsa check covers the whole check function and it has no such branch.
 
+### Questions
+
+- Is the claim period still open, and what do holders with an unused claim lose if the signer migrates? Only an upgrade by the proxy's admin replaces the signer.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for #6132: the signer is set once, at initialization, and users submit its claim signatures; only an upgrade replaces it. Moved from `fixed/` to `triage/`.
