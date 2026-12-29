@@ -2,7 +2,7 @@
 id: contract-7176c8c1-fixed-signer
 format: 2
 title: Collection factory stops if its one-time signer key moves to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, creators lose new collections and can''t make it vouch; it can''t be set again.'
 category: migration-notice

@@ -2,7 +2,7 @@
 id: tokendeposit-a1e2481a-rotate-signer-before-migrating
 format: 2
 title: Sonic Gateway claims stall if enough validators' accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Users can still leave on a proof after 200 days without an update; only signers replace signers, or an upgrade."
 category: migration-notice

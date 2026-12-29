@@ -2,7 +2,7 @@
 id: contract-5a68dd2a-fixed-signer
 format: 2
 title: Signed quotes to this vault stop if the quote signer account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the quote signer takes real code, takers lose the quoted trade and can''t make it vouch; nothing replaces it.'
 category: migration-notice

@@ -2,7 +2,7 @@
 id: sequencerinbox-93ca3db0-da-committee-bls
 format: 2
 title: "PEPU chain 97741: batch data rests on one BLS committee key quantum can forge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged committee key hides the chain's data; the rollup's owner can end the committee path with one setting."
 category: classical-exposure

@@ -2,7 +2,7 @@
 id: redstonecoreoracle-fb8f0449-fixed-signer
 format: 2
 title: NVDA price adapter stops updating if three RedStone signers take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, readers of the oracle lose the fresh price and can''t make it vouch; nothing replaces it.'
 category: migration-notice

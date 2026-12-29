@@ -2,7 +2,7 @@
 id: contract-d49b8175-fixed-signer
 format: 2
 title: "Position owners can't reinvest here if the fixed attestor takes real code"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A user's reinvest needs the operator's fixed attestor; users keep their positions, so nothing is locked."
 category: migration-notice

@@ -2,7 +2,7 @@
 id: sequencerinbox-357b846f-da-committee-bls
 format: 2
 title: "MarsC chain 704851: batch data rests on one-member BLS committees"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged committee key hides the chain's data; the rollup's owner can invalidate each of the three keysets."
 category: classical-exposure

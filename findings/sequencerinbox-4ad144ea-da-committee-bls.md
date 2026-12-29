@@ -2,7 +2,7 @@
 id: sequencerinbox-4ad144ea-da-committee-bls
 format: 2
 title: "BTCN chain 21000000: batch data rests on one BLS committee key quantum can forge"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged committee key hides the chain's data; the rollup's owner can end the committee path with one setting."
 category: classical-exposure

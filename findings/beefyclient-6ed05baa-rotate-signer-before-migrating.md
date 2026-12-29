@@ -2,7 +2,7 @@
 id: beefyclient-6ed05baa-rotate-signer-before-migrating
 format: 2
 title: Snowbridge light client refuses validators whose accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "Once half the validators take code, almost no update passes; relayers can't make one vouch; only signed sets rotate."
 category: migration-notice
