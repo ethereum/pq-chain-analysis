@@ -119,6 +119,27 @@ checks:
   is: 0
   says: "the vault holds no USDC at the block"
   for: [what, notes]
+- id: gov-safe-owners
+  call: "0x8191d4791696596fad0b59a666d94f0f7b2ddfa1"
+  fn: getOwners()(address[])
+  is: ["0x8962a18d2f7f89ae2ca1222b132858d5bf345edb", "0x5d5074fe6ad5a6a45cf66217d718ce8cf9ce8fe6", "0x7afe134bad08e70f3143c5212955239ade95364d"]
+  says: "that Safe has three owners, and any one of them is enough"
+  for: [justification, action, evidence-3, notes]
+- id: gov-owner-1
+  code: "0x8962a18d2f7f89ae2ca1222b132858d5bf345edb"
+  is: empty
+  says: "this owner is a plain account with no code"
+  for: [justification, action, notes]
+- id: gov-owner-2
+  code: "0x5d5074fe6ad5a6a45cf66217d718ce8cf9ce8fe6"
+  is: empty
+  says: "this owner is a plain account with no code"
+  for: [justification, action, notes]
+- id: gov-owner-3
+  code: "0x7afe134bad08e70f3143c5212955239ade95364d"
+  is: delegation
+  says: "this owner is an account with an EIP-7702 delegation, which keeps its key"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -153,7 +174,7 @@ A proxy (EIP-1967) of 0x283890327b4c6080404b1174cbf8436bd446888c, unverified, re
 - Sourcify and Etherscan for 0x283890327b4c6080404b1174cbf8436bd446888c: not verified
 - value at block 26,720,000: 0.00 ETH + 0 priced tokens = $0
 - An abstract run of the whole runtime code, every branch: which functions reach ecrecover, what the recovered address is compared with, and which functions write state without a signature.
-- HIGH, not CRITICAL: the governance is live and its upgrade call passes at the block.
+- HIGH, not CRITICAL: the governance is live and its upgrade call passes at the block. It is a Safe that any one of its three owners can act for.
 - 0x0c654db9 sets the first signers and has already run, from the creation transaction; which of the four settings functions changes them later is not established.
 - Upgradeable: yes. The implementation's upgradeToAndCall passes when governance calls it and reverts for anyone else (`upgrade`, `upgrade-other`).
 - Use: no token has ever moved in or out.
@@ -162,3 +183,4 @@ A proxy (EIP-1967) of 0x283890327b4c6080404b1174cbf8436bd446888c, unverified, re
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-28: filed for #5740, the same design as the vault skylenet named there. The question on the upgrade path is answered by the two upgrade checks (#6034).
+- 2026-12-29: the governance Safe's owners were read (a reader's objection, batch 21, #6034).
