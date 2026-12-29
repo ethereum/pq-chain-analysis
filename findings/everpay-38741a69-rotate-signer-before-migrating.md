@@ -2,7 +2,7 @@
 id: everpay-38741a69-rotate-signer-before-migrating
 format: 2
 title: "EverPay users' money locks if two of its three signers' accounts take real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: Payouts and new signers both need two of the three signers; no other account can pay, replace one or upgrade.
 category: migration-notice
@@ -410,7 +410,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c0bf-6cb5-72d2-9813-d2c02a0ae703, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks confirm 3 signers/threshold 2, ecrecover submit, signature-only signer changes, operator can only pause, no upgrade, and 21.78 ETH/133,737 USDC/7,975 USDT held."
+  claims: "10e009f7a02d4b40adde125036f4e4354056195a784315a8dca1f0df036b09d2"
 related: []
 ---
 

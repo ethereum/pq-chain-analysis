@@ -2,7 +2,7 @@
 id: contract-624a356c-rotate-signer-before-migrating
 format: 2
 title: "A vault can't pay out once two of its four signers' accounts have real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: Payouts and new signers both need three of four signers; nobody else can pay, replace them or upgrade.
 category: migration-notice
@@ -301,7 +301,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c0bf-6cb5-72d2-9813-d2c02a0ae703, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks confirm 4 signers/threshold 3, ecrecover payout and signer change revert unsigned, guardian refused, no upgrade slots/selector, and zero ETH/USDC held."
+  claims: "6d3a173d6f0818810724c4f9237fe408c07034ecddf93856e9e039143c1256f2"
 related: []
 ---
 
