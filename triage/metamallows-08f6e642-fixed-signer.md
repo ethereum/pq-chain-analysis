@@ -69,7 +69,7 @@ checks:
 - id: signer-code
   code: '0xefb45a786c8a9fe6d53dde0e3a4db6af54c73da7'
   is: empty
-  says: 'the address recovered in the latest signature check on record has no code: an ECDSA key controls it'
+  says: 'the signer has no code: an ECDSA key controls it'
   for:
   - action
   - evidence-3
@@ -125,6 +125,12 @@ checks:
   - what
   - justification
   - notes
+- id: signer-slot
+  storage: "0x08f6e64290f36c64ef7d73456b05745342f92aca"
+  slot: "0x10"
+  is: "0x000000000000000000000000efb45a786c8a9fe6d53dde0e3a4db6af54c73da7"
+  says: "the stored signer is 0xefb4...3da7"
+  for: [what, justification, notes, evidence-3]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -150,7 +156,7 @@ Metamallows checks the signer's ECDSA signature for presale mints, but the sale 
 
 - [presaleMint](https://etherscan.io/address/0x08f6e64290f36c64ef7d73456b05745342f92aca#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
 - The signer is written [at deployment](https://etherscan.io/address/0x08f6e64290f36c64ef7d73456b05745342f92aca#code) and nothing rewrites it; the presale is closed, and the owner can reopen it with setSale.
-- The address recovered in its latest signature check on record is [0xefb4…3da7](https://etherscan.io/address/0xefb45a786c8a9fe6d53dde0e3a4db6af54c73da7), an account without code.
+- The signer kept in the contract is [0xefb4…3da7](https://etherscan.io/address/0xefb45a786c8a9fe6d53dde0e3a4db6af54c73da7), an account without code.
 
 ## Reviewer notes
 
@@ -171,3 +177,4 @@ presaleMint (Metamallows.sol, line 64) recovers a signer on line 67 and tests it
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-29: screened for a reader: a check ties the signer to the contract (#209).

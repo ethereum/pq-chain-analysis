@@ -127,6 +127,19 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/d5a1ddcb033aec54044be87197793350dda56e07/new-bridges/README.md"
   says: "the record of the fork run: forged signatures pay when sent with a relayer key too, and a new contract as the only relayer ends that"
   for: ["what", "justification", "evidence-2", "action", "notes"]
+- id: no-signers
+  call: "0x228e764f4e54c52c67e2f3d45b0675076155437d"
+  fn: signerCount()(uint256)
+  is: 0
+  says: "no federation signer is listed at the block"
+  for: [notes]
+- id: mint-refused
+  call: "0x61e8280a71caf6eb321c5a59a6cf266d2cf98e9a"
+  data: "0x8c2a993e000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x228e764f4e54c52c67e2f3d45b0675076155437d"
+  reverts: true
+  says: "the bridge can't mint wKBTC until its admin gives it the right to"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-27
@@ -169,3 +182,4 @@ Rated LOW (exposure rubric, step 3; the census rule on #209, 2026-12-26: a setti
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26724900.
 - 2026-12-28: MEDIUM to LOW at step 3: first rated for the relayer's key being forgeable too, which the fork run shows; the admin can give that role to a post-quantum account by one call (the census rule on #209, 2026-12-26).
+- 2026-12-29: screened for a reader: checks show that no signer is listed and that the bridge cannot mint yet (#209).
