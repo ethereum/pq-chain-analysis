@@ -106,6 +106,31 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: "ecrecover returns nothing for an account with real code unless that account's own code vouched earlier in the transaction"
   for: [what, justification]
+- id: deposited
+  call: "0xd29d3843304f1dd43ca686ef4f6100e03bb6b186"
+  fn: "totalDeposited()(uint256)"
+  is: 31964400
+  says: "users have deposited 31.9644 USDC so far"
+  for: [notes]
+- id: withdrawn
+  call: "0xd29d3843304f1dd43ca686ef4f6100e03bb6b186"
+  fn: "totalWithdrawn()(uint256)"
+  is: 31964400
+  says: "as much was withdrawn"
+  for: [notes]
+- id: cap
+  call: "0xd29d3843304f1dd43ca686ef4f6100e03bb6b186"
+  fn: "escrowCap()(uint256)"
+  is: 50000000
+  says: "the escrow takes up to 50 USDC"
+  for: [notes]
+- id: held-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd29d3843304f1dd43ca686ef4f6100e03bb6b186"]
+  is: 0
+  says: "it holds no USDC at the block"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -151,3 +176,4 @@ deposit pulls USDC from the user (lines 276-298 of the published file). It leave
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: filed for #5740; skylenet's scan named it too (its lead on that task).
+- 2026-12-28: deposits, withdrawals, the cap and the balance are now read (#6034).

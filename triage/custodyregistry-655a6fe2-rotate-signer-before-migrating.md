@@ -102,6 +102,27 @@ checks:
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
   says: "ecrecover returns nothing for an account with real code unless that account's own code vouched earlier in the transaction"
   for: [what, justification]
+- id: member-13
+  call: "0x655a6fe216a861ae4341b136346b540e6cd0152c"
+  fn: "tipRoster(uint256)(address)"
+  args: ["12"]
+  is: "0xe6ad0b37a8cb3267dab32d34ca9c78755c1d3408"
+  says: "the thirteenth member of the present committee"
+  for: [what, notes]
+- id: member-14
+  call: "0x655a6fe216a861ae4341b136346b540e6cd0152c"
+  fn: "tipRoster(uint256)(address)"
+  args: ["13"]
+  reverts: true
+  says: "there is no fourteenth"
+  for: [what, notes]
+- id: quorum
+  call: "0x655a6fe216a861ae4341b136346b540e6cd0152c"
+  fn: "quorum(uint256)(uint256)"
+  args: ["13"]
+  is: 9
+  says: "thirteen members need nine signatures"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -141,9 +162,10 @@ hop takes the present roster, the next one and signatures over the change, and r
 - value at block 26,720,000: 0.00 ETH + 0 priced tokens = $0
 - Read in the source: every function of the registry that writes, and releaseExit, requestExit and slash in the staking contract. The registry address there is set once.
 - The staking token has no price on chain, so no amount in dollars is stated.
-- This is a later version of the registry at 0xa59bc21366b4dd229353926f86f6a10c55212d36, which has its own entry. Its nodes are staking and claiming at the block.
+- This is a later version of the registry at 0xa59bc21366b4dd229353926f86f6a10c55212d36, which has its own entry.
 
 ### History
 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: filed for #5740; skylenet named it there too.
+- 2026-12-28: the committee's size and quorum are now read; a line on use that no check showed is dropped (#6034).
