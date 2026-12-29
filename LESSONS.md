@@ -318,6 +318,24 @@ and disclosure").
   copy lists are on #5394 (comment 8076752780).
 - Evidence: #5394 (comments 8076752780 and 8076831113).
 
+## 2026-12-29: reading who holds a role from the contract's own logs (#6181, #6276)
+
+- Tried: saying "nobody holds the role" from an access contract's `RoleGranted` logs.
+- Scope: the trustee role of two MoonPass vaults, `moonpassvault-48c50973` and `moonpassvault-ab36be59`.
+- Yield: both readings were wrong. One card was about to leave `fixed/`, and the other to be removed. A live key holds
+  the role on both, and a live 2-of-3 Safe can replace it.
+- Retry of: the 2026-12-15 entry on finding the proxy, the role holder and the signer, and the 2026-12-09 entry on
+  holders of roles no getter lists (#723).
+- Killed by: the vaults' role lists inherit roles from a parent contract, so the grants are in the parent's logs. A
+  role set at initialization can also leave no log.
+- Worth retrying: yes, in this order.
+  - Read the source of `hasRole` first: a parent, an initializer or a special case shows there.
+  - Ask `hasRole` for the deployer, the owner and every signer seen, not only for the accounts in the logs.
+  - Read the role logs of the parent too.
+  - Then run the replacing call from each holder, on the contract and on its parent. The two can answer differently:
+    one of these role lists refuses the Safe that its parent accepts.
+- Evidence: #6181, #6276, #6283.
+
 ## 2026-12-25: rating a bridge by its signers' payouts, a kill switch or an outside admin (#5187, #5232)
 
 - Tried: three readings of the CRITICAL row, applied by the lead. If the forgeable signers can pay the pool out, the
