@@ -257,17 +257,17 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - eth_getCode at block 26,690,000: 278 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; the check `clone` shows a fixed implementation
-- owner() and admin() at block 26,690,000: no answer
 - Sourcify and Routescan for 0xa461d0360830599d3b68e4b6fe3d5b3b694ff54c: not verified
 - value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: ERC-1271: verify only calls ecrecover.
 - Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,689,492.
 
-- Route check: No route that used it in the window names it at the block; it is dormant, not removed.
+- Route check: one route, 0x250ba4e7, reaches it at the block (`route-switch`, `routes-list`).
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26690000.
 - 2026-12-24: second reading: no route that used it in the window names it at the block; dormant, confirmed.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
+- 2026-12-28: the route check called it dormant; a route reaches it, so the line was corrected (#6034).

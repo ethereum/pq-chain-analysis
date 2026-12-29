@@ -66,43 +66,6 @@ checks:
   ref: 'https://github.com/ethereum/pq-chain-analysis/blob/6beb819cd450e54b23c6e3532ff151d4e80eae27/holdings/README.md'
   says: "every token this address ever received, and what it held of each at the block: it never received one"
   for: [notes]
-- id: actor-proposer
-  call: '0x23ca665c8a73292fc7ac2cc4493d2ce883bba468'
-  fn: hasRole(bytes32,address)(bool)
-  args: ['0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1', '0xb7a9b5f301ef3bad36c2b4964e82931dd7fb989c']
-  is: 'true'
-  at: 26700000
-  says: "a Safe may schedule the change in the timelock that owns the route"
-  for: [justification, action, notes]
-- id: actor-executor
-  call: '0x23ca665c8a73292fc7ac2cc4493d2ce883bba468'
-  fn: hasRole(bytes32,address)(bool)
-  args: ['0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63', '0xf2f1acbe0ba726fee8d75f3e32900526874740bb']
-  is: 'true'
-  at: 26700000
-  says: "a plain account may execute it after the delay"
-  for: [justification, action, notes]
-- id: actor-delay
-  call: '0x23ca665c8a73292fc7ac2cc4493d2ce883bba468'
-  fn: getMinDelay()(uint256)
-  is: '259200'
-  at: 26700000
-  says: "the timelock's delay, 72 hours"
-  for: [justification, action, notes]
-- id: actor-safe-threshold
-  call: '0xb7a9b5f301ef3bad36c2b4964e82931dd7fb989c'
-  fn: getThreshold()(uint256)
-  is: '3'
-  at: 26700000
-  says: "the proposer is a Safe that acts on 3 of its owners' approvals"
-  for: [justification, action, notes]
-- id: actor-safe-owners
-  call: '0xb7a9b5f301ef3bad36c2b4964e82931dd7fb989c'
-  fn: getOwners()(address[])
-  is: ["0x0e9b9509c0e6e6f816f31d23140db8fe6b9a22f0", "0x9c60f4847d1181855bfeeec2d58ad04425975543", "0xe5fec89a4b9d7901d5a911692f72ad616e439a8a", "0x9ced0724b8b93c2c7ce6c6c314d21cbf88d93687", "0xf11ca45830fd412e1e150754a14b5596a217e414", "0x028aecb628506ceb931792c89a90d45dec690a67", "0xcf4d90c0ce49e0db337b3bd8042916145d5387be", "0x8c9b09eb2312311bcabc4069ea2329c734e770cd", "0xa10f81bcaa44135fd15f15446b4e7531b753e698", "0x578ceb2aa7d6a02469450e4121eb4aec827f31cc"]
-  at: 26700000
-  says: "the Safe has 10 owners"
-  for: [justification, action, notes]
 - id: path-route-ism
   call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
   data: "0xde523cf3"
@@ -158,22 +121,6 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/95092ddc986d54c17f293503d10e172ed4bc4a65/hyperlane-routes/README.md"
   says: "the contracts that reach this module, what they pay out, and who can switch each"
   for: [what, justification, notes]
-- id: route-switch
-  call: "0x36f586a30502ae3afb555b8aa4dcc05d233c2ece"
-  data: "0x8dd148020000000000000000000000006f66b63afbf50766fb40fac0e432cae8bab4f419"
-  from: "0x23ca665c8a73292fc7ac2cc4493d2ce883bba468"
-  is: "0x"
-  at: 26700000
-  says: "the owner of the portal behind 0x51dce104 can give it another bridge contract"
-  for: [evidence-3, what, justification, action, notes]
-- id: route-switch-other
-  call: "0x36f586a30502ae3afb555b8aa4dcc05d233c2ece"
-  data: "0x8dd148020000000000000000000000006f66b63afbf50766fb40fac0e432cae8bab4f419"
-  from: "0x2222222222222222222222222222222222222222"
-  reverts: true
-  at: 26700000
-  says: "another account cannot"
-  for: [evidence-3, what, justification, action, notes]
 - id: "vt"
   call: "0x6f66b63afbf50766fb40fac0e432cae8bab4f419"
   fn: "validatorsAndThreshold(bytes)(address[],uint8)"
@@ -321,6 +268,104 @@ checks:
   for:
   - what
   - justification
+- id: actor-threshold
+  call: '0x48670b46380fe1645f0e3e821a25162db2589d19'
+  fn: getThreshold()(uint256)
+  is: '3'
+  at: 26700000
+  says: "the account that can make this change is a Safe that acts on 3 of its owners' approvals"
+  for: [justification, action, notes]
+- id: actor-owners
+  call: '0x48670b46380fe1645f0e3e821a25162db2589d19'
+  fn: getOwners()(address[])
+  is: ["0x9ae9f1e2eb39604e77fc60b54646ab12b66b7fbb", "0xa00baef9adb918bf57a124ec0ca469b68362ee3a", "0xa10f81bcaa44135fd15f15446b4e7531b753e698", "0xcf4d90c0ce49e0db337b3bd8042916145d5387be", "0x9ced0724b8b93c2c7ce6c6c314d21cbf88d93687"]
+  at: 26700000
+  says: "the Safe has 5 owners"
+  for: [justification, action, notes]
+- id: route-switch
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  data: "0x4f1ef28600000000000000000000000023b7fd5ad5e4fdce30796e887086bcc749da421a00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x48670b46380fe1645f0e3e821a25162db2589d19"
+  is: "0x"
+  at: 26700000
+  says: "the admin of the route 0xfcc1d596 can upgrade it"
+  for: [evidence-3, what, justification, action, notes]
+- id: route-switch-other
+  call: "0xfcc1d596ad6cab0b5394eaa447d8626813180f32"
+  data: "0x4f1ef28600000000000000000000000023b7fd5ad5e4fdce30796e887086bcc749da421a00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  at: 26700000
+  says: "another account cannot"
+  for: [evidence-3, what, justification, action, notes]
+- id: token-1-switch
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  data: "0x0e72cc060000000000000000000000006f66b63afbf50766fb40fac0e432cae8bab4f419"
+  from: "0x469f45d05f8c3b3ce40d1640ffe66b795b1d2d22"
+  is: "0x"
+  at: 26700000
+  says: "the timelock that owns the token route 0x88ac0fc4 can name a module for it"
+  for: [what, justification, action, notes]
+- id: token-1-switch-other
+  call: "0x88ac0fc430130983c0ddeb4c22574056d8340ca8"
+  data: "0x0e72cc060000000000000000000000006f66b63afbf50766fb40fac0e432cae8bab4f419"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  at: 26700000
+  says: "another account cannot"
+  for: [what, justification, action, notes]
+- id: token-1-proposer
+  call: "0x469f45d05f8c3b3ce40d1640ffe66b795b1d2d22"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"]
+  is: "true"
+  at: 26700000
+  says: "a Safe may schedule that change"
+  for: [what, justification, action, notes]
+- id: token-1-executor
+  call: "0x469f45d05f8c3b3ce40d1640ffe66b795b1d2d22"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x0000000000000000000000000000000000000000"]
+  is: "true"
+  at: 26700000
+  says: "anyone may execute it after the delay"
+  for: [what, justification, action, notes]
+- id: token-1-delay
+  call: "0x469f45d05f8c3b3ce40d1640ffe66b795b1d2d22"
+  fn: getMinDelay()(uint256)
+  is: 86400
+  at: 26700000
+  says: "that timelock's delay, 24 hours"
+  for: [what, justification, action, notes]
+- id: token-1-safe
+  call: "0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6"
+  fn: getThreshold()(uint256)
+  is: 3
+  at: 26700000
+  says: "that Safe acts on 3 of its owners' approvals"
+  for: [what, justification, action, notes]
+- id: token-2-switch
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  data: "0x0e72cc060000000000000000000000006f66b63afbf50766fb40fac0e432cae8bab4f419"
+  from: "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"
+  is: "0x"
+  at: 26700000
+  says: "the owner of the token route 0x8a60e4ac can name a module for it"
+  for: [what, justification, action, notes]
+- id: token-2-switch-other
+  call: "0x8a60e4ac11c2fac40dc936e048e05145547a4356"
+  data: "0x0e72cc060000000000000000000000006f66b63afbf50766fb40fac0e432cae8bab4f419"
+  from: "0x2222222222222222222222222222222222222222"
+  reverts: true
+  at: 26700000
+  says: "another account cannot"
+  for: [what, justification, action, notes]
+- id: token-2-owner
+  code: "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"
+  is: delegation
+  at: 26700000
+  says: "that owner is an account with an EIP-7702 delegation, which keeps its key"
+  for: [what, justification, action, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-23
@@ -349,7 +394,6 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 
 ### Checks
 
-- owner() and admin() at block 26,690,000: no answer
 - Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,591,901.
 - Routes at block 26,690,000: 0xfcc1d596ad6cab0b5394eaa447d8626813180f32 name it for the origin of the re-run message (XATU's calls in blocks 26,046,000–26,690,000 show these recipients; each route's ISM at the block reaches the module for that origin).
@@ -360,3 +404,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-24: confirmed; the routes that name it at block 26,690,000 are in Checks.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
+- 2026-12-28: who can switch each route was read (#6034).

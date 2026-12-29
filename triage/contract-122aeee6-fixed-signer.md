@@ -276,6 +276,15 @@ checks:
   for:
   - what
   - justification
+- id: delivered-log
+  logs: "0xc005dc82818d67af737725bd4bf75435d065d239"
+  topic: "0x1cae38cdd3d3919489272725a5ae62a4f48b2989b0dae843d3c279fee18073a9"
+  topics: ["0x19bf7423c5bd2fe873bb4c03ca032b6f192f3c2e6b7301998a0aa1c285dc96a6"]
+  from: 26670434
+  to: 26670434
+  count: 1
+  says: "in that transaction's block the Mailbox logged this message, by its id, as processed; the call came through another contract"
+  for: [evidence-2, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-23
@@ -304,9 +313,7 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 
 ### Checks
 
-- owner() and admin() at block 26,690,000: no answer
 - Sourcify and Routescan for 0x122aeee6f2118bebdb1f862b9b7eaaf72444f016: not verified
-- value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
 - Ruled out: ERC-1271: verify only calls ecrecover.
 - Ruled out: a setter, an owner or an upgrade: the validators and the implementation address stand in the module's own code.
 - Ruled out: an idle module: XATU's traces show it in use between blocks 26,046,000 and 26,696,000, last in block 26,670,434.
@@ -318,3 +325,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-24: confirmed; the routes that name it at block 26,690,000 are in Checks.
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
+- 2026-12-28: the Mailbox's own log of the delivery is now a check (#6034).
