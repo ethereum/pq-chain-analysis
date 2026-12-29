@@ -86,7 +86,26 @@ def v59(w,t,amt=None,kind=1):
     raw=keccak(W(amt)+W(nn)+bytes([kind])+H+a_(R_));h=ms(raw)
     mk=lambda ks:[(w,cd('resetWithdrawalLimit()',[],[])),(w,bytes.fromhex('11bd1621')+encode(['uint256','uint256','address','uint256','bytes32','bytes'],[amt,nn,R_,kind,H,sign(ks[0] if ks else 0xBAD,h)]))]
     return run2('5978',w,None,X,mk,lambda A:dict({'0x'+W(6).hex():'0x'+W(ts-90000).hex()},**({'0x'+W(11).hex():'0x'+pad(A[0]).hex()} if A else {})),1,amt)
-J=dict(v59=(v59,'0x5978c6153a06b141cd0935569f600a83eb44aeaa',None),v59d=(v59,'0x5978c6153a06b141cd0935569f600a83eb44aeaa',None,20*10**18),v59s=(v59,'0x5978c6153a06b141cd0935569f600a83eb44aeaa',None,10**17),av=(av,'0x850a21e4fccbe844d809b270e29b05239c157bda',UT,'0x32fcff5c9bbcf45f4efe50219ce9f24df2889af3'),fast=(fast,'0x98a4def73d8c5ad31c513ca7f8a8008840508cad',UT),rel=(relay,'0x3ef1c8133d80665ec873ac41e152dda3251a7606',WE),tw1=(tw,'0xa2a4bcc34616381e91f304bb18673652d01f8b3c',UT),tw2=(tw,'0x9bf1fde54be790a5e33815b72987673223468328',UT),dex=(dex,'0xec0377a6bc71c4a28288a5cfd307b80c53a7e1e1',UT),wrap=(wrap,'0x5dc76fd132354be5567ad617fd1fe8fb79421d82','0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'),sun=(sun,'0x4d1be6c39fe3fb1362ff602a6c0cbb5b3bf64ec7',UT))
+def seqp(calls,final):
+    # like seq, but the code only accepts money when called with no data (ETH arrives by a 2,300-gas transfer)
+    import cards
+    src=open(cards.__file__).read();src=src[src.index('def seq('):src.index('def ec(')].replace("def seq(","def _s(").replace("out=b'';off=off0","out=b'\\x36\\x60\\x05\\x57\\x00\\x5b';off=off0")
+    g={};exec(src,g);return g['_s'](calls,final)
+def eng(w,t,units,asset=0):
+    # batch 0x2091d079: records of (asset uint16, amount uint64 in 1e-8, nonce uint32, user, the user's signature), then the engine's signature
+    # over all; it moves the pooled buffer to the user's balance. 0x35107cd7 then pays that balance out, signed by the user and the engine.
+    global seq
+    U_=addr(0xA77AC);A2=asset.to_bytes(2,'big');amt=units*10**10 if t is None else units//100
+    nn=(1).to_bytes(4,'big');rec=A2+units.to_bytes(8,'big')+nn+a_(U_);v=lambda s:s[:64]+bytes([s[64]-27])
+    data=rec+v(sign(0xA77AC,ms(keccak(b'\0'+rec))));h2=ms(keccak(b'\3'+a_(U_)+rec[:10]+(2).to_bytes(4,'big')+a_(U_)))
+    def mk(ks):
+        E_=addr(K[0]);k=ks[0] if ks else 0xBAD
+        return [(w,bytes.fromhex('2091d079')+encode(['bytes','address','bytes'],[data,E_,v(sign(k,ms(keccak(b'\0'+data+a_(E_)))))])),
+                (w,bytes.fromhex('35107cd7')+encode(['address','uint16','uint64','uint32','address','bytes','bytes'],[U_,asset,units,2,U_,v(sign(0xA77AC,h2)),v(sign(k,h2))]))]
+    old=seq;seq=seqp
+    try:return run2('eng',w,t,U_,mk,lambda A:{mp(A[0],2):'0x0100000000000000000000000000000000000000000000000000000000000002'},1,amt,U_)
+    finally:seq=old
+J=dict(eng=(eng,'0x00f2b67b5a5ec2ff88b2be7d5a8d1a39d5929237',None,10**8),engm=(eng,'0x00f2b67b5a5ec2ff88b2be7d5a8d1a39d5929237',None,0x29ea9e0d7),engu=(eng,'0x00f2b67b5a5ec2ff88b2be7d5a8d1a39d5929237',U,10**8*1000,1),engx=(eng,'0x00f2b67b5a5ec2ff88b2be7d5a8d1a39d5929237',None,0x29ea9e0d8),v59=(v59,'0x5978c6153a06b141cd0935569f600a83eb44aeaa',None),v59d=(v59,'0x5978c6153a06b141cd0935569f600a83eb44aeaa',None,20*10**18),v59s=(v59,'0x5978c6153a06b141cd0935569f600a83eb44aeaa',None,10**17),av=(av,'0x850a21e4fccbe844d809b270e29b05239c157bda',UT,'0x32fcff5c9bbcf45f4efe50219ce9f24df2889af3'),fast=(fast,'0x98a4def73d8c5ad31c513ca7f8a8008840508cad',UT),rel=(relay,'0x3ef1c8133d80665ec873ac41e152dda3251a7606',WE),tw1=(tw,'0xa2a4bcc34616381e91f304bb18673652d01f8b3c',UT),tw2=(tw,'0x9bf1fde54be790a5e33815b72987673223468328',UT),dex=(dex,'0xec0377a6bc71c4a28288a5cfd307b80c53a7e1e1',UT),wrap=(wrap,'0x5dc76fd132354be5567ad617fd1fe8fb79421d82','0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'),sun=(sun,'0x4d1be6c39fe3fb1362ff602a6c0cbb5b3bf64ec7',UT))
 if __name__=='__main__':
     for i in (args or J):
         f,w,*r=J[i];print('--',i,w,hold(w))

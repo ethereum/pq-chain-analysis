@@ -131,7 +131,7 @@ def three():
  +src('upgrade',S_,F,222,'internal override(UUPSUpgradeable) onlyRole(UPGRADE_ROLE) {}','the upgrade role installs new code','evidence-3, justification, action')
  +call('upgrader',a,f'  fn: hasRole(bytes32,address)(bool)\n  args: ["0x{keccak(b"UPGRADE_ROLE").hex()}", "0x88bf2c372aafb1eef3d1e4d4716ebcc924d8cfcf"]\n  is: true\n','0x88bf2c37 holds the upgrade role','evidence-3, justification')
  +'- id: upgrader-code\n  code: "0x88bf2c372aafb1eef3d1e4d4716ebcc924d8cfcf"\n  is: contract\n  says: "that holder is a contract"\n  for: [evidence-3]\n',
- [('short','one-short',None,'with one signature fewer the withdrawal is refused','evidence-2'),('dup','same-twice',None,'one signature given twice does not count as two','notes'),nl],whose='users',proxy=S_,whose_src=src('deposit',S_,F,114,'address indexed forAccount','deposits are credited to an account','whose, what'),takes="with four test keys as the validator set, an operator's withdrawal sends 135,577 USDT to the attacker")
+ [('short','one-short',None,'with one signature fewer the withdrawal is refused','evidence-2'),('dup','same-twice',None,'one signature given twice does not count as two','notes'),nl],whose='users',proxy=S_,whose_src=src('deposit',S_,F,115,'address indexed forAccount','deposits are credited to an account','whose, what'),takes="with four test keys as the validator set, an operator's withdrawal sends 135,577 USDT to the attacker")
 def four():
     a=key('98a4def7');I='0xf825e70c23668b55d92f52f466f7323195aab48c';O='0x47697ccf47bce2e9fcf07915ebdbfb29ec27b859'
     put('98a4def7','MEDIUM',"One forged signer key pays out this cross-chain vault's deposits","One forged key pays the vault out to anyone; its owner can upgrade the code.",
@@ -146,10 +146,10 @@ def four():
  [('short','other-key',None,"another key's signature is refused",'evidence-2'),nl],whose=None,question="Do all of the vault's deposits belong to the hub's users? The code credits deposits to accounts, but the hub that keeps them was not read.",proxy=I,takes="with a test key as signer, one permit sends the vault's USDT to an account that never deposited")
     a=key('5978c615')
     put('5978c615','CRITICAL',"One forged signer key drains this vault of its users' deposits","One forged key takes users' deposits, 20 ETH in one day; nothing can change the key or the check.",
- "Users: withdraw. Operator: stop taking deposits here and open a new vault that checks post-quantum signatures.",
+ "Stop taking deposits, pay users back, and open a new vault that checks post-quantum signatures.",
  "This vault holds its users' deposits and pays a withdrawal when one stored key signs it with ECDSA. No function replaces that key. A quantum attacker who recovers it signs withdrawals to itself until the vault is empty.",
  f"- [The code]({E}{a}#code) recovers the signature with ecrecover and compares the signer with one stored address.",
- f"- In a simulation a day after the last withdrawal, a test key as signer sends 20 of [the vault]({E}{a})'s 63 ETH to the attacker; another key is refused.",
+ f"- In a simulation of a new day, a test key as signer sends 20 of [the vault]({E}{a})'s 63 ETH to the attacker; another key is refused.",
  f"- [The code]({E}{a}#code) reads the stored signer in two places and writes it in none.",
  "Unverified code, read from the disassembly. The withdrawal (0x11bd1621) hashes the amount, a withdrawal number, the currency, a second hash and the recipient, recovers the signer and pays. A limit applies per day and anyone can start the next day's: 20 ETH passes in the simulation, 25 ETH doesn't.\n\nThe owner can pause for up to seven days at a time and store another public key, which the check doesn't read. It can't move the money. Users leave only through the same signer, so CRITICAL.",
  old('5978c615',{'signer-slot':['what','evidence-3'],'signer-compare':['what','evidence-1','justification'],'allgas':['evidence-1'],'signer-eoa':['notes'],'userid':['whose','what'],'owner-imm':['notes'],'user-tx':['what','action']})
@@ -159,14 +159,18 @@ def four():
     us="USDC's own transfer by signature asks a contract holder's isValidSignature, and pays when it says yes."
     ctl=[('other','other-key',None,"another key's signature is refused",'evidence-2'),('real','not-listed',None,'without the test key registered, the same transfer is refused','notes')]
     a=key('2e69797d');AD='0xc493f943a1fd910d01dcabea86e61415ce43e787';R='e2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70';SG='71ee594280e058006a33e9b25b31ce3abf91a7d0'
-    put('2e69797d','LOW',"One forged signer key signs away this contract's tokens","One forged key signs the contract's USDC away; its admin can remove the signer with one call.",
- "Revoke the signer role from the ECDSA key, and put post-quantum signature checks in a new contract.",
- "This contract tells other contracts whether a message is signed for it. It says yes when ECDSA recovers its one registered signer. A quantum attacker who recovers that key signs transfers of the contract's tokens to itself.",
+    put('2e69797d','LOW',"One forged signer key signs away this contract's tokens","One forged key signs the contract's USDC away; its admin can revoke both signers' role.",
+ "Revoke the signer role from both ECDSA keys, and put post-quantum signature checks in a new contract.",
+ "This contract tells other contracts whether a message is signed for it. It says yes when ECDSA recovers one of its two registered signers. A quantum attacker who recovers either key signs transfers of the contract's tokens to itself.",
  f"- {ln('isValidSignature',a)} recovers the signer with ECDSA and accepts a holder of the signer role.",
  f"- In a simulation, one signature of a test signer moves all 175,025 USDC of [the contract]({E}{a}) to the attacker through USDC's transfer by signature; another key is refused.",
  f"- The [admin]({E}{AD}) can revoke the signer role; anyone else is refused.",
- us+" Any account can submit it. Markets that ask the same question, where the contract has approved them, would sell its other tokens the same way.\n\nThe admin is one account. Revoking the role stops the signatures at once, one known operator changing a setting: LOW.",
- old('2e69797d',{'isvalidsel':['what','evidence-1'],'rolecheck':['what','evidence-1'],'signers-one':['what'],'signer-is':['what'],'signer-code':['what'],'admin':['evidence-3','justification']})
+ us+" Any account can submit it. Markets that ask the same question, where the contract has approved them, would sell its other tokens the same way.\n\nThe admin is one account. Revoking the role from both keys stops the signatures at once, one known operator changing a setting: LOW.",
+ old('2e69797d',{'isvalidsel':['what','evidence-1'],'rolecheck':['what','evidence-1'],'signer-is':['what'],'signer-code':['what'],'admin':['evidence-3','justification']})
+ +call('signers-two',a,'  fn: getRoleMemberCount(bytes32)(uint256)\n  args: ["0x'+R+'"]\n  is: 2\n','two keys hold the signer role','what')
+ +call('signer-two',a,'  fn: getRoleMember(bytes32,uint256)(address)\n  args: ["0x'+R+'", 1]\n  is: "0xeddbdcd74f3e4a8c7435b380ef4866631051cd19"\n','the second signer','what')
+ +'- id: signer-two-code\n  code: "0xeddbdcd74f3e4a8c7435b380ef4866631051cd19"\n  is: empty\n  says: "the second signer is a plain key"\n  for: [what]\n'
+ +off('revoke-two',a,'0xd547741f'+R+'0'*24+'eddbdcd74f3e4a8c7435b380ef4866631051cd19',AD,'the admin can revoke the second signer too','evidence-3, justification, action')
  +off('revoke',a,'0xd547741f'+R+'0'*24+SG,AD,'the admin can revoke the signer','evidence-3, justification, action')
  +call('revoke-other',a,'  data: "0xd547741f'+R+'0'*24+SG+'"\n  from: "0x000000000000000000000000000000000000dEaD"\n  reverts: true\n','anyone else is refused','evidence-3'),
  ctl,question="Whose money is it? The code and the holdings look like a trading firm's, but nothing on chain shows it. The rating does not depend on it.",takes="with a test key holding the signer role, one signature moves the contract's whole USDC to the attacker")
@@ -179,7 +183,7 @@ def four():
  f"- The [admin Safe]({E}{SF}), three of four owners, can install new code.",
  us+" Any account can submit it. Before the check the code binds the message to this contract's address, unless the 1inch router asks.\n\nThe three keys can also move the money by direct calls, so an attacker holding one needs no signature at all. No setting removes a key: they are constants, and the simulation replaces the first one in the code. The fix is an upgrade by the Safe: MEDIUM.",
  f'- id: impl\n  storage: "{a}"\n  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"\n  is: "0x000000000000000000000000{I[2:]}"\n  says: "the proxy runs this code"\n  for: [proxy_of, notes]\n'
- +bc('recover',I,'8080915f935282805260015afa','the signer is recovered by the ecrecover precompile','evidence-1, what')
+ +bc('recover',I,'6080915f935282805260015afa','the signer is recovered by the ecrecover precompile','evidence-1, what')
  +''.join(bc(f'key{i}',I,'7f000000000000000000000000'+k,f'key 0x{k[:8]} is a constant in the code','what, evidence-1, justification') for i,k in enumerate(('c2896016249ac195b0127a02b20192147f777fad','38f038b7b6de627e61d81fdb26402a5a4ae51b0c','e684311f0767e4b5376596c9543ba35c80d684f1'),1))
  +old('33b41fe1',{'admin':['evidence-3'],'pa-src':['evidence-3','justification','action'],'pa-owner':['evidence-3','justification'],'safe-th':['evidence-3'],'safe-owners':['evidence-3'],'k1-code':['what']}),
  ctl,whose=None,proxy=I,question="Whose money is it? Only the fixed keys move it, which points to the operator, but nothing on chain names one. The rating does not depend on it.",takes="with a test key in place of the first fixed one, one signature moves the contract's whole USDC to the attacker")
@@ -193,4 +197,19 @@ def four():
  us+" Any account can submit it. The key 0x93125078 holds a role that covers every vault of the scheme and may pass this check.\n\nIn the simulation the scheme's owner gives the same role to a test key first, which then plays the recovered key. The owner is one account; revoking the role stops the signatures at once, one known operator changing a setting: LOW.",
  old('fff71b0b',{'impl':['proxy_of','notes'],'ivs':['what','evidence-1'],'ecr':['what','evidence-1'],'lookup2':['evidence-1'],'perm':['evidence-1'],'scheme':['what'],'botrole':['what','evidence-3'],'botperm':['what','justification'],'botcode':['what'],'sowner':['evidence-3'],'revokeok':['evidence-3','justification','action']}),
  [('other','other-key',None,"another key's signature is refused",'evidence-2'),('real','no-role',None,'without the role, the same key is refused','notes')],whose=None,proxy=I,question="Whose money is it? The scheme covers many vaults of the same code; whether they hold the operator's money or customers' is not shown on chain.",takes="after a test key gets the same role, its one signature moves the vault's whole USDC to the attacker")
+def five():
+    RES.update(yaml.safe_load(open('/tmp/w9/w5-engm.yaml')));a=key('00f2b67b');O='0x23e8bbeef63328620d9029d97cc12d306713d666'
+    slot='0x'+keccak(b'\0'*32+(5).to_bytes(32,'big')).hex()
+    put('00f2b67b','CRITICAL',"One forged engine key drains this exchange's pooled deposits","One forged key takes the pooled deposits; keys can be switched off, but then the pool pays nobody.",
+ "Pay users back, stop taking deposits, and open a new exchange contract that checks post-quantum signatures.",
+ "This exchange contract pools its users' deposits and pays out on the ECDSA signature of one of its engine keys, 11 today. It trusts the engine for how much each user is owed. A quantum attacker who recovers one engine key pays the pool to itself.",
+ f"- [The code]({E}{a}#code) recovers the engine's signature with ecrecover and accepts any engine key on its list.",
+ f"- In a simulation, a test engine key pays all 112.52 ETH pooled in [the contract]({E}{a}) to an account that never deposited; another key is refused.",
+ f"- The [owner]({E}{O}) can take a key off the list, but the pool pays only on an engine's signature.",
+ "Unverified code, read from the disassembly and from real transactions. A batch (0x2091d079) holds records signed by users, and one engine signature over all of them. It moves the named amount from the pool to the user's balance and compares it only with the pool. The signed withdrawal (0x35107cd7) then pays that balance, again on the user's and an engine's signature. The attacker is its own user, so it forges only the engine.\n\nMoney credited to a user on chain, 50.71 ETH and other tokens, can leave without an engine through a delayed exit. The pool can't: it holds 112.52 ETH and other tokens. The owner has no function that takes money out or changes the check, and not every user can be made to sign out, so CRITICAL.",
+ old('00f2b67b',{'batch-engine':['what','evidence-1'],'engine-wl':['evidence-1','what'],'engine-eq':['evidence-1','what','justification'],'rec-gas':['evidence-1'],'dw-engine':['what'],'wl-engine':['what'],'code-engine':['what'],'deposit-user':['whose','what'],'tx-batch':['notes'],'exit-start':['notes','whose'],'exit-finish':['notes'],'batch-revert':['evidence-3'],'wl1-cfd614':['what'],'wl1-c64bc0':['what'],'wl1-1b8459':['what'],'wl1-7fab4c':['what'],'wl1-22c186':['what'],'wl1-cd5bac':['what'],'wl1-2989b8':['what'],'wl1-79d115':['what'],'wl1-cfc856':['what'],'wl1-621446':['what'],'wl1-32552b':['what']})
+ +f'- id: credited\n  storage: "{a}"\n  slot: "0x'+keccak(b'\0'*32+(4).to_bytes(32,'big')).hex()+f'"\n  is: "0x{0x12e3c4f0d:064x}"\n  says: "50.70671629 ETH is credited to users on chain, in units of 1e-8"\n  for: [notes]\n'
+ +f'- id: pool\n  storage: "{a}"\n  slot: "{slot}"\n  is: "0x{0x29ea9e0d7:064x}"\n  says: "the pool records 112.51867863 ETH, in units of 1e-8"\n  for: [evidence-2, notes]\n'
+ +off('drop-key',a,'0xc23c033c'+'0'*24+'32552b430ad057cfb36e3aa0400e703fca747d87',O,'the owner can take an engine key off the list','evidence-3, justification'),
+ [('short','other-key',None,"another key's signature is refused",'evidence-2, evidence-3'),nl],whose='users',takes="with a test key on the engine list, a batch and a withdrawal pay all pooled ETH to an account that never deposited")
 if __name__=='__main__':globals()[ARG[0]]()

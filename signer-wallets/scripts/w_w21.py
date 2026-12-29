@@ -15,7 +15,7 @@ def ovr(o):
 call=lambda i,a,b,says,fo:f'- id: {i}\n  call: "{a}"\n{b}  says: {q(says)}\n  for: [{fo}]\n'
 src=lambda i,a,file,line,has,says,fo:f'- id: {i}\n  source: "{a}"\n  file: {file}\n  line: {line}\n  has: {q(has)}\n  says: {q(says)}\n  for: [{fo}]\n'
 def old(addr8,ids):
-    f=[x for x in glob.glob(WT+f'fixed/*{addr8}*') if 'gas-limits' not in x][0];s=open(f).read();h=s[4:s.index('\n---',4)];d=yaml.safe_load(h);out=''
+    f=[x for x in glob.glob(WT+f'fixed/*{addr8}*')+glob.glob(WT+f'findings/*{addr8}*') if 'gas-limits' not in x][0];s=open(f).read();h=s[4:s.index('\n---',4)];d=yaml.safe_load(h);out=''
     for c in d['checks']:
         if c['id'] in ids:
             c=dict(c);c['for']=ids[c['id']];c.pop('at',None);out+=yaml.safe_dump([c],sort_keys=False,width=1000,allow_unicode=True)

@@ -49,10 +49,11 @@ The contracts between $100,000 and $1M, same block and same controls (`scripts/w
 | `0x3ef1c8133d80665ec873ac41e152dda3251a7606` | 1 | 125.49 WETH |
 | `0xe2d86d998a497211648db0a18883e6b9d25d0400` | 3 of 5 | 118.02 ETH |
 | `0x794c60af4541a30e6c7e9684c96331b1d55e282f` | 1 of 3, sent by another of the 3 | 113.50 ETH |
-| `0xd5a21a6a5fa059d54e620fc29f3364ed2e0ffa3e` | NXV threshold | 160,008 USDT |
-| `0x4aa4568e34f97b5cbec9fc8c67dab8b5934959b4` | NXV threshold | 126,064 USDT |
+| `0xd5a21a6a5fa059d54e620fc29f3364ed2e0ffa3e` | 3 | 160,008 USDT |
+| `0x4aa4568e34f97b5cbec9fc8c67dab8b5934959b4` | 2 | 126,064 USDT |
 | `0x98a4def73d8c5ad31c513ca7f8a8008840508cad` | 1 | 82,077 USDT |
 | `0x5978c6153a06b141cd0935569f600a83eb44aeaa` | 1 | 20 ETH in one day |
+| `0x00f2b67b5a5ec2ff88b2be7d5a8d1a39d5929237` | 1 of 11 engine keys | 112.52 ETH, all of the pool, to an account that never deposited |
 
 `scripts/` holds every script: `w*.py` run the simulations, `w_w21.py`, `g1.py` to `g4.py` write the entries, `gap*.py`
 and `cnt.py` make the list. Paths inside them point at one orb and need changing.
