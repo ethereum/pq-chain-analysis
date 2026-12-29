@@ -2,7 +2,7 @@
 id: solvervault-bd0a894e-signer-key
 format: 2
 title: "Two forged keys make this solver vault pay for an order that doesn't exist"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged signer key and gas wallet key take the vault's tokens; its live owner Safe can upgrade the check."
 category: quantum-exposure
@@ -191,6 +191,22 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/48225f405e51700162f9d019bb1362984b1faed4/everpay-solvervault/README.md"
   says: "the runs, and what the vault also held"
   for: [evidence-3, notes]
+- id: inventory
+  source: "0x057c47b5550b4a5db3d6b43f3d264135b5f76b27"
+  file: "contracts/solverVault/SolverVault.sol"
+  line: 24
+  has: "Holds market-making inventory on one EVM chain."
+  says: "the vault's own source says that it holds the operator's market-making stock"
+  for: [what, whose, notes]
+- id: owner-funded
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000009920c45570dc76acb48b215308b7d3791e3518ce", "0x000000000000000000000000bd0a894e8f8919be0b9eb0f034d1db4e1ac415cf"]
+  from: 26390282
+  to: 26390282
+  count: 1
+  says: "0x9920c455, an owner of the Safe that runs the vault, paid 90,000 USDC in"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-29
@@ -240,3 +256,4 @@ Rated MEDIUM (exposure rubric, step 3): the Safe behind the registry can upgrade
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only migration and gas cards.
+- 2026-12-29: `whose: operator` backed by the vault source's "market-making inventory" and a Safe owner's 90,000 USDC payment in (`inventory`, `owner-funded`; parithosh on #6501).
