@@ -2,7 +2,7 @@
 id: contract-a3d4d7df-rotate-signer-before-migrating
 format: 2
 title: "Option traders' margin locks for good if the settling key takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Only one stored key's signature settles an option and frees traders' margin, and nothing can replace it."
 category: migration-notice
@@ -51,6 +51,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran ok at the block: expire compares ecrecover with the stored chain signer; both stored signers are live EOAs; no upgrade path or setter."
   claims: "e8381037d26612f41e528b1b482dd15ba14c36d23718d4acc52d8cb347750f17"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: expire (Etheropt.sol:160) settles only on ecrecover equal to the stored ethAddr, addOptionChain reuses only settled or empty slots, and withdrawFunds keeps open margin."
+  claims: "896b8d9575f8faa13ded0609784987a7e6579688d96836ad4d96a468aa3614cd"
 related: []
 checks:
 - id: expire-sel
