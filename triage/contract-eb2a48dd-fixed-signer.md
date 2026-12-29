@@ -335,6 +335,20 @@ checks:
   - what
   - justification
   - notes
+- id: twin-vt
+  call: '0x5eb42b1b45c70b56a4d5f4d7cd874b5863933bd5'
+  fn: validatorsAndThreshold(bytes)(address[],uint8)
+  args:
+  - 0x
+  is:
+  - - '0x34a14934d7c18a21440b59dfe9bf132ce601457d'
+    - '0x5450447aee7b544c462c9352bef7cad049b0c2dc'
+    - '0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03'
+    - '0xb8cf45d7bab79c965843206d5f4d83bb866d6e86'
+    - '0xe957310e17730f29862e896709cce62d24e4b773'
+  - 3
+  says: "the twin names the same five validators and a threshold of 3"
+  for: [what, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -374,3 +388,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
+- 2026-12-28: the twin's validators were read (#6034).

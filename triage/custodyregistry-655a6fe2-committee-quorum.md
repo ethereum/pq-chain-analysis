@@ -130,6 +130,33 @@ checks:
   is: "0x655a6fe216a861ae4341b136346b540e6cd0152c"
   says: "the token takes its cluster keys from this registry"
   for: [what, evidence-3, notes]
+- id: member-13
+  call: "0x655a6fe216a861ae4341b136346b540e6cd0152c"
+  fn: "tipRoster(uint256)(address)"
+  args: ["12"]
+  is: "0xe6ad0b37a8cb3267dab32d34ca9c78755c1d3408"
+  says: "the thirteenth member of the present committee"
+  for: [what, evidence-2, notes]
+- id: member-14
+  call: "0x655a6fe216a861ae4341b136346b540e6cd0152c"
+  fn: "tipRoster(uint256)(address)"
+  args: ["13"]
+  reverts: true
+  says: "there is no fourteenth"
+  for: [what, notes]
+- id: quorum
+  call: "0x655a6fe216a861ae4341b136346b540e6cd0152c"
+  fn: "quorum(uint256)(uint256)"
+  args: ["13"]
+  is: 9
+  says: "thirteen members need nine signatures"
+  for: [what, evidence-2, notes]
+- id: supply
+  call: "0x4f3004160e6e21239f3e356e817eb215e3366795"
+  fn: "totalSupply()(uint256)"
+  is: 440837825504701
+  says: "440.8 zXMR exist at the block (12 decimals)"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -173,3 +200,4 @@ birth binds a slot to a cluster key and hop installs the next committee; each ne
 ### History
 
 - 2026-12-27: filed for #5740, beside custodyregistry-655a6fe2-rotate-signer-before-migrating, which covers only what happens when a signer migrates.
+- 2026-12-28: the committee's size, its quorum and the token's supply are now read (#6034).

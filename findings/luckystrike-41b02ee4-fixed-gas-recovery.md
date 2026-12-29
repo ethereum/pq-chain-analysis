@@ -1,8 +1,8 @@
 ---
-id: luckystrike-9007fb7c-fixed-gas-recovery
+id: luckystrike-41b02ee4-fixed-gas-recovery
 format: 2
 title: LuckyStrike players wait on Oraclize warming its proof signers
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: The proof check has 3,000 gas; only Oraclize sends the callback, so players cannot warm the proof
   signers.
@@ -12,10 +12,10 @@ study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
 contract:
-  address: '0x9007fb7c101c1bad766099fc57dcb40bd071a16f'
+  address: '0x41b02ee4209e74d543a6df85938ec628cde380e3'
   name: LuckyStrike
   code: verified
-  code_url: https://etherscan.io/address/0x9007fb7c101c1bad766099fc57dcb40bd071a16f#code
+  code_url: https://etherscan.io/address/0x41b02ee4209e74d543a6df85938ec628cde380e3#code
   copies: 7
   family: 2827ac7bf319221dc45217f819e703bb
   upgradeable: 'no'
@@ -34,43 +34,43 @@ action: Tell players not to bet; a draw pays only if Oraclize answers again and 
 evidence_level: source
 checks:
 - id: pool-1
-  call: '0x9007fb7c101c1bad766099fc57dcb40bd071a16f'
+  call: '0x41b02ee4209e74d543a6df85938ec628cde380e3'
   fn: sum(uint8)(uint256)
   args: [1]
   is: '0'
   says: "the daily jackpot pool is empty at the block"
   for: [whose, notes]
 - id: pool-2
-  call: '0x9007fb7c101c1bad766099fc57dcb40bd071a16f'
+  call: '0x41b02ee4209e74d543a6df85938ec628cde380e3'
   fn: sum(uint8)(uint256)
   args: [2]
   is: '0'
   says: "the weekly jackpot pool is empty at the block"
   for: [whose, notes]
 - id: pool-3
-  call: '0x9007fb7c101c1bad766099fc57dcb40bd071a16f'
+  call: '0x41b02ee4209e74d543a6df85938ec628cde380e3'
   fn: sum(uint8)(uint256)
   args: [3]
   is: '0'
   says: "the monthly jackpot pool is empty at the block"
   for: [whose, notes]
 - id: pool-4
-  call: '0x9007fb7c101c1bad766099fc57dcb40bd071a16f'
+  call: '0x41b02ee4209e74d543a6df85938ec628cde380e3'
   fn: sum(uint8)(uint256)
   args: [4]
   is: '0'
   says: "the yearly jackpot pool is empty at the block"
   for: [whose, notes]
 - id: operator-paid
-  tx: '0xa8078f362090a9e8d8ede106d79264966eeb1ea5f0240008c0886ea62e2233f2'
-  to: '0x9007fb7c101c1bad766099fc57dcb40bd071a16f'
+  tx: '0x1b85963df28aad13bd594f950e0ad806562ba49d0b2f9fc2586b06a23be7e001'
+  to: '0x41b02ee4209e74d543a6df85938ec628cde380e3'
   ok: true
   says: "the deployer paid in those 0.025 ETH when it set the game up; nobody else ever sent it a transaction"
   for: [whose, notes]
 - id: held-eth
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
-  args: ['0x9007fb7c101c1bad766099fc57dcb40bd071a16f']
+  args: ['0x41b02ee4209e74d543a6df85938ec628cde380e3']
   is: '25000000000000000'
   says: "the ETH the contract holds at the block"
   for: [whose, notes]
@@ -79,7 +79,7 @@ checks:
   says: "every token this address ever received, and what it held of each at the block: it never received one"
   for: [notes]
 - id: gas
-  source: '0x9007fb7c101c1bad766099fc57dcb40bd071a16f'
+  source: '0x41b02ee4209e74d543a6df85938ec628cde380e3'
   file: LuckyStrike.sol
   line: 1328
   has: ret := call(3000, 1, 0, size, 128, size, 32)
@@ -89,7 +89,7 @@ checks:
   - justification
   - what
 - id: ver
-  source: '0x9007fb7c101c1bad766099fc57dcb40bd071a16f'
+  source: '0x41b02ee4209e74d543a6df85938ec628cde380e3'
   file: LuckyStrike.sol
   line: 1162
   has: if (address(sha3(pubkey)) == signer) return true;
@@ -97,7 +97,7 @@ checks:
   for:
   - what
 - id: cb
-  source: '0x9007fb7c101c1bad766099fc57dcb40bd071a16f'
+  source: '0x41b02ee4209e74d543a6df85938ec628cde380e3'
   file: LuckyStrike.sol
   line: 2019
   has: function __callback(bytes32 _queryId, string _result, bytes _proof) public {
@@ -105,7 +105,7 @@ checks:
   for:
   - what
 - id: cb-sender
-  source: '0x9007fb7c101c1bad766099fc57dcb40bd071a16f'
+  source: '0x41b02ee4209e74d543a6df85938ec628cde380e3'
   file: LuckyStrike.sol
   line: 2021
   has: require(msg.sender == oraclize_cbAddress());
@@ -123,7 +123,7 @@ checks:
   - justification
   - what
 - id: revert
-  source: '0x9007fb7c101c1bad766099fc57dcb40bd071a16f'
+  source: '0x41b02ee4209e74d543a6df85938ec628cde380e3'
   file: LuckyStrike.sol
   lines:
   - 2023
@@ -134,7 +134,7 @@ checks:
   - evidence-2
   - what
 - id: pay
-  source: '0x9007fb7c101c1bad766099fc57dcb40bd071a16f'
+  source: '0x41b02ee4209e74d543a6df85938ec628cde380e3'
   file: LuckyStrike.sol
   line: 2053
   has: winner.transfer(sum[jackpotType]);
@@ -144,7 +144,7 @@ checks:
   - evidence-2
   - what
 - id: nootherpay
-  source: '0x9007fb7c101c1bad766099fc57dcb40bd071a16f'
+  source: '0x41b02ee4209e74d543a6df85938ec628cde380e3'
   file: LuckyStrike.sol
   line: 2072
   has: sum[jackpotType] = 0;
@@ -152,7 +152,7 @@ checks:
   for:
   - what
 - id: no-proxy
-  storage: '0x9007fb7c101c1bad766099fc57dcb40bd071a16f'
+  storage: '0x41b02ee4209e74d543a6df85938ec628cde380e3'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
   is: 0
   says: the EIP-1967 implementation slot is empty
@@ -240,7 +240,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: HIGH
-reviews: []
+reviews:
+- who: "skylenet:T-01a2be8d-b1cb-7612-86fb-45628262da92, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks match fixed 3,000 gas, callback gate, reverting proof and silent/unregistered senders."
+  claims: "fabc08563b813fac6ea8ce44add0f53f06f50ab8f3023aad36065afba1c60d93"
 related:
 - luckystrike-56c66952-fixed-gas-recovery
 ---
@@ -251,8 +257,8 @@ LuckyStrike pays its jackpot pools only through an Oraclize callback whose proof
 
 ## Evidence
 
-- [safer_ecrecover](https://etherscan.io/address/0x9007fb7c101c1bad766099fc57dcb40bd071a16f#code) calls the precompile with a fixed 3,000 gas.
-- [__callback](https://etherscan.io/address/0x9007fb7c101c1bad766099fc57dcb40bd071a16f#code) reverts on a failed proof; only Oraclize's callback address may call it, and only the success branch pays a jackpot pool to its winner.
+- [safer_ecrecover](https://etherscan.io/address/0x41b02ee4209e74d543a6df85938ec628cde380e3#code) calls the precompile with a fixed 3,000 gas.
+- [__callback](https://etherscan.io/address/0x41b02ee4209e74d543a6df85938ec628cde380e3#code) reverts on a failed proof; only Oraclize's callback address may call it, and only the success branch pays a jackpot pool to its winner.
 
 ## Reviewer notes
 
@@ -262,7 +268,7 @@ The same code family as 0x56c66952a07e8463a9902a31a1ecf1fbd2253d2c (code hash 0x
 
 ### Checks
 
-- Whose money: the operator's. The four jackpot pools are empty and no player ever bet here; the 0.025 ETH came from the deployer at set-up (block 6,619,206). A bet would fill the pools, and they pay out only through the callback.
+- Whose money: the operator's. The four jackpot pools are empty and no player ever bet here; the 0.025 ETH came from the deployer at set-up (block 6,619,283). A bet would fill the pools, and they pay out only through the callback.
 - Holds at the block: 0.025 ETH; no token was ever sent to it.
 - Every other check of that card was asked here at block 26,438,999 and gave the card's result: those on the card's address of this address, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.

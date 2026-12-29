@@ -23,6 +23,8 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
+action: Before a Registrar key moves its account to real code, have the platform Super add a new Registrar and
+  remove the old one.
 evidence_level: source
 checks:
 - id: hdr
@@ -162,6 +164,26 @@ checks:
   says: the sale manager asked
   for:
   - what
+- id: super
+  call: '0x13eafb2eb779772c7103f211d15ee4160d69a5f4'
+  fn: isOfficialEntityFast(bytes32,address)(bool)
+  args:
+  - '0xd732b5956b958ee551c6a12db95e096f9b8a89621d01f137c835e13f57d2c8b4'
+  - '0xead140af0ec3de7d47c18efc17b1b1e479f2326c'
+  is: 'true'
+  says: this account is a Super of the controller, which acts as its own platform controller here
+  for:
+  - action
+  - justification
+- id: supercount
+  call: '0x13eafb2eb779772c7103f211d15ee4160d69a5f4'
+  fn: getEntityCount(bytes32)(uint256)
+  args:
+  - '0xd732b5956b958ee551c6a12db95e096f9b8a89621d01f137c835e13f57d2c8b4'
+  is: 1
+  says: the controller's Super list has one entry
+  for:
+  - action
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -214,9 +236,9 @@ recover (line 1851) takes the signer from ecrecover and gate (line 1856) asks th
 ### Questions
 
 - Whether the hash a caller would pass is listed active on the sale manager is per-hash state that is not read here, so the card does not say the path is open or closed for any caller.
-- Who can change the controller's Registrar list is not read: its setter's guard line is skipped for an official SmartContract caller, and no check shows whether the Registrar type is such a case.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: this contract's peerTreasuryController is self-referential (PLATFORM_CONTROLLER() returns itself, check reg), so addOfficialEntity/removeOfficialEntity (OnlySuper, same mechanism as the sibling card issuetokendistributionmanager-ce4a9ee9) are reachable directly on 0x13eafb2e; 0xead140af is its one Super (checks super, supercount), the same live account (nonce 1074) this card already names a Registrar. The replacing path is gated and reachable; the mechanical pass's probed call (addReferrerEmailHashAsExpander) is the signed business function, not a setter. Holds.
