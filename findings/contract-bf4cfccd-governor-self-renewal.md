@@ -2,7 +2,7 @@
 id: contract-bf4cfccd-governor-self-renewal
 format: 2
 title: "A paused Strike vault stays shut for good once three governors take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Only three governors can unpause, renew themselves or upgrade; without them a pause locks users' USDC for good."
 category: migration-notice
@@ -259,7 +259,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bffe-51b3-7155-9cbc-e7830a824901, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node and bytecode checks confirm three of five governors sign unpause, role rotation and upgrade through the module's ecrecover, the owner cannot upgrade directly, and the vault holds 22,118 USDC."
+  claims: "5f2f9c55796e162f5a4e9b1b7217ba2c482972a3c39544b59d419f0aa7f4a958"
 related:
 - contract-bf4cfccd-rotate-signer-before-migrating
 - contract-bf4cfccd-signer-quorum
