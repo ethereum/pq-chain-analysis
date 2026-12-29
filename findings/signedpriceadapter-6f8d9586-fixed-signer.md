@@ -202,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signer immutable, no setter. With a test key in the code a post passes; with the real code it reverts. The last price posted here is dated 2026-12-21. Anyone can send a post; readers lose the price and cannot make the key vouch."
   claims: "96731d3615f3806693ac701da43d3cfbd6b79af9d4c3cc3ea9913678585bcc2f"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Reader 0xef5c0846 is backed: vault-price and price-source tie it to this adapter, sweep-early and sweep-usdt show an unrelated sweep pays the beneficiary after the term, without a price."
+  claims: "46f80d5383fcce62eae98987201ea914938b88f598d80c3a2e3f8be2724e98d7"
 related:
 - signedpriceadapter-ecedc5e0-fixed-signer
 ---
