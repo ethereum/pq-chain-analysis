@@ -190,7 +190,7 @@ checks:
   is: contract
   bytes: 16163
   says: 'the code here is as long as the code of 0x19afe94a, whose source is verified'
-  for: [notes]
+  for: [name, notes]
 - id: twin-size-2
   code: '0x19afe94a01c02274fa78ccec347515c5600e6184'
   is: contract
