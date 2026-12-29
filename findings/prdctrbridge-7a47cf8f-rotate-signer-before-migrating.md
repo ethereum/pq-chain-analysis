@@ -263,7 +263,7 @@ reviews:
   date: 2026-12-29
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: claimLower recovers ECDSA author signatures and pays with no caller gate; rotation needs that majority and the owner Safe can upgrade, so three of five authors taking code locks 501M PRD."
+  note: "tools/verify_card.py, another model, from --prepare: claimLower pays on recovered author signatures whoever sends it; rotation needs that majority and the owner Safe can upgrade, so three of five authors taking code locks 501M PRD."
   claims: "52cd452f4d8d30bc02a202ccb05bc2cf0f8beaec7f02de6c81d75a8c79e412df"
 related:
 - prdctrbridge-7a47cf8f-signer-quorum
