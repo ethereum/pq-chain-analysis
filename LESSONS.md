@@ -6,18 +6,22 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
-## 2026-12-29: "nobody holds the role" read from role logs alone (#6276)
+## 2026-12-29: reading who holds a role from the contract's own logs (#6181, #6276)
 
-- Tried: settling a PQ-17 notice (`moonpassvault-ab36be59`) as not affected because no `RoleGranted` log names a
-  holder of the vault-trustee role, and the owner's `grantRoles`, `setRoleAdmin` and `upgradeToAndCall` revert.
-- Scope: one card, caught before its removal was opened.
-- Yield: wrong. `hasRole` shows the authorizer's deployer, a live account, holds the role with no log saying so. It can
-  also switch the vault's authorizer and upgrade the vault by direct calls, so the card is covered (#6283).
-- Retry of: -
-- Killed by: a role can be set in a constructor or initializer that emits nothing.
-- Worth retrying: no. Before a removal or rating rests on "nobody holds the role", call `hasRole` for the deployer,
-  the owner and the admins the code names, at the card's block.
-- Evidence: #6276 (parithosh, 2026-12-29 02:09), #6283.
+- Tried: saying "nobody holds the role" from an access contract's `RoleGranted` logs.
+- Scope: the trustee role of two MoonPass vaults, `moonpassvault-48c50973` and `moonpassvault-ab36be59`.
+- Yield: both readings were wrong. One card was about to leave `fixed/`, and the other to be removed. A live key holds
+  the role on both, and a live 2-of-3 Safe can replace it.
+- Retry of: the 2026-12-09 entry on holders of roles no getter lists (#723).
+- Killed by: the vaults' role lists inherit roles from a parent contract, so the grants are in the parent's logs. A
+  role set at initialization can also leave no log.
+- Worth retrying: yes, in this order.
+  - Read the source of `hasRole` first: a parent, an initializer or a special case shows there.
+  - Ask `hasRole` for the deployer, the owner and every signer seen, not only for the accounts in the logs.
+  - Read the role logs of the parent too.
+  - Then run the replacing call from each holder, on the contract and on its parent. The two can answer differently:
+    one of these role lists refuses the Safe that its parent accepts.
+- Evidence: #6181, #6276, #6283.
 
 ## 2026-12-28: the first list asked again of code from block 26,726,393 to 26,731,353 (#6226)
 
