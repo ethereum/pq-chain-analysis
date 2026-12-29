@@ -2,7 +2,7 @@
 id: contract-ae580d5f-fixed-signer
 format: 2
 title: Signed floor-price reads stop if the fixed oracle key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, readers of the oracle lose the floor price and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds on the node; the unmatched header lines are the card's open questions, which keep it a candidate. The bytecode checks show the signed price is verified against one oracle key constant in the code, with no setter or ERC-1271 path; that key holds an EIP-7702 delegation, which still recovers, so nothing breaks until its account takes real code: a migration notice (INFORMATIONAL, PQ-17)."
   claims: "6c35b3ef2e2b77eeab62b575770687dc925b9ae5bbc59f9aae3ab1374570d6b1"
+- who: "skylenet:T-01a2c06e-142a-77b0-b217-b1805477a5da, GLM"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bytecode checks re-ran clean: the price read compares one all-gas recovery against the code-fixed key, nothing replaces it, and a zeroed recovery reverts, so readers lose it if the key takes code."
+  claims: "20dab620583462145c3803cc4d19c0c58da1293e41ec7a6563730eef2599cb2e"
 related: []
 ---
 
