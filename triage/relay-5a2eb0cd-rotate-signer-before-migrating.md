@@ -1,11 +1,10 @@
 ---
 id: relay-5a2eb0cd-rotate-signer-before-migrating
 format: 2
-title: Relay voters must rotate signing keys before moving them to real code
+title: "Transfers checked by this relay are stuck if too many voters take real code"
 status: candidate
-severity: INFORMATIONAL
-justification: Nothing breaks unless voters move their signing keys to real code; each new voter list can carry
-  new keys.
+severity: HIGH
+justification: "Two tokens rely on it alone for Flare; users' transfers are stuck unless each token's live owner switches verifier."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -27,7 +26,7 @@ value:
   basis: held
 activity:
   txs_90d: 19
-impact: liveness
+impact: funds-locked
 unfixed: third-party
 action: Have each voter register a new signing-policy address before its signing key moves to real code, so the
   next voter list carries it.
@@ -243,37 +242,88 @@ checks:
   says: a voter registers a new signing-policy address on the source network by proposing and confirming it
   for:
   - action
+- id: search
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/6c10cab2ea7b26dbf1ed227b0ca2cdb783940790/triage-questions/README.md
+  says: "who reads the results stored here, and which tokens rely on them"
+  for: [what, justification, notes]
+- id: dvn-relay
+  call: "0x6c15c9444facbec835a55131bc68373d88a37e61"
+  fn: "relay()(address)"
+  is: "0x5a2eb0cdb4aa8253924a488a77edfd24bb64407f"
+  says: "Flare's LayerZero verifier checks messages against this relay"
+  for: [what, justification, notes]
+- id: dvn-verify
+  source: "0x3d2a0267e6627b176840a77c5f6ec491d143ece7"
+  file: "FdcVerifierDVN.sol"
+  lines: [138, 146]
+  has: "relay.verify("
+  says: "it attests a message only when the relay's stored result proves it"
+  for: [what, justification, notes]
+- id: app-a
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  fn: "getUlnConfig(address,uint32)((uint64,uint8,uint8,uint8,address[],address[]))"
+  args: ["0x1b5a184869ad208e736bfecf53560e9940c3e67f", 30295]
+  is: [2, 1, 0, 0, ["0x6c15c9444facbec835a55131bc68373d88a37e61"], []]
+  says: "token 0x1b5a1848 takes messages from Flare with this verifier's word alone"
+  for: [what, justification, notes]
+- id: app-a-switch
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  data: "0x6dbd9f900000000000000000000000001b5a184869ad208e736bfecf53560e9940c3e67f000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076570000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x99e0770aa23caa9071b6112208297e7a8d8f8a4a"
+  is: "0x"
+  says: "that token's owner can name another verifier in one call"
+  for: [justification, notes]
+- id: app-a-refused
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  data: "0x6dbd9f900000000000000000000000001b5a184869ad208e736bfecf53560e9940c3e67f000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076570000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "another account cannot"
+  for: [notes]
+- id: app-a-owner
+  code: "0x99e0770aa23caa9071b6112208297e7a8d8f8a4a"
+  is: empty
+  says: "that owner is a plain account"
+  for: [justification, notes]
+- id: app-b
+  call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
+  fn: "getUlnConfig(address,uint32)((uint64,uint8,uint8,uint8,address[],address[]))"
+  args: ["0x61a2b38ddaf220b9611fddcaaa56f0c23a587c12", 30295]
+  is: [2, 1, 0, 0, ["0x6c15c9444facbec835a55131bc68373d88a37e61"], []]
+  says: "token 0x61a2b38d takes messages from Flare with this verifier's word alone"
+  for: [what, justification, notes]
+- id: app-b-switch
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  data: "0x6dbd9f9000000000000000000000000061a2b38ddaf220b9611fddcaaa56f0c23a587c12000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076570000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xb4963a69d061c43fd8b8cbbc848bcabb591edfa6"
+  is: "0x"
+  says: "that token's owner can name another verifier in one call"
+  for: [justification, notes]
+- id: app-b-refused
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  data: "0x6dbd9f9000000000000000000000000061a2b38ddaf220b9611fddcaaa56f0c23a587c12000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076570000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a0000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "another account cannot"
+  for: [notes]
+- id: app-b-owner
+  code: "0xb4963a69d061c43fd8b8cbbc848bcabb591edfa6"
+  is: empty
+  says: "that owner is a plain account"
+  for: [justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
   date: 2026-11-19
   by: ai-assisted
   verdict: reported
-reviews:
-- who: r-5a2eb0cd, the row's refuter
-  date: 2026-12-11
-  by: ai-assisted
-  verdict: confirmed
-  note: agree, no objection
-- who: reader-77, the reader who settled the row
-  date: 2026-12-11
-  by: ai-assisted
-  verdict: confirmed
-  rating: INFORMATIONAL
-  note: 're-rated: LOW to INFORMATIONAL: Flare relay stores results only with ECDSA voter signatures above the weight
-    threshold; live; voters must register new signing addresses before migrating; refuter agrees'
-- who: "reader-77"
-  date: 2026-12-11
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Relay voters must rotate signing keys before moving them to real code: all 19 checks hold on the node; the signer comparison and its remaining path are read from the cited code; no other card covers t"
-  claims: "dcf1859e78404c36c096ae5701b7e48541d2d44469d7490ed4b7b7ab15813fee"
+reviews: []
 related: []
 ---
 
 ## What happens
 
-This relay stores voting results and each next voter list only when voters above the list's weight threshold sign them with ECDSA. A voter whose account takes real code no longer recovers, and including its signature reverts the call; an EIP-7702 delegation keeps working.
+This relay stores Flare's voting results only when enough of its voters sign with ECDSA. Two tokens take transfers from Flare only when a verifier finds them in those results. If too many voters take real code, nothing new is stored, those transfers are stuck, and users can't make a voter vouch.
 
 ## Evidence
 
@@ -289,19 +339,16 @@ relay() checks that the given voter list hashes to the stored hash for its epoch
 
 ### Checks
 
+- Rating: rated by its readers, HIGH: users' transfers are stuck unless a live owner, whom users can't make act, switches. The two tokens are `MyOFT` and Flare's own test token (check `search`). The relay's owner, a Safe, can also upgrade it.
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 or code-size path for voters with code: the signature loop (lines 1517-1565) has none, and no other function stores roots or voter lists in relay mode.
 - Ruled out: a gas issue: the precompile is called with all gas (not(0), line 1521), and the replay of the voter-list relay succeeds under EIP-8151 with no key migrated.
 - Ruled out: a closed path: noSigningPolicyRelay is false, signingPolicySetter is zero, and epoch 451 was relayed at block 26,425,517; the timestamp of block 26,438,999 falls in voting round 1,517,105, inside epoch 451 (rounds from 1,515,360, 3,360 per epoch).
 - Ruled out: a signature others already acted on: the relayer gathers the voters' signatures and submits them together; a voter that migrates is left out of the next submission, and nobody holds funds against its earlier signature.
-- Ruled out: the other address in this code family is a separate row and is not judged here.
-
-### Questions
-
-- Which contracts read the results stored here, and what do they lose if too many voters migrate before the next list? Then only the owner Safe's timelocked upgrade can change the list.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: re-read for #6132: the next voter list needs the current voters' signatures; outside them only the owner Safe's timelocked upgrade changes it. Moved from `fixed/` to `triage/`.
+- 2026-12-29: INFORMATIONAL to HIGH, liveness to funds-locked: the question is answered. One verifier reads the results, and two tokens require it alone, so their users lose when the voters can't be counted; the tokens' owners can switch (the census on #6011 and #6070: rated by its readers). The old confirmations are removed (#6034).
