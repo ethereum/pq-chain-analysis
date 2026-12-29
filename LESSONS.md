@@ -14,7 +14,7 @@ and disclosure").
   their implementation: VeloxSwap's signed path is open, an escrow's direct path works, a game is wired, and two
   contracts with a fixed key can be upgraded. Of the 13 that moved, five no longer check a signature.
 - Retry of: the 2026-12-14 entry on filing a card on an implementation, not the address in use.
-- Killed by: "-".
+- Killed by: -
 - Worth retrying: yes, reading each proxy's own state.
   - Copy only the source lines from the implementation's card. Read the signer, the admin, the pause and the exits at
     the proxy, and read the implementation slot first: a proxy may run other code than the card's.
