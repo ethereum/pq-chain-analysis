@@ -3,9 +3,8 @@ id: contract-d871c03d-wallet-owner-keys
 format: 2
 title: 'Wallet with eight fixed ECDSA signers: forging four of their keys moves its ETH'
 status: candidate
-severity: MEDIUM
-justification: Forging four of eight fixed signer keys moves the funds; only the signers moving the funds to a new
-  wallet fixes it.
+severity: CRITICAL
+justification: Four of eight forged signer keys take everything; nothing changes the signers, and the money isn't shown as theirs.
 category: quantum-exposure
 pattern: PQ-12
 study: eip-8151-impact
@@ -315,7 +314,12 @@ Unverified, read from the disassembly. Eight selectors: blockNonce, isNonceUsed,
 - Ruled out: copies: one more address runs this code; this card is this address alone.
 - Ruled out: whose money: not shown; the November 2026 deposits came from multisig 0x3262f13a39efaca789ae58390441c9ed76bc658a, not identified.
 
+### Questions
+
+- Whose money is it: the owners' own, or others' deposits? No read shows it. The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.

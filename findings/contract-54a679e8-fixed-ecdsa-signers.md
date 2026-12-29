@@ -3,9 +3,8 @@ id: contract-54a679e8-fixed-ecdsa-signers
 format: 2
 title: Multisig moves its funds on three of five ECDSA signer keys that cannot change
 status: candidate
-severity: MEDIUM
-justification: Its signers cannot be replaced, so the only fix is moving the funds to a new wallet with post-quantum
-  signers.
+severity: CRITICAL
+justification: Three of five forged signer keys take everything; nothing changes the signers, and the money isn't shown as theirs.
 category: quantum-exposure
 pattern: PQ-12
 study: top-callers-classification
@@ -292,7 +291,12 @@ The address is an EIP-1167 clone of 0x0d424072 (unverified; read from the disass
 - Ruled out: EIP-8151 gas: the recovery forwards all gas, so no fixed-gas break here; the second study's rating is not carried over.
 - Ruled out: Signers: the five addresses of setup transaction 0x99b24ba954… (block 19,146,263), found by Claude in that block and each confirmed by isSigner at the block; all distinct, none has code.
 
+### Questions
+
+- Whose money is it: the owners' own, or others' deposits? No read shows it. The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
+
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.

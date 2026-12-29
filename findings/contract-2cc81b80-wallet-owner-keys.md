@@ -3,9 +3,8 @@ id: contract-2cc81b80-wallet-owner-keys
 format: 2
 title: 'Wallet with five fixed ECDSA signers: forging three of their keys moves its ETH'
 status: candidate
-severity: MEDIUM
-justification: Forging three of five fixed signer keys moves the funds; only the signers moving the funds to a new
-  wallet fixes it.
+severity: CRITICAL
+justification: Three of five forged signer keys take everything; nothing changes the signers, and the money isn't shown as theirs.
 category: quantum-exposure
 pattern: PQ-12
 study: eip-8151-impact
@@ -464,7 +463,12 @@ Unverified, read from the disassembly (offsets are program counters). The two se
 - Ruled out: the EIP-8151 effect: the migration notice on this address (wallets-fixed-signers) carries it; this card is the quantum exposure alone.
 - Ruled out: copies: 30 more addresses run this code; this card is this address alone.
 
+### Questions
+
+- Whose money is it: the owners' own, or others' deposits? No read shows it. The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.

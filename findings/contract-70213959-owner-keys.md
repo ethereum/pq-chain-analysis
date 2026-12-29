@@ -3,8 +3,8 @@ id: contract-70213959-owner-keys
 format: 2
 title: Custody wallet with five fixed ECDSA signers can be drained by forged keys
 status: candidate
-severity: MEDIUM
-justification: Forging three of five fixed signer keys takes everything; the fix needs the signers to move the funds.
+severity: CRITICAL
+justification: Three of five forged signer keys take everything; nothing changes the signers, and the money isn't shown as theirs.
 category: quantum-exposure
 pattern: PQ-12
 study: top-callers-classification
@@ -294,7 +294,12 @@ The address is an EIP-1167 clone of unverified 0x0d424072 (no DELEGATECALL, no u
 - Ruled out: value-whose: 45,899.2 ETH is this address's own balance (Multicall3 read), not a family total; whose money it is cannot be shown, so whose is left empty.
 - Ruled out: Separate from this card: under EIP-8151 a signer whose account takes real code stops counting (replay eip8151_signer_code of tx 0x14a78281 on sibling clone 0x59708733 reverts); that is a migration notice for another row, not cited here.
 
+### Questions
+
+- Whose money is it? The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
+
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.

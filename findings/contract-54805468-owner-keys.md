@@ -3,9 +3,8 @@ id: contract-54805468-owner-keys
 format: 2
 title: Quantum-forged owner keys could move this multisig's funds
 status: candidate
-severity: MEDIUM
-justification: Forged owner keys could take all funds; the code is fixed, so the fix is the active owners moving
-  the funds out.
+severity: CRITICAL
+justification: Forged owner keys take everything; the code is fixed and checks only ECDSA, and the money isn't shown as the owners'.
 category: quantum-exposure
 pattern: PQ-12
 study: top-callers-classification
@@ -346,7 +345,7 @@ This multisig sends tokens and ETH, makes calls and replaces owners when 9 of it
 
 ### Mechanism
 
-The 394-byte wallet keeps factory 0x657975f6 as a constant, staticcalls its getWalletImpl() on every call with data and delegatecalls the answer, 0x8ff1ae80. The factory's runtime has no SLOAD or SSTORE and returns that address as a PUSH32 constant, so the implementation cannot change; the implementation has no DELEGATECALL, CALLCODE or SELFDESTRUCT. Its signed functions (transfer, batchTransfer, execute, addOwner, removeOwner, replaceOwner, changeOwnerRequirement, changeSecurityParams) all jump to one check (0x1230): array lengths equal, count at most the owner count and at least getRequired(); for each (v, r, s) v must be 0 or 1, s at most half the order, then ecrecover at address 1 with all gas; then every recovered address must be in the owner mapping (slot 1) and distinct. No function reads msg.sender. getRequired() is the stored 9 unless the security switch is on and the wallet has been idle past getDeactivatedInterval (180 days): then it falls by one per 3 days, down to 1. At the block the switch is on, the last signed operation was about 40 hours earlier, and 9 of 15 are required. All 15 owners have no code. A CRQC holder who derives 9 owner keys from their on-chain signatures can sign a transfer or execute and take the balance; adding owners does not help, every signature is ECDSA. MEDIUM (quantum-exposure, step 3): nobody can change the verification; the fix is the owners moving the funds, which they do routinely.
+The 394-byte wallet keeps factory 0x657975f6 as a constant, staticcalls its getWalletImpl() on every call with data and delegatecalls the answer, 0x8ff1ae80. The factory's runtime has no SLOAD or SSTORE and returns that address as a PUSH32 constant, so the implementation cannot change; the implementation has no DELEGATECALL, CALLCODE or SELFDESTRUCT. Its signed functions (transfer, batchTransfer, execute, addOwner, removeOwner, replaceOwner, changeOwnerRequirement, changeSecurityParams) all jump to one check (0x1230): array lengths equal, count at most the owner count and at least getRequired(); for each (v, r, s) v must be 0 or 1, s at most half the order, then ecrecover at address 1 with all gas; then every recovered address must be in the owner mapping (slot 1) and distinct. No function reads msg.sender. getRequired() is the stored 9 unless the security switch is on and the wallet has been idle past getDeactivatedInterval (180 days): then it falls by one per 3 days, down to 1. At the block the switch is on, the last signed operation was about 40 hours earlier, and 9 of 15 are required. All 15 owners have no code. A CRQC holder who derives 9 owner keys from their on-chain signatures can sign a transfer or execute and take the balance; adding owners does not help, every signature is ECDSA. An added or replacing owner is checked by the same ecrecover, and no run shows the one-time-signer route.
 
 ### Checks
 
@@ -360,7 +359,12 @@ The 394-byte wallet keeps factory 0x657975f6 as a constant, staticcalls its getW
 - Ruled out: Gas: old file also tagged a sender-gas-limit notice; no replay in this dossier and the recovery forwards all gas, so no fixed gas amount here.
 - Ruled out: Whose money: operator not identified; whether the USDT is its own or customers' is not shown, so whose is left empty.
 
+### Questions
+
+- Whose money is it? The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
+
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.

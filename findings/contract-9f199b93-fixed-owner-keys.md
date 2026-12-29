@@ -3,9 +3,8 @@ id: contract-9f199b93-fixed-owner-keys
 format: 2
 title: Multisig wallet whose five fixed ECDSA signer keys control its funds
 status: candidate
-severity: MEDIUM
-justification: Forging three of five fixed signer keys moves the funds; only the signers moving them to a new wallet
-  fixes it.
+severity: CRITICAL
+justification: Three of five forged signer keys take everything; nothing changes the signers, and the money isn't shown as theirs.
 category: quantum-exposure
 pattern: PQ-12
 study: top-callers-classification
@@ -287,7 +286,12 @@ The address is an EIP-1167 clone of 0x0d424072 (unverified, 7,934 bytes, no DELE
 - Ruled out: safe mode: safeMode() is false at the block.
 - Ruled out: Signers: the five addresses of setup transaction 0x8f4fcb4631… (block 19,146,367), found by Claude in that block and each confirmed by isSigner at the block; all distinct, none has code.
 
+### Questions
+
+- Whose money is it: the owners' own, or others' deposits? No read shows it. The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
+
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.
