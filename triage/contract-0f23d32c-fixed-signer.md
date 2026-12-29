@@ -131,6 +131,31 @@ checks:
   for:
   - what
   - justification
+- id: vault-not-a-proxy
+  storage: "0xf993dba1d451716e5620a445c766d515eeecac3a"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  at: 26700000
+  says: "the vault that relies on the module is not an EIP-1967 proxy"
+  for: [what, justification, notes]
+- id: vault-no-upgrade
+  selector: "0xf993dba1d451716e5620a445c766d515eeecac3a"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the vault has no upgrade function"
+  for: [what, justification, notes]
+- id: vault-no-owner
+  selector: "0xf993dba1d451716e5620a445c766d515eeecac3a"
+  fn: "owner()"
+  absent: true
+  says: "nor an owner function"
+  for: [what, justification, notes]
+- id: vault-no-delegatecall
+  bytecode: "0xf993dba1d451716e5620a445c766d515eeecac3a"
+  has: "5af4"
+  absent: true
+  says: "the vault never hands a call over to other code, so nobody can change what it does"
+  for: [what, justification, notes]
 sources:
 - who: "skylenet:T-01a26094-2b55-72d6-9ba9-a70cb9b2cd6b"
   date: 2026-12-10
@@ -162,7 +187,7 @@ threshold from the clone's own code, so they cannot change, and it has no owner.
 threshold signatures with ECDSA.recover and requires them in validator order; there is no ERC-1271 path. Under
 EIP-8151 a validator with real code is not recovered, so once fewer than the threshold remain, nothing verifies. Amended text: any account can deliver a message through the Mailbox (Mailbox.sol line 13115), and a relayer does. The recipient loses the message, not the validator, and neither can run the validator's own code to vouch; no function replaces a validator: unfixed third-party (patterns.md PQ-17).
 
-Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 contract reaches this module, by design a token route: the vault 0xf993dba1 (unverified, read from its bytecode). Users deposit listed tokens for chain 766 and take them back on a message from there. The module stands in storage slot 2; the one function that writes it, 0x3bf23140, recovers signatures over the change and compares them with the present module's validators, else 'rotation not authorized'. The governance account 0x185490a4 can list tokens and set limits, but no function of the vault lets it name a module or move tokens. No deposit was on record at the block; that doesn't set the rating. Nobody can switch its one reader once the validator is gone: CRITICAL (the census on #6070 and #6118).
+Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every address that had used one of Ethereum's Hyperlane Mailboxes, and every contract with a Mailbox's address in its code or storage, or a proxy of one. 1 contract reaches this module, by design a token route: the vault 0xf993dba1 (unverified, read from its bytecode). Users deposit listed tokens for chain 766 and take them back on a message from there. The module stands in storage slot 2; the one function that writes it, 0x3bf23140, recovers signatures over the change and compares them with the present module's validators, else 'rotation not authorized'. The governance account 0x185490a4 can list tokens and set limits, but no function of the vault lets it name a module or move tokens. No deposit was on record at the block. Nobody can switch its one reader once the validator is gone: CRITICAL (the census on #6070 and #6118).
 
 ### Checks
 
@@ -181,3 +206,4 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-10: judged from the verified implementation, as the registry's card for the Base ISM 0x5bdfda33 (task #561).
 - 2026-12-24: moved back from fixed/ with unfixed third-party: the recipient of a message cannot make a validator vouch, and no direct call replaces one (#4920).
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to CRITICAL by who can switch the contracts that rely on it (the census on #6118), and moved to triage/ as a candidate, without its old reviews.
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

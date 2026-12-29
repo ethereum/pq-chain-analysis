@@ -224,6 +224,25 @@ checks:
   for:
   - what
   - notes
+- id: no-owner
+  selector: "0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
+- id: held-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xa3d4d7df3988d48c48728787cb5910a8a4cc4d26"]
+  is: "34"
+  says: "the contract holds 34 wei at the block"
+  for: [notes]
 ---
 
 ## What happens
@@ -261,3 +280,4 @@ CRITICAL: users' margin locks with no update path (AGENTS.md, the protocol-chang
 - 2026-12-21: scaffolded by tools/new_finding.py at block 26438999.
 - 2026-12-21: action named in no-upgrade and no-upgrade2: with no upgrade path, replacing the chain is the only way to change the stored address.
 - 2026-12-28: re-read for #6132: no function changes the signer of a listed option chain, and nothing upgrades the code. Moved from `fixed/` to `triage/`, INFORMATIONAL to CRITICAL: traders' margin locks with no update path (the protocol-change table).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
