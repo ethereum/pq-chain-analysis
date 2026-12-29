@@ -128,7 +128,7 @@ checks:
   args:
   - '0xec67486d91c81540aceeba95aeb197c044601d72'
   is: '1587869720'
-  says: 'the contract holds this USDC balance'
+  says: 'the contract holds 1,587.87 USDC'
   for:
   - notes
   - whose
@@ -138,7 +138,7 @@ checks:
   args:
   - '0xec67486d91c81540aceeba95aeb197c044601d72'
   is: '13282795000'
-  says: 'the contract holds this USDT balance'
+  says: 'the contract holds 13,282.80 USDT'
   for:
   - notes
   - whose
@@ -190,3 +190,4 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed; quorum wording corrected, and impact liveness, since the treasury role withdraws without a message.
 - 2026-12-28: INFORMATIONAL to CRITICAL: depositors wait on the guardians' signatures, and the treasury's sweep pays the team (the census's rule on #6055, #6070).
+- 2026-12-29: the amounts it holds are written out (#6034).
