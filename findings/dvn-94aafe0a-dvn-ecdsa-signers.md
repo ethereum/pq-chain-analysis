@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0x94aafe0a92a8300f0a2100a7f3de47d6845747a9'
   name: DVN
-  project: layerzero
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x94aafe0a92a8300f0a2100a7f3de47d6845747a9#code
   copies: 34
@@ -146,6 +146,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signers are recovered with ECDSA, and new signers are ECDSA keys too. The settings read at block 26,700,000 show who must switch: their three owners would each have to switch verifiers."
   claims: "234dec7bc8a7537209f4b3d5eabf783141f967d37ce3a504eec0ecf4e35c635f"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: only the team and History differ from main: the team is emptied, since LayerZero wrote the code and no source names who runs it; every check passes at the block"
+  claims: "f79253ec54a0933b2044148fa9931b77796f41e93d5cb998e500a402ac848922"
 related: []
 ---
 
@@ -178,3 +184,4 @@ MultiSig.verifySignatures (lines 81-99) requires quorum*65 bytes of signatures, 
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. Rating unchanged.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.
