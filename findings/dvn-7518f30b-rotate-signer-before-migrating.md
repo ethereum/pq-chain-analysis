@@ -214,6 +214,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-run at the block: quorum 1/1 ECDSA signer, UP requires it, 2-of-4 delegate can switch, no ERC-1271 or upgrade path."
   claims: "8f738059c13aebe2a1716039e5193509c9aea7b4d33ea321583f8857ed231541"
+- who: "skylenet:T-01a2c0a8-65f7-7314-8d57-15d26b84741b, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Superform is named by its own repo at a full commit (DVN_SUPERFORM is this verifier); History line added and only project, its check and History differ from main."
+  claims: "3ae5dd5232d6a7c6c5083389ca7951874271eceb59f842b8089d8a42394f7cba"
 related: []
 ---
 

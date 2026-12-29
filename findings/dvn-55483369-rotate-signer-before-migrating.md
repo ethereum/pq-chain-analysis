@@ -234,6 +234,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-run at the block: quorum 2/2 ECDSA signers, MockCOOK requires it, plain-key delegate can switch, no ERC-1271 or upgrade path."
   claims: "319b7d4d918428655ef0cf88db5a418faa6114ab79ed44ba9ff267af675a9f96"
+- who: "skylenet:T-01a2c0a8-65f7-7314-8d57-15d26b84741b, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mantle is named by its own repo at a full commit (the second dvns_addr is this verifier); History line added and only project, its check and History differ from main."
+  claims: "f4ba914f5881272e86a252a4b4ab353814f768f67d5680c1e0e028cd95cfda40"
 related: []
 ---
 

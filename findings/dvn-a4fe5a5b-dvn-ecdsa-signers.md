@@ -330,6 +330,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three checks show eleven distinct delegates able to change the verifier settings of eleven applications that require this verifier, each accepting a simulated message that mints or pays out tokens."
   claims: "513627718d4d1f426389c620285de7687b19ae1c3f355c3b985cc4c13701e565"
+- who: "skylenet:T-01a2c0a8-65f7-7314-8d57-15d26b84741b, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team is empty and History says who runs it is not named; only contract.project and History differ from main, and every check passed."
+  claims: "4ef79058abee7489d5e702f64294769fc661d76a271b21ade715befc5d220db1"
 related: []
 ---
 
