@@ -314,3 +314,4 @@ Path: vault -> cross-chain manager 0xa0a07a78 -> LayerZero relay 0x461c12fb. Lay
 - 2026-12-25: confirmed for #5382 at LOW by a reader other than its finder: one owner's setting switches the verifiers; each release and switch re-run at the block.
 - 2026-12-26: LOW to MEDIUM (the owner, 2026-12-26): no post-quantum verifier exists to switch to.
 - 2026-12-27: #5798: fixer checks added.
+- 2026-12-29: read again for #209: vault (0xde5ce5dd) and manager (0x9452d87e) run new code since block 26,735,064. Run again at block 26,738,500 with the next nonce, 4,424: one delivered message still takes the whole balance, 1,990,470.53 USDC or 1,417,253.92 USDT, and one unit more is refused. The card stays as read at its block.
