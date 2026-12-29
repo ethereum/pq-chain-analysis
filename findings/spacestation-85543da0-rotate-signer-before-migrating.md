@@ -263,7 +263,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=mixed fits: balance before/after each claim shows 0.015, 0.015, 0.01 and 0.01 ETH, and the claim events name the manager for the first three (0.04, 80%) and another account for the last (20%)."
+  claims: "728e641b2743d8b3112419f90ae3cc7f023f82318b5359e18d5d641f0d20d1d3"
 related: []
 ---
 
