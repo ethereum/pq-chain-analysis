@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x58d069c3356e73798aa7501bff5e06922a6d178a#code
   proxy_of:
-  copies: 47
-  family: '0x7337c8ab9ceba66753166050f58bab81f999ceb657295b227f8f54d6103555c7'
+  copies: 1
+  family:
   upgradeable:
   admin:
 value:
@@ -222,10 +222,11 @@ The delegate (9,806 bytes, no verified source) has eleven entry points. The sign
 - At block 26,733,000 on this account: the callback from that strategy and the hook from another address revert InvalidIntent, and the ERC-1271 answer gives 0xffffffff; the strategy and caller slots are zero.
 - 0x58b8cf38 returns the callback hash and 0xf334a354 the digest the account signs; their traces and that of 0xdd2894e6 hold no write and no call other than static calls.
 - Read from a disassembly of the delegate's runtime code; the byte windows in the checks are the comparisons, the revert and the recovery call.
-- copies (47) are the accounts whose code at the block is 0xef0100 plus this delegate, each read on the node; one more account delegated earlier and no longer does. The family is the hash of that designator.
+- copies stays 1 until a list of the accounts on this delegate is published.
 - Not run: the account with real code (no such replay is recorded).
 
 ### History
 
 - 2026-12-29: read for #6284 (a lead of #6226); scaffolded at block 26733000.
 - 2026-12-29: the other entry points and the ERC-1271 answer read to their last state change; impact set.
+- 2026-12-29: copies 47 -> 1 and family emptied until a list of the accounts is published (#6454).
