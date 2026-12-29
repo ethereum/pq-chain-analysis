@@ -4,7 +4,7 @@ format: 2
 title: "Two forged chairmen keys take this contract's USDC"
 status: candidate
 severity: MEDIUM
-justification: "Two forged keys name a new signer, who signs the USDC away; new chairmen use ECDSA too, so the money must move."
+justification: "Two forged keys name a new signer, who signs the USDC away; the chairmen can hand over to a contract instead."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Have the operators move the money to a contract that checks post-quantum signatures."
+action: "List a post-quantum contract to move the tokens, then replace chairmen and signers with addresses nobody has a key for."
 evidence_level: executed
 checks:
 - id: twosig
@@ -150,6 +150,10 @@ checks:
   reverts: true
   says: "without the test key on the list, the same call is refused"
   for: [notes]
+- id: route
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/675b0a2fb629fb79e29e095c9d053555f6997efd/owner-lists/README.md"
+  says: "a run: a listed contract paid out all USDC after the chairmen replaced themselves; their signatures did nothing"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -175,7 +179,7 @@ This contract holds an operator's tokens. Two of its three chairmen change any o
 
 Unverified code, read from the disassembly and solved against a real settings change. A list change signs the byte 0x19, an action number, the chain, the contract and a hash of a counter with the new accounts. The attacker needs two such changes: one adds its key to the signers that isValidSignature accepts, one adds USDC to the callers that may ask. USDC's own transfer by signature asks a contract holder's isValidSignature, and pays when it says yes. Any account can submit it.
 
-Nothing changes how the chairmen sign. Accounts on another list move the money by direct calls, so the operators can bring it to a new contract: MEDIUM.
+Nothing changes how the chairmen sign. Accounts on another list move the money by direct calls, and that list takes the address of a contract that isn't deployed yet. So the chairmen can list a contract with a post-quantum check, approve its receiver, clear the signers and replace themselves with addresses nobody has a key for (check route). That ends the forgery and keeps the money within reach: MEDIUM.
 
 ### Checks
 
@@ -185,13 +189,13 @@ Nothing changes how the chairmen sign. Accounts on another list move the money b
 - owner() and admin() at block 26,732,540: no answer
 - Sourcify and Etherscan for 0xca0f3f9200e14c07ff848ef42e2a678c2189eb24: not verified
 - value at block 26,732,540: 0.00 ETH + 1 priced token = $5,724
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
 
 ### Questions
 
-Whose money is it? Nothing on chain names its operator or shows other people's deposits. The rating assumes it is the operator's own.
+Whose money is it? Nothing on chain names its operator or shows other people's deposits. The rating doesn't rest on it, because the chairmen can end the forgery.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: MEDIUM kept, on a run of the chairmen handing over, no longer on moving the money (the census on #6482, 2026-12-29 17:20).
