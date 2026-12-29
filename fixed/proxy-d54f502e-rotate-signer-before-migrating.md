@@ -4,8 +4,8 @@ format: 2
 title: 'dYdX StarkEx: user admins must rotate before taking real code'
 status: candidate
 severity: INFORMATIONAL
-justification: Nothing breaks until a user admin moves its account to real code; no live governor was found to add
-  a replacement.
+justification: Nothing breaks until a user admin moves its account to real code; the governance vote that would add
+  a replacement hasn't run in three years.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,7 +22,8 @@ value:
   basis: held
 activity: {}
 impact: liveness
-action: Keep each user admin's account an EOA, or behind an EIP-7702 delegation, instead of moving it to real code.
+action: Keep the user admin's account an EOA, or behind an EIP-7702 delegation, or have dYdX governance vote in a
+  replacement first.
 evidence_level: source
 checks:
 - id: ecdsa
@@ -96,6 +97,119 @@ checks:
   for:
   - evidence-2
   - what
+- id: useradmin-live
+  call: '0x3fed7bf5bf3e738bc30fbe61b048fdcb82368545'
+  fn: isUserAdmin(address)(bool)
+  args:
+  - "0xa061d096f156ceff748a55e28b317bd26cd0a2a5"
+  is: true
+  says: the one user admin at the block
+  for:
+  - what
+  - justification
+  - notes
+- id: useradmin-code
+  code: "0xa061d096f156ceff748a55e28b317bd26cd0a2a5"
+  is: empty
+  says: the user admin's account has no code
+  for:
+  - what
+  - justification
+  - notes
+- id: useradmin-nonce
+  nonce: "0xa061d096f156ceff748a55e28b317bd26cd0a2a5"
+  is: 0
+  says: that account has never sent a transaction
+  for:
+  - notes
+- id: registeruseradmin
+  source: '0x3fed7bf5bf3e738bc30fbe61b048fdcb82368545'
+  file: Users.sol
+  line: 69
+  has: function registerUserAdmin(address newAdmin) external onlyGovernance() {
+  says: adding a user admin needs the main contract's governance, onlyGovernance
+  for:
+  - action
+  - justification
+  - notes
+- id: governor-1
+  call: '0xd54f502e184b6b739d7d27a6410a67dc462d69c8'
+  fn: mainIsGovernor(address)(bool)
+  args:
+  - "0xa306989ba6bcacdeccf3c0614fff2b8c668e3cae"
+  is: true
+  says: dYdX's PriorityExecutor holds the main governance role
+  for:
+  - justification
+  - notes
+- id: governor-2
+  call: '0xd54f502e184b6b739d7d27a6410a67dc462d69c8'
+  fn: mainIsGovernor(address)(bool)
+  args:
+  - "0x0db9b3f7dd83e29c9bece8e5e1089ba4369e694a"
+  is: true
+  says: a contract PriorityExecutor owns also holds it
+  for:
+  - notes
+- id: governor-3
+  call: '0xd54f502e184b6b739d7d27a6410a67dc462d69c8'
+  fn: mainIsGovernor(address)(bool)
+  args:
+  - "0xfcaac0f14dea11ede11afcb875f29130e1ad5ec0"
+  is: true
+  says: and a second one PriorityExecutor owns
+  for:
+  - notes
+- id: helper-1-owner
+  call: "0x0db9b3f7dd83e29c9bece8e5e1089ba4369e694a"
+  fn: owner()(address)
+  is: "0xa306989ba6bcacdeccf3c0614fff2b8c668e3cae"
+  says: PriorityExecutor owns the first helper
+  for:
+  - notes
+- id: helper-2-owner
+  call: "0xfcaac0f14dea11ede11afcb875f29130e1ad5ec0"
+  fn: owner()(address)
+  is: "0xa306989ba6bcacdeccf3c0614fff2b8c668e3cae"
+  says: and the second
+  for:
+  - notes
+- id: executor-admin
+  call: "0xa306989ba6bcacdeccf3c0614fff2b8c668e3cae"
+  fn: getAdmin()(address)
+  is: "0x7e9b1672616ff6d6629ef2879419aae79a9018d2"
+  says: dYdX's DydxGovernor is PriorityExecutor's admin
+  for:
+  - justification
+  - notes
+- id: last-proposal
+  call: "0x7e9b1672616ff6d6629ef2879419aae79a9018d2"
+  fn: getProposalById(uint256)(uint256,address,address,address[],uint256[],string[],bytes[],bool[],uint256,uint256,uint256,uint256,uint256,bool,bool,address,bytes32)
+  args:
+  - 16
+  is:
+  - 16
+  - "0xb933aee47c438f22de0747d57fc239fe37878dd1"
+  - "0x64c7d40c07efabec2aafdc243bf59eaf2195c6dc"
+  - []
+  - []
+  - []
+  - []
+  - []
+  - 18572574
+  - 18598854
+  - 1700485295
+  - 80792592224786444060611490
+  - 2010508392016067109651
+  - true
+  - false
+  - "0xc2f5f3505910da80f0592a3cc023881c50b16505"
+  - "0x7349d9a234c93be79327fb69d23f2daf71abab093ed517dcd1cca55688ab1991"
+  says: DydxGovernor's last proposal, of 17, was executed in November 2023 (tx near block 18,613,180)
+  for:
+  - justification
+  - action
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -122,7 +236,7 @@ related: []
 
 ## What happens
 
-Linking a Stark key to an Ethereum address needs a user admin's ECDSA signature, even while frozen. A user admin with real code can no longer sign; an unregistered key can then never withdraw. Forced trades, needing party B's signature, already revert while frozen; no live governor was found.
+Linking a Stark key to an Ethereum address needs a user admin's ECDSA signature, even while frozen. A user admin with real code can no longer sign; an unregistered key can then never withdraw. Forced trades already revert while frozen. Governance can add a replacement, but hasn't voted since 2023.
 
 ## Evidence
 
@@ -133,17 +247,14 @@ Linking a Stark key to an Ethereum address needs a user admin's ECDSA signature,
 
 ### Mechanism
 
-The proxy delegates to a dispatcher whose subcontract 2 (Users.sol) holds registerUser: it recovers a 65-byte signature over "UserRegistration:", ethKey, starkKey with ecrecover and requires isUserAdmin(signer) (lines 104-105); it has no notFrozen guard. withdraw calls getEthKey(starkKey), which reverts USER_UNREGISTERED if the key was never linked (KeyGetters.sol lines 26-30), so registration is the only route to a first withdrawal. Subcontract 4 (ForcedTrades.sol) checks party B's ECDSA signature against B's registered eth key (lines 192-194), but forcedTradeRequest is notFrozen (line 60) and the exchange is frozen at the block.
+The proxy delegates to a dispatcher whose subcontract 2 (Users.sol) holds registerUser: it recovers a 65-byte signature over "UserRegistration:", ethKey, starkKey with ecrecover and requires isUserAdmin(signer) (lines 104-105); it has no notFrozen guard. withdraw calls getEthKey(starkKey), which reverts USER_UNREGISTERED if the key was never linked (KeyGetters.sol lines 26-30), so registration is the only route to a first withdrawal. Subcontract 4 (ForcedTrades.sol) checks party B's ECDSA signature against B's registered eth key (lines 192-194), but forcedTradeRequest is notFrozen (line 60) and the exchange is frozen at the block. registerUserAdmin (Users.sol, line 69) is onlyGovernance, the main contract's role (mainIsGovernor): three addresses hold it, dYdX's PriorityExecutor and two contracts it owns, all driven by DydxGovernor (PriorityExecutor's admin), where token holders propose and vote directly.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a user admin with code: registerUser has none (lines 83-105).
 - Ruled out: Stark-curve signatures: not affected by the change.
-
-### Questions
-
-- Which addresses are user admins and governors at the block (LogUserAdminAdded/Removed, governance nomination logs), and is any a live key?
+- The replacement path: DydxGovernor's 17 proposals are all settled (2 of 17 not executed: one canceled, one failed); the last executed one ran in block 18,613,180, November 2023, three years before the block.
 
 ### History
 
@@ -151,3 +262,9 @@ The proxy delegates to a dispatcher whose subcontract 2 (Users.sol) holds regist
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-29: re-read for #6132: isUserAdmin/isGovernor are single-address queries, no enumeration; the
   holder question still needs a log scan. Holds.
+- 2026-12-29: parithosh's reading on pr://6273 (`What happens` and the justification said "no live governor was
+  found"; wrong): the log scan the question asked for is done. One user admin, added at deployment, no code, never
+  sent a transaction. Three addresses hold the main contract's governance role (`registerUserAdmin`'s gate): dYdX's
+  PriorityExecutor and two contracts it owns, driven by DydxGovernor; token holders propose and vote there directly.
+  DydxGovernor's last executed proposal (of 17) ran in block 18,613,180, November 2023 — a replacement needs a vote
+  nobody has run since. Question closed.
