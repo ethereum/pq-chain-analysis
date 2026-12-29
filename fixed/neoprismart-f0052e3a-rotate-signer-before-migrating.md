@@ -130,3 +130,4 @@ claimArtNFT (project/contracts/NeoPrismArt.sol, line 130) recovers a signer on l
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: confirmed directly against the node that setClaimSigner reverts for a stranger (a parameterized custom error naming the caller); the setter is genuinely gated, not open as the mechanical pass's bare "refused" result might suggest. Holds.

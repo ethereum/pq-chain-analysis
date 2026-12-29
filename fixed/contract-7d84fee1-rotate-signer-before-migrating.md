@@ -98,3 +98,4 @@ The address is an EIP-1967 proxy of an unverified module implementation 0x4dcf44
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
+- 2026-12-28: re-read for issue #6132: confirmed directly against the node that setPolicy reverts for a stranger (a parameterized custom error naming the caller), so the setter is gated; the decompiled source is too garbled (demonstrably nonsensical conditions throughout) to trust for naming the exact holder, which this card already declines to claim. Holds.

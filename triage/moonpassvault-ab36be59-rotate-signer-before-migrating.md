@@ -259,3 +259,4 @@ withdraw (MoonpassVault, lines 96-113) builds an EIP-712 digest of the request a
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: no new candidate found for AUTH_MASTER_ROLE; the authorizer stays non-enumerable and the owner is already shown not to hold it. The open questions stand.

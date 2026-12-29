@@ -216,3 +216,4 @@ body shows the whole executeTransaction; recover shows the recovery call and ecd
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: addOwner is multisigOnly (msg.sender == address(this)); the mechanical pass's probed caller was a single owner, refused as expected. Holds (the real path is a threshold-signed executeTransaction).
