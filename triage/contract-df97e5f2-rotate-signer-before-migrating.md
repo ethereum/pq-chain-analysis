@@ -19,6 +19,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 129
+  whose: operator
   basis: held
 activity:
   txs_90d: 13
@@ -26,6 +27,36 @@ impact: liveness
 action: Replace a signer's key through the signed signer update before that signer's account moves to real code.
 evidence_level: bytecode
 checks:
+- id: funded-1
+  tx: '0x0ac0f571f88666368be684e9fa225b771659ec96243994ad3caa4a04caaf0094'
+  to: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  ok: true
+  says: "the contract's deployer sends 40 USDC to a deposit address, which passes it on here"
+  for: [whose, notes]
+- id: funded-2
+  tx: '0xd869b25a52d7bf5cb93198f7d4ebb1eca84c31384063ee810e507ef8ba4b1806'
+  to: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  ok: true
+  says: "the contract's deployer sends 40 USDT to a deposit address, which passes it on here"
+  for: [whose, notes]
+- id: funded-3
+  tx: '0xf1c1a8de0156e036cf57c9a799c6245a1d4d8fa49f5cab66aca7d07ff5c08ea3'
+  to: '0xe343167631d89b6ffc58b88d6b7fb0228795491d'
+  ok: true
+  says: "the contract's deployer sends 40 USDG to a deposit address, which passes it on here"
+  for: [whose, notes]
+- id: funded-4
+  tx: '0x79ddf0541f6de38b68cdb615ed05911efbf23aec2b3b2ecd48e865f7cd346bce'
+  to: '0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d'
+  ok: true
+  says: "the contract's deployer sends 40 USD1 to a deposit address, which passes it on here"
+  for: [whose, notes]
+- id: paid-back
+  tx: '0x7f3aa43144cb5ba0efca8c2a41d8b990a3bbcde059facb68f27a7f6d664ebf4b'
+  to: '0xdf97e5f22f7f1f457bc08600ea365b65b6b39bdb'
+  ok: true
+  says: "a signed payout sends the 40 USDC back to the deployer the next day"
+  for: [whose, notes]
 - id: pay-entry
   bytecode: '0xdf97e5f22f7f1f457bc08600ea365b65b6b39bdb'
   has: 6307a1d61d146101d357
@@ -240,10 +271,11 @@ Unverified code, read from the bytecode. The signed payout (selector 0x07a1d61d)
 
 ### Questions
 
-- Whose deposits does the signed payout pay? The decompile shows no sender check on it, and only two of the three signers' signatures change the set. If they are users', their money locks when two signers migrate.
+- Is this service for customers? All the money here at the block is the deployer's own: it sent four deposits of 40, through deposit addresses, and signed payouts returned them to it the next day. The decompile shows no sender check on the payout, and only two of the three signers' signatures change the set, so customers' deposits would lock when two signers migrate.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: re-read for #6132: only signatures of the signers themselves change the set, and the signed payout takes a call from any sender. Moved from `fixed/` to `triage/`.
+- 2026-12-28: `whose` is filled from the transfers (the census on #6181).
