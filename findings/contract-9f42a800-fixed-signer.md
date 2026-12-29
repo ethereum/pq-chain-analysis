@@ -239,7 +239,10 @@ The rating stands: no update path, and funds lock for good. The newer vaults of 
 - Value: the ETH of the 54 vaults that hold any, at $1,581.99. Their other tokens, worth about $34,000, are left out.
 - Ruled out: a setter for the signer set, and an upgrade of the custodian: the dispatcher lists every entry point, and there is no proxy slot.
 - Ruled out: another exit from a vault: `vault-refuses-others`, and the vault's whole dispatcher, read in the bytecode.
-- Who loses: whoever waits for a payout from a vault. The card shows neither a gate that limits the sender to Gemini nor that the money is Gemini's own, so the amended text doesn't cover it: third-party (the census on #6034, 2026-12-29). The deployer names the team, not the owner of the ETH, so `whose` stays empty. If Gemini shows the money is its own, the card becomes covered.
+
+### Questions
+
+- How much of what the vaults hold belongs to customers and how much to Gemini? The deployer and the wallet lists name Gemini, not the owners. `whose` stays empty until the census answers.
 
 ### History
 
@@ -249,4 +252,3 @@ The rating stands: no update path, and funds lock for good. The newer vaults of 
 - 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
 - 2026-12-29: value corrected for #6288: the card showed $0. 455 vaults name this custodian, not one, and they held 2,093.80 ETH. Read again at block 26,734,000 instead of 26,438,999, when one vault alone held 10,547 ETH. A candidate again until `whose` is settled and it is checked anew.
 - 2026-12-29: the team named from the deployer; a check added that no function of a vault changes its custodian.
-- 2026-12-29: the question on whose money it is answered by the census (#6034): `third-party` stands while `whose` is empty.
