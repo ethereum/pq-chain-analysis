@@ -2,7 +2,7 @@
 id: contract-c3e1bbad-signer-key
 format: 2
 title: "One forged minter key can empty a bridge of its USDC"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Pooled funds leave on one ECDSA signature that anyone may submit; the bridge's live admin can upgrade its code."
 category: quantum-exposure
@@ -160,9 +160,14 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass at the block: a test minter's signature releases the whole USDC balance, the real minter is stored, and the live plain-account admin alone can upgrade: MEDIUM by the fix."
+  claims: "96451f59f8da17b7c84b71e4f9b687561e0d5646b17d646be4851a770336c0ef"
 related:
-- contract-c3e1bbad-rotate-signer-before-migrating
 - contract-c3e1bbad-rotate-signer-before-migrating
 ---
 
