@@ -18,8 +18,8 @@ contract:
   code: bytecode
   code_url: https://etherscan.io/address/0x4d8710f70a25f4d605349c2ad64f2561759adffe#code
   proxy_of:
-  copies: 4
-  family: '0x68aef9df654505c8a4a546f076bb079ca22f5518ffcdd040d5f3c9089838331e'
+  copies: 1
+  family:
   upgradeable: 'no'
   admin: "0xc4e5bb484f97a99169732931fcc0b5ab503a798d"
 value:
@@ -299,6 +299,29 @@ checks:
   says: the post-snapshot bytecode sweep found this account comparing an ecrecover result with a stored address
   for:
   - notes
+- id: deposit-callers
+  call: "0x4d8710f70a25f4d605349c2ad64f2561759adffe"
+  data: "0xd954863c1111111111111111111111111111111111111111111111111111111111111111000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000f4240"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48":
+      stateDiff:
+        "0x11b6c2eeb49048ea3cd677b646500a4934ed6cd639a4a8c47372674fed5ab3fb": "0x00000000000000000000000000000000000000000000000000000000000f4240"
+        "0x298131cda5edd87493a918054f52ce4959dfc3847ed0a0cddd07a00bf732dffb": "0x00000000000000000000000000000000000000000000000000000000000f4240"
+  is: "0x"
+  says: a stranger given 1 USDC, who allows the vault to take it, can deposit it
+  for:
+  - what
+  - notes
+- id: deposit-needs-callers
+  call: "0x4d8710f70a25f4d605349c2ad64f2561759adffe"
+  data: "0xd954863c1111111111111111111111111111111111111111111111111111111111111111000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000f4240"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "0xa5fa8d2b0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008408c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002845524332303a207472616e7366657220616d6f756e74206578636565647320616c6c6f77616e636500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  says: "without the caller's own balance and allowance the same deposit fails: the tokens are the caller's"
+  for:
+  - what
+  - notes
 sources:
 - who: skylenet:T-01a25f62-501b-7426-8751-299c03618695 (Claude)
   date: 2026-12-10
@@ -328,14 +351,11 @@ Under EIP-8151 a signer with real code recovers to nothing, so two such signers 
 
 ### Checks
 
-- Header facts: this address alone, at block 26,590,000. Four addresses run this code, which differs only in the factory's address; each in use is its own finding.
+- Whose money it takes: deposit pulls the caller's own tokens and anyone may call it (`deposit-callers`, `deposit-needs-callers`), so by design the vault holds what others paid in.
+- Header facts: this address alone, at block 26,590,000.
 - Rating: no live admin and no upgrade; the signers' own vote is no update path ("Signers who replace their own keys"): CRITICAL. That it holds nothing at the block doesn't lower it.
 - The guardian can pause and set limits, but can't pay out or name a signer.
 - Whose money the vault takes is not established.
-
-### Questions
-
-- Which team runs this vault, and whose deposits does it take?
 
 ### History
 
@@ -346,3 +366,4 @@ Under EIP-8151 a signer with real code recovers to nothing, so two such signers 
 - 2026-12-12: #1996: dropped "listed asset", "bitmap", "both refuse one signature", "neither gates it", "setPaused for the guardian alone" and the factory-orders claim; sweep and move are stated only as the calls the checks run.
 - 2026-12-12: #1996: no check calls re-keying with one signature, so the justification, What happens and Evidence-2 now say only that re-keying accepts two signatures and refuses the guardian with none.
 - 2026-12-29: back from fixed/ (the census on #6053): only its own signers' signatures replace a signer. INFORMATIONAL to CRITICAL; the old confirmations are removed.
+- 2026-12-29: the question on whose deposits it takes is answered from the code; `copies` stays 1 until the list of the family is on main (#6301).
