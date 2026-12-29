@@ -2,7 +2,7 @@
 id: dexvaultv1-ec0377a6-signer-quorum
 format: 2
 title: "Two forged signer keys pay out this exchange vault's deposits"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys withdraw users' deposits up to the limits; the owner Safe can upgrade the vault's code."
 category: quantum-exposure
@@ -220,7 +220,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The owner Safe (3 of 5, owners listed) installs new code (`upgrade`, onlyOwner) and can move the tokens out (`ownerexit` runs); changeSigners alone is no fix. MEDIUM fits; `whose: users` backed."
+  claims: "2361ae20aeb60dbc70d2ad2ce640366a20c95618f3e2b23fc8f92465429b38f9"
 related: [dexvaultv1-ec0377a6-rotate-signer-before-migrating]
 ---
 
