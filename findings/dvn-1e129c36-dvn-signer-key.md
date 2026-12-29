@@ -2,9 +2,9 @@
 id: dvn-1e129c36-dvn-signer-key
 format: 2
 title: "LayerZero verifier one read application requires rests on one forgeable key"
-status: candidate
+status: confirmed
 severity: LOW
-justification: "Its one user, a read counter, takes forged results but holds and moves no value; its owner can switch by one setting."
+justification: "Its one user, a read counter, takes forged results but can't move value on them; its owner can switch by one setting."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -280,12 +280,26 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000348ed900000000000000000000000000000000000000000000000000000000003491e200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
   says: "a forged read of 777 moves the count from 3,444,441 to 3,445,218; no ETH moves and nothing is called back"
   for: [what, justification, notes]
+- id: receive-walk
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a3c1e7e641e64f9b94c05e1a69437f195acc76b5/read-counter/README.md"
+  says: "every branch of the app's lzReceive: it makes no call to any contract and writes only the count"
+  for: [what, justification, notes]
+- id: settings-record
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/86425fd0e8d588163f8098e1f5a00e6660d94ea8/lz-verifier-settings/README.md"
+  says: "all settings events of five LayerZero libraries: three applications ever named this verifier, and only the read counter still does"
+  for: [what, evidence-2, evidence-3, justification, notes]
 sources:
 - who: "skylenet:T-01a2b4e3-aa85-7355-94c4-5bc806382ab1"
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks back every claim: quorum/signer reads, forge pair, read-setting, switch-runs; reach.py rerun on the 10,975-byte code: lzReceive reaches no call, only SSTOREs to slot 2"
+  claims: "13de2410941e6e05afe93f5cb07ee10d97ed25dc89fcc144164a6de73aaccc22"
 related: []
 ---
 
@@ -309,7 +323,7 @@ An administrator submits approvals through execute, which checks the signature o
 
 0x04e051ff made it its only read verifier in ReadLib1002 at block 21,181,120 (one approval at 21,181,136); at the block that still stands.
 
-Rated by 0x04e051ff, its one route in use (mixed-module rule). A forged read only sets its counter: delivered as the endpoint, it moves no value and calls nothing back (forged-read). So the check guards a feature through which nothing can be taken: LOW. Its owner 0xc13b65f7, a codeless account with 1,305 transactions and its delegate, can switch it by one setConfig.
+Rated by 0x04e051ff, its one route in use (mixed-module rule). A forged read only sets its counter: no branch of its lzReceive calls any contract or writes another slot (receive-walk; forged-read runs one). So the check guards a feature through which nothing can be taken: LOW. Its owner 0xc13b65f7, a codeless account with 1,305 transactions and its delegate, can switch it by one setConfig.
 
 ### Checks
 
@@ -318,7 +332,7 @@ Rated by 0x04e051ff, its one route in use (mixed-module rule). A forged read onl
 - value at block 26,700,000: 0.00 ETH + 0 priced tokens = $0
 - Header facts: this address alone; one of 68 that run code 0xd0ea859f, that of 0x3b0531eb, whose source the checks cite.
 - Signers and quorum: constructor arguments, confirmed by quorum(), signerSize() and signers(address); no UpdateSigner event since.
-- Who relies on it: 0x04e051ff, for read results. Every settings event of the libraries 0xc02ab410, 0x245b6e8f, 0xbb2ea70c, 0xd231084b and ReadLib1002 up to the block, from an index of mainnet's logs: only the settings above named it. The no-default checks read every default setting of ReceiveUln302 and ReceiveUln301 through a helper (no other endpoint id range up to 65,535 holds one), no-default-read ReadLib1002's.
+- Who relies on it: 0x04e051ff, for read results. Every settings event of the libraries 0xc02ab410, 0x245b6e8f, 0xbb2ea70c, 0xd231084b and ReadLib1002 up to the block (settings-record): only the settings above named it. The no-default checks read every default setting of ReceiveUln302 and ReceiveUln301 through a helper (no other endpoint id range up to 65,535 holds one), no-default-read ReadLib1002's.
 - Forge pair: quorumChangeAdmin signed by test keys made signers by an override, from an account with no role, then without it.
 - Settings: each event, and each application's settings at the block, re-read.
 
@@ -328,4 +342,4 @@ Rated by 0x04e051ff, its one route in use (mixed-module rule). A forged read onl
 - 2026-12-27: judgment written for issue #5902 (the census ruling on #5863).
 - 2026-12-28: 0x04e051ff requires it for read results (parithosh, #5937): title, text, evidence 2 and notes corrected.
 - 2026-12-29: rated by 0x04e051ff (#6111): MEDIUM, its owner switches by one setting.
-- 2026-12-29: LOW from MEDIUM, impact liveness, by the census on #6329 (8176207991): a forged read only sets the counter (forged-read; on a fork its trace makes no call and changes one slot).
+- 2026-12-29: LOW from MEDIUM, impact liveness, by the census on #6329 (8176207991): a forged read only sets the counter (forged-read, receive-walk).
