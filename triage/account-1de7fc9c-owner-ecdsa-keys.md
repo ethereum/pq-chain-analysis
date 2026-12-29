@@ -119,6 +119,15 @@ checks:
   reverts: true
   says: "without the test key on the list, the same call is refused"
   for: [notes]
+- id: admin-acts
+  logs: "0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789"
+  topic: "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f"
+  topics: [null, "0x0000000000000000000000001de7fc9c3e34f1b3ad1261b898bd5212e147628a"]
+  from: 26633940
+  to: 26633940
+  min: 1
+  says: "the account carried out a signed operation in block 26,633,940, so its keys are in use"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -161,3 +170,4 @@ The fix is in place: the admin signs a request that adds a contract account as a
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: a check for the party that makes the fix.

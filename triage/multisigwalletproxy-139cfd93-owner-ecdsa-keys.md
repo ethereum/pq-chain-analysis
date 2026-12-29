@@ -140,6 +140,12 @@ checks:
   is: ["0x3b5e729537a607480f64e97658e678df03aab4be", "0x685ac8aee5ad107929b1e9ef2af2075cc5ba187d", "0x6b46a856522310fa24b3d06286593d042b36eb61", "0x6de00e0fc9a7673208efb1653a086fa51dcbc4bc", "0x73194d6c6df7b4295d9b84c941b929cbcb2e657b", "0xa63f89df6154429a60f59069659ba881036fd5b5", "0xe5007e63a8a17c386e91d718965bcfb61efe9a99", "0xfd585015998120b517dabb2388900e059f44b876"]
   says: "another wallet, 0x3715ebd8, has the same eight owners"
   for: [notes]
+- id: owners-act
+  tx: "0x3c1a1b99297ce978196c1d3570e2d632e25944c6efc1de800fdb321e448ffde4"
+  to: "0x139cfd93dbaf2682b2ceae7aef2465470cfb9ee3"
+  ok: true
+  says: "the wallet carried out a batch its owners signed in block 26,621,014, so they are live"
+  for: [action, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -187,3 +193,4 @@ Whose money is it: the owners' own, or deposits of other people? The rating does
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: searched for the owner without finding one (#6482).
+- 2026-12-29: a check for the party that makes the fix.

@@ -174,6 +174,44 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1e4089a4c2b0118cb9df19b9e320f36346572e81/money-owners/README.md"
   says: "everything the vault holds in USDT and USDC was paid in: USDT by 27 accounts, USDC by seven"
   for: [whose, notes]
+- id: timelock-proposer
+  call: "0x88bf2c372aafb1eef3d1e4d4716ebcc924d8cfcf"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x2277fe304cfda8c0d5464c78af7a689185d5cabd"]
+  is: true
+  says: "one Safe can propose the upgrade on that timelock"
+  for: [action, justification, notes]
+- id: timelock-executor
+  call: "0x88bf2c372aafb1eef3d1e4d4716ebcc924d8cfcf"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x2277fe304cfda8c0d5464c78af7a689185d5cabd"]
+  is: true
+  says: "and the same Safe carries it out"
+  for: [action, justification, notes]
+- id: timelock-delay
+  call: "0x88bf2c372aafb1eef3d1e4d4716ebcc924d8cfcf"
+  fn: "getMinDelay()(uint256)"
+  is: 259200
+  says: "an upgrade waits 259200 seconds, three days"
+  for: [action, justification, notes]
+- id: safe-threshold
+  call: "0x2277fe304cfda8c0d5464c78af7a689185d5cabd"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "three of that Safe's owners must sign"
+  for: [action, justification, notes]
+- id: safe-owners
+  call: "0x2277fe304cfda8c0d5464c78af7a689185d5cabd"
+  fn: "getOwners()(address[])"
+  is: ["0x8a04473c3fa9f9c159717f9ec7731fde056828d1", "0xe8ac0da1913172489fd6ff97bd11c11fc53f5059", "0xe0318b9340d3b35c0a9e874ac3a69ebd913840c9", "0xa91fd092e3805b4ed93c4ab0d3366546a4cb7ab7"]
+  says: "it has four owners"
+  for: [action, justification, notes]
+- id: safe-live
+  call: "0x2277fe304cfda8c0d5464c78af7a689185d5cabd"
+  fn: "nonce()(uint256)"
+  is: 2
+  says: "it has carried out 2 transactions, so it is live"
+  for: [action, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -218,3 +256,4 @@ A new validator set would sign with ECDSA too, so the fix is new code: the upgra
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: `whose` backed by who paid in (#6479).
+- 2026-12-29: a check for the party that makes the fix.

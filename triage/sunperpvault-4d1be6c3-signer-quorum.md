@@ -188,6 +188,23 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1e4089a4c2b0118cb9df19b9e320f36346572e81/money-owners/README.md"
   says: "everything the vault holds in USDT and USDC was paid in: USDT by 91 accounts, USDC by 14"
   for: [whose, notes]
+- id: safe-owners
+  call: "0x09d2fa4c9536c58a672b469e017654e9d61b4923"
+  fn: "getOwners()(address[])"
+  is: ["0xb015ec2db013ec19da2e22a053dbe82c67f8b8ff", "0x20732f0b86de2f5b4d4db9919d4fb446bc7e3c3e", "0xf3f90040b8d72931ce501faf277b00a49d364809"]
+  says: "the Safe has three owners"
+  for: [action, justification, notes]
+- id: safe-nonce
+  call: "0x09d2fa4c9536c58a672b469e017654e9d61b4923"
+  fn: "nonce()(uint256)"
+  is: 0
+  says: "the Safe has not carried out a transaction yet"
+  for: [notes]
+- id: safe-owner-live
+  nonce: "0xb015ec2db013ec19da2e22a053dbe82c67f8b8ff"
+  min: 1
+  says: "one of its owners has sent 1 transaction"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -232,3 +249,4 @@ A new validator set would sign with ECDSA too, so the fix is new code: the upgra
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: `whose` backed by who paid in (#6479).
+- 2026-12-29: a check for the party that makes the fix.

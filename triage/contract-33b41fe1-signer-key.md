@@ -144,6 +144,12 @@ checks:
   reverts: true
   says: "without the test key registered, the same transfer is refused"
   for: [notes]
+- id: safe-live
+  call: "0x9f8102b1bb05785bad2874f2c7b1aaea4c6d976a"
+  fn: "nonce()(uint256)"
+  is: 37
+  says: "the admin Safe has carried out 37 transactions, so it is live"
+  for: [action, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -189,3 +195,4 @@ Whose money is it? Only the fixed keys move it, which points to the operator, bu
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: a check for the party that makes the fix.

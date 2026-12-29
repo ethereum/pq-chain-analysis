@@ -123,6 +123,15 @@ checks:
   min: 17
   says: "it is live: it has sent 17 transactions"
   for: [justification, action, notes]
+- id: trader-paid-in
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000bc41acbaf1c69803eaf8e5f6b14be0f466e6b0fe", "0x000000000000000000000000b5378cf59f35e6e8bf5679ec6c22d1c5ff912433"]
+  from: 26335160
+  to: 26335160
+  count: 1
+  says: "the trader itself, whose key signs for the vault, paid 198,953.92 USDT into it"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -165,3 +174,4 @@ The owner is one account. Removing the trader stops signed orders at once, one k
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: the owner is shown to be live (#6487).
+- 2026-12-29: a check for who paid the money in.

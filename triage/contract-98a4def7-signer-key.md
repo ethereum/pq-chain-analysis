@@ -24,7 +24,7 @@ contract:
   admin: "0x47697ccf47bce2e9fcf07915ebdbfb29ec27b859"
 value:
   usd: 138843
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -139,6 +139,67 @@ checks:
   reverts: true
   says: "without the test key on the list, the same call is refused"
   for: [notes]
+- id: owner-live
+  nonce: "0x47697ccf47bce2e9fcf07915ebdbfb29ec27b859"
+  min: 36
+  says: "the owner has sent 36 transactions, so it is live"
+  for: [action, justification, notes]
+- id: owner-plain
+  code: "0x47697ccf47bce2e9fcf07915ebdbfb29ec27b859"
+  is: empty
+  says: "the owner is a plain account"
+  for: [action, justification, notes]
+- id: old-owner
+  call: "0x4bacc118f9cee2f6e9b52aab317f8b5aaf2503f5"
+  fn: "owner()(address)"
+  is: "0x47697ccf47bce2e9fcf07915ebdbfb29ec27b859"
+  says: "the older vault 0x4bacc118 has the same owner"
+  for: [whose, notes]
+- id: user-deposit
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000001b9772ab81d5ac8d3abdccf91433bab0cee79f4f", "0x0000000000000000000000004bacc118f9cee2f6e9b52aab317f8b5aaf2503f5"]
+  from: 24178890
+  to: 24178890
+  count: 1
+  says: "a user paid 100,000 USDC into the older vault"
+  for: [what, whose, notes]
+- id: user-paid-back
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000004bacc118f9cee2f6e9b52aab317f8b5aaf2503f5", "0x0000000000000000000000001b9772ab81d5ac8d3abdccf91433bab0cee79f4f"]
+  from: 24768295
+  to: 24768295
+  count: 1
+  says: "and took 49,996 USDC out again"
+  for: [what, whose, notes]
+- id: old-out
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000004bacc118f9cee2f6e9b52aab317f8b5aaf2503f5", "0x00000000000000000000000047697ccf47bce2e9fcf07915ebdbfb29ec27b859"]
+  from: 26476475
+  to: 26476475
+  count: 1
+  says: "the older vault then sent its remaining 82,077 USDT to the owner"
+  for: [what, whose, notes]
+- id: new-in
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000047697ccf47bce2e9fcf07915ebdbfb29ec27b859", "0x00000000000000000000000098a4def73d8c5ad31c513ca7f8a8008840508cad"]
+  from: 26489052
+  to: 26489052
+  count: 1
+  says: "who paid the same 82,077 USDT into this vault"
+  for: [what, whose, notes]
+- id: user-from-new
+  tx: "0xb796c6d1ad747267d640466fec43c63e0cc8db2a21512a0a707737385ad8dc4b"
+  ok: true
+  says: "the same user took 38.36 ETH out of this vault in block 26,552,261"
+  for: [whose, notes]
+- id: depositors
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/50137dbd18925832ea49a2242d44c4f64400b91d/money-owners/vault-98a4def7.md"
+  says: "286 accounts paid into the older vault, whose remaining money the owner moved here; 22 of them were paid back"
+  for: [what, whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -175,12 +236,10 @@ The owner can also replace the signer, but only by another ECDSA key. The fix is
 - Sourcify and Etherscan for 0xf825e70c23668b55d92f52f466f7323195aab48c: not verified
 - value at block 26,732,540: 2.66 ETH + 4 priced tokens = $138,843
 - The rating follows the split proposed to the census on #209 on 2026-12-29.
-
-### Questions
-
-Do all of the vault's deposits belong to the hub's users? The code credits deposits to accounts, but the hub that keeps them was not read.
+- whose: the money came from an older vault of the same owner, into which 286 accounts had deposited; 22 were paid back (check `depositors`). The operator's own share, if any, was not measured.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: a check for the party that makes the fix, and whose money it is.
