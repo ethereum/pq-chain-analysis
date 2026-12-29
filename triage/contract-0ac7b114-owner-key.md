@@ -24,7 +24,7 @@ contract:
   admin: "0x9309cd182b375b60807477e73316f1798ee57def"
 value:
   usd: 8537
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -126,6 +126,35 @@ checks:
   reverts: true
   says: "without the test key registered, the same transfer is refused"
   for: [notes]
+- id: out
+  call: "0xb7686dde15bcd9a554786a19e1708175fdc15d7c"
+  data: "0x00000000"
+  override:
+    "0x9309cd182b375b60807477e73316f1798ee57def":
+      code: "0x62000024620000715f395f5f620000245f5f730ac7b11449e3ffc2137dccb8371ebcee275e3aaf5af162000035573d5f5f3e3d5ffd5b62000004620000955f3960205f620000045f5f730ac7b11449e3ffc2137dccb8371ebcee275e3aaf5af16200006c573d5f5f3e3d5ffd5b60205ff3f2fde38b000000000000000000000000cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd8da5cb5b"
+    "0xb7686dde15bcd9a554786a19e1708175fdc15d7c":
+      code: "0x62000004620000a75f395f5f620000045f5f739309cd182b375b60807477e73316f1798ee57def5af162000035573d5f5f3e3d5ffd5b62000064620000ab5f395f5f620000645f5f730ac7b11449e3ffc2137dccb8371ebcee275e3aaf5af16200006b573d5f5f3e3d5ffd5b620000246200010f5f3960205f620000245f5f73ae7ab96520de3a18e5e111b5eaab095312d7fe845af1620000a2573d5f5f3e3d5ffd5b60205ff300000000d9caed12000000000000000000000000abababababababababababababababababababab000000000000000000000000ae7ab96520de3a18e5e111b5eaab095312d7fe840000000000000000000000000000000000000000000000000b25a24465de148f70a08231000000000000000000000000abababababababababababababababababababab"
+  is: "0x0000000000000000000000000000000000000000000000000b25a24465de148e"
+  says: "after the owner hands ownership over, the depositor still withdraws all the stETH by a direct call"
+  for: [evidence-3, justification, whose, notes]
+- id: out-owner
+  call: "0x0ac7b11449e3ffc2137dccb8371ebcee275e3aaf"
+  data: "0xd9caed12000000000000000000000000abababababababababababababababababababab000000000000000000000000ae7ab96520de3a18e5e111b5eaab095312d7fe840000000000000000000000000000000000000000000000000b25a24465de148f"
+  reverts: true
+  says: "the owner can't withdraw it"
+  from: "0x9309cd182b375b60807477e73316f1798ee57def"
+  for: [whose, notes]
+- id: depositor
+  storage: "0x0ac7b11449e3ffc2137dccb8371ebcee275e3aaf"
+  slot: "0x3"
+  is: "0x000000000000000000000000b7686dde15bcd9a554786a19e1708175fdc15d7c"
+  says: "the one account that deposits and withdraws"
+  for: [whose, notes]
+- id: depositor-code
+  code: "0xb7686dde15bcd9a554786a19e1708175fdc15d7c"
+  is: empty
+  says: "that account is a plain key"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -143,7 +172,7 @@ This contract tells other contracts whether a message is signed for it. It says 
 
 - [The code](https://etherscan.io/address/0x0ac7b11449e3ffc2137dccb8371ebcee275e3aaf#code) recovers the signer with ecrecover and accepts the owner.
 - In a simulation, one signature of a test owner moves all 0.80 stETH of [the contract](https://etherscan.io/address/0x0ac7b11449e3ffc2137dccb8371ebcee275e3aaf) to the attacker through stETH's permit; another key is refused.
-- The [owner](https://etherscan.io/address/0x9309cd182b375b60807477e73316f1798ee57def) is a plain key and can hand ownership to another account; anyone else is refused.
+- The [owner](https://etherscan.io/address/0x9309cd182b375b60807477e73316f1798ee57def) is a plain key and can hand ownership to a contract; [the depositor](https://etherscan.io/address/0xb7686dde15bcd9a554786a19e1708175fdc15d7c) still withdraws all the stETH by a direct call after that.
 
 ## Reviewer notes
 
@@ -151,7 +180,7 @@ This contract tells other contracts whether a message is signed for it. It says 
 
 Unverified code, read from the disassembly. stETH's permit asks a contract holder's isValidSignature, and grants the allowance when it says yes. Any account can submit it and then take the tokens.
 
-The manager's signature counts only while a flag is set, and it isn't. Handing ownership to a contract closes the route at once, one known operator changing a setting: LOW.
+The manager's signature counts only while a flag is set, and it isn't. Handing ownership to a contract closes the route at once, one known operator changing a setting. The money stays reachable: the account in slot 3 withdraws tokens and ETH by direct calls, which don't depend on the owner (check out): LOW.
 
 ### Checks
 
@@ -161,13 +190,10 @@ The manager's signature counts only while a flag is set, and it isn't. Handing o
 - owner() at block 26,732,540: 0x9309cd182b375b60807477e73316f1798ee57def
 - Sourcify and Etherscan for 0x0ac7b11449e3ffc2137dccb8371ebcee275e3aaf: not verified
 - value at block 26,732,540: 4.62 ETH + 2 priced tokens = $8,537
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
-
-### Questions
-
-Whose money is it? An operator account withdraws it, but nothing on chain names one. The rating does not depend on it.
+- whose: one account, not the owner, withdraws everything; the owner is refused.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: the census's point on #6511, checked here too: ran the withdrawal after the hand-over; LOW holds.
