@@ -105,6 +105,59 @@ checks:
   is: "0x000000000000000000000000d0e3f82ab04b983c05263cf3bf52481fbaa435b1"
   says: "the proxy runs the code whose lines are cited"
   for: [proxy_of, upgradeable, what, notes]
+- id: held-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd46ba6d942050d489dbd938a2c909a5d5039a161"]
+  is: "426078429"
+  says: "the token contract holds 426.08 USDT, nearly all of the value"
+  for: [whose, notes]
+- id: sent-usdt
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000564286362092d8e7936f0549571a803b203aaced", "0x000000000000000000000000d46ba6d942050d489dbd938a2c909a5d5039a161"]
+  from: 10524477
+  to: 10524477
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000196570dd"
+  says: "one outside account sent all of the USDT"
+  for: [whose, notes]
+- id: sent-usdc-1
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000637c03f09e6f97efa7b0af65db16fc9185864823", "0x000000000000000000000000d46ba6d942050d489dbd938a2c909a5d5039a161"]
+  from: 10446278
+  to: 10446278
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000000000000e4e1c0"
+  says: "another sent 15 of the 40 USDC"
+  for: [whose, notes]
+- id: sent-usdc-2
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000add11019d12a7055fb4cb5453226c250d7851bad", "0x000000000000000000000000d46ba6d942050d489dbd938a2c909a5d5039a161"]
+  from: 10482536
+  to: 10482536
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000017d7840"
+  says: "a third sent the other 25 USDC"
+  for: [whose, notes]
+- id: sent-dai
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000ffec0067f5a79cff07527f63d83dd5462ccf8ba4", "0x000000000000000000000000d46ba6d942050d489dbd938a2c909a5d5039a161"]
+  from: 10479497
+  to: 10479497
+  count: 1
+  has: "0000000000000000000000000000000000000000000000004563918244f40000"
+  says: "a fourth sent the 5 DAI"
+  for: [whose, notes]
+- id: owner-now
+  call: "0xd46ba6d942050d489dbd938a2c909a5d5039a161"
+  fn: "owner()(address)"
+  is: "0x223592a191ecfc7fdc38a9256c3bd96e771539a9"
+  says: "the owner is none of them"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -138,9 +191,10 @@ The proxy runs 0xd0e3f82ab04b983c05263cf3bf52481fbaa435b1. permit (UFragments.so
 - Sourcify for 0xd0e3f82ab04b983c05263cf3bf52481fbaa435b1: verified, name UFragments
 - value at block 26,732,540: 0.00 ETH + 4 priced tokens = $471
 - The signed calls were made at this address with keys made for the test, so the token's own signing domain is the one checked.
-- What the token contract holds was sent to its own address; the signed calls do not reach it.
+- Whose it is: four outside accounts sent the USDT, USDC and DAI to the token's own address. The signed calls do not reach it.
 - This is the token's own address. Its implementation has an entry of its own, `ufragments-d0e3f82a-signed-shortcut-lost`, though it is only the proxy's code.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
+- 2026-12-29: `whose` backed with checks (#6427).

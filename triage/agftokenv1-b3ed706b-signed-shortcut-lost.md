@@ -24,7 +24,7 @@ contract:
   admin: "0xc6f769a0c46cffa57d91e87ed3bc0cd338ce6361"
 value:
   usd: 88
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -105,6 +105,23 @@ checks:
   is: "0x000000000000000000000000315a31b911396603cb80d71d43ee844a02f7ed9c"
   says: "the proxy runs the code whose lines are cited"
   for: [proxy_of, upgradeable, what, notes]
+- id: held-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb3ed706b564bba9cab64042f4e1b391be7bebce5"]
+  is: "87995600"
+  says: "the token contract holds 87.9956 USDT, all of the value"
+  for: [whose, notes]
+- id: sent-usdt
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000b5d85cbf7cb3ee0d56b3bb207d5fc4b82f43f511", "0x000000000000000000000000b3ed706b564bba9cab64042f4e1b391be7bebce5"]
+  from: 13509744
+  to: 13509744
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000053eb4d0"
+  says: "one outside account, not the proxy's admin, sent all of it"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -139,7 +156,9 @@ The proxy runs 0x315a31b911396603cb80d71d43ee844a02f7ed9c. permit (ERC20PermitBa
 - value at block 26,732,540: 0.00 ETH + 1 priced token = $88
 - The signed calls were made at this address with keys made for the test, so the token's own signing domain is the one checked.
 - This is the token's own address. Its implementation has an entry of its own, `agftokenv1-315a31b9-signed-shortcut-lost`, though it is only the proxy's code.
+- Whose it is: one outside account sent the 87.9956 USDT to the token's own address.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
+- 2026-12-29: `whose` filled in, with checks (#6427).
