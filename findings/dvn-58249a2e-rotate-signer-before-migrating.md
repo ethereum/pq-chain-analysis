@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0x58249a2ec05c1978bf21df1f5ec1847e42455cf4'
   name: DVN
-  project: layerzero
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x58249a2ec05c1978bf21df1f5ec1847e42455cf4#code
   copies: 1
@@ -27,11 +27,6 @@ unfixed: third-party
 action: "Swap each signer key through execute with setSigner before that signer's account takes real code."
 evidence_level: source
 checks:
-- id: layerzero-dvn
-  ref: https://github.com/LayerZero-Labs/LayerZero-v2/blob/9c741e7f9790639537b1710a203bcdfd73b0b9ac/packages/layerzero-v2/evm/messagelib/contracts/uln/dvn/DVN.sol
-  says: LayerZero publishes the DVN contract this address runs
-  for:
-  - project
 - id: ecdsa
   source: '0x58249a2ec05c1978bf21df1f5ec1847e42455cf4'
   file: contracts/uln/dvn/MultiSig.sol
@@ -215,6 +210,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-run at the block: quorum 1/1 ECDSA signer, WETH requires it, 4-of-6 delegate can switch, no ERC-1271 or upgrade path."
   claims: "d7e6917dc30d6e083164a35a60e213f7868ccd121f6c3dfce54b334465d9db1c"
+- who: "skylenet:T-01a2c0a8-65f7-7314-8d57-15d26b84741b, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team is empty, the LayerZero-publishing ref removed, and History says who runs it is not named; only project, its check and History differ from main, and every check passed."
+  claims: "d6eff1692ddbf7f6a051c23160d9345357d6a7cd7d12de5d55774bf4ecfcc748"
 related: []
 ---
 
@@ -250,3 +251,4 @@ MultiSig.verifySignatures (line 81) requires quorum*65 bytes (line 82), recovers
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, which their owners can switch (#6053).
 - 2026-12-28: names who can switch the example application.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.
