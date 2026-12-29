@@ -2,9 +2,9 @@
 id: staticmerklerootmultisigism-06275026-signer-quorum
 format: 2
 title: "Hyperlane module for Avalanche trusts three of four ECDSA validator keys"
-status: confirmed
+status: candidate
 severity: HIGH
-justification: "Three forged keys pass any message; its routes have 16 owners, who must each switch."
+justification: "Three forged keys pass any message; its routes have over ten owners, who must each switch."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -276,7 +276,7 @@ This Hyperlane module checks messages from Avalanche: three of its four validato
 
 ### Mechanism
 
-verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 24 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0xc3f8b345 7,293.92 USDC; 0xfc2944e9 2,363.02 USDC; 0x460c6e3d 2,049.41 USDC; 0x78ac7fec 93.82 USDC; 0x7e5db36f 83.09 USDC; 0x04c26a1e 9.01 USDC). 4 of them hold a token with no price here: 48,388,301.84 LITKEY, 31,180,916.32 deUSD, 110,251,007.79 UNDEAD, 2.03 LUMIA. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: other modules' cards count the same routes. 3 of them mint a token on a message, which no price here counts: hMERK, hMERK, HyperlaneRun. An aggregation module wants one of two: this module or 0xb206d4a2, with the same validators and the same threshold, so three validator keys are enough for the largest route. The value also counts what routes release from elsewhere: 0x9a9c3311 takes tokens from the lockbox 0x0797c6f5 (27.37 XAUt). Rated HIGH (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. 16 independent owners, more than ten, would each have to act, among them 0x3965ac3d (6 routes), 0xe584b655 (2 routes), Aave's governance (2 routes), 0x0f04909e (2 routes). Accounts that share a Safe signer count as one.
+verify(metadata, message) recovers three signatures over the message's checkpoint with ecrecover and wants each to match the next listed validator. The Mailbox hands a message to its recipient once the recipient's module accepts it. Routes were found from every address that ever received or sent a message through the Mailboxes of Ethereum: each one's module, or its Mailbox's default, was followed at the block through routing and aggregation modules for each chain it has a remote router for. 24 of them reach this module, 3 through a module of their own. Value basis escrow: what those routes hold in ETH and priced tokens (0xe1de9910 60,340.07 USDC; 0xc3f8b345 7,293.92 USDC; 0xfc2944e9 2,363.02 USDC; 0x460c6e3d 2,049.41 USDC; 0x78ac7fec 93.82 USDC; 0x7e5db36f 83.09 USDC; 0x04c26a1e 9.01 USDC). 4 of them hold a token with no price here: 48,388,301.84 LITKEY, 31,180,916.32 deUSD, 110,251,007.79 UNDEAD, 2.03 LUMIA. Hyperlane's interchain account routers follow the same default module, so a faked message can also act for the accounts they made here; those aren't counted. Don't add this value to others: other modules' cards count the same routes. 3 of them mint a token on a message, which no price here counts: hMERK, hMERK, HyperlaneRun. An aggregation module wants one of two: this module or 0xb206d4a2, with the same validators and the same threshold, so three validator keys are enough for the largest route. The value also counts what routes release from elsewhere: 0x9a9c3311 takes tokens from the lockbox 0x0797c6f5 (27.37 XAUt). Rated HIGH (step 3 with R1/R2, the owner, 2026-12-25): no single owner can switch every route. At least 14 independent owners (check `sw-owners`), more than ten, would each have to act, among them 0x3965ac3d (6 routes), 0xe584b655 (2 routes), Aave's governance (2 routes), 0x0f04909e (2 routes). Accounts that share a Safe signer count as one.
 
 ### Checks
 
@@ -294,3 +294,4 @@ verify(metadata, message) recovers three signatures over the message's checkpoin
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: MEDIUM to LOW (step 3): one owner can switch all its routes by a setting.
 - 2026-12-25: LOW to HIGH (R1/R2 and the rules for many owners and mixed modules, the owner, 2026-12-25): Hyperlane's Safe is outside the routes' administration.
+- 2026-12-29: 16 owners to at least 14, the number the check reads; the rating rests on more than ten (#6034).
