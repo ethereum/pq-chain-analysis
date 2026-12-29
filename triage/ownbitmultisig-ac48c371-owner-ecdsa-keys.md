@@ -3,8 +3,8 @@ id: ownbitmultisig-ac48c371-owner-ecdsa-keys
 format: 2
 title: "A quantum attacker with two owner keys empties this Ownbit wallet"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys take everything; the signers can't be changed, so they must move the money to a new wallet."
+severity: CRITICAL
+justification: "Two forged keys take everything; nobody can change the signers, and it isn't shown whose money it is."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -78,7 +78,7 @@ checks:
         "0xef315bd0c78255fc0916f950d4a31eae9471cc89204c32d46ed24ce620c8101b": "0x0000000000000000000000000000000000000000000000000000000000000001"
   is: "0x0000000000000000000000000000000000000000000000000000011dd50926b9"
   says: "with two test keys listed as signers, their signatures send the wallet's whole USDT to the attacker"
-  for: [what, evidence-2, justification]
+  for: [what, evidence-2, justification, action]
 - id: one-short
   call: "0x00000000000000000000000000000000000a77ac"
   data: "0x00000000"
@@ -138,7 +138,7 @@ This Ownbit wallet pays out when two of its two owners sign with ECDSA, and anyo
 
 spendERC20 (OwnbitMultiSig.sol 130) hashes the wallet, the token, the recipient, the amount and a counter, recovers each signature (167) and transfers the tokens. The attacker signs a payment to itself and sends it from any account.
 
-Nobody administers the wallet: no owner change and no upgrade. The only thing the owners can do is move the money, which is what this card's action asks.
+Nobody administers the wallet: no owner change and no upgrade. Rated CRITICAL (exposure rubric, step 4): the one thing left to the signers is to pay the money out, and that is a fix only if the money is theirs, which nothing shows.
 
 ### Checks
 
@@ -148,13 +148,13 @@ Nobody administers the wallet: no owner change and no upgrade. The only thing th
 - owner() and admin() at block 26,732,540: no answer
 - Sourcify for 0xac48c3712cc677d59566c37e6eb5eccccd207d1b: verified, name OwnbitMultiSig
 - value at block 26,732,540: 0.00 ETH + 2 priced tokens = $1,226,289
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
 
 ### Questions
 
-Is the money the signers' own, or deposits of other people? The chain does not show it. If it is other people's, nobody can change the check, and the proposed rating is CRITICAL.
+Is the money the signers' own, or deposits of other people? The chain does not show it. A check that shows it is the signers' own makes the card MEDIUM.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).
