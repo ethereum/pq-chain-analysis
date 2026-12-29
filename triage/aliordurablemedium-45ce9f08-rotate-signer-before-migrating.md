@@ -24,6 +24,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Replace the owner with transferOwnership before moving the owner's account to real code.
 evidence_level: source
 checks:
@@ -135,12 +136,9 @@ recover and verify show the recovered address is compared with the stored owner;
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: No claim is made about an ERC-1271 branch.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
+- 2026-12-28: re-read under the census's ruling on #6162 (8156439433): unfixed third-party: only signatures of the owner's key replace it, and others submit its signed calls.

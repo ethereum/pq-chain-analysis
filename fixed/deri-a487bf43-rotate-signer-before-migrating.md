@@ -73,6 +73,15 @@ checks:
   - evidence-2
   - justification
   - what
+- id: setter-gate
+  source: '0xa487bf43cf3b10dffc97a9a744cbb7036965d3b9'
+  file: contracts/Deri.sol
+  line: 53
+  has: require(msg.sender == controller
+  says: setController is the current controller's own direct call, behind a plain caller check
+  for:
+  - action
+  - notes
 - id: signer
   call: '0xa487bf43cf3b10dffc97a9a744cbb7036965d3b9'
   fn: controller()(address)
@@ -91,6 +100,24 @@ checks:
   - evidence-3
   - justification
   - what
+- id: still-runs
+  call: '0xa487bf43cf3b10dffc97a9a744cbb7036965d3b9'
+  data: '0x0d0eff890000000000000000000000007e57000000000000000000000000000000000abc00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000011111111111111111111111111111111111111111111111111111111111111111'
+  reverts_with: 'Deri.mint: unauthorized'
+  says: 'a mint with a wrong signature gets as far as the signature test'
+  for: [notes]
+- id: supply
+  call: '0xa487bf43cf3b10dffc97a9a744cbb7036965d3b9'
+  fn: totalSupply()(uint256)
+  is: '492171334592577000000000000'
+  says: 'the DERI that exist'
+  for: [notes]
+- id: cap
+  call: '0xa487bf43cf3b10dffc97a9a744cbb7036965d3b9'
+  fn: maxSupply()(uint256)
+  is: '1000000000000000000000000000'
+  says: 'the most that may exist'
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -116,22 +143,20 @@ Deri accepts a call to mint only with an ECDSA signature of the signer it keeps 
 
 ### Mechanism
 
-mint (contracts/Deri.sol, line 99) recovers a signer on line 105 and tests it on line 106 against the signer it keeps in storage (controller() returns 0xc820b7b32a2df674e4e4957576d543e57c3d3c66). Neither isValidSignature selector is in the code, so that account is never asked. setController (contracts/Deri.sol, line 52) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+mint (contracts/Deri.sol, line 99) recovers a signer on line 105 and tests it on line 106 against the signer it keeps in storage (controller() returns 0xc820b7b32a2df674e4e4957576d543e57c3d3c66). Neither isValidSignature selector is in the code, so that account is never asked. setController (contracts/Deri.sol, line 52) writes it, on the current controller's own direct call (line 53). Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2026-03-06; 260 transactions called the address in the 90 days before the block. 22 different addresses were recovered on record (a wrong signature recovers a random one).
+- The signed function can still run: mint has no window, and 492,171,334 of at most 1,000,000,000 DERI exist (checks `still-runs`, `supply`, `cap`). It last recovered a signature on record on 2026-03-06; 260 transactions called the address in the 90 days before the block. 22 different addresses were recovered on record (a wrong signature recovers a random one).
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
-
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
+- 2026-12-28: re-read: setController is the controller's own direct call, and the signature it takes is the new controller's, the shape the census passes (#6053 step 2): covered, and it returns to fixed/.
+- 2026-12-29: census (owner merge of #6162): the caller check of setController (line 53) is cited; status back to candidate, as nobody has checked the card as it now stands.

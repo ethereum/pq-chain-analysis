@@ -23,7 +23,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: Before a signer's account moves to real code, use getFreeMint so that another key can sign in its place.
+action: Before the signer's account moves to real code, have an admin name another key with setSigner.
 evidence_level: source
 checks:
 - id: recover
@@ -65,14 +65,31 @@ checks:
 - id: setter
   source: '0x7bf214516e5222af140de66d1869c73d6e9fd01d'
   file: AnastasisAct2Mint.sol
-  line: 113
-  has: function getFreeMint
-  says: getFreeMint changes who may sign
+  lines: [62, 64]
+  has: '_signer = signer;'
+  says: setSigner, admin only, writes the signer
   for:
   - action
-  - evidence-2
   - justification
   - what
+- id: holder-rotates
+  call: '0x7bf214516e5222af140de66d1869c73d6e9fd01d'
+  data: '0x6c19e7830000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11'
+  from: '0x48cb02f24a829f87e57de61f052040dbafa5cb60'
+  is: '0x'
+  says: the deployer, an admin, names a new signer by a direct call at the block
+  for:
+  - action
+  - justification
+- id: stranger-refused
+  call: '0x7bf214516e5222af140de66d1869c73d6e9fd01d'
+  data: '0x6c19e7830000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11'
+  from: '0x7777777777777777777777777777777777777713'
+  reverts_with: 'Only Admins can set signer'
+  says: another account's call is refused
+  for:
+  - action
+  - justification
 - id: signer-code
   code: '0x66806e42191e65968cd520d2615566e24368ef12'
   is: empty
@@ -167,7 +184,7 @@ AnastasisOpenEdition checks the signer's ECDSA signature for free mints, but min
 
 ### Mechanism
 
-mintAllowed (AnastasisAct2Mint.sol, line 67) recovers a signer on line 70 and tests it on line 79 against an address on the signer list it keeps. Neither isValidSignature selector is in the code, so that account is never asked. getFreeMint (AnastasisAct2Mint.sol, line 113) writes it. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
+mintAllowed (AnastasisAct2Mint.sol, line 67) recovers a signer on line 70 and tests it on line 79 against an address on the signer list it keeps. Neither isValidSignature selector is in the code, so that account is never asked. setSigner (AnastasisAct2Mint.sol, lines 62-64, admin only) writes it; the deployer, an admin, calls it directly at the block and another account is refused. Under EIP-8151 the recovery returns no address for an account with real code, so its signatures are refused; a delegated account still recovers.
 
 ### Checks
 
@@ -177,13 +194,10 @@ mintAllowed (AnastasisAct2Mint.sol, line 67) recovers a signer on line 70 and te
 - Ruled out: On record means: the study's traced two weeks, the three latest transactions of the last 90 days, and a public table that ends in March 2026.
 - Ruled out: Written by the signer recipe: the same reasoning on every card of this kind; the source lines, the function that changes the signer, the signer and the history were read at this contract and every check was run here. No author or refuter read this contract.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
 - 2026-12-28: back from fixed/ (#6053): its action names a function that checks the signature, not one that replaces the signer.
+- 2026-12-28: re-read: the action named the mint, not the setter; an admin's setSigner replaces the signer by a direct call, so the card is covered and returns to fixed/.

@@ -24,7 +24,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 action: Replace any manager key through createOrSignManagerChange before that manager's account takes real code.
 evidence_level: source
 checks:
@@ -103,6 +103,30 @@ checks:
   says: "only a manager may send transferTo (isManager, a plain caller check), so the managers who sign each payout also submit it"
   for:
   - notes
+- id: gate-transfer
+  source: '0x3784695e050eddb50c512edb7c87557cab876780'
+  file: contracts/SwapboxMultiSignWallet.sol
+  line: 813
+  has: isManager
+  says: transferTo is gated by isManager, so only a manager sends it
+  for:
+  - notes
+- id: gate-okx
+  source: '0x3784695e050eddb50c512edb7c87557cab876780'
+  file: contracts/SwapboxMultiSignWallet.sol
+  line: 870
+  has: isManager
+  says: callOKXSwapTo is gated by isManager, so only a manager sends it
+  for:
+  - notes
+- id: gate-change
+  source: '0x3784695e050eddb50c512edb7c87557cab876780'
+  file: contracts/SwapboxMultiSignWallet.sol
+  line: 922
+  has: isManager
+  says: createOrSignManagerChange is gated by isManager, so only a manager sends it
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -168,12 +192,9 @@ transferTo, callOKXSwapTo and createOrSignManagerChange hash their arguments and
 - Ruled out: an ERC-1271 path for managers with real code: validSignature and getManagerFromSignatures have none (lines 946-976).
 - Ruled out: dormancy: the contract's last recoveries are at block 24,365,971 and the dossier lists no call in the 90 days to the block; no check reads calls, so the card does not claim it.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-28: #6053 re-read and the census's ruling on #6162: transferTo, callOKXSwapTo and the manager change are isManager-gated, so only the managers send the paying call: covered. Impact set to liveness.
+- 2026-12-29: census (owner merge of #6162): status back to candidate, as nobody has checked the card as it now stands.

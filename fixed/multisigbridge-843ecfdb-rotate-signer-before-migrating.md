@@ -336,6 +336,30 @@ checks:
     carry the vouches'
   for:
   - what
+- id: gate-withdraw
+  source: '0x843ecfdb484faee8fd9f355ea4cbd0ff242f8f81'
+  file: MultiSigBridge.sol
+  line: 1056
+  has: isManager
+  says: createOrSignWithdraw is gated by isManager, so only a manager sends it
+  for:
+  - notes
+- id: gate-change
+  source: '0x843ecfdb484faee8fd9f355ea4cbd0ff242f8f81'
+  file: MultiSigBridge.sol
+  line: 1081
+  has: isManager
+  says: createOrSignManagerChange is gated by isManager, so only a manager sends it
+  for:
+  - notes
+- id: gate-upgrade
+  source: '0x843ecfdb484faee8fd9f355ea4cbd0ff242f8f81'
+  file: MultiSigBridge.sol
+  line: 1097
+  has: isManager
+  says: createOrSignUpgrade is gated by isManager, so only a manager sends it
+  for:
+  - notes
 sources:
 sources:
 - study: eip-8151-impact
@@ -424,4 +448,4 @@ createOrSignWithdraw, createOrSignManagerChange and createOrSignUpgrade can be c
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: reworked for the second reader's re-check (#3442): the manager-change citation corrected to lines 1081-1093, and moved under the lead's 08:56 ruling (payouts are manager-submitted, so the sending manager's transaction carries the vouches) with the isManager caller-gate source check added.
-- 2026-12-28: back from fixed/ (#6053).
+- 2026-12-28: #6053, #6162: isManager gates every payout; covered.

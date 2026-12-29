@@ -13,9 +13,9 @@ as_of: 2026-11-18
 block: 26438999
 contract:
   address: '0x6dd5bdfd7684cf365d3d858be98b08f799d8ae62'
-  name: DeltaFeeds
+  name:
   project: multidata
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x6dd5bdfd7684cf365d3d858be98b08f799d8ae62#code
   copies: 2
   family: 59bd4ca37ab9b926fbf0ed3a668e6539
@@ -25,9 +25,10 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Install a new owner key with changeOwner, signed by the current key through privilegedCall, before the owner
   account takes real code.
-evidence_level: source
+evidence_level: bytecode
 checks:
 - id: upd
   source: '0x6dd5bdfd7684cf365d3d858be98b08f799d8ae62'
@@ -257,12 +258,9 @@ update() calls checkUpdateAccess, which hashes the epoch ids, metric ids, prices
 - Ruled out: an upgrade path: no upgradeTo or upgradeToAndCall selector in the code.
 - Ruled out: copies: the dossier lists none.
 
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-14: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
+- 2026-12-28: re-read under the census's ruling on #6162 (8156439433): unfixed third-party: users submit the owner's signatures and only signatures of that key replace it; nothing shows that only the owner or its operator sends the update. Code set to bytecode: the explorer shows a Similar Match only.
