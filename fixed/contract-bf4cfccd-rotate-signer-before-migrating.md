@@ -1,11 +1,11 @@
 ---
 id: contract-bf4cfccd-rotate-signer-before-migrating
 format: 2
-title: 'StrikeFinanceVault validator, governor, guardian keys: rotate before real code'
+title: 'StrikeFinanceVault validator and guardian keys: rotate them before real code'
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if three validators, governors or guardians move accounts to real code; governors can
-  rotate keys first.
+justification: Breaks only if three validators or guardians move accounts to real code; the governors can replace
+  them first.
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -27,8 +27,8 @@ value:
 activity:
   txs_90d: 2150
 impact: liveness
-action: Rotate any validator, governor or guardian key with proposeRotateRole and finalizeRotateRole before its
-  account takes real code.
+action: Have the governors replace a validator or guardian key with proposeRotateRole and finalizeRotateRole before
+  its account takes real code.
 evidence_level: bytecode
 checks:
 - id: impl
@@ -518,12 +518,13 @@ reviews:
     ''replaced only by an upgrade'' premise is wrong, hence the issue change. LOW -> INFORMATIONAL PQ-17, liveness,
     users (13,431.71 USDC deposits), candidate (unverified). Refuter objected that guardians were missing; the author
     added them; the same refuter agreed.'
-related: []
+related:
+- contract-bf4cfccd-governor-self-renewal
 ---
 
 ## What happens
 
-StrikeFinanceVault pays withdrawals signed by three of its five validators; three of five governors sign admin actions and three of five guardians sign pauses. A key whose account takes real code stops counting; an EIP-7702 delegation keeps working. Governors can rotate keys after a one-day delay.
+StrikeFinanceVault pays withdrawals signed by three of its five validators; three of five governors sign admin actions and three of five guardians sign pauses. A key whose account takes real code stops counting; a delegated one still works. Governors can replace those keys after a one-day delay.
 
 ## Evidence
 
@@ -550,5 +551,6 @@ Unverified; read from bytecode. ERC1967Proxy 0xbf4cfccd11257e568a936a7867d138f54
 
 ### History
 
+- 2026-12-29: narrowed to the validators' and guardians' keys; the governors, who renew themselves, have their own card (the census on #6259).
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
