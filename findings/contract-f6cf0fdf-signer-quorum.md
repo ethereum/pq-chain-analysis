@@ -2,7 +2,7 @@
 id: contract-f6cf0fdf-signer-quorum
 format: 2
 title: "PulseChain bridge pool pays out tokens on two of three ECDSA keys"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged signer keys release what it holds; the team's operator can move the tokens to new code."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xd79ee932cae422adb5df10ac5590d8205de63395"
 value:
   usd: 72
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -136,12 +136,58 @@ checks:
   - justification
   - action
   - notes
+- id: last-sweep-tx
+  tx: '0x52d2b25adf4fc4ac4d466941b45766b2d105d51ca1fc9a21a8a25e3f45bbdd6c'
+  to: '0xf6cf0fdf91de0121aff7fa9827bed7846541e16d'
+  ok: true
+  says: the operator's last withdrawal from the pool, at block 26,618,865, took its 7,754.93 DAI
+  for:
+  - notes
+  - whose
+- id: after-sweep-empty
+  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  fn: balanceOf(address)(uint256)
+  args: ['0xf6cf0fdf91de0121aff7fa9827bed7846541e16d']
+  at: 26618865
+  is: '0'
+  says: the pool held no DAI right after that withdrawal
+  for:
+  - notes
+  - whose
+- id: dai-out-since
+  logs: '0x6b175474e89094c44da98b954eedeac495271d0f'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics:
+  - '0x000000000000000000000000f6cf0fdf91de0121aff7fa9827bed7846541e16d'
+  from: 26618866
+  to: 26733000
+  count: 0
+  says: no DAI left the pool after that withdrawal
+  for:
+  - notes
+  - whose
+- id: deposits-since
+  logs: '0xf6cf0fdf91de0121aff7fa9827bed7846541e16d'
+  topic: '0xf7c34bb271504693c435f040f449ee63698136470ed50d720c904e2aa4e1c741'
+  from: 26618866
+  to: 26733000
+  count: 2
+  says: the pool's own Deposit event was logged twice since then
+  for:
+  - notes
+  - whose
 sources:
 - who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The pool's DAI history backs whose=users: it was empty after the operator's sweep (block 26,618,865), no DAI left since, and 2 Deposit events followed; the 72 DAI at the block is deposits."
+  claims: "357679aca3eb2809531b919e93f430dd185fea065c8e00659d4cb5bb6241f284"
 related:
 - contract-4dac8619-signer-quorum
 - contract-18f03421-signer-quorum
@@ -175,11 +221,9 @@ Unverified code; judged from the disassembly, its transactions and calls at the 
 - last log at block 26,675,049 (a deposit); no release log back to block 26,233,000
 - operator withdrawal run as a read-only call from the operator and from 0x...beef at the block
 - Ruled out: a way to pass the check without the keys.
+- Whose: users. The operator's last sweep emptied the pool, nothing left it since, and the two Deposit events since then are users' bridge deposits (checks `last-sweep-tx`, `after-sweep-empty`, `dai-out-since`, `deposits-since`).
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26733000; found by listing the creations of the deployer of contract-4dac8619 (#6288).
-
-### Questions
-
-- Whose is the DAI: users' deposits waiting to bridge, or the operator's rebalancing float? value.whose stays empty until it is read.
+- 2026-12-29: whose read as users from the pool's DAI history since the operator's last sweep; confirmed (#6398).
