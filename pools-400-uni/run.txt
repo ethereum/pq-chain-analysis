@@ -1,0 +1,272 @@
+## 0xe7eaee5bec5950ac9af55a35bc249c82065d0b09 state 3 UNI 400.0
+   now | token payout 2d923501 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | confirm token c0d9e7fb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | currency claim fffe58a2 | admin ok state->3 ; key ok state->3 ; investor ok state->3 ; stranger ok state->3
+   now | open refund ac5eda28 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | fail() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | fee 12d7e533 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | initialize ca0ae9d4 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | whitelist def86cbb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | settings d3c4c4d0 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | switch 646129e5 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | deposit 20e8c565 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | tokenFallback c0ee0b8a | admin ok state->3 ; key ok state->3 ; investor ok state->3 ; stranger ok state->3
+   now | 83f6d2bf | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | withdrawAll() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | plain ETH | admin reverts ; key reverts ; investor reverts ; stranger reverts
+## 0xdb5586e34018da0b5eff1aae466e2311ecd43283 state 3 UNI 400.0
+   now | token payout 2d923501 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | confirm token c0d9e7fb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | currency claim fffe58a2 | admin ok state->3 ; key ok state->3 ; investor ok state->3 ; stranger ok state->3
+   now | open refund ac5eda28 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | fail() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | fee 12d7e533 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | initialize ca0ae9d4 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | whitelist def86cbb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | settings d3c4c4d0 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | switch 646129e5 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | deposit 20e8c565 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | tokenFallback c0ee0b8a | admin ok state->3 ; key ok state->3 ; investor ok state->3 ; stranger ok state->3
+   now | 83f6d2bf | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | withdrawAll() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | plain ETH | admin reverts ; key reverts ; investor reverts ; stranger reverts
+## 0x9cb8b6a087705a3748a2640defb7af9350a8cdb6 state 1 UNI 400.0
+   now | token payout 2d923501 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | confirm token c0d9e7fb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | currency claim fffe58a2 | admin ok state->1 ; key ok state->1 ; investor ok state->1 ; stranger ok state->1
+   now | open refund ac5eda28 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | fail() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | fee 12d7e533 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | initialize ca0ae9d4 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | whitelist def86cbb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | settings d3c4c4d0 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | switch 646129e5 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | deposit 20e8c565 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | tokenFallback c0ee0b8a | admin ok state->1 ; key ok state->1 ; investor ok state->1 ; stranger ok state->1
+   now | 83f6d2bf | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | withdrawAll() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | plain ETH | admin reverts ; key reverts ; investor reverts ; stranger reverts
+## 0xd7f55edf728811fb6e2e77602c9ab85a3fae4929 state 0 UNI 400.0
+   now | token payout 2d923501 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | confirm token c0d9e7fb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | currency claim fffe58a2 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | open refund ac5eda28 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | fail() | admin ok state->1 ; key ok state->1 ; investor reverts ; stranger reverts
+   now | fee 12d7e533 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | initialize ca0ae9d4 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | whitelist def86cbb | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | settings d3c4c4d0 | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | switch 646129e5 | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | deposit 20e8c565 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | tokenFallback c0ee0b8a | admin ok state->0 ; key ok state->0 ; investor ok state->0 ; stranger ok state->0
+   now | 83f6d2bf | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | withdrawAll() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | plain ETH | admin reverts ; key reverts ; investor reverts ; stranger reverts
+  admin fail(): ok -> state 1
+   after admin fail() | token payout 2d923501 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | confirm token c0d9e7fb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | currency claim fffe58a2 | admin ok state->1 ; key ok state->1 ; investor ok state->1 ; stranger ok state->1
+   after admin fail() | open refund ac5eda28 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | fail() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | fee 12d7e533 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | initialize ca0ae9d4 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | whitelist def86cbb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | settings d3c4c4d0 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | switch 646129e5 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | deposit 20e8c565 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | tokenFallback c0ee0b8a | admin ok state->1 ; key ok state->1 ; investor ok state->1 ; stranger ok state->1
+   after admin fail() | 83f6d2bf | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | withdrawAll() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | plain ETH | admin reverts ; key reverts ; investor reverts ; stranger reverts
+## 0x08bb550158c8edae63090ab513a2d047712ade11 state 0 UNI 400.0
+   now | token payout 2d923501 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | confirm token c0d9e7fb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | currency claim fffe58a2 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | open refund ac5eda28 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | fail() | admin ok state->1 ; key ok state->1 ; investor reverts ; stranger reverts
+   now | fee 12d7e533 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | initialize ca0ae9d4 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | whitelist def86cbb | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | settings d3c4c4d0 | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | switch 646129e5 | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | deposit 20e8c565 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | tokenFallback c0ee0b8a | admin ok state->0 ; key ok state->0 ; investor ok state->0 ; stranger ok state->0
+   now | 83f6d2bf | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | withdrawAll() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | plain ETH | admin reverts ; key reverts ; investor reverts ; stranger reverts
+  admin fail(): ok -> state 1
+   after admin fail() | token payout 2d923501 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | confirm token c0d9e7fb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | currency claim fffe58a2 | admin ok state->1 ; key ok state->1 ; investor ok state->1 ; stranger ok state->1
+   after admin fail() | open refund ac5eda28 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | fail() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | fee 12d7e533 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | initialize ca0ae9d4 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | whitelist def86cbb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | settings d3c4c4d0 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | switch 646129e5 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | deposit 20e8c565 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | tokenFallback c0ee0b8a | admin ok state->1 ; key ok state->1 ; investor ok state->1 ; stranger ok state->1
+   after admin fail() | 83f6d2bf | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | withdrawAll() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | plain ETH | admin reverts ; key reverts ; investor reverts ; stranger reverts
+## 0x09b53da099ef755556f06f347d28c32b978bf0fd state 0 UNI 400.0
+   now | token payout 2d923501 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | confirm token c0d9e7fb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | currency claim fffe58a2 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | open refund ac5eda28 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | fail() | admin ok state->1 ; key ok state->1 ; investor reverts ; stranger reverts
+   now | fee 12d7e533 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | initialize ca0ae9d4 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | whitelist def86cbb | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | settings d3c4c4d0 | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | switch 646129e5 | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | deposit 20e8c565 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | tokenFallback c0ee0b8a | admin ok state->0 ; key ok state->0 ; investor ok state->0 ; stranger ok state->0
+   now | 83f6d2bf | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | withdrawAll() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | plain ETH | admin reverts ; key reverts ; investor reverts ; stranger reverts
+  admin fail(): ok -> state 1
+   after admin fail() | token payout 2d923501 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | confirm token c0d9e7fb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | currency claim fffe58a2 | admin ok state->1 ; key ok state->1 ; investor ok state->1 ; stranger ok state->1
+   after admin fail() | open refund ac5eda28 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | fail() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | fee 12d7e533 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | initialize ca0ae9d4 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | whitelist def86cbb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | settings d3c4c4d0 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | switch 646129e5 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | deposit 20e8c565 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | tokenFallback c0ee0b8a | admin ok state->1 ; key ok state->1 ; investor ok state->1 ; stranger ok state->1
+   after admin fail() | 83f6d2bf | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | withdrawAll() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | plain ETH | admin reverts ; key reverts ; investor reverts ; stranger reverts
+## 0x4b4ff9158414126ac58b29749c5a0464c278d5a9 state 0 UNI 400.0
+   now | token payout 2d923501 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | confirm token c0d9e7fb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | currency claim fffe58a2 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | open refund ac5eda28 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | fail() | admin ok state->1 ; key ok state->1 ; investor reverts ; stranger reverts
+   now | fee 12d7e533 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | initialize ca0ae9d4 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | whitelist def86cbb | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | settings d3c4c4d0 | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | switch 646129e5 | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | deposit 20e8c565 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | tokenFallback c0ee0b8a | admin ok state->0 ; key ok state->0 ; investor ok state->0 ; stranger ok state->0
+   now | 83f6d2bf | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | withdrawAll() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | plain ETH | admin reverts ; key reverts ; investor reverts ; stranger reverts
+  admin fail(): ok -> state 1
+   after admin fail() | token payout 2d923501 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | confirm token c0d9e7fb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | currency claim fffe58a2 | admin ok state->1 ; key ok state->1 ; investor ok state->1 ; stranger ok state->1
+   after admin fail() | open refund ac5eda28 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | fail() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | fee 12d7e533 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | initialize ca0ae9d4 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | whitelist def86cbb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | settings d3c4c4d0 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | switch 646129e5 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | deposit 20e8c565 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | tokenFallback c0ee0b8a | admin ok state->1 ; key ok state->1 ; investor ok state->1 ; stranger ok state->1
+   after admin fail() | 83f6d2bf | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | withdrawAll() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | plain ETH | admin reverts ; key reverts ; investor reverts ; stranger reverts
+## 0x68a3fe90d35c1207e6592b87aea4ae3a842c2f00 state 0 UNI 400.0
+   now | token payout 2d923501 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | confirm token c0d9e7fb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | currency claim fffe58a2 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | open refund ac5eda28 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | fail() | admin ok state->1 ; key ok state->1 ; investor reverts ; stranger reverts
+   now | fee 12d7e533 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | initialize ca0ae9d4 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | whitelist def86cbb | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | settings d3c4c4d0 | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | switch 646129e5 | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | deposit 20e8c565 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | tokenFallback c0ee0b8a | admin ok state->0 ; key ok state->0 ; investor ok state->0 ; stranger ok state->0
+   now | 83f6d2bf | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | withdrawAll() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | plain ETH | admin reverts ; key reverts ; investor reverts ; stranger reverts
+  admin fail(): ok -> state 1
+   after admin fail() | token payout 2d923501 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | confirm token c0d9e7fb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | currency claim fffe58a2 | admin ok state->1 ; key ok state->1 ; investor ok state->1 ; stranger ok state->1
+   after admin fail() | open refund ac5eda28 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | fail() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | fee 12d7e533 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | initialize ca0ae9d4 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | whitelist def86cbb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | settings d3c4c4d0 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | switch 646129e5 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | deposit 20e8c565 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | tokenFallback c0ee0b8a | admin ok state->1 ; key ok state->1 ; investor ok state->1 ; stranger ok state->1
+   after admin fail() | 83f6d2bf | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | withdrawAll() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | plain ETH | admin reverts ; key reverts ; investor reverts ; stranger reverts
+## 0x807403430a52a8c98f54ef49c0e2be07cee19f37 state 0 UNI 400.0
+   now | token payout 2d923501 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | confirm token c0d9e7fb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | currency claim fffe58a2 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | open refund ac5eda28 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | fail() | admin ok state->1 ; key ok state->1 ; investor reverts ; stranger reverts
+   now | fee 12d7e533 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | initialize ca0ae9d4 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | whitelist def86cbb | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | settings d3c4c4d0 | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | switch 646129e5 | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | deposit 20e8c565 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | tokenFallback c0ee0b8a | admin ok state->0 ; key ok state->0 ; investor ok state->0 ; stranger ok state->0
+   now | 83f6d2bf | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | withdrawAll() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | plain ETH | admin reverts ; key reverts ; investor reverts ; stranger reverts
+  admin fail(): ok -> state 1
+   after admin fail() | token payout 2d923501 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | confirm token c0d9e7fb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | currency claim fffe58a2 | admin ok state->1 ; key ok state->1 ; investor ok state->1 ; stranger ok state->1
+   after admin fail() | open refund ac5eda28 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | fail() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | fee 12d7e533 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | initialize ca0ae9d4 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | whitelist def86cbb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | settings d3c4c4d0 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | switch 646129e5 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | deposit 20e8c565 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | tokenFallback c0ee0b8a | admin ok state->1 ; key ok state->1 ; investor ok state->1 ; stranger ok state->1
+   after admin fail() | 83f6d2bf | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | withdrawAll() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | plain ETH | admin reverts ; key reverts ; investor reverts ; stranger reverts
+## 0x8a58727eb7391beebadaaca4afe282618089fc49 state 0 UNI 400.0
+   now | token payout 2d923501 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | confirm token c0d9e7fb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | currency claim fffe58a2 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | open refund ac5eda28 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | fail() | admin ok state->1 ; key ok state->1 ; investor reverts ; stranger reverts
+   now | fee 12d7e533 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | initialize ca0ae9d4 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | whitelist def86cbb | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | settings d3c4c4d0 | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | switch 646129e5 | admin ok state->0 ; key reverts ; investor reverts ; stranger reverts
+   now | deposit 20e8c565 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | tokenFallback c0ee0b8a | admin ok state->0 ; key ok state->0 ; investor ok state->0 ; stranger ok state->0
+   now | 83f6d2bf | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | withdrawAll() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   now | plain ETH | admin reverts ; key reverts ; investor reverts ; stranger reverts
+  admin fail(): ok -> state 1
+   after admin fail() | token payout 2d923501 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | confirm token c0d9e7fb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | currency claim fffe58a2 | admin ok state->1 ; key ok state->1 ; investor ok state->1 ; stranger ok state->1
+   after admin fail() | open refund ac5eda28 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | fail() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | fee 12d7e533 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | initialize ca0ae9d4 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | whitelist def86cbb | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | settings d3c4c4d0 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | switch 646129e5 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | deposit 20e8c565 | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | tokenFallback c0ee0b8a | admin ok state->1 ; key ok state->1 ; investor ok state->1 ; stranger ok state->1
+   after admin fail() | 83f6d2bf | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | withdrawAll() | admin reverts ; key reverts ; investor reverts ; stranger reverts
+   after admin fail() | plain ETH | admin reverts ; key reverts ; investor reverts ; stranger reverts
