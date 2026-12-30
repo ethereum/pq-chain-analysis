@@ -1,10 +1,10 @@
 ---
 id: mayancircle-875d6d37-rotate-signer-before-migrating
 format: 2
-title: Mayan Circle strands CCTP transfers if Wormhole guardians take real code
-status: confirmed
-severity: HIGH
-justification: Relayers submit guardian signatures; guardians with code cannot vouch, and the Wormhole verifier is immutable.
+title: "Users' USDC on its way here stays locked if seven Wormhole guardians take code"
+status: candidate
+severity: CRITICAL
+justification: "If seven guardians' accounts take real code, USDC on its way here locks; only guardians can change keys first."
 category: migration-notice
 pattern: PQ-17
 study: null
@@ -20,7 +20,7 @@ contract:
   proxy_of: null
   copies: 1
   family: null
-  upgradeable: 'no'
+  upgradeable: "no"
   admin: null
 value:
   usd: 67
@@ -30,26 +30,14 @@ activity:
   txs_90d: null
   last: null
 impact: funds-locked
-action: Rescue users' USDC through the guardian before any Wormhole guardian moves to real code; the verifier is immutable.
+action: "Have Wormhole's guardians install a new set, signed by 13 of them, before seven guardians' accounts take real code."
 evidence_level: source
 sources:
 - who: "skylenet:T-01a29212-aa33-7335-9561-2aa7bf38fd42, Ergo"
   date: 2026-12-20
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "casparschwa:T-01a2928c-d8d3-756a-8dd2-ccfc38726bc7, Claude"
-  date: 2026-12-21
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: redeemWithFee has no caller check and needs a VAA from the immutable core (MayanCircle.sol:386-397); the locked-fee path rejects this recipient; pause guards sit elsewhere"
-  claims: "f9f35c69f0b768702b6732278e47b0a507f02a1c00c7805f4d2057d3aec35bd2"
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-25
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: HIGH holds: guardian 0x933e3922 is live (1,087 transactions) and its rescueToken call for all 22.56 USDC passes at the block, refused from others; without it relayed redemptions lock."
-  claims: "9c5e4a4fdaccad78f563778afd1778939cb66b7856d77cf0919bceb163a52f86"
+reviews: []
 related: []
 unfixed: third-party
 checks:
@@ -175,7 +163,7 @@ checks:
 
 ## What happens
 
-Mayan Circle redeems CCTP USDC only with a valid Wormhole message, and the CCTP mint recipient is Mayan Circle itself. Relayers submit guardian signatures, so a guardian with real code cannot vouch and redemptions stop. Only the guardian can rescue the USDC.
+Users' USDC sent from other chains is paid out here only when a Wormhole message says so. Once seven of the 19 guardians' accounts take real code, no message passes, and nothing here replaces Wormhole. Mayan's guardian can take the money out, but users can't make it pay them.
 
 ## Evidence
 
@@ -187,7 +175,7 @@ Mayan Circle redeems CCTP USDC only with a valid Wormhole message, and the CCTP 
 
 ### Mechanism
 
-redeemWithFee calls the immutable Wormhole core's parseAndVerifyVM, requires the configured emitter, requires the CCTP mint recipient to be address(this), then receiveCctp mints USDC to this contract and forwards it to the recipient. If guardian signatures stop counting, this path reverts. redeemWithLockedFee is not an alternative: it reverts when the CCTP mint recipient is address(this). The guardian can move tokens with rescueToken, so funds wait on the guardian rather than on the user. The Wormhole verifier has no setter and the contract is not a proxy.
+redeemWithFee calls the immutable Wormhole core's parseAndVerifyVM, requires the configured emitter, requires the CCTP mint recipient to be address(this), then receiveCctp mints USDC to this contract and forwards it to the recipient. If guardian signatures stop counting, this path reverts. redeemWithLockedFee is not an alternative: it reverts when the CCTP mint recipient is address(this). The guardian can move tokens with rescueToken, so funds wait on the guardian rather than on the user. An owner's own choice to pay is no way out for users (the census on #6055). No update path: CRITICAL. The Wormhole verifier has no setter and the contract is not a proxy.
 
 ### Checks
 
@@ -200,3 +188,4 @@ redeemWithFee calls the immutable Wormhole core's parseAndVerifyVM, requires the
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-25: INFORMATIONAL to HIGH by R3/R4 (the owner, 2026-12-25), not CRITICAL: its own guardian role can rescue the USDC it holds with rescueToken, so only that act prevents the lock.
+- 2026-12-30: HIGH to CRITICAL: the guardian's rescue is its own choice, so it is no way out for users (the census's rule on #6055, #6070).
