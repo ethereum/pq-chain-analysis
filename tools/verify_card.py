@@ -352,6 +352,7 @@ def brief(text: str, rows: list, other: list[str], txs: list[str]) -> str:
     other findings for the contract, cited transactions."""
     head, body = split(text)
     sec, c = sections(body), head.get("contract") or {}
+    fact = lambda f: (head.get("value") or {}).get("whose") if f == "whose" else c.get(f, head.get(f))  # whose is value.whose
     result, facts = {}, []
     for what, status, found in rows:
         m = re.match(r"check (\S+) \(", what)
@@ -363,7 +364,7 @@ def brief(text: str, rows: list, other: list[str], txs: list[str]) -> str:
     bullets = [b[2:] for b in sec.get("Evidence", "").splitlines() if b.startswith("- ")]
     parts = ([("title", head.get("title")), ("what", sec.get("What happens"))] + [(f"evidence-{i}", b) for i, b in enumerate(bullets, 1)]
              + [("justification", head.get("justification")), ("action", head.get("action")), ("notes", sec.get("Mechanism"))]
-             + [(f, f"{f} {c.get(f, head.get(f))}") for f in build.CHECK_FACTS + ("project",) if any(f in (x.get("for") or []) for x in checks)])
+             + [(f, f"{f} {fact(f)}") for f in build.CHECK_FACTS + ("project",) if any(f in (x.get("for") or []) for x in checks)])
     out = [f"# {head.get('id')}",
            (f"Status {head.get('status')} · pattern {head.get('pattern')} · category {head.get('category')} · severity "
             f"{head.get('severity')} (not judged) · study {head.get('study')}"),
