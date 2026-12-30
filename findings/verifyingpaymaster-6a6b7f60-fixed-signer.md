@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Key is set in the constructor with no setter: four absent-selector checks pass; only a new deployment replaces it, so unfixed: no-vouch holds (ruling of #5704)."
   claims: "9e6146a5887c342153eb7293f54ab02776f360b80a15ac76e238c2c33e5f3f5b"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: From the EntryPoint the validation runs and marks a wrong signature, the deposit is 0.0242 ETH, and the signature is the only test besides its length."
+  claims: "8b62fb9cac6783fccba358fac218bd55d584ec4d68c5be5e05c1069229842541"
 related: []
 ---
 
