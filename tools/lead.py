@@ -550,8 +550,9 @@ def lane_flags(name: str, outcomes: collections.Counter, open_rows: int) -> list
 
 def not_asked_families(root: Path = ROOT) -> list[str]:
     """Families whose only no-card.tsv coverage is a `*` "not yet asked" line (tools/copies.py has never asked their
-    other addresses), sorted. A family with any address's own line, or whose `*` line stands for PQ-20 instead, is not
-    due: it has been asked, or needs no asking."""
+    other addresses), sorted. A family with any address's own line, with a copy card (asked, the rest left on the `*`
+    line by a card line such as #6612's $10,000), or whose `*` line stands for PQ-20 instead, is not due: it has been
+    asked, or needs no asking."""
     star, other = set(), set()
     for path in sorted(root.glob("studies/*/results/copies/no-card.tsv")) + sorted(root.glob("results/copies/no-card.tsv")):
         for row in filter(None, path.read_text(encoding="utf-8").split("\n")[1:]):
@@ -560,7 +561,14 @@ def not_asked_families(root: Path = ROOT) -> list[str]:
                 star.add(family)
             elif address != "*":
                 other.add(family)
-    return sorted(star - other)
+    waiting = star - other
+    for path in (p for where in ("triage", "findings", "fixed") for p in (root / where).glob("*.md")):
+        if not waiting:
+            break
+        head, _, body = path.read_text(encoding="utf-8").partition("\n---\n")
+        if copies.MARK in body.partition("\n### History")[2] and (m := re.search(r"(?m)^  family:[ \t]*[\"']?([^\"'\s]+)", head)):
+            waiting.discard(m[1])
+    return sorted(waiting)
 
 
 def lane_states() -> tuple[dict[str, collections.Counter], dict[str, list[str]], dict]:
@@ -1100,9 +1108,16 @@ def selftest() -> int:
             f"only-star\t*\t{copies.NOT_ASKED}\n"
             f"asked\t*\t{copies.NOT_ASKED}\n"
             f"asked\t0x{'1' * 40}\ta real reason that is twenty characters or more\n"
-            f"pq20-stands\t*\t{copies.PQ20_STANDS}\n")
+            f"pq20-stands\t*\t{copies.PQ20_STANDS}\n"
+            + "".join(f"carded-{where}\t*\t{copies.NOT_ASKED}\n" for where in ("findings", "triage", "fixed")))
+        for where, family in (("findings", "carded-findings"), ("triage", "'carded-triage'"), ("fixed", '"carded-fixed"')):
+            (r / where).mkdir()
+            (r / where / "copy.md").write_text(f"---\nid: copy\ncontract:\n  family: {family}\n---\n\n### History\n\n- 2026-12-30: {copies.MARK}.\n")
+        (r / "findings" / "parent.md").write_text(
+            f"---\nid: parent\ncontract:\n  family: only-star\n---\n\n### Checks\n\n- its copies would say: {copies.MARK}\n\n### History\n\n- filed\n")
         assert not_asked_families(r) == ["only-star"], \
-            "not_asked_families() names only a family whose sole no-card.tsv line is a `*` \"not yet asked\" one"
+            "not_asked_families() names only a family whose sole no-card.tsv line is a `*` \"not yet asked\" one and that has no " \
+            "copy card (its reviewed card alone does not count)"
     cards = {"a": [f"findings/a{i}.md" for i in range(50)], "b": ["findings/b0.md"], "c": []}
     got = sample(cards, 6, 7)
     assert got == sample(cards, 6, 7) and len(got) == 6 and ("b", "findings/b0.md") in got and len({p for _, p in got}) == 6, got
