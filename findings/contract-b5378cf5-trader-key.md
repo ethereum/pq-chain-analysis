@@ -2,7 +2,7 @@
 id: contract-b5378cf5-trader-key
 format: 2
 title: "One forged trader key signs away this trading vault's money"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "One forged key empties the vault through signed orders; its owner can remove the trader with one setting."
 category: quantum-exposure
@@ -137,7 +137,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds: the live plain-key owner (17 txs) removes the trader (`off`) and is the only one who withdraws; whose=operator: the trader paid in 198,953.92 USDT; taken/not-listed give real errors."
+  claims: "07441f4ed4374882300e2a57aaff79c2d5f3b0185c02601ad37e90f9e8ac6bf5"
 related: [tradingvault-b5378cf5-rotate-signer-before-migrating]
 ---
 
