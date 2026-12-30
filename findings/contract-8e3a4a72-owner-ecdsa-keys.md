@@ -215,6 +215,36 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/ad44c39915e3a66dd0ea63c2a4e505648a0342c4/money-owners/fixed-signers.md"
   says: "every payer of the wallet: all six deposits came from 0x14e318c0"
   for: [whose, justification, notes]
+- id: not-a-proxy
+  storage: "0x8e3a4a7208aa489cc0a1c7290070811b07e60c87"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [justification, notes]
+- id: no-upgrade-to
+  selector: "0x8e3a4a7208aa489cc0a1c7290070811b07e60c87"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0x8e3a4a7208aa489cc0a1c7290070811b07e60c87"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-owner
+  selector: "0x8e3a4a7208aa489cc0a1c7290070811b07e60c87"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0x8e3a4a7208aa489cc0a1c7290070811b07e60c87"
+  has: "5af4"
+  absent: true
+  says: "it never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -265,3 +295,4 @@ The signers are set at deployment and nothing writes them later. Rated MEDIUM (e
 - 2026-12-29: a check for `action`; searched for the owner without finding one (#6482).
 - 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).
 - 2026-12-29: CRITICAL to MEDIUM by step 3: checks show that a signer controls the account the money came from, so `whose` is operator (the census on #6497, 2026-12-29 18:55).
+- 2026-12-29: checks for no owner and no upgrade.

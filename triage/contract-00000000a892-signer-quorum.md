@@ -152,6 +152,36 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/675b0a2fb629fb79e29e095c9d053555f6997efd/owner-lists/README.md"
   says: "a run: a listed contract paid out all USDC after the members replaced themselves; their signatures did nothing"
   for: [justification, action, notes]
+- id: not-a-proxy
+  storage: "0x00000000a892451ab99290edbf4179f0c90f078f"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [notes]
+- id: no-upgrade-to
+  selector: "0x00000000a892451ab99290edbf4179f0c90f078f"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [notes]
+- id: no-upgrade-call
+  selector: "0x00000000a892451ab99290edbf4179f0c90f078f"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [notes]
+- id: no-owner
+  selector: "0x00000000a892451ab99290edbf4179f0c90f078f"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [notes]
+- id: no-delegatecall
+  bytecode: "0x00000000a892451ab99290edbf4179f0c90f078f"
+  has: "5af4"
+  absent: true
+  says: "it never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -197,3 +227,4 @@ Whose money is it? Nothing on chain names its operator or shows other people's d
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: MEDIUM kept, on a run of the members handing over, no longer on moving the money (the census on #6482, 2026-12-29 17:20).
+- 2026-12-29: checks for no owner and no upgrade.

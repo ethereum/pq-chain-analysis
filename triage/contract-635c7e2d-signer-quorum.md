@@ -219,6 +219,42 @@ checks:
   is: "0x0000000000000000000000007e57000000000000000000000000000000000abc"
   says: "a run: this custodian confirms an entered change, and the vaults' pointer then names the new custodian"
   for: [justification, action, notes]
+- id: not-a-proxy
+  storage: "0x635c7e2de558a04a33525a9489045a7245281db7"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [notes]
+- id: no-upgrade-to
+  selector: "0x635c7e2de558a04a33525a9489045a7245281db7"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [notes]
+- id: no-upgrade-call
+  selector: "0x635c7e2de558a04a33525a9489045a7245281db7"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [notes]
+- id: no-owner
+  selector: "0x635c7e2de558a04a33525a9489045a7245281db7"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [notes]
+- id: no-delegatecall
+  bytecode: "0x635c7e2de558a04a33525a9489045a7245281db7"
+  has: "5af4"
+  absent: true
+  says: "it never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [notes]
+- id: signers-act
+  tx: "0xd619cc8e0e846559c0232f6bf523ac782310af1447a40d111c345cc8f8012a04"
+  to: "0x635c7e2de558a04a33525a9489045a7245281db7"
+  ok: true
+  says: "a completeUnlock, which needs two of the signers, went through in block 26,731,809, so they are live"
+  for: [action, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-29
@@ -265,3 +301,4 @@ Rated MEDIUM (exposure rubric, step 3): the vaults ask 0xd934830d for their cust
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26734000.
 - 2026-12-29: filed for #6288, while the value of contract-9f42a800-fixed-signer was corrected.
 - 2026-12-29: every vault read, with tokens; the team named from the deployer. MEDIUM kept (the census, #6288, 11:29): confirmCustodianChange, which the code names, moves all the vaults to a new custodian at once; the check `custodian-moves` runs it.
+- 2026-12-29: checks for no owner and no upgrade and one for the party that makes the fix.

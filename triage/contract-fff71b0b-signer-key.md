@@ -147,6 +147,16 @@ checks:
   reverts: true
   says: "without the role, the same key is refused"
   for: [notes]
+- id: scheme-owner-live
+  nonce: "0x828f86bc497849043d6ddfc9a72ec3aee18f15df"
+  min: 212
+  says: "the scheme's owner has sent 212 transactions, so it is live"
+  for: [action, justification, notes]
+- id: scheme-owner-plain
+  code: "0x828f86bc497849043d6ddfc9a72ec3aee18f15df"
+  is: empty
+  says: "it is a plain account"
+  for: [action, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -192,3 +202,4 @@ Whose money is it? The scheme covers many vaults of the same code; whether they 
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: a check for the party that makes the fix.

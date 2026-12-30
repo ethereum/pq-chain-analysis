@@ -147,6 +147,36 @@ checks:
   is: "0x"
   says: "the same signed payment, run again one block earlier, passes"
   for: [action, notes]
+- id: not-a-proxy
+  storage: "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [justification, notes]
+- id: no-upgrade-to
+  selector: "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-owner
+  selector: "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1"
+  has: "5af4"
+  absent: true
+  says: "it never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -189,3 +219,4 @@ Nothing changes the signers and the pool has no owner or upgrade. The money is t
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: a check for `action` (#6487).
+- 2026-12-29: checks for no owner and no upgrade.

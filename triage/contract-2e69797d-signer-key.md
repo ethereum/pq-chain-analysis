@@ -151,6 +151,40 @@ checks:
   reverts: true
   says: "without the test key registered, the same transfer is refused"
   for: [notes]
+- id: not-a-proxy
+  storage: "0x2e69797d37e888d62974a1ffa20816a5f55f898d"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [notes]
+- id: no-upgrade-to
+  selector: "0x2e69797d37e888d62974a1ffa20816a5f55f898d"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [notes]
+- id: no-upgrade-call
+  selector: "0x2e69797d37e888d62974a1ffa20816a5f55f898d"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [notes]
+- id: no-delegatecall
+  bytecode: "0x2e69797d37e888d62974a1ffa20816a5f55f898d"
+  has: "5af4"
+  absent: true
+  says: "it never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [notes]
+- id: admin-live
+  nonce: "0xc493f943a1fd910d01dcabea86e61415ce43e787"
+  min: 219
+  says: "the admin has sent 219 transactions, so it is live"
+  for: [action, justification, notes]
+- id: admin-plain
+  code: "0xc493f943a1fd910d01dcabea86e61415ce43e787"
+  is: empty
+  says: "the admin is a plain account, not a contract with rules of its own"
+  for: [action, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -196,3 +230,4 @@ Whose money is it? The code and the holdings look like a trading firm's, but not
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: checks for no upgrade and one for the party that makes the fix.

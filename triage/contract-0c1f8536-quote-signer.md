@@ -208,6 +208,36 @@ checks:
   reverts_with: "admin disabled"
   says: "the calling account alone cannot, until the other one switches it on"
   for: [notes]
+- id: not-a-proxy
+  storage: "0x0c1f853649bb66c14864d73f1e3b616ff0ef43d1"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [notes]
+- id: no-upgrade-to
+  selector: "0x0c1f853649bb66c14864d73f1e3b616ff0ef43d1"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [notes]
+- id: no-upgrade-call
+  selector: "0x0c1f853649bb66c14864d73f1e3b616ff0ef43d1"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [notes]
+- id: no-owner
+  selector: "0x0c1f853649bb66c14864d73f1e3b616ff0ef43d1"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [notes]
+- id: no-delegatecall
+  bytecode: "0x0c1f853649bb66c14864d73f1e3b616ff0ef43d1"
+  has: "5af4"
+  absent: true
+  says: "it never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -252,3 +282,4 @@ The key cannot be changed here, but the wallet's validator is one setting of its
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209, from a search for contracts with money that obey a carded address.
 - 2026-12-29: who controls the wallet's admin read and run, after the census's question (#6475). The rating stays.
+- 2026-12-29: checks for no owner and no upgrade.
