@@ -11,7 +11,7 @@ State at block 26,740,000. Every "power that ran" is an `eth_call` at that block
 | 5 | [`8baccca3`](https://etherscan.io/address/0x8baccca3e83843555867b3865d7689d099406567) | 5 of 8 | Compound: USDC, USDT and WETH markets, two v2 markets | 814 | upgrade (three markets), admin (two) | 24 h, then 48 h | does not say it |
 | 6 | [`5a0aae59`](https://etherscan.io/address/0x5a0aae59d09fccbddb6c6cceb07b7279367c3d2a) | 2 of 2 (15 keys) | Optimism and one more chain: ETH lockboxes, token bridge | 746 | upgrade | none | none |
 | 7 | [`187aae17`](https://etherscan.io/address/0x187aae17d4931310b3fc75743e7f16bdc9ed77e9) | 5 of 8 | Aave V4: four hubs | 603 | upgrade | none | none |
-| 8 | [`97a90ec9`](https://etherscan.io/address/0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2) | 3 of 5 | Lighter: exchange escrow | 534 | upgrade | 3 weeks, unless its security council cuts it | does not say it |
+| 8 | [`97a90ec9`](https://etherscan.io/address/0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2) | 3 of 5 | Lighter: exchange escrow | 534 | upgrade | 3 weeks; none with four keys of its security council | does not say it |
 | 9 | [`cdd57d11`](https://etherscan.io/address/0xcdd57d11476c22d265722f68390b036f3da48c21) | 6 of 10 | ether.fi: bridge adapter | 519 | upgrade | 240 h | does not say it |
 | 10 | [`4e59e778`](https://etherscan.io/address/0x4e59e778a0fb77fbb305637435c62faed9aed40f) | 6 of 14 | Mantle: portal, token bridge | 253 | upgrade | none | does not say it |
 | 11 | [`eb009215`](https://etherscan.io/address/0xeb0092150dde7348bf577277af30d92ddc940130) and 4 more Safes with the same owners | 3 of 4 | KuCoin: five vaults (`44f1b02d`, `bee64116`, `5b234aaa`, `6d6cc65e`, `651f1d41`) | 235 | upgrade; or gives an account the roles to pay and be paid | none | none |
@@ -65,6 +65,8 @@ Where a timelock stands, execution before the wait was refused. With one owner k
 - Derive's Safe also has a guard, `0xe5e3114d`. It did not stop the run.
 - The first Ethena attempts in `with-wait.txt` failed on the guard; `ethena.txt` replaces them. The World run in `no-wait.txt` missed WLD; `with-wait.txt` has the full one. The first USD3 run there upgraded and took nothing; `usd3.txt` replaces it.
 - USDT0's second adapter and Ethena's adapter: the run delivers the message of the new peer from the LayerZero endpoint's address, which stands for a true message from the attacker's own contract on another chain.
-- Lighter: `startPreparation` was refused before the three weeks, and the upgrade went through after them.
+- Lighter: `startPreparation` was refused before the three weeks, and the upgrade went through after them. The security council `0x92b12c9d` (4 of 7, all plain keys, none shared with the Safe) can end the wait: with its four keys too, the escrow was emptied without waiting (`cut.py`, `lighter-cut.txt`).
 - Compound: 24 hours in the first timelock and 48 in the second, 72 in all.
 - f(x): the assets go to a strategy contract of the attacker's choice.
+
+`owner-keys.py` and `owner-keys.json`: for the ten largest rows, the transaction in which an owner's signature shows its public key. For each Safe of those rows, and each Safe behind them that a run used, at least as many plain owners as its threshold have shown their key this way or by a transaction of their own. Not every owner has: Mantle's Safe has nine known keys of fourteen, ether.fi's eight of nine.
