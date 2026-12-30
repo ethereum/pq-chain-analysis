@@ -2,7 +2,7 @@
 id: messenger-ff2baba4-dvn-mint
 format: 2
 title: Ondo's tokenised stocks can be minted on forged LayerZero signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Four forged keys mint the tokens; the team can switch verifiers once a post-quantum one exists.
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Messenger's pass-on and limit lines, the OndoOFT messenger-only gate and mint line, the route configurations, the four-key run and one-short refusal, and the Safe's verifier setter all re-read; MEDIUM by the setting with nothing to switch to"
+  claims: "b59971a26c2a2b2b07a542c8d06e0857196fa41ac08c171d5397e24c657d3e67"
 related:
 - dvn-241c66a9-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -71,6 +77,14 @@ checks:
   for:
   - what
   - evidence-1
+  - notes
+- id: only-messenger
+  source: '0xff2baba46df92919705e60120c477ae5b7341eb3'
+  file: OndoOFT.sol
+  line: 258
+  has: if (msg.sender != address(messenger)) revert OnlyMessenger(msg.sender);
+  says: a token's contract acts on a message only when this Messenger passes it on
+  for:
   - notes
 - id: registered
   call: '0xff2baba46df92919705e60120c477ae5b7341eb3'
@@ -415,9 +429,9 @@ Ondo's tokenised stocks and funds reach Ethereum through this one contract: it t
 
 The attacker's signatures pass each verifier's quorum check: quorumChangeAdmin makes the attacker an admin on those signatures alone, and execute then calls verify on ReceiveUln302. commitVerification passes once every required approval is in, and the endpoint's lzReceive calls this Messenger. It reads a token id from the message, counts the amount against the inbound limit of that token and chain, and calls the OndoOFT contract registered for the id, which mints. Keys per verifier: 0x241c66a9 1, 0x589dedbd 2, 0xf9d2c091 1.
 
-One message mints one token up to its limit, so a forger sends one per token. A forged message for a token without a limit set for that chain mints nothing.
+One message mints one token up to its limit, so a forger sends one per token.
 
-Each token has its own OndoOFT contract, which only takes calls from this Messenger. Those contracts check no signature, so this card stands for all of them. Of the 68 whose token is worth $1M or more on Ethereum by a market price that no card may cite, all accept messages from BNB Chain, 23 from HyperEVM and 12 from Robinhood Chain.
+Each token has its own OndoOFT contract, which takes calls only from this Messenger, so this card stands for all of them.
 
 ### Checks
 
@@ -436,3 +450,4 @@ Each token has its own OndoOFT contract, which only takes calls from this Messen
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written (#209), from a search for accounts that hold a minter right on a token worth $1M or more.
+- 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands. Three sentences no check reads were dropped (a count of tokens by market price, that the token contracts check no signature, and that a chain with no limit set mints nothing); a check now shows each token contract takes calls only from this Messenger.

@@ -2,7 +2,7 @@
 id: nttmanager-f432b256-guardian-mint
 format: 2
 title: EV can be minted on forged Wormhole guardian signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 13 forged keys mint EV; the owner can require a second verifier once a post-quantum one exists.
 category: quantum-exposure
@@ -260,7 +260,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the single transceiver, Wormhole's 13-of-19 guardian check, the 13-key run and 12-key refusal, the limit and the owner's transceiver setting all re-read; MEDIUM by the setting with nothing to switch to"
+  claims: "5a70be1820fa72bad4251f3dd6b0f06f37f38cd7c8205f9fa9554640b9e12982"
 related:
 - wormhole-98f3c9e6-guardian-signatures
 ---
@@ -300,3 +306,4 @@ receiveMessage on the transceiver calls parseAndVerifyVM on Wormhole's core brid
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written; the forged message run through the full route.
+- 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands.
