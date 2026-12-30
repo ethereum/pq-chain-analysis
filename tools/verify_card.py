@@ -109,6 +109,7 @@ NEXT = {  # what a rejection asks of whoever ran the check (AGENTS.md, "Checking
 }
 CARD = re.compile(r"^format:\s*2\s*$", re.M)
 ADDRESS = re.compile(r"^\s*(?:-\s+)?(?:address|proxy_of):\s*['\"]?(0x[0-9a-fA-F]{40})", re.M)
+CODE_FILE = re.compile(r"\bcode/[0-9a-zA-Z]+\.sol\b")  # decompiled code a card names: code_url, or a link in its text
 TX_LINK = re.compile(r"/tx/(0x[0-9a-fA-F]{64})")
 TX_HASH = re.compile(r"0x[0-9a-f]{64}")
 TRANSIENT = re.compile(r"^could not run")
@@ -391,7 +392,15 @@ def folder(name: str) -> Path:
     return Path(tempfile.mkdtemp(prefix=f"{name}.", dir=WORK / "cards"))
 
 
-def prepare(cid: str, path: str, text: str, code: dict[str, str], idx: dict, patterns: str | None = None,
+def copy_code(text: str, ev: Path, root: Path = ROOT) -> None:
+    """Every decompiled file a card names goes into its evidence folder, not only the one of its code_url."""
+    for name in dict.fromkeys(CODE_FILE.findall(text)):
+        if (root / name).is_file():
+            (ev / "code").mkdir(exist_ok=True)
+            shutil.copyfile(root / name, ev / name)
+
+
+def prepare(cid: str, path: str, text: str, idx: dict, patterns: str | None = None,
             node: bool = True) -> tuple[Path, list]:
     """The evidence folder of one card (card, brief, rules, sources, decompiled code, traces) and the node's re-run of
     its facts and checks; without a node, its source and link checks only, and no traces."""
@@ -412,9 +421,7 @@ def prepare(cid: str, path: str, text: str, code: dict[str, str], idx: dict, pat
             dest = ev / "source" / a / safe(p)
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(t, encoding="utf-8")
-    if str(c.get("code_url") or "") in code:
-        (ev / "code").mkdir()
-        (ev / "code" / Path(c["code_url"]).name).write_text(code[c["code_url"]], encoding="utf-8")
+    copy_code(text, ev)
     txs = {str(x.get(k)).lower() for x in checks for k in ("tx", "replay") if x.get(k)} | {t.lower() for t in TX_LINK.findall(text)}
     lines = []
     for tx in sorted(t for t in txs if TX_HASH.fullmatch(t) and node):
@@ -716,6 +723,18 @@ def selftest() -> int:
         assert saved(p, card), "a check without a node files nothing"
         save(p, card, answer({"verdict": "reject", "class": "false", "reason": "no"}), "test")
         assert saved(p, card), "a rejection files nothing"
+    # the evidence folder holds every decompiled file a card names (contract-1932c038's escrow, #6034)
+    with tempfile.TemporaryDirectory() as tmp:
+        root, ev = Path(tmp) / "repo", Path(tmp) / "ev"
+        (root / "code").mkdir(parents=True)
+        ev.mkdir()
+        copy_code("no decompiled code here", ev, root)
+        assert not (ev / "code").exists(), "a card without decompiled code gets no code folder"
+        for name in ("0xa1.sol", "0xb2.sol", "0xc3.sol"):
+            (root / "code" / name).write_text(name, encoding="utf-8")
+        copy_code("  code_url: code/0xa1.sol\n- The [code](code/0xa1.sol) calls the [escrow](code/0xb2.sol), not [this](code/0xd4.sol).", ev, root)
+        assert {p.name: p.read_text(encoding="utf-8") for p in (ev / "code").iterdir()} == {"0xa1.sol": "0xa1.sol", "0xb2.sol": "0xb2.sol"}, \
+            "the code_url's file and the one the Evidence links, and nothing else"
     assert urlsplit("http://127.0.0.1:8546/reader-10").netloc == "127.0.0.1:8546"
     # readers: command lines per family, and the node tool (MCP) only when a block is given
     with tempfile.TemporaryDirectory() as tmp:
@@ -858,9 +877,7 @@ def main() -> int:
     if args.answer:
         verdict, model = answer(json.loads(args.answer.read_text(encoding="utf-8"))), "another model, from --prepare"
     else:
-        url = str((head.get("contract") or {}).get("code_url") or "")
-        code = {url: (ROOT / url).read_text()} if url.startswith("code/") and (ROOT / url).exists() else {}
-        ev, rows = prepare(cid, f"findings/{cid}.md", text, code, view(), node=not args.no_node)
+        ev, rows = prepare(cid, f"findings/{cid}.md", text, view(), node=not args.no_node)
         print(f"evidence: {ev}")
         fails = [f"{w}: {f}" for w, s, f in rows if s == verify.FAIL]
         stuck = [x for x in fails if flaky(*x.split(": ", 1))]
