@@ -2,7 +2,7 @@
 id: gnosissafe-b12be28a-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-1 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owner can disable the module and change signers."
 category: quantum-exposure
@@ -295,13 +295,29 @@ checks:
   has: "0000000000000000000000000000000000000000000000000000000011d1153a"
   says: "owner 0xe77805e5 paid 2.99 WBTC into the Safe"
   for: [whose, notes]
+- id: service-1
+  nonce: "0xa4b9569bf942c3aad23c0c2d322fe4aff8e1bf30"
+  min: 30000
+  says: "0xa4b9569b, which paid the owner WBTC, has sent over 30,000 transactions"
+  for: [whose, notes]
+- id: service-2
+  nonce: "0xbed095080910099be5205b3f992434be0ae8610b"
+  min: 30000
+  says: "0xbed09508, which also paid the owner, has sent over 30,000 too"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: its one ECDSA owner, no guard; one test key moves 5.02 aEthWBTC, refused without it; whole life read: only the owner paid in"
+  claims: "f83e387d6fdcfeec04e07c43d0bff81feef4fe3da097db5474dd81fd6e5c288b"
 related: []
 ---
 
@@ -336,9 +352,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,886,050 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $2.9M of deposits against $2.1M of debt, so $0.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0xe77805e5 paid in 207 wstETH and 9.00 WBTC (checks paid-by-owner). At the block's prices that is worth about $825k, more than the $749k the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in: $6.7M at Aave's prices at the block, of which $4.3M went back out. Up to $3.3M of it had come to the owner from private accounts that had sent it ETH before it ran the Safe, and $0.5M from two accounts that pay many others, as a service does (checks service-1, service-2). So the balance is read as the owner's own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and rewrote the note on whose money it is. `whose` stands.

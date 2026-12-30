@@ -2,7 +2,7 @@
 id: gnosissafe-7a45d0dc-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-1 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owner can disable the module and change signers."
 category: quantum-exposure
@@ -327,7 +327,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: its one ECDSA owner, no guard; one test key moves 45.50 aEthcbBTC, refused without it; whole life read: only the owner paid in; 563 ETH now counted once"
+  claims: "87bce554e6edf02fa0f32d91ee304f6b963cb0a914b924f9f3ee0218e4c3251d"
 related: []
 ---
 
@@ -362,9 +368,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $9,580,709 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $9.6M of deposits against $6.2M of debt, so $3.3M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0x0f922a15 paid in 563 aEthWETH, 563 ETH, 23.33 cbBTC and 350,000 USDC (checks paid-by-owner). At the block's prices that is worth about $3.2M, about 96% of the $3.3M the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in: $12.2M at Aave's prices at the block, most of it 174 aEthcbBTC. $2.5M went back out, and the Safe repaid $6.2M that the owner owed Aave. The 563 aEthWETH and the 563 ETH cited are the same money, taken out and paid in again. Much of the cbBTC had come to the owner's account from 0xa9d1e08c, a verified HotWallet contract. So the balance is read as the owner's own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and rewrote the note on whose money it is, which had counted 563 ETH twice. `whose` stands.

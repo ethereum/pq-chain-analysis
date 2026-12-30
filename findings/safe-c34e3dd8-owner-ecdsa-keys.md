@@ -2,7 +2,7 @@
 id: safe-c34e3dd8-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can take the money of this 3-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move what it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 800
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so three owners approve them
   for: [action, justification]
 - id: threshold
   call: "0xc34e3dd8205fe9b8b60875c0c848b1f82e80b57c"
@@ -265,17 +265,89 @@ checks:
   is: [646896404510841, 227363922753294, 309560092990704, 8400, 8300, 2389970111391533151]
   says: "Spark counts $6.5M of this Safe's deposits and $2.3M of its debt"
   for: [what, justification, notes]
-- id: paid-by-owner-1
+- id: paid-by-funder-1
+  logs: "0xae78736cd615f374d3085123a210448e74fc6393"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008a626a3ed92866cbaa17136712feb79a270f53c1", "0x000000000000000000000000c34e3dd8205fe9b8b60875c0c848b1f82e80b57c"]
+  from: 23861937
+  to: 23861937
+  min: 1
+  has: "00000000000000000000000000000000000000000000001b0d04202f47ec0000"
+  says: "0x8a626a3e, not an owner, paid 499 rETH into the Safe"
+  for: [whose, notes]
+- id: paid-by-funder-2
+  logs: "0xae78736cd615f374d3085123a210448e74fc6393"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008a626a3ed92866cbaa17136712feb79a270f53c1", "0x000000000000000000000000c34e3dd8205fe9b8b60875c0c848b1f82e80b57c"]
+  from: 23862275
+  to: 23862275
+  min: 1
+  has: "000000000000000000000000000000000000000000000028a8a564cd84910054"
+  says: "0x8a626a3e paid 750 rETH into the Safe"
+  for: [whose, notes]
+- id: paid-by-funder-3
+  logs: "0xae78736cd615f374d3085123a210448e74fc6393"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008a626a3ed92866cbaa17136712feb79a270f53c1", "0x000000000000000000000000c34e3dd8205fe9b8b60875c0c848b1f82e80b57c"]
+  from: 23862845
+  to: 23862845
+  min: 1
+  has: "000000000000000000000000000000000000000000000036364ec968f46336c1"
+  says: "0x8a626a3e paid 1,000 rETH into the Safe"
+  for: [whose, notes]
+- id: funded
+  tx: "0x12adeeac3594ef50e63408a0f490532ca3a0a216acc759414772f6e12e319708"
+  to: "0xdd2f6a63ba11c52c91441e19a75723fe830a1817"
+  ok: true
+  says: "0x8a626a3e gave owner 0xdd2f6a63 its first ETH, in block 23,861,980"
+  for: [whose, notes]
+- id: owner-ran
+  tx: "0x4c6ea9c6e76ce2d3fba13f5db238cfd16ac080c2f4af55cdee54ac7e3489e382"
+  to: "0xc34e3dd8205fe9b8b60875c0c848b1f82e80b57c"
+  ok: true
+  says: "that owner then ran the Safe, in block 23,861,991"
+  for: [whose, notes]
+- id: paid-by-other
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000067ff5c42a072809bbb95c0667ac34d69d3fa7863", "0x000000000000000000000000c34e3dd8205fe9b8b60875c0c848b1f82e80b57c"]
+  from: 24178466
+  to: 24178466
+  min: 1
+  has: "0000000000000000000000000000000000000000000000473e7f29b2e167e94a"
+  says: "0x67ff5c42, not an owner, paid 1,314 wstETH into the Safe"
+  for: [whose, notes]
+- id: passed-through-1
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000067ff5c42a072809bbb95c0667ac34d69d3fa7863", "0x000000000000000000000000ef0bdf62a6f63f44661835929d49992d0a9b2d51"]
+  from: 25116360
+  to: 25116360
+  min: 1
+  has: "000000000000000000000000000000000000000000000046b92f9636ac4d4dee"
+  says: "0x67ff5c42 sent owner 0xef0bdf62 1,305 wstETH"
+  for: [whose, notes]
+- id: passed-through-2
   logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
   topics: ["0x000000000000000000000000ef0bdf62a6f63f44661835929d49992d0a9b2d51", "0x000000000000000000000000c34e3dd8205fe9b8b60875c0c848b1f82e80b57c"]
-  from: 24994821
-  to: 24994821
+  from: 25116397
+  to: 25116397
   min: 1
-  has: "00000000000000000000000000000000000000000000003353678a8a3559afae"
-  says: "owner 0xef0bdf62 paid 947 wstETH into the Safe"
+  has: "0000000000000000000000000000000000000000000000173f7b98440ca4788a"
+  says: "that owner paid 429 of it into the Safe 37 blocks later"
   for: [whose, notes]
-- id: paid-by-owner-2
+- id: passed-through-3
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000ef0bdf62a6f63f44661835929d49992d0a9b2d51", "0x000000000000000000000000dd2f6a63ba11c52c91441e19a75723fe830a1817"]
+  from: 25116818
+  to: 25116818
+  min: 1
+  has: "00000000000000000000000000000000000000000000002f6f10780d22cc0000"
+  says: "and sent 875 of it to owner 0xdd2f6a63"
+  for: [whose, notes]
+- id: passed-through-4
   logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
   topics: ["0x000000000000000000000000dd2f6a63ba11c52c91441e19a75723fe830a1817", "0x000000000000000000000000c34e3dd8205fe9b8b60875c0c848b1f82e80b57c"]
@@ -283,17 +355,7 @@ checks:
   to: 25116925
   min: 1
   has: "00000000000000000000000000000000000000000000002f6f10780d22cc0000"
-  says: "owner 0xdd2f6a63 paid 875 wstETH into the Safe"
-  for: [whose, notes]
-- id: paid-by-owner-3
-  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000944d846d6c7869f12e754e837606f2a4ae60b994", "0x000000000000000000000000c34e3dd8205fe9b8b60875c0c848b1f82e80b57c"]
-  from: 24993648
-  to: 24993648
-  min: 1
-  has: "00000000000000000000000000000000000000000000002443afe4ed2b24fa72"
-  says: "owner 0x944d846d paid 669 wstETH into the Safe"
+  says: "who paid that 875 into the Safe"
   for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
@@ -301,7 +363,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: three of four ECDSA owners, no guard; three test keys move 1,683 spwstETH, two are refused; whole life read: 0x67ff5c42's part isn't shown to be the owners', so mixed"
+  claims: "a43330e08c9c4af4237037757e53c82f577f78fc145d5a9f8483d67c44ee32ce"
 related: []
 ---
 
@@ -336,9 +404,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $6,468,964 at the block, by those protocols' own prices, before the debt against them.
 - Spark counts $6.5M of deposits against $2.3M of debt, so $4.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owners 0xef0bdf62 paid in 947 wstETH, 0xdd2f6a63 paid in 875 wstETH and 0x944d846d paid in 669 wstETH (checks paid-by-owner). At the block's prices that is worth about $4.7M, more than the $4.2M the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions. 0x8a626a3e paid in 2,249 rETH, and it gave an owner its first ETH before that owner ran the Safe (checks paid-by-funder, funded, owner-ran), so that part is read as the owners'. 0x67ff5c42, not an owner, paid in 1,314 wstETH, and 1,304 more that it passed through two owners (checks paid-by-other, passed-through). No check shows that part to be the owners'. The owners' own payments are not counted: most of that money had come out of the Safe before. So `whose` is mixed.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: #6709: confirmed by a second reader (not the finder), who corrected `whose` from operator to mixed and replaced its evidence, by the census's rulings there.
