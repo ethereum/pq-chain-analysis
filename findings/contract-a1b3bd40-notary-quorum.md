@@ -191,6 +191,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks match 2-of-3 notaries, 50 USDC cap, test-key withdraw/rotate and refused real-key calls."
   claims: "16faa14471bdd48064f761c2f7570c89169281bbb49d90b993d386b010d84057"
+- who: "skylenet:T-01a2c841-5519-7119-83d9-9c1b662f9fa5, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run: no owner/upgrade selectors, no DELEGATECALL, EIP-1967 slot 0; refund succeeds with two test notaries and reverts SignerNotNotary without them."
+  claims: "823c9398531137a43c483c3b0ef20d44af8b5548b4e300a7b9527497e96a118d"
 related:
 - contract-a1b3bd40-rotate-signer-before-migrating
 - bridgeescrow-d29d3843-notary-quorum

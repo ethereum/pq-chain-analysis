@@ -218,6 +218,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: two of three notaries are needed; the pay and rotate simulations pass with two test keys at the block, the real notaries are code-less, and there is no owner or upgrade."
   claims: "aad5fab43f8cd77df63a50e50f40622b2ec8e7c4a3b35b0cfd9f8a080a870f7b"
+- who: "skylenet:T-01a2c841-5519-7119-83d9-9c1b662f9fa5, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run: no owner/upgrade selectors, no DELEGATECALL, EIP-1967 slot 0; refund works with two test notaries and reverts SignerNotNotary without them; rotate tx matches."
+  claims: "0fb2a58d7a38f9e06934a2d388b2eb3dab0e5f8d916b6b56e51c816263a821e9"
 related:
 - contract-f9e8568a-notary-quorum
 - contract-a1b3bd40-rotate-signer-before-migrating

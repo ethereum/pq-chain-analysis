@@ -180,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: notaries() and threshold 2 checked; forged withdraw/rotate pass with test notaries and revert with real list; owner() absent; unfixed fits."
   claims: "7c2217dded5ef4742a45481808e8e76152010134a2b04931c42f990d03661941"
+- who: "skylenet:T-01a2c841-5519-7119-83d9-9c1b662f9fa5, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run: no owner/upgrade selectors, no DELEGATECALL, EIP-1967 slot 0; refund succeeds with two test notaries and reverts SignerNotNotary without them."
+  claims: "95e6b013aa2108224e41990565fa665d68faa068874ba6d4df54e4258d918a43"
 related:
 - contract-bd98667a-rotate-signer-before-migrating
 - contract-a1b3bd40-notary-quorum

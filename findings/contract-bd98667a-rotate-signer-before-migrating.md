@@ -218,6 +218,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: notaries/threshold, pay and rotate replays, refund selector, empty notary accounts and rotate tx checked; two-of-three lock, unfixed third-party fits."
   claims: "98c8a1942e59d2aa34fc817b6ba6589b4bad894d00253c8ad63cc8db2382b074"
+- who: "skylenet:T-01a2c841-5519-7119-83d9-9c1b662f9fa5, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run: no owner/upgrade selectors, no DELEGATECALL, EIP-1967 slot 0; refund works with two test notaries and reverts SignerNotNotary without them; rotate tx matches."
+  claims: "3c5758abab3753b0d4a33388e2b74a5cbbfadd32cc062a88488caebfef66f0d4"
 related:
 - contract-bd98667a-notary-quorum
 - contract-a1b3bd40-rotate-signer-before-migrating
