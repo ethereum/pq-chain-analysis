@@ -1,0 +1,5 @@
+# Lines of Binance's proof-of-reserves address file of 2026-12-01 for the six addresses read on #6677
+# https://public.bnbstatic.com/static/proof-of-reserve/wallet_address_20261201.zip, sha256 89089c426079494c727b6f076122bfc8a1ff08fd5e04feeecfe897e2410454f4, file wallet_address_20261201/PR01DEC26_addition_btc_address.csv, read 2026-12-30
+# ffa69c00, 47ac0fb4 and fb62bd06 are not in the file
+audit_id,audit_date,coin,network,address,link,balance,block_height,create_time,third_party_custodian_name
+

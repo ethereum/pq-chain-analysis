@@ -1,0 +1,8 @@
+# KuCoin's proof of reserves of 2026-11-30, by Hacken: the lines of the five vaults
+# https://assets.staticimg.com/cms/media/mMNDYiZPnS2HdnBYksGU5tppWNqq0F2cXPhmBrL7B.pdf, sha256 491bda9cb1e56b9edd51aaaf5cd4b7043e8da07d00d631f27f49423ed24586ff, read 2026-12-30
+BSC 0x6d6cc65e2060d0a280fcd47b6c22ec5636797fec 
+Ethereum 0x44f1b02d78ed39962600df6440cf8eed3e02a96b 
+Ethereum 0x5b234aaab0f61d346a3ef8faca474c1c19f80c1f 
+Ethereum 0x651f1d419c548125d7e5456fb61f3df47c29600d 
+Ethereum 0x6d6cc65e2060d0a280fcd47b6c22ec5636797fec 
+Ethereum 0xbee64116bd2b1b6373273d01664fbc5532dad06d 
