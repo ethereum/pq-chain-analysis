@@ -2,7 +2,7 @@
 id: contract-d4304d2d-retired-ccip-pool
 format: 2
 title: CCIP no longer uses this SolvBTC.BERA pool, which forged signatures would open
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Shut today, but its users on 1 chain have no pool in its place, so it's rated as if it were open.
 category: quantum-exposure
