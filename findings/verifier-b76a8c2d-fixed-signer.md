@@ -28,6 +28,10 @@ action: Keep collection owner accounts free of real code, or have Metakit deploy
   owner migrates.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: code
   code: '0xb76a8c2d471a4d9b82e3b2fd752665277f8d6e86'
   is: contract
@@ -199,6 +203,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks confirm Verifier.isSigned ecrecover, consumer slot 0xc9, MetaERC721 owner set once, no setter/ERC-1271; PQ-17 third-party fits."
   claims: "cf7f41b87bb6e6c899287df065d0bcece28fc1dbd5970eda118dc3eb978242d6"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The reader search names MetakitAdminProxy 0x178e380c, which stores this verifier, and only its own owner has called it, in October 2022."
+  claims: "ed5d86b75a8ddfcc2666138728d6cfae7245df29daedf37bd5c4e3a498db1115"
 related: []
 ---
 
@@ -219,6 +229,7 @@ MetakitVerifier.sol is 789 bytes at this address: isSigned(address,bytes32,uint8
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): MetakitAdminProxy 0x178e380c; only its own owner has called it, in October 2022. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: the verifier has no isValidSignature selector and isSigned calls ecrecover directly.
 - Ruled out: A verifier signer setter: the address checked is a caller-supplied parameter; the collection owner is set only in the MetaERC721 constructor and no owner setter exists in the source.
@@ -229,3 +240,4 @@ MetakitVerifier.sol is 789 bytes at this address: isSigned(address,bytes32,uint8
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

@@ -20,7 +20,7 @@ contract:
   upgradeable: 'no'
   admin: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
 value:
-  usd: 25887094
+  usd: 36961757
   whose: users
   basis: escrow
 activity:
@@ -399,6 +399,113 @@ checks:
   is: "OffRamp 2.0.0"
   says: "that off-ramp is the newer version"
   for: [justification, notes]
+- id: "usdc-registry"
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getPool(address)(address)"
+  args: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]
+  is: "0xf70b4b6ec7adb8822b23119c844729e9b1b1683d"
+  says: "CCIP's token registry names this pool proxy for USDC"
+  for: [notes]
+- id: "usdc-price"
+  call: "0x8fffffd4afb6115b954bd326cbe7b4ba576818f6"
+  fn: "latestAnswer()(int256)"
+  is: 99983000
+  says: "Chainlink prices USDC at $0.99983"
+  for: [notes, whose]
+- id: "box-e77a"
+  call: "0xed37ecdcc2bb79ab310457702713626d5c07fc2d"
+  fn: "getLockBox(uint64)(address)"
+  args: ["6916147374840168594"]
+  is: "0xe77ad12b305cd90eee6b769ac6490a42c0039d67"
+  says: "the siloed USDC pool keeps chain 6916147374840168594's USDC in the lock box 0xe77ad12b"
+  for: [notes, whose]
+- id: "held-e77a"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe77ad12b305cd90eee6b769ac6490a42c0039d67"]
+  is: 11076545518462
+  says: "that box holds 11,076,546 USDC"
+  for: [notes, whose]
+- id: "release-e77a"
+  call: "0xf70b4b6ec7adb8822b23119c844729e9b1b1683d"
+  data: "0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000005ffb1764e3994092000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000a12f58f9b7e000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000e26d9c68cf6d284367c5e90ec834c6ec0051f73c0000000000000000000000000000000000000000000000000000000000000004fa7c07de000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9a3ed7007809cfd666999e439076b4ce4120528d"
+  is: "0x00000000000000000000000000000000000000000000000000000a12f58f9b7e"
+  says: "on the off-ramp's word the pool pays 11,076,546 USDC from the box to an account it names"
+  for: [notes, whose]
+- id: tl-proposers
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMemberCount(bytes32)(uint256)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1"]
+  is: 2
+  says: "two contracts may propose in the timelock"
+  for: [action, justification, notes]
+- id: tl-proposer-1
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", 0]
+  is: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  says: "the first, a contract of many signers"
+  for: [action, justification, notes]
+- id: tl-proposer-2
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", 1]
+  is: "0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e"
+  says: "the second, of the same kind"
+  for: [action, justification, notes]
+- id: tl-signers-src
+  source: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  file: ManyChainMultiSig.sol
+  lines: [235, 254]
+  has: "if (groupVoteCounts[0] < s_config.groupQuorums[0]) {"
+  says: "such a contract acts when enough groups of its signers reach their quorum"
+  for: [action, justification, notes]
+- id: tl-quorum-1
+  logs: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 25802911
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+  says: "the first proposer's last configuration: two of its three groups must sign, each with two signatures"
+  for: [action, justification, notes]
+- id: tl-quorum-2
+  logs: "0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 26551997
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+  says: "the second proposer's last configuration sets the same quorums"
+  for: [action, justification, notes]
+- id: tl-executor
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", 0]
+  is: "0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb"
+  says: "the one executor is a forwarder"
+  for: [action, justification, notes]
+- id: tl-execute-open
+  call: "0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb"
+  data: "0x6ceef4800000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "operation is not ready"
+  says: "anyone may execute through it: an unrelated account passes the role check and stops only at an operation nobody proposed"
+  for: [action, justification, notes]
+- id: tl-bypasser
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xa1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d", 0]
+  is: "0x117ec8ad107976e1dbcc21717ff78407bc36aadc"
+  says: "one more such contract may act without the delay"
+  for: [action, justification, notes]
+- id: tl-quorum-3
+  logs: "0x117ec8ad107976e1dbcc21717ff78407bc36aadc"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 26552002
+  count: 1
+  has: "000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000001"
+  says: "in its last configuration three of its groups must approve"
+  for: [action, justification, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -425,12 +532,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover over 6 of 16 OCR signers (f+1), isBlessed pure true, manual exec after 3,600s; figures recomputed from feeds and syrup rates at block: pools $25.89M"
   claims: "b761761ecd30fe949c64717e1d13d2ce098a07867b5f316b8378ef6c99231d10"
+- who: "skylenet:T-01a2c714-eb4c-7072-b640-a9ee3488356c, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 61 checks re-ran ok; Router.sol lines 237-241 confirm applyRampUpdates takes removals second, so close-lane removes the off-ramp; timelock proposers, open executor and bypasser are backed."
+  claims: "2e539892a29fe9fa945a4981ced16ddca4dff25b1b0c2a5fe9172e17caab2423"
 related: []
 ---
 
 ## What happens
 
-This CommitStore takes message roots for CCIP's Ronin lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit invented messages, which anyone can execute ten minutes later, and token pools holding $26 million pay out on them.
+This CommitStore takes message roots for CCIP's Ronin lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit invented messages, which anyone can execute ten minutes later, and token pools holding $37 million pay out on them.
 
 ## Evidence
 
@@ -446,12 +559,14 @@ Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the cu
 
 ### Checks
 
-- Header facts: this address alone, at block 26,700,000. It holds nothing itself; the value is what the pools and their lock boxes hold on this lane, $25,887,094, by basis `escrow`.
+- Who acts for the router's owner, the timelock: two many-signer contracts propose (two of three groups each), anyone executes three hours later, and a third skips the delay (tl-).
+- Header facts: this address alone, at block 26,700,000. It holds nothing itself; the value is what the pools and their lock boxes hold on this lane, $36,961,757, by basis `escrow`.
 - What each pool holds and pays on this lane: LINK 317,697, 50,000 now and 400,032 a day; rETH 43, 1,800 now and 500 a day. Each release was simulated from the off-ramp.
 - The same money is on the holders' own cards (1b7492c3, 3a2ea8ba) and on those of the other lanes: it must not be added up.
 - Signers and transmitters are read from storage slots 6 and 7 (16 each). All 65 commit stores in use share them.
-- Rated LOW (#5421, the lead, 2026-12-26): one router call by its owner, simulated, takes this off-ramp off; 0x408428bc (2.0.0) serves the chain. Not checked: that every token works there.
+- Rated LOW (#5421, the lead, 2026-12-26): one router call by its owner, simulated, takes this off-ramp off (second list: removals); 0x408428bc (2.0.0) serves the chain. Not checked: that every token works there.
 - The Router also lists off-ramp 2.0.0 (0x408428bc) for Ronin; each of the two is enough for a release.
+- USDC lock box (siloed pool ed37ecdc): 11,076,546 (e77ad12b), no limit.
 - Lock boxes (widest lane): WETH 14,848 (3c59ab73), no limit; 1 smaller, $147,584.
 
 ### History
@@ -461,3 +576,4 @@ Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the cu
 - 2026-12-25: value moved from $0 to what the pools of this lane hold (`escrow`), read at block 26,700,000; releases simulated.
 - 2026-12-25: lock boxes of version 2.0 pools added, which the first count missed ($2,585,874 became $25,887,094); releases simulated.
 - 2026-12-26: MEDIUM to LOW (#5421): one router setting closes the lane.
+- 2026-12-30: USDC lock boxes added ($25,887,094 to $36,961,757).

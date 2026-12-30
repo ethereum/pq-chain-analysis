@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0xcc35923c43893cc31f2815e216afd7efb60f1fb0'
   name: DVN
-  project: layerzero
+  project: curve
   code: bytecode
   code_url: https://etherscan.io/address/0xcc35923c43893cc31f2815e216afd7efb60f1fb0#code
   copies: 68
@@ -127,6 +127,14 @@ checks:
   for:
   - name
   - notes
+- id: operator
+  ref: "https://github.com/curvefi/fast-bridge/blob/078591fe2784da13fff947969dc0b1145d2cb0c6/scripts/deploy.py#L82"
+  says: "Curve's own repository names this verifier as Swiss Stake's"
+  for: [project]
+- id: "swiss-stake"
+  ref: "https://github.com/curvefi/docs/blob/80d8b21b9c097c86d214cbbe4b0f24d40dbfd410/docs/protocol/pool/guides/deploy-stableswap.md?plain=1#L187"
+  says: "Curve's own documentation calls Swiss Stake the service provider developing Curve's technology"
+  for: [project]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -165,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Header-facts line now names 26,700,000; family hash, 68-copy list, as_of and 0 ETH hold there; all checks and header facts ok; MEDIUM follows (no PQ verifier to switch to yet, 2026-12-26 ruling)."
   claims: "45192e06f4124d1c4d4ec75d6b380626cb1e090ddbbcaee353a2b467a4466a4b"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: project curve: curvefi/fast-bridge deploy.py line 82 labels 0xcc35923c \"Swiss Stake\", and Curve's docs line 187 call Swiss Stake the developer of Curve's technology; rest unchanged."
+  claims: "df1dd3e70ea89de02c22dadd5ac452008121d1c89d4de932b18c454698639ce2"
 related: []
 ---
 
@@ -200,3 +214,4 @@ MultiSig.verifySignatures (MultiSig.sol lines 93-112) requires _signatures.lengt
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. MEDIUM to LOW: one owner can do it with one setting.
 - 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).
 - 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code. Two sources: Curve's repository names Swiss Stake for this address, and Curve's documentation says Swiss Stake develops its technology.

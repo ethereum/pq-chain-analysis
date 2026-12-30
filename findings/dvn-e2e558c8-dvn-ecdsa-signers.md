@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0xe2e558c85e00b4d7529433c1cc78ab678cf62538'
   name:
-  project: layerzero
+  project:
   code: bytecode
   code_url: https://etherscan.io/address/0xe2e558c85e00b4d7529433c1cc78ab678cf62538#code
   copies: 68
@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: Stargate counts it as one of four optional verifiers from Berachain; only WBERA requires it. The settings and the switch by the owner re-ran at block 26,700,000."
   claims: "412e18b8bfcc20e9345a958313d9f8e318e0da2571299af828f219ab041760a5"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team emptied: only the project line and one History line differ from main, no check names a team, and every check re-ran ok at block 26,700,000."
+  claims: "7f93257dc156395bda3cbf5d50ce1a1f523beded9c3a0f960c4d1b174081ba18"
 related: []
 ---
 
@@ -193,3 +199,4 @@ Rated MEDIUM (exposure rubric, step 3; #5229): Stargate's owner (0xbe634b03) and
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: corrected for issue #5278: value from $0 held to what the applications that require it can release, with the verifiers forged with it. Rating unchanged.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.

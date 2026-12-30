@@ -28,6 +28,10 @@ action: Keep the reporter account free of real code, or deploy a new price feed 
   reporter migrates.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: reporter-getter
   call: '0x9ff795a1fb46f869b9158ef0579a613177d68b26'
   fn: reporter()(address)
@@ -174,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks confirm reporter 0x1919c581 is set once, price messages recover via ecrecover, and a zero recovery stops updates and the fallback; PQ-17 unfixed third-party fits."
   claims: "f975c7a96fcaacc4a7f424876229e1566eb9e1cdf79569a7fdf61675d4969279"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The reader search names Compound's Comptroller, last in August 2021, and the Comptroller's oracle() is 0x8cf42b08, not this feed."
+  claims: "4451b7b8649b15e4ac4e34a2a928d3ae9e51492654b15f484678af2a71c0a2d3"
 related: []
 ---
 
@@ -194,6 +204,7 @@ UniswapAnchoredView stores its reporter in an immutable set in the constructor (
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): Compound's Comptroller, last in August 2021; it uses another price oracle now. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271: the verified source has no isValidSignature path; source() calls ecrecover directly.
 - Ruled out: A reporter setter: reporter is immutable and assigned only in the constructor (lines 658, 726); no setter selector exists.
@@ -204,3 +215,4 @@ UniswapAnchoredView stores its reporter in an immutable set in the constructor (
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

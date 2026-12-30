@@ -216,8 +216,8 @@ checks:
   logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
   topics: ["0x00000000000000000000000025c60ea249854043410cf1ba40c69f6ccb813291", "0x000000000000000000000000c730fed6c28c3fe74073d278e27aedac49cafe1d"]
-  from: 26579941
-  to: 26579941
+  from: 26580030
+  to: 26580030
   min: 1
   has: "00000000000000000000000000000000000000000000065a4da25e18eb651000"
   says: "owner 0x25c60ea2 paid 30,000 wstETH into the Safe"
@@ -226,8 +226,8 @@ checks:
   logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
   topics: ["0x00000000000000000000000025c60ea249854043410cf1ba40c69f6ccb813291", "0x000000000000000000000000c730fed6c28c3fe74073d278e27aedac49cafe1d"]
-  from: 26580030
-  to: 26580030
+  from: 26579941
+  to: 26579941
   min: 1
   has: "00000000000000000000000000000000000000000000065a4da25e18eb651000"
   says: "owner 0x25c60ea2 paid 30,000 wstETH into the Safe"
@@ -242,19 +242,55 @@ checks:
   has: "00000000000000000000000000000000000000000000065a4da25d3016c00000"
   says: "owner 0x25c60ea2 paid 30,000 wstETH into the Safe"
   for: [whose, notes]
+- id: paid-by-owner-4
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000025c60ea249854043410cf1ba40c69f6ccb813291", "0x000000000000000000000000c730fed6c28c3fe74073d278e27aedac49cafe1d"]
+  from: 26579856
+  to: 26579856
+  min: 1
+  has: "00000000000000000000000000000000000000000000054b40b1f93b92451000"
+  says: "owner 0x25c60ea2 paid 25,000 wstETH into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-5
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000025c60ea249854043410cf1ba40c69f6ccb813291", "0x000000000000000000000000c730fed6c28c3fe74073d278e27aedac49cafe1d"]
+  from: 26579831
+  to: 26579831
+  min: 1
+  has: "0000000000000000000000000000000000000000000002a1baa638092288881e"
+  says: "owner 0x25c60ea2 paid 12,428 wstETH into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-6
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000025c60ea249854043410cf1ba40c69f6ccb813291", "0x000000000000000000000000c730fed6c28c3fe74073d278e27aedac49cafe1d"]
+  from: 26643878
+  to: 26643878
+  min: 1
+  has: "0000000000000000000000000000000000000000000001b13b2dd2fb636f622a"
+  says: "owner 0x25c60ea2 paid 7,992 wstETH into the Safe"
+  for: [whose, notes]
+- id: money-came-from
+  tx: "0x5992e0313b1858cb2663b92a271d4bcc41283fa040a744eb539d34419ae46eed"
+  to: "0x25c60ea249854043410cf1ba40c69f6ccb813291"
+  ok: true
+  says: "0x7d6149ad sent 1.00 ETH to owner 0x25c60ea2 with this transaction"
+  for: [whose, notes]
+- id: ran-after
+  tx: "0x1e055fcf05cd65be76a5bb5f84a3eadcd65f5d7f76b08b832619dedfd5a96da1"
+  to: "0xc730fed6c28c3fe74073d278e27aedac49cafe1d"
+  ok: true
+  says: "owner 0x25c60ea2 ran a transaction of the Safe after that"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
-  date: 2026-12-30
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, no module and no guard, the forged-owner run and the swap runs, and the owners' own payments (or, by limb 2, the funder of an owner who then ran the Safe), which cover what the Safe holds net of its debt, all re-read; whose: operator by the census's test on #6632; MEDIUM: the owners can swap in post-quantum contract owners"
-  claims: "aec1d9f954b0f8b7086a194120065b459fde6e4a20317b8f4c5a0fdaeddd4e85"
+reviews: []
 related: []
 ---
 
@@ -289,10 +325,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $260,393,746 at the block, by those protocols' own prices, before the debt against them.
 - Spark counts $260.4M of deposits against $101.8M of debt, so $158.6M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0x25c60ea2 paid in 90,000 wstETH (checks paid-by-owner). At the block's prices that is worth about $171.0M, more than the $158.6M the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: owner 0x25c60ea2 paid in 135,420 wstETH (checks paid-by-owner). The money had just come to owner 0x25c60ea2 from 0x7d6149ad, which also sent it ETH (check money-came-from) before that owner ran the Safe (check ran-after). At the block's prices that is worth about $257.3M, more than the $158.6M the Safe holds, net of its debt. About $101.5M left again after the first of these payments, by a count of all its transfers; the rest covers 90% of the balance or more. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
-- 2026-12-30: #6656: confirmed by a second reader (not the finder): every fact and check re-read at the block, and the payments cover what the Safe holds net of its debt at the block's feed prices; the owner 0x25c60ea2 sent the 90,000 wstETH itself. MEDIUM stands.
+- 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).
+- 2026-12-30: #6683: confirmed by a second reader (not the finder): every fact and check re-read at the block at the new text; whose read under the census's ruling of 17:10 on #6709, with nothing on the card or on chain against it; MEDIUM stands.

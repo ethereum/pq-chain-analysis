@@ -132,6 +132,57 @@ checks:
   reverts: true
   says: "without the test keys on the list, the same call is refused"
   for: [notes]
+- id: empty-before
+  call: "0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd48ede10152fcad67621fc5a6ae30b5b79fedd68"]
+  is: 0
+  at: 26254634
+  says: "the wallet held no RLUSD after block 26,254,634, so all it holds came later"
+  for: [whose, notes]
+- id: in-1
+  logs: "0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000f8a1c5c010c4028123fcbe75391f588b74e69b83", "0x000000000000000000000000d48ede10152fcad67621fc5a6ae30b5b79fedd68"]
+  from: 26257070
+  to: 26257070
+  has: "0x000000000000000000000000000000000000000000084595161401484a000000"
+  says: "10,000,000 RLUSD came from the issuer's burner wallet 0xf8a1c5c0"
+  for: [whose, notes]
+- id: in-2
+  logs: "0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x000000000000000000000000d48ede10152fcad67621fc5a6ae30b5b79fedd68"]
+  from: 26383276
+  to: 26383276
+  has: "0x0000000000000000000000000000000000000000000771d2fa45345aa9000000"
+  says: "9,000,000 RLUSD were minted to it: the issuer paid in its own money"
+  for: [whose, notes]
+- id: in-3
+  logs: "0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000f8a1c5c010c4028123fcbe75391f588b74e69b83", "0x000000000000000000000000d48ede10152fcad67621fc5a6ae30b5b79fedd68"]
+  from: 26387894
+  to: 26387894
+  has: "0x0000000000000000000000000000000000000000000422ca8b0a00a425000000"
+  says: "5,000,000 RLUSD more came from 0xf8a1c5c0"
+  for: [whose, notes]
+- id: payer-burner
+  call: "0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x9667e80708b6eeeb0053fa0cca44e028ff548e2a9f029edfeac87c118b08b7c8", "0xf8a1c5c010c4028123fcbe75391f588b74e69b83"]
+  is: true
+  says: "0xf8a1c5c0 holds RLUSD's burner role too, which its issuer gives"
+  for: [whose, notes]
+- id: payer-minted
+  logs: "0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x000000000000000000000000f8a1c5c010c4028123fcbe75391f588b74e69b83"]
+  from: 26256662
+  to: 26256662
+  has: "0x000000000000000000000000000000000000000000084597cbf7b05efb880000"
+  says: "10,000,050 RLUSD had been minted to 0xf8a1c5c0 just before"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -144,6 +195,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: no admin; only the signers' own 2-of-31 vote changes them, so Ripple must move the RLUSD; taken moves all of it, three controls revert with real errors; whose backed by burner checks."
   claims: "2b238bfead86e2782576342aa4435d45252fedfe188c044b60e39ff2664206de"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Operator stands: the wallet was empty at 26,254,634; since then only 10M and 5M from issuer burner wallet 0xf8a1c5c0 and 9M minted came in (24M, all three checked). 0xb723d5ef's money predates it."
+  claims: "2a49f94a09baafa6abf8c5f1e11e7859918d2ccf72b496bb7725a374149bb0cd"
 related: [multisign-d48ede10-rotate-signer-before-migrating]
 ---
 
@@ -175,8 +232,10 @@ The wallet's administration is the same set of signers, and it can only name sig
 - value at block 26,732,540: 0.00 ETH + 1 priced token = $1,499,907
 - Each of the 31 signers weighs 1.
 - The rating follows the split proposed to the census on #209 on 2026-12-29.
+- Whose money: the wallet was empty at block 26,254,634. All 24,000,000 RLUSD paid in since then were minted to it or came from the issuer's burner wallet 0xf8a1c5c0, so earlier payers such as 0xb723d5ef don't count for what it holds.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-30: whose money it holds now is shown payment by payment, by the census's rule on an issuer's own tokens (#6493). MEDIUM stands.

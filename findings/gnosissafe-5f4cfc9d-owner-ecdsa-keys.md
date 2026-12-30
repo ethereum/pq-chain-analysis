@@ -250,81 +250,13 @@ checks:
   is: [1300914397420357, 341895380778082, 720041041836155, 8263, 8163, 3144077478151623188]
   says: "Spark counts $13.0M of this Safe's deposits and $3.4M of its debt"
   for: [what, justification, notes]
-- id: payer-funded-owner
-  tx: "0xe8004df9fefd8faadbf6e9a93f2cc1e41a233c3c00b53ee9718bd65eaadddbef"
-  to: "0x9a388dfdc54e5d693aeae4bdd795dce952722d3d"
-  ok: true
-  says: "0xf4dfcd61 sent 10.00 ETH to owner 0x9a388dfd with this transaction"
-  for: [whose, notes]
-- id: owner-ran-safe
-  tx: "0x82961ac97f064733cd26e003cbca093b5da7d9c539f9d7d61e3333bf4a0aba58"
-  to: "0x5f4cfc9da95909d976b502de496bc3bacdfcb0a0"
-  ok: true
-  says: "owner 0x9a388dfd ran a transaction of the Safe itself"
-  for: [whose, notes]
-- id: paid-by-funder-1
-  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000f4dfcd61c36fc3ac374e52206c43253e14c2ffe2", "0x0000000000000000000000005f4cfc9da95909d976b502de496bc3bacdfcb0a0"]
-  from: 19711861
-  to: 19711861
-  min: 1
-  has: "000000000000000000000000000000000000000000000000000000019ad31c1e"
-  says: "0xf4dfcd61 paid 68.92 WBTC into the Safe"
-  for: [whose, notes]
-- id: paid-by-funder-2
-  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000f4dfcd61c36fc3ac374e52206c43253e14c2ffe2", "0x0000000000000000000000005f4cfc9da95909d976b502de496bc3bacdfcb0a0"]
-  from: 19983485
-  to: 19983485
-  min: 1
-  has: "0000000000000000000000000000000000000000000000000000000165541ebe"
-  says: "0xf4dfcd61 paid 59.95 WBTC into the Safe"
-  for: [whose, notes]
-- id: paid-by-funder-3
-  logs: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000f4dfcd61c36fc3ac374e52206c43253e14c2ffe2", "0x0000000000000000000000005f4cfc9da95909d976b502de496bc3bacdfcb0a0"]
-  from: 19711900
-  to: 19711900
-  min: 1
-  has: "0000000000000000000000000000000000000000000000527fe9a5f0721ee600"
-  says: "0xf4dfcd61 paid 1,522 stETH into the Safe"
-  for: [whose, notes]
-- id: paid-by-funder-4
-  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000f4dfcd61c36fc3ac374e52206c43253e14c2ffe2", "0x0000000000000000000000005f4cfc9da95909d976b502de496bc3bacdfcb0a0"]
-  from: 26172883
-  to: 26172883
-  min: 1
-  has: "000000000000000000000000000000000000000000000000000001d1a94a2000"
-  says: "0xf4dfcd61 paid 2,000,000 USDC into the Safe"
-  for: [whose, notes]
-- id: paid-by-funder-5
-  logs: "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000f4dfcd61c36fc3ac374e52206c43253e14c2ffe2", "0x0000000000000000000000005f4cfc9da95909d976b502de496bc3bacdfcb0a0"]
-  from: 24940055
-  to: 24940055
-  min: 1
-  has: "00000000000000000000000000000000000000000000000000000000f776b0a5"
-  says: "0xf4dfcd61 paid 41.52 cbBTC into the Safe"
-  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
-  date: 2026-12-30
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, no module and no guard, the forged-owner run and the swap runs, and the owners' own payments (or, by limb 2, the funder of an owner who then ran the Safe), which cover what the Safe holds net of its debt, all re-read; whose: operator by the census's test on #6632; MEDIUM: the owners can swap in post-quantum contract owners"
-  claims: "c591974af668961a9339dc10e8c7d72f0a362134b57680bea6960f1d1c498e92"
+reviews: []
 related: []
 ---
 
@@ -360,10 +292,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $13,009,144 at the block, by those protocols' own prices, before the debt against them.
 - Spark counts $13.0M of deposits against $3.4M of debt, so $9.6M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: 0xf4dfcd61 paid in 129 WBTC, 1,522 stETH, 2,000,000 USDC and 41.52 cbBTC (checks paid-by-funder). 0xf4dfcd61 also sent owner 0x9a388dfd ETH, and that owner runs the Safe. At the block's prices that is worth about $12.5M, more than the $10.5M the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of 31 priced tokens and of ETH into or out of the Safe, each counted once at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. 0xf4dfcd61 left $16.9M, and it first gave ETH to an account that then ran the Safe. No other account paid in. So the money is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
-- 2026-12-30: `whose` settled from payments by an account that funded an owner, by the census's test on #6632.
-- 2026-12-30: #6656: confirmed by a second reader (not the finder): every fact and check re-read at the block, and the payments cover what the Safe holds net of its debt at the block's feed prices; 0xf4dfcd61 funded owner 0x9a388dfd at block 19,710,428 and that owner then ran the Safe at 19,710,676. MEDIUM stands.
+- 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
+- 2026-12-30: #6683: confirmed by a second reader (not the finder): every fact and check re-read at the block at the new text; whose read under the census's ruling of 17:10 on #6709, with nothing on the card or on chain against it; MEDIUM stands.

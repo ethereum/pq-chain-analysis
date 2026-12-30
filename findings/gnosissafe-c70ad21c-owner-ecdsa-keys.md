@@ -218,19 +218,37 @@ checks:
   ok: true
   says: "owner 0x280000f0 paid 18,550 ETH into the Safe with this transaction"
   for: [whose, notes]
+- id: money-came-from-1
+  tx: "0x93ae8df0301b9a94cfbe401aec828068c0fc7e4ac09f304f0641b1bdb9400ab3"
+  to: "0x280000f00c70cb9a08070ecb403c5b98de59ac8f"
+  ok: true
+  says: "0xb1881a34 sent 10,000 ETH to owner 0x280000f0 with this transaction"
+  for: [whose, notes]
+- id: money-came-from-2
+  tx: "0x60868c793d3dd6f1f2422cab09ee0ec7ef103f962eff63ea3af8ed1992429c46"
+  to: "0x280000f00c70cb9a08070ecb403c5b98de59ac8f"
+  ok: true
+  says: "0x9eaa93e6 sent 10,000 ETH to owner 0x280000f0 with this transaction"
+  for: [whose, notes]
+- id: money-came-from-3
+  tx: "0x7398affa83e0e1325b26cf188ddcd8614bfda08273d3c1d29aa913b9a05adc30"
+  to: "0x280000f00c70cb9a08070ecb403c5b98de59ac8f"
+  ok: true
+  says: "0x0b6c0472 sent 10,000 ETH to owner 0x280000f0 with this transaction"
+  for: [whose, notes]
+- id: ran-after
+  tx: "0xa05f5d2aad2e580004eadf05ee4f1a15f15f4f2bfbecc9b208f9c6f367af9e48"
+  to: "0xc70ad21c69cbf3631637f2796a42e94c42013810"
+  ok: true
+  says: "owner 0x280000f0 ran a transaction of the Safe after that"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
-  date: 2026-12-30
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, no module and no guard, the forged-owner run and the swap runs, and the owners' own payments (or, by limb 2, the funder of an owner who then ran the Safe), which cover what the Safe holds net of its debt, all re-read; whose: operator by the census's test on #6632; MEDIUM: the owners can swap in post-quantum contract owners"
-  claims: "60948b08bf9d20a407174aab224897cbbee32cb2eaaf24a4220465329b3a012f"
+reviews: []
 related: []
 ---
 
@@ -265,10 +283,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $99,980,019 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $100.0M of deposits against $79.0M of debt, so $21.0M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0x280000f0 paid in 18,550 ETH (check paid-by-owner). At the block's prices that is worth about $28.4M, more than the $21.0M the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: owner 0x280000f0 paid in 18,550 ETH (check paid-by-owner). The money had just come to owner 0x280000f0 from 0xb1881a34, 0x9eaa93e6 and 0x0b6c0472, which also sent it ETH (checks money-came-from) before that owner ran the Safe (check ran-after). At the block's prices that is worth about $28.4M, more than the $21.0M the Safe holds, net of its debt. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
-- 2026-12-30: #6656: confirmed by a second reader (not the finder): every fact and check re-read at the block, and the payments cover what the Safe holds net of its debt at the block's feed prices; the owner 0x280000f0 sent the 18,550 ETH itself (its transaction, read at its block). MEDIUM stands.
+- 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).
+- 2026-12-30: #6683: confirmed by a second reader (not the finder): every fact and check re-read at the block at the new text; whose read under the census's ruling of 17:10 on #6709, with nothing on the card or on chain against it; MEDIUM stands.

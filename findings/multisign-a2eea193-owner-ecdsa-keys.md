@@ -149,6 +149,48 @@ checks:
   min: 1
   says: "another of Ripple's MultiSign wallets paid 6,000,000 RLUSD into this one, in block 20,964,513"
   for: [whose, notes]
+- id: empty-before
+  call: "0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa2eea193444b16fe2d18cfe977aceeea6dd9c367"]
+  is: 0
+  at: 21195434
+  says: "the wallet held no RLUSD after block 21,195,434, so all it holds came later"
+  for: [whose, notes]
+- id: in-1
+  logs: "0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000fbca8b5f5794456b59ad4177e5b212d0db600bb6", "0x000000000000000000000000a2eea193444b16fe2d18cfe977aceeea6dd9c367"]
+  from: 21324586
+  to: 21324586
+  has: "0x0000000000000000000000000000000000000000000152d02c7e14af68000000"
+  says: "1,600,000 RLUSD came from 0xfbca8b5f after that"
+  for: [whose, notes]
+- id: in-2
+  logs: "0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000fbca8b5f5794456b59ad4177e5b212d0db600bb6", "0x000000000000000000000000a2eea193444b16fe2d18cfe977aceeea6dd9c367"]
+  from: 21818306
+  to: 21818306
+  has: "0x0000000000000000000000000000000000000000000059ff4bd17d7e97a00000"
+  says: "and 425,000 RLUSD more"
+  for: [whose, notes]
+- id: payer-minted
+  logs: "0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x000000000000000000000000fbca8b5f5794456b59ad4177e5b212d0db600bb6"]
+  from: 21324538
+  to: 21324538
+  has: "0x0000000000000000000000000000000000000000000152d02c7e14af68000000"
+  says: "the issuer had minted 1,600,000 RLUSD to 0xfbca8b5f 48 blocks before"
+  for: [whose, notes]
+- id: burner-d4707b51
+  call: "0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
+  fn: hasRole(bytes32,address)(bool)
+  args: ["0x9667e80708b6eeeb0053fa0cca44e028ff548e2a9f029edfeac87c118b08b7c8", "0xd4707b518a03d3a05dd2a33df5d1fb33690385d1"]
+  is: true
+  says: "0xd4707b51 also holds RLUSD's burner role, so it is an issuer wallet too"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -167,6 +209,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds. The new checks back project ripple and whose=operator beyond authorship: Ripple's docs name the token, its repo says internal accounts are MultiSign, a Ripple MultiSign paid 6M in."
   claims: "64e5107cc4222739839585b3e69f9518c804b6c0e05e674481ba53a75275d585"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Now covered: burner-d4707b51 shows 0xd4707b51 holds the burner role (an issuer wallet), so all inflow classes since the last empty pass (fbca8b5f by mints, d4707b51 by role). whose=operator holds."
+  claims: "59c2af974f45838249c222054b9556f6fa657c20743b0226e9eb71e8bc1aff10"
 related: [multisign-a2eea193-rotate-signer-before-migrating]
 ---
 
@@ -199,9 +247,12 @@ The wallet's administration is the same set of signers, and it can only name sig
 - value at block 26,732,540: 0.00 ETH + 1 priced token = $2,004,654
 - Each of the 31 signers weighs 1.
 - The rating follows the split proposed to the census on #209 on 2026-12-29.
+- Whose money: the wallet was empty at block 21,195,434. Of what came in since, 2,025,231 RLUSD are from 0xfbca8b5f, to which the issuer mints: it had minted the first 1,600,000 there 48 blocks before. 55,383.77 came from 0xd4707b51, which also holds RLUSD's burner role, so it is an issuer wallet too. So what it holds is the issuer's own.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: `project` and `whose` backed by Ripple's documentation and by who paid in (#6479).
+- 2026-12-30: whose money it holds now is shown payment by payment, by the census's rule on an issuer's own tokens (#6493). MEDIUM stands.
+- 2026-12-30: a check that 0xd4707b51 holds the burner role covers its payments too (census reader).
