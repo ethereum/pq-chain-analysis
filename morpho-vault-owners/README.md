@@ -19,7 +19,16 @@ Morpho's registry of adapters doesn't prevent this: the vault's existing adapter
 | `0xe8c9c99ecad0686a14a00d8521c572281e938008` (Sentora's PayPal USD and RLUSD vaults) | 1 of 1 | 4 | $768.4M | $248.6M | `run-e8c9c99e.txt` |
 | `0x8b884f80b3b839f52b6ce168f133e7a5d1f0a537` (kpk's vaults) | 5 of 8 | 8 | $75.4M | $35.9M | `run-8b884f80.txt` |
 
-For `0xbbacdcfb` and `0xb83a7767` (four keys each) the outputs are here and the table follows with their cards. Dollars count stablecoins at 1 and ETH at the feed's 1,533.72.
+| `0xb83a77677c51aaf6c45b0b64199eae6938559e5e` (Wintermute's and Pendle's vaults) | 4 of 7 | 5 | $57.7M | $30.5M | `run-b83a7767.txt` |
+| `0x3f32bc09d41ee699844f8296e806417d6bf61bba` (sky.money's vaults) | 2 of 3 | 4 | $59.0M | $27.0M | `run-3f32bc09.txt` |
+| `0xbbacdcfb9691dfa1066ab29edfcc4a73f6def918` (RockawayX's vaults) | 4 of 8 | 7 | $65.0M | $12.2M | `run-bbacdcfb.txt` |
+| `0xb3cf59a5f12ca319861376c5e63eef4790a42b44` (3Jane Ecosystem Vault and one more) | 3 of 6 | 2 | $15.9M | $6.2M | `run-b3cf59a5.txt` |
+| `0x433d49211c6d5121669d643b674d4b22b0185c12` (3F x Steakhouse USDC) | 2 of 2 | 1 | $18.5M | $3.9M | `run-433d4921.txt` |
+| `0x6a85d9e2fec21f9c9452fc4022abf2a21a462851` | 3 keys | 3 | see the output | see the output | `run-6a85d9e2.txt` |
+
+Not taken: the vaults of `0xda9964eaf7a303bd493fa7a6f1593b544f0da80d`. They lend through other vaults only, and have given up for good the right to add an adapter, so a new owner can't send their money elsewhere this way.
+
+The six later runs give one list of sentinels and curators for all vaults; the test removes and tries those that a vault has. Dollars count stablecoins at 1 and ETH at the feed's 1,533.72.
 
 **Limits**
 

@@ -1,0 +1,33 @@
+No files changed, compilation skipped
+
+Ran 1 test for test/Owners.t.sol:OwnersV2
+[PASS] test_owner() (gas: 11927284)
+Logs:
+  owner signatures needed: 3
+  test keys that are not owners: refused
+  one forged key short: refused
+  sentinels removed at once: 1
+  the former sentinels and curator try to cancel: refused
+  sentinels removed at once: 1
+  the former sentinels and curator try to cancel: refused
+  longest wait, seconds: 259200
+  ----
+  vault, first digits of address: 3764366834
+  holds, whole tokens: 9578769
+  moved from a real market, whole tokens: 2836289
+  moved from a real market, whole tokens: 0
+  moved from a real market, whole tokens: 0
+  moved from a real market, whole tokens: 507036
+  moved from a real market, whole tokens: 39
+  ATTACKER TOOK, whole tokens: 3343364
+  ----
+  vault, first digits of address: 3521717294
+  holds, whole tokens: 6311483
+  moved from a real market, whole tokens: 6962
+  moved from a real market, whole tokens: 1609872
+  moved from a real market, whole tokens: 1213025
+  ATTACKER TOOK, whole tokens: 2829860
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 25.12s (25.03s CPU time)
+
+Ran 1 test suite in 25.13s (25.12s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
