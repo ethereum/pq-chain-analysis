@@ -317,6 +317,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show unsynthesize is bridge-only and pays the named token; BridgeV2 runs any request the MPC key (no code) signs; Portal tracks 1.31M USDC with a zero reserve floor; running."
   claims: "a674851cded34f943fcced131fbd0d584fa1d16df4a9f0f63d757d6927096297"
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BridgeV2 runs any request one plain-key MPC key signs, and Portal pays it (bv2-sig, mpc-eoa, unsynth-pay); the 3-of-5 Safe of plain-key owners upgrades both (g-owners, g-owner-*, g-admin-owner)"
+  claims: "f2e0e251ee22b022e285a4cae6ee8151c639034013e1ce371167093f60f8a296"
 related:
 - bridgev2-55239859-mpc-signer
 ---
