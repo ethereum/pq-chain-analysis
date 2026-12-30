@@ -123,6 +123,24 @@ checks:
   is: "0x1ea169ecccf7714e7ba04900e1a3357cca77327f"
   says: "that account is a contract with this owner"
   for: [notes]
+- id: safe
+  call: "0x1ea169ecccf7714e7ba04900e1a3357cca77327f"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "that owner is a Safe that needs three of its owners"
+  for: [justification, notes]
+- id: safe-owners
+  call: "0x1ea169ecccf7714e7ba04900e1a3357cca77327f"
+  fn: "getOwners()(address[])"
+  is: ["0x5ef8aa9cb6b2dedcd02509058cf99d3d44d023c3", "0xe45bb0d3cc77702e1310bb621c59c778304a42d0", "0x09ce2d1c37772f7ff666b6447a66a5ebd2833799", "0x0057f25088b450170229d78b5700ed735c7cc722", "0x8b3641db7737ffab752718fcc772161ec09fad01"]
+  says: "the Safe's 5 owners"
+  for: [notes]
+- id: safe-used
+  call: "0x1ea169ecccf7714e7ba04900e1a3357cca77327f"
+  fn: "nonce()(uint256)"
+  is: 374
+  says: "transactions the Safe has sent"
+  for: [notes]
 - id: run
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/83f6da8ffadd21bfc08c0ee763eca80242a4a199/message-minters/minters-run.txt"
   says: "the run on a fork: minted with test keys, and refused with one verifier missing"
@@ -159,7 +177,7 @@ The LayerZero endpoint delivers a message once the receive library has the appro
 
 No other route is open.
 
-Who can change it: 0x398dcdda, a contract that answers to 0x1ea169ec, sets the verifiers. 
+Who can change it: the timelock 0x398dcdda sets the verifiers. Its owner is the Safe 0x1ea169ec, which needs three of five owners and has sent 374 transactions.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
