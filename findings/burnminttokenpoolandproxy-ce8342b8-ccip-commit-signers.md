@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: releaseOrMint's off-ramp gate, the off-ramp's F+1 ECDSA commit check and signer set, the limit, the run from the off-ramp that mints 200,000 and is refused from another account, and the owner's router setter all re-read; MEDIUM by the setting with nothing to switch to"
   claims: "88dcbe394d2253484263edfc4d66d43e237a337eb86a804ded0b9e2382e55d67"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: releaseOrMint's off-ramp gate, the off-ramp's F+1 ECDSA commit check, the limit and the run from the off-ramp, and now the owner's timelock (three-hour delay, two proposers, one executor that forwards to it, one bypasser) all re-read; the owner is one team acting by one setting, MEDIUM by the setting with nothing to switch to"
+  claims: "a25c053b8a78eb6dd8dd6b0536f8d8790d96cfaafdd655867ef82bc776863611"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
