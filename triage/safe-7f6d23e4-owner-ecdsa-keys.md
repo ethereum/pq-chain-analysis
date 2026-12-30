@@ -253,13 +253,13 @@ checks:
   tx: "0xbb5264a2219440eac1f54f6b1a7d3002ca6a0146cbfb58c0b9c62ff4966314ba"
   to: "0x6193a02b4fce8d3629547018cdceb8109aa03203"
   ok: true
-  says: "0xebede4b0 sent 1.00 ETH to owner 0x6193a02b with this transaction"
+  says: "0xebede4b0 sent 1.00 ETH to owner 0x6193a02b with this transaction, at block 23,776,566"
   for: [whose, notes]
 - id: owner-ran-safe
-  tx: "0xefcef0059660f9da2f0e7d55c63cc6284e47cd0356c947af5b4bf16555ca2fdc"
+  tx: "0xb4b332c981aa3df4a45f958cbcb5710fdf237d93746434fefd142f26d0c054fd"
   to: "0x7f6d23e436099ec78a73c430b16782b0d68585bd"
   ok: true
-  says: "owner 0x6193a02b ran a transaction of the Safe itself"
+  says: "owner 0x6193a02b ran a transaction of the Safe after that, at block 23,797,645"
   for: [whose, notes]
 - id: paid-by-funder-1
   logs: "0x7f6d23e436099ec78a73c430b16782b0d68585bd"
@@ -352,7 +352,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $44,480,689 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $44.5M of deposits against $23.8M of debt, so $20.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: 0xebede4b0 paid in 13,000 ETH, 1,000,000 USDT and 1,000,000 USDC (checks paid-by-funder). 0xebede4b0 also sent owner 0x6193a02b ETH, and that owner runs the Safe. At the block's prices that is worth about $21.9M, more than the $20.7M the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: 0xebede4b0 paid in 13,000 ETH, 1,000,000 USDT and 1,000,000 USDC (checks paid-by-funder). 0xebede4b0 also sent owner 0x6193a02b ETH, and that owner ran the Safe after that. At the block's prices that is worth about $21.9M, more than the $20.7M the Safe holds, net of its debt. So the balance is read as the owners' own.
 
 ### History
 
