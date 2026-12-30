@@ -2,7 +2,7 @@
 id: gnosissafe-5f4cfc9d-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can take the money of this 2-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -318,7 +318,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, no module and no guard, the forged-owner run and the swap runs, and the owners' own payments (or, by limb 2, the funder of an owner who then ran the Safe), which cover what the Safe holds net of its debt, all re-read; whose: operator by the census's test on #6632; MEDIUM: the owners can swap in post-quantum contract owners"
+  claims: "c591974af668961a9339dc10e8c7d72f0a362134b57680bea6960f1d1c498e92"
 related: []
 ---
 
@@ -360,3 +366,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from payments by an account that funded an owner, by the census's test on #6632.
+- 2026-12-30: #6656: confirmed by a second reader (not the finder): every fact and check re-read at the block, and the payments cover what the Safe holds net of its debt at the block's feed prices; 0xf4dfcd61 funded owner 0x9a388dfd at block 19,710,428 and that owner then ran the Safe at 19,710,676. MEDIUM stands.
