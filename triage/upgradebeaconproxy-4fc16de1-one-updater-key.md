@@ -219,6 +219,52 @@ checks:
   has: "OPTICS"
   says: "the project's name is part of every signed message"
   for: [project, notes]
+- id: recovery-owners
+  call: "0x2bb2a5a724170357cb691841f40d26a950d8c33d"
+  fn: "getOwners()(address[])"
+  is: ["0xfccd3516d6bb62b009088adae1e349430ddf6e77", "0x63c079444e07d82d33399de7d56d6e48740494c7", "0xa725898d6f73c512f803b564a89dfbd96cf298ec", "0xd85dc9a21378ef738a248236e970c2e0be89c9c2", "0xee2b1e23e71052860c14f69e84aaf78478606d63", "0x7d7cd2ed526f99d05a05a93ccf42c1addbe78552", "0x7519db53b63d72721470319a5f4462d587bb3008"]
+  says: "the seven owners of the recovery Safe: four of them make it act"
+  for: [action, notes]
+- id: recovery-owner-1
+  code: "0xfccd3516d6bb62b009088adae1e349430ddf6e77"
+  is: empty
+  says: "this owner of the recovery Safe has no code: a plain key"
+  for: [action, notes]
+- id: recovery-owner-2
+  code: "0x63c079444e07d82d33399de7d56d6e48740494c7"
+  is: empty
+  says: "this owner of the recovery Safe has no code: a plain key"
+  for: [action, notes]
+- id: recovery-owner-3
+  code: "0xa725898d6f73c512f803b564a89dfbd96cf298ec"
+  is: empty
+  says: "this owner of the recovery Safe has no code: a plain key"
+  for: [action, notes]
+- id: recovery-owner-4
+  code: "0xd85dc9a21378ef738a248236e970c2e0be89c9c2"
+  is: empty
+  says: "this owner of the recovery Safe has no code: a plain key"
+  for: [action, notes]
+- id: recovery-owner-5
+  code: "0xee2b1e23e71052860c14f69e84aaf78478606d63"
+  is: empty
+  says: "this owner of the recovery Safe has no code: a plain key"
+  for: [action, notes]
+- id: recovery-owner-6
+  code: "0x7d7cd2ed526f99d05a05a93ccf42c1addbe78552"
+  is: empty
+  says: "this owner of the recovery Safe has no code: a plain key"
+  for: [action, notes]
+- id: recovery-owner-7
+  code: "0x7519db53b63d72721470319a5f4462d587bb3008"
+  is: empty
+  says: "this owner of the recovery Safe has no code: a plain key"
+  for: [action, notes]
+- id: owner-used
+  nonce: "0xa725898d6f73c512f803b564a89dfbd96cf298ec"
+  min: 125
+  says: "another recovery owner had sent 125 transactions"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
