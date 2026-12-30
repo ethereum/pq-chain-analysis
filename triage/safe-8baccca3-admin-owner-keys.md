@@ -462,10 +462,11 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
-- Who can stop it: the 5-of-11 Safe 0xbbf3f142 may cancel in the first timelock. After the first day only an order through that timelock could cancel in the second.
+- Who can stop it: the 5-of-11 Safe 0xbbf3f142 may cancel in the first timelock, during its 86,400 seconds. Nine of its owners are plain ECDSA keys, so the same attacker can forge them. In the second timelock's 172,800 seconds only an order through the first could cancel, which comes too late.
 - The second timelock may order in the first too, so a change can also come from it. Compound's vote isn't on this path at the block.
 - The two owners that are Safes need two of five and two of three keys. One key of the second belongs to an account that delegates its code. The run doesn't use them.
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: both waits given in seconds, and the canceller's keys named as forgeable too (the census, #209).
