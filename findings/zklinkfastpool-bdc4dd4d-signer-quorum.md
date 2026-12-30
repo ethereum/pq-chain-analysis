@@ -275,7 +275,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c714-eb4c-7072-b640-a9ee3488356c, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 31 checks re-ran ok: 2-of-3 ECDSA signers, 1,425,209.14 USDT drained in simulation, first payment tied to a signer, 1.3M later from an exchange-like account; whose open keeps it candidate."
+  claims: "7f30fbb5ae00b77325befe56799a7ca51b9e65ba2e4baff912c6dde2bfcae6f5"
 related: [zklinkfastpool-bdc4dd4d-fixed-signer, zklinkfastpool-bdc4dd4d-sender-gas-limits]
 ---
 
