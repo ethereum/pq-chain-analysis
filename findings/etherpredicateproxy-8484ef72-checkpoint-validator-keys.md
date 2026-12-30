@@ -329,6 +329,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 23 checks pass: exit and headers prove burns into RootChain checkpoints, which sm-ecdsa and sm-quorum accept on 2/3 ECDSA stake; pay sends ether; owner and upgrade back the Timelock fix"
   claims: "dc2e58c31bfb58c9967eea4685b6e11e7e6e265361de1139c9b2b77c58dca48f"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Safe grants the exit role (stranger and Timelock refused); a role holder is paid 83,162.9 ETH, the whole balance, on a made-up log; without it refused. Timelock delay 0, Safe executes. MEDIUM fits."
+  claims: "028daa8ce578dee7d51f70d588eb0994483c4562cae2f930098bbc0af6de517e"
 related:
 - stakemanagerproxy-5e3ef299-checkpoint-validator-keys
 - erc20predicateproxy-40ec5b33-checkpoint-validator-keys
