@@ -1,6 +1,6 @@
 # Multisigs that can upgrade or drain contracts holding $10M or more
 
-State at block 26,740,000. Every "power that ran" is an `eth_call` at that block, made from the multisig (or from its timelock, where one stands on the way) with the state unchanged except that Multicall3's code stood at the caller for runs of several calls. An upgrade run sets the implementation the proxy already has. `run.json` holds the single-call runs; `tl.py` schedules on the timelocks; `hand.py`, `h3.py`, `h4.py` and `h6.py` make the others and need the local graph data behind `walk.py`.
+State at block 26,740,000. Every "power that ran" is an `eth_call` at that block, made from the multisig (or from its timelock, where one stands on the way) with the state unchanged except that Multicall3's code stood at the caller for runs of several calls. An upgrade run sets the implementation the proxy already has. `run.json` holds the single-call runs; `tl.py` schedules on the timelocks; `hand.py`, `h3.py`, `h4.py`, `h6.py` and `h9.py` make the others and need the local graph data behind `walk.py`.
 
 | | Multisig | Keys | What it reaches | $M | Power that ran | Wait | Card of what it reaches |
 |--:|---|---|---|--:|---|---|---|
@@ -14,7 +14,7 @@ State at block 26,740,000. Every "power that ran" is an `eth_call` at that block
 | 8 | [`97a90ec9`](https://etherscan.io/address/0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2) | 3 of 5 | Lighter: exchange escrow | 534 | upgrade | 3 weeks, unless its security council cuts it | does not say it |
 | 9 | [`cdd57d11`](https://etherscan.io/address/0xcdd57d11476c22d265722f68390b036f3da48c21) | 6 of 10 | ether.fi: bridge adapter | 519 | upgrade | 240 h | does not say it |
 | 10 | [`4e59e778`](https://etherscan.io/address/0x4e59e778a0fb77fbb305637435c62faed9aed40f) | 6 of 14 | Mantle: portal, token bridge | 253 | upgrade | none | does not say it |
-| 11 | [`eb009215`](https://etherscan.io/address/0xeb0092150dde7348bf577277af30d92ddc940130) and 4 more Safes with the same owners | 3 of 4 | Five `Vault` contracts, owner unknown (`44f1b02d`, `bee64116`, `5b234aaa`, `6d6cc65e`, `651f1d41`) | 235 | upgrade, or a direct transfer | none | none |
+| 11 | [`eb009215`](https://etherscan.io/address/0xeb0092150dde7348bf577277af30d92ddc940130) and 4 more Safes with the same owners | 3 of 4 | KuCoin: five vaults (`44f1b02d`, `bee64116`, `5b234aaa`, `6d6cc65e`, `651f1d41`) | 235 | upgrade; or gives an account the roles to pay and be paid | none | none |
 | 12 | [`a4fb12d1`](https://etherscan.io/address/0xa4fb12d15eb85dc9284a7df0adbc8b696edbbf1d) | 3 of 6 | World Chain: token bridge | 204 | upgrade | none | none |
 | 13 | [`8d358b8a`](https://etherscan.io/address/0x8d358b8ae881f8ea92c3d07783abca21727c6309) | 4 of 7 | Hastra PRIME | 161 | upgrade | 24 h | none |
 | 14 | [`1fe3fe2d`](https://etherscan.io/address/0x1fe3fe2ddd19ab58b0c56054a5af217afb27ecea) | 4 of 7 | Aster: vault | 160 | gives itself the roles that set validators and the hourly limit | none | does not say it |
@@ -39,6 +39,15 @@ State at block 26,740,000. Every "power that ran" is an `eth_call` at that block
 | 33 | [`4a496227`](https://etherscan.io/address/0x4a4962275df8c60a80d3a25faec5aa7de116a746) | 4 of 11 | An OP-stack token bridge, `4082c964` | 12 | upgrade | none | none |
 | 34 | [`cca54b09`](https://etherscan.io/address/0xcca54b0916cee2186b47e9709bedcb7041a8f761) | 3 of 5 | Scroll: messenger | 11 | upgrade | 72 h | does not say it |
 | 35 | [`08ae0946`](https://etherscan.io/address/0x08ae09467ff962af105c23775b9bc8eaa175d27f) | 3 of 6 | Moolah lending market (Lista) | 10 | upgrade | 24 h | none |
+
 Values are prices of the holder scan of 30 December; Hastra PRIME and USD3 were read by a second session. "Keys" in brackets is the smallest number of plain keys when some owners are Safes themselves.
 
 Left out, no power to take funds found: Morpho Blue's owner (sets fees), ether.fi's role-holder `2aca7102`, Chainlink staking `7e10a625`, StakeWise `fd8100aa` (only registered versions), Compound's governor role `4f05f11c`, a Symbiotic vault's `5721ce64` and `9c729226` (a new version needs the vault owner too), one unverified group `c2a61fe7` and the second owner of `19449f0f` (`482baa3f`), both without source, a post-quantum vault `7d37fff7`, and Linea's `b8f5524d` (it can only schedule).
+
+## Three runs from keys to emptied contracts (`fork/`)
+
+An anvil fork at the same block. Each owner approves the transaction hash from its own account, which stands for a forged owner signature; an unrelated account then calls the Safe's `execTransaction`. With one approval short every Safe answers `GS020`; with the last signature by a key that is no owner, `GS026`.
+
+- `poly.py`, `polygon.txt`: Polygon's Safe `fa7d2a99`, five keys.
+- `vaults.py`, `kucoin-vaults.txt`: KuCoin's five vaults, three keys each. The team is named by [its proof of reserves](https://assets.staticimg.com/cms/media/mMNDYiZPnS2HdnBYksGU5tppWNqq0F2cXPhmBrL7B.pdf), which lists all five vaults.
+- `aster.py`, `aster.txt`: Aster's Safe `1fe3fe2d`, four keys.

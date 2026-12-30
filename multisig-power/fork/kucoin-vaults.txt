@@ -1,0 +1,15 @@
+== 0x44f1b02d {'USDT': 120412957.504238} ETH 0.000701 guard 0 modules 0 | short / stranger key: ('GS020', 'GS026')
+  upgrade True  left {'USDT': 0} 0 taken {'USDT': 120412957.504238} 0.000701
+  roles, then pay [True, True, True, True] left {'USDT': 0} 0
+== 0xbee64116 {'USDT': 60146680.749035} ETH 0.0008 guard 0 modules 0 | short / stranger key: ('GS020', 'GS026')
+  upgrade True  left {'USDT': 0} 0 taken {'USDT': 60146680.749035} 0.0008
+  roles, then pay [True, True, True, True] left {'USDT': 0} 0
+== 0x5b234aaa {'USDT': 21369072.239737} ETH 0.0007 guard 0 modules 0 | short / stranger key: ('GS020', 'GS026')
+  upgrade True  left {'USDT': 0} 0 taken {'USDT': 21369072.239737} 0.0007
+  roles, then pay [True, True, True, True] left {'USDT': 0} 0
+== 0x6d6cc65e {'USDT': 0.999123, 'USDC': 11100000.0201, 'PEPE': 600000000000.0} ETH 0.000702 guard 0 modules 0 | short / stranger key: ('GS020', 'GS026')
+  upgrade True  left {'USDT': 0, 'USDC': 0, 'PEPE': 0} 0 taken {'USDT': 0.999123, 'USDC': 11100000.0201, 'PEPE': 600000000000.0} 0.000702
+  roles, then pay [True, True, True, True, True, True] left {'USDT': 0, 'USDC': 0, 'PEPE': 0} 0
+== 0x651f1d41 {'USDT': 0.999202} ETH 9264.188694999999 guard 0 modules 0 | short / stranger key: ('GS020', 'GS026')
+  upgrade True  left {'USDT': 0} 0 taken {'USDT': 0.999202} 9264.188694999999
+  roles, then pay [True, True, True, True] left {'USDT': 0} 0

@@ -1,0 +1,8 @@
+threshold 4 Safe holds ADMIN 1 OPERATE 1 paused 0 hourly limit 6000000.0 guard 0 modules 0000 eth token 0x000000000000000000000000fdae1ba7c826abdc4c99903c8056f82a1a04a615
+short / stranger key ('GS020', 'GS026')
+addValidator True limit True
+USDT 134046288.379344 True  left 0 taken 134046288.379344
+USDC 14192052.518997 True  left 0 taken 14192052.518997
+WBTC 159.4431984 True  left 0 taken 159.4431984
+ETH 2608.804759677502 True  left 0 taken 2608.804759677502
+seconds 108 paused 0

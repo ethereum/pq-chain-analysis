@@ -12,7 +12,7 @@ P={
 '97a90ec9':('Lighter: exchange escrow','upgrade','3 weeks, unless its security council cuts it'),
 'cdd57d11':('ether.fi: bridge adapter','upgrade','240 h'),
 '4e59e778':('Mantle: portal, token bridge','upgrade','none'),
-'eb009215+':('Five `Vault` contracts, owner unknown (`44f1b02d`, `bee64116`, `5b234aaa`, `6d6cc65e`, `651f1d41`)','upgrade, or a direct transfer','none'),
+'eb009215+':('KuCoin: five vaults (`44f1b02d`, `bee64116`, `5b234aaa`, `6d6cc65e`, `651f1d41`)','upgrade; or gives an account the roles to pay and be paid','none'),
 'a4fb12d1':('World Chain: token bridge','upgrade','none'),
 '8d358b8a':('Hastra PRIME','upgrade','24 h'),
 '1fe3fe2d':('Aster: vault','gives itself the roles that set validators and the hourly limit','none'),
