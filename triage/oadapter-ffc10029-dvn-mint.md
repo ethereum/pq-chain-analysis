@@ -137,6 +137,45 @@ checks:
   ref: "https://github.com/skylenet/pq-chain-analysis/blob/9652ecba992326fdaebdd0057aba3b2fcfbfdb18/message-minters-below/MintersBelow3.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: not-paused
+  call: "0x0c1c1c109fe34733fca54b82d7b46b75cfb71f6e"
+  fn: "paused()(bool)"
+  is: false
+  says: "CHIP is not paused, so its mint runs"
+  for: [what, notes]
+- id: mint-guards
+  source: "0xc233a56556d09ddead0a6c74b19b8403caaae010"
+  file: "src/omnichain/OToken.sol"
+  line: 117
+  has: ') external whenNotPaused onlyOAdapter nonReentrant {'
+  says: "CHIP mints only when not paused and only for its adapter"
+  for: [what, notes]
+- id: adapter-only
+  source: "0xc233a56556d09ddead0a6c74b19b8403caaae010"
+  file: "src/omnichain/OToken.sol"
+  line: 103
+  has: 'require(msg.sender == _oAdapter, "Not authorized");'
+  says: "the adapter is an immutable set at deployment"
+  for: [notes]
+- id: adapter-in-code
+  bytecode: "0xc233a56556d09ddead0a6c74b19b8403caaae010"
+  has: "ffc1002994b1e9a744036d0abdaefe8356b7cf4e"
+  says: "CHIP's implementation holds this adapter's address in its code"
+  for: [what, notes]
+- id: adapter-mints
+  call: "0x0c1c1c109fe34733fca54b82d7b46b75cfb71f6e"
+  data: "0x40c10f1900000000000000000000000000000000000000000000000000000000c0ffee770000000000000000000000000000000000000000000000000000000000000001"
+  from: "0xffc1002994b1e9a744036d0abdaefe8356b7cf4e"
+  is: "0x"
+  says: "CHIP mints when this adapter asks"
+  for: [what, notes]
+- id: other-refused
+  call: "0x0c1c1c109fe34733fca54b82d7b46b75cfb71f6e"
+  data: "0x40c10f1900000000000000000000000000000000000000000000000000000000c0ffee770000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts_with: "Not authorized"
+  says: "and refuses another account"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
   date: 2026-12-30
@@ -177,8 +216,10 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 8,742,072 CHIP; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- CHIP's `mint` runs only while the token is not paused and only for its adapter, an immutable in implementation 0xc233a565 that names this adapter; CHIP is not paused at the block.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2026-12-30: pause guard and the census reader's points of #6707 checked and added (#6695).
