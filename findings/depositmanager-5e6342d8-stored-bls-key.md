@@ -2,7 +2,7 @@
 id: depositmanager-5e6342d8-stored-bls-key
 format: 2
 title: Swell rswETH deposit manager cannot set up validators with new keys
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Setup needs a key the registry stored; operators can add new keys and the registry maintainer can delete pending ones."
 category: breaks-at-activation

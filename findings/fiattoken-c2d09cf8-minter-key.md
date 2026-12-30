@@ -2,7 +2,7 @@
 id: fiattoken-c2d09cf8-minter-key
 format: 2
 title: Gate's GTBTC mints from one owner EOA a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: LOW
 justification: One EOA owner mints up to the 2,000 BTC cap; one call hands the mint and the upgrade right to a post-quantum account.
 category: quantum-exposure

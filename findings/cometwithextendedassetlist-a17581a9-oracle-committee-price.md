@@ -2,7 +2,7 @@
 id: cometwithextendedassetlist-a17581a9-oracle-committee-price
 format: 2
 title: "Compound's WETH market lends on oracle reports a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged cbETH price lets a borrower take the market's WETH; Compound governance or Chainlink can switch feeds."
 category: quantum-exposure

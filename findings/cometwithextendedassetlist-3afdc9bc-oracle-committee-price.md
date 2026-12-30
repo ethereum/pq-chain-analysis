@@ -2,7 +2,7 @@
 id: cometwithextendedassetlist-3afdc9bc-oracle-committee-price
 format: 2
 title: "Compound's USDT market lends on oracle reports a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged UNI price lets a borrower take the market's USDT; Compound governance or Chainlink can switch feeds."
 category: quantum-exposure

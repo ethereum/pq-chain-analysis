@@ -2,7 +2,7 @@
 id: cometwithextendedassetlist-5d409e56-oracle-committee-price
 format: 2
 title: "Compound's USDS market lends on oracle reports a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged ETH price lets a borrower take the market's USDS; Compound governance or Chainlink can switch feeds."
 category: quantum-exposure
