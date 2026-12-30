@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1365935
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -258,13 +258,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,038,716 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of 31 priced tokens and of ETH into or out of the Safe, each counted once at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. The owners' accounts paid in $6.3M and took out $2.6M. Other accounts left $828k, the largest 0x21a31ee1 with $514k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
-- 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
-- 2026-12-30: `whose` left open again: other accounts paid in too, or the payments cited no longer cover the balance after what left (#6709).
+- 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
