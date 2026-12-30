@@ -2,7 +2,7 @@
 id: safe-345023d9-morpho-vault-owner-keys
 format: 2
 title: "Two forged keys can lend away the deposits of two Morpho vaults"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take over the vaults and, days later, the cash in them; the owners can swap to post-quantum signers."
 category: quantum-exposure
@@ -321,7 +321,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c8e7-1289-74e3-bb66-55157c0c84dd, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 Safe, plain ECDSA owners; two test keys make a stranger curator, refused with real owners; two vaults, 3-day waits and no guardian read; run totals $14.1M; users/escrow fit."
+  claims: "75b718d999b45b2bc396c6aa35a5a035458f7896ffe83bd81f5750ff26b9ba79"
 related: []
 ---
 
@@ -356,7 +362,7 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - Two amounts: $14.1 million is deposited, $14.1 million is what the run took. The difference is out on loan in real markets; only what those markets hold unborrowed can move at once.
 - Nobody reacts in the run. Depositors can withdraw during the wait, which takes the same cash first. A forger who keeps the vaults could take the rest as loans are paid back, which was not run.
 - Who could stop a change during the wait: nobody but the curator and the owner: the vaults have no guardian. The forged owners replace the curator in their first step. So only depositors can still react, by leaving.
-- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. The owners' keys have sent transactions of their own.
+- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. One of the owners' keys has sent transactions of its own; the others are presumed live.
 - Today's curators were not read; they are a separate way in.
 
 ### History

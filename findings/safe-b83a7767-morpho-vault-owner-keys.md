@@ -2,7 +2,7 @@
 id: safe-b83a7767-morpho-vault-owner-keys
 format: 2
 title: "Four forged keys can lend away the deposits of five Morpho vaults"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take over the vaults and, days later, the cash in them; the owners can swap to post-quantum signers."
 category: quantum-exposure
@@ -465,7 +465,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c8e7-1289-74e3-bb66-55157c0c84dd, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4-of-7 Safe, plain ECDSA owners; four test keys hand a vault to a stranger, refused with real owners; five vaults, waits and sentinels read; run totals $30.5M; users/escrow fit."
+  claims: "5cc6f5f4da8852fa41492076874043908f3e3956c64e53bae31afc1843a42cd3"
 related: []
 ---
 
@@ -500,7 +506,7 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - Two amounts: $57.6 million is deposited, $30.5 million is what the run took. The difference is out on loan in real markets; only the vaults' idle cash and what those markets hold unborrowed can move at once.
 - Nobody reacts in the run. Depositors can withdraw during the wait, which takes the same cash first. A forger who keeps the vaults could take the rest as loans are paid back, which was not run.
 - Who could stop a change during the wait: each vault has one sentinel, 0x77fcf2c8, who can cancel an ordered change. The new owner removes it in its first step. In the run its attempts to cancel then fail, and so do the old curator's. So only depositors can still react, by leaving.
-- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. The owners' keys have sent transactions of their own.
+- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. Three of the owners' keys have sent transactions of their own; the others are presumed live.
 - Today's curators were not read; they are a separate way in.
 
 ### History

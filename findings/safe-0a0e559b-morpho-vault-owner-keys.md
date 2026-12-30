@@ -2,7 +2,7 @@
 id: safe-0a0e559b-morpho-vault-owner-keys
 format: 2
 title: "Five forged keys can lend away the deposits of six Morpho vaults"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys take over the vaults and, days later, the cash in them; the owners can swap to post-quantum signers."
 category: quantum-exposure
@@ -594,7 +594,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c8e7-1289-74e3-bb66-55157c0c84dd, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 5-of-9 Safe, plain ECDSA owners; five test keys make a stranger curator of the vault, refused with real owners; six vaults, waits and guardians read; cited run totals $81.7M; users/escrow fit."
+  claims: "57b14e7a3a454208c654952d3bca078612aaf275fee987c36dc1287bc1ba24a3"
 related: []
 ---
 
@@ -629,7 +635,7 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - Two amounts: $156.9 million is deposited, $81.7 million is what the run took. The difference is out on loan in real markets; only what those markets hold unborrowed can move at once.
 - Nobody reacts in the run. Depositors can withdraw during the wait, which takes the same cash first. A forger who keeps the vaults could take the rest as loans are paid back, which was not run.
 - Who could stop a change during the wait: each vault's guardian can cancel the cap; all were silent in the run. For five vaults it is a DAO that acts only on a vote of the vault's depositors, open for a day at least. Forging the owners' keys doesn't take it, but depositors must notice and vote within the wait. For 0xbeefb9f6 it is a Safe run by three Safes with plain keys, which the same attacker can forge.
-- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. The owners' keys have sent transactions of their own.
+- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. The owners' keys have sent no transactions of their own and are presumed live.
 - Today's curators were not read; they are a separate way in.
 - A seventh vault of this Safe, 0xbeef47b9, is left out: the run could move nothing from it.
 

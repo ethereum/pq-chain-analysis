@@ -2,7 +2,7 @@
 id: gnosissafe-c684c658-morpho-vault-owner-keys
 format: 2
 title: "Four forged keys can lend away the deposits of nine Morpho vaults"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take over the vaults and, days later, the cash in them; the owners can swap to post-quantum signers."
 category: quantum-exposure
@@ -599,7 +599,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c8e7-1289-74e3-bb66-55157c0c84dd, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4-of-7 Safe, plain ECDSA owners; four test keys make a stranger curator, refused with real owners; nine vaults, waits and guardian Safe read; run totals $36.5M; users/escrow fit."
+  claims: "77a2077a41f7379f5a634819924358bb67843aa5c059a0d3f3acfc0c099f7bcd"
 related: []
 ---
 

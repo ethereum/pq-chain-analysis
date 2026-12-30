@@ -2,7 +2,7 @@
 id: safe-bbacdcfb-morpho-vault-owner-keys
 format: 2
 title: "Four forged keys can lend away the deposits of seven Morpho vaults"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take over the vaults and, days later, the cash in them; the owners can swap to post-quantum signers."
 category: quantum-exposure
@@ -644,7 +644,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c8e7-1289-74e3-bb66-55157c0c84dd, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4-of-8 Safe, plain ECDSA owners; four test keys hand a vault to a stranger, refused with real owners; seven vaults, waits and two sentinels each read; run totals $12.2M; users/escrow fit."
+  claims: "f92fc2b1e1fe67680a6eedc03fef06041bc30c5754cbc9435aba815ebc6f1808"
 related: []
 ---
 
@@ -679,7 +685,7 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - Two amounts: $65.0 million is deposited, $12.2 million is what the run took. The difference is out on loan in real markets; only the vaults' idle cash and what those markets hold unborrowed can move at once.
 - Nobody reacts in the run. Depositors can withdraw during the wait, which takes the same cash first. A forger who keeps the vaults could take the rest as loans are paid back, which was not run.
 - Who could stop a change during the wait: each vault has two sentinels, 0x040eaacb and 0xe6e0f62b, who can cancel an ordered change. The new owner removes them in its first step. In the run their attempts to cancel then fail, and so do the old curator's. So only depositors can still react, by leaving.
-- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. The owners' keys have sent transactions of their own.
+- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. Five of the owners' keys have sent transactions of their own; the others are presumed live.
 - Today's curators were not read; they are a separate way in.
 
 ### History
