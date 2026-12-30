@@ -2,7 +2,7 @@
 id: lendoperation-8733d688-dvn-mint
 format: 2
 title: "Forged bridge messages mint opLEND-1 without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure

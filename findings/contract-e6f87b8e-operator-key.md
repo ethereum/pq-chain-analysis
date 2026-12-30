@@ -2,7 +2,7 @@
 id: contract-e6f87b8e-operator-key
 format: 2
 title: "One forged operator key can take this swap bot's tokens"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged operator key takes every token at once; the account itself can remove the operator and name another."
 category: quantum-exposure

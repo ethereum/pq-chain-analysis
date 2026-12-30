@@ -2,7 +2,7 @@
 id: layerzerotellerwithratelimiting-d445c65e-dvn-mint
 format: 2
 title: "Forged bridge messages mint liquidBeraETH vault shares"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure

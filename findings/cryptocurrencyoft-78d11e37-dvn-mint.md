@@ -2,7 +2,7 @@
 id: cryptocurrencyoft-78d11e37-dvn-mint
 format: 2
 title: "Forged bridge messages mint crypto without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure

@@ -2,7 +2,7 @@
 id: solvbtcbbnadapter-94dabd84-dvn-mint
 format: 2
 title: "A forged message could mint xSolvBTC once its route reopens"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure

@@ -2,7 +2,7 @@
 id: myoft-3c2f61f2-dvn-mint
 format: 2
 title: "Forged bridge messages mint TMX without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure

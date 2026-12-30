@@ -2,7 +2,7 @@
 id: contract-1ad89e03-dvn-mint
 format: 2
 title: "Forged bridge messages mint SVBTC without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure

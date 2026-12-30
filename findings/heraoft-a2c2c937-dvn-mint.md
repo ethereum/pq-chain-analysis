@@ -2,7 +2,7 @@
 id: heraoft-a2c2c937-dvn-mint
 format: 2
 title: "Forged bridge messages mint HERA without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure

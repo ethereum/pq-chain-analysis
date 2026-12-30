@@ -2,7 +2,7 @@
 id: wgc-oft-6bf7788e-dvn-mint
 format: 2
 title: "Forged bridge messages mint SIERRA without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
