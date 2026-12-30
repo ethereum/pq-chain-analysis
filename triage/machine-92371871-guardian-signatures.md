@@ -76,6 +76,8 @@ checks:
   is: '0xb7444ccf1236b5df1b7820a551268e9ee420cef4'
   says: the beacon's owner can replace the vault's code
   for:
+  - admin
+  - upgradeable
   - justification
   - action
   - notes
@@ -143,6 +145,14 @@ checks:
   for:
   - evidence-3
   - notes
+- id: beacon-slot
+  storage: '0x92371871a2bc7e2fb9214feb46e3887910456adb'
+  slot: '0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50'
+  is: '0x000000000000000000000000b91a42faade04549e6385c4d276ca519674c4720'
+  says: the vault takes its code from that beacon
+  for:
+  - upgradeable
+  - proxy_of
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-24
@@ -177,3 +187,4 @@ The same code family as 0x66d53a249cdb124bc388b0f2c7e30dab56bcef01 (code hash 0x
 ### History
 
 - 2026-12-28: Written by script from the reviewed card of the same code (machine-66d53a24-guardian-signatures), by tools/copies.py; no reader has read this address.
+- 2026-12-30: a check shows the vault uses the beacon whose owner can upgrade it (#209).

@@ -31,7 +31,7 @@ activity:
   txs_90d: null
   last: null
 impact: liveness
-action: null
+action: Move the wallets it sponsors to a paymaster with another signer before this key's account takes real code.
 evidence_level: bytecode
 sources:
 - who: parithosh:01a257b2-46d3, Claude
@@ -77,6 +77,7 @@ checks:
   has: verifyingSigner = _verifyingSigner;
   says: only the constructor sets it
   for:
+  - action
   - evidence-1
   - justification
 - id: gate
@@ -169,3 +170,4 @@ Only the EntryPoint can call the validation (`gate`). It takes a signature from 
 - 2026-12-24: first written by tools/copies.py from paypangeapaymaster-3f20c692-fixed-signer.
 - 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
 - 2026-12-27: a card of its own (#5760): paypangeapaymaster-3f20c692-fixed-signer is verified at its own address and this one isn't, so it can't repeat that card's facts. Still to be confirmed by a reader.
+- 2026-12-30: the action is filled in: the key is fixed when the paymaster is made (#209).

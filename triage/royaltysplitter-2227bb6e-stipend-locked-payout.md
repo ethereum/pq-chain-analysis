@@ -182,8 +182,9 @@ The same code family as 0xfbe7d92c9c3d6961384d93ca6f5b8c1ca82d1591 (the same cod
 
 - Every other check of that card was asked here at block 26,709,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (balance) from this one, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
-- Left out here: whose, because its balance, 0.0069 ETH, is not the card's, on which whose money it is was judged.
+- Whose money it is was judged from this address: `payees`, `pay`.
 
 ### History
 
 - 2026-12-28: Written by script from the reviewed card of the same code (royaltysplitter-fbe7d92c-stipend-locked-payout), by tools/copies.py; no reader has read this address.
+- 2026-12-30: a note said whose was left out, though it is filled in; it now names the checks (#209).

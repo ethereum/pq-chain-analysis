@@ -165,7 +165,7 @@ checks:
   to: "0x6fb8aa6fc6f27e591423009194529ae126660027"
   ok: true
   says: "a user's withdrawal was paid from the diamond this way"
-  for: [what, notes]
+  for: [whose, what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-10
@@ -218,3 +218,4 @@ The diamond (DerivaDEX, verified) routes register(bytes32,bytes,bytes) (selector
 - 2026-12-10: for #1341 the signature is 384 bytes (RSA-3072) and the register transaction used 10,471,947 gas; the RSA-3072 category and the checkpoint threshold stay open, so the entry stays a candidate.
 - 2026-12-10: second reading for #1448; stays a candidate. Registration also needs an approved custodian (facet revert reasons); the key's location narrowed to storage.
 - 2026-12-29: the questions are answered from the facets' bytecode and reverts; the rating stays MEDIUM, a governance vote. The category is the pattern's (AGENTS.md) (#6034).
+- 2026-12-30: the check that shows whose money it is now says so (#209).
