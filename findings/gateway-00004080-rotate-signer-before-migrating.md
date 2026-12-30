@@ -222,7 +222,8 @@ bridgeIn (Gateway.sol, lines 66-107) marks the order executed, decodes the item 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: rewritten from re-run checks.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
 - 2026-12-28: INFORMATIONAL to HIGH: transfers on their way need the vault's signature, and only an upgrade frees them (the census's rule on #6055, #6070).
 - 2026-12-28: who can upgrade is shown: the AccessManager's admin role and two holders of it (the census on #6097).
+- 2026-12-30: the gateway is paused since block 26,706,346, so no transfer arrives while the pause lasts; the finding is unchanged (#6541).

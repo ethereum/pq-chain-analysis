@@ -325,8 +325,9 @@ updateDataFeedsValuesPartial parses data packages from calldata; SignatureLib.re
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-02: rewritten from re-run checks.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH: its readers were found, among them live Morpho markets.
 - 2026-12-28: the Safe's owners were read (#6034).
 - 2026-12-29: the third Evidence line now names the checks that back it (#6034).
+- 2026-12-30: the Safe that can upgrade the adapter needs 3 of 5 signatures since block 26,657,230; at the card's block it needed 2 of 3. The finding is unchanged (#6541).

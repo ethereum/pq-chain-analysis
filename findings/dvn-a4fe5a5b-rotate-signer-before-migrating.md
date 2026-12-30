@@ -248,8 +248,9 @@ execute (admin role) hashes each call and checks verifySignatures: exactly quoru
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-02: rewritten from re-run checks.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, most of which their owners can switch (#6053).
 - 2026-12-28: names who can switch the example application.
 - 2026-12-28: a line on tokens not read is dropped (#6034).
+- 2026-12-30: the signer 0x6d69...3d80 was removed at block 26,530,741; still one signer. The finding is unchanged (#6541).

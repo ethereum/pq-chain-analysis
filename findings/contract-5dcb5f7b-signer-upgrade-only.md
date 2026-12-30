@@ -210,6 +210,7 @@ The proxy runs implementation 0x7579…a087, unverified. Its dispatcher has the 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
-- 2026-12-28: the open questions were answered or stated as not established, so the card can be confirmed (#6034).
+- 2026-12-10: rewritten from re-run checks.
+- 2026-12-28: moved from fixed/ to triage/, INFORMATIONAL to HIGH: someone else loses and can't make the signer vouch (#6011).
+- 2026-12-28: open questions answered or stated as not established (#6034).
+- 2026-12-30: new code since block 26,524,881, same signed functions (#6541).
