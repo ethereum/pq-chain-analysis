@@ -288,8 +288,8 @@ reviews:
   date: 2026-12-30
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Paused at 26,699,415 (still true at 26,740,000); the 4-of-7 Safe holds role 3 and can unpause; CREATE2 account addresses are known before creation, so funds may sit there and a pause strands them."
-  claims: "73ce6f5efa7727d3ab28a4041ec9b783c2278c080272ef47c75ad6bc6383846f"
+  note: "tools/verify_card.py, another model, from --prepare: Paused at 26,699,415 and 26,740,000; seven plain keys hold pause role 2, only the 4-of-7 Safe holds unpause role 3; CREATE2 account addresses are known before creation, so a pause can strand funds."
+  claims: "febc5daafae1fd541a130ae252e1e14cbe391d1e2128a65f48d92d926d8077f5"
 related:
 - ics26router-3af13430-proof-signatures
 - sp1ics07tendermint-4bb8a05d-proof-signatures
