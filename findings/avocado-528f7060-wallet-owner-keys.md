@@ -2,7 +2,7 @@
 id: avocado-528f7060-wallet-owner-keys
 format: 2
 title: One forgeable owner key empties this Avocado wallet
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One forged key takes everything; the owner can add a contract signer and require it, or move the money out.
 category: quantum-exposure

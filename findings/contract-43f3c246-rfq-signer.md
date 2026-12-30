@@ -2,7 +2,7 @@
 id: contract-43f3c246-rfq-signer
 format: 2
 title: One forged key trades a market maker's pool down by 7% of its value
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One forged key takes about 7% of the pool; its signer can't change, so the owner must move to a new pool.
 category: quantum-exposure
