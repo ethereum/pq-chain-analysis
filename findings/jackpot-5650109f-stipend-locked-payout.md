@@ -122,6 +122,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: only the VRF callback pays, by transfer (104), and it is not retried; a refused prize stays in the balance later prizes come from (96): funds-loss per the ruling"
   claims: "3af10409a3171b083897bacca13d07dfed9e12a3256bf2d5e7706d05e0da9f0c"
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Line 104 pays by transfer, which reverts on failure; only the VRF callback pays, and the run shows a coded holder gets nothing. INFORMATIONAL holds."
+  claims: "b56188cead14c22be85eaad287f1e51d4c428a98454da4206027b407ec266bc0"
 related: []
 ---
 
