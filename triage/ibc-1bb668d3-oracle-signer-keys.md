@@ -300,6 +300,15 @@ checks:
   - justification
   - action
   - notes
+- id: team
+  source: '0x1bb668d33d367702adbe81346d57d5e5083fa346'
+  file: contracts/bridge/Ibc.sol
+  line: 11
+  has: 'A constant that represents this chain as a recipient. It''s the enum index of this Acurast enum:'
+  says: the code names Acurast, whose messages it takes
+  for:
+  - project
+  - notes
 ---
 
 ## What happens

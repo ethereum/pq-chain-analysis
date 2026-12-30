@@ -307,6 +307,15 @@ checks:
   says: another Safe may carry the order out
   for:
   - notes
+- id: team
+  source: '0x2889bcd2e5d6141f98106dffa8a66ab21b5c84d6'
+  file: contracts/globalMarkets/portfolioToken/portfolioTokenManager/PortfolioTokenManager.sol
+  line: 53
+  has: '* @author Ondo Finance'
+  says: the code names Ondo Finance as its author
+  for:
+  - project
+  - notes
 ---
 
 ## What happens

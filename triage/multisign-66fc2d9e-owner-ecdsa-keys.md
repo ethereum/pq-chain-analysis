@@ -411,6 +411,15 @@ checks:
   - justification
   - action
   - notes
+- id: team
+  source: '0x9747a0d261c2d56eb93f542068e5d1e23170fa9e'
+  file: src/main/contracts/eth/StablecoinUpgradeableV2.sol
+  line: 14
+  has: '* @custom:security-contact bugs@ripple.com'
+  says: RLUSD's code, which this multisig administers, names Ripple as its contact
+  for:
+  - project
+  - notes
 ---
 
 ## What happens

@@ -219,6 +219,14 @@ checks:
   - justification
   - action
   - notes
+- id: team
+  call: '0x0000000000095413afc295d19edeb1ad7b71c952'
+  fn: name()(string)
+  is: Tokenlon
+  says: the token this multisig owns is named Tokenlon
+  for:
+  - project
+  - notes
 ---
 
 ## What happens

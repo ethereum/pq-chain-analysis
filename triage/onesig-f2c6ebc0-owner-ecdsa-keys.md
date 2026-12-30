@@ -229,6 +229,14 @@ checks:
   - justification
   - action
   - notes
+- id: team
+  call: '0x6985884c4392d348587b19cb9eaaf157f13271cd'
+  fn: name()(string)
+  is: LayerZero
+  says: the token this multisig owns is named LayerZero
+  for:
+  - project
+  - notes
 ---
 
 ## What happens
