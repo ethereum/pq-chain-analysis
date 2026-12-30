@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c714-eb4c-7072-b640-a9ee3488356c, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Same WalletSimple code; three fixed plain signers, ecrecover, two-key simulation succeeds and one-key fails; 25,885.46 ETH matches; whose open allowed."
+  claims: "36417b03d96a3b3ec443875b183712867919449c372e3b8a243e7a0d377ccb72"
 related: []
 checks:
 - id: recover
