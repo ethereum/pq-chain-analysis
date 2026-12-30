@@ -331,6 +331,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: exit proves the burn into a RootChain header (RootChainManager.sol:418) stored after 2/3+1 ECDSA checkSignatures (StakeManager.sol:546,766); exitTokens pays; Timelock owns proxy"
   claims: "60bc0a27958a0863089bd20a814f866d0a5f42bc464b0347132f7c6bd063feb8"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Role path shown: the Safe (sole admin) grants the role; stranger and Timelock refused; role-pays pays; no-role gets INSUFFICIENT_PERMISSIONS. Timelock delay 0, run by the Safe; no pause on exitTokens."
+  claims: "7fffd7dd824f99ae300a3725004fc8b73cd8181dd519baaa912b4b7d8a24b9b4"
 related:
 - stakemanagerproxy-5e3ef299-checkpoint-validator-keys
 - etherpredicateproxy-8484ef72-checkpoint-validator-keys
