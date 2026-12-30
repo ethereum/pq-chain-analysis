@@ -1,5 +1,5 @@
-Ran 5 tests for test/Fluid.t.sol:Fluid
-[PASS] test_before_delay() (gas: 439040)
+Ran 6 tests for test/Fluid.t.sol:Fluid
+[PASS] test_before_delay() (gas: 443500)
 Logs:
   signers: 12
   signatures needed: 6
@@ -7,7 +7,16 @@ Logs:
   that Safe needs: 3
   a minute before the day is over: refused
 
-[PASS] test_not_rebalancer() (gas: 45955)
+[PASS] test_lite_usd() (gas: 857033)
+Logs:
+  signers: 12
+  signatures needed: 6
+  of them also owners of the executing Safe: 4
+  that Safe needs: 3
+  Lite USD vault's assets, millionths of USDC: 34310220240245
+  taken, millionths of USDC: 9707429157627
+
+[PASS] test_not_rebalancer() (gas: 45977)
 Logs:
   signers: 12
   signatures needed: 6
@@ -15,7 +24,7 @@ Logs:
   that Safe needs: 3
   without the role, the vault refuses the call
 
-[PASS] test_one_key_short() (gas: 137837)
+[PASS] test_one_key_short() (gas: 140076)
 Logs:
   signers: 12
   signatures needed: 6
@@ -23,7 +32,7 @@ Logs:
   that Safe needs: 3
   five of the six signatures: refused
 
-[PASS] test_real_loans() (gas: 50721516)
+[PASS] test_real_loans() (gas: 50724056)
 Logs:
   signers: 12
   signatures needed: 6
@@ -37,7 +46,7 @@ Logs:
   vault's debt left on Spark, USD e8: 8181810
   the taker is worth, wei of ETH: 58404503755180008888970
 
-[PASS] test_take_idle() (gas: 1081799)
+[PASS] test_take_idle() (gas: 1086279)
 Logs:
   signers: 12
   signatures needed: 6
@@ -45,6 +54,6 @@ Logs:
   that Safe needs: 3
   without a loan, stETH taken at once: 14097388925376518729253
 
-Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 100.87ms (89.56ms CPU time)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 19.26s (19.31s CPU time)
 
-Ran 1 test suite in 101.58ms (100.87ms CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
+Ran 1 test suite in 19.28s (19.26s CPU time): 6 tests passed, 0 failed, 0 skipped (6 total tests)
