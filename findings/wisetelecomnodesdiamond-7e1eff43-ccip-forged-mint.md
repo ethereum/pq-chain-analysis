@@ -2,7 +2,7 @@
 id: wisetelecomnodesdiamond-7e1eff43-ccip-forged-mint
 format: 2
 title: "Forged CCIP messages mint wtnUSDC shares without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signer keys mint shares at will; the router is fixed, so only the master's upgrade can change the check."
 category: quantum-exposure
