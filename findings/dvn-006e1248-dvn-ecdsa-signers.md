@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0x006e1248be5e40b4a4e7099397719df7ab872de7'
   name: DVN
-  project: layerzero
+  project:
   code: bytecode
   code_url: https://etherscan.io/address/0x006e1248be5e40b4a4e7099397719df7ab872de7#code
   copies: 68
@@ -223,6 +223,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass at 26,700,000; the header-facts line names that block, the old-block activity sentences are gone, and MEDIUM follows (an application owner can switch; no post-quantum verifier yet)."
   claims: "2655444f40d056db7658ac2ea7d501551f5b3913ceed1fc974809304fc2ba084"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team emptied: only the project line and one History line differ from main, no check names a team, and every check re-ran ok at block 26,700,000."
+  claims: "666f3d1fe446a0666079d672235cca22cc83ccc2b06f7b8aca466003573c5ead"
 related: []
 ---
 
@@ -258,3 +264,4 @@ MultiSig.verifySignatures (lines 93-112) requires signatures.length == quorum*65
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. MEDIUM to LOW: one owner can do it with one setting.
 - 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).
 - 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
+- 2026-12-29: #6359: team emptied: LayerZero wrote the code, and who runs it isn't shown.
