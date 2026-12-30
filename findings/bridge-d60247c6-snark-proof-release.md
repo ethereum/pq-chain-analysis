@@ -237,6 +237,70 @@ checks:
   is: "0x75ba76403b13b26ad1bec70d6ee937314eeacd0a"
   says: the inbox's owner, who can upgrade it, also owns the bridge
   for: [action, justification]
+- id: controller-owner
+  call: '0x75ba76403b13b26ad1bec70d6ee937314eeacd0a'
+  fn: owner()(address)
+  is: '0x9cdf589c941ee81d75f34d3755671d614f7cf261'
+  says: the inbox's owner is a controller contract that 0x9cdf589c owns
+  for: [justification, action, notes]
+- id: dao-name
+  ref: https://github.com/taikoxyz/taiko-mono/blob/d8f5ff19c8f39acff7d9f879bd2626e6acd54466/packages/protocol/deployments/mainnet-contract-logs-L1.md
+  says: Taiko's own deployment log names 0x75ba7640 its DAO controller and 0x9cdf589c the Taiko DAO
+  for: [justification, action, notes]
+- id: dao-upgraded
+  tx: '0x4c88aa4124272fe62d77061940fe34b0062d574b146ecb17b5bd937ed2c182a0'
+  to: '0x2affadeb2ef5e1f2a7f58964ee191f1e88317ecd'
+  ok: true
+  says: a call to the DAO's emergency council executed at block 26,717,909, the block of the inbox's last upgrade
+  for: [justification, action, notes]
+- id: inbox-upgraded
+  logs: '0x6f21c543a4af5189ebdb0723827577e1ef57ef1f'
+  topic: '0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b'
+  topics: ['0x0000000000000000000000007d79bd16fbd5544b1fbbfe04a89c6f26df5e589a']
+  from: 26717909
+  to: 26717909
+  count: 1
+  says: the inbox was upgraded to its present code in that block
+  for: [justification, action, notes]
+- id: dao-executor
+  call: '0x9cdf589c941ee81d75f34d3755671d614f7cf261'
+  fn: isGranted(address,address,bytes32,bytes)(bool)
+  args: ['0x9cdf589c941ee81d75f34d3755671d614f7cf261', '0x989e348275b659d36f8751ea1c10d146211650be', '0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d', '0x']
+  is: true
+  says: the DAO's voting plugin 0x989e3482 may execute for the DAO
+  for: [notes]
+- id: council-standard
+  call: '0xd7da1c25e915438720692bc55eb3a7170ca90321'
+  fn: multisigSettings()(bool,uint16,uint32,address,uint32)
+  is: [true, 3, 864000, '0x0f95e6968ec1b28c794cf1ad99609431de5179c2', 1209600]
+  says: a proposal needs three approvals of listed council members, and then stays open ten days for a veto
+  for: [notes]
+- id: council-emergency
+  call: '0x2affadeb2ef5e1f2a7f58964ee191f1e88317ecd'
+  fn: multisigSettings()(bool,uint16,address,uint32)
+  is: [true, 4, '0x0f95e6968ec1b28c794cf1ad99609431de5179c2', 1209600]
+  says: an emergency proposal needs four approvals of the same list
+  for: [justification, action, notes]
+- id: council-size
+  call: '0x0f95e6968ec1b28c794cf1ad99609431de5179c2'
+  fn: addresslistLength()(uint256)
+  is: 5
+  says: the list has five members
+  for: [notes]
+- id: upgrade-run
+  call: '0x75ba76403b13b26ad1bec70d6ee937314eeacd0a'
+  data: '0x09c5eabe000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000006f21c543a4af5189ebdb0723827577e1ef57ef1f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000243659cfe60000000000000000000000007d79bd16fbd5544b1fbbfe04a89c6f26df5e589a00000000000000000000000000000000000000000000000000000000'
+  from: '0x9cdf589c941ee81d75f34d3755671d614f7cf261'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  says: called by the Taiko DAO, the controller upgrades the inbox
+  for: [justification, action, notes]
+- id: upgrade-run-stranger
+  call: '0x75ba76403b13b26ad1bec70d6ee937314eeacd0a'
+  data: '0x09c5eabe000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000006f21c543a4af5189ebdb0723827577e1ef57ef1f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000243659cfe60000000000000000000000007d79bd16fbd5544b1fbbfe04a89c6f26df5e589a00000000000000000000000000000000000000000000000000000000'
+  from: '0x0000000000000000000000000000000000000001'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: the same call from another account is refused
+  for: [justification, action, notes]
 ---
 
 ## What happens
@@ -253,7 +317,7 @@ The bridge pays an L2 message's ETH once its signal is proven against a checkpoi
 
 ### Mechanism
 
-processMessage (Bridge line 341) calls _checkSignalReceived on SignalService 0x9e0a2496, which checks a Merkle proof against the state root of a saved checkpoint (line 285); only its immutable syncer, the Shasta inbox 0x6f21c543, saves one (line 175). Inbox.prove saves the checkpoint (line 364) and, in the same call, requires _proofVerifier.verifyProof (line 394), immutable SgxAndZkVerifier 0x07f6eaf2. Each sub-proof must pass its verifier (ComposeVerifier line 83) and the set must be sufficient (89): exactly two (SgxAndZkVerifier line 36), an SGX proof first (38: 0x41e79eb4 or 0x9d3c595b, which check an enclave key's ECDSA signature; carded) and RISC Zero or SP1 second (39). RISC Zero's leg is Groth16 on BN254 and SP1's is Plonk on BN254. A forger needs an enclave key, recoverable with a CRQC, and one BN254 trapdoor; a classical attacker who breaks BN254 but not secp256k1 is stopped by the SGX leg. The prover whitelist 0xea798547 is on with two provers, and prove reverts for anyone else (Inbox line 778), so a submitter also needs a whitelisted key. The ETH here is users': sendMessage takes the message value from the sender (Bridge line 241). ETH out of the bridge is debited from QuotaManager 0xbacb003f: 250 ETH per 86,400 s. Tokens leave through the ERC20Vault on the same messages. The inbox's verifier is an immutable of its implementation, so the fix is an upgrade by the owner 0x75ba7640, who also owns the bridge: MEDIUM.
+processMessage (Bridge line 341) calls _checkSignalReceived on SignalService 0x9e0a2496, which checks a Merkle proof against the state root of a saved checkpoint (line 285); only its immutable syncer, the Shasta inbox 0x6f21c543, saves one (line 175). Inbox.prove saves the checkpoint (line 364) and, in the same call, requires _proofVerifier.verifyProof (line 394), immutable SgxAndZkVerifier 0x07f6eaf2. Each sub-proof must pass its verifier (ComposeVerifier line 83) and the set must be sufficient (89): exactly two (SgxAndZkVerifier line 36), an SGX proof first (38: 0x41e79eb4 or 0x9d3c595b, which check an enclave key's ECDSA signature; carded) and RISC Zero or SP1 second (39). RISC Zero's leg is Groth16 on BN254 and SP1's is Plonk on BN254. A forger needs an enclave key, recoverable with a CRQC, and one BN254 trapdoor; a classical attacker who breaks BN254 but not secp256k1 is stopped by the SGX leg. The prover whitelist 0xea798547 is on with two provers, and prove reverts for anyone else (Inbox line 778), so a submitter also needs a whitelisted key. The ETH here is users': sendMessage takes the message value from the sender (Bridge line 241). ETH out of the bridge is debited from QuotaManager 0xbacb003f: 250 ETH per 86,400 s. Tokens leave through the ERC20Vault on the same messages. The inbox's verifier is an immutable of its implementation, so the fix is an upgrade by its owner 0x75ba7640, Taiko's DAO controller, which also owns the bridge and acts only for the Taiko DAO 0x9cdf589c: MEDIUM. Three of five council members propose through the DAO's voting plugin, with ten days for a veto; four act at once.
 
 ### Checks
 
@@ -266,3 +330,4 @@ processMessage (Bridge line 341) calls _checkSignalReceived on SignalService 0x9
 - 2026-12-14: filed at block 26,628,000 for #2599 (validity rollups' escrows); the verifiers are carded.
 - 2026-12-14: confirmed on #2632: the inbox's whitelist address and its enforcement, and the deposit path, checked; MEDIUM stands under the #2599 ruling, since RISC Zero plus SP1, both BN254, release with no non-pairing proof.
 - 2026-12-29: #6541: the inbox was upgraded at block 26,717,890 to 0x7d79bd16, whose verifier is SgxAndZkVerifier 0x07f6eaf2: RISC Zero plus SP1 is refused, and every proof needs an SGX key and one BN254 proof. The bridge also runs new code, 0x56438dc2. Re-read at block 26,738,500; MEDIUM kept, back to candidate.
+- 2026-12-30: #6553: checks of who makes the inbox's owner act (the DAO and its council, as on the verifier's card) and a run of the upgrade through the controller added.
