@@ -186,7 +186,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the operator (plain key, 312 txs) adds a contract operator that names one-time claim signers; the run pays and the used key fails (real revert). whose=users rests on `stake` only."
+  claims: "b882a54c210e7a34252f3fe64a69fc3f4b05e250a66e547695c4167245495660"
 related: [coordinationpaymentchannels-2f06f0df-own-signature-only-exit, coordinationpaymentchannels-2f06f0df-rotate-signer-before-migrating, coordinationpaymentchannels-2f06f0df-signature-rechecked]
 ---
 

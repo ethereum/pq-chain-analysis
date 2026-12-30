@@ -202,7 +202,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds on one operator's setting: the owner calls setSigner, `switch-off` and `off-then-out` run from its address, others are refused; owner is live (6 txs). `whose: users`: deposit selectors."
+  claims: "bafe8566eeba481d9c3e43d8e77efc7d62d407112144d3ec26aef5193deefa2b"
 related: [contract-b9feaf34-rotate-signer-before-migrating]
 ---
 

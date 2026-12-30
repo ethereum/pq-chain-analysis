@@ -336,7 +336,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `operator` rests on source checks: the owner (a signer) paid in the shares, redemption brought 4.0M, three loans are repaid, balance unchanged since. The hand-over run keeps the funds. MEDIUM fits."
+  claims: "6296a8b6cbc1b23040b0cbbe4fe60dcec3a66f5dc1d550504887bf1094642380"
 related: [contract-fff71b0b-rotate-signer-before-migrating]
 ---
 

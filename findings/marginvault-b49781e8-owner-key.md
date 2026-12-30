@@ -156,7 +156,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds; #6517's `withdraw` check (Vault.sol 37-46: anyone with shares withdraws, no owner or signature) and `out` (81.5M units out after hand-over) close the unproven gap. whose=users backed."
+  claims: "fd291886d4f6a6745d89e76bb3eb9672c5d2a6e3fe7ca271490e3fa388ace6e6"
 related: [marginvault-b49781e8-rotate-signer-before-migrating]
 ---
 

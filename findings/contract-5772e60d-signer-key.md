@@ -218,7 +218,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM fits: the scheme's owner (plain key, nonce 212) revokes both role keys, then the vault's owner (plain key) hands over and withdraws (out, handover, old-owner); whose=users is the vault's owner."
+  claims: "083bbb2c89da3e2b9a9c24126e4222afc844aa684d53147eeb5e5640c4eb0346"
 related: [contract-5772e60d-rotate-signer-before-migrating]
 ---
 

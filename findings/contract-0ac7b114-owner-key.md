@@ -160,7 +160,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW fits: the plain-key owner (code empty) hands ownership to a contract; the depositor's direct withdrawal still works after (out, out-owner); whose=users: depositor-only, owner refused."
+  claims: "7be4667980eff8a02e2246309dc04905915ba50097ad327ac1a6f69b78171f26"
 related: [contract-0ac7b114-rotate-signer-before-migrating]
 ---
 

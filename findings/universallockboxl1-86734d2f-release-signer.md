@@ -180,7 +180,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the owner (plain key, 8 txs) hands control to a contract that sets a fresh verifier per release; pausing alone would lock users (notes). Runs revert with the contract's own error."
+  claims: "bd2f4c3eff2e2befeb376500fa34b74a06b7ef9860f3d1fa84c1ca23c4d2ba91"
 related: [contract-86734d2f-rotate-signer-before-migrating]
 ---
 

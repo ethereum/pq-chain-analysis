@@ -237,7 +237,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: a 2-member committee (plain, live: 256 and 270 txs) installs new code; a member may be a contract (ERC-1271). Forgery moves all 14.93 WETH, one short or twice refused; whose=users."
+  claims: "e379c9421e46c4c21317d73d15afaff028784e38197a1c53c02106a58df8f037"
 related: [depositvault-7c509ab4-rotate-signer-before-migrating]
 ---
 

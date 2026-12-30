@@ -181,7 +181,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds: the 3-of-5 admin Safe (owners and threshold read) removes the one solver and still withdraws all USDC (`out`); I read one SOLVER_ROLE grant, none revoked. whose=operator."
+  claims: "f22cb7b4bd2b836eb17f640e281baec2be57302129808919a1e91987613d5ce6"
 related: [o2settler-00000000-rotate-signer-before-migrating, o2settler-00000000f06f-rotate-signer-before-migrating]
 ---
 

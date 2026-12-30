@@ -238,7 +238,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Step 7 closed: the upgrader is a 2-of-3 Safe whose owners are listed as plain accounts; the upgrade run passes with two approvals and one owner is refused (GS020). MEDIUM fits."
+  claims: "349b97f02b650d78a52da90941e08fe0c52db783153db78911aa3d3affff0793"
 related: [sunperpvault-4d1be6c3-rotate-signer-before-migrating]
 ---
 

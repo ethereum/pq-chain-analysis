@@ -161,7 +161,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW fits: the plain-key owner clears the 15-signer list and hands over; the new owner withdraws all USDC (list-cleared, out), others refused (out-other); whose=operator rests on owner-only control."
+  claims: "4f15d10533d3e33642e25cfdb194e7207b20c1c82f391b1270574221b625f01f"
 related: [contract-0c0988e8-rotate-signer-before-migrating, contract-0c0988e8-signed-shortcut-lost]
 ---
 
