@@ -120,6 +120,16 @@ checks:
   is: "0x7b97c2cfd814f03af3da7d793ad9aafd3dea1b47"
   says: "the owner"
   for: [admin, notes]
+- id: desk-key-live
+  nonce: "0xd122c08975397ebe4e289f2b5d9af97e76883cc3"
+  min: 207
+  says: "the desk's cold key has sent 207 transactions, so it is live"
+  for: [action, justification, notes]
+- id: desk-key-plain
+  code: "0xd122c08975397ebe4e289f2b5d9af97e76883cc3"
+  is: empty
+  says: "it is a plain account"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -159,3 +169,4 @@ The front is a proxy of 0xe8d3160d0254c9c7cb39780d8dae17aed4f49814, which hands 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
+- 2026-12-29: a check for the party that makes the fix.

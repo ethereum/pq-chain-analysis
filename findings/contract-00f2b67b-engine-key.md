@@ -2,7 +2,7 @@
 id: contract-00f2b67b-engine-key
 format: 2
 title: "One forged engine key drains this exchange's pooled deposits"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key takes the pooled deposits; the live owner can end it with a one-time signer for each batch."
 category: quantum-exposure
@@ -296,7 +296,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks pass: one listed engine key's forged signature pays the whole 112.52 ETH pool out; the live owner can end it only by the one-time-signer route, a new contract: MEDIUM."
+  claims: "ec6694de69ead08da371d280b70be35982fcabf210cf9a85bb97c443622795c7"
 related: [contract-00f2b67b-rotate-signer-before-migrating, contract-00f2b67b-sender-gas-limits]
 ---
 

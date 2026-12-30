@@ -132,6 +132,35 @@ checks:
   is: "0x"
   says: "the same signed payment, run again one block earlier, passes"
   for: [action, notes]
+- id: fixed-target
+  bytecode: "0xfac18537eb3edaba15e81ce545fccd5138a02c15"
+  has: "365f80375f80365f7395ca2f7959f8848795dfb0868c1b0c59dd4e93305af4"
+  says: "the wallet passes every call on to one address that stands in its own code, so nobody can point it elsewhere"
+  for: [justification, notes]
+- id: impl-no-upgrade-to
+  selector: "0x95ca2f7959f8848795dfb0868c1b0c59dd4e9330"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "the code it runs has no upgradeTo function"
+  for: [justification, notes]
+- id: impl-no-upgrade-call
+  selector: "0x95ca2f7959f8848795dfb0868c1b0c59dd4e9330"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "the code it runs has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: impl-no-owner
+  selector: "0x95ca2f7959f8848795dfb0868c1b0c59dd4e9330"
+  fn: "owner()"
+  absent: true
+  says: "the code it runs has no owner function"
+  for: [justification, notes]
+- id: impl-no-delegatecall
+  bytecode: "0x95ca2f7959f8848795dfb0868c1b0c59dd4e9330"
+  has: "5af4"
+  absent: true
+  says: "the code it runs never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -177,3 +206,4 @@ Is the money the signers' own, or deposits of other people? The chain does not s
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).
+- 2026-12-29: checks for no owner and no upgrade.

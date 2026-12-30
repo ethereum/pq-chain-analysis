@@ -177,6 +177,12 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/deb5a9f714db7475087df1c906fd554771e55eb0/money-owners/five-wallets.md"
   says: "who might own the wallet: what was searched and what it showed"
   for: [notes]
+- id: owners-act
+  tx: "0xe91e94b75ccad4427e345b4300853566e9c36462dc9937ad524a94ce4601c9d6"
+  to: "0xe7bfde727524f913118cb7756cde33af1ff29071"
+  ok: true
+  says: "the wallet carried out a transaction its owners signed in block 26,714,142, so they are live"
+  for: [action, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -224,3 +230,4 @@ Whose money is it: the owners' own, or deposits of other people? The rating does
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: searched for the owner without finding one (#6482).
+- 2026-12-29: a check for the party that makes the fix.

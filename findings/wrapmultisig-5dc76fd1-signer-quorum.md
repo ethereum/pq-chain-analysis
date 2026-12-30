@@ -2,7 +2,7 @@
 id: wrapmultisig-5dc76fd1-signer-quorum
 format: 2
 title: "Three forged keys take the tokens locked in Wrap's Tezos bridge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take users' locked tokens; the administrator Safe can end it with a one-time signer per payout."
 category: quantum-exposure
@@ -247,7 +247,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks pass: three of five forged owner keys release the whole WBTC; the live 4-of-6 admin Safe can only swap ECDSA owners, so the one-time-signer route makes it MEDIUM."
+  claims: "129a04de5101ec1c8d9d7e2413aa0eeb16418df766028d0f1a97ae127b8118dc"
 related: [wrapmultisig-5dc76fd1-rotate-signer-before-migrating]
 ---
 
