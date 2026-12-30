@@ -1,0 +1,9 @@
+[profile.default]
+src='test'
+test='test'
+out='/tmp/bk-out'
+cache_path='/tmp/bk-cache'
+libs=[]
+solc='0.8.20'
+optimizer=true
+via_ir=true

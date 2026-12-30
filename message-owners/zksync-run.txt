@@ -1,0 +1,25 @@
+Ran 4 tests for test/ZkBoard.t.sol:ZkBoard
+[PASS] test_forged() (gas: 1629551)
+Logs:
+  vault ETH, wei: 39349596469755492048792
+  vault USDC, 6 decimals: 20239276620206
+  keys forged: 9
+  one transaction from an account with no role moved all of the vault's ETH and USDC
+
+[PASS] test_one_council_member_short() (gas: 373801)
+Logs:
+  keys: 8
+  five of eight council members: refused
+
+[PASS] test_one_foundation_key_short() (gas: 635730)
+Logs:
+  keys: 8
+  two of three foundation signatures: refused
+
+[PASS] test_owner_swap() (gas: 289413)
+Logs:
+  a council Safe takes a contract as owner in place of its key
+
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 200.54s (248.41s CPU time)
+
+Ran 1 test suite in 200.55s (200.54s CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
