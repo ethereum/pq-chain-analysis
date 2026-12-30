@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes: the one owner is a plain ECDSA key, a forged key moves the funds, and the owner can name a contract owner in one call, so MEDIUM holds."
+  claims: "006d8b65f6b735f4c4c7e4f634448d0db0e0371c8a9e4e8c8a4109e20916c1a5"
 related: []
 checks:
 - id: check
