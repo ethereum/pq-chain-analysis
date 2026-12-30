@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three plain signers set once (second init reverts), ecrecover + distinct signer, two test keys approve/drain and one is refused; 144,228.24 ETH matches; whose open allowed."
   claims: "98e78220c93e3e8109009e001c0df59fefe670f8ae23771dcb0bd366e93ff46c"
+- who: "skylenet:T-01a2c841-5519-7119-83d9-9c1b662f9fa5, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims hold: init fixes three plain signers, sendMultiSig recovers the second with ecrecover, and two test keys run USDC.approve(max), letting it spend any USDC the wallet holds; one key reverts."
+  claims: "1c0bae491b0c8a7b76c64ff1f698772e77f1d949dddbc3bd1ca5b1ec42d9162b"
 related: []
 checks:
 - id: recover
@@ -160,7 +166,7 @@ checks:
         '0x30deff21cfd3993d2ab3e1cc3a0c7d9542896c4683f525bce0ade6c6555ec953': '0x0000000000000000000000000000000000000000000000000000000000000001'
         '0xc2974d978bf146b21ab0c9a20f6eab06436f9ddf5a461abde0d9f85982389be2': '0x0000000000000000000000000000000000000000000000000000000000000001'
   is: 0x
-  says: 'one test signer key sends and another signs: the wallet runs the call, here one that lets an attacker spend all its USDC'
+  says: 'one test signer key sends and another signs: the wallet runs the call, here one that lets an attacker spend any USDC it holds'
   for:
   - what
   - evidence-2
@@ -221,7 +227,7 @@ This is a wallet with three signers. One signer sends a payment and a second one
 ## Evidence
 
 - [sendMultiSig](https://etherscan.io/address/0xe5dcdc13b628c2df813db1080367e929c1507ca0#code) takes the sender as one signer and recovers the other from an ECDSA signature.
-- In a simulation, two test signer keys make [the wallet](https://etherscan.io/address/0xa6c3a9abca3b67b51efb860fdc60a15467a15c46) let an attacker spend all its USDC; with one key the call is refused.
+- In a simulation, two test signer keys make [the wallet](https://etherscan.io/address/0xa6c3a9abca3b67b51efb860fdc60a15467a15c46) run a call of the attacker's choice, here one that lets it spend any USDC the wallet holds; with one key the call is refused.
 - The three signers are set once in [the code](https://etherscan.io/address/0xe5dcdc13b628c2df813db1080367e929c1507ca0#code), and no function adds or replaces one.
 
 ## Reviewer notes
@@ -249,6 +255,7 @@ A signer's account that moves to a post-quantum key inside a smart account can s
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26740000.
 - 2026-12-30: judgment, checks and runs written (#6612), as the reviewed card of this wallet code.
+- 2026-12-30: the simulated call reworded to fit a wallet that holds no USDC, for this card's copies (#6612).
 
 ### Questions
 
