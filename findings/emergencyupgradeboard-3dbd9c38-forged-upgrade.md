@@ -2,7 +2,7 @@
 id: emergencyupgradeboard-3dbd9c38-forged-upgrade
 format: 2
 title: "Forged council signatures upgrade ZKsync's contracts with no delay"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Nine forged keys replace the vault's code at once; each signing Safe has to move its own keys."
 category: quantum-exposure
@@ -411,7 +411,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the board runs any upgrade at once on 6 council Safes and 3 Foundation owners, nine plain keys (runs-it, any-call, member-*-key, foundation-key-*); those Safes can swap owners (*-owners)"
+  claims: "f2955544d88a6f82cf54f4b5d05e29683a77ae3ce0f83af106c9e2350d89ae47"
 related: [l1nativetokenvault-bed1eb54-snark-proof-release]
 ---
 
