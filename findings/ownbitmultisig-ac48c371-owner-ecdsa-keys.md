@@ -2,7 +2,7 @@
 id: ownbitmultisig-ac48c371-owner-ecdsa-keys
 format: 2
 title: "A quantum attacker with two owner keys empties this Ownbit wallet"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take everything; the signers' own money is safe once they move it to another wallet."
 category: quantum-exposure
