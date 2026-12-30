@@ -2,7 +2,7 @@
 id: desertverifier-8f9e35d7-bls12-plonk-verifier
 format: 2
 title: "Lighter's forced-exit verifier accepts proofs a quantum computer could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged exit proof credits any amount in desert mode; the exchange's upgrade gatekeeper can name another verifier."
 category: classical-exposure
@@ -188,7 +188,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks pass: in desert mode the exchange credits any exit this BLS12-381 PLONK verifier accepts; a live 3-of-n Safe behind the gatekeeper names another verifier by upgrade: MEDIUM."
+  claims: "92589a936e7b965fdaa19f71fb36f5c4bb7ad46375480561a9cdcafd9ea01b84"
 related: []
 ---
 
