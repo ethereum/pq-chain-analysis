@@ -219,6 +219,101 @@ checks:
   reverts: true
   says: "the same decision given again is refused"
   for: [notes]
+- id: dao-exec-6
+  call: "0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3"
+  fn: "hasPermission(address,address,bytes32,bytes)(bool)"
+  args: ["0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3", "0xbc860b6a4c860c5424b84a056e53acfb2c99a38f", "0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d", "0x"]
+  is: true
+  says: "this multisig may make the DAO call other contracts"
+  for: [action, justification, notes]
+- id: dao-exec-6-need
+  call: "0xbc860b6a4c860c5424b84a056e53acfb2c99a38f"
+  fn: "multisigSettings()(bool,uint16)"
+  is: [false, 3]
+  says: "it needs three approvals"
+  for: [action, justification, notes]
+- id: dao-exec-6-members
+  call: "0xbc860b6a4c860c5424b84a056e53acfb2c99a38f"
+  fn: "addresslistLength()(uint256)"
+  is: 6
+  says: "and has six members"
+  for: [notes, action]
+- id: dao-exec-17
+  call: "0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3"
+  fn: "hasPermission(address,address,bytes32,bytes)(bool)"
+  args: ["0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3", "0xe43c73aab2b6abbad6d0461997ce1cfea5abe66f", "0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d", "0x"]
+  is: true
+  says: "so may this one"
+  for: [notes, action]
+- id: dao-exec-17-need
+  call: "0xe43c73aab2b6abbad6d0461997ce1cfea5abe66f"
+  fn: "multisigSettings()(bool,uint16)"
+  is: [false, 9]
+  says: "it needs nine approvals"
+  for: [notes, action]
+- id: dao-exec-17-members
+  call: "0xe43c73aab2b6abbad6d0461997ce1cfea5abe66f"
+  fn: "addresslistLength()(uint256)"
+  is: 17
+  says: "and has 17 members"
+  for: [notes, action]
+- id: dao-exec-other
+  call: "0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3"
+  fn: "hasPermission(address,address,bytes32,bytes)(bool)"
+  args: ["0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3", "0x000000000000000000000000000000000000dead", "0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d", "0x"]
+  is: false
+  says: "an unrelated account may not"
+  for: [notes]
+- id: dao-acts
+  logs: "0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3"
+  topic: "0xd4e57c2049f004fb297ef78591cd409503ceb6b2c722d7ffed032fc99e5f3b58"
+  topics: ["0x000000000000000000000000bc860b6a4c860c5424b84a056e53acfb2c99a38f"]
+  from: 26584730
+  to: 26584730
+  count: 1
+  says: "the multisig of six made the DAO act in block 26,584,730: it is live"
+  for: [notes, action]
+- id: dao-upgrades
+  call: "0xefa9c986810e848ab3284de7d19884e3096cc0e0"
+  data: "0x4f1ef286000000000000000000000000c5fe47d6c6fed00b8407a97c3b76e6758586ecea00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3"
+  is: "0x"
+  says: "called by the DAO, the wrapper takes an upgrade"
+  for: [action, justification, notes]
+- id: other-upgrades
+  call: "0xefa9c986810e848ab3284de7d19884e3096cc0e0"
+  data: "0x4f1ef286000000000000000000000000c5fe47d6c6fed00b8407a97c3b76e6758586ecea00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: "called by another account, it refuses"
+  for: [notes]
+- id: dao-upgrades-verifier
+  call: "0x77627828a55156b04ac0dc0eb30467f1a552bb03"
+  data: "0x4f1ef286000000000000000000000000920e494dda62c2e07fdc23434c6b5084c218da4300000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3"
+  is: "0x"
+  says: "called by the DAO, the KMS verifier takes an upgrade too"
+  for: [action, notes]
+- id: other-upgrades-verifier
+  call: "0x77627828a55156b04ac0dc0eb30467f1a552bb03"
+  data: "0x4f1ef286000000000000000000000000920e494dda62c2e07fdc23434c6b5084c218da4300000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: "called by another account, it refuses"
+  for: [notes]
+- id: worth
+  call: "0x181e5738d593ce29ccdc91bc562d45da3c480796"
+  fn: "convertToAssets(uint256)(uint256)"
+  args: [12085789611862000000000000]
+  is: 12100987829273
+  says: "the re7coUSDC held is worth 12,100,988 of the vault's asset"
+  for: [notes, whose]
+- id: asset
+  call: "0x181e5738d593ce29ccdc91bc562d45da3c480796"
+  fn: "asset()(address)"
+  is: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  says: "that asset is USDC, 6 decimals"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -255,12 +350,14 @@ Proxy to ConfidentialWrapper (0xc5fe47d6). unwrap burns the caller's confidentia
 - Sourcify for 0xefa9c986810e848ab3284de7d19884e3096cc0e0: verified, name ERC1967Proxy
 - Sourcify for 0xc5fe47d6c6fed00b8407a97c3b76e6758586ecea: verified, name ConfidentialWrapper
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
-- `value.usd` is 0: re7coUSDC, a vault share, is not among the tokens the tool prices. At its assets per share the wrapper holds about $12.1 million.
+- `value.usd` is 0: re7coUSDC, a vault share, is not among the tokens the tool prices. The vault converts what the wrapper holds to 12,100,988 USDC (check worth).
 - Ruled out: a check of the cleartext against the burnt amount outside the proof: finalizeUnwrap trusts the signed cleartext (lines 144-162).
 - Ruled out: a fix by rotating the KMS keys: a new signer set is still ECDSA; the wrapper's owner can upgrade its verification.
 - Ruled out as a fix: a pause stops finalizeUnwrap and locks honest unwraps too.
+- Who can make the DAO act (checks dao-exec): the multisig 0xbc860b6a, three of six members, or 0xe43c73aa, nine of 17. No other account holds the permission: the logs of the DAO's grants and revocations name one more, 0x01e2580d, revoked in block 23,790,777. The first made it act in block 26,584,730, among others.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-29: found by a search for contracts whose deposits the value tool does not price (#209); judgment and checks follow confidentialwrapper-66bf74e9-kms-decryption-proof, each read again on this contract's own code and address.
+- 2026-12-30: who can make the DAO act, and that its call upgrades the wrapper and the verifier, are shown (#6552).
