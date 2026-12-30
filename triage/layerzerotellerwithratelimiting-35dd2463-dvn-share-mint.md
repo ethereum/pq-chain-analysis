@@ -257,7 +257,7 @@ lzReceive accepts a message that the endpoint delivers from the known sender of 
 What must be forged on the route run: four verifiers, six signer keys (0x06559ee3, 0x38027580, 0x589dedbd, 0xa59ba433). Each has its own card.
 
 Three amounts:
-- The vault holds 95,895,586.92 ETHFI itself; 71,296,727 shares exist, and the rest of the money behind them is lent or invested elsewhere.
+- The vault holds 95,895,586.92 ETHFI itself; 71,296,727 shares exist, worth about 86.1 million ETHFI at the rate, so the vault holds enough to pay every holder.
 - The most a forger can mint in four hours: 1,000,000 shares over each of Arbitrum, Optimism and Base and 50,000 over Scroll. The limits are separate, so 3,050,000 shares in all. A run mints on every route in one block.
 - The run on one route minted 1,000,000 shares, worth 1,208,082.88 ETHFI, and paid out 1,208,082.88 ETHFI.
 

@@ -248,7 +248,7 @@ lzReceive accepts a message that the endpoint delivers from the known sender of 
 What must be forged on the route run: four verifiers, six signer keys (0x06559ee3, 0x38027580, 0x589dedbd, 0xa59ba433). Each has its own card.
 
 Three amounts:
-- The vault holds 32,296.82 USDC itself; 15,189,585 shares exist, and the rest of the money behind them is lent or invested elsewhere.
+- The vault holds 32,296.82 USDC itself; 15,189,585 shares exist. What else stands behind them was not added up here.
 - The most a forger can mint in four hours: 2,000,000 shares over Optimism and 100,000 over Scroll. The limits are separate, so 2,100,000 shares in all. A run mints on every route in one block.
 - The run on one route minted 2,000,000 shares, worth 2,389,882 USDC, and paid out 32,293.59 USDC.
 
