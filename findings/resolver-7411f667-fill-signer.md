@@ -297,6 +297,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: fillCow (CowResolver.sol 83-104) needs the settlement caller and COW_SIGNER_ROLE; the manager (no code) revokes, pauses and withdraws (off-then-out)"
   claims: "1948ea5773dbb3402cbb61066f905cc592f4d2e8bbda35045e97675212fdd4f9"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Meets the #6497 line: the first USDC, USDT, WBTC and WETH came from 0xf6cd881f, which the manager listed as where the stock may go back to (it did go back), and fills come from CoW. LOW holds."
+  claims: "cc1c724d0d5f78f7495ce6723fe30b7d8fae5a839c90f3bdc2bcbf169fac6e7d"
 related: [resolver-7411f667-rotate-signer-before-migrating]
 ---
 
