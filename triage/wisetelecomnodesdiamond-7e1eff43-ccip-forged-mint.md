@@ -24,7 +24,7 @@ contract:
   admin: "0x5625d44b10f4232a8cf2aee7f79318b60567681d"
 value:
   usd: 6181
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -187,6 +187,71 @@ checks:
   has: 'uint256 internal constant SELECTOR_CHANGE_DELAY = 3 days;'
   says: "a queued facet takes effect after three days"
   for: [notes]
+- id: usdc-held
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x7e1eff4301defc24936470b30bd1c686d2a295dc"]
+  is: 6182238160
+  says: "the vault holds 6,182 USDC"
+  for: [whose, notes]
+- id: cashed-interest
+  storage: "0x7e1eff4301defc24936470b30bd1c686d2a295dc"
+  slot: "0x3c"
+  is: "0x00000000000000000000000000000000000000000000000000000000bb304042"
+  says: "holders are owed 3,140.50 USDC of cashed interest (totalCashedInterest, slot 60 of the verified layout)"
+  for: [whose, notes]
+- id: buffer-rate
+  storage: "0x7e1eff4301defc24936470b30bd1c686d2a295dc"
+  slot: "0x12"
+  is: "0x00000000000000000000000000000000000000000000000000000000000007d0"
+  says: "the buffer rate is 2,000, 20% a year (bufferInterestRate, slot 18)"
+  for: [whose, notes]
+- id: layout-supply
+  storage: "0x7e1eff4301defc24936470b30bd1c686d2a295dc"
+  slot: "0x5"
+  is: "0x000000000000000000000000000000000000000000000000000000c70e34ad52"
+  says: "slot 5 holds the share supply, as the compiled layout says"
+  for: [whose, notes]
+- id: buffer-needed
+  source: "0x7e1eff4301defc24936470b30bd1c686d2a295dc"
+  file: "src/diamond/vault/helpers/WiseTelecomNodesBufferHelper.sol"
+  lines: [31, 54]
+  has: '+ totalCashedInterest;'
+  says: "the buffer the vault keeps is two weeks of interest at that rate plus the cashed interest holders can claim"
+  for: [whose, notes]
+- id: overhang-only
+  source: "0x7e1eff4301defc24936470b30bd1c686d2a295dc"
+  file: "src/diamond/vault/helpers/WiseTelecomNodesBufferHelper.sol"
+  lines: [66, 92]
+  has: 'worker,'
+  says: "only the USDC above that buffer can be swept to the operator's worker"
+  for: [whose, notes]
+- id: worker
+  storage: "0x7e1eff4301defc24936470b30bd1c686d2a295dc"
+  slot: "0x11"
+  is: "0x000000000000000000000000331444ac19a4e61cd13840d5c379ef20fae99809"
+  says: "the worker is 0x331444ac (workerAddress, slot 17)"
+  for: [whose, notes]
+- id: worker-shares
+  call: "0x7e1eff4301defc24936470b30bd1c686d2a295dc"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x331444ac19a4e61cd13840d5c379ef20fae99809"]
+  is: 0
+  says: "the worker holds no shares"
+  for: [whose, notes]
+- id: worker-interest
+  storage: "0x7e1eff4301defc24936470b30bd1c686d2a295dc"
+  slot: "0x5fb4a2cf9a3232c6d2b769a5b2dfd475f483a2aa7ebd7e9a7f6fdc363e0496f5"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "and is owed no cashed interest (cashedInterest, slot 15, for the worker)"
+  for: [whose, notes]
+- id: master-shares
+  call: "0x7e1eff4301defc24936470b30bd1c686d2a295dc"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5625d44b10f4232a8cf2aee7f79318b60567681d"]
+  is: 0
+  says: "the master holds no shares"
+  for: [whose, notes]
 sources:
 - who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
   date: 2026-12-30
@@ -226,12 +291,10 @@ Rating: the fix is an upgrade by the vault's own master, once a check of post-qu
 - value at block 26,738,500: 0.00 ETH + 1 priced token = $6,181
 - `value.usd` is what the vault itself holds. The simulated call minted 854,936 wtnUSDC; what they would redeem for was not measured.
 - Not run: forging the commit report itself, and the router's other off-ramps for Arbitrum (0xefc4a18a, 0xdf615ef8, 0x408428bc).
-
-### Questions
-
-- Whose is the $6,181 the vault holds: its depositors' alone, or partly the operator's fees? `value.whose` stays empty until that is read.
+- `whose` is users: the 6,182 USDC is less than the buffer the code keeps for holders (two weeks of interest at 20% on 854,936 shares, 6,557.59, plus 3,140.50 cashed), so nothing is above it for the worker to sweep, and neither the worker nor the master holds shares or is owed interest. The storage slots come from compiling the verified source; slot 5 matching the supply confirms the layout.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment and checks written.
+- 2026-12-30: whose read and set to users for #6707; the open question closed (#6695).

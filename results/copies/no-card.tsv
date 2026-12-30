@@ -146,6 +146,8 @@ family	address	why
 0x21285156c5501016d879d1216e4f8ce6551a2900ebca51f243d161250832b8cc	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x2132a05e62e7d92622762e245b0a5430e7619dcc19965b8591bec456a1f98711	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x21d9799576f8e0911ae30ed9632890baf14c5b89dba90a34af41e2ed75097791	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x22bcbefe2dacbb6289d731af9eabb98fdfb6480f4c59c9b2f45f574f008ef68f	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x22bcbefe2dacbb6289d731af9eabb98fdfb6480f4c59c9b2f45f574f008ef68f	0xc64e528c6439a204da1b519e78aa43f9e4b32f00	read by hand: its one owner is 0x000000000000000000000000000000000000dead, an address nobody has a key for, so no key can be recovered; no plugin is installed, so nobody can move what it holds
 0x22f0dd3af782e411c8c7cdd93233b6db2f0f1e67ebee99f6006796242330aad8	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x2491d22db28e65ffd60fdf47c077a8759adc795fd95090d464b28c2149f5a0c4	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x259ed96ad9c997497f5b1bd7992fe9e6b9b71b18f9c30730b2eaa1644ae1f660	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
@@ -572,6 +574,7 @@ family	address	why
 0xcf37cded067377ecfddafd8fb5efb159bce401e62f97e0eaf89b24248fc79a6f	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xcf3a0fc35d6af8888e8259649d5dfdaa4aa6c4668c842874bc3b768ac72d6ec9	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xcffe629ecaf11ec6092cd560a050d9be54d3788a9aa89ca5662a03071d583f08	0x1252b46318c66e05a7680f8546ea5d043c16ea79	check registry gives FAIL: 0x08bbd75ddee988090900e106ee248165a5416a65 here, and the card's what rest on it
+0xd09e34b2e51f09092e73e3ba1d520a42972496bf2a3bfdb22bb50b9729a9fd66	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0xd0b2d0e366a6e94f8c60277b027201e08397aa674a901e7b1f78040103c480b9	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0xd0ea859fedd3f99f736b36d9dd4e2c59a9297182bb2a5c66cd627f537fa9e99b	0x1e129c36bc3afc3f0d46a42c9d9cab7586bda94c	its own card is to be filed: its own signers, no application names it (the census ruling on #5863)	PQ-5
@@ -1722,7 +1725,6 @@ family	address	why
 0xf4a2939e01875f40cfa79094d59e87e319934752f019ccd9a3c0a3d8c8d0ce2e	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xf5a3c07c7ad9070fa295d3ad7d08b9a044a8397c1221dc88c2a9844af6541645	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xf65f58d0d460e66fbd8d7fa114e57310e19aef8e8e36f061a388ed7db808594f	0x71ca2024400e091b21f31ac9d9bb24b1ff67799c	no round can open: a round needs seed source A, slot 12, which is the contract 0x2faa316fc4624ec39adc2ef7b5301124cfb68777; that contract has no call to birth or setSeedSourceA here, and only slot 12 can replace itself; no round was ever opened, and it holds nothing
-0xf6cc6d22f23dd45b5ea55cdbd93c1bebb400095a6aae3b5314e360c0a89881d9	0x2bfb1b36a3b82b4548dbdac851a141fa7f0b6122	asked: the parent's withdraw run fails here because the pool holds no MANYU at the block, so there's no copy card by script; a hand card follows
 0xf7accc3390a7330ec356aed2871f7ad7dfeebcaa1aaa4889691b2be61f1b93ff	0x7c5e1229226a8f9ad768fe5a696d9b3b02dc6103	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it
 0xf80fb6c5c8bfc8fb40508c2c5addebc8db924cfc289871d26d2d3a8ca5565307	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xf85efe98ae27c84c8ac0b3dfa306a530bb2480cb932863169cd1d81f8baf82f5	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)

@@ -142,6 +142,19 @@ checks:
   ref: "https://github.com/skylenet/pq-chain-analysis/blob/39e1ec36e6932f01d7f731b0d0567f3765bf0521/message-minters-below/MintersBelowV1.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: not-paused
+  call: "0x39d5313c3750140e5042887413ba8aa6145a9bd2"
+  fn: "paused()(bool)"
+  is: false
+  says: "EMP is not paused, so its mint runs"
+  for: [what, notes]
+- id: pause-guard
+  source: "0xc75d9e8a7c11687dff42973b9df8d58db08c5455"
+  file: "contracts/Empyreal.sol"
+  lines: [51, 52]
+  has: 'require(!paused(), "Empyreal: token transfer while paused");'
+  says: "while EMP is paused, every transfer and mint stops unless the owner sends the transaction"
+  for: [what, notes]
 sources:
 - who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
   date: 2026-12-30
@@ -182,8 +195,10 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 261,708 EMP; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- EMP's `_update` refuses every transfer and mint while the token is paused, unless the transaction comes from its owner; it is not paused at the block, so a delivered message mints.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2026-12-30: pause guard and the census reader's points of #6707 checked and added (#6695).
