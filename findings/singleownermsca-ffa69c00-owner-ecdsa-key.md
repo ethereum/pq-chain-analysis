@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Holds as a candidate: owner is a plain key; hand-over (owner-only), contract-owner and replaces-code runs show an ECDSA owner's move-out exists (class a); 1.483B USDC held; whose is the open question."
+  claims: "0bd1cd19378b5c1a94fbdd394e83cfb0ee4eca1c673d70fe207017b22545b661"
 related: []
 checks:
 - id: check
