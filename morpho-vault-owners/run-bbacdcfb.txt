@@ -1,0 +1,81 @@
+Compiling 1 files with Solc 0.8.30
+Solc 0.8.30 finished in 1.75s
+Compiler run successful with warnings:
+Warning (5667): Unused function parameter. Remove or comment out the variable name to silence this warning.
+  --> test/Owners.t.sol:38:49:
+   |
+38 |  ... pull(V v, address ad, MP memory m, T a, uint256 dec) internal { for (uint ...
+   |                                         ^^^
+
+
+Ran 1 test for test/Owners.t.sol:OwnersV2
+[PASS] test_owner() (gas: 45954728)
+Logs:
+  owner signatures needed: 4
+  test keys that are not owners: refused
+  one forged key short: refused
+  longest wait, seconds: 604800
+  ----
+  vault, first digits of address: 3759673488
+  holds, whole tokens: 24056839
+  moved from a real market, whole tokens: 90629
+  moved from a real market, whole tokens: 297177
+  moved from a real market, whole tokens: 150169
+  moved from a real market, whole tokens: 31
+  moved from a real market, whole tokens: 505909
+  moved from a real market, whole tokens: 1199193
+  moved from a real market, whole tokens: 945492
+  moved from a real market, whole tokens: 1062319
+  moved from a real market, whole tokens: 2877241
+  moved from a real market, whole tokens: 42207
+  moved from a real market, whole tokens: 238629
+  moved from a real market, whole tokens: 52021
+  moved from a real market, whole tokens: 44445
+  moved from a real market, whole tokens: 240832
+  ATTACKER TOOK, whole tokens: 7746302
+  ----
+  vault, first digits of address: 2328434807
+  holds, whole tokens: 12336548
+  moved from a real market, whole tokens: 1644859
+  ATTACKER TOOK, whole tokens: 1644859
+  ----
+  vault, first digits of address: 3255292918
+  holds, whole tokens: 8409487
+  moved from a real market, whole tokens: 142571
+  moved from a real market, whole tokens: 41730
+  moved from a real market, whole tokens: 278679
+  moved from a real market, whole tokens: 9210
+  moved from a real market, whole tokens: 788875
+  ATTACKER TOOK, whole tokens: 1261067
+  ----
+  vault, first digits of address: 1004121518
+  holds, whole tokens: 7590272
+  moved from a real market, whole tokens: 318826
+  moved from a real market, whole tokens: 1734
+  moved from a real market, whole tokens: 56205
+  moved from a real market, whole tokens: 11072
+  moved from a real market, whole tokens: 8437
+  moved from a real market, whole tokens: 273
+  moved from a real market, whole tokens: 4
+  ATTACKER TOOK, whole tokens: 396554
+  ----
+  vault, first digits of address: 748825778
+  holds, whole tokens: 6856177
+  moved from a real market, whole tokens: 40045
+  moved from a real market, whole tokens: 36929
+  ATTACKER TOOK, whole tokens: 76974
+  ----
+  vault, first digits of address: 425409111
+  holds, whole tokens: 5779388
+  moved from a real market, whole tokens: 1027707
+  ATTACKER TOOK, whole tokens: 1027707
+  ----
+  vault, first digits of address: 1602394907
+  holds, whole tokens: 9
+  moved from a real market, whole tokens: 0
+  moved from a real market, whole tokens: 9
+  ATTACKER TOOK, whole tokens: 9
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 622.26s (622.24s CPU time)
+
+Ran 1 test suite in 622.35s (622.26s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

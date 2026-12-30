@@ -1,0 +1,53 @@
+No files changed, compilation skipped
+
+Ran 1 test for test/Owners.t.sol:OwnersV2
+[PASS] test_owner() (gas: 26788929)
+Logs:
+  owner signatures needed: 4
+  test keys that are not owners: refused
+  one forged key short: refused
+  longest wait, seconds: 604800
+  ----
+  vault, first digits of address: 2733288717
+  holds, whole tokens: 30991967
+  idle cash lent to the fake market: 10
+  moved from a real market, whole tokens: 2746926
+  moved from a real market, whole tokens: 5201630
+  moved from a real market, whole tokens: 1865927
+  moved from a real market, whole tokens: 537675
+  moved from a real market, whole tokens: 10108329
+  moved from a real market, whole tokens: 1499002
+  ATTACKER TOOK, whole tokens: 21959502
+  ----
+  vault, first digits of address: 1342891585
+  holds, whole tokens: 9444706
+  moved from a real market, whole tokens: 2566106
+  moved from a real market, whole tokens: 1212218
+  moved from a real market, whole tokens: 99497
+  moved from a real market, whole tokens: 85880
+  moved from a real market, whole tokens: 1125138
+  moved from a real market, whole tokens: 307898
+  ATTACKER TOOK, whole tokens: 5396739
+  ----
+  vault, first digits of address: 1438758628
+  holds, whole tokens: 9323479
+  moved from a real market, whole tokens: 294508
+  moved from a real market, whole tokens: 2252
+  ATTACKER TOOK, whole tokens: 296760
+  ----
+  vault, first digits of address: 3479216003
+  holds, whole tokens: 5222932
+  moved from a real market, whole tokens: 167558
+  moved from a real market, whole tokens: 0
+  ATTACKER TOOK, whole tokens: 167558
+  ----
+  vault, first digits of address: 1573206563
+  holds, whole tokens: 2715776
+  moved from a real market, whole tokens: 294100
+  moved from a real market, whole tokens: 1567351
+  moved from a real market, whole tokens: 850358
+  ATTACKER TOOK, whole tokens: 2711810
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 228.46s (228.44s CPU time)
+
+Ran 1 test suite in 228.48s (228.46s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
