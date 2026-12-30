@@ -463,4 +463,4 @@ Rated HIGH (R4, the owner, 2026-12-25): commits fail and funds lock without the 
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
 - 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): commits fail and funds lock without the update.
-
+- 2026-12-30: new code since block 26,584,145 (0x93cefbfd, 0xb4ff6ea1): the main source is the same, and the second contract lost only withdrawPendingBalanceWithCall. The finding is unchanged (#6541).
