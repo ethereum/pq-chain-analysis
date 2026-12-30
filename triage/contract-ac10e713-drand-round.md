@@ -2,7 +2,7 @@
 id: contract-ac10e713-drand-round
 format: 2
 title: Puzzle pot game builds its boards from drand rounds a key holder foresees
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: A drand key holder knows each board up to a week early and can solve it first, taking the slot that claims the pot.
 category: classical-exposure
