@@ -2,7 +2,7 @@
 id: contract-33fbc08b-validator-mint
 format: 2
 title: Forged Hyperlane validator signatures mint ALEO on Ethereum
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Two forged validator keys mint ALEO; the owner can switch the security module once a safe one exists.
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Run mints 1e9 ALEO with 2 test keys, refused one short; default route's modules read (2 of 3 validators); set-ism works for the 2-of-3 Safe, a stranger is refused; MEDIUM fits; usd 0."
+  claims: "ba1b4bbceb1faa777c7f502d222ef41c24802711f34081aadb5eb941757a2098"
 related:
 - contract-c81a3450-fixed-signer
 - staticmessageidmultisigism-c81a3450-signer-quorum

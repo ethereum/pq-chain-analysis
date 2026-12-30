@@ -2,7 +2,7 @@
 id: contract-193313ea-dvn-mint
 format: 2
 title: opLEND-4 can be minted on forged LayerZero verifier signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Six forged keys mint opLEND-4; the application can switch verifiers once a post-quantum one exists.
 category: quantum-exposure
@@ -362,7 +362,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: 4 required DVNs (no optionals, read), 6 keys forge a 1e9 opLEND-4 mint, one short mints 0; the 2-of-3 Safe delegate (3 plain owners) sets verifiers, others refused."
+  claims: "258c7dcfade7f9d0ca17fbbe1363aef39e69754e3992621becf1350075457a60"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

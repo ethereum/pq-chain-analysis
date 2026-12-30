@@ -2,7 +2,7 @@
 id: contract-7b6e9ea7-ccip-commit-signers
 format: 2
 title: Forged CCIP signatures mint SolvBTC Bera Vault on Ethereum
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists.
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The mint is gated by the router, a CCIP 2.0 off-ramp and its 9-of-15 committee verifier; limit 2.5 now, 10 a day; the owner timelock (3h) can reroute (run ok, stranger refused); MEDIUM fits; usd 0."
+  claims: "f2d01aa6867d660cd9ba879c88c004a01dfd4cdae6d48f4c8d068f9c188ea536"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
