@@ -372,8 +372,8 @@ checks:
   says: "its owner is the user's account, not one of DeFi Saver's owners"
   for: [whose, notes]
 - id: wallets
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/6b879faf920320f76f5c8765de5362015dfd3422/defisaver-automation/README.md"
-  says: "all 1,088 wallets with the module enabled, and what each has deposited and owes"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/ea848fdd491dfc48ad350f655fb165fbd4961d13/defisaver-automation/README.md"
+  says: "all 1,088 wallets with what each has deposited and owes, and a fork run that takes $48.2M from ten of them"
   for: [what, justification, whose, notes]
 - id: swap-run
   call: "0xbc841b0de0b93205e912cfbbd1d0c160a1ec6f00"
@@ -439,6 +439,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,738,500: 2.60 ETH + 2 priced tokens = $4,059
 - `value.usd` is what the 1,088 wallets had in Aave and Spark at the block ($195.0M) less what they owed there ($107.3M). Tokens held outside those lenders are not counted.
 - The simulations change storage as the earlier step would have left it: the second starts from a change that has waited, the third from a changed entry.
+- A fork run of the whole path, with no money of the attacker's own, takes $48.2M from the ten wallets with the most (check `wallets`).
 - Not measured: older wallets (DSProxy) that gave DeFi Saver the same power through another contract.
 
 ### History
