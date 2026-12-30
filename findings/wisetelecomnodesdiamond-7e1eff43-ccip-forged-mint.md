@@ -257,7 +257,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Mint path is gated (router, peer) and the master Safe (2 of 3, owners read) can reroute after 3 days; whose=users is consistent: 6,182 USDC held is below the buffer (~9,700), so nothing to sweep."
+  claims: "e0029c6003c17e644463d5a9091e226106a0b14961110b03cee4e37f18fd3cbc"
 related: []
 ---
 
