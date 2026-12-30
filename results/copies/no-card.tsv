@@ -1722,7 +1722,6 @@ family	address	why
 0xf4a2939e01875f40cfa79094d59e87e319934752f019ccd9a3c0a3d8c8d0ce2e	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xf5a3c07c7ad9070fa295d3ad7d08b9a044a8397c1221dc88c2a9844af6541645	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xf65f58d0d460e66fbd8d7fa114e57310e19aef8e8e36f061a388ed7db808594f	0x71ca2024400e091b21f31ac9d9bb24b1ff67799c	no round can open: a round needs seed source A, slot 12, which is the contract 0x2faa316fc4624ec39adc2ef7b5301124cfb68777; that contract has no call to birth or setSeedSourceA here, and only slot 12 can replace itself; no round was ever opened, and it holds nothing
-0xf6cc6d22f23dd45b5ea55cdbd93c1bebb400095a6aae3b5314e360c0a89881d9	0x2bfb1b36a3b82b4548dbdac851a141fa7f0b6122	asked: the parent's withdraw run fails here because the pool holds no MANYU at the block, so there's no copy card by script; a hand card follows
 0xf7accc3390a7330ec356aed2871f7ad7dfeebcaa1aaa4889691b2be61f1b93ff	0x7c5e1229226a8f9ad768fe5a696d9b3b02dc6103	check caller-without-code gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: In here, and the card's justification rest on it
 0xf80fb6c5c8bfc8fb40508c2c5addebc8db924cfc289871d26d2d3a8ca5565307	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xf85efe98ae27c84c8ac0b3dfa306a530bb2480cb932863169cd1d81f8baf82f5	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
