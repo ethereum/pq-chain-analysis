@@ -12,9 +12,10 @@ The scripts are the ones that were run; paths in them are the orb's.
 
 ## Who controls the ones without a card
 
-`owners.txt` has one line for each of the first 243 of 308 uncarded contracts, the largest first; the rest are still being read. Known Safe forms are left out, because they name their owners themselves. A line gives the money, the address, the source's name, and every account the code names as in charge, followed until a plain account, a Safe, a timelock or a contract with no owner of its own. `C1234{}` is a contract of 1,234 bytes that names no further owner. `chain.py` is the script.
+`owners.txt` has one line for each of the 308 uncarded contracts, the largest first. Known Safe forms are left out, because they name their owners themselves. A line gives the money, the address, the source's name, and every account the code names as in charge, followed until a plain account, a Safe, a timelock or a contract with no owner of its own. `C1234{}` is a contract of 1,234 bytes that names no further owner. `chain.py` is the script.
 
 Read by hand after that, for a signature, a proof or a message from another chain on the way to the money:
 - **One new find.** The Spark position `0x08e7d7c6ee9ffbdbcbc211284518b592e9d57f29` belongs to `0x830e61cf1b9e8f73957781d75f01ee619e77bb64`, a 2-of-3 wallet that recovers its second signer with ecrecover. It gets an entry.
 - The other chains read end at plain accounts, Safes, timelocks, access managers or a contract that only one of those may call.
+- Where a contract's own verified source recovers a signature, it is for permits on its shares: Yearn's TokenizedStrategy, Curve's stableswap pools, Pendle's wrappers and one Tokemak vault. This was read for the last 113; the larger ones were read by hand.
 - Not settled: a contract whose code isn't verified and names no owner may still have one under another name.
