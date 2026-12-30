@@ -93,7 +93,7 @@ checks:
   fn: implementation()(address)
   is: '0x3A93C17FC82CC33420d1809dDA9Fb715cc89dd37'
   says: the proxy's admin is itself an upgradeable Lido app proxy, the same admin as the carded PredepositGuarantee
-    0x7b49b203
+    0xd38500c1
   for:
   - justification
   - action
