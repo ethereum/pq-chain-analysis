@@ -27,6 +27,7 @@ activity:
 impact: liveness
 action: Replace an owner's key with ownerCut, signed by two of the three owners, before that owner's account takes
   real code.
+unfixed: third-party
 evidence_level: source
 checks:
 - id: recover
@@ -191,6 +192,39 @@ checks:
   says: the wallet has no ERC-1271 function
   for:
   - notes
+- id: owns-dominium
+  call: "0xa185d559f6da2fecd42583644e934b3937cfb4aa"
+  fn: "owner()(address)"
+  is: "0x91b9631508f0cc0c0c90d74038c6a669e8db08a0"
+  says: "this multisig owns Dominium"
+  for: [what, notes]
+- id: shared-code
+  source: "0xa185d559f6da2fecd42583644e934b3937cfb4aa"
+  file: "contracts/Dominium.sol"
+  line: 13
+  has: "(so it is unique per group)"
+  says: "Dominium holds the code, and each group's proxy its own storage"
+  for: [what, notes]
+- id: group-reads
+  source: "0xd50a293362d994a0d04b93c39e16f7b6055eefb3"
+  file: "contracts/proxy/DominiumProxy.sol"
+  line: 32
+  has: "address facet = IDiamondLoupe(ds.implementation).facetAddress(msg.sig);"
+  says: "a group's proxy asks Dominium for the code of each call"
+  for: [what, notes]
+- id: group-made
+  tx: "0x82fd4cf224521909659cd36609108bcc6898db83a4460a6a43984ded9fda2ee2"
+  to: "0x18d501625ad2e1b01a4fc83d4417c985502c7925"
+  ok: true
+  says: "an outside account, 0xcec55a6b, made this group through the factory"
+  for: [notes]
+- id: group-holds
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xd50a293362d994a0d04b93c39e16f7b6055eefb3"]
+  is: 24600000000000000
+  says: "that group holds 0.0246 ETH"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -226,7 +260,7 @@ related: []
 
 ## What happens
 
-This multisig acts only on ECDSA signatures from two of its three owners, to call other contracts or to change owners. No owner has real code today; one that takes it stops counting, while an EIP-7702 delegation keeps working. It holds no ETH and refuses value.
+This multisig acts only on ECDSA signatures from two of its three owners, to call other contracts or to change owners. No owner has real code today; one that takes it stops counting, while an EIP-7702 delegation keeps working. It owns Dominium, the code of users' group wallets, and holds nothing.
 
 ## Evidence
 
@@ -247,10 +281,8 @@ verifyHash (ImmutableQuorumGovernanceGroup.sol, lines 65-94) recovers each signa
 - Ruled out: a fixed signer set (the row's old root issue): ownerCut REPLACE changes owners, so the root issue is rotation, not a fixed signer.
 - Ruled out: the owners already having code: all three owner accounts are empty of code and have nonce 0 at the block.
 - Ruled out: an upgrade path or proxy: the tool read no proxy slots and no upgrade selector.
-
-### Questions
-
-- Is the money this wallet governs its owners' own? It holds no ETH and sends no value at the block, but its propositions call other contracts, and nothing yet shows whose funds those hold. Only that returns it to fixed/ (the census's ruling on #6162 (8156439433)); the owners' 2-of-3 signatures alone replace the keys.
+- Whose money it governs: not its owners'. It owns only Dominium 0xa185d559, whose code users' group wallets run. Two groups were made, by outside accounts, in 2022 and 2023; one holds 0.0246 ETH. So the ruling's bullet on an operator's own money (8156439433) doesn't return the card to fixed/.
+- Who loses if two owners migrate unprepared: the groups keep working, and only a change of Dominium's code stops. Group members can't make the owners vouch, hence `unfixed`. Nothing locks. No proposition was ever sent: this address has no transaction.
 
 ### History
 
@@ -258,3 +290,4 @@ verifyHash (ImmutableQuorumGovernanceGroup.sol, lines 65-94) recovers each signa
 - 2026-12-08: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its managers' own signatures change the set.
 - 2026-12-28: re-read under the census's ruling on #6162 (8156439433): stays out of fixed/ until the money it governs is shown to be the owners' own.
+- 2026-12-30: the open question answered (#6168): the wallet governs the code of users' groups, not its owners' own money. It stays out of fixed/, INFORMATIONAL, with `unfixed: third-party`.

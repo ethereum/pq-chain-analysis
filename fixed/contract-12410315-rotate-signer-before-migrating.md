@@ -20,6 +20,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 19
+  whose: operator
   basis: held
 activity:
   txs_90d: 0
@@ -142,6 +143,29 @@ checks:
   says: a relayer's route through this contract succeeded
   for:
   - notes
+- id: "relayer-gate"
+  call: "0x124103158f2af26f33147d0552aec69f5a912f3f"
+  data: "0xd2e5cf450000000000000000000000000000000000000000000000000000000000000020000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000006b2d12e7000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000000000000000000000000000000000000000beef000000000000000000000000000000000000000000000000000000000121eac0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000004185469553a13f9861182435c40fc94b2850db5e03bc08982caad5bf087724d1a076d010d786bc179f35129bfb2909bbc3a1da99221767feea3b6fdeea5da533921c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000410aa009972b9212a22e477dc43dd2ce590449d04c1340ce3c18c67af11a774fa4075fdbb3fd8a4c7f2c627cdd998f55bf24aa8494e88f4d84fea72f652fbc5abf1b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  override: {"0xec318ee4384f7273570086c98970006746c5ac8b": {"stateDiff": {"0x6e1540171b6c0c960b71a7020d9f60077f6af931a8bbf590da0223dacf75c7af": "0x000000000000000000000000d2431ca38735c2fd438e2caa23f094191d89675b", "0x6e1540171b6c0c960b71a7020d9f60077f6af931a8bbf590da0223dacf75c7b2": "0x000000000000000000000000612b7be154a64292aae070aaa86fcd66ba218071"}}}
+  reverts_with: "0x3a76c29c"
+  says: "with the same test validators, a sender that is not a relayer is refused"
+  for: [whose, notes]
+  at: 26700000
+- id: "funded"
+  tx: "0xba8ad0651aeb6b60a29986cf01dacfd944678f2828f6ca0376d9987a995bcd4f"
+  to: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  ok: true
+  says: "the bridge's owner and relayer 0x417ac50e sent the router its first 40 USDC, in block 24,540,810"
+  for: [whose, notes]
+- id: "funded-bal"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x124103158f2af26f33147d0552aec69f5a912f3f"]
+  at: 24540810
+  is: 40000000
+  says: "right after that transfer the router held 40 USDC, more than it holds at the block"
+  for: [whose, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -171,6 +195,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: bytecode routes need ECDSA signatures of at least 2/3 bridge weight; three validators at 1,000,000 each; updateValidatorSet owner-only"
   claims: "449b61841a8fb00ce2effabab34abce844e0232af8ffc4a058fa80567beefb77"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: only a relayer listed by the bridge's owner sends the route that pays, and the money is that owner's own float, so the operator's transaction calls the validators' wallets first and they vouch"
 related: []
 ---
 
@@ -191,21 +220,18 @@ Unverified code; read from the disassembly. Selector 0xd2e5cf45 (the route) firs
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: an ERC-1271 path for validators with code: the bytecode calls only the precompile through ECDSA recover and compares addresses; no isValidSignature selector is called.
 - Ruled out: a direct call by a validator that does the same act: the route is relayer-only and needs the quorum, so PQ-19 does not apply; the row's old issue (signed-shortcut-lost, a zkLink template note) described other code.
 - Ruled out: a fixed gas amount for the recovery: the call to the precompile forwards GAS.
 - Ruled out: an owner or rescue path that moves the held tokens: the runtime has only the route, a signature view, bridge(), a type hash getter and eip712Domain().
 - Ruled out: a dead key: the validators' hot keys hold no code and have sent no transaction, so they are presumed live; the bridge owner is an EOA with transactions.
-
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
-- Whose tokens are held here (19 USDC at the block): users' funds waiting to be routed, or the operator's float? Nothing on chain that I can read shows how tokens arrive.
-- Which team runs this bridge? Neither the bytecode nor the bridge's verified source names it.
+- Whose money: the operator's. The bridge's owner and relayer 0x417ac50e sent the first 40 USDC itself, and the balance is lower now (the exposure card on this address says the same).
+- Who loses if a validator migrates unprepared: only the operator, whose routes stop. Only a relayer it listed can send a route, so it can call the validator's wallet first in the same transaction and have it vouch.
+- The team isn't known: neither the bytecode nor the bridge's verified source names it, and `project` stays empty.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-30: the open questions answered (#6168): operator's money behind a relayer-only gate, so the card is covered and returns to fixed/. Who the team is can't be read from the chain.

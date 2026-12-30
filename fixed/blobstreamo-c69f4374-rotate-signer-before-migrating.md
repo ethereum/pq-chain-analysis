@@ -4,7 +4,7 @@ format: 2
 title: 'Dormant Tellor relay: validators must rotate keys before taking real code'
 status: candidate
 severity: INFORMATIONAL
-justification: Dormant; if revived, a validator whose account takes real code stops counting until the set is replaced.
+justification: "Dormant; if revived, a validator with real code stops counting until the guardian or deployer sets a new set."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -25,8 +25,7 @@ value:
 activity:
   txs_90d: 0
 impact: liveness
-action: If this relay is revived, have each validator leave the set through updateValidatorSet before moving its
-  account to real code.
+action: "If this relay is revived, take a validator out of the set before its account moves to real code; the guardian can reset a stale set."
 evidence_level: source
 checks:
 - id: name
@@ -152,6 +151,41 @@ checks:
   for:
   - action
   - justification
+- id: guardian-gate
+  source: "0xc69f43741d379ce93bdaac9b5135ea3e697df1f8"
+  file: "BlobstreamO.sol"
+  line: 369
+  has: "if (msg.sender != guardian) {"
+  says: "the guardian's reset checks only who calls"
+  for: [action, notes]
+- id: guardian-resets
+  call: "0xc69f43741d379ce93bdaac9b5135ea3e697df1f8"
+  from: "0x39e419ba25196794b595b2a595ea8e527ddc9856"
+  data: "0x185bf52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000001981e073def0101010101010101010101010101010101010101010101010101010101010101"
+  is: "0x"
+  says: "the guardian can install a new validator set by a direct call, without the validators"
+  for: [what, justification, action, evidence-2, notes]
+- id: guardian-only
+  call: "0xc69f43741d379ce93bdaac9b5135ea3e697df1f8"
+  from: "0x00000000000000000000000000000000000a77ac"
+  data: "0x185bf52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000001981e073def0101010101010101010101010101010101010101010101010101010101010101"
+  reverts_with: "0xef6d0f02"
+  says: "nobody else can"
+  for: [notes]
+- id: deployer-inits
+  call: "0xc69f43741d379ce93bdaac9b5135ea3e697df1f8"
+  from: "0xf5c4c75b0876bee6930220a008362c208ea35ed0"
+  data: "0x4394f6f30000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000001981e073def00000000000000000000000000000000000000000000000000000000009896800101010101010101010101010101010101010101010101010101010101010101"
+  is: "0x"
+  says: "the deployer can do the same once, through init"
+  for: [what, justification, notes]
+- id: deployer-only
+  call: "0xc69f43741d379ce93bdaac9b5135ea3e697df1f8"
+  from: "0x00000000000000000000000000000000000a77ac"
+  data: "0x4394f6f30000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000001981e073def00000000000000000000000000000000000000000000000000000000009896800101010101010101010101010101010101010101010101010101010101010101"
+  reverts_with: "0x8b906c97"
+  says: "nobody else can"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -178,17 +212,22 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Verified BlobstreamO: validator signatures recovered with ECDSA; dormant (stale set, zero unbonding) but the live deployer can init; updateValidatorSet replaces the set. PQ-17 INFORMATIONAL fits."
   claims: "64872e84c92a0da11a822ea76f151618551f744237cc0ed765125917d9542180"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the guardian, a live contract with three owners, and the deployer each replace the validator set by a direct call behind a plain caller check, run from both and refused to a stranger; no validator has to vouch"
 related: []
 ---
 
 ## What happens
 
-This Tellor relay accepts oracle data and validator sets when validators with enough stored power sign with ECDSA. It is dormant: its unbonding period is zero and its set dates from July 2025, so all checks revert. Its deployer can still initialize it; a validator with real code then stops counting.
+This Tellor relay accepts oracle data when validators with enough stored power sign with ECDSA. It is dormant: its unbonding period is zero, so all checks revert. If it is revived, a validator with real code stops counting. The guardian and the deployer can set new validators without signatures.
 
 ## Evidence
 
 - [_verifySig](https://etherscan.io/address/0xc69f43741d379ce93bdaac9b5135ea3e697df1f8#code) recovers each validator signature with ecrecover and counts it only when it matches that validator's address.
-- [init](https://etherscan.io/address/0xc69f43741d379ce93bdaac9b5135ea3e697df1f8#code) was never called here and the unbonding period is zero, so signature checks revert as stale.
+- [init](https://etherscan.io/address/0xc69f43741d379ce93bdaac9b5135ea3e697df1f8#code) was never called here and the unbonding period is zero, so signature checks revert as stale. The [guardian](https://etherscan.io/address/0x39e419ba25196794b595b2a595ea8e527ddc9856#code) can set new validators by a direct call.
 
 ## Reviewer notes
 
@@ -203,13 +242,12 @@ verifyOracleData and updateValidatorSet check that the supplied validator set ha
 - Ruled out: a fixed gas amount for the recovery: the Solidity ecrecover call (line 174) forwards the gas it needs.
 - Ruled out: the family's replayed transaction calls 0xffa3393be1e4b442fff6cd0df0794b0031e9cf65, another BlobstreamO deployment with different code and its own live state, not this address; it is not cited here.
 - Ruled out: a closed path: unbonding period zero makes every check stale, but initialized is false and the deployer, an account with 44 transactions and no code, can still call init.
-
-### Questions
-
-- Rating under the protocol-change table, after #6053: who loses if a signer migrates unprepared, and who can still change the signers.
+- Who loses if a validator migrates unprepared: nobody today, since every signature check reverts and nothing on chain reads this contract. After a revival, users of its data wait until the guardian resets the set, which it can once the set is older than the unbonding period.
+- Who can change the signers: the guardian 0x39e419ba, a contract with three owners, and once more the deployer, both by a direct call behind a plain caller check.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
+- 2026-12-30: the open question answered (#6168): guardian and deployer replace the set without the validators, so the card is covered and returns to fixed/.
