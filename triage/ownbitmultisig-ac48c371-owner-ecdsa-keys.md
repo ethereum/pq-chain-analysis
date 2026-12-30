@@ -145,6 +145,36 @@ checks:
   count: 1
   says: "and 100 USDT before it; the two make up the whole balance"
   for: [whose, notes]
+- id: not-a-proxy
+  storage: "0xac48c3712cc677d59566c37e6eb5eccccd207d1b"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [justification, notes]
+- id: no-upgrade-to
+  selector: "0xac48c3712cc677d59566c37e6eb5eccccd207d1b"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0xac48c3712cc677d59566c37e6eb5eccccd207d1b"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-owner
+  selector: "0xac48c3712cc677d59566c37e6eb5eccccd207d1b"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0xac48c3712cc677d59566c37e6eb5eccccd207d1b"
+  has: "5af4"
+  absent: true
+  says: "it never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -188,3 +218,4 @@ Nobody administers the wallet: no owner change and no upgrade. Rated MEDIUM (exp
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).
 - 2026-12-29: CRITICAL to MEDIUM by step 3: checks show that a signer controls the account the money came from, so `whose` is operator (the census on #6497, 2026-12-29 18:55).
+- 2026-12-29: checks for no owner and no upgrade.

@@ -158,6 +158,42 @@ checks:
   is: "Gemini dollar"
   says: "that token is the Gemini dollar"
   for: [project, notes]
+- id: not-a-proxy
+  storage: "0x8fe2f09f3684284e15822285d444c13d2cb99210"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [notes]
+- id: no-upgrade-to
+  selector: "0x8fe2f09f3684284e15822285d444c13d2cb99210"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [notes]
+- id: no-upgrade-call
+  selector: "0x8fe2f09f3684284e15822285d444c13d2cb99210"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [notes]
+- id: no-owner
+  selector: "0x8fe2f09f3684284e15822285d444c13d2cb99210"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [notes]
+- id: no-delegatecall
+  bytecode: "0x8fe2f09f3684284e15822285d444c13d2cb99210"
+  has: "5af4"
+  absent: true
+  says: "it never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [notes]
+- id: signers-act
+  tx: "0xd5480776e05fba3f0bf338471bee1f5a4f1d391ad1dc8c1965d1085a83e5604d"
+  to: "0x8fe2f09f3684284e15822285d444c13d2cb99210"
+  ok: true
+  says: "the last completeUnlock, which needs two of the signers, went through in block 19,143,069"
+  for: [action, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea (Claude)"
   date: 2026-12-29
@@ -207,3 +243,4 @@ The target can get another custodian by confirmCustodianChange, which takes this
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26734000.
 - 2026-12-29: found from the deployer of contract-9f42a800 (#6288).
+- 2026-12-29: checks for no owner and no upgrade and one for the party that makes the fix.

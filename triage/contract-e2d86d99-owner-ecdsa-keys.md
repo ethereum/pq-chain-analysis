@@ -157,6 +157,36 @@ checks:
   is: "0x"
   says: "the same signed payment, run again one block earlier, passes"
   for: [action, notes]
+- id: not-a-proxy
+  storage: "0xe2d86d998a497211648db0a18883e6b9d25d0400"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [justification, notes]
+- id: no-upgrade-to
+  selector: "0xe2d86d998a497211648db0a18883e6b9d25d0400"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0xe2d86d998a497211648db0a18883e6b9d25d0400"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-owner
+  selector: "0xe2d86d998a497211648db0a18883e6b9d25d0400"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0xe2d86d998a497211648db0a18883e6b9d25d0400"
+  has: "5af4"
+  absent: true
+  says: "it never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -202,3 +232,4 @@ Is the money the signers' own, or deposits of other people? The chain does not s
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).
+- 2026-12-29: checks for no owner and no upgrade.

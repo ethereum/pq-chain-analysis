@@ -177,6 +177,12 @@ checks:
   reverts: true
   says: "without the test keys on the list, the same call is refused"
   for: [notes]
+- id: owners-act
+  tx: "0xb2095dd344d9bb21d6e155abdd6b970bfcc4d10aaba9d681bd9ba524303ba68e"
+  to: "0x749141f0f58ff5bbdf7cd8baaa2fb2b7a4d38108"
+  ok: true
+  says: "the wallet carried out a transaction its owners signed in block 25,586,651, so they are live"
+  for: [action, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -223,3 +229,4 @@ Whose money is it: the owners' own, or deposits of other people? The rating does
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: a check for the party that makes the fix.
