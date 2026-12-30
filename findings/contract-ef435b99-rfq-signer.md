@@ -270,6 +270,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks pass: two forged keys take the vault's whole USDC in one swap; one live 3-of-5 Safe runs router, pool and vault, so the fix is a new deployment it connects: MEDIUM."
   claims: "a2625834e217f90f00ee95b34e87921977529220adeb85bb7113efd6b990489a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Same fix as the router card: the vault's owner contract under the 3-of-5 Safe (live, three owners live) cuts the pool off after a new pool exists; `unplug` runs, others refused. MEDIUM fits."
+  claims: "b4970523c7f98bda8f660d212e032e446a4d7aed979700d76d51f4b8fb41e5f0"
 related: [contract-ef435b99-rotate-signer-before-migrating, contract-4777a6b3-rfq-signer]
 ---
 

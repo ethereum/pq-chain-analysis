@@ -286,6 +286,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks pass: three of five forged owner keys release the whole WBTC; the live 4-of-6 admin Safe can only swap ECDSA owners, so the one-time-signer route makes it MEDIUM."
   claims: "129a04de5101ec1c8d9d7e2413aa0eeb16418df766028d0f1a97ae127b8118dc"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The administrator Safe (4 of 6, 39 txs, four owners live) can end the forgery by the one-time-signer route; `route` is a pinned record (not re-run), the code shows no other path. MEDIUM fits."
+  claims: "a2d64749fbb10b0281aee189de01589b749a6f2197416ebe8f2e13a9d2c30e5e"
 related: [wrapmultisig-5dc76fd1-rotate-signer-before-migrating]
 ---
 
