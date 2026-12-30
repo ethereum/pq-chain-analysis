@@ -8,8 +8,8 @@ justification: "Once four of five keys have real code, prices stop and Venus dep
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-29
+block: 26739200
 contract:
   address: '0x76a495b0bffb53ef3f0e94ef0763e03ce410835c'
   name: MergedAdapterWithRoundsPufethethV1
@@ -169,18 +169,20 @@ checks:
 - id: safe-threshold
   call: '0x6906f3a09bcc1b7cd3b0c8626724299618df4472'
   fn: getThreshold()(uint256)
-  is: 2
-  says: the owner is a multisig needing two signatures
+  is: 3
+  says: the owner is a multisig needing three signatures
   for:
   - evidence-2
 - id: safe-owners
   call: '0x6906f3a09bcc1b7cd3b0c8626724299618df4472'
   fn: getOwners()(address[])
   is:
-  - '0xded99b7f82a3ddada95bc102f7d172e74d24a981'
-  - '0xecad2ed2847e2b5474e95a74e84d9532f7cf66b1'
-  - '0x52acd229e2550518400d3af420b80cfa843a5e6d'
-  says: the multisig has three owners
+  - '0x2b8f4c75747a2bece2f5dc397f7d32236111a255'
+  - '0xfcb24d67ec1fccdad04d0cc96448d9dfbb4a8281'
+  - '0x73550f2de33ac440e1bb6ba0779035210d6f0637'
+  - '0x0938e3f9947ab49769fbbd78b9a0fdff8ee17137'
+  - '0x316a847aa20e24f2629a44eb33aba8b17ec4ccb9'
+  says: the multisig has five owners
   for:
   - evidence-2
 - id: tx
@@ -193,8 +195,8 @@ checks:
 - id: round
   call: '0x76a495b0bffb53ef3f0e94ef0763e03ce410835c'
   fn: latestRound()(uint80)
-  is: 1201
-  says: the feed has recorded 1,201 rounds
+  is: '1269'
+  says: the feed has recorded 1,269 rounds
   for:
   - notes
 - id: e-impl
@@ -469,6 +471,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks match the 2/5 feed threshold, proxy admin Safe and Venus stale-price lock and switch."
   claims: "bc617016a30a7898e987eb8fd949de32f6ad15408d9e7ff8e361e35129d7a71c"
+- who: "skylenet:T-01a2c517-0eed-7570-be8f-9f7c6b926adc, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,739,200: five fixed keys and threshold 2 in verified source, admin Safe 3-of-5, Venus redeem and exit lock after 26h."
+  claims: "cde64a59476e24bb14438934823dea83ebe0186ec924dcd1a082d9845394745b"
 related: []
 ---
 
@@ -479,27 +487,28 @@ Depositors who use pufETH as collateral on Venus can withdraw only while this Re
 ## Evidence
 
 - The [verified code](https://etherscan.io/address/0xa41107f9259bb835275eacaad8048307b80d7c00#code) recovers each signature with ecrecover, accepts five fixed addresses, reverts on any other, and needs two.
-- Both feeds are proxies of one [admin contract](https://etherscan.io/address/0x8223a6271d1e0bda019ee55d545d7b86eff1f573), owned by a [2-of-3 multisig](https://etherscan.io/address/0x6906f3a09bcc1b7cd3b0c8626724299618df4472), which can upgrade them.
+- Both feeds are proxies of one [admin contract](https://etherscan.io/address/0x8223a6271d1e0bda019ee55d545d7b86eff1f573), owned by a [3-of-5 multisig](https://etherscan.io/address/0x6906f3a09bcc1b7cd3b0c8626724299618df4472), which can upgrade them.
 - [Venus](https://etherscan.io/address/0xe0ee5ddebfe0abe0a4af50299d68b74cec31668e) refuses a depositor's redemption once the pufETH price is more than 26 hours old, even without a debt.
 
 ## Reviewer notes
 
 ### Mechanism
 
-updateDataFeedsValues (RedstoneAdapterBase, line 93) checks the caller (MergedAdapterWithRoundsPufethethV1.requireAuthorisedUpdater: five fixed updaters, or anyone 40 s after the last update), then calls getOracleNumericValuesFromTxMsg (line 102). RedstoneConsumerBase._extractDataPackage recovers each data package's signer with SignatureLib.recoverSignerAddress (ecrecover, all gas, line 25) and calls getAuthorisedSignerIndex (lines 220-224). MergedPriceFeedAdapterWithRoundsPrimaryProd maps five hard-coded addresses to indexes 0-4 and reverts SignerNotAuthorised for any other address, including the zero address (call reverts with 0xec459bc0). _getAggregatedValues reverts unless two distinct signers sign the feed (threshold 2). Under EIP-8151 a listed key with real code recovers to nothing, so any package it signs reverts the whole update; the relayer can drop that package and use two other keys, but with fewer than two plain keys no update can pass. The list lives in the implementation's code; the only way to change it is ProxyAdmin 0x8223...f573 upgrading the proxy, and its owner is Safe 0x6906...4472 (2 of 3). Copies: 0x3b9c...685f is the ETH+/ETH feed (implementation 0xf57b...f05d, other code hash), same admin, threshold 2, same five keys (calls at the block). Amended text: readers of the feed need the key's signature and lose the fresh price when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
+updateDataFeedsValues (RedstoneAdapterBase, line 93) checks the caller (MergedAdapterWithRoundsPufethethV1.requireAuthorisedUpdater: five fixed updaters, or anyone 40 s after the last update), then calls getOracleNumericValuesFromTxMsg (line 102). RedstoneConsumerBase._extractDataPackage recovers each data package's signer with SignatureLib.recoverSignerAddress (ecrecover, all gas, line 25) and calls getAuthorisedSignerIndex (lines 220-224). MergedPriceFeedAdapterWithRoundsPrimaryProd maps five hard-coded addresses to indexes 0-4 and reverts SignerNotAuthorised for any other address, including the zero address (call reverts with 0xec459bc0). _getAggregatedValues reverts unless two distinct signers sign the feed (threshold 2). Under EIP-8151 a listed key with real code recovers to nothing, so any package it signs reverts the whole update; the relayer can drop that package and use two other keys, but with fewer than two plain keys no update can pass. The list lives in the implementation's code; the only way to change it is ProxyAdmin 0x8223...f573 upgrading the proxy, and its owner is Safe 0x6906...4472 (3 of 5). Copies: 0x3b9c...685f is the ETH+/ETH feed (implementation 0xf57b...f05d, other code hash), same admin, threshold 2, same five keys (calls at the block). Amended text: readers of the feed need the key's signature and lose the fresh price when it is refused; the key's holder doesn't, they can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17).
 
 ### Checks
 
 - Readers (check `readers`): 21 contracts hold it. Aave's and Morpho's oracles (0x39abeda1, 0x7a5628d0) keep answering with the last price. Venus's oracle reverts after 26 hours, and a depositor who enabled pufETH as collateral can then neither redeem nor leave the market, even with no debt (`venus-stale`, `venus-exit`). Venus's timelock can switch, by a vote of XVS holders on BNB Chain that 0xd70ffb56 runs here (last at block 26,654,358): HIGH (the census on #6070).
-- Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
+- Header facts: this address alone, at block 26,739,200; 3 addresses run this code.
 - Ruled out: a setter for the signer list: getAuthorisedSignerIndex is pure code (lines 12-23), no storage; no function writes signers.
 - Ruled out: a way to set the price without signatures: the only writer is updateDataFeedsValues, which always runs the signed-package extraction.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-11-20: reviewed again and rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
-- 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-11-20: rewritten from re-run checks.
+- 2026-12-28: moved from fixed/ to triage/, third-party: the loser can't make the key vouch, no direct call replaces it (#6011).
+- 2026-12-28: its readers named (#6070).
 - 2026-12-28: INFORMATIONAL to HIGH: rated by its reader Venus, whose pufETH depositors can't withdraw once the price is stale and whose timelock can switch (the census on #6127, #6135).
 - 2026-12-28: names who runs Venus's timelock.
+- 2026-12-30: #6541: moved to block 26,739,200; owner Safe 3 of 5, was 2 of 3.
