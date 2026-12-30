@@ -146,7 +146,7 @@ checks:
         '0xc2974d978bf146b21ab0c9a20f6eab06436f9ddf5a461abde0d9f85982389be2': '0x0000000000000000000000000000000000000000000000000000000000000001'
   is: 0x
   says: 'one test signer key sends and another signs: the wallet runs the call, here one that lets an attacker spend
-    all its USDC'
+    any USDC it holds'
   for:
   - what
   - evidence-2
@@ -182,7 +182,7 @@ This is a wallet with three signers. One signer sends a payment and a second one
 ## Evidence
 
 - [sendMultiSig](https://etherscan.io/address/0xe8e847cf573fc8ed75621660a36affd18c543d7e#code) takes the sender as one signer and recovers the other from an ECDSA signature.
-- In a simulation, two test signer keys make [the wallet](https://etherscan.io/address/0x7c3634c58048abd019f3a5ddefae79748aec98e7) let an attacker spend all its USDC; with one key the call is refused.
+- In a simulation, two test signer keys make [the wallet](https://etherscan.io/address/0x7c3634c58048abd019f3a5ddefae79748aec98e7) run a call of the attacker's choice, here one that lets it spend any USDC the wallet holds; with one key the call is refused.
 - The three signers are set once in [the code](https://etherscan.io/address/0xe8e847cf573fc8ed75621660a36affd18c543d7e#code), and no function adds or replaces one.
 
 ## Reviewer notes

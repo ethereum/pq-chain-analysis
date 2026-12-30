@@ -146,7 +146,7 @@ checks:
         '0xc2974d978bf146b21ab0c9a20f6eab06436f9ddf5a461abde0d9f85982389be2': '0x0000000000000000000000000000000000000000000000000000000000000001'
   is: 0x
   says: 'one test signer key sends and another signs: the wallet runs the call, here one that lets an attacker spend
-    all its USDC'
+    any USDC it holds'
   for:
   - what
   - evidence-2
@@ -182,7 +182,7 @@ This is a wallet with three signers. One signer sends a payment and a second one
 ## Evidence
 
 - [sendMultiSig](https://etherscan.io/address/0xe8e847cf573fc8ed75621660a36affd18c543d7e#code) takes the sender as one signer and recovers the other from an ECDSA signature.
-- In a simulation, two test signer keys make [the wallet](https://etherscan.io/address/0x4a702eb02fb40884119ee72aea0f833b3f3da003) let an attacker spend all its USDC; with one key the call is refused.
+- In a simulation, two test signer keys make [the wallet](https://etherscan.io/address/0x4a702eb02fb40884119ee72aea0f833b3f3da003) run a call of the attacker's choice, here one that lets it spend any USDC the wallet holds; with one key the call is refused.
 - The three signers are set once in [the code](https://etherscan.io/address/0xe8e847cf573fc8ed75621660a36affd18c543d7e#code), and no function adds or replaces one.
 
 ## Reviewer notes
@@ -196,7 +196,7 @@ The same code family as 0x63b69ff1dd735dcc4556257e63604a7087aef640 (the same cod
 - Every other check of that card was asked here at block 26,740,000 and gave the card's result: those on the card's address of this address, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Given to the script for this address and asked through the card's checks that name them: its three signers, from the factory's WalletCreated event.
-- Left out here: check all-ether and what rests on it (notes), because it gives FAIL: reverted (eth_call: {'message': 'execution reverted: Call execution failed.
+- Left out here: check all-ether and what rests on it (notes), because it gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution reverted: Call execu.
 
 ### History
 
