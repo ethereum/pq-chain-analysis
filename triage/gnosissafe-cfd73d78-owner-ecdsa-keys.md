@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 288
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -245,6 +245,26 @@ checks:
   is: [150750991289661, 99008074009697, 23100228934928, 8500, 8100, 1294221141840025971]
   says: "Aave counts $1.5M of this Safe's deposits and $1.0M of its debt"
   for: [what, justification, notes]
+- id: paid-by-owner-1
+  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e63c8ede3172c9e3155e343fb26f445e9d69cace", "0x000000000000000000000000cfd73d7867da130b20da492c583031782d63b449"]
+  from: 26350392
+  to: 26350392
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000003b93a733"
+  says: "owner 0xe63c8ede paid 10.00 WBTC into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-2
+  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e63c8ede3172c9e3155e343fb26f445e9d69cace", "0x000000000000000000000000cfd73d7867da130b20da492c583031782d63b449"]
+  from: 26350409
+  to: 26350409
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000003b910efc"
+  says: "owner 0xe63c8ede paid 9.99 WBTC into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -286,11 +306,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,507,510 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $1.5M of deposits against $1.0M of debt, so $0.5M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: owner 0xe63c8ede paid in 19.99 WBTC (checks paid-by-owner). At the block's prices that is worth about $959k, more than the $518k the Safe holds, net of its debt. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.

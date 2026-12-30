@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 8302
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -245,6 +245,16 @@ checks:
   is: [345794409146842, 68391699142775, 201327939991761, 8100, 7800, 4095430804025162278]
   says: "Aave counts $3.5M of this Safe's deposits and $0.7M of its debt"
   for: [what, justification, notes]
+- id: paid-by-owner
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e5ebcde141e98c23c150bc350b72c23fdcb747c1", "0x0000000000000000000000007b852ebc448b3638f971bac2c463db6578634f11"]
+  from: 21750329
+  to: 21750329
+  min: 1
+  has: "0000000000000000000000000000000000000000000000d8d726b7177a800000"
+  says: "owner 0xe5ebcde1 paid 4,000 wstETH into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -286,11 +296,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,457,944 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $3.5M of deposits against $0.7M of debt, so $2.8M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: owner 0xe5ebcde1 paid in 4,000 wstETH (check paid-by-owner). At the block's prices that is worth about $7.6M, more than the $2.8M the Safe holds, net of its debt. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.

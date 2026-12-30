@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -245,6 +245,82 @@ checks:
   is: [958070883510182, 624248789962392, 151788625680855, 8490, 8100, 1303147633074030958]
   says: "Aave counts $9.6M of this Safe's deposits and $6.2M of its debt"
   for: [what, justification, notes]
+- id: paid-by-owner-1
+  logs: "0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000f922a15561dbad53b8f6ed25be18897e7c5c5ea", "0x0000000000000000000000007a45d0dc2699a8d57c69b196715c1bbf3302952c"]
+  from: 24428155
+  to: 24428155
+  min: 1
+  has: "00000000000000000000000000000000000000000000001e815f19f975e46319"
+  says: "owner 0x0f922a15 paid 563 aEthWETH into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-2
+  tx: "0xdcfcb97a2cfa2ceffcaa85aff621aadb7b5ba2e445eb9bf7ec779811959ef2e9"
+  to: "0x7a45d0dc2699a8d57c69b196715c1bbf3302952c"
+  ok: true
+  says: "owner 0x0f922a15 paid 563 ETH into the Safe with this transaction"
+  for: [whose, notes]
+- id: paid-by-owner-3
+  logs: "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000f922a15561dbad53b8f6ed25be18897e7c5c5ea", "0x0000000000000000000000007a45d0dc2699a8d57c69b196715c1bbf3302952c"]
+  from: 26465396
+  to: 26465396
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000003d8a7171"
+  says: "owner 0x0f922a15 paid 10.32 cbBTC into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-4
+  logs: "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000f922a15561dbad53b8f6ed25be18897e7c5c5ea", "0x0000000000000000000000007a45d0dc2699a8d57c69b196715c1bbf3302952c"]
+  from: 26725922
+  to: 26725922
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000000000029b92701"
+  says: "owner 0x0f922a15 paid 7.00 cbBTC into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-5
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000f922a15561dbad53b8f6ed25be18897e7c5c5ea", "0x0000000000000000000000007a45d0dc2699a8d57c69b196715c1bbf3302952c"]
+  from: 26564214
+  to: 26564214
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000000002e90edd12c"
+  says: "owner 0x0f922a15 paid 200,000 USDC into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-6
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000f922a15561dbad53b8f6ed25be18897e7c5c5ea", "0x0000000000000000000000007a45d0dc2699a8d57c69b196715c1bbf3302952c"]
+  from: 26568683
+  to: 26568683
+  min: 1
+  has: "00000000000000000000000000000000000000000000000000000022ecb25c64"
+  says: "owner 0x0f922a15 paid 150,000 USDC into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-7
+  logs: "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000f922a15561dbad53b8f6ed25be18897e7c5c5ea", "0x0000000000000000000000007a45d0dc2699a8d57c69b196715c1bbf3302952c"]
+  from: 26675469
+  to: 26675469
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000000000011e5e088"
+  says: "owner 0x0f922a15 paid 3.00 cbBTC into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-8
+  logs: "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000f922a15561dbad53b8f6ed25be18897e7c5c5ea", "0x0000000000000000000000007a45d0dc2699a8d57c69b196715c1bbf3302952c"]
+  from: 26647655
+  to: 26647655
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000000000011e2601a"
+  says: "owner 0x0f922a15 paid 3.00 cbBTC into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -286,11 +362,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $9,580,709 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $9.6M of deposits against $6.2M of debt, so $3.3M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: owner 0x0f922a15 paid in 563 aEthWETH, 563 ETH, 23.33 cbBTC and 350,000 USDC (checks paid-by-owner). At the block's prices that is worth about $3.2M, about 96% of the $3.3M the Safe holds, net of its debt. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.

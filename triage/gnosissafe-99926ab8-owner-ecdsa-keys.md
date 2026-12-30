@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -252,6 +252,18 @@ checks:
   is: [2910263370757655, 1832377200439358, 641346664704649, 8600, 8500, 1365890439070879134]
   says: "Spark counts $29.1M of this Safe's deposits and $18.3M of its debt"
   for: [what, justification, notes]
+- id: paid-by-owner-1
+  tx: "0xf8beddb3b5beaf9ca2a7e19d1355ea9cfb0be75a11bc93518b4739a8eadd2da8"
+  to: "0x99926ab8e1b589500ae87977632f13cf7f70f242"
+  ok: true
+  says: "owner 0x54d25040 paid 20,000 ETH into the Safe with this transaction"
+  for: [whose, notes]
+- id: paid-by-owner-2
+  tx: "0x8e19b3279d2b629c5959fadb3c211f3b557cbcd948c2476b6e93204cf62161f1"
+  to: "0x99926ab8e1b589500ae87977632f13cf7f70f242"
+  ok: true
+  says: "owner 0x54d25040 paid 20,000 ETH into the Safe with this transaction"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -294,11 +306,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Aave counts $54.3M of deposits against $32.4M of debt, so $21.9M there is the Safe's own.
 - Spark counts $29.1M of deposits against $18.3M of debt, so $10.8M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: owner 0x54d25040 paid in 40,000 ETH (checks paid-by-owner). At the block's prices that is worth about $61.2M, more than the $32.7M the Safe holds, net of its debt. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
