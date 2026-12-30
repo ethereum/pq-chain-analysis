@@ -180,3 +180,4 @@ The market proxy runs CometWithExtendedAssetList, whose fallback (lines 1540 to 
 - 2026-12-09: judgment filled from verified source and the contract's event history.
 - 2026-12-09: confirmed at block 26,590,000: every check and header fact re-read on the archive node.
 - 2026-12-26: run end to end for #5330; what a forger reaches added. MEDIUM kept.
+- 2026-12-29: read again for #209: the market has run a new implementation, 0x17cf567a, since block 26,601,097. Its source is the same and only values fixed at deployment differ (the asset list); the extension that checks the signature is unchanged. The card stays as read at its block.

@@ -206,4 +206,5 @@ Is the money the signers' own, or deposits of other people? The chain does not s
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).
+- 2026-12-29: read again for #209: the wallet paid 8,000,000 USDC to 0xaec3cc36, an account without code, after the card's block; at block 26,738,500 it holds $1,354,566. A refresh of the value; the finding is unchanged.
 - 2026-12-29: checks for no owner and no upgrade.
