@@ -21,3 +21,20 @@ The limits are per route and all routes are open together. A run mints up to the
 The operator accounts `0xdb834545` and `0xd23086c4` that settle requests are plain accounts, so their keys can be recovered too. The runs send the settlement from those accounts.
 
 Not run: a second mint after the limit has refilled, a sale of the shares on a market, and a pause by the team.
+
+## A vault teller that takes Chainlink CCIP messages
+
+`PaxgyTeller.t.sol` is the test, `paxgy-run.txt` its output, on the same block. The contract is `0x41ab5d83`, which mints shares of the PAXGy vault `0x6c6494fd`.
+
+The test puts 15 test keys in the place of the 15 signers of CCIP's committee verifier `0x7bce1a32`, with the threshold left at 9. It signs one message as if from the teller on Base and gives it to the off-ramp `0x408428bc` from an account with no role.
+
+- **Minted on the route from Base:** 6,843.38 shares, all that its limit lets in. 1,788.39 shares existed before.
+- **Worth, in PAXG:** 6,895.27. The vault holds 466.72 PAXG itself.
+- **Paid to the forger:** 465.55 PAXG, after the queue's fee, in the same block.
+- **Both routes in one block** (Base and chain id 4663): 13,686.76 shares.
+
+Two more plain accounts sign on the way out: one of the accounts the vault allows to order withdrawals, and the keeper that processes them. The run sends those calls from two such accounts. Both have sent transactions, so their public keys are known.
+
+Refused: eight signatures, another sender, one unit above the limit, an order from an account that is not on the list, and processing by any account.
+
+Not run: the older off-ramp `0x26d3681d`, which the router also accepts for both routes, a sale of the shares on a market, and a freeze or pause by the team.

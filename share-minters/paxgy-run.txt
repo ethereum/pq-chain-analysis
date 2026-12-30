@@ -1,0 +1,32 @@
+Ran 6 tests for test/Ccip.t.sol:PaxgyTeller
+[PASS] testAnyoneOrders() (gas: 456174)
+Logs:
+    off-ramp state, 2 done 3 failed: 2
+  an order from an account not on the list: refused
+[PASS] testBothRoutes() (gas: 734440)
+Logs:
+    off-ramp state, 2 done 3 failed: 2
+    off-ramp state, 2 done 3 failed: 2
+  both routes in one block, raw shares: 13686755782654318000000
+[PASS] testMintAndRedeem() (gas: 1065950)
+Logs:
+    off-ramp state, 2 done 3 failed: 2
+  shares minted, raw: 6843377891327159000000
+  shares that existed before, raw: 1788392879153198142145
+  worth, raw PAXG: 6895268474070962510002
+  vault holds, raw PAXG: 466718719793652651817
+  an allowed account's key placed the order
+  processing by any account: refused
+  FORGER PAID, raw PAXG: 465551922994168520186
+[PASS] testOneSignatureShort() (gas: 214022)
+Logs:
+    off-ramp state, 2 done 3 failed: 3
+  eight signatures: refused
+[PASS] testOtherSender() (gas: 291598)
+Logs:
+    off-ramp state, 2 done 3 failed: 3
+  another sender: refused
+[PASS] testOverLimit() (gas: 331597)
+Logs:
+    off-ramp state, 2 done 3 failed: 3
+  over the limit: refused
