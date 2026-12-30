@@ -596,7 +596,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 5-of-8 Safe, all eight owners plain live keys, owns eight vaults; takeover works with five test keys, refused one short; the only sentinel is the Safe itself; swap-run shows the fix: MEDIUM fits."
+  claims: "dbeeaec72c89cc3216bfcb0cdf113fd40edeb63454cfd5aed67ca511262a783f"
 related: []
 ---
 

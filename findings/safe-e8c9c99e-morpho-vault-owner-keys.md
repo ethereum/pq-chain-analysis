@@ -432,7 +432,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1-of-1 Safe, live plain-key owner (nonce 328), owns four vaults; hand-over works and is refused with the real owner; 3-day wait, sentinels removable at once; swap-run shows the fix: MEDIUM fits."
+  claims: "2a83f137536ab483882c927a801349067f3b3b08c0bfe32d2ceaaa0fd0ce8f2f"
 related: []
 ---
 
