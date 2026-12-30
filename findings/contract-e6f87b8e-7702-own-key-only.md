@@ -249,6 +249,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Facts and checks re-run on the node: copies is now 1, as no other address runs or delegates to this exact code at the block. Judgment unchanged."
   claims: "9315919fb3c769bb9aba476268702972e53a34a42a9b3abba9fb49a7596fa105"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The card now says operators can move any token out via 0x09e81b23 (out-fn, operator, taken, taken-other: all 624,260 USDT in a run, a stranger none), so funds stay reachable; INFORMATIONAL holds."
+  claims: "670a8da8328804344b81dfdeff64acf294157d8e30880893a8d15ef52aadc799"
 related: []
 ---
 
