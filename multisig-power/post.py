@@ -9,7 +9,7 @@ P={
 '8baccca3':('Compound: USDC, USDT and WETH markets, two v2 markets','upgrade (three markets), admin (two)','24 h, then 48 h'),
 '5a0aae59':('Optimism and one more chain: ETH lockboxes, token bridge','upgrade','none'),
 '187aae17':('Aave V4: four hubs','upgrade','none'),
-'97a90ec9':('Lighter: exchange escrow','upgrade','3 weeks, unless its security council cuts it'),
+'97a90ec9':('Lighter: exchange escrow','upgrade','3 weeks; none with four keys of its security council'),
 'cdd57d11':('ether.fi: bridge adapter','upgrade','240 h'),
 '4e59e778':('Mantle: portal, token bridge','upgrade','none'),
 'eb009215+':('KuCoin: five vaults (`44f1b02d`, `bee64116`, `5b234aaa`, `6d6cc65e`, `651f1d41`)','upgrade; or gives an account the roles to pay and be paid','none'),

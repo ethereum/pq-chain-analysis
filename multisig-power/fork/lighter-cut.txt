@@ -1,0 +1,8 @@
+council 4 of 7 ['eoa', 'eoa', 'eoa', 'eoa', 'eoa', 'eoa', 'eoa'] shared owners set()
+start True
+prepare before False
+council one short GS020
+cut True period 0
+prepare True finish True
+before {'USDC': 490499032.0799, 'weETH': 3303.8806, 'LINK': 12542.0542, 'UNI': 30018.6395, 'AAVE': 832.5934, 'XAUt': 1957.8556} 20032.19310429 pay True left {} 0 seconds 22
+END
