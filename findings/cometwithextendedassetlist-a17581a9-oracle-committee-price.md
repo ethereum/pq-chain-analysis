@@ -219,6 +219,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: forged committee price on a collateral feed; the timelock (owns proxy admin, governor) or the Chainlink proxy owner switches feeds, none PQ yet. Feed-path checks pass; no refusals."
   claims: "8cc2c1b1b5fc0bd604526a6bce8091ba5b9fa2c8fac7bcd3f038ef7f8f6c51a3"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the second-route line, its seven `second-` checks, `related` and one History line differ from main. Safe 5-of-8, 1-day timelock, 2-day timelock, proxy admin re-ran ok. MEDIUM stands."
+  claims: "cf0106a78f7a517b018b3d11c86953816654ad61517adb9281bb8769b563f606"
 related: [safe-8baccca3-admin-owner-keys]
 ---
 
