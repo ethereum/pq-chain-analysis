@@ -48,6 +48,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
@@ -565,9 +567,13 @@ def not_asked_families(root: Path = ROOT) -> list[str]:
     for path in (p for where in ("triage", "findings", "fixed") for p in (root / where).glob("*.md")):
         if not waiting:
             break
-        head, _, body = path.read_text(encoding="utf-8").partition("\n---\n")
-        if copies.MARK in body.partition("\n### History")[2] and (m := re.search(r"(?m)^  family:[ \t]*[\"']?([^\"'\s]+)", head)):
-            waiting.discard(m[1])
+        text = path.read_text(encoding="utf-8")
+        if copies.MARK not in text or not any(f in text for f in waiting):  # parse only the few headers that can matter
+            continue
+        head, _, body = text.partition("\n---\n")
+        history = re.search(r"(?ms)^### History[ \t]*\n(.*?)(?=^#{1,6} |\Z)", body)  # to the next heading
+        if history and copies.MARK in history[1]:
+            waiting.discard(copies.get(yaml.load(head, Loader=build.Loader), "contract.family"))
     return sorted(waiting)
 
 
@@ -1109,15 +1115,22 @@ def selftest() -> int:
             f"asked\t*\t{copies.NOT_ASKED}\n"
             f"asked\t0x{'1' * 40}\ta real reason that is twenty characters or more\n"
             f"pq20-stands\t*\t{copies.PQ20_STANDS}\n"
-            + "".join(f"carded-{where}\t*\t{copies.NOT_ASKED}\n" for where in ("findings", "triage", "fixed")))
-        for where, family in (("findings", "carded-findings"), ("triage", "'carded-triage'"), ("fixed", '"carded-fixed"')):
-            (r / where).mkdir()
-            (r / where / "copy.md").write_text(f"---\nid: copy\ncontract:\n  family: {family}\n---\n\n### History\n\n- 2026-12-30: {copies.MARK}.\n")
-        (r / "findings" / "parent.md").write_text(
-            f"---\nid: parent\ncontract:\n  family: only-star\n---\n\n### Checks\n\n- its copies would say: {copies.MARK}\n\n### History\n\n- filed\n")
-        assert not_asked_families(r) == ["only-star"], \
-            "not_asked_families() names only a family whose sole no-card.tsv line is a `*` \"not yet asked\" one and that has no " \
-            "copy card (its reviewed card alone does not count)"
+            + "".join(f"{family}\t*\t{copies.NOT_ASKED}\n" for family in ("carded-findings", "carded-triage", "carded-fixed", "carded-block", "asks")))
+        history = f"### History\n\n- 2026-12-30: {copies.MARK}.\n"
+        for name, head, body in (
+                ("findings/copy", "contract:\n  family: carded-findings", history),
+                ("triage/copy", "contract:\n  family: 'carded-triage'", history),
+                ("fixed/copy", 'contract:\n  family: "carded-fixed"', history + "\n### Questions\n\n- one\n"),
+                # a line of a text field that looks like the family's (skylenet's review of #6740)
+                ("findings/block", "justification: |-\n  family: only-star\ncontract:\n  family: carded-block", history),
+                # the sentence quoted before and after a History that does not say it (the same review)
+                ("findings/parent", "contract:\n  family: only-star", f"### Checks\n\n- its copies say: {copies.MARK}\n\n### History\n\n- filed\n"),
+                ("findings/asks", "contract:\n  family: asks", f"### History\n\n- filed\n\n### Questions\n\n- do its copies say: {copies.MARK}\n")):
+            (r / name).parent.mkdir(exist_ok=True)
+            (r / f"{name}.md").write_text(f"---\nid: x\n{head}\n---\n\n{body}")
+        assert not_asked_families(r) == ["asks", "only-star"], \
+            "not_asked_families() names only a family whose sole no-card.tsv line is a `*` \"not yet asked\" one and that no copy " \
+            "card's `contract.family` names, a copy card being one whose History section says so"
     cards = {"a": [f"findings/a{i}.md" for i in range(50)], "b": ["findings/b0.md"], "c": []}
     got = sample(cards, 6, 7)
     assert got == sample(cards, 6, 7) and len(got) == 6 and ("b", "findings/b0.md") in got and len({p for _, p in got}) == 6, got
