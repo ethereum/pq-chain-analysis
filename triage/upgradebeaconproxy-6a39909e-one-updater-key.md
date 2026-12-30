@@ -163,6 +163,42 @@ checks:
   is: "0x5fa96b622d1f4e920b92040c10fa297ca496ad37"
   says: "a Safe on Ethereum is the governor"
   for: [evidence-3, justification, action, notes]
+- id: owner-live
+  tx: "0x1f976f52d4ad67eb197d6127263483f5322fe6d4525f86e3b1016f89c219541d"
+  ok: true
+  says: "an owner of the recovery Safe, 0x7519…3008, sent this transaction on 21 December 2026"
+  for: [action, justification, notes]
+- id: recovery-owner
+  call: "0x2bb2a5a724170357cb691841f40d26a950d8c33d"
+  fn: isOwner(address)(bool)
+  args: ["0x7519db53b63d72721470319a5f4462d587bb3008"]
+  is: "true"
+  says: "that account is one of its seven owners"
+  for: [action, notes]
+- id: no-set-updater
+  selector: "0xfc4060e4fd5979f848b8edc8505d2f89d83b9e04"
+  fn: setUpdater(address)
+  absent: true
+  says: "the replica has no function that replaces its updater"
+  for: [evidence-3, notes]
+- id: recovery
+  call: "0x42303634f37956687fb7ff2c6146ac842481a052"
+  fn: recoveryManager()(address)
+  is: "0x2bb2a5a724170357cb691841f40d26a950d8c33d"
+  says: "a second Safe can put governance into recovery"
+  for: [notes]
+- id: recovery-wait
+  call: "0x42303634f37956687fb7ff2c6146ac842481a052"
+  fn: recoveryTimelock()(uint256)
+  is: "1"
+  says: "after one second"
+  for: [notes]
+- id: recovery-need
+  call: "0x2bb2a5a724170357cb691841f40d26a950d8c33d"
+  fn: getThreshold()(uint256)
+  is: "4"
+  says: "with four signatures"
+  for: [notes]
 - id: safe-threshold
   call: "0x5fa96b622d1f4e920b92040c10fa297ca496ad37"
   fn: getThreshold()(uint256)
@@ -206,6 +242,14 @@ This bridge holds tokens that people sent to Celo and pays them back when a mess
 - A watcher key can switch the replica off during the wait. It is one ECDSA key too, and it acts only if someone notices.
 
 ### Checks
+
+Who can fix it:
+
+- The governor is a Safe on Ethereum, 0x5fa96b62, that needs three of seven owners. The replica has no function that replaces the updater, so the fix is an upgrade, which this Safe can order at once.
+- A second Safe, 0x2bb2a5a7, four of seven, can put governance into recovery one second after it asks and then has the same powers.
+- The governor Safe last acted on 2021-12-10. At least one owner of the second Safe is in use: 0x7519db53 sent a transaction on 2026-12-21. Nothing shows that the owners can no longer sign.
+
+What was read:
 
 - Fork test at the block: all four tokens leave; one second before the wait ends no message is accepted; a key that is not the updater's is refused. The updater's address was swapped for a test key's.
 - Rated MEDIUM: an upgrade by the project's governance fixes it, with no protocol change.

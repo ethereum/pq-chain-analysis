@@ -181,6 +181,31 @@ checks:
   is: "1209600"
   says: "after 14 days"
   for: [evidence-3, notes]
+- id: owner-live
+  tx: "0x1f976f52d4ad67eb197d6127263483f5322fe6d4525f86e3b1016f89c219541d"
+  ok: true
+  says: "an owner of the recovery Safe, 0x7519…3008, sent this transaction on 21 December 2026"
+  for: [action, justification, notes]
+- id: recovery-owner
+  call: "0x2bb2a5a724170357cb691841f40d26a950d8c33d"
+  fn: isOwner(address)(bool)
+  args: ["0x7519db53b63d72721470319a5f4462d587bb3008"]
+  is: "true"
+  says: "that account is one of its seven owners"
+  for: [action, notes]
+- id: set-updater
+  source: "0x8f6b6adb49cdca3b9f6947f61a1201242c3d827f"
+  file: contracts/Replica.sol
+  line: 136
+  has: "function setUpdater(address _updater) external onlyOwner"
+  says: "only the owner, the governance contract, can replace the updater"
+  for: [notes]
+- id: rep-owner
+  call: "0x27658c5556a9a57f96e69bbf6d3b8016f001a785"
+  fn: owner()(address)
+  is: "0xcbcf180dbd02460dcfcdd282a0985ddc049a4c94"
+  says: "the governance contract owns the Celo replica"
+  for: [notes]
 - id: safe-threshold
   call: "0x2bb2a5a724170357cb691841f40d26a950d8c33d"
   fn: getThreshold()(uint256)
@@ -212,7 +237,7 @@ This bridge holds tokens that people sent to Celo and pays them back when a mess
 
 - In [a test on a fork](https://github.com/ethereum/pq-chain-analysis/blob/2436a9b22b9d19122fc1570a690f96306ba86eca/optics-bridges/run.txt), one signature of the updater's key emptied the bridge of its WETH, USDC, USDT and DAI.
 - The contract that receives Celo's messages [asks for the updater's signature](https://etherscan.io/address/0x8f6b6adb49cdca3b9f6947f61a1201242c3d827f#code) and checks it with ECDSA only.
-- Celo's governance [leads the upgrades](https://etherscan.io/address/0xcbcf180dbd02460dcfcdd282a0985ddc049a4c94#readProxyContract). On Ethereum, a Safe with four signatures can take over after 14 days.
+- Upgrades [are ordered from Celo](https://etherscan.io/address/0xcbcf180dbd02460dcfcdd282a0985ddc049a4c94#readProxyContract). On Ethereum, a Safe with four signatures can take over after 14 days.
 
 ## Reviewer notes
 
@@ -223,6 +248,14 @@ This bridge holds tokens that people sent to Celo and pays them back when a mess
 - A watcher key can switch the replica off during the wait. It is one ECDSA key too, and it acts only if someone notices.
 
 ### Checks
+
+Who can fix it:
+
+- Governance is led by a Safe on Celo, 0x070c2843, that needs four of seven owners (read on Celo's public node on 2026-12-30). Its orders cross through the same Celo replica. It can replace the updater or upgrade the replica.
+- If Celo's side fails, the recovery Safe on Ethereum, 0x2bb2a5a7, with the same seven owners and the same threshold, can take over 14 days after it asks, and then has the same powers here.
+- The Safe on Ethereum last acted on 2021-11-26. Its owners are accounts without code and at least one is in use: 0x7519db53 sent a transaction on 2026-12-21. Nothing shows that four can no longer sign.
+
+What was read:
 
 - Fork test at the block: all four tokens leave; one second before the wait ends no message is accepted; a key that is not the updater's is refused. The updater's address was swapped for a test key's.
 - Rated MEDIUM: an upgrade by the project's governance fixes it, with no protocol change.
