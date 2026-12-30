@@ -325,7 +325,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c517-0eed-7570-be8f-9f7c6b926adc, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,739,200: both claims revert stake closed, the 3-of-5 Safe can upgrade, and holders can burn bonds without a signature."
+  claims: "cd6cfd9686af87508f35a66df63424bb8c3d022e0ebc9a63ba95aaccb9747e22"
 ---
 
 ## What happens
