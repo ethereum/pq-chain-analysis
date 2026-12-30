@@ -177,6 +177,58 @@ checks:
   absent: true
   says: "it never hands a call over to other code (no GAS, DELEGATECALL in it)"
   for: [justification, notes]
+- id: first-payment
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e33851f349de7e58c56474213c4c716cafee9d5f", "0x000000000000000000000000bdc4dd4d467e55fa5276925b2f136e75df3f86f1"]
+  from: 20122919
+  to: 20122919
+  count: 1
+  says: "a Safe paid 50,000 USDT into the pool, its first funding beyond a 100 USDT test"
+  for: [whose, notes]
+- id: payment-order
+  call: "0xe33851f349de7e58c56474213c4c716cafee9d5f"
+  data: "0xd8d11f78000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009c0000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000bdc4dd4d467e55fa5276925b2f136e75df3f86f10000000000000000000000000000000000000000000000000000000ba43b740000000000000000000000000000000000000000000000000000000000"
+  is: "0x68b29302d346233a50ad9ff7cd825e0de596363f82b85f57959db5fc0bc491df"
+  says: "the hash that the Safe's owners sign to order that payment, at the Safe's nonce 156"
+  for: [whose, notes]
+- id: payment-signed
+  call: "0x0000000000000000000000000000000000000001"
+  data: "0x68b29302d346233a50ad9ff7cd825e0de596363f82b85f57959db5fc0bc491df000000000000000000000000000000000000000000000000000000000000001c19437457a73ca5c911128c2732b1453adfd404e5c48f0539a74c82db8bbd04d27f8d0e3dc5531202118cd6f2a8c5753a221facc12f727685abe2e8996a670778"
+  is: "0x00000000000000000000000022c89137525b593dd2a18434348b550ffa5984fe"
+  says: "the signature in the payment's transaction recovers to 0x22c89137, one of the pool's three signers"
+  for: [whose, notes]
+- id: payment-tx
+  tx: "0x022f045512940f455d93eb5cb530e0836de2b5b6b4a55dd975e5fbf35ae05b13"
+  to: "0xe33851f349de7e58c56474213c4c716cafee9d5f"
+  ok: true
+  says: "the transaction that carried that signature and made the payment"
+  for: [whose, notes]
+- id: signer-owner
+  call: "0xe33851f349de7e58c56474213c4c716cafee9d5f"
+  fn: "isOwner(address)(bool)"
+  args: ["0x22c89137525b593dd2a18434348b550ffa5984fe"]
+  is: true
+  says: "that signer is an owner of the Safe"
+  for: [whose, notes]
+- id: later-300k
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000018e296053cbdf986196903e889b7dca7a73882f6", "0x000000000000000000000000bdc4dd4d467e55fa5276925b2f136e75df3f86f1"]
+  from: 23473181
+  to: 23473181
+  count: 1
+  says: "300,000 USDT came later from 0x18e29605, an account with over a million payments"
+  for: [notes]
+- id: later-1m
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000018e296053cbdf986196903e889b7dca7a73882f6", "0x000000000000000000000000bdc4dd4d467e55fa5276925b2f136e75df3f86f1"]
+  from: 23489195
+  to: 23489195
+  count: 1
+  says: "1,000,000 USDT came from the same account"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -213,6 +265,7 @@ Nothing changes the signers and the pool has no owner or upgrade. The money is t
 - Sourcify for 0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1: verified, name ZklinkFastPool
 - value at block 26,732,540: 0.01 ETH + 2 priced tokens = $1,423,654
 - The rating follows the split proposed to the census on #209 on 2026-12-29.
+- Whose money: signer 0x22c89137 signed the Safe payment that first funded the pool. Later payments: 50,000 USDT from 0xf89d7b9c, and 1,300,010 USDT from 0x18e29605, which made 1.6 million payments and looks like an exchange's payout account. Nothing on chain names who ordered those. Every other large payment comes from zkLink's own contract.
 
 ### History
 
@@ -220,3 +273,4 @@ Nothing changes the signers and the pool has no owner or upgrade. The money is t
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: a check for `action` (#6487).
 - 2026-12-29: checks for no owner and no upgrade.
+- 2026-12-30: `whose: operator` shown from who paid in: the pool's signer 0x22c89137 signed the first payment (#6487).
