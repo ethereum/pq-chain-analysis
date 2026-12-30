@@ -296,6 +296,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the verified source's ZamaConfig.sol names Zama as the team that deploys and maintains the FHEVM config and KMS verifier, and every other claim re-ran ok at the block."
   claims: "3a406445ea2c61a8b146378fb96de6cb38005afc28e8af16d43b63e63011a681"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New checks back the fix: who can make the DAO act (3 of 6, 9 of 17) is read; its call upgrades wrapper and KMS verifier, a stranger is refused (own revert); wrapper holds users' tokens: MEDIUM holds."
+  claims: "fb78ab376e6f7780983a1c3849021a5aa7c22136f7bf157e2c80c31a9c5f4db7"
 related:
 - kmsverifier-77627828-kms-committee-ecdsa
 ---

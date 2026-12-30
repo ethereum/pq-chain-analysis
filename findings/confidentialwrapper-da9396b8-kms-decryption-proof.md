@@ -296,6 +296,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the verified source's ZamaConfig.sol names Zama as the team that deploys and maintains the FHEVM config and KMS verifier, and every other claim re-ran ok at the block."
   claims: "c61a69a1d54db03f12e3c0f46b705cc3235cf59be40319abdea521b534124d73"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the DAO that owns the WETH wrapper (3-of-6 or 9-of-17 multisigs, read) upgrades wrapper and KMS verifier; others refused with real errors. whose=users via wrap, balance."
+  claims: "f34090ecf186b90b826a7fa97810ce050a3ece3a20df55889af2f6a87dab2be4"
 related:
 - kmsverifier-77627828-kms-committee-ecdsa
 ---
