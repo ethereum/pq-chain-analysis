@@ -2,7 +2,7 @@
 id: safe-e8c9c99e-morpho-vault-owner-keys
 format: 2
 title: "One forged key can lend away the deposits of four Morpho vaults"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key takes over the vaults and, days later, the cash in them; the owner can swap to post-quantum signers."
 category: quantum-exposure
@@ -432,7 +432,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1-of-1 Safe, live plain-key owner (nonce 328), owns four vaults; hand-over works and is refused with the real owner; 3-day wait, sentinels removable at once; swap-run shows the fix: MEDIUM fits."
+  claims: "2a83f137536ab483882c927a801349067f3b3b08c0bfe32d2ceaaa0fd0ce8f2f"
 related: []
 ---
 
