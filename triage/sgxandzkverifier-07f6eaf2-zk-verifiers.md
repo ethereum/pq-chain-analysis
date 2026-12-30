@@ -248,6 +248,56 @@ checks:
   says: the source names Taiko's security contact
   for:
   - project
+- id: controller-owner
+  call: '0x75ba76403b13b26ad1bec70d6ee937314eeacd0a'
+  fn: owner()(address)
+  is: '0x9cdf589c941ee81d75f34d3755671d614f7cf261'
+  says: the inbox's owner is a controller contract that 0x9cdf589c owns
+  for: [justification, action, notes]
+- id: dao-name
+  ref: https://github.com/taikoxyz/taiko-mono/blob/d8f5ff19c8f39acff7d9f879bd2626e6acd54466/packages/protocol/deployments/mainnet-contract-logs-L1.md
+  says: Taiko's own deployment log names 0x75ba7640 its DAO controller and 0x9cdf589c the Taiko DAO
+  for: [justification, action, notes]
+- id: dao-upgraded
+  tx: '0x4c88aa4124272fe62d77061940fe34b0062d574b146ecb17b5bd937ed2c182a0'
+  to: '0x2affadeb2ef5e1f2a7f58964ee191f1e88317ecd'
+  ok: true
+  says: a call to the DAO's emergency council executed at block 26,717,909, the block of the inbox's last upgrade
+  for: [justification, action, notes]
+- id: inbox-upgraded
+  logs: '0x6f21c543a4af5189ebdb0723827577e1ef57ef1f'
+  topic: '0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b'
+  topics: ['0x0000000000000000000000007d79bd16fbd5544b1fbbfe04a89c6f26df5e589a']
+  from: 26717909
+  to: 26717909
+  count: 1
+  says: the inbox was upgraded to its present code in that block
+  for: [justification, action, notes]
+- id: dao-executor
+  call: '0x9cdf589c941ee81d75f34d3755671d614f7cf261'
+  fn: isGranted(address,address,bytes32,bytes)(bool)
+  args: ['0x9cdf589c941ee81d75f34d3755671d614f7cf261', '0x989e348275b659d36f8751ea1c10d146211650be', '0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d', '0x']
+  is: true
+  says: the DAO's voting plugin 0x989e3482 may execute for the DAO
+  for: [notes]
+- id: council-standard
+  call: '0xd7da1c25e915438720692bc55eb3a7170ca90321'
+  fn: multisigSettings()(bool,uint16,uint32,address,uint32)
+  is: [true, 3, 864000, '0x0f95e6968ec1b28c794cf1ad99609431de5179c2', 1209600]
+  says: a proposal needs three approvals of listed council members, and then stays open ten days for a veto
+  for: [notes]
+- id: council-emergency
+  call: '0x2affadeb2ef5e1f2a7f58964ee191f1e88317ecd'
+  fn: multisigSettings()(bool,uint16,address,uint32)
+  is: [true, 4, '0x0f95e6968ec1b28c794cf1ad99609431de5179c2', 1209600]
+  says: an emergency proposal needs four approvals of the same list
+  for: [justification, action, notes]
+- id: council-size
+  call: '0x0f95e6968ec1b28c794cf1ad99609431de5179c2'
+  fn: addresslistLength()(uint256)
+  is: 5
+  says: the list has five members
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-29
@@ -283,9 +333,11 @@ Inbox.prove (implementation 0x7d79bd16) calls verifyProof on this contract (line
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - Live since block 26,717,890, when the inbox was upgraded; before that the inbox used 0x7284aac0 (zkrequiredverifier-7284aac0-zk-verifiers).
 - Value: the bridge's $1,254,872 and the ERC20 vault's $267,569 at the block, the same money as on bridge-d60247c6-snark-proof-release and the four sub-verifiers' cards: don't add them up.
-- Rating: the inbox's verifier is fixed in its implementation, so the fix is an upgrade by the inbox's owner 0x75ba7640: MEDIUM, as on the sub-verifiers' cards.
+- Rating: the inbox's verifier is fixed in its implementation, so the fix is an upgrade by the inbox's owner, Taiko's DAO controller 0x75ba7640: MEDIUM, as on the sub-verifiers' cards.
+- Who makes the DAO act: its voting plugin executes for it. Three of a five-member council start a proposal that token holders can veto for ten days; four of the five can act at once. They did in block 26,717,909, for the inbox's last upgrade.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-29: judgment written for #209: the replacement of a carded verifier, found when all cards of $1M or more were read again.
+- 2026-12-30: checks added for who owns the inbox and who can make that DAO act, which a reader found missing (#6559).
