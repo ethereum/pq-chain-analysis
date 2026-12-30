@@ -2,7 +2,7 @@ from reach import *
 F=json.load(open(O+'facts.json'))['ms']; N=json.load(open(O+'nest.json'))['n']
 # id: (name, how, wait, cards)
 P={
-'3b0aaf6e':('Ethena: USDe bridge adapter, sUSDe, mint contract','owner through its timelock: new bridge peer; moves holders’ sUSDe','24 h'),
+'3b0aaf6e':('Ethena: USDe bridge adapter, sUSDe, mint contract','owner through its timelock: new bridge peer, moves holders’ sUSDe, new custodian','24 h with the key of the guard’s listed sender; else 48 h, then 24 h'),
 '4dff9b5b':('USDT0: USDT bridge adapter','upgrade','none'),
 'fa7d2a99':('Polygon: ether and token bridge','gives itself the role that pays exits','none'),
 '7bb41c30':('Base: portal, token bridge','upgrade','none'),
@@ -17,14 +17,14 @@ P={
 '8d358b8a':('Hastra PRIME','upgrade','24 h'),
 '1fe3fe2d':('Aster: vault','gives itself the roles that set validators and the hourly limit','none'),
 'ca302172':('Custody wallet `b203e117`','upgrade','none'),
-'33333333':('USD3','upgrade','168 h'),
+'33333333':('USD3 (about $10M can leave at once, the rest is lent out)','upgrade','168 h'),
 '369e6f59':('EigenLayer: stETH strategy','upgrade','none'),
 'b3696a81':('Kelp: deposit pool','upgrade','240 h'),
 '62c004a8':('Derive: spot vault','upgrade','none'),
 '42f38ec5':('Gnosis: xDAI bridge, Omnibridge','upgrade','none'),
 'd1e66263':('Renzo: withdraw queue','upgrade','168 h'),
 '76a07f14':('Compound: institutional USDC market','upgrade','none'),
-'892bb7ee':('Linea: rollup','gives itself the role that sets the proof verifier','none'),
+'892bb7ee':('Linea: rollup','gives itself the roles that send the ether to a yield manager of its choice','none'),
 'a4e99d8d':('USDT0: second USDT adapter','new bridge peer','none'),
 '24686038':('OmniBridge (NEAR)','upgrade','none'),
 'f92f14a0':('Custody wallet `e47e5335`','upgrade','none'),'60589964':('Custody wallet `26a59bae`','upgrade','none'),'52acc443':('Custody wallet `b5b4da2c`','upgrade','none'),

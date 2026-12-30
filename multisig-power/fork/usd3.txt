@@ -1,0 +1,3 @@
+## 33333333 threshold 3 of 5 keys used 3 guard 0
+   0x056b269e [True, 'early:', False, True, 'total assets USDC', 114863641.137332, 'deposit, free, taken in waUSDC', [95868354.02474, 8635250.479965, 8635250.479965], 'in USDC', 10360210.705695] pay {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}} | before {} ETH 0.0 | left {} 0
+END
