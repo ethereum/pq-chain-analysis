@@ -2,7 +2,7 @@
 id: safe-32013a1c-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can take the money of this 2-of-2 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -226,7 +226,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two test owner keys send half the aEthWBTC at the block and the real Safe refuses it; the payer of 99% first funded an owner, 510 blocks before that owner ran the Safe."
+  claims: "9fa480194dbd1e0cfa4875af2480a55d05d5502b6c597198c4411a75f0587fce"
 related: []
 ---
 
@@ -267,3 +273,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
+- 2026-12-30: read and confirmed for #6709.

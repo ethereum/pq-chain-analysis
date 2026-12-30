@@ -2,7 +2,7 @@
 id: safe-a711a3a6-owner-ecdsa-keys
 format: 2
 title: "Five forged keys can take the money of this 4-of-13 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged owner keys and a sender key move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -257,6 +257,12 @@ checks:
   has: "if (_isDisableGuardOperation(msg.sender, to, data, operation)) {"
   says: "but anyone may send the removal of the guard once its wait is over"
   for: [notes]
+- id: guard-owner
+  call: "0x74abe7805541c28f31953b3cda9711dc96278d29"
+  fn: "owner()(address)"
+  is: "0xa07591b02fbd07d03df21ed9a574f058bf45c344"
+  says: "the guard is owned by 0xa07591b0"
+  for: [notes]
 - id: guard-wait
   call: "0x74abe7805541c28f31953b3cda9711dc96278d29"
   fn: "timelockDelay()(uint256)"
@@ -331,7 +337,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four test owner keys with the guard's listed sender move 6,017,345 aEthUSDe at the block; an unlisted sender and the real owners' Safe are refused."
+  claims: "df7f040c6d5a2bf777d4d09341dad5bd906fcac05946a945c95c3718d956fe82"
 related: []
 ---
 
@@ -372,3 +384,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
+- 2026-12-30: read for #6709: a check for the guard's owner.

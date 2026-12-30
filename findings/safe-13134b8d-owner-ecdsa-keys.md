@@ -2,7 +2,7 @@
 id: safe-13134b8d-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-6 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -312,7 +312,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three test owner keys send all 27,661,115 USDY at the block; the real Safe refuses it, and the four allowances of the module are read at the block."
+  claims: "7ebb6b80f75969d16eb2690395924c3f0097cde999a59b15eb39b472d3592871"
 related: []
 ---
 
@@ -352,3 +358,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
+- 2026-12-30: read and confirmed for #6709.
