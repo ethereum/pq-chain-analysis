@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SieveDrand.verify (167) pairs with 0x0f (202) after map-to-G1 0x10 (240); the quicknet key is in immutables set only by the constructor, and no function writes state."
   claims: "182b0a7f68a80406a7484b1e726643575efe409c9cc38c9726b49362ca40e61f"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW fits 'nothing can be taken through the check': the game's arm() (its only DRAND.verify call, lines 276-284) ran at 26,322,845 and now reverts AlreadyArmed; no other reader is shown."
+  claims: "4dafe4ee624b81bb2bae2fb0c395ecc7e553cee835de0c00c4d1f19361113f50"
 related: []
 ---
 
