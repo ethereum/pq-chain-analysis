@@ -8,8 +8,8 @@ justification: Forged verifier signatures release what it holds; its owner can s
 category: quantum-exposure
 pattern: PQ-5
 study: null
-as_of: 2026-12-09
-block: 26590000
+as_of: 2026-12-29
+block: 26739200
 contract:
   address: '0x1f8e735f424b7a49a885571a2fa104e8c13c26c7'
   name: OriginalTokenBridge
@@ -23,7 +23,7 @@ contract:
   upgradeable: 'no'
   admin: '0xc22d21612462d01e4a855973609ee9ac6183b195'
 value:
-  usd: 11117357
+  usd: 7526390
   whose: users
   basis: held
 activity:
@@ -48,8 +48,8 @@ checks:
   fn: balanceOf(address)(uint256)
   args:
   - '0x1f8e735f424b7a49a885571a2fa104e8c13c26c7'
-  is: 11041664791563
-  says: the contract holds 11,041,665 USDC
+  is: 7507617171441
+  says: the contract holds 7,507,617 USDC
   for:
   - evidence-1
   - whose
@@ -58,8 +58,8 @@ checks:
   fn: balanceOf(address)(uint256)
   args:
   - '0x1f8e735f424b7a49a885571a2fa104e8c13c26c7'
-  is: 56852947464
-  says: the contract holds 56,853 USDT
+  is: 3779637852
+  says: the contract holds 3,780 USDT
   for:
   - evidence-1
 - id: held-wbtc
@@ -67,8 +67,8 @@ checks:
   fn: balanceOf(address)(uint256)
   args:
   - '0x1f8e735f424b7a49a885571a2fa104e8c13c26c7'
-  is: 9811340
-  says: the contract holds 0.10 WBTC
+  is: 310060
+  says: the contract holds 0.0031 WBTC
   for:
   - evidence-1
 - id: held-weth
@@ -76,8 +76,8 @@ checks:
   fn: balanceOf(address)(uint256)
   args:
   - '0x1f8e735f424b7a49a885571a2fa104e8c13c26c7'
-  is: 10948634047852049674
-  says: the contract holds 10.95 WETH
+  is: 10922728663383547784
+  says: the contract holds 10.92 WETH
   for:
   - evidence-1
 - id: tvl-weth
@@ -85,7 +85,7 @@ checks:
   fn: totalValueLockedSD(address)(uint256)
   args:
   - '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
-  is: 10948634047852049674
+  is: 10922728663383547784
   says: all of its WETH is recorded as locked by users
   for:
   - whose
@@ -95,7 +95,7 @@ checks:
   fn: totalValueLockedSD(address)(uint256)
   args:
   - '0xdac17f958d2ee523a2206206994597c13d831ec7'
-  is: 56852944534
+  is: 3779634922
   says: nearly all of its USDT is recorded as locked by users
   for:
   - whose
@@ -105,8 +105,8 @@ checks:
   fn: totalValueLockedSD(address)(uint256)
   args:
   - '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
-  is: 9811340
-  says: all of its WBTC is recorded as locked by users
+  is: 310055
+  says: nearly all of its WBTC is recorded as locked by users
   for:
   - whose
   - notes
@@ -307,10 +307,12 @@ checks:
   call: '0xc22d21612462d01e4a855973609ee9ac6183b195'
   fn: getOwners()(address[])
   is:
+  - '0xda1adb91e621fe475dfa2c3160f6aa9bfc2be3c0'
+  - '0x19069fa7a2a7546d93c2a1397dde6afc85344472'
   - '0xc3a9d37f723b06feb1df317b10e39dd2de699369'
   - '0xc2dd6d8f219e63ce5add224d86f38ae9093efa9d'
   - '0xf479e227ba8368d7894ae7b22f16af500218c09c'
-  says: of 3 owners
+  says: of 5 owners
   for:
   - what
   - notes
@@ -332,6 +334,20 @@ checks:
   code: '0xf479e227ba8368d7894ae7b22f16af500218c09c'
   is: empty
   says: the third Safe owner has no code, so it is one ECDSA key
+  for:
+  - what
+  - notes
+- id: owner-4-eoa
+  code: '0xda1adb91e621fe475dfa2c3160f6aa9bfc2be3c0'
+  is: empty
+  says: the fourth Safe owner has no code, so it is one ECDSA key
+  for:
+  - what
+  - notes
+- id: owner-5-eoa
+  code: '0x19069fa7a2a7546d93c2a1397dde6afc85344472'
+  is: empty
+  says: the fifth Safe owner has no code, so it is one ECDSA key
   for:
   - what
   - notes
@@ -374,9 +390,9 @@ checks:
 - id: recent-release
   logs: '0x1f8e735f424b7a49a885571a2fa104e8c13c26c7'
   topic: '0x5e3da8fba24af91505c66214c9e629ba712ce2c1b8c318f14f7024fdcba544a8'
-  from: 26560000
+  from: 26700000
+  to: 26709999
   min: 1
-  has: 2260fac5e5542a773aa44fbcfedf7c193bc2c599
   says: ReceiveToken events show the release path paid out shortly before the block
   for:
   - what
@@ -506,7 +522,7 @@ checks:
   fn: totalValueLockedSD(address)(uint256)
   args:
   - '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
-  is: 11041664586607
+  is: 7507616966136
   says: all but 0.20 of its USDC is recorded as locked by users
   for:
   - notes
@@ -555,6 +571,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Live release path settled: only chain 292 passes (line 126), app's 2 DVNs (2/3, 1/2) and admin-only executor read at block, no pause or stored payload; owner Safe 2-of-3 (no modules) is fewest keys"
   claims: "4bff863198da87f729c30de33b15aa05662bddbb95f8937b8921fb38b794ceb9"
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a forged 2-DVN message releases the bridge's 7.5M USDC (dvns, ecdsa-*, credit, amount-line); the 2-of-5 Safe of plain-key owners sets the app's verifiers (owner, owner-safe, set-config)"
+  claims: "f2836bf25385c4808896649eed2f9f1035e6b00a815262b362ea35a8e803aed6"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers
@@ -562,31 +584,31 @@ related:
 
 ## What happens
 
-This LayerZero v1 bridge holds users' locked USDC, USDT, WETH and WBTC and pays them out for transfers from chain 292; payouts are live. A quantum computer could forge the ECDSA keys of its 2 verifiers and executor, or 2 of its owner Safe's 3 keys to repoint them, and take the funds.
+This LayerZero v1 bridge holds users' locked USDC, USDT, WETH and WBTC and pays them out for transfers from chain 292; payouts are live. A quantum computer could forge the ECDSA keys of its 2 verifiers and executor, or 2 of its owner Safe's 5 keys to repoint them, and take the funds.
 
 ## Evidence
 
-- The [bridge](https://etherscan.io/address/0x1f8e735f424b7a49a885571a2fa104e8c13c26c7#readContract) holds 11,041,665 USDC, 56,853 USDT, 10.95 WETH and 0.10 WBTC.
+- The [bridge](https://etherscan.io/address/0x1f8e735f424b7a49a885571a2fa104e8c13c26c7#readContract) holds 7,507,617 USDC, 3,780 USDT, 10.92 WETH and 0.0031 WBTC.
 - [ReceiveUln301](https://etherscan.io/address/0x245b6e8ffe9ea5fc301e32d16f66bd4c2123eefc#readContract) `getUlnConfig` requires 2 DVNs for chain 292.
-- The [bridge's events](https://etherscan.io/address/0x1f8e735f424b7a49a885571a2fa104e8c13c26c7#events) show `ReceiveToken` payouts of WBTC up to block 26,565,177.
+- The [bridge's events](https://etherscan.io/address/0x1f8e735f424b7a49a885571a2fa104e8c13c26c7#events) show `ReceiveToken` payouts up to block 26,701,515.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A delivered unlock message pays from the balance. Guards: lzReceive takes only Endpoint v1 and the trusted remote (LzApp 33, 37); srcChainId must be 292 (line 126); the token must be supported (all are); no pause, rate limit, cap or stored payload. Paid and deducted amounts are separate message fields (line 128), so the locked total does not cap a forged release. Messages come through ReceiveUln301 (version 5, the app's); the app's config for chain 292 requires DVNs 0x589dedbd (2 of 3) and 0xa59ba433 (1 of 2), no optional DVNs. Only the app's executor commits the packet (ReceiveLibBaseE1 88): default executor 0x17327273, proxy to Executor 0x1ed8e51e, whose execute301 needs ADMIN_ROLE (line 152), held by 0xe93685f3, no code. No key is shared. The owner, a 2-of-3 Safe 0xc22d2161 whose owners have no code, can repoint verifiers and executor (setConfig, LzApp 71; setReceiveVersion); no upgrade. Fewest keys 2: two of the owner Safe's three keys could repoint the verifiers; through the verifiers themselves, 4 (3 DVN + 1 executor). The fix is a setting once DVN and executor operators ship post-quantum ones: several parties, MEDIUM; the owner route changes the attack, not the fix.
+A delivered unlock message pays from the balance. Guards: lzReceive takes only Endpoint v1 and the trusted remote (LzApp 33, 37); srcChainId must be 292 (line 126); the token must be supported (all are); no pause, rate limit, cap or stored payload. Paid and deducted amounts are separate message fields (line 128), so the locked total does not cap a forged release. Messages come through ReceiveUln301 (version 5, the app's); the app's config for chain 292 requires DVNs 0x589dedbd (2 of 3) and 0xa59ba433 (1 of 2), no optional DVNs. Only the app's executor commits the packet (ReceiveLibBaseE1 88): default executor 0x17327273, proxy to Executor 0x1ed8e51e, whose execute301 needs ADMIN_ROLE (line 152), held by 0xe93685f3, no code. No key is shared. The owner, a 2-of-5 Safe 0xc22d2161 whose owners have no code, can repoint verifiers and executor (setConfig, LzApp 71; setReceiveVersion); no upgrade. Fewest keys 2: two of the owner Safe's five keys could repoint the verifiers; through the verifiers themselves, 4 (3 DVN + 1 executor). The fix is a setting once DVN and executor operators ship post-quantum ones: several parties, MEDIUM; the owner route changes the attack, not the fix.
 
 ### Checks
 
 - 15,241 bytes; proxy slots empty, not a clone, no DELEGATECALL or upgrade selector
-- owner() at the block: Safe 0xc22d2161, threshold 2, 3 owners, each with no code
+- owner() at the block: Safe 0xc22d2161, threshold 2, 5 owners, each with no code
 - Verified on Sourcify/Blockscout/Routescan as OriginalTokenBridge
-- value: 0.00 ETH + 7 priced tokens = $11,117,357
+- value: 0.00 ETH + 7 priced tokens = $7,526,390
 - SetTrustedRemote(Address) logs from deployment (block 20,286,567) to the block: one, chain 292, still set: the only trusted chain.
-- Read at the block: library, uaConfigLookup, getUlnConfig, getAppUlnConfig, DVN quorum, signerSize, hasStoredPayload; getExecutor, its EIP-1967 slot, hasRole for 0xe93685f3 and its code, signers() of each DVN for it (false).
+- Read at the block: the LayerZero settings, the DVNs' quorums; getExecutor, its EIP-1967 slot, hasRole for 0xe93685f3 and its code, signers() of each DVN for it (false).
 - 0xa59ba433's signers, from UpdateSigner logs since its deployment and signers() at the block: 0x86f0...1d75 and 0x598c...64f7, neither a signer of 0x589dedbd.
-- Whose: totalValueLockedSD equals the WETH and WBTC balances and is within 0.20 USDC and 0.003 USDT of the others; the rest is fees.
-- ReceiveToken logs, block 26,500,000 to the block: 36 payouts, the last at 26,565,177.
+- Whose: totalValueLockedSD equals the WETH balance and is within 0.20 USDC and 0.003 USDT of the others; the rest is fees.
+- ReceiveToken logs: the last payout before the block is in block 26,701,515.
 
 ### History
 
@@ -595,3 +617,4 @@ A delivered unlock message pays from the balance. Guards: lzReceive takes only E
 - 2026-12-13: checked by a second reader for #2427: every trusted chain (292 only) and every guard read at the block, path live; 3 distinct keys release funds; whose set to users (fees are cents); WETH added to the holdings; MEDIUM kept (step 2: the owner Safe switches DVNs only after their operators ship post-quantum ones).
 - 2026-12-14: executor added for #2427: only its admin key 0xe93685f3 delivers a packet; fewest keys 4 (3 DVN + 1 executor); MEDIUM kept (step 2 unchanged).
 - 2026-12-14: owner route added for #2427: fewest keys 2 (owner Safe) against 4 (verifiers); MEDIUM kept (step 2 unchanged).
+- 2026-12-29: #6541: re-read; the owner Safe has 5 owners, not 3.
