@@ -61,14 +61,14 @@ checks:
   storage: '0x9546397ffb87f27e58d7e2dfdaff9bf2cd81cbe9'
   slot: '0x000000000000000000000000cb26c13556eafa2ed47e61accecb7b1b37bdac2d'
   is: '0x0000000000000000000000000000000000000000000000000000000000000003'
-  says: 0xa168e54d… is a stored key
+  says: 0xcb26c135… is a stored key
   for:
   - what
 - id: o2
   storage: '0x9546397ffb87f27e58d7e2dfdaff9bf2cd81cbe9'
   slot: '0x000000000000000000000000acd9f8ff4635e062ac66a3c5f8f87b5decb379d5'
   is: '0x0000000000000000000000000000000000000000000000000000000000000003'
-  says: 0xecca2883… is a stored key
+  says: 0xacd9f8ff… is a stored key
   for:
   - what
 - id: bal
