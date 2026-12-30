@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW fits: paused (run refused), the token's mint role is gone; two distinct holders: a 3-of-5 Safe for the pause and role admin 0x69ddea33 (give-back run ok); CCIP's pool covers the chains."
+  claims: "18379e121d832466a7997314bc049390d81db1d3f0059c1d2b02fdfde6b5fd13"
 related:
 - burnwithfromminttokenpool-f00b3b06-ccip-commit-signers
 - dvn-589dedbd-ecdsa-signer-quorum

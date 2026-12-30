@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW fits: limit zero (run refused), only the token's 3-of-5 Safe owner can raise it (raise run ok, stranger refused), and the bridge in use serves its one chain, Blast, with a 1,000 ezETH limit."
+  claims: "0151cd949ee6db75e3a69a51935c88968dd74844177d74d1c58c09b25d41cece"
 related: []
 checks:
 - id: ism

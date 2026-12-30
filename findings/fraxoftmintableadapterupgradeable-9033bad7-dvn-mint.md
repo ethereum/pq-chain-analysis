@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: As open, MEDIUM fits: five peers read empty, 12 set and 13 removed in logged blocks, the token still lets it mint, and the 3-of-5 Safe owner can set a peer (run ok, stranger refused)."
+  claims: "302a873b0f8e3e1a191360401641d0c9c4f29c2825244a183e1e277c56815d55"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum

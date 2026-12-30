@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open: paused and without the mint right, but BOB has no pool in its place (`no-bob`), so condition 3 fails. Both guards must open: the pause contract and the token admin Safe (3 of 5)."
+  claims: "c44099e5e83004e1d8223cfb684d3f48bac3f959e8e9297a760440e5b54de56c"
 related:
 - burnminttokenpool-1689c22e-ccip-commit-signers
 - ccippeer-55a67cf0-rotate-signer-before-migrating

@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open: CCIP's registry names another pool (`registry`, `asks-registry`), but six chains left behind have none, so condition 3 fails. Setter: the registry admin, Chainlink's timelock."
+  claims: "d3373a0be4711f4840512a87a72a9d1d8078730d335c733a3968c33ab04722f1"
 related:
 - contract-df4cd862-ccip-commit-signers
 checks:

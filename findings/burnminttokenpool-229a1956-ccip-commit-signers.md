@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open: both guards (no mint right, limit of 2 units) are shut, but the pool is the only one CCIP names, so condition 3 fails. Setters: two plain keys, each run, strangers refused."
+  claims: "ab4927300f38d362097aa12b1368502bccd1fc8b57ad78d0f2b19cabbc66e72b"
 related:
 - offramp-26d3681d-commit-signer-quorum
 checks:

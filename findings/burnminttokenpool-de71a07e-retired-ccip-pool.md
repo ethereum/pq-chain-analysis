@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open: the registry names another pool and the token refuses this one, but six chains it served have no pool in its place (condition 3). Setter: the registry admin Safe, 3 of 5."
+  claims: "40c6a48c0ef322e9dd4c10375ab2eadef8f03a2300c2eb58d8377d2d739f9f01"
 related:
 - burnminttokenpool-1689c22e-ccip-commit-signers
 checks:

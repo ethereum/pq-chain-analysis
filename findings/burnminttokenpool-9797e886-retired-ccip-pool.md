@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open: the token took this pool's mint right away (guard), but the newer pool can't mint either, so WMTX can't return and condition 3 fails. One plain key can give it back."
+  claims: "073408bf2ee9b476d3d6b0da98656f0eefd1510734e43d5c7d4d24b00a2f8107"
 related:
 - commitstore-9b2eed6a-ocr-don-ecdsa-signers
 checks:

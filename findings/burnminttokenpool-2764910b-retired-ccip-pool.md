@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW fits: an old off-ramp still mints, but the router owner's one `close` call ends it (run; a stranger is refused) and the pool in use serves Base. Setter is Chainlink's timelock, read by roles."
+  claims: "ffbe7cd721c67bd1c3900c9a05eb72be0e3c50d6af3dcbc5be89adf379a9553c"
 related:
 - commitstore-8dc27d62-ocr-don-ecdsa-signers
 checks:

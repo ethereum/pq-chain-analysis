@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds on all three: the registry shuts it (`would-pay` shows it would mint), only its admin can rename (run; stranger refused), and the 2 chains it lists are served by the pool in use."
+  claims: "537f6f2b66073e67b76d8a78fdc493d25bc6098ace9e1229bf37efd11be36d5b"
 related:
 - hybridwithexternalmintertokenpool-36a72ed0-ccip-commit-signers
 checks:

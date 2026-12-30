@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All three LOW conditions are checked: registry names another pool (refused run); only the registry admin, a timelock, can rename it (stranger refused); this pool's 1 chain is the one in use."
+  claims: "717f3a517751877373afb277ee9e8cbc0bee488a8692b7e4194ea09adaba14ed"
 related:
 - contract-fd34e186-ccip-commit-signers
 checks:

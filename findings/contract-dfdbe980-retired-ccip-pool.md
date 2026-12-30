@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW fits: registry names another pool (checked), no chain is set on this one (no-chain), and the token's administrator, a plain key (code empty), alone can rename it (run ok, stranger refused)."
+  claims: "2abe63013857e427d080062e60c75aae32e5a632129f7d9d32357b7671e6d794"
 related:
 - fusdlplockreleasetokenpool-b5a00cda-ccip-commit-signers
 checks:
