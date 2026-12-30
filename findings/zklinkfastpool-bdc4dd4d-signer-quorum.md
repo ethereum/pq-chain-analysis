@@ -2,7 +2,7 @@
 id: zklinkfastpool-bdc4dd4d-signer-quorum
 format: 2
 title: "zkLink's fast pool pays out on two signer keys an attacker could forge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take everything; the signers can't be changed, so they must move the money to a new wallet."
 category: quantum-exposure
