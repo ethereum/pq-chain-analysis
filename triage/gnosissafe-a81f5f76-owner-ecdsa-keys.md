@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -252,50 +252,6 @@ checks:
   is: [83414833437955, 38491220504549, 32411387917713, 8600, 8500, 1863717383244912944]
   says: "Spark counts $0.8M of this Safe's deposits and $0.4M of its debt"
   for: [what, justification, notes]
-- id: paid-by-owner-1
-  tx: "0x2f7425a991510e8436568aab1dad6ef6108dacd2faca88436ac1a0f76b4f2b02"
-  to: "0xa81f5f76f5979093bf4a9bd97609508c38cceade"
-  ok: true
-  says: "owner 0xb3e676ba paid 125 ETH into the Safe with this transaction"
-  for: [whose, notes]
-- id: paid-by-owner-2
-  tx: "0x64a3aa6c2d48dcb5bf45db9cc5a10b68d064c91175185bfa387cd61500ead3f5"
-  to: "0xa81f5f76f5979093bf4a9bd97609508c38cceade"
-  ok: true
-  says: "owner 0xb3e676ba paid 62.00 ETH into the Safe with this transaction"
-  for: [whose, notes]
-- id: paid-by-owner-3
-  tx: "0x60142de8a09697f674019f82b3b37c0ad3debfae3d7d9d0dc02018fc2ff30e9c"
-  to: "0xa81f5f76f5979093bf4a9bd97609508c38cceade"
-  ok: true
-  says: "owner 0xb3e676ba paid 57.50 ETH into the Safe with this transaction"
-  for: [whose, notes]
-- id: paid-by-owner-4
-  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000b3e676ba87d9c9deb739695ec4a6ac1b66409b9e", "0x000000000000000000000000a81f5f76f5979093bf4a9bd97609508c38cceade"]
-  from: 26554457
-  to: 26554457
-  min: 1
-  has: "00000000000000000000000000000000000000000000114509c6a678eb385b22"
-  says: "owner 0xb3e676ba paid 81,554 DAI into the Safe"
-  for: [whose, notes]
-- id: paid-by-owner-5
-  tx: "0x1daaf2b86d2787efa839d3956d70726ab582df516015f48b25ecf79f7618a18f"
-  to: "0xa81f5f76f5979093bf4a9bd97609508c38cceade"
-  ok: true
-  says: "owner 0xb3e676ba paid 38.50 ETH into the Safe with this transaction"
-  for: [whose, notes]
-- id: paid-by-owner-6
-  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000b3e676ba87d9c9deb739695ec4a6ac1b66409b9e", "0x000000000000000000000000a81f5f76f5979093bf4a9bd97609508c38cceade"]
-  from: 26554565
-  to: 26554565
-  min: 1
-  has: "00000000000000000000000000000000000000000000000000000000066b2565"
-  says: "owner 0xb3e676ba paid 1.08 WBTC into the Safe"
-  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -338,9 +294,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Aave counts $0.3M of deposits against $0.1M of debt, so $0.2M there is the Safe's own.
 - Spark counts $0.8M of deposits against $0.4M of debt, so $0.4M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0xb3e676ba paid in 283 ETH, 81,554 DAI and 1.08 WBTC (checks paid-by-owner). At the block's prices that is worth about $566k, about 94% of the $601k the Safe holds, net of its debt. So the balance is read as the owners' own.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: `whose` left open again: other accounts paid in too, or the payments cited no longer cover the balance after what left (#6709).

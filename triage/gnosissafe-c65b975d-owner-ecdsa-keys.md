@@ -245,15 +245,61 @@ checks:
   is: [103602820686727, 64698224101237, 19220060655011, 8500, 8100, 1361125422019647643]
   says: "Aave counts $1.0M of this Safe's deposits and $0.6M of its debt"
   for: [what, justification, notes]
-- id: paid-by-owner
+- id: paid-by-owner-1
   logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
   topics: ["0x000000000000000000000000247cbaf6b8f07e1af097de133248024f64bbb342", "0x000000000000000000000000c65b975d471d33a83a746bb69fd72a84b57adb93"]
-  from: 24233633
-  to: 24233633
+  from: 24412276
+  to: 24412276
   min: 1
-  has: "0000000000000000000000000000000000000000000000000000000037a4e31f"
-  says: "owner 0x247cbaf6 paid 9.34 WBTC into the Safe"
+  has: "000000000000000000000000000000000000000000000000000000000c9ab28a"
+  says: "owner 0x247cbaf6 paid 2.11 WBTC into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-2
+  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000247cbaf6b8f07e1af097de133248024f64bbb342", "0x000000000000000000000000c65b975d471d33a83a746bb69fd72a84b57adb93"]
+  from: 24900379
+  to: 24900379
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000000b8206f3"
+  says: "owner 0x247cbaf6 paid 1.93 WBTC into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-3
+  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000247cbaf6b8f07e1af097de133248024f64bbb342", "0x000000000000000000000000c65b975d471d33a83a746bb69fd72a84b57adb93"]
+  from: 24399022
+  to: 24399022
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000000000008959120"
+  says: "owner 0x247cbaf6 paid 1.44 WBTC into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-4
+  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000247cbaf6b8f07e1af097de133248024f64bbb342", "0x000000000000000000000000c65b975d471d33a83a746bb69fd72a84b57adb93"]
+  from: 24412600
+  to: 24412600
+  min: 1
+  has: "00000000000000000000000000000000000000000000000000000000085e416c"
+  says: "owner 0x247cbaf6 paid 1.40 WBTC into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-5
+  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000247cbaf6b8f07e1af097de133248024f64bbb342", "0x000000000000000000000000c65b975d471d33a83a746bb69fd72a84b57adb93"]
+  from: 24400989
+  to: 24400989
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000000000005fbc29b"
+  says: "owner 0x247cbaf6 paid 1.00 WBTC into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-6
+  tx: "0x0ea1c957aec90c8b941979e25381d22132b4491a739078b9847ef7ca6b3596de"
+  to: "0xc65b975d471d33a83a746bb69fd72a84b57adb93"
+  ok: true
+  says: "owner 0x247cbaf6 paid 2.50 ETH into the Safe with this transaction"
   for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
@@ -296,9 +342,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,036,028 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $1.0M of deposits against $0.6M of debt, so $0.4M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0x247cbaf6 paid in 9.34 WBTC (check paid-by-owner). At the block's prices that is worth about $448k, more than the $389k the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: owner 0x247cbaf6 paid in 7.89 WBTC and 2.50 ETH (checks paid-by-owner). At the block's prices that is worth about $383k, about as much as the $389k the Safe holds, net of its debt. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).
