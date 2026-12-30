@@ -2,7 +2,7 @@
 id: wormholerelayer-27428dd2-rotate-signer-before-migrating
 format: 2
 title: "Transfers through Wormhole's relayer are stuck if seven guardians take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If seven guardians take real code, transfers on their way lock, unless each receiving contract's owner switches."
 category: migration-notice
@@ -228,7 +228,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verify, core-immutable, ecdsa, quorum, gov-emitter and current-only settle the 13 of 19 check and closed governance; the l3 checks settle one receiver and its 3 of 5 owner."
+  claims: "1f086259ef6e31f3646b8e96e29afe1e11e5d521f5ee0df1bb0409e1a03920d5"
 related:
 - wormholerelayer-27428dd2-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating

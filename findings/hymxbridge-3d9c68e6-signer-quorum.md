@@ -2,7 +2,7 @@
 id: hymxbridge-3d9c68e6-signer-quorum
 format: 2
 title: "Two forged signer keys empty a bridge that holds its users' deposits"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Two forged keys take the users' deposits; nobody can change the check, and users can't withdraw without those keys."
 category: quantum-exposure
@@ -199,7 +199,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submit-open, owners and threshold settle the open 2 of 3 check; taken moves all 7,249 USDC with two test keys; self-only and the no-upgrade checks show the set cannot change."
+  claims: "67d9c6b5fe1d43a396ad4428f026459226398e78a56a62d22342ffa967a31bdc"
 related:
 - hymxbridge-3d9c68e6-rotate-signer-before-migrating
 - everpay-38741a69-signer-quorum

@@ -2,7 +2,7 @@
 id: everpay-38741a69-signer-quorum
 format: 2
 title: "Two forged signer keys empty EverPay, which holds its users' deposits"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Two forged keys take the users' deposits; nobody can change the check, and users can't withdraw without those keys."
 category: quantum-exposure
@@ -199,7 +199,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submit-open, owners and threshold settle the open 2 of 3 check; taken moves all 130,847 USDC with two test keys; self-only and the no-upgrade checks show the set cannot change."
+  claims: "d3e5137b54d051f95cc820eeff28cb9eeaa960c352d20a4db937f01cf6b44ad4"
 related:
 - everpay-38741a69-rotate-signer-before-migrating
 - aox-b3f2f559-signer-quorum

@@ -2,7 +2,7 @@
 id: contract-5978c615-signer-key
 format: 2
 title: "One forged signer key drains this vault of its users' deposits"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "One forged key takes users' deposits, 20 ETH in one day; nothing can change the key or the check."
 category: quantum-exposure
@@ -197,7 +197,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signer-slot, signer-compare and no-write settle the fixed key; taken sends 20 ETH with a test key, other-key is refused, and owner-withdraw shows the owner has no other exit."
+  claims: "9a3915a0ad3b9c131160a44a934109bf4661dc1973212078494f68be6d227779"
 related: [contract-5978c615-fixed-signer, contract-5978c615-sender-gas-limits]
 ---
 
