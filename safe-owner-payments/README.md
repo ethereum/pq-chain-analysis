@@ -5,7 +5,7 @@ For the Safes of #6610: whose money is it, by the census's test on #6632 (limbs 
 **Files**
 
 - `limb1.txt`: Safe, then the payments by its owners that the card cites (owner, token, block). Together they are worth at least 90% of what the Safe holds net of its debt.
-- `limb2.txt`: the same with a payer that isn't an owner but sent ETH to an owner who then ran the Safe. The second column names payer, owner and the two transactions.
+- `limb2.txt`: the same with a payer that isn't an owner but sent ETH to an owner who ran the Safe after that (the script checks the order of the blocks). The second column names payer, owner and the two transactions.
 - `whose.py`: writes the checks into a card. It reads every payment again from a node and refuses a payer that isn't an owner at the block, or payments below 90%.
 
 Addresses are shortened: the first 7 hex digits of a Safe, the first 6 of a payer, the first 4 of a token.

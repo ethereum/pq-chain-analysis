@@ -30,9 +30,10 @@ def do(f):
     if l2:
         pr6,own6=l2[0].split('>');tx=rpc('eth_getTransactionByHash',[l2[1]])['result'];rx=rpc('eth_getTransactionByHash',[l2[2]])['result']
         assert tx['from'][2:8]==pr6 and tx['to'] in ow and tx['to'][2:8]==own6 and int(tx['value'],16)>0,'fund';assert rx['from']==tx['to'] and rx['to']==a and rx['input'].startswith('0x6a761202'),'run'
+        assert int(rx['blockNumber'],16)>int(tx['blockNumber'],16),'the owner ran the Safe before it was funded'
         assert rpc('eth_getCode',[tx['from'],B])['result'] in('0x',) or rpc('eth_getCode',[tx['from'],B])['result'].startswith('0xef0100')
         fund=(tx['from'],tx['to'],num(int(tx['value'],16),18))
-        ck+=q('payer-funded-owner',[f'tx: "{l2[1]}"',f'to: "{tx["to"]}"','ok: true'],f'{fund[0][:10]} sent {fund[2]} ETH to owner {fund[1][:10]} with this transaction','whose, notes')+q('owner-ran-safe',[f'tx: "{l2[2]}"',f'to: "{a}"','ok: true'],f'owner {fund[1][:10]} ran a transaction of the Safe itself','whose, notes')
+        ck+=q('payer-funded-owner',[f'tx: "{l2[1]}"',f'to: "{tx["to"]}"','ok: true'],f'{fund[0][:10]} sent {fund[2]} ETH to owner {fund[1][:10]} with this transaction','whose, notes')+q('owner-ran-safe',[f'tx: "{l2[2]}"',f'to: "{a}"','ok: true'],f'owner {fund[1][:10]} ran a transaction of the Safe after that','whose, notes')
     for i,(o6,k,b) in enumerate(pp):
         o=[y for y in ow+([fund[0]] if fund else []) if y[2:].startswith(o6)];o=o[:1] if len(set(o))==1 else o
         if len(o)!=1: return print(a,'NOT AN OWNER NOW',o6)
@@ -58,7 +59,9 @@ def do(f):
     open(f,'w').write(s);print(a,'ok',round(r,2),note[14:170],flush=True)
 if __name__=='__main__':
     W=os.environ['SW']
+    M=set(subprocess.run(['git','-C',W,'ls-tree','-r','--name-only','origin/main','triage/'],capture_output=True,text=True).stdout.split()) if not os.environ.get('OLD') else set()
     for f in sorted(glob.glob(W+'/triage/*-owner-ecdsa-keys.md')):
+        if f[len(W)+1:] in M: continue
         m=re.search(r'-([0-9a-f]{8})-owner',f)
         if m and any(m[1].startswith(k) for k in P):
             try: do(f)
