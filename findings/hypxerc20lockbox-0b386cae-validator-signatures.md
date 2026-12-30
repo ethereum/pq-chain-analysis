@@ -2,7 +2,7 @@
 id: hypxerc20lockbox-0b386cae-validator-signatures
 format: 2
 title: A retired ezETH bridge is shut, though forged signatures would satisfy it
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'Shut: ezETH''s bridge token gives it a minting limit of zero. Only that token''s owner can raise it.'
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW fits: limit zero (run refused), only the token's 3-of-5 Safe owner can raise it (raise run ok, stranger refused), and the bridge in use serves all 8 chains with a 1,000 ezETH limit."
+  claims: "2c747e8082a833c79d943e6badc66f482f552638e4aaa3ea58fba004343f78c9"
 related: []
 checks:
 - id: ism
