@@ -248,7 +248,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, no module and no guard, the forged-owner run and the swap runs, all re-read; whose: operator, read under the census's ruling of 17:10 on #6709: the owner's payments came from accounts that also gave the owner ETH before it ran the Safe (limb 2), private accounts and not an exchange's, and nothing on the card or on chain contradicts it; MEDIUM: the owners can swap in post-quantum contract owners"
+  claims: "d9a9ce23dc8e9ba71e549ae6c5d7a8c288052bbb401266c614505cdc1d5de87e"
 related: []
 ---
 
