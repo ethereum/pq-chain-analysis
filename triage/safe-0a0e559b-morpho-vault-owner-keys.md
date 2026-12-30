@@ -482,49 +482,49 @@ checks:
   says: "the guardian of 0xbeefb9f6 is a Safe, run by these three, Safes too"
   for: [notes]
 - id: set-curator
-  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
+  source: "0xbeef047a543e45807105e51a8bbefcc5950fcfba"
   file: src/MetaMorpho.sol
   lines: [188, 188]
   has: "function setCurator(address newCurator) external onlyOwner {"
   says: "the owner alone names the curator, at once"
   for: [what, evidence-2, notes]
 - id: set-allocator
-  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
+  source: "0xbeef047a543e45807105e51a8bbefcc5950fcfba"
   file: src/MetaMorpho.sol
   lines: [197, 197]
   has: "function setIsAllocator(address newAllocator, bool newIsAllocator) external onlyOwner {"
   says: "the owner alone names who moves the money between markets, at once"
   for: [what, evidence-2, notes]
 - id: submit-cap
-  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
+  source: "0xbeef047a543e45807105e51a8bbefcc5950fcfba"
   file: src/MetaMorpho.sol
   lines: [275, 275]
   has: "uint256 newSupplyCap) external onlyCuratorRole {"
   says: "the curator orders a cap for any market of the same token"
   for: [what, notes]
 - id: accept-cap
-  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
+  source: "0xbeef047a543e45807105e51a8bbefcc5950fcfba"
   file: src/MetaMorpho.sol
   lines: [472, 474]
   has: "afterTimelock("
   says: "the cap counts once the wait is over"
   for: [what, notes]
 - id: cancel-rule
-  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
+  source: "0xbeef047a543e45807105e51a8bbefcc5950fcfba"
   file: src/MetaMorpho.sol
   lines: [436, 436]
   has: "external onlyCuratorOrGuardianRole {"
   says: "the guardian, the curator and the owner can cancel a waiting cap"
   for: [notes]
 - id: move
-  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
+  source: "0xbeef047a543e45807105e51a8bbefcc5950fcfba"
   file: src/MetaMorpho.sol
   lines: [368, 368]
   has: "external onlyAllocatorRole {"
   says: "who the owner named allocator moves the deposits between markets"
   for: [what, notes]
 - id: deposits
-  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
+  source: "0xbeef047a543e45807105e51a8bbefcc5950fcfba"
   file: src/MetaMorpho.sol
   lines: [531, 531]
   has: "function deposit(uint256 assets, address receiver) public override returns (uint256 shares) {"
@@ -605,7 +605,7 @@ This Safe owns six Morpho vaults such as 'Steakhouse USDT', with $156.9 million 
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0x0a0e559bc3b0950a7e448f0d4894db195b9cf8dd#readProxyContract) needs five of its nine owners, all ECDSA keys.
-- [The vault's code](https://etherscan.io/address/0xdd0f28e19c1780eb6396170735d45153d261490d#code) lets the owner alone name its curator and who moves the money, at once.
+- [The vault's code](https://etherscan.io/address/0xbeef047a543e45807105e51a8bbefcc5950fcfba#code) lets the owner alone name its curator and who moves the money, at once.
 - In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/883faad4f915c08b971582ab29ea7be8fd615b24/morpho-vault-owners/run-v1-0a0e559b.txt), five test keys take $81.7 million from the six vaults after seven days.
 
 ## Reviewer notes

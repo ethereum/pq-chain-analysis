@@ -215,51 +215,51 @@ checks:
   says: "the vault has no guardian"
   for: [notes]
 - id: set-curator
-  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
-  file: src/MetaMorpho.sol
-  lines: [188, 188]
+  source: "0x974c8fbf4fd795f66b85b73ebc988a51f1a040a9"
+  file: src/MetaMorphoV1_1.sol
+  lines: [216, 216]
   has: "function setCurator(address newCurator) external onlyOwner {"
   says: "the owner alone names the curator, at once"
   for: [what, evidence-2, notes]
 - id: set-allocator
-  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
-  file: src/MetaMorpho.sol
-  lines: [197, 197]
+  source: "0x974c8fbf4fd795f66b85b73ebc988a51f1a040a9"
+  file: src/MetaMorphoV1_1.sol
+  lines: [225, 225]
   has: "function setIsAllocator(address newAllocator, bool newIsAllocator) external onlyOwner {"
   says: "the owner alone names who moves the money between markets, at once"
   for: [what, evidence-2, notes]
 - id: submit-cap
-  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
-  file: src/MetaMorpho.sol
-  lines: [275, 275]
+  source: "0x974c8fbf4fd795f66b85b73ebc988a51f1a040a9"
+  file: src/MetaMorphoV1_1.sol
+  lines: [303, 303]
   has: "uint256 newSupplyCap) external onlyCuratorRole {"
   says: "the curator orders a cap for any market of the same token"
   for: [what, notes]
 - id: accept-cap
-  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
-  file: src/MetaMorpho.sol
-  lines: [472, 474]
+  source: "0x974c8fbf4fd795f66b85b73ebc988a51f1a040a9"
+  file: src/MetaMorphoV1_1.sol
+  lines: [497, 499]
   has: "afterTimelock("
   says: "the cap counts once the wait is over"
   for: [what, notes]
 - id: cancel-rule
-  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
-  file: src/MetaMorpho.sol
-  lines: [436, 436]
+  source: "0x974c8fbf4fd795f66b85b73ebc988a51f1a040a9"
+  file: src/MetaMorphoV1_1.sol
+  lines: [461, 461]
   has: "external onlyCuratorOrGuardianRole {"
   says: "the guardian, the curator and the owner can cancel a waiting cap"
   for: [notes]
 - id: move
-  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
-  file: src/MetaMorpho.sol
-  lines: [368, 368]
+  source: "0x974c8fbf4fd795f66b85b73ebc988a51f1a040a9"
+  file: src/MetaMorphoV1_1.sol
+  lines: [396, 396]
   has: "external onlyAllocatorRole {"
   says: "who the owner named allocator moves the deposits between markets"
   for: [what, notes]
 - id: deposits
-  source: "0xdd0f28e19c1780eb6396170735d45153d261490d"
-  file: src/MetaMorpho.sol
-  lines: [531, 531]
+  source: "0x974c8fbf4fd795f66b85b73ebc988a51f1a040a9"
+  file: src/MetaMorphoV1_1.sol
+  lines: [564, 564]
   has: "function deposit(uint256 assets, address receiver) public override returns (uint256 shares) {"
   says: "anyone may deposit and gets shares for it, so the money is the depositors'"
   for: [whose, what]
@@ -327,12 +327,12 @@ related: []
 
 ## What happens
 
-This Safe owns two Morpho vaults such as 'Hakutora USDC', with $14.1 million of deposits. It obeys two of its three ECDSA keys. A quantum attacker who derives them names itself curator and waits three days and lends their money to a market of its own.
+This Safe owns two Morpho vaults such as 'Hakutora USDC', with $14.1 million of deposits. It obeys two of its three ECDSA keys. A quantum attacker who derives them names itself curator, waits three days and lends their money to a market of its own.
 
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0x345023d92f3051bb2b68df79dff760eccfee80ed#readProxyContract) needs two of its three owners, all ECDSA keys.
-- [The vault's code](https://etherscan.io/address/0xdd0f28e19c1780eb6396170735d45153d261490d#code) lets the owner alone name its curator and who moves the money, at once.
+- [The vault's code](https://etherscan.io/address/0x974c8fbf4fd795f66b85b73ebc988a51f1a040a9#code) lets the owner alone name its curator and who moves the money, at once.
 - In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/883faad4f915c08b971582ab29ea7be8fd615b24/morpho-vault-owners/run-v1-345023d9.txt), two test keys take $14.1 million from the two vaults after three days.
 
 ## Reviewer notes

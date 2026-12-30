@@ -230,23 +230,23 @@ checks:
   says: "the seconds a higher cap for a market waits there"
   for: [what, notes]
 - id: set-owner
-  source: "0x6dc58a0fdfc8d694e571dc59b9a52eeea780e6bf"
-  file: lib/vault-v2/src/VaultV2.sol
-  lines: [306, 307]
+  source: "0xe05fadf242331808f504661bea65972594869826"
+  file: ../lib/vault-v2/src/VaultV2.sol
+  lines: [314, 315]
   has: "require(msg.sender == owner, ErrorsLib.Unauthorized());"
   says: "the owner alone changes the vault's owner, at once"
   for: [what, evidence-2, notes]
 - id: set-curator
-  source: "0x6dc58a0fdfc8d694e571dc59b9a52eeea780e6bf"
-  file: lib/vault-v2/src/VaultV2.sol
-  lines: [312, 314]
+  source: "0xe05fadf242331808f504661bea65972594869826"
+  file: ../lib/vault-v2/src/VaultV2.sol
+  lines: [320, 322]
   has: "curator = newCurator;"
   says: "the owner names the curator, at once"
   for: [what, evidence-2, notes]
 - id: sentinel-rule
-  source: "0x6dc58a0fdfc8d694e571dc59b9a52eeea780e6bf"
-  file: lib/vault-v2/src/VaultV2.sol
-  lines: [360, 361]
+  source: "0xe05fadf242331808f504661bea65972594869826"
+  file: ../lib/vault-v2/src/VaultV2.sol
+  lines: [370, 371]
   has: "require(msg.sender == curator || isSentinel[msg.sender], ErrorsLib.Unauthorized());"
   says: "the curator and the sentinels alone can cancel an ordered change"
   for: [notes]
@@ -279,23 +279,23 @@ checks:
   says: "the owner removes that sentinel at once"
   for: [notes]
 - id: deposits
-  source: "0x6dc58a0fdfc8d694e571dc59b9a52eeea780e6bf"
-  file: lib/vault-v2/src/VaultV2.sol
-  line: 748
+  source: "0xe05fadf242331808f504661bea65972594869826"
+  file: ../lib/vault-v2/src/VaultV2.sol
+  line: 760
   has: "function deposit(uint256 assets, address onBehalf) external returns (uint256) {"
   says: "anyone may deposit and gets shares for it, so the money is the depositors'"
   for: [whose, what]
 - id: submit
-  source: "0x6dc58a0fdfc8d694e571dc59b9a52eeea780e6bf"
-  file: lib/vault-v2/src/VaultV2.sol
-  lines: [340, 347]
+  source: "0xe05fadf242331808f504661bea65972594869826"
+  file: ../lib/vault-v2/src/VaultV2.sol
+  lines: [348, 357]
   has: "executableAt[data] = block.timestamp + _timelock;"
   says: "the curator orders changes, which run after the vault's wait"
   for: [what, notes]
 - id: caps
-  source: "0x6dc58a0fdfc8d694e571dc59b9a52eeea780e6bf"
-  file: lib/vault-v2/src/VaultV2.sol
-  lines: [515, 520]
+  source: "0xe05fadf242331808f504661bea65972594869826"
+  file: ../lib/vault-v2/src/VaultV2.sol
+  lines: [526, 531]
   has: "caps[id].absoluteCap = newAbsoluteCap.toUint128();"
   says: "after the wait the curator raises how much a market may get"
   for: [what, notes]
@@ -370,7 +370,7 @@ This Safe owns two Morpho vaults such as '3Jane Ecosystem Vault', with $15.9 mil
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0xb3cf59a5f12ca319861376c5e63eef4790a42b44#readProxyContract) needs three of its six owners, all ECDSA keys.
-- [The vault's code](https://etherscan.io/address/0x6dc58a0fdfc8d694e571dc59b9a52eeea780e6bf#code) lets the owner change the owner and the curator at once.
+- [The vault's code](https://etherscan.io/address/0xe05fadf242331808f504661bea65972594869826#code) lets the owner change the owner and the curator at once.
 - In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/f757b5a31b374d3cc5ed3574936f82860b8c449b/morpho-vault-owners/run-b3cf59a5.txt), three test keys take $6.2 million from the two vaults after three days.
 
 ## Reviewer notes
