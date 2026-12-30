@@ -163,6 +163,18 @@ checks:
   is: "0x669ca0e57a9e005a59f98958dc099c73a7ee9c290f6af6b75945f80512850fd7"
   says: "so does the code of the contract the source lines are read at: the same code but for that"
   for: [action, evidence-1, justification, what]
+- id: made-by
+  tx: "0x637fb112d29ee919b7c0a16f9cc92d50d6595ef26c0656ca7ed108633d614ed3"
+  to: "0x4e59b44847b379578588920ca78fbf26c0b4956c"
+  ok: true
+  says: "0xfcd325a6 deployed this paymaster"
+  for: [whose, notes]
+- id: paid-in
+  tx: "0x62471f69883544ecf0d1dae12afe3259dfedd8a3959c310bcc4ae414eb80ac37"
+  to: "0x1dde45ec78e804981030088af6f7f2f3f775eed5"
+  ok: true
+  says: "0xfcd325a6, who deployed it, also paid in its first deposit"
+  for: [whose, notes]
 ---
 
 ## What happens
@@ -187,9 +199,11 @@ Only the EntryPoint can call the validation (`gate`). It takes a signature from 
 - Left out here: check real and what rests on it (evidence-1, notes), because it gives FAIL: 0x000000000000000000000000000000000000000000000000000000000000004000006a21.
 - Left out here: check deposit and what rests on it (evidence-3, notes), because it gives FAIL: 36368553894952749.
 - Left out with those parts: check signer-code.
+- Whose money: 0xfcd325a6, the account that deployed the paymaster, paid in its first deposit.
 
 ### History
 
 - 2026-12-24: first written by tools/copies.py from paypangeapaymaster-3f20c692-fixed-signer.
 - 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
 - 2026-12-27: a card of its own (#5760): paypangeapaymaster-3f20c692-fixed-signer is verified at its own address and this one isn't, so it can't repeat that card's facts. Still to be confirmed by a reader.
+- 2026-12-30: `whose: operator` shown from who paid in: the account that deployed the paymaster.

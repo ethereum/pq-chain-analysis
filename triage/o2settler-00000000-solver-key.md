@@ -176,6 +176,48 @@ checks:
   is: ["0xbe83ce55ee335b0942237b58abcb69ca80f9bd98", "0xf60fe19ed7a9293ab1581884722f35373db8e8bd", "0x796c3f536c6bf5cb7661c9a0570da0e1ecd303dd", "0xfdfc45d3ff28670c140be2e1c42eb00a7eac0667", "0x958470a2ade72b7a01a2e160f3286767b9623ad7"]
   says: "the Safe's owners"
   for: [notes, action]
+- id: stock-admin
+  logs: "0x00000000046534fc66d46673efd54583bf8f38cd"
+  topic: "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d"
+  topics: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x000000000000000000000000e7dcfe1b21d4b9899a80dc67847e03830a88585e"]
+  from: 25480941
+  to: 25480941
+  count: 1
+  says: "0xe7dcfe1b, who sent the stock, was then made an administrator of this settler"
+  for: [whose, notes]
+- id: stock-order
+  tx: "0xf40254a3654c48c956fc9de03c60a59b4668aa5afecdaf56cbf2c9279e380a48"
+  to: "0x00000000f06f144f74cfcf1f821b9c02961608c8"
+  ok: true
+  says: "0xe7dcfe1b ordered the USDC payment, from an earlier settler of the operator"
+  for: [whose, notes]
+- id: stock-usdc
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000000000000f06f144f74cfcf1f821b9c02961608c8", "0x00000000000000000000000000000000046534fc66d46673efd54583bf8f38cd"]
+  from: 25479744
+  to: 25479744
+  count: 1
+  says: "the operator's earlier settler paid in the first 2,239.68 USDC"
+  for: [whose, notes]
+- id: stock-weth
+  logs: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000000000000f06f144f74cfcf1f821b9c02961608c8", "0x00000000000000000000000000000000046534fc66d46673efd54583bf8f38cd"]
+  from: 25479738
+  to: 25479738
+  count: 1
+  says: "the operator's earlier settler paid in the first WETH"
+  for: [whose, notes]
+- id: stock-wbtc
+  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000000000000f06f144f74cfcf1f821b9c02961608c8", "0x00000000000000000000000000000000046534fc66d46673efd54583bf8f38cd"]
+  from: 25479755
+  to: 25479755
+  count: 1
+  says: "the operator's earlier settler paid in the first WBTC"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -212,9 +254,11 @@ The settler's WETH doesn't follow this route, because WETH has no transfer by si
 - Sourcify for 0x00000000046534fc66d46673efd54583bf8f38cd: verified, name ERC1967Proxy
 - Sourcify for 0x000000005b9e4116edc618fea7235160fec4d2ad: verified, name O2Settler
 - value at block 26,732,540: 0.00 ETH + 3 priced tokens = $6,577
+- Whose money: 0xe7dcfe1b sent in the first WETH, USDC and WBTC from an earlier settler, and was then made an administrator here; the admin Safe later took that role over. The only other transfers in are small fills by 0x094353a5.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: the census's point on #6511, checked here too: ran the withdrawal after the solver is removed; LOW holds.
+- 2026-12-30: `whose: operator` shown from where the stock came from (census on #6555 and #6544).
