@@ -1,16 +1,15 @@
 ---
 id: zkrequiredverifier-7284aac0-zk-verifiers
 format: 2
-title: Taiko ZkRequiredVerifier accepts BN254 ZK proofs a quantum attacker could forge
+title: Taiko no longer uses this verifier, which forged ZK proofs would pass
 status: confirmed
-severity: MEDIUM
-justification: Forged pairing proofs finalize a false L2 state; MEDIUM because the Taiko DAO can upgrade the inbox's
-  verifier.
+severity: LOW
+justification: 'Shut: Taiko''s inbox names another verifier, and only an upgrade by its DAO can name this one again.'
 category: classical-exposure
 pattern: PQ-7
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-30
+block: 26740000
 contract:
   address: '0x7284aac05555ae6559bdad8b4221ec9584254eec'
   name: ZkRequiredVerifier
@@ -20,962 +19,34 @@ contract:
   copies: 1
   upgradeable: 'no'
 value:
-  usd: 1886596
-  whose: users
-  basis: escrow
+  usd: 0
+  whose: null
+  basis: held
 activity:
-  txs_90d: 4061
+  txs_90d: null
+  last: null
 impact: funds-loss
-action: Upgrade the Shasta inbox to a proof verifier built on post-quantum proof systems.
+action: Never name this verifier again in an upgrade of the inbox.
 evidence_level: source
 checks:
-- id: escrow-inbox
-  call: '0x6f21c543a4af5189ebdb0723827577e1ef57ef1f'
-  fn: getConfig()((address,address,address,address,address,uint64,uint64,uint48,uint48,uint48,uint48,uint48,uint8,uint16,uint64,uint64,uint8))
-  is:
-  - '0x7284aac05555ae6559bdad8b4221ec9584254eec'
-  - '0xfd019460881e6eec632258222393d5821029b2ac'
-  - '0xea798547d97e345395da071a0d7ed8144cd612ae'
-  - '0x9e0a24964e5397b566c1ed39258e21ab5e35c77c'
-  - '0x10dea67478c5f8c5e2d90e5e9b26dbe60c54d800'
-  - 0
-  - 0
-  - 604800
-  - 14400
-  - 432000
-  - 180
-  - 21600
-  - 100
-  - 576
-  - 1000000
-  - 50
-  - 160
-  says: The Shasta inbox checks every proof with ZkRequiredVerifier (0x7284aac0) and saves checkpoints to signal service 0x9e0a2496.
-  for: &id001
-  - notes
-- id: escrow-inbox-impl
-  storage: '0x6f21c543a4af5189ebdb0723827577e1ef57ef1f'
-  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
-  is: '0xa18431d42c8df9778905fbea912acf1881b49d2e'
-  says: The inbox proxy runs the MainnetInbox code at 0xa18431d4.
-  for: *id001
-- id: escrow-prove-checkpoint
-  source: '0xa18431d42c8df9778905fbea912acf1881b49d2e'
-  file: contracts/layer1/core/impl/Inbox.sol
-  line: 364
-  has: _signalService.saveCheckpoint(
-  says: prove saves the proven end state root as a checkpoint in the signal service.
-  for: *id001
-- id: escrow-prove-verify
-  source: '0xa18431d42c8df9778905fbea912acf1881b49d2e'
-  file: contracts/layer1/core/impl/Inbox.sol
-  line: 394
-  has: _proofVerifier.verifyProof(
-  says: In the same call prove reverts unless the proof verifier accepts the commitment.
-  for: *id001
 - id: escrow-zk-pair
   source: '0x7284aac05555ae6559bdad8b4221ec9584254eec'
   file: contracts/layer1/verifiers/compose/ZkRequiredVerifier.sol
   line: 47
   has: return _verifiers[1] == sp1RethVerifier;
   says: A RISC0_RETH proof with an SP1_RETH proof is sufficient, with no SGX proof.
-  for: *id001
+  for:
+  - what
+  - evidence-1
+  - notes
 - id: escrow-zk-sgx
   source: '0x7284aac05555ae6559bdad8b4221ec9584254eec'
   file: contracts/layer1/verifiers/compose/ZkRequiredVerifier.sol
   line: 45
   has: return _verifiers[1] == risc0RethVerifier || _verifiers[1] == sp1RethVerifier;
   says: An SGX proof with one ZK proof is the other sufficient pair.
-  for: *id001
-- id: escrow-signal-impl
-  storage: '0x9e0a24964e5397b566c1ed39258e21ab5e35c77c'
-  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
-  is: '0x1a06832992785766a105838c95c1e13a0045ac85'
-  says: The signal service proxy runs the SignalService code at 0x1a068329.
-  for: *id001
-- id: escrow-signal-syncer
-  bytecode: '0x1a06832992785766a105838c95c1e13a0045ac85'
-  has: 6f21c543a4af5189ebdb0723827577e1ef57ef1f
-  says: The signal service code carries the inbox's address (its immutable authorized syncer).
-  for: *id001
-- id: escrow-signal-only-syncer
-  source: '0x1a06832992785766a105838c95c1e13a0045ac85'
-  file: contracts/shared/signal/SignalService.sol
-  line: 175
-  has: if (msg.sender != _authorizedSyncer) revert SS_UNAUTHORIZED();
-  says: Only the authorized syncer saves checkpoints.
-  for: *id001
-- id: escrow-signal-root
-  source: '0x1a06832992785766a105838c95c1e13a0045ac85'
-  file: contracts/shared/signal/SignalService.sol
-  line: 285
-  has: if (checkpoint.stateRoot != proof.rootHash) {
-  says: A signal is proven against the state root of a saved checkpoint.
-  for: *id001
-- id: escrow-bridge-signal
-  call: '0xd60247c6848b7ca29eddf63aa924e53db6ddd8ec'
-  fn: signalService()(address)
-  is: '0x9e0a24964e5397b566c1ed39258e21ab5e35c77c'
-  says: The Bridge proves messages with this signal service.
-  for: *id001
-- id: escrow-bridge-impl
-  storage: '0xd60247c6848b7ca29eddf63aa924e53db6ddd8ec'
-  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
-  is: '0xe6bf63dcc936063cad2300f32daa67d9ee5c57b6'
-  says: The Bridge proxy runs the Bridge code at 0xe6bf63dc.
-  for: *id001
-- id: escrow-bridge-prove
-  source: '0xe6bf63dcc936063cad2300f32daa67d9ee5c57b6'
-  file: contracts/shared/bridge/Bridge.sol
-  line: 341
-  has: _proveSignalReceived(signalService, msgHash, _message.srcChainId, _proof);
-  says: processMessage releases a message (its ETH value and call) once the signal service proves it was sent on L2.
-  for: *id001
-- id: escrow-vault-impl
-  storage: '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
-  is: '0xd429a698d19b5789ce6eb72d8b3ae9fad3b28a92'
-  says: The ERC20Vault proxy runs the ERC20Vault code at 0xd429a698.
-  for: *id001
-- id: escrow-vault-resolver
-  call: '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  fn: resolver()(address)
-  is: '0x8efa01564425692d0a0838dc10e300bd310cb43e'
-  says: The ERC20Vault resolves names through this resolver.
-  for: *id001
-- id: escrow-vault-bridge
-  call: '0x8efa01564425692d0a0838dc10e300bd310cb43e'
-  fn: resolve(uint256,bytes32,bool)(address)
-  args:
-  - 1
-  - '0x6272696467650000000000000000000000000000000000000000000000000000'
-  - false
-  is: '0xd60247c6848b7ca29eddf63aa924e53db6ddd8ec'
-  says: The resolver's bridge on chain 1 is the Bridge.
-  for: *id001
-- id: escrow-vault-only-bridge
-  source: '0xd429a698d19b5789ce6eb72d8b3ae9fad3b28a92'
-  file: contracts/shared/vault/BaseVault.sol
-  line: 56
-  has: onlyFromNamed(LibNames.B_BRIDGE)
-  says: The vault takes release messages only from the bridge.
-  for: *id001
-- id: escrow-vault-release
-  source: '0xd429a698d19b5789ce6eb72d8b3ae9fad3b28a92'
-  file: contracts/shared/vault/ERC20Vault.sol
-  line: 517
-  has: IERC20(token_).safeTransfer(_to, _amount);
-  says: A release message pays out the L1 token the vault holds.
   for:
-  - notes
-  - whose
-- id: escrow-taiko-unpriced
-  call: '0x10dea67478c5f8c5e2d90e5e9b26dbe60c54d800'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  is: '137975152813440286376483284'
-  says: TAIKO held by the ERC20Vault; tools/tokens.json does not price it, so it is left out.
-  for: *id001
-- id: escrow-eth-1
-  call: '0xca11bde05977b3631167028862be2a173976ca11'
-  fn: getEthBalance(address)(uint256)
-  args:
-  - '0xd60247c6848b7ca29eddf63aa924e53db6ddd8ec'
-  is: '878030556833508940049'
-  says: ETH held by the Bridge, in wei.
-  for:
-  - notes
-- id: escrow-weth-1
-  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0xd60247c6848b7ca29eddf63aa924e53db6ddd8ec'
-  is: '100000000000'
-  says: WETH held by the Bridge, in raw token units.
-  for:
-  - notes
-- id: escrow-usdt-2
-  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  is: '33927502990'
-  says: USDT held by the ERC20Vault, in raw token units.
-  for:
-  - notes
-- id: escrow-usdc-2
-  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  is: '221689828572'
-  says: USDC held by the ERC20Vault, in raw token units.
-  for:
-  - notes
-- id: escrow-weth-2
-  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  is: '20704820100000000000'
-  says: WETH held by the ERC20Vault, in raw token units.
-  for:
-  - notes
-- id: escrow-wsteth-2
-  call: '0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  is: '3'
-  says: wstETH held by the ERC20Vault, in raw token units.
-  for:
-  - notes
-- id: escrow-wbtc-2
-  call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  is: '1414513'
-  says: WBTC held by the ERC20Vault, in raw token units.
-  for:
-  - notes
-- id: escrow-dai-2
-  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  is: '27222338724126063984'
-  says: DAI held by the ERC20Vault, in raw token units.
-  for:
-  - notes
-- id: escrow-weeth-2
-  call: '0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  is: '530999165959580756'
-  says: weETH held by the ERC20Vault, in raw token units.
-  for:
-  - notes
-- id: escrow-cbbtc-2
-  call: '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  is: '3059'
-  says: cbBTC held by the ERC20Vault, in raw token units.
-  for:
-  - notes
-- id: escrow-reth-2
-  call: '0xae78736cd615f374d3085123a210448e74fc6393'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  is: '131677945129146148'
-  says: rETH held by the ERC20Vault, in raw token units.
-  for:
-  - notes
-- id: escrow-usdtb-2
-  call: '0xc139190f447e929f090edeb554d95abb8b18ac1c'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  is: '200000000000000'
-  says: USDtb held by the ERC20Vault, in raw token units.
-  for:
-  - notes
-- id: escrow-uni-2
-  call: '0x1f9840a85d5af5bf1d1762f925bdaddc4201f984'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  is: '1000100000000000000'
-  says: UNI held by the ERC20Vault, in raw token units.
-  for:
-  - notes
-- id: escrow-crv-2
-  call: '0xd533a949740bb3306d119cc777fa900ba034cd52'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  is: '31802140139975344486514'
-  says: CRV held by the ERC20Vault, in raw token units.
-  for:
-  - notes
-- id: escrow-crvusd-2
-  call: '0xf939e0a03fb07f59a73314e73794be0e57ac1b4e'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  is: '416566433243150169804'
-  says: crvUSD held by the ERC20Vault, in raw token units.
-  for:
-  - notes
-- id: escrow-ezeth-2
-  call: '0xbf5495efe5db9ce00f80364c8b423567e58d2110'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  is: '99950000000'
-  says: ezETH held by the ERC20Vault, in raw token units.
-  for:
-  - notes
-- id: escrow-ape-2
-  call: '0x4d224452801aced8b2f0aebe155379bb5d594381'
-  fn: balanceOf(address)(uint256)
-  args:
-  - '0x996282ca11e5deb6b5d122cc3b9a1fcaad4415ab'
-  is: '5000000000000000000'
-  says: APE held by the ERC20Vault, in raw token units.
-  for:
-  - notes
-- id: escrow-symbol-weth
-  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
-  fn: symbol()(string)
-  is: WETH
-  says: The priced token has the symbol required by tools/tokens.json.
-  for:
-  - notes
-- id: escrow-decimals-weth
-  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
-  fn: decimals()(uint8)
-  is: 18
-  says: Decimal scale used to value the token balance.
-  for:
-  - notes
-- id: escrow-symbol-usdt
-  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
-  fn: symbol()(string)
-  is: USDT
-  says: The priced token has the symbol required by tools/tokens.json.
-  for:
-  - notes
-- id: escrow-decimals-usdt
-  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
-  fn: decimals()(uint8)
-  is: 6
-  says: Decimal scale used to value the token balance.
-  for:
-  - notes
-- id: escrow-symbol-usdc
-  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
-  fn: symbol()(string)
-  is: USDC
-  says: The priced token has the symbol required by tools/tokens.json.
-  for:
-  - notes
-- id: escrow-decimals-usdc
-  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
-  fn: decimals()(uint8)
-  is: 6
-  says: Decimal scale used to value the token balance.
-  for:
-  - notes
-- id: escrow-symbol-steth
-  call: '0xae7ab96520de3a18e5e111b5eaab095312d7fe84'
-  fn: symbol()(string)
-  is: stETH
-  says: The priced token has the symbol required by tools/tokens.json.
-  for:
-  - notes
-- id: escrow-decimals-steth
-  call: '0xae7ab96520de3a18e5e111b5eaab095312d7fe84'
-  fn: decimals()(uint8)
-  is: 18
-  says: Decimal scale used to value the token balance.
-  for:
-  - notes
-- id: escrow-symbol-wsteth
-  call: '0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0'
-  fn: symbol()(string)
-  is: wstETH
-  says: The priced token has the symbol required by tools/tokens.json.
-  for:
-  - notes
-- id: escrow-decimals-wsteth
-  call: '0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0'
-  fn: decimals()(uint8)
-  is: 18
-  says: Decimal scale used to value the token balance.
-  for:
-  - notes
-- id: escrow-rate-wsteth
-  call: '0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0'
-  fn: stEthPerToken()(uint256)
-  is: '1249459537937607222'
-  says: Conversion to stETH used by new_finding.Value.
-  for:
-  - notes
-- id: escrow-symbol-wbtc
-  call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
-  fn: symbol()(string)
-  is: WBTC
-  says: The priced token has the symbol required by tools/tokens.json.
-  for:
-  - notes
-- id: escrow-decimals-wbtc
-  call: '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'
-  fn: decimals()(uint8)
-  is: 8
-  says: Decimal scale used to value the token balance.
-  for:
-  - notes
-- id: escrow-symbol-dai
-  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
-  fn: symbol()(string)
-  is: DAI
-  says: The priced token has the symbol required by tools/tokens.json.
-  for:
-  - notes
-- id: escrow-decimals-dai
-  call: '0x6b175474e89094c44da98b954eedeac495271d0f'
-  fn: decimals()(uint8)
-  is: 18
-  says: Decimal scale used to value the token balance.
-  for:
-  - notes
-- id: escrow-symbol-weeth
-  call: '0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee'
-  fn: symbol()(string)
-  is: weETH
-  says: The priced token has the symbol required by tools/tokens.json.
-  for:
-  - notes
-- id: escrow-decimals-weeth
-  call: '0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee'
-  fn: decimals()(uint8)
-  is: 18
-  says: Decimal scale used to value the token balance.
-  for:
-  - notes
-- id: escrow-symbol-cbbtc
-  call: '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf'
-  fn: symbol()(string)
-  is: cbBTC
-  says: The priced token has the symbol required by tools/tokens.json.
-  for:
-  - notes
-- id: escrow-decimals-cbbtc
-  call: '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf'
-  fn: decimals()(uint8)
-  is: 8
-  says: Decimal scale used to value the token balance.
-  for:
-  - notes
-- id: escrow-symbol-reth
-  call: '0xae78736cd615f374d3085123a210448e74fc6393'
-  fn: symbol()(string)
-  is: rETH
-  says: The priced token has the symbol required by tools/tokens.json.
-  for:
-  - notes
-- id: escrow-decimals-reth
-  call: '0xae78736cd615f374d3085123a210448e74fc6393'
-  fn: decimals()(uint8)
-  is: 18
-  says: Decimal scale used to value the token balance.
-  for:
-  - notes
-- id: escrow-symbol-usdtb
-  call: '0xc139190f447e929f090edeb554d95abb8b18ac1c'
-  fn: symbol()(string)
-  is: USDtb
-  says: The priced token has the symbol required by tools/tokens.json.
-  for:
-  - notes
-- id: escrow-decimals-usdtb
-  call: '0xc139190f447e929f090edeb554d95abb8b18ac1c'
-  fn: decimals()(uint8)
-  is: 18
-  says: Decimal scale used to value the token balance.
-  for:
-  - notes
-- id: escrow-symbol-uni
-  call: '0x1f9840a85d5af5bf1d1762f925bdaddc4201f984'
-  fn: symbol()(string)
-  is: UNI
-  says: The priced token has the symbol required by tools/tokens.json.
-  for:
-  - notes
-- id: escrow-decimals-uni
-  call: '0x1f9840a85d5af5bf1d1762f925bdaddc4201f984'
-  fn: decimals()(uint8)
-  is: 18
-  says: Decimal scale used to value the token balance.
-  for:
-  - notes
-- id: escrow-symbol-crv
-  call: '0xd533a949740bb3306d119cc777fa900ba034cd52'
-  fn: symbol()(string)
-  is: CRV
-  says: The priced token has the symbol required by tools/tokens.json.
-  for:
-  - notes
-- id: escrow-decimals-crv
-  call: '0xd533a949740bb3306d119cc777fa900ba034cd52'
-  fn: decimals()(uint8)
-  is: 18
-  says: Decimal scale used to value the token balance.
-  for:
-  - notes
-- id: escrow-symbol-crvusd
-  call: '0xf939e0a03fb07f59a73314e73794be0e57ac1b4e'
-  fn: symbol()(string)
-  is: crvUSD
-  says: The priced token has the symbol required by tools/tokens.json.
-  for:
-  - notes
-- id: escrow-decimals-crvusd
-  call: '0xf939e0a03fb07f59a73314e73794be0e57ac1b4e'
-  fn: decimals()(uint8)
-  is: 18
-  says: Decimal scale used to value the token balance.
-  for:
-  - notes
-- id: escrow-symbol-ezeth
-  call: '0xbf5495efe5db9ce00f80364c8b423567e58d2110'
-  fn: symbol()(string)
-  is: ezETH
-  says: The priced token has the symbol required by tools/tokens.json.
-  for:
-  - notes
-- id: escrow-decimals-ezeth
-  call: '0xbf5495efe5db9ce00f80364c8b423567e58d2110'
-  fn: decimals()(uint8)
-  is: 18
-  says: Decimal scale used to value the token balance.
-  for:
-  - notes
-- id: escrow-symbol-ape
-  call: '0x4d224452801aced8b2f0aebe155379bb5d594381'
-  fn: symbol()(string)
-  is: APE
-  says: The priced token has the symbol required by tools/tokens.json.
-  for:
-  - notes
-- id: escrow-decimals-ape
-  call: '0x4d224452801aced8b2f0aebe155379bb5d594381'
-  fn: decimals()(uint8)
-  is: 18
-  says: Decimal scale used to value the token balance.
-  for:
-  - notes
-- id: escrow-feed-1-pair
-  call: '0xd10abbc76679a20055e167bb80a24ac851b37056'
-  fn: description()(string)
-  is: APE / USD
-  says: Chainlink price pair for the APE / USD conversion.
-  for:
-  - notes
-- id: escrow-feed-1-decimals
-  call: '0xd10abbc76679a20055e167bb80a24ac851b37056'
-  fn: decimals()(uint8)
-  is: 8
-  says: Decimal scale of the Chainlink price.
-  for:
-  - notes
-- id: escrow-feed-1-round
-  call: '0xd10abbc76679a20055e167bb80a24ac851b37056'
-  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
-  is:
-  - '55340232221128660633'
-  - '8117000'
-  - '1794954621'
-  - '1794954635'
-  - '55340232221128660633'
-  says: Pinned APE / USD round; positive answer and at most two days old, as new_finding.Value requires.
-  for:
-  - notes
-- id: escrow-feed-2-pair
-  call: '0xf4030086522a5beea4988f8ca5b36dbc97bee88c'
-  fn: description()(string)
-  is: BTC / USD
-  says: Chainlink price pair for the BTC / USD conversion.
-  for:
-  - notes
-- id: escrow-feed-2-decimals
-  call: '0xf4030086522a5beea4988f8ca5b36dbc97bee88c'
-  fn: decimals()(uint8)
-  is: 8
-  says: Decimal scale of the Chainlink price.
-  for:
-  - notes
-- id: escrow-feed-2-round
-  call: '0xf4030086522a5beea4988f8ca5b36dbc97bee88c'
-  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
-  is:
-  - '129127208515966887512'
-  - '6427317869057'
-  - '1794967105'
-  - '1794967127'
-  - '129127208515966887512'
-  says: Pinned BTC / USD round; positive answer and at most two days old, as new_finding.Value requires.
-  for:
-  - notes
-- id: escrow-feed-3-pair
-  call: '0xcd627aa160a6fa45eb793d19ef54f5062f20f33f'
-  fn: description()(string)
-  is: CRV / USD
-  says: Chainlink price pair for the CRV / USD conversion.
-  for:
-  - notes
-- id: escrow-feed-3-decimals
-  call: '0xcd627aa160a6fa45eb793d19ef54f5062f20f33f'
-  fn: decimals()(uint8)
-  is: 8
-  says: Decimal scale of the Chainlink price.
-  for:
-  - notes
-- id: escrow-feed-3-round
-  call: '0xcd627aa160a6fa45eb793d19ef54f5062f20f33f'
-  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
-  is:
-  - '36893488147419125697'
-  - '20583000'
-  - '1794967386'
-  - '1794967403'
-  - '36893488147419125697'
-  says: Pinned CRV / USD round; positive answer and at most two days old, as new_finding.Value requires.
-  for:
-  - notes
-- id: escrow-feed-4-pair
-  call: '0xeef0c605546958c1f899b6fb336c20671f9cd49f'
-  fn: description()(string)
-  is: CRVUSD / USD
-  says: Chainlink price pair for the CRVUSD / USD conversion.
-  for:
-  - notes
-- id: escrow-feed-4-decimals
-  call: '0xeef0c605546958c1f899b6fb336c20671f9cd49f'
-  fn: decimals()(uint8)
-  is: 8
-  says: Decimal scale of the Chainlink price.
-  for:
-  - notes
-- id: escrow-feed-4-round
-  call: '0xeef0c605546958c1f899b6fb336c20671f9cd49f'
-  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
-  is:
-  - '36893488147419104152'
-  - '99711000'
-  - '1794966107'
-  - '1794966119'
-  - '36893488147419104152'
-  says: Pinned CRVUSD / USD round; positive answer and at most two days old, as new_finding.Value requires.
-  for:
-  - notes
-- id: escrow-feed-5-pair
-  call: '0xaed0c38402a5d19df6e4c03f4e2dced6e29c1ee9'
-  fn: description()(string)
-  is: DAI / USD
-  says: Chainlink price pair for the DAI / USD conversion.
-  for:
-  - notes
-- id: escrow-feed-5-decimals
-  call: '0xaed0c38402a5d19df6e4c03f4e2dced6e29c1ee9'
-  fn: decimals()(uint8)
-  is: 8
-  says: Decimal scale of the Chainlink price.
-  for:
-  - notes
-- id: escrow-feed-5-round
-  call: '0xaed0c38402a5d19df6e4c03f4e2dced6e29c1ee9'
-  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
-  is:
-  - '129127208515966880172'
-  - '99951300'
-  - '1794968604'
-  - '1794968627'
-  - '129127208515966880172'
-  says: Pinned DAI / USD round; positive answer and at most two days old, as new_finding.Value requires.
-  for:
-  - notes
-- id: escrow-feed-6-pair
-  call: '0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419'
-  fn: description()(string)
-  is: ETH / USD
-  says: Chainlink price pair for the ETH / USD conversion.
-  for:
-  - notes
-- id: escrow-feed-6-decimals
-  call: '0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419'
-  fn: decimals()(uint8)
-  is: 8
-  says: Decimal scale of the Chainlink price.
-  for:
-  - notes
-- id: escrow-feed-6-round
-  call: '0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419'
-  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
-  is:
-  - '129127208515966897254'
-  - '180456000258'
-  - '1794966675'
-  - '1794966695'
-  - '129127208515966897254'
-  says: Pinned ETH / USD round; positive answer and at most two days old, as new_finding.Value requires.
-  for:
-  - notes
-- id: escrow-feed-7-pair
-  call: '0x536218f9e9eb48863970252233c8f271f554c2d0'
-  fn: description()(string)
-  is: RETH / ETH
-  says: Chainlink price pair for the RETH / ETH conversion.
-  for:
-  - notes
-- id: escrow-feed-7-decimals
-  call: '0x536218f9e9eb48863970252233c8f271f554c2d0'
-  fn: decimals()(uint8)
-  is: 18
-  says: Decimal scale of the Chainlink price.
-  for:
-  - notes
-- id: escrow-feed-7-round
-  call: '0x536218f9e9eb48863970252233c8f271f554c2d0'
-  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
-  is:
-  - '36893488147419104100'
-  - '1175601266904104800'
-  - '1794945698'
-  - '1794945719'
-  - '36893488147419104100'
-  says: Pinned RETH / ETH round; positive answer and at most two days old, as new_finding.Value requires.
-  for:
-  - notes
-- id: escrow-feed-8-pair
-  call: '0xcfe54b5cd566ab89272946f602d76ea879cab4a8'
-  fn: description()(string)
-  is: STETH / USD
-  says: Chainlink price pair for the STETH / USD conversion.
-  for:
-  - notes
-- id: escrow-feed-8-decimals
-  call: '0xcfe54b5cd566ab89272946f602d76ea879cab4a8'
-  fn: decimals()(uint8)
-  is: 8
-  says: Decimal scale of the Chainlink price.
-  for:
-  - notes
-- id: escrow-feed-8-round
-  call: '0xcfe54b5cd566ab89272946f602d76ea879cab4a8'
-  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
-  is:
-  - '36893488147419126931'
-  - '179587546639'
-  - '1794967372'
-  - '1794967391'
-  - '36893488147419126931'
-  says: Pinned STETH / USD round; positive answer and at most two days old, as new_finding.Value requires.
-  for:
-  - notes
-- id: escrow-feed-9-pair
-  call: '0x553303d460ee0afb37edff9be42922d8ff63220e'
-  fn: description()(string)
-  is: UNI / USD
-  says: Chainlink price pair for the UNI / USD conversion.
-  for:
-  - notes
-- id: escrow-feed-9-decimals
-  call: '0x553303d460ee0afb37edff9be42922d8ff63220e'
-  fn: decimals()(uint8)
-  is: 8
-  says: Decimal scale of the Chainlink price.
-  for:
-  - notes
-- id: escrow-feed-9-round
-  call: '0x553303d460ee0afb37edff9be42922d8ff63220e'
-  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
-  is:
-  - '129127208515966889170'
-  - '520570000'
-  - '1794967223'
-  - '1794967235'
-  - '129127208515966889170'
-  says: Pinned UNI / USD round; positive answer and at most two days old, as new_finding.Value requires.
-  for:
-  - notes
-- id: escrow-feed-10-pair
-  call: '0x8fffffd4afb6115b954bd326cbe7b4ba576818f6'
-  fn: description()(string)
-  is: USDC / USD
-  says: Chainlink price pair for the USDC / USD conversion.
-  for:
-  - notes
-- id: escrow-feed-10-decimals
-  call: '0x8fffffd4afb6115b954bd326cbe7b4ba576818f6'
-  fn: decimals()(uint8)
-  is: 8
-  says: Decimal scale of the Chainlink price.
-  for:
-  - notes
-- id: escrow-feed-10-round
-  call: '0x8fffffd4afb6115b954bd326cbe7b4ba576818f6'
-  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
-  is:
-  - '73786976294838206532'
-  - '99974673'
-  - '1794952559'
-  - '1794952571'
-  - '73786976294838206532'
-  says: Pinned USDC / USD round; positive answer and at most two days old, as new_finding.Value requires.
-  for:
-  - notes
-- id: escrow-feed-11-pair
-  call: '0x3e7d1eab13ad0104d2750b8863b489d65364e32d'
-  fn: description()(string)
-  is: USDT / USD
-  says: Chainlink price pair for the USDT / USD conversion.
-  for:
-  - notes
-- id: escrow-feed-11-decimals
-  call: '0x3e7d1eab13ad0104d2750b8863b489d65364e32d'
-  fn: decimals()(uint8)
-  is: 8
-  says: Decimal scale of the Chainlink price.
-  for:
-  - notes
-- id: escrow-feed-11-round
-  call: '0x3e7d1eab13ad0104d2750b8863b489d65364e32d'
-  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
-  is:
-  - '73786976294838206529'
-  - '99900870'
-  - '1794927229'
-  - '1794927251'
-  - '73786976294838206529'
-  says: Pinned USDT / USD round; positive answer and at most two days old, as new_finding.Value requires.
-  for:
-  - notes
-- id: escrow-feed-12-pair
-  call: '0x66704dad467a7ca508b3be15865d9b9f3e186c90'
-  fn: description()(string)
-  is: USDtb / USD
-  says: Chainlink price pair for the USDtb / USD conversion.
-  for:
-  - notes
-- id: escrow-feed-12-decimals
-  call: '0x66704dad467a7ca508b3be15865d9b9f3e186c90'
-  fn: decimals()(uint8)
-  is: 8
-  says: Decimal scale of the Chainlink price.
-  for:
-  - notes
-- id: escrow-feed-12-round
-  call: '0x66704dad467a7ca508b3be15865d9b9f3e186c90'
-  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
-  is:
-  - '18446744073709552247'
-  - '99970274'
-  - '1794947380'
-  - '1794947399'
-  - '18446744073709552247'
-  says: Pinned USDtb / USD round; positive answer and at most two days old, as new_finding.Value requires.
-  for:
-  - notes
-- id: escrow-feed-13-pair
-  call: '0xfdfd9c85ad200c506cf9e21f1fd8dd01932fbb23'
-  fn: description()(string)
-  is: WBTC / BTC
-  says: Chainlink price pair for the WBTC / BTC conversion.
-  for:
-  - notes
-- id: escrow-feed-13-decimals
-  call: '0xfdfd9c85ad200c506cf9e21f1fd8dd01932fbb23'
-  fn: decimals()(uint8)
-  is: 8
-  says: Decimal scale of the Chainlink price.
-  for:
-  - notes
-- id: escrow-feed-13-round
-  call: '0xfdfd9c85ad200c506cf9e21f1fd8dd01932fbb23'
-  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
-  is:
-  - '36893488147419104096'
-  - '100029337'
-  - '1794951442'
-  - '1794951467'
-  - '36893488147419104096'
-  says: Pinned WBTC / BTC round; positive answer and at most two days old, as new_finding.Value requires.
-  for:
-  - notes
-- id: escrow-feed-14-pair
-  call: '0x2665701293fcbeb223d11a08d826563edcce423a'
-  fn: description()(string)
-  is: cbBTC / USD
-  says: Chainlink price pair for the cbBTC / USD conversion.
-  for:
-  - notes
-- id: escrow-feed-14-decimals
-  call: '0x2665701293fcbeb223d11a08d826563edcce423a'
-  fn: decimals()(uint8)
-  is: 8
-  says: Decimal scale of the Chainlink price.
-  for:
-  - notes
-- id: escrow-feed-14-round
-  call: '0x2665701293fcbeb223d11a08d826563edcce423a'
-  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
-  is:
-  - '18446744073709552970'
-  - '6497100498092'
-  - '1794956946'
-  - '1794956963'
-  - '18446744073709552970'
-  says: Pinned cbBTC / USD round; positive answer and at most two days old, as new_finding.Value requires.
-  for:
-  - notes
-- id: escrow-feed-15-pair
-  call: '0x636a000262f6aa9e1f094abf0ad8f645c44f641c'
-  fn: description()(string)
-  is: ezETH / ETH
-  says: Chainlink price pair for the ezETH / ETH conversion.
-  for:
-  - notes
-- id: escrow-feed-15-decimals
-  call: '0x636a000262f6aa9e1f094abf0ad8f645c44f641c'
-  fn: decimals()(uint8)
-  is: 18
-  says: Decimal scale of the Chainlink price.
-  for:
-  - notes
-- id: escrow-feed-15-round
-  call: '0x636a000262f6aa9e1f094abf0ad8f645c44f641c'
-  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
-  is:
-  - '36893488147419104127'
-  - '1085796760103971000'
-  - '1794890860'
-  - '1794890879'
-  - '36893488147419104127'
-  says: Pinned ezETH / ETH round; positive answer and at most two days old, as new_finding.Value requires.
-  for:
-  - notes
-- id: escrow-feed-16-pair
-  call: '0x5c9c449bbc9a6075a2c061df312a35fd1e05ff22'
-  fn: description()(string)
-  is: weETH / ETH
-  says: Chainlink price pair for the weETH / ETH conversion.
-  for:
-  - notes
-- id: escrow-feed-16-decimals
-  call: '0x5c9c449bbc9a6075a2c061df312a35fd1e05ff22'
-  fn: decimals()(uint8)
-  is: 18
-  says: Decimal scale of the Chainlink price.
-  for:
-  - notes
-- id: escrow-feed-16-round
-  call: '0x5c9c449bbc9a6075a2c061df312a35fd1e05ff22'
-  fn: latestRoundData()(uint80,int256,uint256,uint256,uint80)
-  is:
-  - '36893488147419104128'
-  - '1107647129184816600'
-  - '1794890769'
-  - '1794890783'
-  - '36893488147419104128'
-  says: Pinned weETH / ETH round; positive answer and at most two days old, as new_finding.Value requires.
-  for:
+  - evidence-2
   - notes
 - id: c1
   source: '0x7284aac05555ae6559bdad8b4221ec9584254eec'
@@ -984,9 +55,8 @@ checks:
   has: function verifyProof(
   says: ComposeVerifier defines verifyProof, the proof check entry point.
   for:
-  - action
-  - justification
   - what
+  - notes
 - id: c3
   source: '0x7284aac05555ae6559bdad8b4221ec9584254eec'
   file: contracts/layer1/verifiers/compose/ComposeVerifier.sol
@@ -995,34 +65,122 @@ checks:
   says: Each sub-proof is passed to its sub-verifier's verifyProof.
   for:
   - evidence-1
-  - justification
-  - what
-- id: c4
-  source: '0x7284aac05555ae6559bdad8b4221ec9584254eec'
-  file: contracts/layer1/verifiers/compose/ComposeVerifier.sol
-  has: SubProof[] memory subProofs = abi.decode(_proof, (SubProof[]));
-  line: 68
-  says: the line or bytes the card cites
+  - notes
+- id: live
+  call: '0x6f21c543a4af5189ebdb0723827577e1ef57ef1f'
+  data: '0xc3f909d4'
+  is: '0x00000000000000000000000007f6eaf2006728d4166542df6fd0bb88d73f5b35000000000000000000000000fd019460881e6eec632258222393d5821029b2ac000000000000000000000000ea798547d97e345395da071a0d7ed8144cd612ae0000000000000000000000009e0a24964e5397b566c1ed39258e21ab5e35c77c00000000000000000000000010dea67478c5f8c5e2d90e5e9b26dbe60c54d800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000093a800000000000000000000000000000000000000000000000000000000000003840000000000000000000000000000000000000000000000000000000000006978000000000000000000000000000000000000000000000000000000000000000b400000000000000000000000000000000000000000000000000000000000054600000000000000000000000000000000000000000000000000000000000000064000000000000000000000000000000000000000000000000000000000000024000000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000000000000000000000000000000000000000003200000000000000000000000000000000000000000000000000000000000000a0'
+  says: the inbox's settings name another proof verifier, 0x07f6eaf2 (the first word), not this contract
   for:
   - what
-- id: c5
-  source: '0x7284aac05555ae6559bdad8b4221ec9584254eec'
-  file: contracts/layer1/verifiers/compose/ComposeVerifier.sol
-  has: require(areVerifiersSufficient(verifiers), CV_VERIFIERS_INSUFFICIENT());
-  line: 89
-  says: the line or bytes the card cites
-  for:
   - evidence-3
-  - what
-- id: c6
-  source: '0x7284aac05555ae6559bdad8b4221ec9584254eec'
-  file: contracts/layer1/verifiers/compose/ComposeVerifier.sol
-  has: if (_verifierId == VerifierType.RISC0_RETH) return risc0RethVerifier;
-  line: 100
-  says: the line or bytes the card cites
+  - justification
+  - notes
+- id: inbox-impl
+  storage: '0x6f21c543a4af5189ebdb0723827577e1ef57ef1f'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000007d79bd16fbd5544b1fbbfe04a89c6f26df5e589a'
+  says: the inbox runs the implementation whose source is cited
   for:
-  - evidence-2
+  - notes
+- id: inbox-verify
+  source: '0x7d79bd16fbd5544b1fbbfe04a89c6f26df5e589a'
+  file: contracts/layer1/core/impl/Inbox.sol
+  line: 394
+  has: _proofVerifier.verifyProof(
+  says: a state is proven only when that verifier accepts
+  for:
   - what
+  - evidence-3
+  - notes
+- id: before
+  call: '0x6f21c543a4af5189ebdb0723827577e1ef57ef1f'
+  data: '0xc3f909d4'
+  at: 26700000
+  is: '0x0000000000000000000000007284aac05555ae6559bdad8b4221ec9584254eec000000000000000000000000fd019460881e6eec632258222393d5821029b2ac000000000000000000000000ea798547d97e345395da071a0d7ed8144cd612ae0000000000000000000000009e0a24964e5397b566c1ed39258e21ab5e35c77c00000000000000000000000010dea67478c5f8c5e2d90e5e9b26dbe60c54d800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000093a800000000000000000000000000000000000000000000000000000000000003840000000000000000000000000000000000000000000000000000000000006978000000000000000000000000000000000000000000000000000000000000000b400000000000000000000000000000000000000000000000000000000000054600000000000000000000000000000000000000000000000000000000000000064000000000000000000000000000000000000000000000000000000000000024000000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000000000000000000000000000000000000000003200000000000000000000000000000000000000000000000000000000000000a0'
+  says: at an earlier block the inbox named this contract
+  for:
+  - notes
+- id: current-code
+  code: '0x07f6eaf2006728d4166542df6fd0bb88d73f5b35'
+  is: contract
+  says: the verifier in use has code, so proofs have a check to pass without this one
+  for:
+  - justification
+  - notes
+- id: controller-owner
+  call: '0x75ba76403b13b26ad1bec70d6ee937314eeacd0a'
+  fn: owner()(address)
+  is: '0x9cdf589c941ee81d75f34d3755671d614f7cf261'
+  says: the inbox's owner is a controller contract that 0x9cdf589c owns
+  for:
+  - justification
+  - action
+  - notes
+- id: dao-name
+  ref: https://github.com/taikoxyz/taiko-mono/blob/d8f5ff19c8f39acff7d9f879bd2626e6acd54466/packages/protocol/deployments/mainnet-contract-logs-L1.md
+  says: Taiko's own deployment log names 0x75ba7640 its DAO controller and 0x9cdf589c the Taiko DAO
+  for:
+  - justification
+  - action
+  - notes
+- id: council-emergency
+  call: '0x2affadeb2ef5e1f2a7f58964ee191f1e88317ecd'
+  fn: multisigSettings()(bool,uint16,address,uint32)
+  is:
+  - true
+  - 4
+  - '0x0f95e6968ec1b28c794cf1ad99609431de5179c2'
+  - 1209600
+  says: an emergency proposal needs four approvals of the same list
+  for:
+  - justification
+  - action
+  - notes
+- id: inbox-owner
+  call: '0x6f21c543a4af5189ebdb0723827577e1ef57ef1f'
+  fn: owner()(address)
+  is: '0x75ba76403b13b26ad1bec70d6ee937314eeacd0a'
+  says: only this owner can upgrade the inbox, whose verifier is fixed in its code
+  for:
+  - justification
+  - action
+  - notes
+- id: still-proves
+  tx: '0x38291b80845c8f6522e10339f1b260a1bb38deba0fe2391ef5810a1be95a1b6c'
+  to: '0x6f21c543a4af5189ebdb0723827577e1ef57ef1f'
+  ok: true
+  says: 'the inbox still accepts proofs: this one passed at block 26,739,937'
+  for:
+  - justification
+  - notes
+- id: risc0
+  call: '0x7284aac05555ae6559bdad8b4221ec9584254eec'
+  fn: risc0RethVerifier()(address)
+  is: '0x059daf31f571da48ab4e74ae12f64f907681cd8b'
+  says: its RISC Zero verifier
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: risc0-groth16
+  call: '0x059daf31f571da48ab4e74ae12f64f907681cd8b'
+  fn: riscoGroth16Verifier()(address)
+  is: '0x8eab2d97dfce405a1692a21b3ff3a172d593d319'
+  says: which checks a Groth16 proof
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: sp1
+  call: '0x7284aac05555ae6559bdad8b4221ec9584254eec'
+  fn: sp1RethVerifier()(address)
+  is: '0x73a0db393ef87ce781ac7957be10d6628432100f'
+  says: its SP1 verifier
+  for:
+  - what
+  - evidence-1
+  - notes
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -1031,8 +189,7 @@ sources:
   verdict: reported
   rating: ''
 - study: top-callers-classification
-  who: Review16 (verified source of the Shasta inbox, ZkRequiredVerifier, SP1Verifier and Risc0Verifier wrappers;
-    on-chain reads at block 26,431,535)
+  who: Review16 (verified source of the Shasta inbox, ZkRequiredVerifier, SP1Verifier and Risc0Verifier wrappers; on-chain reads at block 26,431,535)
   date: 2026-11-17
   by: ai-assisted
   verdict: confirmed
@@ -1044,44 +201,46 @@ sources:
   verdict: confirmed
   rating: LOW
 reviews:
-- who: "CPerezz:01a257fe/EscReview, claude"
+- who: CPerezz:01a257fe/EscReview, claude
   date: 2026-12-09
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: inbox getConfig names this verifier; checkpoint->SignalService->Bridge/ERC20Vault release checked; valuer sums Bridge+vault to 1,886,596 USD (TAIKO unpriced), matching value.usd"
-  claims: "952406e849fe70082c66ab101edfa2eb08f48bbc90c7762e840f441e2720bc53"
-- who: "skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek"
+  note: 'tools/verify_card.py, another model, from --prepare: inbox getConfig names this verifier; checkpoint->SignalService->Bridge/ERC20Vault release checked; valuer sums Bridge+vault to 1,886,596 USD (TAIKO unpriced), matching value.usd'
+  claims: 952406e849fe70082c66ab101edfa2eb08f48bbc90c7762e840f441e2720bc53
+- who: skylenet:T-01a26d6e-b342-73c9-916e-f51c5f3dc32d, DeepSeek
   date: 2026-12-13
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: whose=users holds: A release message pays out the L1 token the vault holds., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
-  claims: "0e6441778bacf9e95f63357f7403b03f2868a032f55b0357823088f0a6088ef6"
+  note: 'tools/verify_card.py, another model, from --prepare: whose=users holds: A release message pays out the L1 token the vault holds., and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok.'
+  claims: 0e6441778bacf9e95f63357f7403b03f2868a032f55b0357823088f0a6088ef6
 related: []
 ---
 
 ## What happens
 
-This contract checks Taiko L2 state proofs by calling a sub-verifier for each sub-proof and requiring a sufficient set. It trusts the RISC Zero and SP1 sub-verifiers, which check BN254 proofs; a quantum attacker who recovers the setup trapdoors passes both.
+Taiko's inbox once asked this contract whether proofs of its chain's state are valid. It accepts two zero-knowledge proofs that a quantum attacker could forge. The inbox now names another verifier, so a proof accepted here proves nothing. An upgrade of the inbox could name it again.
 
 ## Evidence
 
-- [verifyProof](https://etherscan.io/address/0x7284aac05555ae6559bdad8b4221ec9584254eec#code) calls each sub-verifier and reverts unless it accepts.
-- [getVerifierAddress](https://etherscan.io/address/0x7284aac05555ae6559bdad8b4221ec9584254eec#code) maps RISC0_RETH and SP1_RETH ids to immutable verifier addresses.
-- [verifyProof](https://etherscan.io/address/0x7284aac05555ae6559bdad8b4221ec9584254eec#code) requires the set of verifiers used to pass areVerifiersSufficient.
+- [areVerifiersSufficient](https://etherscan.io/address/0x7284aac05555ae6559bdad8b4221ec9584254eec#code) accepts a RISC Zero proof with an SP1 proof; both rest on BN254 pairings that a quantum computer can break.
+- An SGX proof with one of those two is [the other pair](https://etherscan.io/address/0x7284aac05555ae6559bdad8b4221ec9584254eec#code) it accepts.
+- [The inbox](https://etherscan.io/address/0x6f21c543a4af5189ebdb0723827577e1ef57ef1f#readProxyContract) now names [another verifier](https://etherscan.io/address/0x07f6eaf2006728d4166542df6fd0bb88d73f5b35), and proves a state only when that one accepts.
 
 ## Reviewer notes
 
 ### Mechanism
 
-ComposeVerifier.verifyProof (lines 59-90) decodes SubProof[] (line 68), resolves each id via getVerifierAddress (lines 95-103; immutables set in the constructor, lines 50-55), and calls IProofVerifier(verifier).verifyProof (line 83), which reverts on a bad proof. Line 89 requires areVerifiersSufficient; per kev the ZkRequiredVerifier override accepts RISC0_RETH + SP1_RETH with no SGX leg. Those wrappers route to RISC Zero Groth16 and SP1 Plonk on BN254, so forged proofs pass and the inbox saves a false checkpoint used by the bridge.
+verifyProof hands each sub-proof to its own verifier and requires a sufficient set: SGX with one ZK proof, or both ZK proofs. The two ZK legs are Groth16 or PLONK checks over BN254, so whoever knows a setup's trapdoor passes both. The inbox calls _proofVerifier.verifyProof; the address is fixed in the inbox's code and changed with the upgrade of block 26,717,890. Naming this contract again takes another upgrade by the inbox's owner, a controller the Taiko DAO owns.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: Contract is not upgradeable and has no owner; the fix is replacing it via the inbox owner.
+- Rated LOW by the closed-path rule (#5908): the path is shut, only the system's own administration can reopen it, and nobody is stranded. Guard: the inbox names 0x07f6eaf2. Reopened by: an upgrade through the DAO (its emergency council acts on four of five approvals). Stranded: none, since states are still proven with the verifier in use.
+- The verifier in use has its own card, which carries the money at stake.
+- Value: this contract holds nothing, and a proof accepted here releases nothing now.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-30: rewritten as a dormant verifier (the census, #209, 2026-12-30): MEDIUM to LOW by the closed-path rule, step 2; the value and its checks moved off the card; read again at block 26,740,000.
