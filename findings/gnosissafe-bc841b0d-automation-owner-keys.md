@@ -2,7 +2,7 @@
 id: gnosissafe-bc841b0d-automation-owner-keys
 format: 2
 title: "Three forged keys reach every wallet that uses DeFi Saver's automation"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys run code in every user's wallet; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -402,7 +402,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Safe's six owners (four plain keys, two EIP-7702 delegated) and 3-of-6 threshold, no module, the registry it owns with a seven-day wait on the executor, the module that runs whatever the executor names in a user's wallet, the runs that start and approve a forged change and take 4,000,000 aEthUSDT (refused with the real owners, early, or from another contract), whose: users from the wallet's own owner and the published record, and the owners' swap runs on both Safes, all re-read; MEDIUM by the row 'owners migrating their accounts'"
+  claims: "25e17add56524a43033bce7ce1e0cdac5ee765dcb95d32b3838df84f19e1323e"
 related: []
 ---
 
@@ -445,3 +451,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610: found while reading the modules of the Safes with large deposits.
+- 2026-12-30: #6668: confirmed by a second reader (not the finder): every fact and check re-read at the block. MEDIUM stands by the row "Fixable without a protocol change, but the fix is ... owners migrating their accounts": DeFi Saver's owners of this Safe and of its admin Safe can swap each key for a contract owner (checks swap-run, swap-run-admin), which is a fix in their own hands; the users' funds stay theirs (whose: users), and a user who disables the module in the seven days is out of reach.
