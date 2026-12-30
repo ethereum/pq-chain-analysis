@@ -1,0 +1,9 @@
+[profile.default]
+src='test'
+test='test'
+out='/tmp/hs/bl-out'
+cache_path='/tmp/hs/bl-cache'
+libs=[]
+solc='/tmp/solcbin/0.8.20'
+optimizer=true
+via_ir=true

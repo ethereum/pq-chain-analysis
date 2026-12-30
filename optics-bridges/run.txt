@@ -1,0 +1,30 @@
+Ran 4 tests for test/Optics.t.sol:Optics
+[PASS] test_first_bridge() (gas: 1168133)
+Logs:
+  wait, seconds: 10800
+  WETH, wei: 32542006474790095232
+  USDC, millionths: 95499428763
+  USDT, millionths: 112408459289
+  DAI, wei: 32599386262189127261253
+
+[PASS] test_second_bridge() (gas: 1168530)
+Logs:
+  wait, seconds: 1800
+  WETH, wei: 148208660105923882177
+  USDC, millionths: 104976930727
+  USDT, millionths: 20845742246
+  DAI, wei: 58342232684792864128422
+
+[PASS] test_too_early() (gas: 767803)
+Logs:
+  message refused
+  message refused
+
+[PASS] test_wrong_key() (gas: 475855)
+Logs:
+  signature refused
+  signature refused
+
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 68.64s (137.07s CPU time)
+
+Ran 1 test suite in 68.66s (68.64s CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
