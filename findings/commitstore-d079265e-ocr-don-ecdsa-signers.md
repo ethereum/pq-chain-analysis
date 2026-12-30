@@ -321,6 +321,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: LOW holds: router lists this Neo X off-ramp and newer OffRamp 2.0.0 0x408428bc, enabled for the chain; USD1 limit decoded 23.1 cap, ~0 left, 1 wei/s; value is LINK only ($2,507,416)"
   claims: "dba64492afca26398f4afcb7a49c8f39d8445efff9b5a1ae0919fb11fc4d76d6"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Neo X: the LINK pool plus new box 2baf (168.20 USDC, release pays all) give $2,507,416; the USD1 pool stays out (limit ~23 USD1, shown); selector matches the lane; escrow fits."
+  claims: "0f000b164f381db54030c8b8b6fc76f5e425525f728f49580cc366b1ae5ddf47"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

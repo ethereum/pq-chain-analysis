@@ -1404,6 +1404,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: justification and action now backed by fx-bypass-setter and fx-lane-mandated (20 fx checks ok); live timelock roles, owner-only off-ramp setter, lane-mandated verifiers always required; MEDIUM holds"
   claims: "b75012f33886b556cdbe9d7eb9d67dc695bd585fb1b6362b49ab1ae50a92c34a"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The ten new USDC boxes hold 18,062,618 USDC, $18.06M at $0.99983: 960.6M to 978.7M matches; each has box, held and release checks (all ok); escrow fits; MEDIUM and the text's $979M hold."
+  claims: "b2b77591748f34fca076080fd07f714834d1dd4a06b94c84305a4a9803581675"
 related:
 - committeeverifier-7bce1a32-rotate-signer-before-migrating
 ---

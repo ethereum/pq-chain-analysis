@@ -315,6 +315,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BOB lane: router lists old off-ramp 0xde81f162 and enabled OffRamp 2.0.0 for the chain; 6-of-16 ecrecover commit, RMN blesses all; LINK pool holds $2.5M (feed-priced, limit 55k/1.3M a day)."
   claims: "e09eb63456869f43c4b0ee360bdc5eb477b37237596b3f9ff713bd869214aa77"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BOB: the LINK and tBTC pools plus new box 966a (71,777 USDC, selector is the lane's, release pays all) give the $2.6M in value.usd and text; escrow fits; no nodegate refusals."
+  claims: "6aeae0fe260b70824a42859630b51963957bc25c2a9b9f9ac501225b87816339"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum
