@@ -2,7 +2,7 @@
 id: gnosissafe-ab5a28b6-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-1 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owner can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -224,13 +224,7 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "CPerezz:helper-01a2b9b9, Claude"
-  date: 2026-12-30
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: its one ECDSA owner, no guard; one test key moves 310 aEthWETH, refused without it; no module; the owner alone paid in, 2,715 ETH cited against $1.8M net"
-  claims: "7183f5db253f41ed3001da692aac5136740252d8551fc4bb688cbdb98f2d31d2"
+reviews: []
 related: []
 ---
 
@@ -271,4 +265,3 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
-- 2026-12-30: #6709: confirmed by a second reader (not the finder), who read every transfer to the block: apart from lending pools, swaps and flash loans, only the owner paid in 1% or more. The 2,715 ETH cited is the owner putting back what it took out at block 22,415,356; over the Safe's life it paid in far more than it took out.
