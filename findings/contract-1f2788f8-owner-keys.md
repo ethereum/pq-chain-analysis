@@ -2,7 +2,7 @@
 id: contract-1f2788f8-owner-keys
 format: 2
 title: "Three forged owner keys empty this four-owner wallet"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take everything; the owners can hand over to a contract that uses one-time owner keys."
 category: quantum-exposure
@@ -186,7 +186,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `one-time` and `used-key-gone` couldn't run on the relay (size); on a local fork the contract owner pays half the ETH (4.008) and the used key is no longer an owner. Funding tx backs operator."
+  claims: "85ec76296365b4cdc91279ab1d7f3e3c622322063d1b650b65168109376ace77"
 related: [contract-1f2788f8-rotate-signer-before-migrating]
 ---
 

@@ -2,7 +2,7 @@
 id: contract-c25ee4ab-signer-key
 format: 2
 title: "One forged role key signs away this vault's USDC"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged key signs the USDC away; ending it takes the scheme's owner and the vault's owner, each with a call."
 category: quantum-exposure
@@ -218,7 +218,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: scheme owner (live key, 212 txs) must revoke two roles and the vault's owner hand over; `out`/`handover` return the full USDC; old owner refused; whose=users backed by vault-owner, out."
+  claims: "c1cf3e70e714e83eeefe3f5e11b29ff6294c51ec3dde7f0ffeafc9a114299237"
 related: [contract-c25ee4ab-rotate-signer-before-migrating]
 ---
 

@@ -2,7 +2,7 @@
 id: assetvault-850a21e4-signer-quorum
 format: 2
 title: "Forged validator keys pay out this asset vault to an attacker"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forging an operator key and four validator keys pays out the deposits; the vault's code can be upgraded."
 category: quantum-exposure
@@ -262,7 +262,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Step 7 closed: the upgrade-role holder is a timelock (3-day delay) whose proposer and executor is a 3-of-4 Safe of plain accounts; a scheduled upgrade installs and the vault runs it. MEDIUM fits."
+  claims: "6439434d40250e7291d34cec21a0df03bc65731aa3b24a4d612d5a8bbf0df40e"
 related: [assetvault-850a21e4-rotate-signer-before-migrating]
 ---
 

@@ -2,7 +2,7 @@
 id: contract-0cff501c-owner-ecdsa-keys
 format: 2
 title: "Four forgeable signer keys take whatever funds or role a multisig is given"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys run any call with the funds or roles this multisig gets; the fix is a new multisig in its place."
 category: quantum-exposure
@@ -168,12 +168,24 @@ checks:
   reverts: true
   says: "nobody else could"
   for: [notes]
+- id: timelock-link
+  call: "0x514910771af9ca656af840dff83e8264ecf986ca"
+  data: "0x70a082310000000000000000000000009a709b7b69ea42d5eeb1cebc48674c69e1569ec6"
+  is: "0x0000000000000000000000000000000000000000000635cfd14f59404c32bb00"
+  says: "that timelock holds 7,507,673.9 LINK, over 7 million"
+  for: [evidence-3]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `timelock-link` backs evidence 3 (7,507,673.9 LINK at the block). `take` is refused by the relay for size; on a local fork at block 26,720,000 it returns the 100 LINK it states. MEDIUM held."
+  claims: "91614adb9fa0896d4a440e14586e63e9dd37e2aec521c985c1b87a2e57e9a69e"
 related: []
 ---
 
@@ -213,3 +225,4 @@ setRoot (ManyChainMultiSig.sol 195) checks the signers' ECDSA signatures over a 
 - 2026-12-27: judgment and checks written for #5795 from this wallet's own state.
 - 2026-12-28: LOW to MEDIUM at step 3 (the lead on #5875): the LOW rested on holding nothing and having no role yet, which is today's use.
 - 2026-12-30: the second Evidence bullet now has its checks (#5875).
+- 2026-12-30: a check of the timelock's LINK balance backs the third Evidence bullet (census confirm, #5875).

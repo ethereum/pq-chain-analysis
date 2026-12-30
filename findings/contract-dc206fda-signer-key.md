@@ -2,7 +2,7 @@
 id: contract-dc206fda-signer-key
 format: 2
 title: "One forged role key signs away this vault's USDC"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged key signs the USDC away; the scheme's owner can revoke every key, and the fund still gets the money out."
 category: quantum-exposure
@@ -212,7 +212,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds: the scheme's live plain-key owner (212 txs) revokes three roles; the fund's operator (30k txs) then pulls the whole USDC into the fund (run reverts on failure); whose=users via fund shares."
+  claims: "b7b60aa77b96dd1adeded02906e559ede750538b7d727c50a63450be729196d6"
 related: [contract-dc206fda-rotate-signer-before-migrating]
 ---
 

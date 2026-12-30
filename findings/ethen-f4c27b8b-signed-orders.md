@@ -2,7 +2,7 @@
 id: ethen-f4c27b8b-signed-orders
 format: 2
 title: "Forged orders sell Ethen's deposits for worthless tokens"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Two forged keys trade a depositor's ETH away; the owner can pause trading while withdrawals stay open."
 category: quantum-exposure
@@ -184,7 +184,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds: the live owner (58 txs) pauses trading; with trading paused the largest depositor withdraws all ETH (run). Forged order pays 27.40 ETH after the 2.5% take fee; one signature refused."
+  claims: "559f89d07c40ee62d1872cfad0db1343da7b613540571b501760d7bf417850e9"
 related: [ethen-f4c27b8b-entry-by-own-signature-only, ethen-f4c27b8b-rotate-signer-before-migrating]
 ---
 
