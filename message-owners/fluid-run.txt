@@ -1,5 +1,5 @@
 Ran 5 tests for test/Fluid.t.sol:Fluid
-[PASS] test_before_delay() (gas: 436929)
+[PASS] test_before_delay() (gas: 439040)
 Logs:
   signers: 12
   signatures needed: 6
@@ -7,7 +7,7 @@ Logs:
   that Safe needs: 3
   a minute before the day is over: refused
 
-[PASS] test_not_rebalancer() (gas: 45928)
+[PASS] test_not_rebalancer() (gas: 45955)
 Logs:
   signers: 12
   signatures needed: 6
@@ -15,7 +15,7 @@ Logs:
   that Safe needs: 3
   without the role, the vault refuses the call
 
-[PASS] test_one_key_short() (gas: 135704)
+[PASS] test_one_key_short() (gas: 137837)
 Logs:
   signers: 12
   signatures needed: 6
@@ -23,16 +23,21 @@ Logs:
   that Safe needs: 3
   five of the six signatures: refused
 
-[PASS] test_take_all() (gas: 1869844)
+[PASS] test_real_loans() (gas: 50721516)
 Logs:
   signers: 12
   signatures needed: 6
   of them also owners of the executing Safe: 4
   that Safe needs: 3
   vault's assets, wei of ETH: 62205478916122283973522
-  taken beyond the loan, wei of ETH: 58407693885672532603120
+  Morpho lends per step, wei: 24279655443749200302190
+  steps: 24
+  gas of all steps: 50102713
+  vault's debt left on Aave, USD e8: 0
+  vault's debt left on Spark, USD e8: 8181810
+  the taker is worth, wei of ETH: 58404503755180008888970
 
-[PASS] test_take_idle() (gas: 1085112)
+[PASS] test_take_idle() (gas: 1081799)
 Logs:
   signers: 12
   signatures needed: 6
@@ -40,6 +45,6 @@ Logs:
   that Safe needs: 3
   without a loan, stETH taken at once: 14097388925376518729253
 
-Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 73.28s (73.27s CPU time)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 100.87ms (89.56ms CPU time)
 
-Ran 1 test suite in 73.29s (73.28s CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
+Ran 1 test suite in 101.58ms (100.87ms CPU time): 5 tests passed, 0 failed, 0 skipped (5 total tests)
