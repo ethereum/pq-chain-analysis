@@ -132,6 +132,31 @@ checks:
   reverts: true
   says: "without the test keys on the list, the same call is refused"
   for: [notes]
+- id: minted-1
+  logs: "0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x000000000000000000000000f8a1c5c010c4028123fcbe75391f588b74e69b83"]
+  from: 24792418
+  to: 24792418
+  has: "0x00000000000000000000000000000000000000000052a3f91a0788e8768e0000"
+  says: "99,906,258.06 RLUSD were minted to it: the issuer paid in its own money"
+  for: [whose, notes]
+- id: minted-2
+  logs: "0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x000000000000000000000000f8a1c5c010c4028123fcbe75391f588b74e69b83"]
+  from: 26256662
+  to: 26256662
+  has: "0x000000000000000000000000000000000000000000084597cbf7b05efb880000"
+  says: "10,000,050 RLUSD were minted to it later"
+  for: [whose, notes]
+- id: payer-burner
+  call: "0x8292bb45bf1ee4d140127049757c2e0ff06317ed"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x9667e80708b6eeeb0053fa0cca44e028ff548e2a9f029edfeac87c118b08b7c8", "0xd48ede10152fcad67621fc5a6ae30b5b79fedd68"]
+  is: true
+  says: "0xd48ede10, which paid in 15,000,000, holds RLUSD's burner role too"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -175,8 +200,10 @@ The wallet's administration is the same set of signers, and it can only name sig
 - value at block 26,732,540: 0.00 ETH + 1 priced token = $4,999,691
 - Each of the 31 signers weighs 1.
 - The rating follows the split proposed to the census on #209 on 2026-12-29.
+- Whose money: it took in 124.9 million RLUSD. 109.9 million were minted to it and 15 million came from the issuer's burner wallet 0xd48ede10; the other 100 came from 0xfbca8b5f, to which the issuer mints as well.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-30: whose money it holds now is shown payment by payment, by the census's rule on an issuer's own tokens (#6493). MEDIUM stands.
