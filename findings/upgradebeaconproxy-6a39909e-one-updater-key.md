@@ -2,7 +2,7 @@
 id: upgradebeaconproxy-6a39909e-one-updater-key
 format: 2
 title: "One forged updater key can empty this bridge between Celo and Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One ECDSA key approves the messages that pay out pooled tokens; the bridge's governance can upgrade that check."
 category: quantum-exposure
@@ -289,7 +289,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block; the governor Safe (3 of 7, plain keys) orders the replica's upgrade through the router at once, and another account is refused."
+  claims: "37d8af22a926798668ce3b681a72226321d1cd077494965293ed35e735a599fc"
 related:
 - upgradebeaconproxy-4fc16de1-one-updater-key
 - upgradebeaconproxy-07b5b57b-signer-upgrade-only
