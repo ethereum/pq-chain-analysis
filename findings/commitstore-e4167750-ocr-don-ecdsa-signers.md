@@ -433,6 +433,79 @@ checks:
   is: "0x00000000000000000000000000000000000000000000000000000a12f58f9b7e"
   says: "on the off-ramp's word the pool pays 11,076,546 USDC from the box to an account it names"
   for: [notes, whose]
+- id: tl-proposers
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMemberCount(bytes32)(uint256)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1"]
+  is: 2
+  says: "two contracts may propose in the timelock"
+  for: [action, justification, notes]
+- id: tl-proposer-1
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", 0]
+  is: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  says: "the first, a contract of many signers"
+  for: [action, justification, notes]
+- id: tl-proposer-2
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", 1]
+  is: "0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e"
+  says: "the second, of the same kind"
+  for: [action, justification, notes]
+- id: tl-signers-src
+  source: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  file: ManyChainMultiSig.sol
+  lines: [235, 254]
+  has: "if (groupVoteCounts[0] < s_config.groupQuorums[0]) {"
+  says: "such a contract acts when enough groups of its signers reach their quorum"
+  for: [action, justification, notes]
+- id: tl-quorum-1
+  logs: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 25802911
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+  says: "the first proposer's last configuration: two of its three groups must sign, each with two signatures"
+  for: [action, justification, notes]
+- id: tl-quorum-2
+  logs: "0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 26551997
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+  says: "the second proposer's last configuration sets the same quorums"
+  for: [action, justification, notes]
+- id: tl-executor
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", 0]
+  is: "0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb"
+  says: "the one executor is a forwarder"
+  for: [action, justification, notes]
+- id: tl-execute-open
+  call: "0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb"
+  data: "0x6ceef4800000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "operation is not ready"
+  says: "anyone may execute through it: an unrelated account passes the role check and stops only at an operation nobody proposed"
+  for: [action, justification, notes]
+- id: tl-bypasser
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xa1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d", 0]
+  is: "0x117ec8ad107976e1dbcc21717ff78407bc36aadc"
+  says: "one more such contract may act without the delay"
+  for: [action, justification, notes]
+- id: tl-quorum-3
+  logs: "0x117ec8ad107976e1dbcc21717ff78407bc36aadc"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 26552002
+  count: 1
+  has: "000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000001"
+  says: "in its last configuration three of its groups must approve"
+  for: [action, justification, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -480,11 +553,12 @@ Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the cu
 
 ### Checks
 
+- Who acts for the router's owner, the timelock: two many-signer contracts propose (two of three groups each), anyone executes three hours later, and a third skips the delay (tl-).
 - Header facts: this address alone, at block 26,700,000. It holds nothing itself; the value is what the pools and their lock boxes hold on this lane, $36,961,757, by basis `escrow`.
 - What each pool holds and pays on this lane: LINK 317,697, 50,000 now and 400,032 a day; rETH 43, 1,800 now and 500 a day. Each release was simulated from the off-ramp.
 - The same money is on the holders' own cards (1b7492c3, 3a2ea8ba) and on those of the other lanes: it must not be added up.
 - Signers and transmitters are read from storage slots 6 and 7 (16 each). All 65 commit stores in use share them.
-- Rated LOW (#5421, the lead, 2026-12-26): one router call by its owner, simulated, takes this off-ramp off; 0x408428bc (2.0.0) serves the chain. Not checked: that every token works there.
+- Rated LOW (#5421, the lead, 2026-12-26): one router call by its owner, simulated, takes this off-ramp off (second list: removals); 0x408428bc (2.0.0) serves the chain. Not checked: that every token works there.
 - The Router also lists off-ramp 2.0.0 (0x408428bc) for Ronin; each of the two is enough for a release.
 - USDC lock box (siloed pool ed37ecdc): 11,076,546 (e77ad12b), no limit.
 - Lock boxes (widest lane): WETH 14,848 (3c59ab73), no limit; 1 smaller, $147,584.
