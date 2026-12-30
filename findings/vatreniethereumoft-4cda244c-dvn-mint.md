@@ -2,7 +2,7 @@
 id: vatreniethereumoft-4cda244c-dvn-mint
 format: 2
 title: "Forged bridge messages mint VATRENI without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -159,7 +159,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint line, the route's required verifiers and quorums, the setter that switches them (and refuses others), and the pinned fork run, which mints and refuses one verifier short, all re-read"
+  claims: "bc8679bf27d4335c4f6459b431d1bfd8db2d3152ec80f5a7e70c5d0d1752d70d"
 related: [dvn-06559ee3-dvn-ecdsa-signers, dvn-06559ee3-rotate-signer-before-migrating, dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating]
 ---
 
@@ -178,8 +184,6 @@ VATRENI is a LayerZero token: it mints VATRENI when a message from Polygon says 
 ### Mechanism
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85. On the route run, Polygon, that takes three required verifiers, no optional one: 0x06559ee3, 0x38027580, 0xa4fe5a5b. Together they need four keys. Each verifier is a contract that recovers its own signers with ECDSA.
-
-No other route is open.
 
 Who can change it: 0xccd67dfc, a Safe that needs two of three owners, sets the verifiers. The Safe has sent none yet; two of its owners have sent transactions themselves.
 
@@ -201,3 +205,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
+- 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands. The sentence on the other routes was dropped: no check reads them.
