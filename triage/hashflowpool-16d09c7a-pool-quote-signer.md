@@ -3,8 +3,8 @@ id: hashflowpool-16d09c7a-pool-quote-signer
 format: 2
 title: Hashflow maker pool pays out on quotes a quantum attacker could forge
 status: candidate
-severity: MEDIUM
-justification: "A forged signer key signs away pool tokens and approvals; the operator can shut it off once its own account is safe."
+severity: LOW
+justification: "A forged signer key signs away pool tokens and approvals; the operator's own setting ends that, and it still withdraws."
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -28,7 +28,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: "Move the operations account to post-quantum keys, point the signer at a keyless address, revoke approvals, open a new pool."
+action: "Move the operations account, also the signer, to post-quantum keys at its address; point the signer at a keyless one; withdraw."
 evidence_level: source
 checks:
 - id: c1
@@ -182,6 +182,11 @@ checks:
   has: "operations = _operations;"
   says: "the pool sets its operations account when it is initialized, on this line"
   for: [justification, action, notes]
+- id: operations-key
+  code: "0x729caa980e1e888223e42900e14bd782f0b51149"
+  is: empty
+  says: "the operations account has no code: it is a plain key"
+  for: [justification, action, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -194,7 +199,7 @@ sources:
   date: 2026-11-17
   by: ai-assisted
   verdict: confirmed
-  rating: MEDIUM
+  rating: LOW
 reviews: []
 related:
 - hashflowpool-478eca1b-pool-quote-signer
@@ -216,7 +221,7 @@ This pool pays out RFQ trades when the quote's ECDSA signature recovers to the c
 
 The same code family as 0x478eca1b93865dca0b9f325935eb123c8a4af011 (the same code), whose reviewed card (hashflowpool-478eca1b-pool-quote-signer) gives the path through the code and the judgment.
 
-The fix. The operations account is a plain ECDSA account, and it is the signer too, so a quantum attacker recovers its key as well. The pool cannot hand the role to another account: initialize sets it (line 91) and no other line of the pool writes it. The pool only compares the caller's address with it (line 97), so the account keeps the role if it moves to post-quantum keys at the same address. It then points the signer at an address nobody has a key for, which ends the forgery, and takes the tokens out: removeLiquidity (lines 381-408) checks the caller and not the signer. Both runs pass.
+The fix. The operations account is a plain ECDSA account, and it is the signer too, so a quantum attacker recovers its key as well. The pool cannot hand the role to another account: initialize sets it (line 91) and no other line of the pool writes it. The pool only compares the caller's address with it (line 97), so the account keeps the role if it moves to post-quantum keys at the same address. It then points the signer at an address nobody has a key for, which ends the forgery (a keyless address has no key to recover), and takes the tokens out: removeLiquidity (lines 381-408) checks the caller and not the signer. Both runs pass. One known operator changing its own setting, with the funds withdrawable after it: LOW.
 
 ### Checks
 
@@ -229,3 +234,4 @@ The fix. The operations account is a plain ECDSA account, and it is the signer t
 - 2026-12-17: project check added by hand for #3362: a ref to Hashflow's deployment record of the factory, as tools/copies.py does not carry one.
 - 2026-12-29: title made to fit this pool, which calls itself "KappaLabETH"; its operations account, a live account, read and its updateSigner call run.
 - 2026-12-29: runs added: after the switch the operations account still withdraws, and another account cannot; the fix rests on that account, whose role the pool cannot hand over.
+- 2026-12-30: MEDIUM to LOW by the census's ruling on this family (#6532): the operator points the signer at an address without a key, and still withdraws.

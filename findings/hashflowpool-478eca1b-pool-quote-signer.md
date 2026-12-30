@@ -3,8 +3,8 @@ id: hashflowpool-478eca1b-pool-quote-signer
 format: 2
 title: Hashflow maker pool pays out on quotes a quantum attacker could forge
 status: confirmed
-severity: MEDIUM
-justification: "A forged signer key signs away pool tokens and approvals; the operator can shut it off once its own account is safe."
+severity: LOW
+justification: "A forged signer key signs away pool tokens and approvals; the operator's own setting ends that, and it still withdraws."
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -27,7 +27,7 @@ value:
 activity:
   txs_90d: 9791
 impact: funds-loss
-action: "Move the operations account to post-quantum keys, point the signer at a keyless address, revoke approvals, open a new pool."
+action: "Move the operations account to post-quantum keys at its address, point the signer at a keyless address, then withdraw."
 evidence_level: source
 checks:
 - id: c1
@@ -175,6 +175,11 @@ checks:
   has: "operations = _operations;"
   says: "the pool sets its operations account when it is initialized, on this line"
   for: [justification, action, notes]
+- id: operations-key
+  code: "0x97f7d4093e5bdd0776e2ca90c90124c5e16ca569"
+  is: empty
+  says: "the operations account has no code: it is a plain key"
+  for: [justification, action, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -226,7 +231,7 @@ This pool pays out RFQ trades when the quote's ECDSA signature recovers to the c
 
 The router (authorizedRouter) calls tradeRFQT (line 131), tradeRFQM (176), tradeXChainRFQT (229) or tradeXChainRFQM (295). Each requires quoteHash.recover(signature) == signerConfig.signer, which is OpenZeppelin ECDSA built on ecrecover (ECDSA.sol line 139). tradeRFQT and tradeRFQM then pay quoteTokenAmount to quote.trader through _transferFromPool or, when quote.externalAccount is set, _transferFromExternalAccount (lines 153-161, 190-202). The amounts, the trader and the external account are all fields the signer signs. isValidSignature (line 348) accepts the same signer for ERC-1271. updateSigner (lines 423-436, operations only) only replaces the signer address. killswitchOperations (439-449) is router-only.
 
-The fix. The operations account is a plain ECDSA account, so a quantum attacker recovers its key as well. The pool cannot hand the role to another account: initialize sets it (line 91) and no other line of the pool writes it. The pool only compares the caller's address with it (line 97), so the account keeps the role if it moves to post-quantum keys at the same address. It then points the signer at an address nobody has a key for, which ends the forgery, and takes the tokens out: removeLiquidity (lines 381-408) checks the caller and not the signer. Both runs pass.
+The fix. The operations account is a plain ECDSA account, so a quantum attacker recovers its key as well. The pool cannot hand the role to another account: initialize sets it (line 91) and no other line of the pool writes it. The pool only compares the caller's address with it (line 97), so the account keeps the role if it moves to post-quantum keys at the same address. It then points the signer at an address nobody has a key for, which ends the forgery (a keyless address has no key to recover), and takes the tokens out: removeLiquidity (lines 381-408) checks the caller and not the signer. Both runs pass. One known operator changing its own setting, with the funds withdrawable after it: LOW.
 
 ### Checks
 
@@ -243,3 +248,4 @@ The fix. The operations account is a plain ECDSA account, so a quantum attacker 
 - 2026-12-17: project check added for #3362: a ref to Hashflow's deployment record at commit e41cfaad.
 - 2026-12-29: title made to fit every pool of the code; the operations account read and its updateSigner call run, as on the copies (#209).
 - 2026-12-29: runs added: after the switch the operations account still withdraws, and another account cannot; the fix rests on that account, whose role the pool cannot hand over.
+- 2026-12-30: MEDIUM to LOW by the census's ruling on this family (#6532): the operator points the signer at an address without a key, and still withdraws.
