@@ -2,7 +2,7 @@
 id: rfqvaultexecutor-97caca78-solver-signer
 format: 2
 title: "One forged key empties this swap executor's USDC"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "One forged key runs any call; the owner can switch the signer off and move the money out."
 category: quantum-exposure
@@ -200,7 +200,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: performActions is open and checks SOLVER_SIGNER (317); the owner, the same no-code key, switches it off and rescues the USDC (off-then-out)"
+  claims: "2b3bcd2486ad31842a2af90145aa81d3b8873fcdd9509fbb2c49e20a468fce43"
 related: [rfqvaultexecutor-97caca78-rotate-signer-before-migrating]
 ---
 

@@ -2,7 +2,7 @@
 id: contract-7ed67981-withdrawal-signer
 format: 2
 title: "Two forged keys pay this vault's USDT out"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Two forged keys take everything; the owner can switch the signer off and withdraw the money."
 category: quantum-exposure
@@ -182,7 +182,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the owner (no code) points the signer at 0xdead and still withdraws all USDT (switch-off, off-then-out); two keys are needed, as the title says"
+  claims: "bc4a6a4c8d2225f6b6ef171d5a289dd71931195fd3a60e91157981660be3d75e"
 related: [contract-7ed67981-rotate-signer-before-migrating]
 ---
 

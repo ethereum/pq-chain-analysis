@@ -2,7 +2,7 @@
 id: contract-10735575-order-signer
 format: 2
 title: "One forged key sells this market maker's wallet through 0x"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "One forged key signs everything away through 0x; the operator can replace the signer with one call."
 category: quantum-exposure
@@ -151,7 +151,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: switch-off and off-then-out run from the operator, an account with no code; the 0x approval and exchange are live (approval, exchange-live)"
+  claims: "476d0bb1a6f1a1c4a90e96a02d0b1ff4eda3edcc64420edc49b6b2c3d0212b1d"
 related: [contract-10735575-rotate-signer-before-migrating]
 ---
 

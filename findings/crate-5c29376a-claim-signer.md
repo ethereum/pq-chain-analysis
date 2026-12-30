@@ -2,7 +2,7 @@
 id: crate-5c29376a-claim-signer
 format: 2
 title: "One forged key claims the rewards owed to this sale's partners"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "One forged key takes every partner's rewards; the admin can switch the claim signer off and pay them itself."
 category: quantum-exposure
@@ -163,7 +163,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: claimPartner (Crate.sol 273-296) pays the caller; the admin (no code) switches the claimer off and recovers the ETH and tokens (off-then-out)"
+  claims: "4c1af1dee7e934baffab1c56dc24db8762ae29cd4d95ddb2f87cfe4fb92909ef"
 related: [crate-5c29376a-rotate-signer-before-migrating]
 ---
 

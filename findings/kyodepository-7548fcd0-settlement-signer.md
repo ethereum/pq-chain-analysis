@@ -2,7 +2,7 @@
 id: kyodepository-7548fcd0-settlement-signer
 format: 2
 title: "One forged settlement key pays out Kyo's deposits"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged signer drains it through the router; the owner can pause withdrawals and move the money out."
 category: quantum-exposure
@@ -191,7 +191,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the owner, also the one signer and an account with no code, pauses and still moves all ETH out (pause, off-then-out)"
+  claims: "e7330a1407aa391a79acea0079d90c7763ae06bd3d348eb3459af914f69ada15"
 related: [kyodepository-7548fcd0-rotate-signer-before-migrating]
 ---
 
