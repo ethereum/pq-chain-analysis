@@ -535,7 +535,6 @@ family	address	why
 0xb6b6c5f4e846d0db045da3869e0d7d41217b130c1a5753b2208898001cb85646	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xb6f489ff9a7eea74c2775e89c4cb7bec204d73d3a0361a5961a8a6303c96e327	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xb717380f5c9a74d593369fc6cef2762a8f31b2801cf341b973dad0f8af7b8da3	*	not yet asked: tools/copies.py has not asked this family's other addresses
-0xb7e25106adbf849146fe95f7aef45d02620dd2bed45ef65a05529a92c46a67ae	*	not yet asked: tools/copies.py has not asked this family's other addresses
 0xb85c9f14978fd950458a0a2eaf9d7eec582a317bf6e766e9868a25689fe3ea1a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xb9c850641d166559480b4251d6dad648fdc793fa90c7ba915d2f6ff9e5f20fc3	0x2dc29c87162354289cc2a1c585bb20eada0b382d	check last gives FAIL: 5 here, and the card's what rest on it
 0xb9c850641d166559480b4251d6dad648fdc793fa90c7ba915d2f6ff9e5f20fc3	0x7dbfdc0a2d18f690d35f38e66dfab795c0175dac	check last gives FAIL: 34 here, and the card's what rest on it
