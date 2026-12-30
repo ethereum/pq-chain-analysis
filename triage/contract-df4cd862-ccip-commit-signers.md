@@ -24,7 +24,7 @@ contract:
   admin: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
 value:
   usd: 42
-  whose: users
+  whose: operator
   basis: held
 activity:
   txs_90d: null
@@ -42,6 +42,43 @@ related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
 checks:
+- id: fees
+  logs: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  topic: '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+  topics: ['0x000000000000000000000000c3423f3fb30857d9c14717b119884b1b63d250b7', '0x000000000000000000000000df4cd86259bee33bf74e94c8207e9cd44cfd2e94']
+  from: 26610183
+  to: 26719954
+  count: 9
+  says: nine payments of about 0.003 WETH each from CCIP's OnRamp, the pool's share of the senders' fees
+  for: [whose, notes]
+- id: onramp
+  call: '0x80226fc0ee2b096224eeac085bb9a8cba1146f7d'
+  fn: getOnRamp(uint64)(address)
+  args: ['124615329519749607']
+  is: '0xc3423f3fb30857d9c14717b119884b1b63d250b7'
+  says: the router sends this pool's outgoing transfers through that OnRamp
+  for: [whose, notes]
+- id: weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args: ['0xdf4cd86259bee33bf74e94c8207e9cd44cfd2e94']
+  is: 27215361055660950
+  says: the pool holds 0.027 WETH, all of it from those payments
+  for: [whose, notes]
+- id: takes-fees
+  call: '0xdf4cd86259bee33bf74e94c8207e9cd44cfd2e94'
+  from: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  data: '0xc7230a600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  is: '0x'
+  says: the owner can withdraw the WETH with withdrawFeeTokens
+  for: [whose, notes]
+- id: takes-fees-stranger
+  call: '0xdf4cd86259bee33bf74e94c8207e9cd44cfd2e94'
+  from: '0x0000000000000000000000000000000000000001'
+  data: '0xc7230a600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  reverts: true
+  says: another account can't
+  for: [notes]
 - id: router
   call: '0xdf4cd86259bee33bf74e94c8207e9cd44cfd2e94'
   data: '0x7437ff9f'
@@ -120,7 +157,6 @@ checks:
   says: the token of the pool is 0x7a56e1c5
   for:
   - what
-  - whose
   - notes
 - id: name
   call: '0x7a56e1c57c7475ccf742a1832b028f0456652f97'
@@ -129,7 +165,6 @@ checks:
   says: that token calls itself Solv BTC
   for:
   - what
-  - whose
   - notes
 - id: registry
   call: '0xb22764f98dd05c789929716d677382df22c05cb6'
@@ -162,7 +197,6 @@ checks:
   - evidence-1
   - evidence-2
   - justification
-  - whose
   - notes
 - id: stranger
   call: '0xdf4cd86259bee33bf74e94c8207e9cd44cfd2e94'
@@ -377,10 +411,11 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - value at block 26,738,500: 0.00 ETH + 1 priced token = $42
 - Inbound limits by source chain (now, a day): 0.025, 0.1; 0.25, 1; 2.5, 9.99994; 2.5, 10; 2,500,000,000, 10,000,000,000; 1, 4; 0.025, 0.1; 2.5, 9.99994; 0.25, 1; 2.5, 9.99994; 0.25, 1; 0.025, 0.1. Supply: 2,368 SolvBTC.
 - Who sets the limits: the owner and the account 0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d.
-- The token has no approved price, so value.usd is 0; the pool mints and holds nothing.
+- SolvBTC has no approved price, and the pool mints it and holds none. The $42 is 0.027 WETH of fees: CCIP's OnRamp passes the pool a share of what each sender pays. Only the owner can withdraw it, so it is the operator's.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written (#209), from a count of the contracts that minted a token here on another chain's message.
 - 2026-12-30: the owner's timelock, its proposers and its delay are read (#6579).
+- 2026-12-30: whose corrected from users to operator, and the note on the pool's holdings (#6579): the WETH is the pool's share of the fees.
