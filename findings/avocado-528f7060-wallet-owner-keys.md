@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Class (a) holds: the signer check asks a contract signer by ERC-1271 (line 273) and `fix-add` runs the owner adding one and requiring both; `other-key` refuses. MEDIUM fits; whose is a note."
+  claims: "6167c2d5aefca33d0f5bdb9aedaab8602db1649ba57e2e2b4217a9bde014e1ea"
 related:
 - avocado-1c48892f-wallet-owner-keys
 checks:
