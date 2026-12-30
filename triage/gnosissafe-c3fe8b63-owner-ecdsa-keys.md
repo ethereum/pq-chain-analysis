@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -212,6 +212,24 @@ checks:
   is: [1878009574620055, 1484625400750344, 36562354691900, 8400, 8100, 1062576486892618372]
   says: "Aave counts $18.8M of this Safe's deposits and $14.8M of its debt"
   for: [what, justification, notes]
+- id: paid-by-owner
+  tx: "0xc6657c187a4b7a32245363d9e61a4bb2ce2a5bd10a8d084a97722bda1a4b4e67"
+  to: "0xc3fe8b63ea05e8e27b3f3358d646915d7ed931e4"
+  ok: true
+  says: "owner 0x0b4c841f paid 24,500 ETH into the Safe with this transaction"
+  for: [whose, notes]
+- id: money-came-from
+  tx: "0xc32516ce3ffe85b22ab4305254aeee26cf4969acaf0875d3f7681840fb77c2db"
+  to: "0x0b4c841f973549188c2ea380a0baf899a781a202"
+  ok: true
+  says: "0x8c11bda6 sent 1,000 ETH to owner 0x0b4c841f with this transaction"
+  for: [whose, notes]
+- id: ran-after
+  tx: "0x5cd75b6b5b1eedf7023d6b034d2ecbb4a2513fad62de8a7922329aaa4a2fa3dc"
+  to: "0xc3fe8b63ea05e8e27b3f3358d646915d7ed931e4"
+  ok: true
+  says: "owner 0x0b4c841f ran a transaction of the Safe after that"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -253,11 +271,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $18,780,096 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $18.8M of deposits against $14.8M of debt, so $3.9M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: owner 0x0b4c841f paid in 24,500 ETH (check paid-by-owner). The money had just come to owner 0x0b4c841f from 0x8c11bda6, which also sent it ETH (check money-came-from) before that owner ran the Safe (check ran-after). At the block's prices that is worth about $37.5M, more than the $3.9M the Safe holds, net of its debt. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).

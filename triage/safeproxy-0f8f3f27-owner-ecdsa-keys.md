@@ -217,16 +217,6 @@ checks:
   is: [397474357155352, 369326249180321, 0, 9300, 9200, 1000879718067364793]
   says: "Spark counts $4.0M of this Safe's deposits and $3.7M of its debt"
   for: [what, justification, notes]
-- id: paid-by-owner
-  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000c98b5ef1ab3587e2c53013c822252578b9a056e2", "0x0000000000000000000000000f8f3f27a9626de852cff35c9ed1a261131b70fe"]
-  from: 26107252
-  to: 26107252
-  min: 1
-  has: "00000000000000000000000000000000000000000000000faa991150462a8000"
-  says: "owner 0xc98b5ef1 paid 289 wstETH into the Safe"
-  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -267,9 +257,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,974,744 at the block, by those protocols' own prices, before the debt against them.
 - Spark counts $4.0M of deposits against $3.7M of debt, so $0.3M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0xc98b5ef1 paid in 289 wstETH (check paid-by-owner). At the block's prices that is worth about $549k, more than the $281k the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of 31 priced tokens and of ETH into or out of the Safe, each counted once at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. The owners' accounts paid in $15.0M and took out $15.4M. No other account paid in. So the money is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
-- 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.

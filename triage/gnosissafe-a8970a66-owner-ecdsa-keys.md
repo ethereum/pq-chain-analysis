@@ -356,9 +356,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $4,197,854 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: owner 0xe629e424 paid in 5,899,500 USDC and 999,500 USDT (checks paid-by-owner). At the block's prices that is worth about $6.9M, more than the $5.5M the Safe holds. So the balance is read as the owners' own.
+- Whose money: owner 0xe629e424 paid in 5,899,500 USDC and 999,500 USDT (checks paid-by-owner). At the block's prices that is worth about $6.9M, more than the $5.5M the Safe holds. About $810k left again after the first of these payments, by a count of all its transfers; the rest covers 90% of the balance or more. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).
