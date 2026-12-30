@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -212,6 +212,36 @@ checks:
   is: [26039374644849412, 10181717620295396, 11430963334929616, 8400, 8300, 2148269625752881148]
   says: "Spark counts $260.4M of this Safe's deposits and $101.8M of its debt"
   for: [what, justification, notes]
+- id: paid-by-owner-1
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000025c60ea249854043410cf1ba40c69f6ccb813291", "0x000000000000000000000000c730fed6c28c3fe74073d278e27aedac49cafe1d"]
+  from: 26579941
+  to: 26579941
+  min: 1
+  has: "00000000000000000000000000000000000000000000065a4da25e18eb651000"
+  says: "owner 0x25c60ea2 paid 30,000 wstETH into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-2
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000025c60ea249854043410cf1ba40c69f6ccb813291", "0x000000000000000000000000c730fed6c28c3fe74073d278e27aedac49cafe1d"]
+  from: 26580030
+  to: 26580030
+  min: 1
+  has: "00000000000000000000000000000000000000000000065a4da25e18eb651000"
+  says: "owner 0x25c60ea2 paid 30,000 wstETH into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-3
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000025c60ea249854043410cf1ba40c69f6ccb813291", "0x000000000000000000000000c730fed6c28c3fe74073d278e27aedac49cafe1d"]
+  from: 26579886
+  to: 26579886
+  min: 1
+  has: "00000000000000000000000000000000000000000000065a4da25d3016c00000"
+  says: "owner 0x25c60ea2 paid 30,000 wstETH into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -253,11 +283,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $260,393,746 at the block, by those protocols' own prices, before the debt against them.
 - Spark counts $260.4M of deposits against $101.8M of debt, so $158.6M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: owner 0x25c60ea2 paid in 90,000 wstETH (checks paid-by-owner). At the block's prices that is worth about $171.0M, more than the $158.6M the Safe holds, net of its debt. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
