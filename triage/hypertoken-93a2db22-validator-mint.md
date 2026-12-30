@@ -349,6 +349,53 @@ checks:
   says: another account cannot
   for:
   - notes
+- id: safe-ec2e-owner-1
+  code: '0x861fc61a961f8afdf115b8de274101b9ecea2f26'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-ec2e-owner-3
+  code: '0x3b548e88ba3259a6f45deea91449cdda5cf164b3'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-ec2e-owner-4
+  code: '0x82950a6356316272df1928c72f5f0a44d9673c88'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-ec2e-owner-5
+  code: '0x67476b5f4f7a812b11d1b25d574376a24d3e9349'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-ec2e-owner-6
+  code: '0x8c9b09eb2312311bcabc4069ea2329c734e770cd'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-ec2e-owner-2
+  code: '0x87fcecb180e0275c22cef213ff301816bb24e74b'
+  is: contract
+  says: this owner is itself a Safe
+  for: [notes]
+- id: safe-ec2e-owner-2-need
+  call: '0x87fcecb180e0275c22cef213ff301816bb24e74b'
+  fn: getThreshold()(uint256)
+  is: 1
+  says: which acts on one signature
+  for: [notes]
+- id: safe-ec2e-owner-7
+  code: '0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6'
+  is: contract
+  says: this owner is itself a Safe too
+  for: [notes]
+- id: safe-ec2e-owner-7-need
+  call: '0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6'
+  fn: getThreshold()(uint256)
+  is: 3
+  says: which acts on three signatures
+  for: [notes]
 ---
 
 ## What happens
@@ -388,3 +435,4 @@ Rated MEDIUM: the owner can set another security module or upgrade the token, so
 - 2026-12-30: judgment and checks written (#209), from a count of the contracts that minted a token here on another chain's message.
 - 2026-12-30: whose now has checks (#6579).
 - 2026-12-30: the sentence on pausing the route now has checks (#6579).
+- 2026-12-30: the owners of Safe 0xec2edc01 are read (#6579).

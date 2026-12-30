@@ -404,6 +404,37 @@ checks:
   for:
   - evidence-3
   - notes
+- id: safe-owners-b174
+  call: '0xb1748c79709f4ba2dd82834b8c82d4a505003f27'
+  fn: getOwners()(address[])
+  is: ['0x6933bcc3e96f1c4d2cb73cb391d854b18ab7a4f2', '0xcbc616d595d38483e6adc45c7e426f44bf230928', '0x17e06ce6914e3969f7bd37d8b2a563890ca1c96e', '0xc8de9f45601da8c76158b8caf3e56e8a037f2228', '0x6e74053a3798e0fc9a9775f7995316b27f21c4d2']
+  says: the 5 owners of Safe 0xb1748c79; 3 of them make it act
+  for: [justification, action, notes]
+- id: safe-b174-owner-1
+  code: '0x6933bcc3e96f1c4d2cb73cb391d854b18ab7a4f2'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-b174-owner-2
+  code: '0xcbc616d595d38483e6adc45c7e426f44bf230928'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-b174-owner-3
+  code: '0x17e06ce6914e3969f7bd37d8b2a563890ca1c96e'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-b174-owner-4
+  code: '0xc8de9f45601da8c76158b8caf3e56e8a037f2228'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-b174-owner-5
+  code: '0x6e74053a3798e0fc9a9775f7995316b27f21c4d2'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-30
@@ -453,3 +484,4 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written; the forged message run through the full route.
 - 2026-12-30: the sentence on other routes that no check read is gone (#6579).
+- 2026-12-30: the owners of Safe 0xb1748c79 are read (#6579).

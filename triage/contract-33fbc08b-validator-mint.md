@@ -294,6 +294,21 @@ checks:
   says: another account cannot
   for:
   - notes
+- id: safe-738b-owner-1
+  code: '0x48eb956fb314382db8d5a697dadfea3d13ec23a6'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-738b-owner-2
+  code: '0x773f76da6009922be1115d9fc4083cbedfca2869'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-738b-owner-3
+  code: '0xe3a6cbd386532cba94ab6422303d3cf7188241b6'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
 ---
 
 ## What happens
@@ -332,3 +347,4 @@ Rated MEDIUM: the owner can set another security module or upgrade the token, so
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written (#209), from a count of the contracts that minted a token here on another chain's message.
 - 2026-12-30: the sentence on pausing the route now has checks (#6579).
+- 2026-12-30: the owners of Safe 0x738bb9f2 are read (#6579).

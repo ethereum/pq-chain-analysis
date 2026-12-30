@@ -307,6 +307,42 @@ checks:
   has: "if (assetAmount > 0) asset.safeTransferFrom(from, address(this), assetAmount);"
   says: "a deposit pulls the asset from the depositor into this contract, for shares"
   for: [whose, notes]
+- id: safe-owners-a08a
+  call: '0xa08a0dc480bd60d1d56c8eec6c722125eafea982'
+  fn: getOwners()(address[])
+  is: ['0xe57f85ddf8923ebf787d09e4d20968d266731199', '0x1d90a75791a1d3ce6cd56d4184f7a8f255f41ae3', '0xa2bf2ad8e8982992e7d558721e7e3177488b6ac4', '0x8583383122c98985d50a49ddb8dd1e550ac49631', '0x635123a42549896177612eaa6f8218f752b03783', '0xeb74798214b99fc36c065238cb4d8555c5fb3f89']
+  says: the 6 owners of Safe 0xa08a0dc4; 3 of them make it act
+  for: [justification, action, notes]
+- id: safe-a08a-owner-1
+  code: '0xe57f85ddf8923ebf787d09e4d20968d266731199'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-a08a-owner-2
+  code: '0x1d90a75791a1d3ce6cd56d4184f7a8f255f41ae3'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-a08a-owner-3
+  code: '0xa2bf2ad8e8982992e7d558721e7e3177488b6ac4'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-a08a-owner-4
+  code: '0x8583383122c98985d50a49ddb8dd1e550ac49631'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-a08a-owner-5
+  code: '0x635123a42549896177612eaa6f8218f752b03783'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-a08a-owner-6
+  code: '0xeb74798214b99fc36c065238cb4d8555c5fb3f89'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-30
@@ -354,3 +390,4 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written; the forged message run through the full route.
 - 2026-12-30: whose now has a check; the sentence on other routes that no check read is gone (#6579).
+- 2026-12-30: the owners of Safe 0xa08a0dc4 are read (#6579).

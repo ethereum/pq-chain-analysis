@@ -336,6 +336,27 @@ checks:
   for:
   - evidence-3
   - notes
+- id: safe-owners-c11f
+  call: '0xc11f4c91a201461a22eee735e7ef6f07cdececbf'
+  fn: getOwners()(address[])
+  is: ['0xa036e0f94689b7bbe514527482ea3d9b412db9cf', '0xaa4a3e407db83491f47bbc07856341d9fddcf41d', '0xdbaa85c69a8e62c1844c22eddf9a1cb5facb8f7b']
+  says: the 3 owners of Safe 0xc11f4c91; 2 of them make it act
+  for: [justification, action, notes]
+- id: safe-c11f-owner-1
+  code: '0xa036e0f94689b7bbe514527482ea3d9b412db9cf'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-c11f-owner-2
+  code: '0xaa4a3e407db83491f47bbc07856341d9fddcf41d'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-c11f-owner-3
+  code: '0xdbaa85c69a8e62c1844c22eddf9a1cb5facb8f7b'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-30
@@ -384,3 +405,4 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written; the forged message run through the full route.
 - 2026-12-30: the sentence on other routes that no check read is gone (#6579).
+- 2026-12-30: the owners of Safe 0xc11f4c91 are read (#6579).
