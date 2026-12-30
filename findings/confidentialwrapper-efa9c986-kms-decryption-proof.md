@@ -2,7 +2,7 @@
 id: confidentialwrapper-efa9c986-kms-decryption-proof
 format: 2
 title: "Confidential re7coUSDC wrapper pays any amount a forged KMS proof states"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forging 7 KMS keys releases the wrapped tokens; the fix is an upgrade by the Zama DAO that owns the wrapper."
 category: quantum-exposure
@@ -320,7 +320,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: finalizeUnwrap pays the cleartext 7 of 13 ECDSA KMS keys sign (check, pay, v-ecdsa, v-threshold); the DAO, run by a live 3-of-6 multisig, upgrades wrapper and verifier (dao-exec-6, dao-acts, dao-upgrades)"
+  claims: "311b4957f24a1799e5a75bcc02add44ec9d9d690d8fd37369f9cc4b759a32181"
 related:
 - kmsverifier-77627828-kms-committee-ecdsa
 ---
