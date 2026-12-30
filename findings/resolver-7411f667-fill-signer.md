@@ -208,6 +208,83 @@ checks:
   min: 84598
   says: "that solver has sent 84,598 transactions, so its public key is known"
   for: [what, notes]
+- id: stock-wallet
+  logs: "0x7411f667ceb2c7049f38c2b4dd78a9ec3f757cbe"
+  topic: "0x94d4ea4f07fa282fd0944216732b9afac49657e564fff871791151c878403ecc"
+  topics: ["0x000000000000000000000000f6cd881fc1c1e32f147dc2b0dd5e847417dbbf90"]
+  from: 25746535
+  to: 25746535
+  count: 1
+  says: "the manager listed 0xf6cd881f as an address the stock may go back to"
+  for: [whose, notes]
+- id: stock-wallet-now
+  call: "0x7411f667ceb2c7049f38c2b4dd78a9ec3f757cbe"
+  fn: "universalRecipients(address)(bool)"
+  args: ["0xf6cd881fc1c1e32f147dc2b0dd5e847417dbbf90"]
+  is: true
+  says: "0xf6cd881f is still on the manager's list"
+  for: [whose, notes]
+- id: list-manager-only
+  source: '0x7411f667ceb2c7049f38c2b4dd78a9ec3f757cbe'
+  file: src/Common.sol
+  lines: [72, 75]
+  has: ") external onlyRole(MANAGER_ROLE) whenNotPaused {"
+  says: "only the manager role can put an address on that list"
+  for: [whose, notes]
+- id: stock-usdc
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000f6cd881fc1c1e32f147dc2b0dd5e847417dbbf90", "0x0000000000000000000000007411f667ceb2c7049f38c2b4dd78a9ec3f757cbe"]
+  from: 25947204
+  to: 25947204
+  count: 1
+  says: "that wallet paid in the first USDC"
+  for: [whose, notes]
+- id: stock-usdt
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000f6cd881fc1c1e32f147dc2b0dd5e847417dbbf90", "0x0000000000000000000000007411f667ceb2c7049f38c2b4dd78a9ec3f757cbe"]
+  from: 25947204
+  to: 25947204
+  count: 1
+  says: "that wallet paid in the first USDT"
+  for: [whose, notes]
+- id: stock-wbtc
+  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000f6cd881fc1c1e32f147dc2b0dd5e847417dbbf90", "0x0000000000000000000000007411f667ceb2c7049f38c2b4dd78a9ec3f757cbe"]
+  from: 25947204
+  to: 25947204
+  count: 1
+  says: "that wallet paid in the first WBTC"
+  for: [whose, notes]
+- id: stock-weth
+  logs: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000f6cd881fc1c1e32f147dc2b0dd5e847417dbbf90", "0x0000000000000000000000007411f667ceb2c7049f38c2b4dd78a9ec3f757cbe"]
+  from: 25953587
+  to: 25953587
+  count: 1
+  says: "that wallet paid in the first WETH"
+  for: [whose, notes]
+- id: stock-back
+  logs: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000007411f667ceb2c7049f38c2b4dd78a9ec3f757cbe", "0x000000000000000000000000f6cd881fc1c1e32f147dc2b0dd5e847417dbbf90"]
+  from: 26139915
+  to: 26139915
+  count: 1
+  says: "the contract sent WETH back to that wallet"
+  for: [whose, notes]
+- id: fills-in
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000009008d19f58aabd9ed0d60971565aa8510560ab41", "0x0000000000000000000000007411f667ceb2c7049f38c2b4dd78a9ec3f757cbe"]
+  from: 26732460
+  to: 26732460
+  count: 1
+  says: "other USDC comes from CoW's settlement contract: a fill's proceeds"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -249,6 +326,7 @@ The manager revokes the role or pauses, and withdraw (159) needs no signature: o
 - owner() and admin() at block 26,732,540: no answer
 - Sourcify for 0x7411f667ceb2c7049f38c2b4dd78a9ec3f757cbe: verified, name Resolver
 - value at block 26,732,540: 0.00 ETH + 3 priced tokens = $30,158
+- Whose money: every transfer of USDC, USDT, WETH and WBTC into the contract up to the block came from CoW's settlement contract or from 0xf6cd881f, apart from dust sent by look-alike addresses. The manager listed 0xf6cd881f as the place the stock may be sent back to.
 
 ### History
 
@@ -256,3 +334,4 @@ The manager revokes the role or pauses, and withdraw (159) needs no signature: o
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: the census's point on #6511, checked here too: ran the switch and the withdrawal in one sequence; LOW holds.
 - 2026-12-30: says that a CoW solver has to submit the forged fill, a second key; the run now goes through the settlement contract from a solver (#6544).
+- 2026-12-30: `whose: operator` shown from where the stock came from: the manager's own listed wallet and the fills' proceeds (census on #6555).
