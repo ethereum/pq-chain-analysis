@@ -212,7 +212,7 @@ checks:
   is: [181410763379800, 166692309337070, 5647915873740, 9650, 9500, 1050206739337408868]
   says: "Aave Prime counts $1.8M of this Safe's deposits and $1.7M of its debt"
   for: [what, justification, notes]
-- id: paid-by-owner
+- id: paid-by-owner-1
   logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
   topics: ["0x0000000000000000000000003504a6c2ee5f213985b82f6ff6492ee9cd48152a", "0x00000000000000000000000002f592ac11cd1217d0a92e678e61ab3e1f141bae"]
@@ -221,6 +221,16 @@ checks:
   min: 1
   has: "00000000000000000000000000000000000000000000001ea0f33a808565683c"
   says: "owner 0x3504a6c2 paid 565 wstETH into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-2
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000003504a6c2ee5f213985b82f6ff6492ee9cd48152a", "0x00000000000000000000000002f592ac11cd1217d0a92e678e61ab3e1f141bae"]
+  from: 21292746
+  to: 21292746
+  min: 1
+  has: "000000000000000000000000000000000000000000000004d15670384f6367e5"
+  says: "owner 0x3504a6c2 paid 88.87 wstETH into the Safe"
   for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
@@ -263,9 +273,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,814,108 at the block, by those protocols' own prices, before the debt against them.
 - Aave Prime counts $1.8M of deposits against $1.7M of debt, so $0.1M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0x3504a6c2 paid in 565 wstETH (check paid-by-owner). At the block's prices that is worth about $1.1M, more than the $147k the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: owner 0x3504a6c2 paid in 654 wstETH (checks paid-by-owner). At the block's prices that is worth about $1.2M, more than the $147k the Safe holds, net of its debt. About $1.1M left again after the first of these payments, by a count of all its transfers; the rest covers 90% of the balance or more. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).

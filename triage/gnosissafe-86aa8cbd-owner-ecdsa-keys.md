@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -239,56 +239,6 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
-- id: paid-by-owner-1
-  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x0000000000000000000000006f4e5e2bfd8c13fc49a7fd8badb530ac1bacde99", "0x00000000000000000000000086aa8cbd3752104ed4da624be502a3b192239cd6"]
-  from: 26251058
-  to: 26251058
-  min: 1
-  has: "000000000000000000000000000000000000000000000000000000003b9aca00"
-  says: "owner 0x6f4e5e2b paid 10.00 WBTC into the Safe"
-  for: [whose, notes]
-- id: paid-by-owner-2
-  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x0000000000000000000000006f4e5e2bfd8c13fc49a7fd8badb530ac1bacde99", "0x00000000000000000000000086aa8cbd3752104ed4da624be502a3b192239cd6"]
-  from: 26183817
-  to: 26183817
-  min: 1
-  has: "000000000000000000000000000000000000000000000000000000003b9aca00"
-  says: "owner 0x6f4e5e2b paid 10.00 WBTC into the Safe"
-  for: [whose, notes]
-- id: paid-by-owner-3
-  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x0000000000000000000000006f4e5e2bfd8c13fc49a7fd8badb530ac1bacde99", "0x00000000000000000000000086aa8cbd3752104ed4da624be502a3b192239cd6"]
-  from: 25809171
-  to: 25809171
-  min: 1
-  has: "000000000000000000000000000000000000000000000000000000002faf0800"
-  says: "owner 0x6f4e5e2b paid 8.00 WBTC into the Safe"
-  for: [whose, notes]
-- id: paid-by-owner-4
-  logs: "0x83f20f44975d03b1b09e64809b757c47f942beea"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x0000000000000000000000008ceff3ce4441ead7ff35bd10216d574988298167", "0x00000000000000000000000086aa8cbd3752104ed4da624be502a3b192239cd6"]
-  from: 20832060
-  to: 20832060
-  min: 1
-  has: "00000000000000000000000000000000000000000000414bafdedbaeb3380000"
-  says: "owner 0x8ceff3ce paid 308,350 sDAI into the Safe"
-  for: [whose, notes]
-- id: paid-by-owner-5
-  logs: "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x00000000000000000000000044f505daca14a802248d6b5d577689461ded987c", "0x00000000000000000000000086aa8cbd3752104ed4da624be502a3b192239cd6"]
-  from: 21617028
-  to: 21617028
-  min: 1
-  has: "0000000000000000000000000000000000000000000000000000005395cd1301"
-  says: "owner 0x44f505da paid 358,996 aEthUSDC into the Safe"
-  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -329,9 +279,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,935,827 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: owner 0x6f4e5e2b paid in 28.00 WBTC, owner 0x8ceff3ce paid in 308,350 sDAI and owner 0x44f505da paid in 358,996 aEthUSDC (checks paid-by-owner). At the block's prices that is worth about $2.1M, more than the $1.9M the Safe holds. So the balance is read as the owners' own.
+- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of 31 priced tokens and of ETH into or out of the Safe, each counted once at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. The owners' accounts paid in $4.8M and took out $11.6M. 0x4bec31db left $352k and 0x24eca7f8 left $325k, and each first gave ETH to an account that then ran the Safe. Other accounts left $290k, the largest 0xdf964346 with $290k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
-- 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.

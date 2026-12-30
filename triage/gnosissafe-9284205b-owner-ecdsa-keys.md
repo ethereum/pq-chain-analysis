@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 494546
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -270,16 +270,6 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
-- id: paid-by-owner
-  logs: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x00000000000000000000000018a27db4c8053c436efe2549182580ad5ea92664", "0x0000000000000000000000009284205bb73efd293e310b12a37788114a7724a9"]
-  from: 19968387
-  to: 19968387
-  min: 1
-  has: "0000000000000000000000000000000000000000000000694a01ccf7f34ca2d4"
-  says: "owner 0x18a27db4 paid 1,942 stETH into the Safe"
-  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -321,9 +311,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,944,290 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: owner 0x18a27db4 paid in 1,942 stETH (check paid-by-owner). At the block's prices that is worth about $3.0M, more than the $2.4M the Safe holds. So the balance is read as the owners' own.
+- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of 31 priced tokens and of ETH into or out of the Safe, each counted once at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. The owners' accounts paid in $10.4M and took out $1.1M. 0x7404beca left $1.1M, and it first gave ETH to an account that then ran the Safe. Other accounts left $815k, the largest 0x690c3eeb with $456k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
-- 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.

@@ -28,6 +28,10 @@ action: Replace a relayer's key with swap_relayer, signed by three relayers, bef
   real code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: ecdsa
   source: '0xf46349a32ca70c0b9ffbd19937fb1623e7f3db19'
   file: POSALightClient.sol
@@ -256,6 +260,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold: import_message_commitment and set changes check ECDSA signatures from the relayer set (threshold 3 of 5), with no ERC-1271 or owner; the set changes only by signatures of the current set, so users submitting roots lose and cannot make a relayer vouch: unfixed: third-party is right."
   claims: "4c8bf3369f3b23d0e4f3c033dc4d12305588dfbf43c889d835ef8d5a99946092"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The reader search names DarwiniaMessageVerifier for lane 0x4e210866, and the token bridge behind that lane has moved to a newer one."
+  claims: "4338243341c2bb3025eaa0d51af9c08ec6b6583c840161a7ae91b2550d01ca69"
 related: []
 ---
 
@@ -277,6 +287,7 @@ import_message_commitment (lines 529-544) hashes the commitment, requires its no
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): DarwiniaMessageVerifier 0x16328222, for the lane 0x4e210866; the token bridge behind that lane has moved to a newer one. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271 for a relayer with code: neither isValidSignature selector (0x1626ba7e or the legacy 0x20c13b0b) is in the code, and the recovery is ECDSA only (sel-1271, sel-legacy).
 - Ruled out: Owner or upgrade path: owner() reverts at the block (owner-reverts), and the facts show no proxy slot.
@@ -290,3 +301,4 @@ import_message_commitment (lines 529-544) hashes the commitment, requires its no
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

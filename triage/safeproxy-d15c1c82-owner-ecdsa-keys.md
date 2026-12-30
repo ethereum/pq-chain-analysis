@@ -433,7 +433,7 @@ checks:
   tx: "0x4ed3eafa618d0adaf112d039cb9d84db66c2ea9bed264367317c93dd998e90b4"
   to: "0xd15c1c82b8508b69506347126930d4359103bc3f"
   ok: true
-  says: "owner 0x665c9a31 ran a transaction of the Safe itself"
+  says: "owner 0x665c9a31 ran a transaction of the Safe after that"
   for: [whose, notes]
 - id: paid-by-funder-1
   logs: "0x0b925ed163218f6662a35e0f0371ac234f9e9371"
@@ -454,6 +454,16 @@ checks:
   min: 1
   has: "000000000000000000000000000000000000000000000000000001bf92d47b48"
   says: "0x96c122e9 paid 1,922,314 aEthUSDT into the Safe"
+  for: [whose, notes]
+- id: paid-by-funder-3
+  logs: "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000096c122e9c968e8246288c724838b1924410807fb", "0x000000000000000000000000d15c1c82b8508b69506347126930d4359103bc3f"]
+  from: 26448609
+  to: 26448609
+  min: 1
+  has: "00000000000000000000000000000000000000000000000000000077800e0bcd"
+  says: "0x96c122e9 paid 513,250 aEthUSDC into the Safe"
   for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
@@ -497,9 +507,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The modules are separate key sets: changing this Safe's owners does not close them. No guard is set.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $6,261,250 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: 0x96c122e9 paid in 2,288 aEthwstETH and 1,922,314 aEthUSDT (checks paid-by-funder). 0x96c122e9 also sent owner 0x665c9a31 ETH, and that owner runs the Safe. At the block's prices that is worth about $6.3M, about 95% of the $6.6M the Safe holds. So the balance is read as the owners' own.
+- Whose money: 0x96c122e9 paid in 2,288 aEthwstETH, 1,922,314 aEthUSDT and 513,250 aEthUSDC (checks paid-by-funder). 0x96c122e9 also sent owner 0x665c9a31 ETH, and that owner runs the Safe. At the block's prices that is worth about $6.8M, about as much as the $6.6M the Safe holds. About $640k left again after the first of these payments, by a count of all its transfers; the rest covers 90% of the balance or more. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from payments by an account that funded an owner, by the census's test on #6632.
+- 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).

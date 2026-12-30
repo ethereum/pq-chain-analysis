@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -212,6 +212,29 @@ checks:
   is: [1534884522645582, 640960965023233, 602295498319688, 8400, 8100, 2011515629466695116]
   says: "Aave counts $15.3M of this Safe's deposits and $6.4M of its debt"
   for: [what, justification, notes]
+- id: paid-by-owner-1
+  tx: "0xdc4837199046fc394cf7e919396947ed239a8b334d07f158cef8e2813eac00c0"
+  to: "0xed183e2a667e630781507e289a5050f86b2c8e6e"
+  ok: true
+  says: "owner 0x604949b5 paid 5,000 ETH into the Safe with this transaction"
+  for: [whose, notes]
+- id: paid-by-owner-2
+  tx: "0x91f4aaab23db6fd1fc4a4e2668d2ba35c8f51d7456687519baa57c288470a6af"
+  to: "0xed183e2a667e630781507e289a5050f86b2c8e6e"
+  ok: true
+  says: "owner 0x604949b5 paid 5,000 ETH into the Safe with this transaction"
+  for: [whose, notes]
+- id: payout-to-owner
+  tx: "0xbd7b3868da3be034fd97ec387d7803b32213741b609aba7c8836aaada0d2dfa0"
+  to: "0x604949b53b1b3f3626b63b273411c8af4d3e95f0"
+  ok: true
+  says: "0xf30ba13e sent 5,000 ETH to owner 0x604949b5 with this transaction"
+  for: [whose, notes]
+- id: payer-is-service
+  nonce: "0xf30ba13e4b04ce5dc4d254ae5fa95477800f0eb0"
+  min: 1000000
+  says: "0xf30ba13e had sent more than a million transactions, as an exchange paying its customers does"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -253,11 +276,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $15,348,845 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $15.3M of deposits against $6.4M of debt, so $8.9M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: owner 0x604949b5 paid in 10,000 ETH (checks paid-by-owner). 5,000 ETH of it had just come to the owner from 0xf30ba13e (check payout-to-owner), an account that pays very many others (check payer-is-service), so it is the owner's own withdrawal. At the block's prices that is worth about $15.3M, more than the $8.9M the Safe holds, net of its debt. About $6.4M left again after the first of these payments, by a count of all its transfers; the rest covers 90% of the balance or more. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).

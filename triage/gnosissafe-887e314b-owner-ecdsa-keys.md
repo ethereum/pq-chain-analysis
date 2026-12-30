@@ -212,54 +212,6 @@ checks:
   is: [193180255090471, 70157921197842, 0, 7842, 489, 2159377911096424669]
   says: "Aave counts $1.9M of this Safe's deposits and $0.7M of its debt"
   for: [what, justification, notes]
-- id: paid-by-owner-1
-  logs: "0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x0000000000000000000000002d966e07ec3e401dea06c21331f109917af8df90", "0x000000000000000000000000887e314bc54fd8e3fdebbbce302daeddfb418c2b"]
-  from: 22270983
-  to: 22270983
-  min: 1
-  has: "00000000000000000000000000000000000000000000001165fdfb508ae3e171"
-  says: "owner 0x2d966e07 paid 321 aEthWETH into the Safe"
-  for: [whose, notes]
-- id: paid-by-owner-2
-  tx: "0xb8c7a923c9e12c1a1026f53c4e03abcf729723efde62beb2fc29a793320ee4bd"
-  to: "0x887e314bc54fd8e3fdebbbce302daeddfb418c2b"
-  ok: true
-  says: "owner 0x2d966e07 paid 244 ETH into the Safe with this transaction"
-  for: [whose, notes]
-- id: paid-by-owner-3
-  tx: "0x7f03f4417870d3c3ddd4c86f2019170d5f105422f1db101e8fdc66470ca957d8"
-  to: "0x887e314bc54fd8e3fdebbbce302daeddfb418c2b"
-  ok: true
-  says: "owner 0x2d966e07 paid 80.32 ETH into the Safe with this transaction"
-  for: [whose, notes]
-- id: paid-by-owner-4
-  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x0000000000000000000000002d966e07ec3e401dea06c21331f109917af8df90", "0x000000000000000000000000887e314bc54fd8e3fdebbbce302daeddfb418c2b"]
-  from: 26028921
-  to: 26028921
-  min: 1
-  has: "000000000000000000000000000000000000000000000000000000000e886784"
-  says: "owner 0x2d966e07 paid 2.44 WBTC into the Safe"
-  for: [whose, notes]
-- id: paid-by-owner-5
-  tx: "0x711e02053745076fe394baad32a31c33901455ace00d2c03a9269d0a4134daeb"
-  to: "0x887e314bc54fd8e3fdebbbce302daeddfb418c2b"
-  ok: true
-  says: "owner 0x2d966e07 paid 57.00 ETH into the Safe with this transaction"
-  for: [whose, notes]
-- id: paid-by-owner-6
-  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x0000000000000000000000002d966e07ec3e401dea06c21331f109917af8df90", "0x000000000000000000000000887e314bc54fd8e3fdebbbce302daeddfb418c2b"]
-  from: 22945311
-  to: 22945311
-  min: 1
-  has: "0000000000000000000000000000000000000000000000000000000e039274bd"
-  says: "owner 0x2d966e07 paid 60,189 USDT into the Safe"
-  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -301,9 +253,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,931,802 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $1.9M of deposits against $0.7M of debt, so $1.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0x2d966e07 paid in 321 aEthWETH, 381 ETH, 2.44 WBTC and 60,189 USDT (checks paid-by-owner). At the block's prices that is worth about $1.3M, about as much as the $1.2M the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of 31 priced tokens and of ETH into or out of the Safe, each counted once at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. The owners' accounts paid in $1.6M and took out $658k. No other account paid in. So the money is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
-- 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
