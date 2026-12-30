@@ -2,7 +2,7 @@
 id: contract-1ad89e03-dvn-mint
 format: 2
 title: "Forged bridge messages mint SVBTC without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -135,7 +135,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Peer, library and the three-verifier config re-ran ok (six keys by quorum); the delegate Safe (2 of 3, owners listed) can switch verifiers, others refused. MEDIUM fits; the mint rests on the run."
+  claims: "e92bd7739e3d3a631474f6c79851923d40bba76ae5538f7e158d1b4812a93ef2"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating, dvn-c9ca319f-dvn-ecdsa-signers, dvn-c9ca319f-rotate-signer-before-migrating]
 ---
 

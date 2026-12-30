@@ -2,7 +2,7 @@
 id: heraoft-a2c2c937-dvn-mint
 format: 2
 title: "Forged bridge messages mint HERA without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -146,7 +146,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Remote, library v5 and the four-verifier config re-ran ok; the owner, a plain key with 22 txs, can switch verifiers, others refused. MEDIUM fits (nothing to switch to)."
+  claims: "f59ea6a5f4e690a948135650634574ef98dbd4763f194af637a0712062fd5a7f"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 

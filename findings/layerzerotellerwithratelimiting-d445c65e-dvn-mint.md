@@ -2,7 +2,7 @@
 id: layerzerotellerwithratelimiting-d445c65e-dvn-mint
 format: 2
 title: "Forged bridge messages mint liquidBeraETH vault shares"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -175,7 +175,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every mint-path guard is read: peer, 2 required verifiers, allowed chain, 2,000/4h limit, not paused, vault's enter right; the delegate is a live plain key (nonce 12,278) that can switch verifiers."
+  claims: "5f80860241fe3770d3454b2f26a7ddd6890a4a1f6e6c8446cafd8c05ded8a52d"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 

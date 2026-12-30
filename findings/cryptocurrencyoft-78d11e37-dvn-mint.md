@@ -2,7 +2,7 @@
 id: cryptocurrencyoft-78d11e37-dvn-mint
 format: 2
 title: "Forged bridge messages mint crypto without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -148,7 +148,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Peer, library and the config (three required, one of two optional: six keys by quorum) re-ran ok; the delegate Safe (4 of 7, owners listed) can switch verifiers, others refused. MEDIUM fits."
+  claims: "0810de4b02024cca16c1e92f3511316a4556fa872f3f07598d6311f7a285e6d2"
 related: [dvn-241c66a9-dvn-ecdsa-signers, dvn-241c66a9-rotate-signer-before-migrating, dvn-3b0531eb-dvn-ecdsa-signers, dvn-3b0531eb-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating]
 ---
 

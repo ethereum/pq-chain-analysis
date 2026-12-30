@@ -2,7 +2,7 @@
 id: island-157a6df6-dvn-mint
 format: 2
 title: "Forged bridge messages mint ISLAND without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -136,7 +136,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Peer, library and the two-verifier config (three keys by quorum) re-ran ok; the delegate Safe (2 of 3, owners listed) can switch verifiers, others refused. MEDIUM fits; no pause or limit in source."
+  claims: "0c9ccf81bb331b3dc4d2c6193eb7da75c27d1c3654470f1a97e42ec04fced85b"
 related: [dvn-06559ee3-dvn-ecdsa-signers, dvn-06559ee3-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating]
 ---
 

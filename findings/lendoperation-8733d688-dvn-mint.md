@@ -2,7 +2,7 @@
 id: lendoperation-8733d688-dvn-mint
 format: 2
 title: "Forged bridge messages mint opLEND-1 without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -148,7 +148,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The mint path has no pause or limit (source _credit only mints); peer, four verifiers and the delegate Safe (2 of 3, owners read) are checked, switch run ok, stranger refused; MEDIUM and usd 0 fit."
+  claims: "9430becca55f75085e0eb7e1838d6f9ca9419e3582440bcaf1c1209e994c9776"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 
