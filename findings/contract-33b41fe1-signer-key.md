@@ -2,7 +2,7 @@
 id: contract-33b41fe1-signer-key
 format: 2
 title: "One forged key signs away this trading contract's tokens"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Any one of three keys fixed in the code signs the money away; the admin Safe can install new code."
 category: quantum-exposure
@@ -150,6 +150,39 @@ checks:
   is: 37
   says: "the admin Safe has carried out 37 transactions, so it is live"
   for: [action, justification, notes]
+- id: upgrade-safe
+  call: "0x3305184a01049d7c1e850c6be565bc447212e976"
+  data: "0x9623609d00000000000000000000000033b41fe18d3a39046ad672f8a0c8c415454f629c00000000000000000000000053ca894d205fce72e3fa094432520f44347deae600000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9f8102b1bb05785bad2874f2c7b1aaea4c6d976a"
+  is: "0x"
+  says: "an upgrade of the proxy sent by the admin Safe runs"
+  for: [evidence-3, action, justification]
+- id: upgrade-other
+  call: "0x3305184a01049d7c1e850c6be565bc447212e976"
+  data: "0x9623609d00000000000000000000000033b41fe18d3a39046ad672f8a0c8c415454f629c00000000000000000000000053ca894d205fce72e3fa094432520f44347deae600000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x118cdaa7"
+  says: "anyone else is refused"
+  for: [evidence-3]
+- id: direct
+  call: "0x33b41fe18d3a39046ad672f8a0c8c415454f629c"
+  data: "0xbeabacc8000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000a77ac0000000000000000000000000000000000000000000000000000002715f1c81a"
+  from: "0xc2896016249ac195b0127a02b20192147f777fad"
+  is: "0x"
+  says: "key 0xc2896016 sends the contract's whole USDT, 167,871, to another account by one direct call"
+  for: [what, notes]
+- id: direct-other
+  call: "0x33b41fe18d3a39046ad672f8a0c8c415454f629c"
+  data: "0xbeabacc8000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000a77ac0000000000000000000000000000000000000000000000000000002715f1c81a"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x5fc483c5"
+  says: "the same call from any other account is refused"
+  for: [what, notes]
+- id: key-known
+  nonce: "0xc2896016249ac195b0127a02b20192147f777fad"
+  min: 4792
+  says: "key 0xc2896016 has sent 4,792 transactions, so its public key is known"
+  for: [what, notes]
 - id: funder-owners
   call: "0xf63392356a985ead50b767a3e97a253ff870e91a"
   fn: "getOwners()(address[])"
@@ -176,13 +209,19 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: With only the first fixed key swapped, one signature moves all 438,298 USDC at the block; the code reads no storage, and the admin Safe's upgrade runs."
+  claims: "78e644e1d7112b4dec4ff16d02d2b345186d4524524f7b5805b33041aa3e92b9"
 related: [contract-33b41fe1-signer-upgrade-only]
 ---
 
 ## What happens
 
-This contract tells other contracts whether a message is signed for it. It says yes when ECDSA recovers any of three keys fixed in its code. A quantum attacker who recovers one of them signs transfers of the contract's tokens to itself.
+This contract tells other contracts whether a message is signed for it. It says yes when ECDSA recovers any of three keys fixed in its code. A quantum attacker who recovers one signs the contract's USDC away, or moves any of its tokens by a direct call.
 
 ## Evidence
 
@@ -196,7 +235,9 @@ This contract tells other contracts whether a message is signed for it. It says 
 
 USDC's own transfer by signature asks a contract holder's isValidSignature, and pays when it says yes. Any account can submit it. Before the check the code binds the message to this contract's address, unless the 1inch router asks.
 
-The three keys can also move the money by direct calls, so an attacker holding one needs no signature at all. No setting removes a key: they are constants, and the simulation replaces the first one in the code. The fix is an upgrade by the Safe: MEDIUM.
+The signed path is live: the implementation reads and writes no storage, so it has no pause flag, time window, cap or counter, and the only guard is the comparison with the three keys. The simulation, at the block, changes nothing but the first key.
+
+Every other function that acts checks its caller against the same three constants, so an attacker holding a key can also move the tokens by a direct call (check `direct`), with no message signature. No setting removes a key: they are constants in the code. The fix is an upgrade by the admin Safe, the contract's own administration: MEDIUM.
 
 ### Checks
 
@@ -206,8 +247,10 @@ The three keys can also move the money by direct calls, so an attacker holding o
 - Sourcify for 0x33b41fe18d3a39046ad672f8a0c8c415454f629c: verified, name TransparentUpgradeableProxy
 - Sourcify and Etherscan for 0x53ca894d205fce72e3fa094432520f44347deae6: not verified
 - value at block 26,732,540: 0.13 ETH + 51 priced tokens = $606,829
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
-- whose: the owners of the admin Safe control the Safe that funded the contract (checks `funder-owners`, `funder-threshold`, `funded`), so the balance is read as the operator's own. What came later came mostly from trades.
+- Replaced code against the real code, byte by byte: 14,427 bytes each, different only in the 20 bytes of the first key, at both places it stands. The signature recovers to the test key over keccak256(USDC's digest, this address).
+- The three keys had sent 4,792, 4,864 and 4,829 transactions by the block.
+- whose, from every transfer up to the block (209,333 token transfers, 326,055 transactions): the Safe 0xf6339235, three of whose four owners own the admin Safe, paid in 3,370,000 USDC and 205 ETH. The rest came from trades and cross-chain swaps: of 24,903 payers of $1,000 or more with nothing sent back in the same transaction, 15,593 are swap escrows (EscrowSrc, EscrowDst) and 9,298 are clones of two unverified contracts of the same shape. Most of the other money is WETH unwrapped, USDC minted on arrival, and fillers paying its own cross-chain orders. Two early payments, 3 and 0.5 ETH, are not explained. The code keeps no record of depositors.
+- 0x9c4dffb4f7e8217a8ac0555d67e125f8769284ba runs code of the same length with three other keys and another admin: not a copy of this code.
 
 ### History
 
@@ -215,3 +258,4 @@ The three keys can also move the money by direct calls, so an attacker holding o
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: a check for the party that makes the fix.
 - 2026-12-29: whose money it is, from who funded it.
+- 2026-12-30: read for #6536: upgrade and direct call run, guards read, whose money it is read from every transfer. MEDIUM stands.
