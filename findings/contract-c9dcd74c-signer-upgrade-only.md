@@ -262,3 +262,4 @@ A proxy (EIP-1967) of 0xef062775176a792da6db8d066e8c874004bf9e5c, unverified, re
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-28: filed for #5740, the same design as the vault skylenet named there. The question on the upgrade path is answered by the two upgrade checks (#6034).
 - 2026-12-29: the governance Safe's owners were read and a signed payment was run (readers' objections, batches 21 and 23, #6034).
+- 2026-12-30: at block 26,739,200 the governance Safe has four owners, not three; one is still enough. The finding is unchanged (#6541).
