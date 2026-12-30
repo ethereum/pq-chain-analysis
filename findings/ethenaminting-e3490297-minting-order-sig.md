@@ -92,6 +92,49 @@ checks:
   says: the contract holds this USDC at the block, the funds it pays out to its users
   for:
   - whose
+- id: second-need
+  call: "0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862"
+  fn: "getThreshold()(uint256)"
+  is: 5
+  says: "the Safe behind the second route needs 5 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0xe3490297a08d6fc8da46edb7b6142e4f461b62d3"
+  fn: "owner()(address)"
+  is: "0xe8dc0fab349ea169283c48ccfd09d797e6db7c94"
+  says: "the timelock owns this contract"
+  for: [evidence-3, notes]
+- id: second-2
+  call: "0xe8dc0fab349ea169283c48ccfd09d797e6db7c94"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862"]
+  is: true
+  says: "the Safe orders what the timelock does"
+  for: [evidence-3, notes]
+- id: second-3
+  call: "0xe8dc0fab349ea169283c48ccfd09d797e6db7c94"
+  fn: "getMinDelay()(uint256)"
+  is: 86400
+  says: "an order waits a day, in seconds"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0xe3490297a08d6fc8da46edb7b6142e4f461b62d3"
+  from: "0xe8dc0fab349ea169283c48ccfd09d797e6db7c94"
+  data: "0x4be7a64b00000000000000000000000000000000000000000000000000000000000a77ac"
+  is: "0x"
+  says: "the timelock can name a new custodian for the collateral"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0xe3490297a08d6fc8da46edb7b6142e4f461b62d3"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x4be7a64b00000000000000000000000000000000000000000000000000000000000a77ac"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ethena.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -120,7 +163,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this USDC at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "0ee12354c690125fe6c367e41db69daeb45baa36585cd9d807a24c465bc78bd3"
-related: []
+related: [gnosissafe-3b0aaf6e-admin-owner-keys]
 ---
 
 ## What happens
@@ -131,7 +174,7 @@ EthenaMinting executes signed USDe mint and redeem orders for whitelisted benefa
 
 - [verifyOrder](https://etherscan.io/address/0xe3490297a08d6fc8da46edb7b6142e4f461b62d3#code) takes the EIP712 branch when the signature type says so and recovers the signer with ECDSA.
 - [verifyOrder](https://etherscan.io/address/0xe3490297a08d6fc8da46edb7b6142e4f461b62d3#code) accepts the recovered signer if it is the benefactor or a delegated signer marked ACCEPTED.
-- [ECDSA.tryRecover](https://etherscan.io/address/0xe3490297a08d6fc8da46edb7b6142e4f461b62d3#code) calls the ecrecover precompile.
+- [ECDSA.tryRecover](https://etherscan.io/address/0xe3490297a08d6fc8da46edb7b6142e4f461b62d3#code) calls the ecrecover precompile. A second route: forged owner keys of the [Safe](https://etherscan.io/address/0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862) behind its timelock name a new custodian, after a day or more.
 
 ## Reviewer notes
 
@@ -150,3 +193,4 @@ mint (onlyRole MINTER_ROLE) and redeem (onlyRole REDEEMER_ROLE) call verifyOrder
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x3b0aaf6e reach the same money. Rating unchanged: Ethena can still deploy a new minter, and the owners can swap their keys.

@@ -96,6 +96,36 @@ checks:
 - {"id": "peer", "call": "0x6c96de32cea08842dcc4058c14d3aaad7fa41dee", "fn": "peers(uint32)(bytes32)", "args": [30110], "is": "0x00000000000000000000000014e4a1b13bf7f943c8ff7c51fb60fa964a298d92", "says": "The sampled inbound pathway has a configured peer.", "for": ["what", "notes"]}
 - {"id": "receive-source", "source": "0xc02ab410f0734efa3f14628780e6e695156024c2", "file": "contracts/uln/ReceiveUlnBase.sol", "line": 110, "has": "uint8 threshold = _config.optionalDVNThreshold;", "says": "Verification requires every required DVN and the configured optional threshold.", "for": ["what", "evidence-2", "notes"]}
 - {"id": "delegate-source", "source": "0x1a44076050125825900e736c501f859c50fe728c", "file": "contracts/EndpointV2.sol", "line": 356, "has": "if (msg.sender != _oapp && msg.sender != delegates[_oapp]) revert Errors.LZ_Unauthorized();", "says": "The OApp or its delegate can authorize configuration changes.", "for": ["action", "justification", "notes"]}
+- id: second-need
+  call: "0x4dff9b5b0143e642a3f63a5bcf2d1c328e600bf8"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "the Safe behind the second route needs 3 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0x4de7096b2131e84fd6b2042ad8cd9b4e43f728fc"
+  fn: "owner()(address)"
+  is: "0x4dff9b5b0143e642a3f63a5bcf2d1c328e600bf8"
+  says: "the adapter's proxy admin obeys the Safe"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0x4de7096b2131e84fd6b2042ad8cd9b4e43f728fc"
+  from: "0x4dff9b5b0143e642a3f63a5bcf2d1c328e600bf8"
+  data: "0x99a88ec40000000000000000000000006c96de32cea08842dcc4058c14d3aaad7fa41dee000000000000000000000000cd979b10a55fcdac23ec785ce3066c6ef8a479a4"
+  is: "0x"
+  says: "the Safe can replace the adapter's code at once"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0x4de7096b2131e84fd6b2042ad8cd9b4e43f728fc"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x99a88ec40000000000000000000000006c96de32cea08842dcc4058c14d3aaad7fa41dee000000000000000000000000cd979b10a55fcdac23ec785ce3066c6ef8a479a4"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -115,6 +145,7 @@ reviews:
   note: "tools/verify_card.py, another model, from --prepare: Pinned checks establish three required ECDSA DVNs; quorumChangeAdmin and execute permit forged approvals, and OFTAdapterUpgradeable._credit releases USDT to the packet recipient."
   claims: "5044d03e7b99153e99cb6d956d2785698687b3d08a3c10baa080fee4378067bd"
 related:
+- safe-4dff9b5b-admin-owner-keys
 - dvn-3b0531eb-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-f9d2c091-dvn-ecdsa-signers
@@ -128,6 +159,7 @@ This LayerZero adapter holds 3,386,344,525 USDT on Ethereum. Its Arbitrum pathwa
 
 - The [adapter](https://etherscan.io/address/0x6c96de32cea08842dcc4058c14d3aaad7fa41dee#readContract) is an OFT adapter for USDT and holds 3,386,344,525 of it.
 - Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) requires 3 DVNs for messages from Arbitrum.
+- A second route: three forged owner keys of [the Safe](https://etherscan.io/address/0x4dff9b5b0143e642a3f63a5bcf2d1c328e600bf8) that can replace the adapter's code take the USDT at once.
 
 ## Reviewer notes
 
@@ -151,3 +183,4 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #377; proposed MEDIUM.
 - 2026-12-09: checked the named inbound pathway, its peer and every configured DVN's source and quorum, including 0xf9d2c091; other pathways are outside this claim.
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x4dff9b5b reach the same money. Rating unchanged: the owners can swap their keys.
