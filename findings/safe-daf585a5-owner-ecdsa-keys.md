@@ -287,7 +287,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two test owner keys send 2.98 aEthWBTC at the block and the real Safe refuses it; the module's executor waits seven days in the registry."
-  claims: "87d81a9612d52b7d3b94334bf851aa7b0bfa7673861c88168032f3c1edb798c6"
+  claims: "193eeccd3853493f55d3c5fccf53090299254179ab8c02c5b9efcf12045c6b9f"
 related: []
 ---
 
@@ -322,10 +322,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,426,132 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $1.4M of deposits against $0.9M of debt, so $0.5M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of 31 priced tokens and of ETH into or out of the Safe, each counted once at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. The owners' accounts paid in $503k and took out $0k. Other accounts left $10.4M, the largest 0x6cc5f688 with $2.5M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read for #6709 from Etherscan's full lists of the Safe's transfers up to block 26,738,500, by full address and with every payment counted, not re-run here. It covers ETH, the tokens Aave's oracle prices and their Aave deposits, at that block's prices. The owners' accounts paid in $0.5M and took out nothing; the Safe 0x790882cc, whose three owners all own this one too, left $4.8M. Other accounts left $8.3M, the largest 0x6cc5f688 with $2.5M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
-- 2026-12-30: read and confirmed for #6709, with a check for the module's seven-day wait.
+- 2026-12-30: read and confirmed for #6709, with a check for the module's seven-day wait; the amounts under Checks recounted.
