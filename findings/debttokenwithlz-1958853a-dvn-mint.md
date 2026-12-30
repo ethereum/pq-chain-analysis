@@ -2,7 +2,7 @@
 id: debttokenwithlz-1958853a-dvn-mint
 format: 2
 title: "Forged bridge messages mint satUSD without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -39,6 +39,13 @@ checks:
   is: "0x1958853a8be062dc4f401750eb233f5850f0d0d2"
   says: "the application is the token itself, so it mints rather than paying from an escrow"
   for: [what]
+- id: mint
+  source: "0xa32313c04df2e12dcbc0b4b5ad234a2cc69d6c8d"
+  file: src/core/libs/OFTPermitUpgradeable.sol
+  line: 107
+  has: "_mint(_to, _amountLD);"
+  says: "a delivered transfer mints the amount the message states"
+  for: [what, evidence-1, notes]
 - id: symbol
   call: "0x1958853a8be062dc4f401750eb233f5850f0d0d2"
   fn: "symbol()(string)"
@@ -133,7 +140,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: satUSD mints at OFTPermitUpgradeable.sol:107 (check added); our rerun of the test minted 931,896 on five test keys and refused one verifier short; the delegate is a plain key."
+  claims: "a1cce41e4f642242afe5c93160e2e2b3e5ea5baa8858b7c442efc380c04587c3"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 
@@ -151,7 +164,7 @@ satUSD is a LayerZero token: it mints satUSD when a message from Base says so. T
 
 ### Mechanism
 
-The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints in its credit function (no source line is cited here; the run shows the mint). On the route run, Base, that takes two required verifiers and one of five optional ones: 0x589dedbd, 0xa59ba433, 0x38027580. Together they need five keys. Each verifier is a contract that recovers its own signers with ECDSA.
+The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFTPermitUpgradeable.sol line 107. On the route run, Base, that takes two required verifiers and one of five optional ones: 0x589dedbd, 0xa59ba433, 0x38027580. Together they need five keys. Each verifier is a contract that recovers its own signers with ECDSA.
 
 Who can change it: 0xd3e87b4b, a plain account, sets the verifiers. It has sent 437 transactions.
 
@@ -174,3 +187,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2026-12-30: confirmed for #6671 by a second reader, who reran the test on another node session: the supply minted again, one verifier short refused.

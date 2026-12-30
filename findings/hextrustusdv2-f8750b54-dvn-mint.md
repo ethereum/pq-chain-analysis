@@ -2,7 +2,7 @@
 id: hextrustusdv2-f8750b54-dvn-mint
 format: 2
 title: "Forged bridge messages mint USDX without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -128,7 +128,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: USDX mints at HexTrustUSDV2.sol:114; our rerun minted the 666,255 supply again on one verifier, two test keys, and refused the message with no verifier; the delegate is a plain key."
+  claims: "917ea6258f06a4e22bc7c0d70f66cb8b1f5cbbfd66d90efefc1d2567d32dfb54"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating]
 ---
 
@@ -169,3 +175,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2026-12-30: confirmed for #6671 by a second reader, who reran the test on another node session: the supply minted again, one verifier short refused.
