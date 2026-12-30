@@ -2,7 +2,7 @@
 id: ibc-1bb668d3-oracle-signer-keys
 format: 2
 title: Three forged oracle signatures mint Acurast's ACU without limit
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Three forged keys mint ACU at will; its owner can switch to a new contract that checks other signatures.
 category: quantum-exposure

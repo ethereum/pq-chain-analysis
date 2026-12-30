@@ -2,7 +2,7 @@
 id: delayedmultisig-74c3ca94-owner-ecdsa-keys
 format: 2
 title: Three forgeable owner keys control LON's minting right
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Three forged keys mint 59.5 million LON; the owners can move its ownership to a post-quantum multisig.
 category: quantum-exposure

@@ -2,7 +2,7 @@
 id: onesig-f2c6ebc0-owner-ecdsa-keys
 format: 2
 title: Four forgeable signer keys control ZRO's owner and can double its supply
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Four forged keys mint ZRO at will; the signers can move its ownership to a post-quantum multisig.
 category: quantum-exposure

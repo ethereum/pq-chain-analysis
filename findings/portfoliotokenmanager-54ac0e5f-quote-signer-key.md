@@ -2,7 +2,7 @@
 id: portfoliotokenmanager-54ac0e5f-quote-signer-key
 format: 2
 title: One forged signer key lets a buyer drain Ondo's portfolio token cash
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One forged key prices every trade up to 10% off; ending that takes an upgrade Ondo can make.
 category: quantum-exposure

@@ -2,7 +2,7 @@
 id: multisign-66fc2d9e-owner-ecdsa-keys
 format: 2
 title: Three forged signer keys can take over RLUSD and mint without limit
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Three forged keys mint RLUSD at will; the multisig can hand its admin role to a post-quantum contract.
 category: quantum-exposure
