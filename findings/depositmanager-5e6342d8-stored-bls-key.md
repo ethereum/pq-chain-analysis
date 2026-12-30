@@ -8,8 +8,8 @@ justification: "Setup needs a key the registry stored; operators can add new key
 category: breaks-at-activation
 pattern: PQ-25
 study:
-as_of: 2026-12-20
-block: 26670009
+as_of: 2026-12-29
+block: 26738500
 contract:
   address: "0x5e6342d8090665be14eeb8154c8a87b7249a4889"
   name: "DepositManager"
@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin: "0xd750b84845f1cadfeac63f96ec74635e949bfd14"
 value:
-  usd: 1860077
+  usd: 125967
   whose: users
   basis: held
 activity:
@@ -113,9 +113,9 @@ checks:
 - id: pending
   call: "0xaae0b305b3f1edde7b11b680d4fa9252f7a1c524"
   fn: "numPendingValidators()(uint256)"
-  says: "the registry has 901 pending validator keys at the block"
+  says: "the registry has 869 pending validator keys at the block"
   for: [notes]
-  is: 901
+  is: 869
 - id: operators
   call: "0xaae0b305b3f1edde7b11b680d4fa9252f7a1c524"
   fn: "numOperators()(uint128)"
@@ -137,6 +137,13 @@ checks:
   has: "import {SwellLib}"
   says: "the verified source names the Swell library"
   for: [project]
+- id: eth-held
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: getEthBalance(address)(uint256)
+  args: ["0x5e6342d8090665be14eeb8154c8a87b7249a4889"]
+  is: "82163991515948407958"
+  says: "the manager holds 82.16 ETH at the block"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2923c-ffd4-75ad-bc8a-f30acc5776d8"
   date: 2026-12-20
@@ -149,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the contract gates a deposit or top-up on a stored 48-byte BLS key, which EIP-8530 replaces at its fork; every fact and check re-ran ok on the node; LOW per the protocol-change rubric, since an upgrade or an operator key replacement fixes it; no duplicate card for this address and pattern"
   claims: "db2b175bdce08020602d65e225ad11ec8b313054acde5f3a8784e7af698f3ea9"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok on the manager and registry at the new block; the LOW fix (operators add keys, the maintainer deletes pending ones, the admin can upgrade) is backed by source lines. LOW fits."
+  claims: "716eb45f20954a8c73635e212243a27c5217a5bb0efed8991b5d20063482fbc2"
 related: []
 ---
 
@@ -170,16 +183,17 @@ setupValidators (DepositManager.sol 132) calls the registry's usePubKeysForValid
 
 ### Checks
 
-- eth_getCode at block 26,670,009: 2,112 bytes
-- EIP-1967 implementation slot at block 26,670,009: 0xee33c44a30e6e8a79e33c45fe0deeaf069d33181
-- EIP-1967 admin slot at block 26,670,009: 0xd750b84845f1cadfeac63f96ec74635e949bfd14
+- eth_getCode at block 26,738,500: 2,112 bytes
+- EIP-1967 implementation slot at block 26,738,500: 0xee33c44a30e6e8a79e33c45fe0deeaf069d33181
+- EIP-1967 admin slot at block 26,738,500: 0xd750b84845f1cadfeac63f96ec74635e949bfd14
 - Sourcify/Blockscout/Routescan for 0x5e6342d8090665be14eeb8154c8a87b7249a4889: verified, name TransparentUpgradeableProxy
 - Sourcify/Blockscout/Routescan for 0xee33c44a30e6e8a79e33c45fe0deeaf069d33181: verified, name DepositManager
-- value at block 26,670,009: 1,205.45 ETH + 1 priced token = $1,860,077
-- numPendingValidators() on 0xAae0B305 at block 26,670,009: 901; numOperators() 9
+- value at block 26,738,500: 82.16 ETH + 1 priced token = $125,967
+- numPendingValidators() on 0xAae0B305 at block 26,738,500: 869; numOperators() 9
 
 ### History
 
 - 2026-12-20: scaffolded by tools/new_finding.py at block 26670009.
 - 2026-12-20: judgment written for issue #3917.
 - 2026-12-20: confirmed by a second reader (#3950): every fact and check re-read on a node; LOW holds (an upgrade or a key replacement fixes it).
+- 2026-12-29: #6541: moved to block 26,738,500. The manager holds 82.16 ETH, down from 1,205.45; 869 keys are pending. LOW kept (a balance never changes a rating), back to candidate.
