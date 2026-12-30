@@ -182,6 +182,66 @@ checks:
   says: another account cannot
   for:
   - notes
+- id: signer-1
+  call: '0x4250d9f2916a729b4f16b4b4856cc9f6b0aefb1f'
+  fn: isSigner(address)(bool)
+  args:
+  - '0x70cfcc9a02c5936d681cee0128a160d775887d9f'
+  is: true
+  says: one of the three signers named when the wallet was set up
+  for:
+  - what
+  - justification
+  - action
+  - notes
+- id: signer-2
+  call: '0x4250d9f2916a729b4f16b4b4856cc9f6b0aefb1f'
+  fn: isSigner(address)(bool)
+  args:
+  - '0xb5cb301233d4432992455f110693c38916a952d3'
+  is: true
+  says: one of the three signers named when the wallet was set up
+  for:
+  - what
+  - justification
+  - action
+  - notes
+- id: signer-3
+  call: '0x4250d9f2916a729b4f16b4b4856cc9f6b0aefb1f'
+  fn: isSigner(address)(bool)
+  args:
+  - '0x7ae2ccba98e20daa6f6271cdf97a79c0274856f7'
+  is: true
+  says: one of the three signers named when the wallet was set up
+  for:
+  - what
+  - justification
+  - action
+  - notes
+- id: signer-1-plain
+  code: '0x70cfcc9a02c5936d681cee0128a160d775887d9f'
+  is: empty
+  says: that signer is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: signer-2-plain
+  code: '0xb5cb301233d4432992455f110693c38916a952d3'
+  is: empty
+  says: that signer is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: signer-3-plain
+  code: '0x7ae2ccba98e20daa6f6271cdf97a79c0274856f7'
+  is: empty
+  says: that signer is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
 ---
 
 ## What happens
@@ -212,6 +272,7 @@ One of the two keys sends the transaction and the other signs. A quantum attacke
 - Sourcify for 0xe5dcdc13b628c2df813db1080367e929c1507ca0: verified, name WalletSimple
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds two test keys to the signers with an override and changes nothing else; every contract runs its real code.
+- Who can make the fix: this wallet, with two of its three signers. 3 of them are plain accounts, so nothing shows that their keys are out of use.
 - Rated MEDIUM: a wallet that checks post-quantum signatures has to be deployed first; then the owner hands over the ownership. The wallet's own signers cannot be replaced (init runs once), so its keys can only be left behind.
 - Value: the wallet's own balance. The 768.16 WBTC are counted on the bridge's own card.
 - The bridge's own card covers forged LayerZero verifier signatures. Post-quantum verifiers would leave this path open, since the wallet can replace them.

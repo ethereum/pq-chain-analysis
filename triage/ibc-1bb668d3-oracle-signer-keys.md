@@ -244,6 +244,62 @@ checks:
   says: another account cannot
   for:
   - notes
+- id: safe-owner-1-plain
+  code: '0x5c58ae39ee8956fd79f47e4668578dd26d19cd58'
+  is: empty
+  says: an owner of the Safe that is a plain account
+  for:
+  - justification
+  - action
+  - notes
+- id: safe-owner-2-plain
+  code: '0x25cbefb497f7e3058f7f7e39e5f9efc4a2f8796b'
+  is: empty
+  says: an owner of the Safe that is a plain account
+  for:
+  - justification
+  - action
+  - notes
+- id: safe-owner-3-plain
+  code: '0x4fb7498faba6854bdb6fbc92a488759f0e953694'
+  is: empty
+  says: an owner of the Safe that is a plain account
+  for:
+  - justification
+  - action
+  - notes
+- id: safe-owner-4-plain
+  code: '0xa55a62b3755a99081de94c5240076e52cfb4256e'
+  is: empty
+  says: an owner of the Safe that is a plain account
+  for:
+  - justification
+  - action
+  - notes
+- id: safe-owner-5-plain
+  code: '0xa841250c7b5ac0f21900babc1c222c33792e2e1b'
+  is: empty
+  says: an owner of the Safe that is a plain account
+  for:
+  - justification
+  - action
+  - notes
+- id: safe-owner-6-plain
+  code: '0x78a5cc8e0b2d479cc866a293a71b5efb2c6f844a'
+  is: empty
+  says: an owner of the Safe that is a plain account
+  for:
+  - justification
+  - action
+  - notes
+- id: safe-owner-7-plain
+  code: '0x3b59514537522acd4a94bb8a214ef513929ac1c3'
+  is: empty
+  says: an owner of the Safe that is a plain account
+  for:
+  - justification
+  - action
+  - notes
 ---
 
 ## What happens
@@ -273,6 +329,7 @@ The owner's log shows 163 oracles added, all of them active at the block, so any
 - Sourcify for 0x1bb668d33d367702adbe81346d57d5e5083fa346: verified, name Ibc
 - value at block 26,740,000: 0.11 ETH + 0 priced tokens = $167
 - The simulation adds three test keys to the oracles (mapping slot 9) with an override; every contract runs its real code.
+- Who can make the fix: the Safe 0x95d49078, with four of 7 owners; 7 of them are plain accounts, so nothing shows that their keys are out of use.
 - Rated MEDIUM: a new message contract has to be deployed first; then the owner's Safe switches the token bridge to it. New oracles are no fix, since this contract only checks ECDSA.
 - Value: the fees of messages sent out, which go to relayers. At stake is what ACU's holders own. A price source put ACU at $0.084 on 2026-12-30, some $14.5 million for the supply on Ethereum; the two pools there held about $23,000, so an attacker could sell far less than that at once.
 - The cards in fixed/ on this contract cover what EIP-8151 changes, not a forged signature. ACU's LayerZero adapter 0x4ad11f4d has its own card.

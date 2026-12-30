@@ -194,6 +194,119 @@ checks:
   for:
   - evidence-3
   - notes
+- id: proposer
+  call: '0x3715b2154d2ff4c5b027c7a1f734b53f27bc34f1'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1'
+  - '0x71a4d411b5f7941dee020417fca30413712f1646'
+  is: true
+  says: a Safe may order an upgrade through the timelock
+  for:
+  - justification
+  - action
+  - evidence-3
+  - notes
+- id: proposer-threshold
+  call: '0x71a4d411b5f7941dee020417fca30413712f1646'
+  fn: getThreshold()(uint256)
+  is: 4
+  says: that Safe needs 4 signatures
+  for:
+  - justification
+  - action
+  - evidence-3
+  - notes
+- id: proposer-owners
+  call: '0x71a4d411b5f7941dee020417fca30413712f1646'
+  fn: getOwners()(address[])
+  is:
+  - '0xdb867df5187d61e8e85c2c9822549e54ad1b553c'
+  - '0x60f030d621a4ab27dff024a8e43eb36e2d95fb02'
+  - '0x59702bb067eeae05ac2c1b8c6f30dffd1cc29893'
+  - '0x189d409b807ac1949fe82c143270992fe9457607'
+  - '0x020679ff2bc53758bebad1bbe0ab0cf7c1bed241'
+  - '0x40482b9538a418cb62b92f14cc13d20092b3dbb4'
+  - '0x74a4c329aa5a6bfa16bd32baf37209f4c632173d'
+  says: of its 7 owners
+  for:
+  - justification
+  - action
+  - evidence-3
+  - notes
+- id: proposer-owner-1-plain
+  code: '0xdb867df5187d61e8e85c2c9822549e54ad1b553c'
+  is: empty
+  says: an owner of that Safe that is a plain account
+  for:
+  - justification
+  - action
+  - notes
+- id: proposer-owner-2-plain
+  code: '0x60f030d621a4ab27dff024a8e43eb36e2d95fb02'
+  is: empty
+  says: an owner of that Safe that is a plain account
+  for:
+  - justification
+  - action
+  - notes
+- id: proposer-owner-3-plain
+  code: '0x59702bb067eeae05ac2c1b8c6f30dffd1cc29893'
+  is: empty
+  says: an owner of that Safe that is a plain account
+  for:
+  - justification
+  - action
+  - notes
+- id: proposer-owner-4-plain
+  code: '0x189d409b807ac1949fe82c143270992fe9457607'
+  is: empty
+  says: an owner of that Safe that is a plain account
+  for:
+  - justification
+  - action
+  - notes
+- id: proposer-owner-5-plain
+  code: '0x020679ff2bc53758bebad1bbe0ab0cf7c1bed241'
+  is: empty
+  says: an owner of that Safe that is a plain account
+  for:
+  - justification
+  - action
+  - notes
+- id: proposer-owner-6-plain
+  code: '0x40482b9538a418cb62b92f14cc13d20092b3dbb4'
+  is: empty
+  says: an owner of that Safe that is a plain account
+  for:
+  - justification
+  - action
+  - notes
+- id: proposer-owner-7-plain
+  code: '0x74a4c329aa5a6bfa16bd32baf37209f4c632173d'
+  is: empty
+  says: an owner of that Safe that is a plain account
+  for:
+  - justification
+  - action
+  - notes
+- id: proposer-used
+  call: '0x71a4d411b5f7941dee020417fca30413712f1646'
+  fn: nonce()(uint256)
+  is: 194
+  says: that Safe has sent 194 transactions
+  for:
+  - notes
+- id: executor
+  call: '0x3715b2154d2ff4c5b027c7a1f734b53f27bc34f1'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63'
+  - '0x2e55b738f5969eea10fb67e326bee5e2fa15a2cc'
+  is: true
+  says: another Safe may carry the order out
+  for:
+  - notes
 ---
 
 ## What happens
@@ -204,7 +317,7 @@ Ondo's portfolio token manager mints and redeems its tokens for USDC at the pric
 
 - [_verifyQuote](https://etherscan.io/address/0x2889bcd2e5d6141f98106dffa8a66ab21b5c84d6#code) accepts a quote on one ECDSA signature of a holder of the signer role.
 - In a simulation with one test signer key, two forged trades through [this contract](https://etherscan.io/address/0x54ac0e5f60ec257385f134d5fa490a00e5ddd17c) turn 10,000,000 USDC into 12,000,000; without the key both are refused.
-- Ondo's [timelock](https://etherscan.io/address/0x3715b2154d2ff4c5b027c7a1f734b53f27bc34f1) can replace the contract's code; an upgrade waits two hours.
+- Ondo's [timelock](https://etherscan.io/address/0x3715b2154d2ff4c5b027c7a1f734b53f27bc34f1) can replace the contract's code after two hours, on the order of a Safe that needs 4 of 7 signatures.
 
 ## Reviewer notes
 
@@ -223,6 +336,7 @@ The caller must be an account Ondo has registered. The key alone does not regist
 - Sourcify for 0x2889bcd2e5d6141f98106dffa8a66ab21b5c84d6: verified, name PortfolioTokenManager
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation gives the signer role to one test key, puts batching code and 10,000,000 USDC at the registered address 0x41dee185, and changes nothing else.
+- Who can make the fix: the Safe 0x71a4d411, with 4 of 7 owners, orders an upgrade through the timelock 0x3715b215, which another Safe or a plain account carries out after two hours. 7 of its owners are plain accounts, so nothing shows that their keys are out of use.
 - Rated MEDIUM: an upgrade by one known team ends it. A new signer key is no fix, since the contract only checks ECDSA.
 - Not run: repeating the trades until the daily limit or the cash is used up.
 - Value: the contract's own balance; what is at stake is Ondo's cash for redemptions and, behind it, the backing of the tokens.

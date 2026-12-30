@@ -181,6 +181,54 @@ checks:
   says: another account cannot
   for:
   - notes
+- id: signer-1-plain
+  code: '0x0cb72c1f6a36c225a7e2b21712e8853a4a1acc47'
+  is: empty
+  says: a signer that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: signer-2-plain
+  code: '0x771dcacb96024d1e55fd21fe8a8187aa7ec9e77e'
+  is: empty
+  says: a signer that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: signer-3-plain
+  code: '0xd144dad189f060bf6fda615cca60479329dd9e35'
+  is: empty
+  says: a signer that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: signer-4-plain
+  code: '0x73e9c017ad37e2113e709d8070cc9e1b28180e1e'
+  is: empty
+  says: a signer that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: signer-5-plain
+  code: '0xe67db04d7eff4e9ec282ed929632d4ff058112d7'
+  is: empty
+  says: a signer that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: signer-6-plain
+  code: '0x22b08baf0e988cafa80fcafb65f03d6b99aaf1ce'
+  is: empty
+  says: a signer that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
 ---
 
 ## What happens
@@ -210,6 +258,7 @@ Only the executor or a signer may submit the batch. An attacker who holds a sign
 - Sourcify for 0xf2c6ebc0aad6e8024a2bd2623f97fea5d0ca8ef8: verified, name OneSig
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation adds four test keys to the signers with an override and changes nothing else; every contract runs its real code.
+- Who can make the fix: this multisig, with four of six signers. 6 signers are plain accounts, so nothing shows that their keys are out of use.
 - Rated MEDIUM: a multisig that checks post-quantum signatures has to be deployed first; then one team hands over the ownership. setSigner is no fix, since a new signer must also sign with ECDSA.
 - ZRO's own card covers forged LayerZero verifier signatures, which take six keys. Post-quantum verifiers would leave this path open, since the multisig can replace them.
 - The amount is the most this run asked for. The token has no cap of its own that stopped it.

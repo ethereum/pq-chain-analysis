@@ -179,6 +179,46 @@ checks:
   says: the minter today is another contract, which the owner can replace
   for:
   - notes
+- id: owner-1-plain
+  code: '0xb9e29984fe50602e7a619662ebed4f90d93824c7'
+  is: empty
+  says: an owner that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: owner-2-plain
+  code: '0xb7c7124c1edf51378994f877d2a17ecd6b7901a3'
+  is: empty
+  says: an owner that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: owner-3-plain
+  code: '0xcb50bb8da47becfed8a5fb78f089f0a1b19b99b3'
+  is: empty
+  says: an owner that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: owner-4-plain
+  code: '0x636e1a283f753e347d7c64eb5cc12bc5314a82dd'
+  is: empty
+  says: an owner that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: owner-5-plain
+  code: '0xcc734cebf6bd685e1d74ac6b09bf2fca867d7791'
+  is: empty
+  says: an owner that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
 ---
 
 ## What happens
@@ -206,6 +246,7 @@ submitTransaction and confirmTransaction each have a form that takes an owner's 
 - Sourcify for 0x74c3ca9431c009dc35587591dc90780078174f8a: verified, name DelayedMultiSig
 - value at block 26,740,000: 0.00 ETH + 1 priced token = $8
 - The simulation puts three test keys in the place of three owners (the isOwner mapping and the owners list) with an override; every contract runs its real code.
+- Who can make the fix: this multisig, with three of five owners. 5 owners are plain accounts, so nothing shows that their keys are out of use.
 - Rated MEDIUM: a multisig that checks post-quantum signatures has to be deployed first; then one team hands over the ownership. addOwner and replaceOwner are no fix, since every owner is an account whose key can be recovered.
 - Value: the multisig's own balance, the team's. At stake is what LON's holders own; what 59.5 million LON would sell for was not measured.
 

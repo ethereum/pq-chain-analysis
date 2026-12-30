@@ -323,6 +323,94 @@ checks:
   says: RLUSD's supply
   for:
   - notes
+- id: signer-1-plain
+  code: '0x07808a134bd2bc8714993a6a4314449ea289df37'
+  is: empty
+  says: a signer that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: signer-2-plain
+  code: '0x0ed0c62aebe31fde32531ee8f8660900a184aad9'
+  is: empty
+  says: a signer that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: signer-3-plain
+  code: '0x1e88672935a5aec6222d4cdcf1a1e210eda7361a'
+  is: empty
+  says: a signer that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: signer-4-plain
+  code: '0x2abbee8057bbb0c3a3aa02e7b6a976359c120e26'
+  is: empty
+  says: a signer that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: signer-5-plain
+  code: '0x42d887d2198c171308e465fd77293f1507b5e4bd'
+  is: empty
+  says: a signer that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: signer-6-plain
+  code: '0x46eb68d9ea5f69cd56b062898ae0b393fc4ccaf6'
+  is: empty
+  says: a signer that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: signer-7-plain
+  code: '0x7bb2161de41fa3232b58c724196e34b2c4ea8a3b'
+  is: empty
+  says: a signer that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: signer-8-plain
+  code: '0xa50b04d5ca1f13b40a2f240190917aea87f5c700'
+  is: empty
+  says: a signer that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: signer-9-plain
+  code: '0xd8e1af528960ed42c29bd9d3aa01b241235d2078'
+  is: empty
+  says: a signer that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: signer-10-plain
+  code: '0xdb1a4212d48ced9b35533455ee49f99fcfb89ec2'
+  is: empty
+  says: a signer that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
+- id: signer-11-plain
+  code: '0xea23cc32e2eb009a0623c5faf8070bb32445fdc9'
+  is: empty
+  says: a signer that is a plain account, so its key can sign the hand-over
+  for:
+  - justification
+  - action
+  - notes
 ---
 
 ## What happens
@@ -352,6 +440,7 @@ Four signers have a weight of 3 and seven a weight of 2, so three keys are enoug
 - Sourcify for 0x66fc2d9e4897cf3886a340a4cabc23cca2ac6a0e: verified, name MultiSign
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - The simulation sets isSigner and a weight of 1 for seven test keys (mapping slots 3 and 4) with an override, and signs a real digest at the current nonce. Seven keys of weight 1 stand in for three real keys.
+- Who can make the fix: the multisig itself, with signers reaching a weight of 7. All 11 signers are plain accounts, so nothing shows that their keys are out of use.
 - Rated MEDIUM: a multisig that checks post-quantum signatures has to be deployed first; then one team hands over the role. setSigners is no fix, since a new signer must also sign with ECDSA.
 - Value: the multisig holds nothing. At stake is every holder's RLUSD, a supply of 2,420,825,910.
 - RLUSD's minter multisig 0x97e9d0b0 and its NttManager 0x2a71afb1 have their own cards. Moving their minter roles does not close this path.
