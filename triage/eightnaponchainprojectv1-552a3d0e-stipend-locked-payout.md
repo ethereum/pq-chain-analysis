@@ -150,7 +150,7 @@ The same code family as 0x73d9ac8dd051597788b76606011bef8941aa24e8 (the same cod
 - Left out here: check slot-1 and what rests on it (notes, whose), because it gives FAIL: 0x00000000000000000000000000000000000000000000000000470de4df820000.
 - Left out here: check slot-3 and what rests on it (notes, whose), because it gives FAIL: 0x00000151800000006b28b9589ff68454dfe129322dea84266fd1cbba5e6334a1.
 - Left out here: check slot-4 and what rests on it (notes, whose), because it gives FAIL: 0x0000000000038d7ea4c680004d95b1ea2a8a021fe98b5d60e5f835aa7ba3362b.
-- Left out here: whose, because its balance, 0.02 ETH, is not the card's, on which whose money it is was judged.
+- Whose money it is was judged from this address: `payees`, `pay`.
 - Left out with those parts: check code-1.
 - Left out with those parts: check code-2.
 - Left out with those parts: check slot-2.
@@ -158,3 +158,4 @@ The same code family as 0x73d9ac8dd051597788b76606011bef8941aa24e8 (the same cod
 ### History
 
 - 2026-12-28: Written by script from the reviewed card of the same code (eightnaponchainprojectv1-73d9ac8d-stipend-locked-payout), by tools/copies.py; no reader has read this address.
+- 2026-12-30: a note said whose was left out, though it is filled in; it now names the checks (#209).

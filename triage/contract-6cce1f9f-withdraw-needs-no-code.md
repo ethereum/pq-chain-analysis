@@ -116,4 +116,5 @@ The same code family as 0x7c9dbd81f867e0ab59b51cf710223f99791620a1 (the same cod
 
 ### History
 
-- 2026-12-24: Written by script from the reviewed card of the same code (contract-7c9dbd81-withdraw-needs-no-code), by tools/copies.py; no reader has read this address.
+- 2026-12-24: first written by tools/copies.py from contract-7c9dbd81-withdraw-needs-no-code.
+- 2026-12-30: a card of its own: it no longer follows the card it was copied from, whose other facts do not hold here. Still to be confirmed by a reader (#209).

@@ -73,6 +73,7 @@ checks:
   has: plyr_[_pID].addr.transfer(_eth);
   says: withdraw pays the player's own address
   for:
+  - whose
   - evidence-1
 - id: payout-2
   source: '0x9aace38e75a49d248865551a9599cff3495b6d5b'
@@ -144,4 +145,6 @@ The same code family as 0xd58ac53abd1e9a67b8096f5bd3653ebc49bf9f84 (the same cod
 
 ### History
 
-- 2026-12-24: Written by script from the reviewed card of the same code (f5d-d58ac53a-withdraw-needs-no-code), by tools/copies.py; no reader has read this address.
+- 2026-12-24: first written by tools/copies.py from f5d-d58ac53a-withdraw-needs-no-code.
+- 2026-12-30: the check that shows whose money it is now says so (#209).
+- 2026-12-30: a card of its own: it no longer follows the card it was copied from, whose other facts do not hold here. Still to be confirmed by a reader (#209).

@@ -93,5 +93,6 @@ The same code family as 0x1213c29b5e1a6f33e0d044f850a57b665e3cde21 (the same cod
 
 ### History
 
-- 2026-12-23: Written by script from the reviewed card of the same code (littlecactus-1213c29b-stipend-locked-payout), by tools/copies.py; no reader has read this address.
+- 2026-12-23: first written by tools/copies.py from littlecactus-1213c29b-stipend-locked-payout.
 - 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.
+- 2026-12-30: a card of its own: it no longer follows the card it was copied from, whose other facts do not hold here. Still to be confirmed by a reader (#209).

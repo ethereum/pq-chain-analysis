@@ -25,7 +25,7 @@ contract:
   admin: null
 value:
   usd: 0
-  whose: null
+  whose: operator
   basis: held
 activity:
   txs_90d: null
@@ -51,6 +51,7 @@ checks:
   has: (msg.sender == receivers[0] || msg.sender == receivers[1]),
   says: only the payees can call it
   for:
+  - whose
   - what
   - evidence-1
 - id: pay
@@ -60,6 +61,7 @@ checks:
   has: receivers[i].transfer(payment);
   says: the shares go out by transfer in the same call
   for:
+  - whose
   - what
   - evidence-1
   - justification
@@ -153,7 +155,7 @@ The same code family as 0x7f687a5892bbdfa941b9f3631ebaed11691e0763 (the same cod
 - Every other check of that card was asked here at block 26,709,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (balance) from this one, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Left out here: check code-1 and what rests on it (notes), because it gives FAIL: delegation, 23 bytes, delegated to 0x77021100bd87b7008e5e1989d0eb38555d0d0.
-- Left out here: whose, because its balance, 0 ETH, is not the card's, on which whose money it is was judged.
+- It holds nothing at the block; `whose` says whose the money it handles is: `payees` and `pay`.
 - Left out with those parts: check code-2.
 - Left out with those parts: check slot-1.
 - Left out with those parts: check slot-2.
@@ -161,3 +163,4 @@ The same code family as 0x7f687a5892bbdfa941b9f3631ebaed11691e0763 (the same cod
 ### History
 
 - 2026-12-28: Written by script from the reviewed card of the same code (royaltysplitterv2-7f687a58-stipend-locked-payout), by tools/copies.py; no reader has read this address.
+- 2026-12-30: whose is filled in as on the card it was copied from: the code shows it (#209).

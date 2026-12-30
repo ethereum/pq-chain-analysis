@@ -148,7 +148,7 @@ The same code family as 0xfbe7d92c9c3d6961384d93ca6f5b8c1ca82d1591 (the same cod
 - Every other check of that card was asked here at block 26,709,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (balance) from this one, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Left out here: check slot-3 and what rests on it (notes, whose), because it gives FAIL: 0x5fc13c5a541041f8fa12fab492d064435eb8d2f50000000000000000000001f4.
-- Left out here: whose, because its balance, 0.003 ETH, is not the card's, on which whose money it is was judged.
+- Whose money it is was judged from this address: `payees`, `pay`.
 - Left out with those parts: check code-1.
 - Left out with those parts: check code-2.
 - Left out with those parts: check slot-1.
@@ -157,3 +157,4 @@ The same code family as 0xfbe7d92c9c3d6961384d93ca6f5b8c1ca82d1591 (the same cod
 ### History
 
 - 2026-12-28: Written by script from the reviewed card of the same code (royaltysplitter-fbe7d92c-stipend-locked-payout), by tools/copies.py; no reader has read this address.
+- 2026-12-30: a note said whose was left out, though it is filled in; it now names the checks (#209).

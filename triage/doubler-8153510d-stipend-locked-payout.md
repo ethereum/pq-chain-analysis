@@ -124,12 +124,14 @@ The same code family as 0xc1824278b767d9efb304c63128b1a92babc3fa4b (the same cod
 - Left out here: check pool and what rests on it (evidence-2, notes), because it gives FAIL: 0.
 - Left out here: check head and what rests on it (evidence-2, notes), because it gives FAIL: reverted (eth_call: {'message': 'revert: invalid jump destination', 'code'.
 - Left out here: check next and what rests on it (whose, notes), because it gives FAIL: reverted (eth_call: {'code': 3, 'message': 'revert: invalid jump destinati.
-- Left out here: whose, because its balance, 0.021 ETH, is not the card's, on which whose money it is was judged.
+- Whose money it is was judged from this address: `queue`.
 - Left out with those parts: check head-code.
 - Left out with those parts: check fees-now.
 - Left out with those parts: check balance.
 
 ### History
 
-- 2026-12-22: Written by script from the reviewed card of the same code (doubler-c1824278-stipend-locked-payout), by tools/copies.py; no reader has read this address.
+- 2026-12-22: first written by tools/copies.py from doubler-c1824278-stipend-locked-payout.
 - 2026-12-24: #5097: at 26,690,000, the number of accounts owed is not established; at 26,699,774, the number refused is not established.
+- 2026-12-30: a note said whose was left out, though it is filled in; it now names the checks (#209).
+- 2026-12-30: a card of its own: it no longer follows the card it was copied from, whose other facts do not hold here. Still to be confirmed by a reader (#209).
