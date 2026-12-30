@@ -571,6 +571,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Live release path settled: only chain 292 passes (line 126), app's 2 DVNs (2/3, 1/2) and admin-only executor read at block, no pause or stored payload; owner Safe 2-of-3 (no modules) is fewest keys"
   claims: "4bff863198da87f729c30de33b15aa05662bddbb95f8937b8921fb38b794ceb9"
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a forged 2-DVN message releases the bridge's 7.5M USDC (dvns, ecdsa-*, credit, amount-line); the 2-of-5 Safe of plain-key owners sets the app's verifiers (owner, owner-safe, set-config)"
+  claims: "f2836bf25385c4808896649eed2f9f1035e6b00a815262b362ea35a8e803aed6"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-a59ba433-dvn-ecdsa-signers
