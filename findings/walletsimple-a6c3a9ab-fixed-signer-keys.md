@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three plain signers set once (second init reverts), ecrecover + distinct signer, two test keys approve/drain and one is refused; 144,228.24 ETH matches; whose open allowed."
   claims: "98e78220c93e3e8109009e001c0df59fefe670f8ae23771dcb0bd366e93ff46c"
+- who: "skylenet:T-01a2c841-5519-7119-83d9-9c1b662f9fa5, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All claims hold: init fixes three plain signers, sendMultiSig recovers the second with ecrecover, and two test keys run USDC.approve(max), letting it spend any USDC the wallet holds; one key reverts."
+  claims: "1c0bae491b0c8a7b76c64ff1f698772e77f1d949dddbc3bd1ca5b1ec42d9162b"
 related: []
 checks:
 - id: recover
