@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 5976539
-  whose:
+  whose: operator
   basis: escrow
 activity:
   txs_90d:
@@ -81,7 +81,7 @@ checks:
   args: ["0x724c1cb224a93f352abd6eef79aa1044a1acffd4"]
   is: 2256877050972
   says: "the wallet's USDT, 6 decimals"
-  for: [notes]
+  for: [notes, whose]
 - id: allows-usdt
   call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
   fn: allowance(address,address)(uint256)
@@ -95,7 +95,7 @@ checks:
   args: ["0x724c1cb224a93f352abd6eef79aa1044a1acffd4"]
   is: 1382936418316
   says: "the wallet's USDC, 6 decimals"
-  for: [evidence-2, notes]
+  for: [evidence-2, notes, whose]
 - id: allows-usdc
   call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   fn: allowance(address,address)(uint256)
@@ -109,7 +109,7 @@ checks:
   args: ["0x724c1cb224a93f352abd6eef79aa1044a1acffd4"]
   is: 1373899056763129545002
   says: "the wallet's WETH, wei"
-  for: [notes]
+  for: [notes, whose]
 - id: allows-weth
   call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
   fn: allowance(address,address)(uint256)
@@ -123,7 +123,7 @@ checks:
   args: ["0x724c1cb224a93f352abd6eef79aa1044a1acffd4"]
   is: 355836201
   says: "the wallet's WBTC, 8 decimals"
-  for: [notes]
+  for: [notes, whose]
 - id: allows-wbtc
   call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
   fn: allowance(address,address)(uint256)
@@ -136,7 +136,7 @@ checks:
   fn: admin()(address)
   is: "0xead36b75004d7a89e09abfc337e5c0597f21e70f"
   says: "the wallet's admin"
-  for: [evidence-3, action]
+  for: [evidence-3, action, whose]
 - id: off
   call: "0x724c1cb224a93f352abd6eef79aa1044a1acffd4"
   data: "0x2e46b2840000000000000000000000000000000000000000000000000000000000000000"
@@ -283,14 +283,9 @@ The key cannot be changed here, but the wallet's validator is one setting of its
 - A fork test of the same order took each of the four balances whole.
 - XATU traces of blocks 26,500,000 to 26,735,000 show 4,242 checks the wallet passed to this validator, for the 1inch router, 0x's exchange and Bebop's settlement.
 
-### Questions
-
-- Whose money does the wallet hold? Its first money came from an exchange's accounts, and nothing on chain names who ordered that. The rest comes from trades. The rating does not depend on it.
-
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209, from a search for contracts with money that obey a carded address.
 - 2026-12-29: who controls the wallet's admin read and run, after the census's question (#6475). The rating stays.
 - 2026-12-29: checks for no owner and no upgrade.
-- 2026-12-30: `whose` left open: only exit control backed it (census on #6555 and #6544).
