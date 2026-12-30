@@ -148,7 +148,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Plain OFT: _credit only mints, so peer, library and the four verifier quorums are all the guards; the delegate Safe (threshold 4) switches verifiers and a stranger is refused; MEDIUM fits."
+  claims: "617a7a7c747b79c0185506d44aab78bbe9f86a26885b29aa3d334d7f02a4eeea"
 related: [dvn-373a6e5c-dvn-ecdsa-signers, dvn-373a6e5c-rotate-signer-before-migrating, dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-58249a2e-dvn-ecdsa-signers, dvn-58249a2e-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating]
 ---
 

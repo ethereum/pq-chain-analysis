@@ -169,7 +169,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Not a duplicate of the PQ-20 notice (another issue, both real). MEDIUM: the account itself removes the operator and names a contract (`remove-run`, `add-run` run; others refused); no money moves."
+  claims: "14deeffb52c7edfbd2972ddfeb50a95d9c2c736151b2e18b8da378f6b1d43060"
 related: [contract-e6f87b8e-7702-own-key-only]
 ---
 

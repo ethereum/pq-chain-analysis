@@ -2,7 +2,7 @@
 id: usdz-a469b7ee-dvn-mint
 format: 2
 title: "Forged bridge messages mint USDz without backing"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
