@@ -188,7 +188,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Agreed: every held token came from the administrator-signer's seeding or CoW's settlement (the vault's own proceeds); no third payer. Both classes have checks, so `operator` and MEDIUM hold."
+  claims: "c5ef441bdf41dc39e5320c3f5203bfa2767673fc0b20a246109e1f90b1dce60d"
 related: [contract-0223b345-fixed-signer]
 ---
 

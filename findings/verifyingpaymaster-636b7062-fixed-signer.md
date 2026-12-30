@@ -39,7 +39,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Copy rules hold: parent's rating, pattern, no-vouch and judgment; code = parent's but two immutables (same-code, same-code-twin); signer immutable; take/take-other and gate run here."
+  claims: "db49b128e9c9b087504227e7e5bb577f5d200e5ca3508d072e8ea836b3e981de"
 related:
 - paypangeapaymaster-3f20c692-fixed-signer
 unfixed: no-vouch
