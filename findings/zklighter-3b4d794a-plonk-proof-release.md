@@ -268,6 +268,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyBatch trusts a PLONK verifier over BLS12-381, now 0x62fefe16; a proven batch's withdrawals are paid from this escrow; the 3-of-5 Safe can upgrade it"
   claims: "51a91ce2aab7503d8de45094d11762ef94b8f6a122e6fb9d88c3ab7e8acbae0f"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds. Only the new Evidence line, its second-* checks, related and History changed vs main; threshold, master, 3-week notice, start-upgrade and stranger-refused pass; second-run is a ref."
+  claims: "65fcf91a998687daaf6baebd5cd4414034675bc48e1c36ffe57a4bc03ec82780"
 related:
 - safe-97a90ec9-admin-owner-keys
 - zklighterverifier-ac3ce44b-plonk-bn254-verifier

@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pinned checks and source establish four ECDSA DVN quorums, quorum-authorized admin access, packet verification and rate-limited weETH release; the delegate can change DVNs."
   claims: "8e9d6a073848a6735c6ef10e7a5c426ccd472246c58f6e7fbb1168863dad6285"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds. Only the new line, second-* checks, related and History changed vs main; 6-of-10 Safe proposes via the 10-day timelock that owns the proxy admin; second-power ok, stranger refused."
+  claims: "62784b76efeffc5091b79d358f35337a01be9cd59e072a54ca8362104584b648"
 related:
 - gnosissafe-cdd57d11-admin-owner-keys
 - dvn-06559ee3-dvn-ecdsa-signers
