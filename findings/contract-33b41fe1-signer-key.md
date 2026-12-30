@@ -215,7 +215,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: With only the first fixed key swapped, one signature moves all 438,298 USDC at the block; the code reads no storage, and the admin Safe's upgrade runs."
-  claims: "78e644e1d7112b4dec4ff16d02d2b345186d4524524f7b5805b33041aa3e92b9"
+  claims: "469b4961bab6f21229b4b4817eed14c1533d4894676867f7dcf8941d3e04d09b"
 related: [contract-33b41fe1-signer-upgrade-only]
 ---
 
@@ -250,7 +250,7 @@ Every other function that acts checks its caller against the same three constant
 - Replaced code against the real code, byte by byte: 14,427 bytes each, different only in the 20 bytes of the first key, at both places it stands. The signature recovers to the test key over keccak256(USDC's digest, this address).
 - The three keys had sent 4,792, 4,864 and 4,829 transactions by the block.
 - whose, from every transfer up to the block (209,333 token transfers, 326,055 transactions): the Safe 0xf6339235, three of whose four owners own the admin Safe, paid in 3,370,000 USDC and 205 ETH. The rest came from trades and cross-chain swaps: of 24,903 payers of $1,000 or more with nothing sent back in the same transaction, 15,593 are swap escrows (EscrowSrc, EscrowDst) and 9,298 are clones of two unverified contracts of the same shape. Most of the other money is WETH unwrapped, USDC minted on arrival, and fillers paying its own cross-chain orders. Two early payments, 3 and 0.5 ETH, are not explained. The code keeps no record of depositors.
-- 0x9c4dffb4f7e8217a8ac0555d67e125f8769284ba runs code of the same length with three other keys and another admin: not a copy of this code.
+- 0x9c4dffb4f7e8217a8ac0555d67e125f8769284ba runs this code with three other keys in place of these, the only bytes that differ. The same Safe, 0x9f8102b1, owns its ProxyAdmin, so the same team has both to fix.
 
 ### History
 
