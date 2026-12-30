@@ -532,6 +532,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ecrecover over 6 of 16 OCR signers (f+1), isBlessed pure true, manual exec after 3,600s; figures recomputed from feeds and syrup rates at block: pools $25.89M"
   claims: "b761761ecd30fe949c64717e1d13d2ce098a07867b5f316b8378ef6c99231d10"
+- who: "skylenet:T-01a2c714-eb4c-7072-b640-a9ee3488356c, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 61 checks re-ran ok; Router.sol lines 237-241 confirm applyRampUpdates takes removals second, so close-lane removes the off-ramp; timelock proposers, open executor and bypasser are backed."
+  claims: "2e539892a29fe9fa945a4981ced16ddca4dff25b1b0c2a5fe9172e17caab2423"
 related: []
 ---
 
