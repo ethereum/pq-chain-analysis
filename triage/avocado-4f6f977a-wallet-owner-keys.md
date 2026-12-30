@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin: "0xc7810aa3b0c6a2778eecc114b93d59b2e9da9e05"
 value:
-  usd: 89545672
+  usd: 99248211
   whose: users
   basis: escrow
 activity:
@@ -201,7 +201,7 @@ checks:
   call: "0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419"
   fn: "latestAnswer()(int256)"
   is: 153311432912
-  says: "dollars for one ETH, 8 decimals: 58,407.69 of them make value.usd"
+  says: "dollars for one ETH, 8 decimals: 58,404.50 ETH and 9,707,429 USDC make value.usd"
   for: [notes]
 - id: strategy
   call: "0xf3c971c659b8651fd6721de759b4048aea3cd6a2"
@@ -215,12 +215,31 @@ checks:
   is: "0x0000000000000000000000004d6ce4f4498d59eed397bcbc687805a07f9b2346"
   says: "the admin of that strategy is the timelock"
   for: [notes]
+- id: usd-owner
+  call: "0x273da948aca9261043fbdb2a857bc255ecc29012"
+  fn: "getOwner()(address)"
+  is: "0x4d6ce4f4498d59eed397bcbc687805a07f9b2346"
+  says: "the timelock owns the Lite USD vault"
+  for: [evidence-3, notes]
+- id: usd-upgrade
+  source: "0xe16ccc91a8134d428e7b6240177f9e2b227b9743"
+  file: "main.sol"
+  lines: [682, 684]
+  has: "internal override onlyOwner"
+  says: "the owner can replace that vault's code"
+  for: [evidence-3, notes]
+- id: usd-idle
+  call: "0x273da948aca9261043fbdb2a857bc255ecc29012"
+  fn: "getIdleBalance()(uint256)"
+  is: 9706197830793
+  says: "the vault counts 9.7 million USDC as withdrawable at once"
+  for: [evidence-3, notes]
 - id: run
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/80785009b90cf8044e2a8c9f8afa418b1738ffd1/message-owners/fluid-run.txt"
-  says: "the run on a fork: six test keys take 58,408 ETH after a day; five keys, or a minute too early, nothing"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/67735bf906163213a503354aec695f4d79ee5ddd/message-owners/fluid-run.txt"
+  says: "the run on a fork: six test keys take 58,404 ETH and 9.7M USDC after a day; five keys, or a minute too early, nothing"
   for: [what, evidence-3, justification, notes]
 - id: run-test
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/80785009b90cf8044e2a8c9f8afa418b1738ffd1/message-owners/Fluid.t.sol"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/67735bf906163213a503354aec695f4d79ee5ddd/message-owners/Fluid.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
 - id: add-signer
@@ -248,7 +267,7 @@ This wallet runs any call that six of its twelve signers sign with ECDSA. It can
 
 - [Its code](https://etherscan.io/address/0xea4ebf3ec9f3be577a04b02782d8683b2304b614#code) recovers each signer with ECDSA. [Six of twelve signers](https://etherscan.io/address/0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e#readContract) are enough, and none of them is a contract.
 - It may queue orders in [a timelock](https://etherscan.io/address/0x4d6ce4f4498d59eed397bcbc687805a07f9b2346#readContract) with a one-day wait, and that timelock may replace code in [Instadapp's registry](https://etherscan.io/address/0x97b0b3a8bdefe8cb9563a3c610019ad10db8ad11#code).
-- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/80785009b90cf8044e2a8c9f8afa418b1738ffd1/message-owners/fluid-run.txt), six test keys take 58,408 of the [vault](https://etherscan.io/address/0xa0d3707c569ff8c87fa923d3823ec5d81c98be78)'s 62,205 ETH. With five keys, or a minute before the day is over, nothing.
+- In [a simulation](https://github.com/ethereum/pq-chain-analysis/blob/67735bf906163213a503354aec695f4d79ee5ddd/message-owners/fluid-run.txt), six test keys take 58,404 of the [vault](https://etherscan.io/address/0xa0d3707c569ff8c87fa923d3823ec5d81c98be78)'s 62,205 ETH, and 9.7 million USDC of [another](https://etherscan.io/address/0x273da948aca9261043fbdb2a857bc255ecc29012). With five keys, nothing.
 
 ## Reviewer notes
 
@@ -267,12 +286,14 @@ Rating: one team adds post-quantum signers to its own wallet, without a protocol
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() at block 26,738,500: 0xc7810aa3b0c6a2778eecc114b93d59b2e9da9e05
 - Sourcify for 0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e: verified, name Avocado
-- `value.usd` is what the run took, 58,407.69 ETH after repaying the loan, at Chainlink's price at the block. stETH is counted at one ETH. The wallet itself held $9,106.
-- The run puts test keys in the places of the 12 signers and adds three of them to the executing Safe. Every other contract runs its real code. Without a loan, 14,097 stETH leave at once. For the rest, the test was handed 600,000 WETH as a stand-in for a loan, to repay the vault's debts on Aave and Spark; no lender with that much was looked for.
-- Not run: the $11.5M Lite USD strategy, whose code the same timelock can replace, and other Instadapp accounts that run code from this registry.
+- `value.usd` is what the run took: 9,707,429 USDC, and 58,404.50 ETH with all loans repaid, at Chainlink's price at the block. stETH is counted at one ETH. The wallet itself held $9,106.
+- The run puts test keys in the places of the 12 signers and adds three of them to the executing Safe. Every other contract runs its real code. Without a loan, 14,097 stETH leave at once. The rest needs loans, and the run uses only those that exist: 24 times, a taker that starts with nothing borrows Morpho's 24,280 WETH for one transaction, pays off part of the vault's debt, gets the freed collateral and repays Morpho by borrowing on Aave or Spark against it (50.1M gas in all).
+- The taker ends with positions on Aave and Spark worth 58,404 ETH net at the lenders' prices. Selling the collateral was not run.
+- The Lite USD vault 0x273da948 is owned by the same timelock. The run replaces its code and takes the USDC it lends on Fluid. Not run: the $11.5M strategy on Ethereum, which the same timelock administers, its money on Arbitrum, and other Instadapp accounts that run code from this registry.
 - Not read: Fluid's older timelock 0x2386dc45, which governs its lending contracts.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing the contracts that act as owner on a signature or another chain's message (#209); judgment, checks and the run written.
+- 2026-12-30: the first run was handed its loan; it now uses only loans that exist, and takes the Lite USD vault's USDC too.
