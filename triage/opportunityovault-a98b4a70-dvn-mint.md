@@ -144,8 +144,8 @@ checks:
   call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   fn: "balanceOf(address)(uint256)"
   args: ["0xa98b4a70e17e55045cde4972b95bc2e8cec22a0f"]
-  is: 0
-  says: "the vault holds no USDC at the block, so a redemption then pays nothing"
+  is: 119865901
+  says: "the vault holds 119.87 USDC at the block, which is all a redemption could take then"
   for: [notes]
 - id: run
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/83f6da8ffadd21bfc08c0ee763eca80242a4a199/message-minters/minters-run.txt"
@@ -185,7 +185,7 @@ No other route is open.
 
 Who can change it: 0x5c2affd4, a plain account, sets the verifiers. It has sent 0 transactions.
 
-The token is a vault share. Any holder can redeem it at once for USDC the vault holds (redeemEarly, line 410), and the vault holds none at the block. Once USDC arrives there, forged shares could take it.
+The token is a vault share. Any holder can redeem it at once for USDC the vault holds (redeemEarly, line 410), and the vault holds 119.87 at the block. Forged shares could take that, and what arrives there later. That redemption was not run.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
