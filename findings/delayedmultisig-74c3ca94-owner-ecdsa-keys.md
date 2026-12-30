@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fits the minter-role frame: the multisig (3 of 5 plain accounts, zero delay) hands LON's ownership to a post-quantum multisig; `hand-owner` runs, a stranger is refused. MEDIUM fits."
+  claims: "24dfcdcf40b6ddc8e0e481961f83031a8fec0507c29269486fa22e1f2530f68b"
 related: []
 checks:
 - id: recover

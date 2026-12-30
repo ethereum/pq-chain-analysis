@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the 4-of-6 plain-key multisig can hand ZRO's ownership and LayerZero delegate to a PQ multisig (run from it; stranger refused). usd 0, so empty whose is fine."
+  claims: "93d5e4f0eb8fe3f967f89f4afd88f02fbd5efab706bde3f097eb9797839dbac4"
 related:
 - layerzerotoken-6985884c-dvn-mint
 checks:
