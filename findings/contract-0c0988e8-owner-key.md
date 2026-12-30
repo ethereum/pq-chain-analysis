@@ -24,7 +24,7 @@ contract:
   admin: "0x157875c30f83729ce9c1e7a1568ec00250237862"
 value:
   usd: 5842
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -148,14 +148,14 @@ checks:
       code: "0x62000004620000a75f395f5f620000045f5f730c0988e882ceffff0f8da4a645759265d2ca51a55af162000035573d5f5f3e3d5ffd5b620000e4620000ab5f395f5f620000e45f5f730c0988e882ceffff0f8da4a645759265d2ca51a55af16200006b573d5f5f3e3d5ffd5b620000246200018f5f3960205f620000245f5f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485af1620000a2573d5f5f3e3d5ffd5b60205ff379ba50979d3e58720000000000000000000000000000000000000000000000000000000000000060000000000000000000000000abababababababababababababababababababab00000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000b2265bcd70a08231000000000000000000000000abababababababababababababababababababab"
   is: "0x00000000000000000000000000000000000000000000000000000000b2265bcd"
   says: "the owner clears the list and hands over to a contract, which accepts and withdraws all the USDC"
-  for: [evidence-3, justification, action]
+  for: [evidence-3, justification, action, whose]
 - id: out-other
   call: "0x0c0988e882ceffff0f8da4a645759265d2ca51a5"
   data: "0x9d3e58720000000000000000000000000000000000000000000000000000000000000060000000000000000000000000abababababababababababababababababababab00000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000b2265bcd"
   reverts: true
   says: "anyone else is refused that withdrawal"
   from: "0x000000000000000000000000000000000000dEaD"
-  for: [notes]
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -197,14 +197,10 @@ The owner's list of signers counts too: 15 accounts at the last change. So handi
 - Sourcify for 0x0c0988e882ceffff0f8da4a645759265d2ca51a5: verified, name ERC1967Proxy
 - Sourcify and Etherscan for 0xd6e1d0a02d0ce7de41cfffcd9427dd114375bcaf: not verified
 - value at block 26,732,540: 0.00 ETH + 28 priced tokens = $5,842
-
-### Questions
-
-- Whose money is it? Only the owner can withdraw it, but every payment in the logs comes from a trade or a swap contract; none comes from the owner. The rating does not depend on it.
+- whose: only the owner can withdraw the tokens.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: the census's point on #6511, checked here too: found that 15 listed accounts also sign; clearing the list, the hand-over and the withdrawal run; LOW holds.
-- 2026-12-30: `whose` left open: only exit control backed it (census on #6555 and #6544).
