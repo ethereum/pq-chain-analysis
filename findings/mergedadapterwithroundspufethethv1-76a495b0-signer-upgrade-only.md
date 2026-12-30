@@ -471,6 +471,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks match the 2/5 feed threshold, proxy admin Safe and Venus stale-price lock and switch."
   claims: "bc617016a30a7898e987eb8fd949de32f6ad15408d9e7ff8e361e35129d7a71c"
+- who: "skylenet:T-01a2c517-0eed-7570-be8f-9f7c6b926adc, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,739,200: five fixed keys and threshold 2 in verified source, admin Safe 3-of-5, Venus redeem and exit lock after 26h."
+  claims: "cde64a59476e24bb14438934823dea83ebe0186ec924dcd1a082d9845394745b"
 related: []
 ---
 
