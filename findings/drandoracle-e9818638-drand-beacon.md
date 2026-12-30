@@ -203,6 +203,32 @@ checks:
   is: 0
   says: the game is not an EIP-1967 proxy either
   for: [notes, action]
+- id: grid-epoch
+  call: "0x25a149077d6dff602bbd7660190597cc47fd6f0e"
+  fn: "currentEpoch()(uint256)"
+  is: 7302
+  says: "the game is in epoch 7302"
+  for: [notes]
+- id: grid-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x25a149077d6dff602bbd7660190597cc47fd6f0e"]
+  is: 0
+  says: "the game holds no ETH"
+  for: [notes]
+- id: grid-token
+  call: "0x25a149077d6dff602bbd7660190597cc47fd6f0e"
+  fn: "token()(address)"
+  is: "0x9687e5acd21e8ce760982918e5144373cebc6f2c"
+  says: "its token, GRID"
+  for: [notes]
+- id: grid-token-held
+  call: "0x9687e5acd21e8ce760982918e5144373cebc6f2c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x25a149077d6dff602bbd7660190597cc47fd6f0e"]
+  is: 0
+  says: "the game holds none of it"
+  for: [notes]
 sources:
 - who: "parithosh:01a257ba-645f"
   date: 2026-12-09
@@ -215,6 +241,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: GridMining settles an epoch on keccak256(drand, 0) % 25 (404) from an oracle it sets immutably (63); stakes lock until settle (512) and no setter changes the key or the oracle."
   claims: "3b7fcad14112c2aabe7f076e10dee715a495e76c594f7f60a39c6a45f8692098"
+- who: "skylenet:T-01a2c841-5519-7119-83d9-9c1b662f9fa5, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run: GridMining currentEpoch is 7302, ETH balance 0, token() is 0x9687...6f2c (GRID) and its GRID balance is 0; source checks and immutability hold."
+  claims: "2b694e2b473fef9658f0e5fef9e3f08884027bf5dd776f15219075fb0366f697"
 related: []
 ---
 
@@ -238,16 +270,17 @@ GridMining 0x25a14907…6f0e (verified, 0.8.26) is the consumer: `oracle` is imm
 
 With drand's key the holder computes the round for epochClose(E)+24 s during epoch E, learns `winning`, and deploys mask 1<<winning in that epoch; at settle it takes about 90% of the other players' stake and the emission, and nobody could withdraw in between. GridMining's owner sets only the launcher, the fee collector and the gas allowance (210-225), so neither contract can replace the verification.
 
-At block 26,588,000: genesis 1,794,572,723, currentEpoch 7302, balance 0 ETH and 0 GRID, epochs 7300-7302 empty, 14 transactions ever to GridMining (all 2026-11-13) and one to the oracle. Dormant, which decides neither the finding nor its rating.
+At block 26,588,000 GridMining is in epoch 7302 and holds no ETH and no GRID. Nothing is at stake then, which decides neither the finding nor its rating.
 
 ### Checks
 
 - both contracts verified at the block; six standard slots zero on both, no proxy upgrade path in either; DrandOracle 19,663 bytes, GridMining 15,115 bytes.
 - DrandOracle: owner() reverts, safetyDelay() 24, PERIOD 3, key from a pure function.
-- GridMining: owner() 0x10a2353daaa1d477154adb15b60306cea99b7e2e (EOA, nonce 32), BLOCKS() 25, potOdds 100, minUnits 100 (0.0001 ETH), token 0x9687e5acd21e8ce760982918e5144373ceb6c6f2c (GRID, balance 0); no pause, no upgradeToAndCall, no setOracle.
+- GridMining: owner() 0x10a2353daaa1d477154adb15b60306cea99b7e2e (EOA, nonce 32), BLOCKS() 25, potOdds 100, minUnits 100 (0.0001 ETH), token 0x9687e5acd21e8ce760982918e5144373cebc6f2c (GRID, balance 0); no pause, no upgradeToAndCall, no setOracle.
 - txs_90d 5 is the study's trace count; the chain shows one transaction to the oracle in the 90 days and five settles on 2026-11-13. Left as scaffolded; the lead may want it set to 1.
 
 ### History
 
 - 2026-12-09: filed from issue #416 (uncarded app users of the curve census) by parithosh:01a257ba-645f.
 - 2026-12-09: question answered: the consumer is GridMining 0x25a149077d6dff602bbd7660190597cc47fd6f0e, whose settle pays the epoch's pooled stake to the units on keccak256(drand randomness, 0) % 25 while no position can be withdrawn before settlement. Rated CRITICAL, wording moved to classical computing, proxy/owner/pause/upgrade checks added, confirmed at block 26,588,000.
+- 2026-12-29: checks added for what the game holds, and counts without a check taken out (batch 28, #6034).
