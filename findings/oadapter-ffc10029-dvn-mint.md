@@ -2,7 +2,7 @@
 id: oadapter-ffc10029-dvn-mint
 format: 2
 title: "Forged bridge messages mint CHIP without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -181,7 +181,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Gap closed: not-paused (false), mint-guards and adapter-only (OToken.sol 117, 103), adapter-in-code and adapter-mints (adapter's mint runs; other-refused) read CHIP's guards; MEDIUM and usd 0 hold."
+  claims: "c656c8940a3938dacc1edc5967c846238022b418421bbe21b8dda096d853ca70"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 

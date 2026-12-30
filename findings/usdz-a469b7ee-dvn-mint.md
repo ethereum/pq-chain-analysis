@@ -2,7 +2,7 @@
 id: usdz-a469b7ee-dvn-mint
 format: 2
 title: "Forged bridge messages mint USDz without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -161,7 +161,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Closed: not-paused reads paused() = false and pause-guard cites USDz.sol 442-445 (_credit whenNotPaused), so the pause guard is read at the block; peer, quorums, 2-of-6 Safe as before; MEDIUM holds."
+  claims: "fec7caf0af973b766aaf0c448c4f896e9198b436c07f81d2afb6d129a182637a"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a4fe5a5b-rotate-signer-before-migrating, dvn-a59ba433-dvn-ecdsa-signers, dvn-a59ba433-rotate-signer-before-migrating]
 ---
 
