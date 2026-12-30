@@ -10,6 +10,7 @@ Who can take the deposits of a Euler, Yearn V3 or BoringVault-style vault by for
 | `0xb7cb7131ffc18f87eec66991becd18f2ff70d2af` (Lombard BTC Vault) | 4 of 6 | one BoringVault through a timelock | as ether.fi's | 48 hours | 580 BTCoc, 1.0 LBTC, 0.4 cbBTC | `run-boring-lombard.txt` |
 | `0x81ad394c0fa87e99ca46e1aca093bee020f203f4` (Euler's USD0 vault) | 6 of 11 | one Euler vault and its price router | sets a price for a worthless token, takes it as collateral, borrows all that isn't lent out | none | 13.35M USD0 | `run-euler-usd0.txt` |
 | `0x418c1f1f83cf34c0ea8bcfce951c5d7531789754` (Kiln) | 3: of its four owners, three; one is a plain key, two are Safes that act on one key | the shared code of 109 active vaults (127 ever created), through one beacon | gives the vaults new code that sends their deposits out | none | from the twelve largest vaults: 176.0M aEthUSDT, 67.2M aEthUSDC, 22.4M cUSDCv3, 53.0M steakUSDT, 22.1M steakUSDC, 16.0M bbqUSDT, 3.9M gtusdtf, 1.7M gtUSDC | `run-kiln.txt` |
+| `0x81698f87c6482bf1ce9bfcfc0f103c4a0adf0af0` (Mellow) | 5 of 8 | the upgrade admins of Mellow's vaults, stRATEGY and those behind Lido Earn among them | gives 19 contracts new code that sends their tokens out | none | 27,025 wstETH, 4,411 rsETH, 9.4M sUSDe, 3.5M USDe, 1,074 ETH and small amounts, about $76M; debts in Aave and Spark are left standing | `run-mellow.txt` |
 
 Nobody reacts in the runs. Money that a vault has lent out or locked elsewhere isn't counted.
 

@@ -1,0 +1,141 @@
+Compiling 1 files with Solc 0.8.30
+Solc 0.8.30 finished in 4.76s
+Compiler run successful!
+
+Ran 1 test for test/ProxyOwner.t.sol:ProxyOwner
+[PASS] test_proxies() (gas: 56982205)
+Logs:
+  owner signatures needed: 5
+  test keys that are not owners: refused
+  one forged key short: refused
+  contracts with new code, at once: 19
+  ----
+  contract: 0x893aa69FBAA1ee81B536f0FbE3A3453e86290080
+    held of aEthwstETH, thousandths: 146750436
+    TOOK: 8320993
+    held of aEthLidowstETH, thousandths: 7418285
+    TOOK: 7418285
+    held of wstETH, thousandths: 14
+    TOOK: 14
+  ----
+  contract: 0xCDfA7EfE670869c6b6be4375654E0b206eF49c89
+    held of aEthwstETH, thousandths: 21137238
+    TOOK: 0
+    held of aEthrsETH, thousandths: 88355711
+    TOOK: 4411314
+    held of WETH, thousandths: 5
+    TOOK: 5
+    held of stETH, thousandths: 67578
+    TOOK: 67578
+  ----
+  contract: 0x3883d8CdCdda03784908cFa2F34ED2cF1604e4d7
+    held of spwstETH, thousandths: 53270741
+    TOOK: 3020539
+  ----
+  contract: 0x902FbA36Ca71b8FF947CB1A0fAE9b3a4f586Eb38
+    held of aEthsUSDe, thousandths: 78037910004
+    TOOK: 7273186558
+    held of USDT, thousandths: 805063
+    TOOK: 805063
+  ----
+  contract: 0x181cB55f872450D16aE858D532B4e35e50eaA76D
+    held of aEthwstETH, thousandths: 6367720
+    TOOK: 3611380
+    held of spwstETH, thousandths: 4430
+    TOOK: 2439
+    held of USDe, thousandths: 41107
+    TOOK: 41107
+    held of USDC, thousandths: 5404567
+    TOOK: 5404567
+  ----
+  contract: 0x67C3b4E8A1beA52e2a5e3311cc1962379022257A
+    held of aEthUSDe, thousandths: 7487702289
+    TOOK: 3490665898
+  ----
+  contract: 0x31B7d5A2B1CE1871Dd642F6aeCC0Ef68d126B95A
+    TOOK ETH, thousandths: 12
+    held of USDC, thousandths: 124995143
+    TOOK: 124995143
+    held of USDT, thousandths: 15156037
+    TOOK: 15156037
+  ----
+  contract: 0x90c983DC732e65DB6177638f0125914787b8Cb78
+    TOOK ETH, thousandths: 615011
+    held of wstETH, thousandths: 48216
+    TOOK: 48216
+    held of WETH, thousandths: 500
+    TOOK: 500
+  ----
+  contract: 0xC5901C2481ca9C26398A9Da258b13717894bfebF
+    TOOK ETH, thousandths: 386851
+    held of wstETH, thousandths: 1367971
+    TOOK: 1367971
+    held of WETH, thousandths: 4471
+    TOOK: 4471
+    held of USDC, thousandths: 460000
+    TOOK: 460000
+  ----
+  contract: 0x5E362eb2c0706Bd1d134689eC75176018385430B
+    held of wstETH, thousandths: 1377782
+    TOOK: 1377782
+  ----
+  contract: 0xD6D3a0f4dd3d48bF3653c0549aac6b3516dD933B
+    held of sUSDe, thousandths: 2089905083
+    TOOK: 2089905083
+    held of USDC, thousandths: 782687
+    TOOK: 782687
+  ----
+  contract: 0xE707321B887b9da133AC5fCc5eDB78Ab177a152D
+  ----
+  contract: 0x85b9636D3b61EC9BAe59D848BDef888Db6c4B447
+    held of wstETH, thousandths: 701214
+    TOOK: 701214
+  ----
+  contract: 0xD07f6Eb2b72e1ae22f391A584117E1954D93988b
+    held of wstETH, thousandths: 904009
+    TOOK: 904009
+  ----
+  contract: 0x9938A09FeA37bA681A1Bd53D33ddDE2dEBEc1dA0
+    TOOK ETH, thousandths: 9
+    held of aEthUSDe, thousandths: 2663639
+    TOOK: 71370
+    held of USDe, thousandths: 3849233
+    TOOK: 3849233
+  ----
+  contract: 0x095bFAca9f1c6F2B063Cd67C6d6bfcd0c3aaB7b4
+    held of wstETH, thousandths: 129672
+    TOOK: 129672
+  ----
+  contract: 0x1ae8C006b5C97707aa074AaeD42BecAD2CF80Da2
+    held of wstETH, thousandths: 122585
+    TOOK: 122585
+  ----
+  contract: 0x77B9441d5Cb89fca435190A9B6D108ad4B00ccFd
+    held of USDC, thousandths: 10147418
+    TOOK: 10147418
+    held of USDT, thousandths: 22126315
+    TOOK: 22126315
+  ----
+  contract: 0x9e36A74FE278906a76e7615263e46a83fC40c47F
+    held of USDC, thousandths: 120026022
+    TOOK: 120026022
+  ==== all
+  ETH, thousandths: 1001885
+  aEthwstETH, thousandths: 11932373
+  aEthLidowstETH, thousandths: 7418285
+  aEthrsETH, thousandths: 4411314
+  spwstETH, thousandths: 3022978
+  aEthsUSDe, thousandths: 7273186558
+  aEthUSDe, thousandths: 3490737269
+  wstETH, thousandths: 4651467
+  WETH, thousandths: 4976
+  stETH, thousandths: 67578
+  sUSDe, thousandths: 2089905083
+  USDe, thousandths: 3890341
+  USDC, thousandths: 261815840
+  USDT, thousandths: 38087416
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 437.93s (437.21s CPU time)
+
+Ran 1 test suite in 437.95s (437.93s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+MDONE
