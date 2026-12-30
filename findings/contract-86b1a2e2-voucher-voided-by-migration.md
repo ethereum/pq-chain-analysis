@@ -8,8 +8,8 @@ justification: A payee holding a voucher loses it if the payer's account takes r
 category: voided-by-migration
 pattern: PQ-15
 study:
-as_of: 2026-12-09
-block: 26590000
+as_of: 2026-12-30
+block: 26740000
 contract:
   address: "0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10"
   name:
@@ -144,9 +144,16 @@ checks:
 - id: supply
   call: '0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c'
   fn: totalSupply()(uint256)
+  is: 1751380114873207301830
+  says: 1,751.38 DINE exist at the block
+  for: [notes]
+- id: channels-dine
+  call: '0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c'
+  fn: balanceOf(address)(uint256)
+  args: ['0x86b1a2e2ba0c7bb8325c8e2e178e8db4d6d5fc10']
   is: 0
-  says: no DINE exists at the block
-  for: [what]
+  says: the channels hold no DINE at the block
+  for: [what, notes]
 - id: minter
   call: '0xe1ee4f0b0f9bea64883cc496df2da568c7f88e5c'
   fn: minter()(address)
@@ -276,19 +283,19 @@ checks:
 - id: minter-impl
   storage: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
-  is: '0x0000000000000000000000004f456314107c809d8fa50360846f5fa10ef14b59'
-  says: the minter runs the code 0x4f456314
+  is: '0x000000000000000000000000774dba331e62d2910a371ead017228eec6e36702'
+  says: the minter runs the code 0x774dba33
   for: [notes]
 - id: minter-hour-guard
-  bytecode: '0x4f456314107c809d8fa50360846f5fa10ef14b59'
+  bytecode: '0x774dba331e62d2910a371ead017228eec6e36702'
   has: '56616c756553746f72653a20686f7572206e6f74206372656469746564'
   says: that code refuses an hour not credited (ValueStore hour not credited)
   for: [notes]
 - id: minter-credits
   call: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
   fn: creditCount()(uint256)
-  is: 0
-  says: the minter has recorded no credit at the block
+  is: 59
+  says: the minter has recorded 59 credits at the block
   for: [notes]
 - id: minter-totals
   call: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
@@ -298,8 +305,8 @@ checks:
   for: [notes]
 - id: key-nonce
   nonce: '0x594aa03b18762051377f78cdb173b3fc3f95caac'
-  is: 0
-  says: the admin contract's key has sent no transaction
+  is: 2
+  says: the admin contract's key has sent two transactions
   for: [notes]
 - id: minter-setup-ended
   call: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
@@ -327,18 +334,11 @@ checks:
   reverts_with: 'ValueStore: not pay book'
   says: so does its 0x73a77dee
   for: [notes]
-- id: credit-from-pay-book
-  call: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
-  data: '0xd2e6b28000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001234000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
-  from: '0xbf330faab9904e3edc6af3e6df68abe0b1d5437b'
-  is: '0x'
-  says: called by the pay book, the hour credit for hour 0 succeeds at the block
-  for: [notes]
 - id: pay-book-impl
   storage: '0xbf330faab9904e3edc6af3e6df68abe0b1d5437b'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
-  is: '0x000000000000000000000000f3b8574085eaf941becaad0a1687fc196210155e'
-  says: the pay book is a proxy of the code 0xf3b85740
+  is: '0x000000000000000000000000c6ebbc4facbdb182616af3aab315886a7c640df2'
+  says: the pay book is a proxy of the code 0xc6ebbc4f
   for: [notes]
 - id: post-open
   call: '0xbf330faab9904e3edc6af3e6df68abe0b1d5437b'
@@ -346,26 +346,6 @@ checks:
   from: '0x000000000000000000000000000000000000dead'
   reverts_with: 'PayBook: deposit below 0.005 ETH'
   says: 'the pay book''s post 0xdc863289 from 0x…dead reverts "PayBook: deposit below 0.005 ETH"'
-  for: [notes]
-- id: first-credit
-  tx: '0x751d936466a57d7bf551f8dbe81b09358cc8de933ce60d5d39267cd59b3a0b4e'
-  to: '0xfb2e27e435c4b97561457c4b0b74bbea0682499d'
-  ok: true
-  says: a transaction to 0xfb2e27e4 in block 26,595,439, after the block, succeeded
-  for: [notes]
-- id: credits-later
-  call: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
-  fn: creditCount()(uint256)
-  at: 26607702
-  is: 18
-  says: by block 26,607,702 the minter had recorded 18 credits
-  for: [notes]
-- id: minter-impl-later
-  storage: '0x77ecf412a27c1f0eebc4b83dd16848fdf675dbc7'
-  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
-  at: 26607702
-  is: '0x0000000000000000000000004f456314107c809d8fa50360846f5fa10ef14b59'
-  says: on the same code 0x4f456314 as at the block
   for: [notes]
 - id: eip-amended
   ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
@@ -413,7 +393,7 @@ related: [contract-67586010-voucher-voided-by-migration]
 
 ## What happens
 
-Rent's channels pay a payee on the payer's voucher, recovered with ecrecover. If the payer takes real code before expiry, the payee goes unpaid. No DINE exists yet. Neither amended rule helps: only the payer's own code could vouch, which the payee cannot force; warming changes only the price.
+Rent's channels pay a payee on the payer's voucher, recovered with ecrecover. If the payer takes real code before expiry, the payee goes unpaid. The channels hold no DINE yet. Neither amended rule helps: only the payer's code could vouch, which the payee cannot force; warming changes only the price.
 
 ## Evidence
 
@@ -424,14 +404,14 @@ Rent's channels pay a payee on the payer's voucher, recovered with ecrecover. If
 
 ### Mechanism
 
-The proxy 0x86b1a2e2's EIP-1967 slot names 0x082c2006, whose code carries the name DineRent and has settle, close, refund and voucherDigest. A payer's fund with an earlier expiry reverts "Rent: bad expiry". The payee calls settle or close with the payer's address, an amount and a voucher: on a stubbed funded channel both succeed with the payer's voucher, settle refuses the same voucher signed by another key ("Rent: bad voucher"), and the payer's own close reverts "Rent: not open". The code checks s and calls the ecrecover precompile with all its gas; no ERC-1271 selector appears. With the stubbed expiry past, settle reverts "Rent: expired" and refund from 0x…dead succeeds; before it, refund reverts "Rent: not expired" for the payer and for 0x…dead. So the payee relies on the voucher until expiry. The proxy's admin slot names 0x42166ee1, whose key 0x594aa03b (no code, nonce 0) can announce an upgrade of this proxy; its DELAY() is 12 hours, its code holds the upgradeToAndCall selector, and ended() is false.
+The proxy 0x86b1a2e2's EIP-1967 slot names 0x082c2006, whose code carries the name DineRent and has settle, close, refund and voucherDigest. A payer's fund with an earlier expiry reverts "Rent: bad expiry". The payee calls settle or close with the payer's address, an amount and a voucher: on a stubbed funded channel both succeed with the payer's voucher, settle refuses the same voucher signed by another key ("Rent: bad voucher"), and the payer's own close reverts "Rent: not open". The code checks s and calls the ecrecover precompile with all its gas; no ERC-1271 selector appears. With the stubbed expiry past, settle reverts "Rent: expired" and refund from 0x…dead succeeds; before it, refund reverts "Rent: not expired" for the payer and for 0x…dead. So the payee relies on the voucher until expiry. The proxy's admin slot names 0x42166ee1, whose key 0x594aa03b (no code, two transactions sent) can announce an upgrade of this proxy; its DELAY() is 12 hours, its code holds the upgradeToAndCall selector, and ended() is false.
 
 Rated HIGH (R4, the owner, 2026-12-25): the payee loses the voucher without the update.
 
 ### Checks
 
-- Header facts at block 26,590,000; row 429 of the post-snapshot proxy rows (#524).
-- Later: by block 26,607,702 the minter's creditCount() was 18.
+- Header facts at block 26,740,000; first judged at 26,590,000, row 429 of the post-snapshot proxy rows (#524).
+- At the block: 1,751.38 DINE exist; the minter (now 0x774dba33, hour guard kept) has 59 credits; the pay book runs 0xc6ebbc4f; the channels hold no DINE.
 - Not covered: anything but the voucher path.
 - Rating: PQ-15; an upgrade the admin's key can announce, but the payee loses the voucher without it, so HIGH under R4.
 
@@ -444,4 +424,5 @@ Rated HIGH (R4, the owner, 2026-12-25): the payee loses the voucher without the 
 - 2026-12-12: checked by casparschwa:T-01a268eb-b31c-7271-9eeb-465fa927f9f1 (task #1926): only the pay book credits hours, none by the block; LOW stands; question closed.
 - 2026-12-18: re-read for the amended EIP-8151; neither the vouch nor a warm signer helps the party that relied on the signature.
 - 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the payee loses the voucher without the update.
+- 2026-12-30: refreshed at block 26,740,000 (#6541): DINE is now minted and the minter and pay book run new code; the channels' code is unchanged, so the voucher issue and HIGH stand.
 

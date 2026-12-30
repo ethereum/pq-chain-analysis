@@ -8,8 +8,8 @@ justification: Forged Ed25519 votes pass the cosmoshub-0 proof; onRecvPacket pay
 category: quantum-exposure
 pattern: PQ-27
 study:
-as_of: 2026-12-15
-block: 26638000
+as_of: 2026-12-30
+block: 26740000
 contract:
   address: "0xa348cfe719b63151f228e3c30eb424ba5a983012"
   name: "ICS20Transfer"
@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin: "0xb3999b2d30dd8c9faece5a8a503fae42b8b1b614"
 value:
-  usd: 411786
+  usd: 432239
   whose: users
   basis: escrow
 activity:
@@ -53,6 +53,20 @@ checks:
   lines: [295, 301]
   has: "whenNotPaused"
   says: onRecvPacket is disabled while the transfer app is paused
+  for: [what, notes]
+- id: paused
+  call: "0xa348cfe719b63151f228e3c30eb424ba5a983012"
+  fn: paused()(bool)
+  is: true
+  says: the transfer app is paused at the block
+  for: [what, notes]
+- id: paused-event
+  logs: "0xa348cfe719b63151f228e3c30eb424ba5a983012"
+  topic: "0x62e78cea01bee320cd4e420270b5ea74000d11b0c9f74754ebdbfc544b05a258"
+  from: 26699384
+  to: 26699384
+  count: 1
+  says: the transfer app emitted Paused in block 26,699,384
   for: [notes]
 - id: escrow-select
   source: "0x1ae0b1071a99166248a78e55547b36d44f5b0790"
@@ -191,13 +205,13 @@ checks:
   fn: getThreshold()(uint256)
   is: 4
   says: the proposer Safe needs 4 signatures
-  for: [justification, notes]
+  for: [what, justification, notes]
 - id: safe-owners
   call: "0x7b96cd54aa750ef83ca90ea487e0ba321707559a"
   fn: getOwners()(address[])
   is: ["0xbd470c663637595d0d270148d37fc18f2a466b88", "0x9d91034cf296a02ed54c18a1a2ab9520e5fc135d", "0xcb5d44d2324d36fffef0e594d8893c4fee908d4d", "0x64acc525dc35ebca8345fdf6e2a70d012a17740a", "0x00a8b36491dcc59f1998fa368842709abdd24ed7", "0xc0d49e392d0b54ab48498f66dcdae9965ee3862f", "0x34fa6325ad0db4d203299484049faeee0cd04bee"]
   says: the proposer Safe has 7 owner accounts
-  for: [notes]
+  for: [what, notes]
 - id: pause-role
   call: "0x3fa3f45ace1645614c80679aeece0a82a93c77ec"
   fn: getTargetFunctionRole(address,bytes4)(uint64)
@@ -225,7 +239,7 @@ checks:
   args: [3, "0x7b96cd54aa750ef83ca90ea487e0ba321707559a"]
   is: [true, 0]
   says: the 0x7b96 Safe holds the unpauser role
-  for: [notes]
+  for: [what, notes]
 - id: erc20-role
   call: "0x3fa3f45ace1645614c80679aeece0a82a93c77ec"
   fn: getTargetFunctionRole(address,bytes4)(uint64)
@@ -270,23 +284,23 @@ related: []
 
 ## What happens
 
-The Eureka transfer app pays out escrowed tokens when the router calls it with a packet the cosmoshub-0 light client verified. That proof rests on Cosmos Hub validator votes checked inside an SP1 proof; a quantum computer that forges them releases the route's escrow.
+The Eureka transfer app pays out escrow when the router passes it a packet the cosmoshub-0 light client verified. That proof rests on Hub validator votes checked in an SP1 proof; forged votes release its escrow. The app is paused, so a forged packet pays nothing until a 4-of-7 Safe unpauses it.
 
 ## Evidence
 
 - [onRecvPacket](https://etherscan.io/address/0xa348cfe719b63151f228e3c30eb424ba5a983012#code) pays the packet receiver from the destination client's escrow after the router calls it.
 - The [cosmoshub-0 client](https://etherscan.io/address/0x4bb8a05d5b40df7a3b97770e1943461b681b62e9#code) checks an SP1 proof of the pinned update program, which checks the Hub validators' Ed25519 votes.
-- The [cosmoshub-0 escrow](https://etherscan.io/address/0x0fa75c2c49d7db7ed62c5fb70bf78ba614ae6a89) held $411,786 at block 26,638,000.
+- The [cosmoshub-0 escrow](https://etherscan.io/address/0x0fa75c2c49d7db7ed62c5fb70bf78ba614ae6a89) holds $432,239.
 
 ## Reviewer notes
 
 ### Mechanism
 
-onRecvPacket (ICS20Transfer.sol line 295) is callable only by the router (line 298) and only while unpaused. It decodes the packet, selects or creates the escrow for msg_.destinationClient (line 326) and calls escrow.send to pay the receiver (line 367); for a returning native token it takes that token from the escrow. The router reaches it after getClient(packet.destClient).verifyMembership (ICS26Router.sol line 172); the cosmoshub-0 client checks the SP1 proof with its immutable gateway VERIFIER (line 524) and its pinned update program checks Tendermint votes with Ed25519. A CRQC that derives the Hub's validator keys signs a false header, the honest proof passes, the client stores the false consensus state, and a membership proof makes the router call this app, which releases the cosmoshub-0 escrow. The transfer app is UUPS-upgradeable through AccessManager 0x3fa3…: upgradeToAndCall, upgradeEscrowTo and upgradeIBCERC20To need ADMIN_ROLE (role 0), held by TimelockController 0xb399… (259,200 s delay), whose proposer is Safe 0x7b96… (4 of 7). PAUSER_ROLE (role 2) can pause the app; UNPAUSER_ROLE (role 3) is the Safe; setCustomERC20 needs role 7 held by Safe 0x4b46… (2 of 10). Pausing stops token callbacks; it does not fix the proof. A replacement client still needs the Hub's validators on post-quantum keys.
+onRecvPacket (ICS20Transfer.sol line 295) is callable only by the router (line 298) and only while unpaused. It decodes the packet, selects or creates the escrow for msg_.destinationClient (line 326) and calls escrow.send to pay the receiver (line 367); for a returning native token it takes that token from the escrow. The router reaches it after getClient(packet.destClient).verifyMembership (ICS26Router.sol line 172); the cosmoshub-0 client checks the SP1 proof with its immutable gateway VERIFIER (line 524) and its pinned update program checks Tendermint votes with Ed25519. A CRQC that derives the Hub's validator keys signs a false header, the honest proof passes, the client stores the false consensus state, and a membership proof makes the router call this app, which releases the cosmoshub-0 escrow. The transfer app is UUPS-upgradeable through AccessManager 0x3fa3…: upgradeToAndCall, upgradeEscrowTo and upgradeIBCERC20To need ADMIN_ROLE (role 0), held by TimelockController 0xb399… (259,200 s delay), whose proposer is Safe 0x7b96… (4 of 7). PAUSER_ROLE (role 2) can pause the app; UNPAUSER_ROLE (role 3) is the Safe. The app has been paused since block 26,699,384: onRecvPacket reverts, so a forged packet pays nothing while the pause lasts, and the Safe can unpause it; setCustomERC20 needs role 7 held by Safe 0x4b46… (2 of 10). Pausing stops token callbacks; it does not fix the proof. A replacement client still needs the Hub's validators on post-quantum keys.
 
 ### Checks
 
-- Header facts: this proxy at block 26,638,000; implementation 0x1ae0b107…; upgradeable through the AccessManager admin; the tool reads admin empty, and the timelock holds the admin role.
+- Header facts: this proxy at block 26,740,000; implementation 0x1ae0b107…; upgradeable through the AccessManager admin; the tool reads admin empty, and the timelock holds the admin role.
 - Read: verified sources of the transfer implementation, the router implementation, the cosmoshub-0 client and the SP1 gateway; the update program and tendermint-rs at the pinned commits.
 - Ruled out: a direct call to onRecvPacket (onlyRouter) and a pause that changes the proof check (pause only stops token callbacks).
 - Not read here: when the Hub's validators could move to post-quantum keys.
@@ -296,3 +310,4 @@ onRecvPacket (ICS20Transfer.sol line 295) is callable only by the router (line 2
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26638000.
 - 2026-12-15: filed as a candidate by skylenet's agent, from the IBC Eureka discover pass (#2937).
 - 2026-12-15: confirmed by casparschwa's agent (#2954). HIGH stands: the timelock can migrate the client, but a safe client needs the Hub's validators on post-quantum keys; the cosmoshub-0 client was not frozen at the block.
+- 2026-12-30: refreshed at block 26,740,000 (#6541): the app is paused; HIGH stands, since the Safe can unpause it; escrow value refreshed.
