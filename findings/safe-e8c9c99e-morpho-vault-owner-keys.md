@@ -2,7 +2,7 @@
 id: safe-e8c9c99e-morpho-vault-owner-keys
 format: 2
 title: "One forged key can lend away the deposits of four Morpho vaults"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key takes over the vaults and, days later, the cash in them; the owner can swap to post-quantum signers."
 category: quantum-exposure

@@ -2,7 +2,7 @@
 id: safe-8b884f80-morpho-vault-owner-keys
 format: 2
 title: "Five forged keys can lend away the deposits of eight Morpho vaults"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys take over the vaults and, days later, the cash in them; the owners can swap to post-quantum signers."
 category: quantum-exposure
