@@ -2,7 +2,7 @@
 id: gnosissafe-ab5a28b6-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-1 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owner can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -224,7 +224,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: its one ECDSA owner, no guard; one test key moves 310 aEthWETH, refused without it; no module; whole life read: only the owner paid in"
+  claims: "94a14ea3af3c464d44616bb843b22b26bb9af4762aece8a25a7ad2eabc5ac6ea"
 related: []
 ---
 
@@ -259,9 +265,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $5,040,898 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $5.0M of deposits against $3.3M of debt, so $1.8M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0x9a571056 paid in 2,715 ETH (check paid-by-owner). At the block's prices that is worth about $4.2M, more than the $1.8M the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in: $17.7M at Aave's prices at the block, of which $5.8M went back out. The 2,715 ETH cited is part of that, paid in again. Up to $7.0M had come to the owner from private accounts that had sent it ETH before it ran the Safe, most of it from 0x5883abb4. So the balance is read as the owner's own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and rewrote the note on whose money it is. `whose` stands.

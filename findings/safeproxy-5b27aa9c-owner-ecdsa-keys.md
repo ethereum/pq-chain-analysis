@@ -2,7 +2,7 @@
 id: safeproxy-5b27aa9c-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-2 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 153
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -222,6 +222,22 @@ checks:
   is: [481727815947988, 281367536642999, 108831994274871, 8400, 8100, 1438159391890807435]
   says: "Aave counts $4.8M of this Safe's deposits and $2.8M of its debt"
   for: [what, justification, notes]
+- id: owner-held
+  call: "0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc9a4ced896d3e469b3166a482b35cba5020df947"]
+  at: 26271700
+  is: "3480696642223425428622"
+  says: "before it paid anything in, owner 0xc9a4ced8 held 3,481 aEthWETH in its own account"
+  for: [whose, notes]
+- id: safe-held-none
+  call: "0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5b27aa9c4f19d3e5a0da25b8cde907aaa72035db"]
+  at: 26271700
+  is: 0
+  says: "and the Safe held none"
+  for: [whose, notes]
 - id: paid-by-owner-1
   logs: "0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -242,19 +258,60 @@ checks:
   has: "00000000000000000000000000000000000000000000002e9ee5c38653f00000"
   says: "owner 0xc9a4ced8 paid 860 aEthWETH into the Safe"
   for: [whose, notes]
+- id: paid-by-other-1
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000d0707963952f2fba59dd06f2b425ace40b492fe", "0x0000000000000000000000005b27aa9c4f19d3e5a0da25b8cde907aaa72035db"]
+  from: 26417210
+  to: 26417218
+  count: 3
+  has: "000000000000000000000000000000000000000000000000000000174867a5c0"
+  says: "0x0d070796, not an owner, paid 99,999 USDC into the Safe three times"
+  for: [whose, notes]
+- id: paid-by-other-2
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000d0707963952f2fba59dd06f2b425ace40b492fe", "0x0000000000000000000000005b27aa9c4f19d3e5a0da25b8cde907aaa72035db"]
+  from: 26417222
+  to: 26417222
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000022756d85c0"
+  says: "then 147,999 USDC"
+  for: [whose, notes]
+- id: paid-by-other-3
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000d0707963952f2fba59dd06f2b425ace40b492fe", "0x0000000000000000000000005b27aa9c4f19d3e5a0da25b8cde907aaa72035db"]
+  from: 26417282
+  to: 26417282
+  count: 1
+  has: "000000000000000000000000000000000000000000000000000000174867a5c0"
+  says: "then 99,999 USDC once more"
+  for: [whose, notes]
+- id: other-busy
+  nonce: "0x0d0707963952f2fba59dd06f2b425ace40b492fe"
+  min: 10000000
+  says: "0x0d070796 has sent over ten million transactions, as an account that pays customers does"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: two plain ECDSA owners, one signs, no module or guard; one test key moves 785 aEthWETH, refused without it; 27% came from an exchange-like account, so mixed"
+  claims: "0b2c28fd7a998b695e357a6063e870fb978f3d0bbe8c778b24c611a5a94975b2"
 related: []
 ---
 
 ## What happens
 
-This Safe runs any transaction that one of its two owners signs. All two owners are ECDSA keys. A quantum attacker who derives one of them can take what it holds, above all 3,141 aEthWETH, less the $2.8M it owes Aave.
+This Safe runs any transaction that one of its two owners signs. Both owners are ECDSA keys. A quantum attacker who derives one of them can take what it holds, above all 3,141 aEthWETH, less the $2.8M it owes Aave.
 
 ## Evidence
 
@@ -282,9 +339,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $4,817,278 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $4.8M of deposits against $2.8M of debt, so $2.0M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0xc9a4ced8 paid in 1,720 aEthWETH (checks paid-by-owner). At the block's prices that is worth about $2.6M, more than the $2.0M the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions. Owner 0xc9a4ced8 paid in aEthWETH that it already held in its own account, 1,720 of it in the two payments cited (checks owner-held, safe-held-none, paid-by-owner). 0x0d070796, not an owner, pays many accounts as an exchange does, and paid in 547,995 USDC (checks paid-by-other, other-busy), about 27% of the $2.0M the Safe holds, net of its debt. A payment from such an account doesn't show whose the money is. So `whose` is mixed.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: #6709: confirmed by a second reader (not the finder), who corrected `whose` from operator to mixed, by the census's rulings there.
