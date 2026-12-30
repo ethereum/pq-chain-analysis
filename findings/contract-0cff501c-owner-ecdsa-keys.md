@@ -179,7 +179,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: `timelock-link` backs evidence 3 (7,507,673.9 LINK at the block). `take` is refused by the relay for size; on a local fork at block 26,720,000 it returns the 100 LINK it states. MEDIUM held."
+  claims: "91614adb9fa0896d4a440e14586e63e9dd37e2aec521c985c1b87a2e57e9a69e"
 related: []
 ---
 
