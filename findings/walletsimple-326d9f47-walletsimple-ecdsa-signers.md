@@ -249,7 +249,7 @@ This is a wallet with three signers. One signer sends a payment and a second one
 ## Evidence
 
 - [sendMultiSig](https://etherscan.io/address/0xa43a5fa43f1c4fe1211508494ec85b6c72202a00#code) takes the sender as one signer and recovers the other from an ECDSA signature.
-- In a simulation, two test signer keys make [the wallet](https://etherscan.io/address/0x326d9f47ba49bbaac279172634827483af70a601) run a call of the attacker's choice, here an approval to spend its USDC; with one key the call is refused.
+- In a simulation, two test signer keys make [the wallet](https://etherscan.io/address/0x326d9f47ba49bbaac279172634827483af70a601) run a call of the attacker's choice, here one that lets it spend any USDC the wallet holds; with one key the call is refused.
 - The three signers are set once in [the code](https://etherscan.io/address/0xa43a5fa43f1c4fe1211508494ec85b6c72202a00#code), and no function adds or replaces one.
 
 ## Reviewer notes
@@ -281,6 +281,7 @@ A signer's account that moves to a post-quantum key inside a smart account can s
 - 2026-12-27: code facts corrected (#5760): this address has no verified source of its own. Nothing else changes.
 - 2026-12-30: HIGH to CRITICAL (step 4 and #6482, the census on #6612): `whose: users` rested on where a payout goes, not on whose money it is. Checks, runs and value written again at block 26,740,000; back to a candidate.
 - 2026-12-30: the simulated call no longer depends on this wallet's balance, so its copies can be asked the same (#6612).
+- 2026-12-30: the simulated call reworded to fit a wallet that holds no USDC, for this card's copies (#6612).
 
 ### Questions
 
