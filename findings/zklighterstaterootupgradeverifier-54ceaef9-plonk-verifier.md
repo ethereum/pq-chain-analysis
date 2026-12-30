@@ -233,6 +233,12 @@ reviews:
   verdict: confirmed
   note: 'tools/verify_card.py, another model, from --prepare: `project: lighter` is now backed by the existing `team` source check (line 6: "@author zkLighter Team"), which re-runs ok at the block.'
   claims: 629e1f96f9da34f9e56b0e117963fe7295e7e3f28b7b6f46cac36e9f194e9091
+- who: "skylenet:T-01a2c714-eb4c-7072-b640-a9ee3488356c, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Slot 494 is empty now and the gatekeeper Safe is 3/5; the new ETH, USDC, USDT and WETH balance checks all read 0, backing the holds-nothing claim."
+  claims: "0f65ee5bcbe1bdddab4a1c235618feb71fb30dd491dc6d07fbc924483da8a171"
 related: []
 ---
 
