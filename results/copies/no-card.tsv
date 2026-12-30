@@ -1683,65 +1683,6 @@ family	address	why
 0xe51a69a9b0cb713602925500acf5e7940836d2ccda80ebd3ab113399d0c76d3a	0x0000000e6da6579130f64e2416a6d9bec39567a0	check members gives FAIL: ('0xd2308c2dd7ddcf27b3316844b1867c8dbe72fee2', '0x79e0 here, and the card's what rest on it
 0xe5897fd78dedd0c51af61edb9e0f0483139d59d0240a5d93abd299d78692c239	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe621751c734c1f7592a98400d98b54f60d521af35301e609ec0bff6542d7b42a	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x000095422ba0bb0bef6ed9c24e3ddaa89e67131b	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x07e9866cad44f8881bf7d1e1cbdc596192348927	check cost gives FAIL: 1 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x0bbaa757e0207ebf2d2f76e4ac0c7e39998305cf	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x0f5794551ca93bb837c1288a594aaf371a812ff3	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x10e871ebf57046e495734cc8c5b01b427b2a508f	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x171f4d9c1ca37b3b6eebb576e3eec51a072865d6	check cost gives FAIL: 1 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x1b574c40f570be43b762cf3f9dfb4126eeb96ccd	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x1d76ef98ee65bfb941028bf7767703f7112978b7	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x21ed2f0bca7d3ab4866bcf6cf0fb9b4a02a96c12	check cost gives FAIL: 1 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x24c7de0f702800d087b13e0640d0030b8ce7a3df	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x355b51bef42f2dc401933403df9ed4440954b600	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x35667177c7591ce7df5895ce954a6bccb3623625	check cost gives FAIL: 1 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x398c10d25b41774b009a6f14c2e4f0488ef64a25	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x3cd642723eb258d60c7e328395325633be8eaa10	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x522142dcb90d014b071d77d522817ee27be2342f	check pcode gives FAIL: delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x5243e6c7affa2bbd8862a2036d36093bd80ae8a6	check cost gives FAIL: 1 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x52ac0e906926b5149c404f1430e8fedafbdedda8	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x52d0887afa66edf4ace7da143db2299c5130b6eb	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x5a0aca2e11ad5141e3e3c07a81c00069881c0601	check cost gives FAIL: 20000000 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x5d8baf1eb3c84b3bdd6c37a1f19df6614a65d16e	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x5e1ae0f2567c27ed1421835de59a447b0c6a7a3f	check cost gives FAIL: 1 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x615dbd07bbef71dc98051b25951e9226fea2ca7e	check cost gives FAIL: 1 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x628da220a42fb4f201160083d3a1d7a882776a11	check cost gives FAIL: 1 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x64ce8b6ecb17673a47c011efeb451152ce0d6c36	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x6700efbf66867b7f00f8b06b11d0c378a2db4451	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x67ae05f6166bccbbda67d2bc28ebb16ffbee1d87	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x687d6d0bff6aadf05570d73076cde21025e27794	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x68850fafaa03edb347f230d830c5c878dd128000	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x69a9ea33282fe4d5bcc5f5268c54d7f3ce40f22d	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x6c71ea2fb53ad858f4cd8f236b6a25b8a942d5b5	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x74d330ea2ae0bd383026027c564b687186b2a04c	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x7c5e645abc7b46accf230c19133062345dc8c74a	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x7f545387e301656fd37e90db6da726e8bacd2660	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x836be9867e1f85efdaf493501452287915ffc804	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x865e50a7e600189ce69ca845ad8591c53e985c81	check cost gives FAIL: 1 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x871d4ef0b3a0466fad065db89a71743057df3e32	check cost gives FAIL: 1 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x89ad3fda93fe11fc3a6d33b2762249cadfe653bb	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x8ed1919ce27317e36a5b21909d3a842fad4f4b43	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0x9819a5ca40b390d158de669e5c9c8cade928e48f	check cost gives FAIL: 1 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xa73de5e190ab01f8c0e9f52369dd02b60faf1745	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xa8a82af8f8b6e4b4e4d62198b519763b595f82c8	check cost gives FAIL: 1 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xa9b4c1489bc6b37fb8fa795be433738a8d745832	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xaa0eaff54cb69105bf214676e1eefa93da5b0882	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xadd5aafcc5779338fd809b740f8cc0606a804275	check pcode gives FAIL: delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xb45ee554eb51db4606813f9af9095e720a42631d	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xb4c971340f8442f7a9b6c70fd48fb13865c91b70	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xbea76ec66d7568ca9e792bf1f9d6ba384d6a8710	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xcac4e024a0c7de50e983d258222b2c0a7b50c6dc	check cost gives FAIL: 1 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xd22e8e1b8ade69e83a674d64c6980d39ff2befd8	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xe3cdeabcb98a5a11553ee49d4d6e16a154f5ad93	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xe58d95ea6211905bf04af38778992b31be357662	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xe928900c1cd43d84b660290ca9ba7405eab0ec0f	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xec241108fc2ec6b4a6cc5831f9b3db0511d8d44f	check cost gives FAIL: 10000000 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xee95a2884524c679ce05d15cf041527aee013ef5	check cost gives FAIL: 1 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xeedd80fe6e9869e1fff8fcad5f6d9e6ac1a07a49	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xeefd87348ac886f76a95005661e76b0502db4bc1	check cost gives FAIL: 0 here, and the card's what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xf4e9a449b00d800624b9726aedb15b4ea331ab02	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xf829b76d32d41b3968b832e1daee743355c9d248	check unfinal gives FAIL: True here, and the card's justification, what rest on it
-0xe63513b04cdcf2742f2387129b1e8c5921f936a58607a44071b2e31d2396bac3	0xfe4bfb737251a1241d7389cf91d3dcfbb2d91263	check unfinal gives FAIL: True here, and the card's justification, what rest on it
 0xe655fcf34c126db0d140dd37ce7c959d06342576fde47609ffd7a81ee28bd481	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe6c2f7bdab3fe081828110c3370d8875ff49771efccc6ac143d8cc19c9c8ad63	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0xe6e1738aeeb555b7b1391ab4b69909c2d5af773034a934ef057fce419bccbcdf	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
