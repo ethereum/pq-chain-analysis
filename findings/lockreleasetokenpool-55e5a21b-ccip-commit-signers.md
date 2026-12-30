@@ -367,6 +367,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays on an off-ramp the router lists, whose messages rest on the commit store's ECDSA signers; limit, ramp-widest and pays read the widest lane and simulate its release at the block"
   claims: "f7632bf0c52e9f54fa397215d81b8489c71825bee9623cd598909f91dd798d1a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Step 7 closed: the proposer Safe (6 of 10 plain accounts) schedules setRouter, strangers are refused, anyone executes after ten days, and the timelock moves all 12,080 rsETH. MEDIUM rests on the owner"
+  claims: "2784b760dc658262014ed61ec8f3c2072452829033f28882d1404492ace7bbe2"
 related:
 - commitstore-9f592c28-rotate-signer-before-migrating
 ---
