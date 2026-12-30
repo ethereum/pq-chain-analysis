@@ -2,7 +2,7 @@
 id: geniusvault-ab5ff3bc-refund-signer
 format: 2
 title: "One forged key refunds paid orders out of this vault again"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged refund pays an order a second time; the admin can take the role from the keys that sign."
 category: quantum-exposure
@@ -228,7 +228,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: revertOrder pays any order still created on one orchestrator's ECDSA signature (recover, role, still-created, taken); the 2-of-3 Safe of live owners revokes the role, stakers still exit (off-then-out)"
+  claims: "f801a649805fce709f736bdd2f65cffd1d2fc76ae1ac57909190d75c7e3a61a4"
 related: [geniusvault-ab5ff3bc-rotate-signer-before-migrating]
 ---
 

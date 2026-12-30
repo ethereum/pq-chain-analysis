@@ -2,7 +2,7 @@
 id: sealedartmarket-2cbe14b7-signed-orders
 format: 2
 title: "Two forged keys spend buyers' deposits in this art market"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged offer and approval spend a buyer's ETH; the owner can switch the approver off with one call."
 category: quantum-exposure
@@ -219,7 +219,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a sale needs the buyer's and the sequencer's ECDSA signatures (stamp, buyer-check, taken, one-signature); the 2-of-3 owner Safe of live owners switches the sequencer off (switch-off)"
+  claims: "9495486628e8189fda0f38fc64bf3c9f304e2a4ca1f387545d464e573daba059"
 related: [sealedartmarket-2cbe14b7-entry-by-own-signature-only, sealedartmarket-2cbe14b7-rotate-signer-before-migrating, sealedartmarket-2cbe14b7-signed-shortcut-lost]
 ---
 
