@@ -2,7 +2,7 @@
 id: sgxandzkverifier-07f6eaf2-zk-verifiers
 format: 2
 title: "Taiko's proof verifier passes a false state on one SGX key and one forged proof"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged enclave key and a forged ZK proof release Taiko's pool; its DAO can upgrade the inbox to another verifier."
 category: classical-exposure
@@ -303,7 +303,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks pass: the inbox accepts a state on one forged SGX key plus one forged BN254 proof; Taiko's DAO, which a live council drives, upgrades the inbox: MEDIUM."
+  claims: "d12095db0f5f67e29da1783a04ca80035c60a6277eeb648549c470764cf3128c"
 related: []
 ---
 
