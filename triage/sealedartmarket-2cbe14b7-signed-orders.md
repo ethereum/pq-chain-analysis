@@ -187,6 +187,33 @@ checks:
   is: 2
   says: "the owner is a Safe that needs this many of its owners"
   for: [notes, action]
+- id: safe-owners
+  call: "0xe4fa009d01b2cd9c9b0f81fd3e45095ef0f1005c"
+  fn: "getOwners()(address[])"
+  is: ["0xf5d3dbda5f41a0e26d71b948e29522398e71cfae", "0x8ef62804ab7ffddf5c90ec36d60ae99f899c7342", "0xecd5f3309a0293126609104fbc034158c8aacd30"]
+  says: "the owners of the owner Safe"
+  for: [notes, action, justification]
+- id: safe-used
+  call: "0xe4fa009d01b2cd9c9b0f81fd3e45095ef0f1005c"
+  fn: "nonce()(uint256)"
+  is: 2
+  says: "that Safe has sent 2 transactions"
+  for: [notes, action, justification]
+- id: safe-owner-1
+  nonce: "0xf5d3dbda5f41a0e26d71b948e29522398e71cfae"
+  min: 29
+  says: "this owner is live: it has sent 29 transactions"
+  for: [notes, action, justification]
+- id: safe-owner-2
+  nonce: "0x8ef62804ab7ffddf5c90ec36d60ae99f899c7342"
+  min: 1
+  says: "this owner is live: it has sent 1 transaction"
+  for: [notes, action, justification]
+- id: safe-owner-3
+  nonce: "0xecd5f3309a0293126609104fbc034158c8aacd30"
+  min: 123
+  says: "this owner is live: it has sent 123 transactions"
+  for: [notes, action, justification]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -221,6 +248,7 @@ Without the sequencer no sale can settle. changeSequencer (75) answers to the ow
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,732,540: 0xe4fa009d01b2cd9c9b0f81fd3e45095ef0f1005c
 - Sourcify for 0x2cbe14b7f60fbe6a323cba7db56f2d916c137f3c: verified, name SealedArtMarket
+- The owner Safe needs two of three owners, all plain accounts that have sent transactions, two of them last in blocks 24,206,204 and 24,535,800. The Safe has sent two.
 - value at block 26,732,540: 12.23 ETH + 1 priced token = $19,245
 
 ### History
@@ -228,3 +256,4 @@ Without the sequencer no sale can settle. changeSequencer (75) answers to the ow
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: the census's point on #6511, checked here too: ran a buyer's withdrawal without the sequencer; LOW holds.
+- 2026-12-30: the owner Safe's owners read, and that they are live (#6544).

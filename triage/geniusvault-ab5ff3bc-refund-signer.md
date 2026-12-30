@@ -201,6 +201,28 @@ checks:
   is: 20000000
   says: "another account staked 20"
   for: [whose]
+- id: safe-owners
+  call: "0xa91e2c32e46f4fd87be2ba3de5594e052d22cfb6"
+  fn: "getOwners()(address[])"
+  is: ["0x7e6042b43d2d3f3641e62d2cfdae530ae6f6cf49", "0x64c339d11d3ce4f3967ee3cdeb0261678b9e7020", "0x9010de5150205bdae7a0e21bd54ba05fc6625901"]
+  says: "the owners of the admin Safe"
+  for: [notes, action, justification]
+- id: safe-used
+  call: "0xa91e2c32e46f4fd87be2ba3de5594e052d22cfb6"
+  fn: "nonce()(uint256)"
+  is: 5
+  says: "that Safe has sent 5 transactions"
+  for: [notes, action, justification]
+- id: safe-owner-1
+  nonce: "0x7e6042b43d2d3f3641e62d2cfdae530ae6f6cf49"
+  min: 10
+  says: "this owner is live: it has sent 10 transactions"
+  for: [notes, action, justification]
+- id: safe-owner-2
+  nonce: "0x64c339d11d3ce4f3967ee3cdeb0261678b9e7020"
+  min: 3
+  says: "this owner is live: it has sent 3 transactions"
+  for: [notes, action, justification]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -237,6 +259,7 @@ Eleven accounts hold the orchestrator role. The admin, a Safe, can revoke each (
 - Etherscan for 0xab5ff3bc7343cca575ae0e94b79377182364458d: verified, name ERC1967Proxy
 - Sourcify for 0x6d97fa2f822098794767ac84d28f57b94b7a25dc: verified, name GeniusVault
 - value at block 26,732,540: 0.00 ETH + 1 priced token = $10,925
+- The admin Safe needs two of three owners, all plain accounts. Two of them have sent transactions, last in blocks 25,496,133 and 24,867,719, and the Safe has sent five. That is enough to act.
 - The orchestrators: twelve role grants less one revocation, from the vault's RoleGranted and RoleRevoked events up to the block; hasRole is true for the eleven.
 
 ### History
@@ -244,3 +267,4 @@ Eleven accounts hold the orchestrator role. The admin, a Safe, can revoke each (
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: the census's point on #6511, checked here too: ran the switch and the withdrawal in one sequence; LOW holds.
+- 2026-12-30: the admin Safe's owners read, and that two of them are live (#6544).

@@ -1,7 +1,7 @@
 ---
 id: contract-0223b345-order-signer
 format: 2
-title: "One forged key sells this vault's tokens through CoW for nothing"
+title: "Two forged keys sell this vault's tokens through CoW for nothing"
 status: candidate
 severity: MEDIUM
 justification: "One forged key signs any sale; it is fixed in the code, so the operator has to move the money."
@@ -128,6 +128,25 @@ checks:
   min: 311
   says: "the admin account is live, 311 transactions sent"
   for: [notes, action]
+- id: solver-listed
+  call: "0x2c4c28ddbdac9c5e7055b4c863b72ea0149d8afe"
+  fn: "isSolver(address)(bool)"
+  args: ["0xa7842153fde380a864726d0e91f14f6ffab7d46c"]
+  is: true
+  says: "the run settles from this account, which CoW lists as a solver"
+  for: [what, notes]
+- id: solver-other
+  call: "0x2c4c28ddbdac9c5e7055b4c863b72ea0149d8afe"
+  fn: "isSolver(address)(bool)"
+  args: ["0x000000000000000000000000000000000000dead"]
+  is: false
+  says: "another account is not a solver"
+  for: [what, notes]
+- id: solver-live
+  nonce: "0xa7842153fde380a864726d0e91f14f6ffab7d46c"
+  min: 84598
+  says: "that solver has sent 84,598 transactions, so its public key is known"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -139,7 +158,7 @@ related: [contract-0223b345-fixed-signer]
 
 ## What happens
 
-This vault lets CoW Protocol sell its operator's tokens when one key, written into the code, signed the order with ECDSA. A quantum attacker who recovers that key sells the 6.34 WETH and the rest for a worthless token.
+This vault lets CoW Protocol sell its operator's tokens when one key, written into the code, signed the order with ECDSA. A quantum attacker who recovers that key, and the key of one CoW solver to settle it, sells the 6.34 WETH for a worthless token.
 
 ## Evidence
 
@@ -151,7 +170,7 @@ This vault lets CoW Protocol sell its operator's tokens when one key, written in
 
 ### Mechanism
 
-Unverified code. isValidSignature decodes the CoW order, requires the vault as recipient, no fee and a short validity, and recovers the order's signer. CoW's approval covers the vault's tokens. The attacker offers a token of its own, for which it is the only seller, and a listed solver settles it; the run calls the settlement contract from a listed solver.
+Unverified code. isValidSignature decodes the CoW order, requires the vault as recipient, no fee and a short validity, and recovers the order's signer. CoW's approval covers the vault's tokens. The attacker offers a token of its own, for which it is the only seller, and a listed solver settles it. The run settles from a listed solver's own account, whose key can be recovered too. Whether a solver would settle such an order unasked, which would spare the second key, was not tested.
 
 The signer and administrator are the same constant, so no setting can end this. rescue sends any token to an address the administrator picks. The money is the operator's own: it has to move, MEDIUM.
 
@@ -168,3 +187,4 @@ The signer and administrator are the same constant, so no setting can end this. 
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-30: says that a CoW solver has to settle the forged order, a second key (#6544).
