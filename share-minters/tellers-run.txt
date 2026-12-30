@@ -1,6 +1,239 @@
 
-Ran 11 tests for test/Tel.t.sol:Tellers
-[PASS] testEBtc() (gas: 2279008)
+Ran 20 tests for test/Tel.t.sol:Tellers
+[PASS] testAllEBtc() (gas: 6094163)
+Logs:
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  forger got, whole tokens: 20
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 0
+  every verifier forged from keys: 1
+  forger got, whole tokens: 20
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 0
+  every verifier forged from keys: 1
+  forger got, whole tokens: 20
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 0
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 20
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 0
+  every verifier forged from keys: 1
+  forger got, whole tokens: 3000
+  ROUTES: 6
+  ALL ROUTES IN ONE BLOCK, raw shares: 308100000000
+
+[PASS] testAllLiquidBtc() (gas: 2893656)
+Logs:
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  forger got, whole tokens: 20
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1
+  ROUTES: 2
+  ALL ROUTES IN ONE BLOCK, raw shares: 2100000000
+
+[PASS] testAllLiquidEth() (gas: 2893864)
+Logs:
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  forger got, whole tokens: 25000
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 50
+  ROUTES: 2
+  ALL ROUTES IN ONE BLOCK, raw shares: 25050000000000000000000
+
+[PASS] testAllLiquidUsd() (gas: 2894206)
+Logs:
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  forger got, whole tokens: 2000000
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 100000
+  ROUTES: 2
+  ALL ROUTES IN ONE BLOCK, raw shares: 2100000000000
+
+[PASS] testAllStakedEthfi() (gas: 4606899)
+Logs:
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1000000
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 0
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1000000
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 0
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1000000
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 50000
+  ROUTES: 4
+  ALL ROUTES IN ONE BLOCK, raw shares: 3050000000000000000000000
+
+[PASS] testEBtc() (gas: 2368467)
 Logs:
   limit left now, raw shares: 300000000000
   required: 4
@@ -23,7 +256,38 @@ Logs:
   forger redeems alone: 1
   FORGER PAID, raw asset: 866792276
 
-[PASS] testLiquidBtc() (gas: 2396307)
+[PASS] testEBtcBad() (gas: 1403145)
+Logs:
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  unknown peer: refused
+
+[PASS] testEBtcOver() (gas: 1802053)
+Logs:
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  delivery refused: 0x6a526abb
+  forger got, whole tokens: 0
+  over the limit: refused
+
+[PASS] testLiquidBtc() (gas: 2485399)
 Logs:
   limit left now, raw shares: 2000000000
   required: 4
@@ -47,7 +311,7 @@ Logs:
   the operator account settled it
   FORGER PAID, raw asset: 787536644
 
-[PASS] testLiquidBtcBad() (gas: 1336286)
+[PASS] testLiquidBtcBad() (gas: 1402975)
 Logs:
   required: 4
   optional needed: 0
@@ -60,7 +324,7 @@ Logs:
   one verifier short: refused
   unknown peer: refused
 
-[PASS] testLiquidBtcOver() (gas: 1712775)
+[PASS] testLiquidBtcOver() (gas: 1801781)
 Logs:
   required: 4
   optional needed: 0
@@ -78,7 +342,7 @@ Logs:
   forger got, whole tokens: 0
   over the limit: refused
 
-[PASS] testLiquidEth() (gas: 2476100)
+[PASS] testLiquidEth() (gas: 2565214)
 Logs:
   limit left now, raw shares: 25000000000000000000000
   required: 4
@@ -102,7 +366,7 @@ Logs:
   the operator account settled it
   FORGER PAID, raw asset: 3896760713798845071364
 
-[PASS] testLiquidEthBad() (gas: 1336440)
+[PASS] testLiquidEthBad() (gas: 1403327)
 Logs:
   required: 4
   optional needed: 0
@@ -115,7 +379,7 @@ Logs:
   one verifier short: refused
   unknown peer: refused
 
-[PASS] testLiquidEthOver() (gas: 1712897)
+[PASS] testLiquidEthOver() (gas: 1801837)
 Logs:
   required: 4
   optional needed: 0
@@ -133,7 +397,7 @@ Logs:
   forger got, whole tokens: 0
   over the limit: refused
 
-[PASS] testLiquidUsd() (gas: 2346871)
+[PASS] testLiquidUsd() (gas: 2436386)
 Logs:
   limit left now, raw shares: 2000000000000
   required: 4
@@ -157,7 +421,38 @@ Logs:
   the operator account settled it
   FORGER PAID, raw asset: 32293589376
 
-[PASS] testStakedEthfi() (gas: 2339720)
+[PASS] testLiquidUsdBad() (gas: 1403254)
+Logs:
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  unknown peer: refused
+
+[PASS] testLiquidUsdOver() (gas: 1802128)
+Logs:
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  delivery refused: 0x6a526abb
+  forger got, whole tokens: 0
+  over the limit: refused
+
+[PASS] testStakedEthfi() (gas: 2428832)
 Logs:
   limit left now, raw shares: 1000000000000000000000000
   required: 4
@@ -180,7 +475,7 @@ Logs:
   forger redeems alone: 1
   FORGER PAID, raw asset: 1208082878710602834000000
 
-[PASS] testStakedEthfiBad() (gas: 1336277)
+[PASS] testStakedEthfiBad() (gas: 1402966)
 Logs:
   required: 4
   optional needed: 0
@@ -193,7 +488,7 @@ Logs:
   one verifier short: refused
   unknown peer: refused
 
-[PASS] testStakedEthfiOver() (gas: 1712812)
+[PASS] testStakedEthfiOver() (gas: 1801752)
 Logs:
   required: 4
   optional needed: 0
@@ -211,6 +506,6 @@ Logs:
   forger got, whole tokens: 0
   over the limit: refused
 
-Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 126.81s (230.38s CPU time)
+Suite result: ok. 20 passed; 0 failed; 0 skipped; finished in 28.56s (54.70s CPU time)
 
-Ran 1 test suite in 126.81s (126.81s CPU time): 11 tests passed, 0 failed, 0 skipped (11 total tests)
+Ran 1 test suite in 28.56s (28.56s CPU time): 20 tests passed, 0 failed, 0 skipped (20 total tests)

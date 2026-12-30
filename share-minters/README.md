@@ -14,6 +14,10 @@ Each run puts test keys in the place of the signers of the four verifiers (DVNs)
 
 In every run the forger's own balance is what "paid out" gives. Where the vault held less than the shares are worth, the run asks for what it held.
 
-Controls, on Liquid ETH, Liquid BTC and Staked ETHFI: with one of the four verifiers missing the message cannot be committed; a delivery from an unknown sender is refused; one share unit above the route's limit is refused at delivery. On all five, a request is not settled before its waiting time has passed.
+Controls, on all five: with one of the four verifiers missing the message cannot be committed; a delivery from an unknown sender is refused; one share unit above the route's limit is refused at delivery; a request is not settled before its waiting time has passed.
+
+The limits are per route and all routes are open together. A run mints up to the limit on every route in one block: 25,050 shares of Liquid ETH (2 routes), 2,100,000 of Liquid USD (2), 21 of Liquid BTC (2), 3,081 of eBTC (6) and 3,050,000 of Staked ETHFI (4). The routes from Scroll of Liquid ETH, Liquid USD, Liquid BTC and Staked ETHFI, and that from chain id 30331 of eBTC, use one other verifier in place of one of the four.
+
+The operator accounts `0xdb834545` and `0xd23086c4` that settle requests are plain accounts, so their keys can be recovered too. The runs send the settlement from those accounts.
 
 Not run: a second mint after the limit has refilled, a sale of the shares on a market, and a pause by the team.

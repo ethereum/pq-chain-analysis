@@ -22,10 +22,11 @@ abstract contract Lz is Base {
     function k(uint256 i) internal pure returns (uint256) { return uint256(keccak256(abi.encode("pq dvn", i))); }
     function sorted(uint256 n) internal { delete ks; for (uint256 i; i < n; i++) ks.push(k(i)); for (uint256 i; i < n; i++) for (uint256 j = i + 1; j < n; j++) if (vm.addr(ks[j]) < vm.addr(ks[i])) (ks[i], ks[j]) = (ks[j], ks[i]); }
     function sgn(bytes32 h) internal returns (bytes memory r) { for (uint256 i; i < ks.length; i++) r = abi.encodePacked(r, sg(ks[i], es(h))); }
+    mapping(address => bool) set_;
     function forgeDvn(address d, address lib, bytes memory hd, bytes32 ph) internal returns (bool) {
         uint64 q; try Dv(d).quorum() returns (uint64 x) { q = x; } catch { emit log_named_address("  NOT a LayerZero DVN contract", d); return false; }
-        sorted(q); uint32 v = Dv(d).vid(); uint256 ex = block.timestamp + 1 days; bytes memory cd = abi.encode(ME); bytes memory sig0 = sgn(Dv(d).hashCallData(v, d, cd, ex)); vm.prank(ME); try Dv(d).quorumChangeAdmin(EP(v, d, cd, ex, sig0)) { revert("unlisted keys took a DVN"); } catch {}
-        for (uint256 i; i < q; i++) { vm.prank(d); Dv(d).setSigner(vm.addr(ks[i]), true); } keys += q; vm.prank(ME); Dv(d).quorumChangeAdmin(EP(v, d, cd, ex, sig0));
+        sorted(q); uint32 v = Dv(d).vid(); uint256 ex = block.timestamp + 1 days; bytes memory cd; if (!set_[d]) { set_[d] = true; cd = abi.encode(ME); bytes memory sig0 = sgn(Dv(d).hashCallData(v, d, cd, ex)); vm.prank(ME); try Dv(d).quorumChangeAdmin(EP(v, d, cd, ex, sig0)) { revert("unlisted keys took a DVN"); } catch {}
+        for (uint256 i; i < q; i++) { vm.prank(d); try Dv(d).setSigner(vm.addr(ks[i]), true) {} catch {} } keys += q; vm.prank(ME); Dv(d).quorumChangeAdmin(EP(v, d, cd, ex, sig0)); }
         cd = abi.encodeCall(Lb.verify, (hd, ph, type(uint64).max)); EP[] memory p = new EP[](1); p[0] = EP(v, lib, cd, ex, sgn(Dv(d).hashCallData(v, lib, cd, ex))); vm.prank(ME); Dv(d).execute(p); emit log_named_address("  DVN forged", d); emit log_named_uint("    quorum", q); return true; }
     function chosen(Ul memory u) internal pure returns (address[] memory r) { r = new address[](u.r.length + u.ot); for (uint256 i; i < u.r.length; i++) r[i] = u.r[i]; for (uint256 i; i < u.ot; i++) r[u.r.length + i] = u.o[i]; }
     function take(address app, uint32 eid, uint256 want, bool short_) internal returns (uint256 got) {
@@ -65,6 +66,13 @@ contract Tellers is Lz {
     function testLiquidEthOver() public { over(LE, 30111); } function testStakedEthfiOver() public { over(SE, 30111); } function testLiquidBtcOver() public { over(LB, 30111); }
     function testLiquidUsd() public { full(0x4DE413a26fC24c3FC27Cc983be70aA9c5C299387, 30111, 0x38FC1BA73b7ED289955a07d9F11A85b6E388064A, 0x92b10e02825986bAc2375BdACaFA3e89E3f612aA, 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48, 0xDb8345450b0E4d28514A1C18EE1110C417b5B0A2); }
     function testEBtc() public { full(0x6Ee3aaCcf9f2321E49063C4F8da775DdBd407268, 30362, 0x686696A3e59eE16e8A8533d84B62cfA504827135, 0x7aa7CB90eF6677B4389B0eB707c4c7208897Bee8, 0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599, 0xD23086C4e450cAAF55704EbC03875A04B4716CA2); }
+    address constant LU = 0x4DE413a26fC24c3FC27Cc983be70aA9c5C299387; address constant EB = 0x6Ee3aaCcf9f2321E49063C4F8da775DdBd407268;
+    function testLiquidUsdBad() public { bad(LU, 30111); } function testLiquidUsdOver() public { over(LU, 30111); } function testEBtcBad() public { bad(EB, 30362); } function testEBtcOver() public { over(EB, 30362); }
+    function allr(address tl, uint32[] memory e) internal { uint256 sum; for (uint256 i; i < e.length; i++) { (, uint256 room) = Tl(tl).getAmountCanBeReceived(e[i]); uint256 g = mint(tl, e[i], room, false); require(g == room, "route"); sum += g; } emit log_named_uint("ROUTES", e.length); emit log_named_uint("ALL ROUTES IN ONE BLOCK, raw shares", sum); }
+    function r2() internal pure returns (uint32[] memory e) { e = new uint32[](2); e[0] = 30111; e[1] = 30214; }
+    function testAllLiquidEth() public { allr(LE, r2()); } function testAllLiquidUsd() public { allr(LU, r2()); } function testAllLiquidBtc() public { allr(LB, r2()); }
+    function testAllStakedEthfi() public { uint32[] memory e = new uint32[](4); e[0] = 30110; e[1] = 30111; e[2] = 30184; e[3] = 30214; allr(SE, e); }
+    function testAllEBtc() public { uint32[] memory e = new uint32[](6); e[0] = 30110; e[1] = 30111; e[2] = 30184; e[3] = 30214; e[4] = 30331; e[5] = 30362; allr(EB, e); }
     function testLiquidEthBad() public { bad(LE, 30111); }
     function testStakedEthfi() public { full(SE, 30111, 0xF03352da1536F31172A7F7cB092D4717DeDDd3CB, 0xba538b15bbcA0cb5e3ad844241C7a0d2DFc4F13b, 0xFe0c30065B384F05761f15d0CC899D4F9F9Cc0eB, 0xD23086C4e450cAAF55704EbC03875A04B4716CA2); }
     function testStakedEthfiBad() public { bad(SE, 30111); }
