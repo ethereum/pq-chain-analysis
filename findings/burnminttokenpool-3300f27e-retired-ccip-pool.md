@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM as if open: CCIP's registry names another pool (`registry`, `asks-registry`), but six chains left behind have none, so condition 3 fails. Setter: the registry admin, Chainlink's timelock."
   claims: "d3373a0be4711f4840512a87a72a9d1d8078730d335c733a3968c33ab04722f1"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: served-1..6 (supported at 26,559,807), six-dropped (6 ChainRemoved next block), no-chain now and chains-in-use (12 chains, none of the six) back the text; MEDIUM as if open holds."
+  claims: "ccd20bbfb449548a0d292d181bcdf6439ac2121e1aa7f34620305d8285c7abd1"
 related:
 - contract-df4cd862-ccip-commit-signers
 checks:
