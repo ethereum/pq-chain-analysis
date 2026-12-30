@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 4448
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -249,6 +249,68 @@ checks:
   is: [4448068937723787, 2382491028966832, 1087002742457721, 8100, 7800, 1512255784282504414]
   says: "Aave counts $44.5M of this Safe's deposits and $23.8M of its debt"
   for: [what, justification, notes]
+- id: payer-funded-owner
+  tx: "0xbb5264a2219440eac1f54f6b1a7d3002ca6a0146cbfb58c0b9c62ff4966314ba"
+  to: "0x6193a02b4fce8d3629547018cdceb8109aa03203"
+  ok: true
+  says: "0xebede4b0 sent 1.00 ETH to owner 0x6193a02b with this transaction"
+  for: [whose, notes]
+- id: owner-ran-safe
+  tx: "0xefcef0059660f9da2f0e7d55c63cc6284e47cd0356c947af5b4bf16555ca2fdc"
+  to: "0x7f6d23e436099ec78a73c430b16782b0d68585bd"
+  ok: true
+  says: "owner 0x6193a02b ran a transaction of the Safe itself"
+  for: [whose, notes]
+- id: paid-by-funder-1
+  logs: "0x7f6d23e436099ec78a73c430b16782b0d68585bd"
+  topic: "0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d"
+  topics: ["0x000000000000000000000000ebede4b0b03af97fe8636458887ec7f1a342ef27"]
+  from: 24684839
+  to: 24684839
+  min: 1
+  has: "00000000000000000000000000000000000000000000014542ba12a337c00000"
+  says: "0xebede4b0 paid 6,000 ETH into the Safe (its SafeReceived event)"
+  for: [whose, notes]
+- id: paid-by-funder-2
+  logs: "0x7f6d23e436099ec78a73c430b16782b0d68585bd"
+  topic: "0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d"
+  topics: ["0x000000000000000000000000ebede4b0b03af97fe8636458887ec7f1a342ef27"]
+  from: 24468450
+  to: 24468450
+  min: 1
+  has: "0000000000000000000000000000000000000000000000d8d726b7177a800000"
+  says: "0xebede4b0 paid 4,000 ETH into the Safe (its SafeReceived event)"
+  for: [whose, notes]
+- id: paid-by-funder-3
+  logs: "0x7f6d23e436099ec78a73c430b16782b0d68585bd"
+  topic: "0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d"
+  topics: ["0x000000000000000000000000ebede4b0b03af97fe8636458887ec7f1a342ef27"]
+  from: 24692039
+  to: 24692039
+  min: 1
+  has: "0000000000000000000000000000000000000000000000a2a15d09519be00000"
+  says: "0xebede4b0 paid 3,000 ETH into the Safe (its SafeReceived event)"
+  for: [whose, notes]
+- id: paid-by-funder-4
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000ebede4b0b03af97fe8636458887ec7f1a342ef27", "0x0000000000000000000000007f6d23e436099ec78a73c430b16782b0d68585bd"]
+  from: 24433337
+  to: 24433337
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000e8d4a51000"
+  says: "0xebede4b0 paid 1,000,000 USDT into the Safe"
+  for: [whose, notes]
+- id: paid-by-funder-5
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000ebede4b0b03af97fe8636458887ec7f1a342ef27", "0x0000000000000000000000007f6d23e436099ec78a73c430b16782b0d68585bd"]
+  from: 24699275
+  to: 24699275
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000e8d4a51000"
+  says: "0xebede4b0 paid 1,000,000 USDC into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -290,11 +352,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $44,480,689 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $44.5M of deposits against $23.8M of debt, so $20.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: 0xebede4b0 paid in 13,000 ETH, 1,000,000 USDT and 1,000,000 USDC (checks paid-by-funder). 0xebede4b0 also sent owner 0x6193a02b ETH, and that owner runs the Safe. At the block's prices that is worth about $21.9M, more than the $20.7M the Safe holds, net of its debt. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-30: `whose` settled from payments by an account that funded an owner, by the census's test on #6632.
