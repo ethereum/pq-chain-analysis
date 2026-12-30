@@ -182,7 +182,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Copy of confirmed parent e6d8d8ac: rating, judgment, pattern, body and kept checks identical; only implementation-slot and admin are its own and pass; no relay refusals. LOW and its fix hold."
+  claims: "0b9cdc02db2c3bcce374440fda1aaaec1ab63249708bc68061cacaaf0dfd67d7"
 related:
 - ethvault-e6d8d8ac-stored-bls-key
 ---

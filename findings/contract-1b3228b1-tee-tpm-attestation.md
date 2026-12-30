@@ -272,6 +272,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node at block 26,588,000 pass, the header facts match the tool, and every claim in What happens, Evidence and the notes is backed: the RSA-4096 chain pinning (source lines 385-391, 92-101), the gate's decompile, and the downstream games (factory version, 4,630 games, game type 1, its latest game resolved in the block it was created, the anchor-state registry bound to the factory and reporting it final). The entry stays a candidate only on the RSA-4096 category question, which is an owners' call and is correctly left under Questions with no rating attached to it."
   claims: "e1d9e3a0630e1a7e82299aa8487ecd00faa6a8f5ce22dfd228f15fdec85ec766"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The fix is the gate's one owner key (0xb083baa1, 9 txs): updateDependencies swaps the verifiers, upgradeTo changes the code, once Google and Intel have post-quantum chains. MEDIUM fits."
+  claims: "39e249fe2f99bf4bf1a7eaee2a3d3859334f4babe45ff2f5e105db191ce35778"
 related: []
 ---
 

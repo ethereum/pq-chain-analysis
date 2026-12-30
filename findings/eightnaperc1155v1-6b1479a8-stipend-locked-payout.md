@@ -157,7 +157,13 @@ sources:
   date: 2026-12-25
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL fits: payout locks only if a payee moves its own account to code needing over 2,300 gas; the runs revert as stated and the plain run pays. `operator` rests on the payee slots."
+  claims: "aa8dfa5d9f8c7cab97bb98fb395a5b12ed31292dd508e350b62ee3f51e8d155d"
 related:
 - eightnaperc1155v1-28a6307f-stipend-locked-payout
 ---

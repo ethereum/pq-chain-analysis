@@ -182,7 +182,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Copy rules hold: parent's LOW/PQ-25 judgment and checks; implementation slot = 0x927a83c6 and admin read at the copy; header ok; only total-assets dropped. No relay refusals."
+  claims: "02e2cd94d1e9680f0f67dcf90050de8b2e5b172dda1b3d8eee9c21a97ca04e61"
 related:
 - ethvault-e6d8d8ac-stored-bls-key
 ---

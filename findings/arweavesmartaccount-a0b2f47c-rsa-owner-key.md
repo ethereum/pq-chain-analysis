@@ -99,6 +99,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the source shows the fixed RSA-4096 ownerId, the 512-byte modulus check, and execute running any calls; the only open point is the owners' RSA-4096 category question (#1160)."
   claims: "1269f59d97f780d26cb31157851249d14c190bb5c4a6fd6b5a5cb558b7505ad2"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The account holds nothing and its owner key is immutable, so the fix is the owner (4 executions run) moving its assets to a new account by its own signature. MEDIUM fits, as for an empty wallet."
+  claims: "d1e258d09251b11cf230f3df6f4ccc73a5b7bbfbea198db6c8797d23bd5598a4"
 related: []
 ---
 
