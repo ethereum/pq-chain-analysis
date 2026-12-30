@@ -461,3 +461,4 @@ What can stop it in those five days, each run at block 26,700,000: the guardian 
 - 2026-12-10: confirmed for issue #1367; added the signer image-hash match, the proof journal and the factory setter, and dropped rotation and volume figures that no check backs.
 - 2026-12-25: valued at what a forged root releases, as escrow (was 0, held), for #5321; the release and what stops it simulated. MEDIUM kept under R1/R2.
 - 2026-12-26: unpriced tokens named for #5394; value unchanged.
+- 2026-12-29: #6541: two new signers, 0x07abc7da and 0x295014a5; finding unchanged.

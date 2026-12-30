@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0x38654142f5e672ae86a1b21523aafc765e6a1e08'
   name: DVN
-  project: layerzero
+  project: frax-finance
   code: bytecode
   code_url: https://etherscan.io/address/0x38654142f5e672ae86a1b21523aafc765e6a1e08#code
   copies: 68
@@ -120,6 +120,10 @@ checks:
   for:
   - name
   - notes
+- id: operator
+  ref: "https://github.com/FraxFinance/frax-oft-upgradeable/blob/e9531acd21df724211455f20e049651670e6a70a/config/dvn/1.json#L5"
+  says: "Frax's own repository lists this verifier as Frax's"
+  for: [project]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -152,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Header facts line now names 26,700,000; 8 of 9 checks re-ran ok and the facts hold. MEDIUM follows from up to ten owners; only the dated History line names the old block."
   claims: "b3fdde6e6063f15db1e942544ee930f98befcab8430fe64c71385d40fcdd1e96"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: project frax-finance: Frax's config/dvn/1.json at e9531ac labels 0x38654142f5e6 \"frax\" on Ethereum's routes (line 5); only team, check and History differ; all checks ok."
+  claims: "9fdfdcedec697f7f01ffa6b2a67510bb01eafcc14ea18050f8b41e0f385885b9"
 related: []
 ---
 
@@ -186,3 +196,4 @@ DVN.execute hashes each target call and checks MultiSig.verifySignatures (MultiS
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix. MEDIUM kept, as up to ten owners is several.
 - 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code.

@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
   name: DVN
-  project: layerzero
+  project: wyoming-stable-token
   code: bytecode
   code_url: https://etherscan.io/address/0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a#code
   copies: 68
@@ -144,6 +144,10 @@ checks:
   for:
   - name
   - notes
+- id: operator
+  ref: "https://github.com/wyostable/frontier-stable-token/blob/6b76f4e06a1938b13ada4e2052ce8a0cf4467abf/consts/wire.ts#L39"
+  says: "the Wyoming stable token's own repository lists this verifier as Wyoming's"
+  for: [project]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -188,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Header-facts line now names 26,700,000; family hash, 68-copy list, as_of and 0 ETH hold there; all checks and header facts ok; MEDIUM follows (no PQ verifier to switch to yet, 2026-12-26 ruling)."
   claims: "18b85a1d76ce309337e40053f342d6a8d4b660ccc01adc6e335458b4406a3452"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: project wyoming-stable-token: wyostable/frontier-stable-token consts/wire.ts at 6b76f4e lists 0x6c70db9c under WYOMING for Ethereum (line 39); only team, check and History differ."
+  claims: "c06d26910a9338dfdc898c9647d2dcbc82c7039dab201805d5c3d7e4b0fe5631"
 related: []
 ---
 
@@ -224,3 +234,4 @@ MultiSig.verifySignatures (lines 93-112) requires _signatures.length == quorum*6
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. MEDIUM to LOW: one owner can do it with one setting.
 - 2026-12-26: LOW to MEDIUM: no post-quantum verifier exists yet to switch to (the owner on LayerZero, 2026-12-26, #209).
 - 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code.

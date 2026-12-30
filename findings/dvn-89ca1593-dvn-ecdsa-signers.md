@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0x89ca15937e1033af26fe4c5e976216e8c8179408'
   name: DVN
-  project: layerzero
+  project:
   code: bytecode
   code_url: https://etherscan.io/address/0x89ca15937e1033af26fe4c5e976216e8c8179408#code
   copies: 68
@@ -158,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Header facts line now names 26,700,000; all 11 checks and header facts re-ran ok at that block. MEDIUM follows (four applications, two owners); only the dated History line names the old block."
   claims: "9a5901aa6ffc7ac866b5b442579c584f0346fe2772ece973d4b224a5fbefbf50"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team emptied: only the project line and one History line differ from main, no check names a team, and every check re-ran ok at block 26,700,000."
+  claims: "c662402082be32f749960b67a58ab609c6c158c78fec7df7e3d12d3291192ef0"
 related: []
 ---
 
@@ -192,3 +198,4 @@ DVN.execute (ADMIN_ROLE) hashes each target call and calls MultiSig.verifySignat
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: #5330: reason and action rewritten under R1/R2 (the owner, 2026-12-25): the applications' owners make the fix, not the operator's new deployment. Rating unchanged.
 - 2026-12-27: re-pinned from block 26,438,999 to 26,700,000, the block of its family's list of 68, and its checks re-read there (#5863); activity is left empty, as the study counted it at the old block.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.

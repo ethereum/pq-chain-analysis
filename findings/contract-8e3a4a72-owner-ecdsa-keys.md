@@ -245,6 +245,46 @@ checks:
   absent: true
   says: "it never hands a call over to other code (no GAS, DELEGATECALL in it)"
   for: [justification, notes]
+- id: payer-paid-1
+  logs: "0x8e3a4a7208aa489cc0a1c7290070811b07e60c87"
+  topic: "0x0113761859388286b05db53a5354f9ae21375ba9131de67113c0964d7bc397b1"
+  from: 11561089
+  to: 11561089
+  has: "0x14e318c09eb7cf77826b359bd8695d040f72ec10"
+  says: "the deposit of 10 ETH names 0x14e318c0 as the payer too"
+  for: [whose, notes]
+- id: payer-paid-2
+  logs: "0x8e3a4a7208aa489cc0a1c7290070811b07e60c87"
+  topic: "0x0113761859388286b05db53a5354f9ae21375ba9131de67113c0964d7bc397b1"
+  from: 11561178
+  to: 11561178
+  has: "0x14e318c09eb7cf77826b359bd8695d040f72ec10"
+  says: "the deposit of 2,400 ETH names 0x14e318c0 as the payer too"
+  for: [whose, notes]
+- id: payer-paid-3
+  logs: "0x8e3a4a7208aa489cc0a1c7290070811b07e60c87"
+  topic: "0x0113761859388286b05db53a5354f9ae21375ba9131de67113c0964d7bc397b1"
+  from: 11561229
+  to: 11561229
+  has: "0x14e318c09eb7cf77826b359bd8695d040f72ec10"
+  says: "the deposit of 5,000 ETH names 0x14e318c0 as the payer too"
+  for: [whose, notes]
+- id: payer-paid-4
+  logs: "0x8e3a4a7208aa489cc0a1c7290070811b07e60c87"
+  topic: "0x0113761859388286b05db53a5354f9ae21375ba9131de67113c0964d7bc397b1"
+  from: 11561400
+  to: 11561400
+  has: "0x14e318c09eb7cf77826b359bd8695d040f72ec10"
+  says: "the deposit of 5,000 ETH names 0x14e318c0 as the payer too"
+  for: [whose, notes]
+- id: payer-paid-5
+  logs: "0x8e3a4a7208aa489cc0a1c7290070811b07e60c87"
+  topic: "0x0113761859388286b05db53a5354f9ae21375ba9131de67113c0964d7bc397b1"
+  from: 11561402
+  to: 11561402
+  has: "0x14e318c09eb7cf77826b359bd8695d040f72ec10"
+  says: "the deposit of 4,999 ETH names 0x14e318c0 as the payer too"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -257,6 +297,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks pass: two forged signer keys send the whole 5,361.57 ETH; no proxy, owner or upgrade changes the fixed signers; whose operator rests on the census's tie 3: MEDIUM."
   claims: "7d7900d392013d1c823da9d05e2658d3ea4982152c9489cc92b9e920e88d836b"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Limb 2 holds: signer 1 (nonce 0 before) was funded by 0x14e318c0 then deployed the wallet; all six deposits name it, and Etherscan shows no other ETH inflow. whose=operator backed."
+  claims: "7e1842272cab74456709f1b2c9966d7489407f9686f1a98084672b38b599caf2"
 related: [contract-8e3a4a72-custody-wallets-fixed-signers]
 ---
 
@@ -287,6 +333,7 @@ The signers are set at deployment and nothing writes them later. Rated MEDIUM (e
 - Sourcify and Etherscan for 0x8e3a4a7208aa489cc0a1c7290070811b07e60c87: not verified
 - value at block 26,732,540: 5,361.57 ETH + 1 priced token = $8,438,417
 - whose: the payer is controlled by a signer (checks `signer-funded`, `signer-deployed`, `payer-paid`), so the balance is read as the signers' own. The chain can't show an agent moving a client's money.
+- Whose money, in full: each of the six deposits, 20,409 ETH, names 0x14e318c0 in its own log (checks `payer-paid` and `payer-paid-1` to `payer-paid-5`). The wallet holds 5,361.57 ETH of that and no token.
 
 ### History
 
@@ -296,3 +343,4 @@ The signers are set at deployment and nothing writes them later. Rated MEDIUM (e
 - 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).
 - 2026-12-29: CRITICAL to MEDIUM by step 3: checks show that a signer controls the account the money came from, so `whose` is operator (the census on #6497, 2026-12-29 18:55).
 - 2026-12-29: checks for no owner and no upgrade.
+- 2026-12-30: all six deposits are checked, not only the last (the census on #6632 and #6493). MEDIUM stands.
