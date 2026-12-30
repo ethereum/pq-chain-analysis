@@ -2,7 +2,7 @@
 id: magicspend-bab649cc-owner-signature
 format: 2
 title: One forged owner signature empties a MagicSpend paymaster
-status: candidate
+status: confirmed
 severity: LOW
 justification: One forged key takes the USDC; its owner can hand it to a post-quantum smart account in one call.
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw pays any request the plain-key owner signed, all 3,998,737 USDC (check, open, forged-exit, other-key); the owner hands the contract to a smart account in one call (hand-over, contract-owner)"
+  claims: "441b5797834c7f6302ae9c880607cf342e69c20b86e6a35ad86508495d1acf7a"
 related: []
 checks:
 - id: check
