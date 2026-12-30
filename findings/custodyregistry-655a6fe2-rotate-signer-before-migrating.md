@@ -2,7 +2,7 @@
 id: custodyregistry-655a6fe2-rotate-signer-before-migrating
 format: 2
 title: Bridge nodes' bonds lock once enough of the committee's accounts take real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Only the committee's own signatures replace the committee, and its members get no bond back while it stands."
 category: migration-notice
@@ -181,7 +181,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: recover, hop and quorum settle the 9 of 13 ecrecover handover; in-tip, refused and bonds-held show members get no bond back; no-owner and the no-upgrade checks show no other path."
+  claims: "9d675f1691abc217ac423db713d5f3819606ccdbd84cb3dc26944829ae9e46ac"
 related: []
 ---
 

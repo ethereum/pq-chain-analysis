@@ -2,7 +2,7 @@
 id: contract-06606faf-fixed-signer
 format: 2
 title: "Hyperlane transfers are stuck if this module's one validator takes real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If its one validator takes real code, users' transfers are stuck unless the route's live owner switches modules."
 category: migration-notice
@@ -397,6 +397,13 @@ sources:
   rating: LOW
   pattern: PQ-19
 related: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: vt, in-code, sim-ok and sim-no settle the one fixed validator; path-default-ism, rism-r1, route-switch and the route balances settle who relies on it and who can switch."
+  claims: "4ebdbf745188398bd49bb1f2ae8007ba6657ff2e4326318a934d7df9e5c62902"
 ---
 
 ## What happens

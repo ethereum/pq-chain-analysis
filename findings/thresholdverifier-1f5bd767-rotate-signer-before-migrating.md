@@ -2,7 +2,7 @@
 id: thresholdverifier-1f5bd767-rotate-signer-before-migrating
 format: 2
 title: Bridge payouts stop once either of two signers' accounts takes real code
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Both signers must sign every payout and any change of signers, so one with real code locks the bridge's funds."
 category: migration-notice
@@ -178,7 +178,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: signers, threshold, recover and refuse settle the 2 of 2 ecrecover check; rotate shows a new set needs both; payout-ver and settle-ver show both contracts trust this verifier."
+  claims: "b85a940a040fd897472f47a19a8a8cd2b1025976561cdb63148e05aac65c6872"
 related: []
 ---
 

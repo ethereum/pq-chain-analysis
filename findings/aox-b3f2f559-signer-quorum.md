@@ -2,7 +2,7 @@
 id: aox-b3f2f559-signer-quorum
 format: 2
 title: "Two forged signer keys take whatever users pay into this bridge"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Two forged keys take the users' deposits; nobody can change the check, and users can't withdraw without those keys."
 category: quantum-exposure
@@ -211,7 +211,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: submit-open, owners and threshold settle the open 2 of 3 check; held-none reads 0 USDC as stated; taken moves 1,000 placed USDC with two test keys; self-only shows a fixed set."
+  claims: "b5da0ce741ccedfbda2587e13a5a6ef6fc6faac99163f17e601cdfb51114b75f"
 related:
 - aox-b3f2f559-rotate-signer-before-migrating
 - everpay-38741a69-signer-quorum
