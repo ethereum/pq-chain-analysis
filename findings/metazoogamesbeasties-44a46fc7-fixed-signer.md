@@ -202,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signing key set only in the constructor (init, setkey checks); the sold-out claim window is shut and a refused claim mints nothing, so no funds sit behind it."
   claims: "177bee5a5919e1854322bcb14f6e0a350dfe42a2cb5700fcb08aff8396a79c38"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: who-sends now backs it: CollectionBase 111-112 hash msg.sender into the signed message and require a match; claim reaches them (lines 76-77); claimants can't make the key vouch: unfixed holds."
+  claims: "cafcb988fc6c514ee0d6930d853ca1801e6870c1e420ca41e79c5bf8552bc256"
 related: []
 ---
 

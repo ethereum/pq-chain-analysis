@@ -189,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Free-mint claim needs a constructor-set signer (the owner's account), no setter; sale inactive, owner can reopen; only a mint is refused; nothing held"
   claims: "577d85de49995bd9de83242fd7763835eb2e45a46c47883b37bd76d5c0358e11"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: who-sends now backs it: CollectionBase 122-123 hash msg.sender into the signed message and require a match; claim reaches them (lines 85-86); claimants can't make the key vouch: unfixed holds."
+  claims: "eb03973d270f8a53033cc694b7212e63bd00d81e088893677bd0f2a17fb98fb3"
 related: []
 ---
 
