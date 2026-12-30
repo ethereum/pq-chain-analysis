@@ -3,8 +3,8 @@ id: contract-fff71b0b-signer-key
 format: 2
 title: "One forged role key signs away this vault's USDC"
 status: candidate
-severity: LOW
-justification: "One forged key signs the vault's USDC away; the scheme's owner can revoke that key's role with one call."
+severity: MEDIUM
+justification: "A forged key signs the USDC away; ending it takes the scheme's owner and the vault's owner, each with a call."
 category: quantum-exposure
 pattern: PQ-4
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Revoke the signing role from ECDSA keys, and upgrade the vault to check post-quantum signatures."
+action: "Revoke the signing roles from both ECDSA keys, and have the vault's owner hand the vault to an account with a post-quantum signer."
 evidence_level: executed
 checks:
 - id: impl
@@ -157,6 +157,86 @@ checks:
   is: empty
   says: "it is a plain account"
   for: [action, justification, notes]
+- id: role-2
+  call: "0x0618275ceadd535c315eba326a8cde50aa1f3382"
+  data: "0x918ab028000000000000000000000000758f33c6871d7b2cf46a53f3ee03665d7507046e0000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x7a78eeaef7adcf781217829e4cd31cd87b965e5c9d9bf6fa7d59436a4fad1540"
+  says: "0x758f33c6 holds a second role for the whole scheme"
+  for: [evidence-3, what]
+- id: may-sign-2
+  call: "0x0618275ceadd535c315eba326a8cde50aa1f3382"
+  data: "0x0250e65e7a78eeaef7adcf781217829e4cd31cd87b965e5c9d9bf6fa7d59436a4fad1540000000000000000000000000fff71b0b66f076c60fa2f176a34a6ea709ccf21b1626ba7e00000000000000000000000000000000000000000000000000000000000000000000000000000000fff71b0b66f076c60fa2f176a34a6ea709ccf21b"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "that second role may pass this vault's signature check too"
+  for: [evidence-3, justification]
+- id: key-2-code
+  code: "0x758f33c6871d7b2cf46a53f3ee03665d7507046e"
+  is: empty
+  says: "the second role holder is a plain key"
+  for: [notes]
+- id: vault-owner
+  call: "0xfff71b0b66f076c60fa2f176a34a6ea709ccf21b"
+  fn: owner()(address)
+  is: "0x1597e4b7cf6d2877a1d690b6088668afdb045763"
+  says: "the vault's own owner"
+  for: [what, evidence-3, notes]
+- id: vault-owner-code
+  code: "0x1597e4b7cf6d2877a1d690b6088668afdb045763"
+  is: empty
+  says: "the vault's owner is a plain key"
+  for: [notes, justification]
+- id: vault-owner-live
+  nonce: "0x1597e4b7cf6d2877a1d690b6088668afdb045763"
+  min: 12440
+  says: "the vault's owner is live"
+  for: [notes, action]
+- id: owner-role
+  call: "0x0618275ceadd535c315eba326a8cde50aa1f3382"
+  data: "0x918ab0280000000000000000000000001597e4b7cf6d2877a1d690b6088668afdb045763000000000000000000000000fff71b0b66f076c60fa2f176a34a6ea709ccf21b"
+  is: "0x79768a0bcc3b4c38462445090fcafc64b5973eb32a3f6c40343bd1a801be0118"
+  says: "the vault's owner holds a role of its own here"
+  for: [notes, justification]
+- id: may-sign-owner
+  call: "0x0618275ceadd535c315eba326a8cde50aa1f3382"
+  data: "0x0250e65e79768a0bcc3b4c38462445090fcafc64b5973eb32a3f6c40343bd1a801be0118000000000000000000000000fff71b0b66f076c60fa2f176a34a6ea709ccf21b1626ba7e00000000000000000000000000000000000000000000000000000000000000000000000000000000fff71b0b66f076c60fa2f176a34a6ea709ccf21b"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "that role may pass this vault's signature check too"
+  for: [notes, justification]
+- id: out
+  call: "0x1597e4b7cf6d2877a1d690b6088668afdb045763"
+  data: "0x00000000"
+  override:
+    "0x828f86bc497849043d6ddfc9a72ec3aee18f15df":
+      code: "0x62000064620000a75f395f5f620000645f5f730618275ceadd535c315eba326a8cde50aa1f33825af162000035573d5f5f3e3d5ffd5b620000646200010b5f395f5f620000645f5f730618275ceadd535c315eba326a8cde50aa1f33825af16200006b573d5f5f3e3d5ffd5b620000046200016f5f3960205f620000045f5f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485af1620000a2573d5f5f3e3d5ffd5b60205ff379b9123ac9a4a6cd676ac95ddb937b6c21090ec28bc76d3ad271bd20e0e812676784c9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000931250786dfd106b1e63c7fd8f0d854876a4520079b9123a7a78eeaef7adcf781217829e4cd31cd87b965e5c9d9bf6fa7d59436a4fad15400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000758f33c6871d7b2cf46a53f3ee03665d7507046e313ce567"
+    "0x1597e4b7cf6d2877a1d690b6088668afdb045763":
+      code: "0x62000004620000a75f395f5f620000045f5f73828f86bc497849043d6ddfc9a72ec3aee18f15df5af162000035573d5f5f3e3d5ffd5b62000064620000ab5f395f5f620000645f5f73fff71b0b66f076c60fa2f176a34a6ea709ccf21b5af16200006b573d5f5f3e3d5ffd5b620000246200010f5f3960205f620000245f5f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485af1620000a2573d5f5f3e3d5ffd5b60205ff30000000069328dec000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000cb61a7670b000000000000000000000000abababababababababababababababababababab70a08231000000000000000000000000abababababababababababababababababababab"
+  is: "0x000000000000000000000000000000000000000000000000000000cb61a7670b"
+  says: "after both operator keys' roles are revoked, the vault's owner withdraws its whole USDC by a direct call"
+  for: [evidence-3, justification, action]
+- id: handover
+  call: "0x1597e4b7cf6d2877a1d690b6088668afdb045763"
+  data: "0x00000000"
+  override:
+    "0x828f86bc497849043d6ddfc9a72ec3aee18f15df":
+      code: "0x62000064620000dd5f395f5f620000645f5f730618275ceadd535c315eba326a8cde50aa1f33825af162000035573d5f5f3e3d5ffd5b62000064620001415f395f5f620000645f5f730618275ceadd535c315eba326a8cde50aa1f33825af16200006b573d5f5f3e3d5ffd5b62000064620001a55f395f5f620000645f5f730618275ceadd535c315eba326a8cde50aa1f33825af1620000a1573d5f5f3e3d5ffd5b62000004620002095f3960205f620000045f5f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485af1620000d8573d5f5f3e3d5ffd5b60205ff379b9123ac9a4a6cd676ac95ddb937b6c21090ec28bc76d3ad271bd20e0e812676784c9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000931250786dfd106b1e63c7fd8f0d854876a4520079b9123a7a78eeaef7adcf781217829e4cd31cd87b965e5c9d9bf6fa7d59436a4fad15400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000758f33c6871d7b2cf46a53f3ee03665d7507046e79b9123a79768a0bcc3b4c38462445090fcafc64b5973eb32a3f6c40343bd1a801be0118000000000000000000000000fff71b0b66f076c60fa2f176a34a6ea709ccf21b0000000000000000000000001597e4b7cf6d2877a1d690b6088668afdb045763313ce567"
+    "0xcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd":
+      code: "0x62000064620000715f395f5f620000645f5f73fff71b0b66f076c60fa2f176a34a6ea709ccf21b5af162000035573d5f5f3e3d5ffd5b62000024620000d55f3960205f620000245f5f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485af16200006c573d5f5f3e3d5ffd5b60205ff369328dec000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000cb61a7670b000000000000000000000000abababababababababababababababababababab70a08231000000000000000000000000abababababababababababababababababababab"
+    "0x1597e4b7cf6d2877a1d690b6088668afdb045763":
+      code: "0x62000024620000dd5f395f5f620000245f5f73fff71b0b66f076c60fa2f176a34a6ea709ccf21b5af162000035573d5f5f3e3d5ffd5b62000004620001015f395f5f620000045f5f73828f86bc497849043d6ddfc9a72ec3aee18f15df5af16200006b573d5f5f3e3d5ffd5b62000004620001055f395f5f620000045f5f73cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd5af1620000a1573d5f5f3e3d5ffd5b62000024620001095f3960205f620000245f5f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485af1620000d8573d5f5f3e3d5ffd5b60205ff3f2fde38b000000000000000000000000cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd000000000000000070a08231000000000000000000000000abababababababababababababababababababab"
+  is: "0x000000000000000000000000000000000000000000000000000000cb61a7670b"
+  says: "the owner hands the vault to a contract, the scheme's owner revokes all old roles, and the new owner withdraws everything"
+  for: [action, justification, notes]
+- id: old-owner
+  call: "0x1597e4b7cf6d2877a1d690b6088668afdb045763"
+  data: "0x00000000"
+  override:
+    "0x828f86bc497849043d6ddfc9a72ec3aee18f15df":
+      code: "0x62000064620000dd5f395f5f620000645f5f730618275ceadd535c315eba326a8cde50aa1f33825af162000035573d5f5f3e3d5ffd5b62000064620001415f395f5f620000645f5f730618275ceadd535c315eba326a8cde50aa1f33825af16200006b573d5f5f3e3d5ffd5b62000064620001a55f395f5f620000645f5f730618275ceadd535c315eba326a8cde50aa1f33825af1620000a1573d5f5f3e3d5ffd5b62000004620002095f3960205f620000045f5f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485af1620000d8573d5f5f3e3d5ffd5b60205ff379b9123ac9a4a6cd676ac95ddb937b6c21090ec28bc76d3ad271bd20e0e812676784c9010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000931250786dfd106b1e63c7fd8f0d854876a4520079b9123a7a78eeaef7adcf781217829e4cd31cd87b965e5c9d9bf6fa7d59436a4fad15400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000758f33c6871d7b2cf46a53f3ee03665d7507046e79b9123a79768a0bcc3b4c38462445090fcafc64b5973eb32a3f6c40343bd1a801be0118000000000000000000000000fff71b0b66f076c60fa2f176a34a6ea709ccf21b0000000000000000000000001597e4b7cf6d2877a1d690b6088668afdb045763313ce567"
+    "0x1597e4b7cf6d2877a1d690b6088668afdb045763":
+      code: "0x62000024620000dd5f395f5f620000245f5f73fff71b0b66f076c60fa2f176a34a6ea709ccf21b5af162000035573d5f5f3e3d5ffd5b62000004620001015f395f5f620000045f5f73828f86bc497849043d6ddfc9a72ec3aee18f15df5af16200006b573d5f5f3e3d5ffd5b62000064620001055f395f5f620000645f5f73fff71b0b66f076c60fa2f176a34a6ea709ccf21b5af1620000a1573d5f5f3e3d5ffd5b62000024620001695f3960205f620000245f5f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485af1620000d8573d5f5f3e3d5ffd5b60205ff3f2fde38b000000000000000000000000cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd0000000069328dec000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000cb61a7670b000000000000000000000000abababababababababababababababababababab70a08231000000000000000000000000abababababababababababababababababababab"
+  reverts: true
+  says: "after that the old owner can no longer withdraw"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -174,7 +254,7 @@ This vault tells other contracts whether a message is signed for it. It says yes
 
 - [isValidSignature](https://etherscan.io/address/0x62c9e5e52351e02635f48072fa20c03bb650f787#code) recovers the signer with ECDSA and asks the security scheme for its role.
 - In a simulation, a test key with that role signs one transfer that moves all 873,517 USDC of [the vault](https://etherscan.io/address/0xfff71b0b66f076c60fa2f176a34a6ea709ccf21b) to the attacker; another key is refused.
-- The scheme's [owner](https://etherscan.io/address/0x828f86bc497849043d6ddfc9a72ec3aee18f15df) can revoke the role from [the key that holds it](https://etherscan.io/address/0x931250786dfd106b1e63c7fd8f0d854876a45200).
+- After the scheme's [owner](https://etherscan.io/address/0x828f86bc497849043d6ddfc9a72ec3aee18f15df) revokes the roles of both operator keys, [the vault's owner](https://etherscan.io/address/0x1597e4b7cf6d2877a1d690b6088668afdb045763) still withdraws all its USDC.
 
 ## Reviewer notes
 
@@ -182,7 +262,7 @@ This vault tells other contracts whether a message is signed for it. It says yes
 
 USDC's own transfer by signature asks a contract holder's isValidSignature, and pays when it says yes. Any account can submit it. The key 0x93125078 holds a role that covers every vault of the scheme and may pass this check.
 
-In the simulation the scheme's owner gives the same role to a test key first, which then plays the recovered key. The owner is one account; revoking the role stops the signatures at once, one known operator changing a setting: LOW.
+In the simulation the scheme's owner gives the same role to a test key first, which then plays the recovered key. A second key, 0x758f33c6, holds another role of the whole scheme that may sign too. The scheme's owner is one live account and can revoke both; the vault's owner then still withdraws everything by a direct call. The vault's owner is a plain key whose role may sign as well, so the owner has to hand the vault to an account without an ECDSA key, and the scheme's owner has to revoke the old owner's role, which the handover leaves in place. The simulation runs that whole sequence. It takes several parties acting: MEDIUM.
 
 ### Checks
 
@@ -203,3 +283,4 @@ Whose money is it? The scheme covers many vaults of the same code; whether they 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: a check for the party that makes the fix.
+- 2026-12-30: the census's point on #6511: the revocations, the direct withdrawal and the handover run; a second operator key and the vault owner's own key may sign too; LOW to MEDIUM (#6536).
