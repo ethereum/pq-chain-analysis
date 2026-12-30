@@ -3,8 +3,8 @@ id: zklinkfastpool-bdc4dd4d-signer-quorum
 format: 2
 title: "zkLink's fast pool pays out on two signer keys an attacker could forge"
 status: candidate
-severity: MEDIUM
-justification: "Two forged keys take everything; the signers can't be changed, so they must move the money to a new wallet."
+severity: CRITICAL
+justification: "Two forged keys take everything; nobody can change the signers, and it isn't shown whose money it is."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1423654
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -68,7 +68,6 @@ checks:
   has: require(address(this).balance >= params.amount
   says: fast transfers pay zkLink from the pool's own balance
   for:
-  - whose
   - what
 - id: autoclaim
   source: '0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1'
@@ -77,7 +76,6 @@ checks:
   has: IZkLink(to).withdrawPendingBalance(payable(address(this)), tokenId, pendingBalance);
   says: the pool claims the repaid balance back to itself
   for:
-  - whose
   - what
 - id: held
   call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
@@ -220,6 +218,58 @@ checks:
   has: 'require(allSigners.length >=2, "invalid allSigners length");'
   says: "a token payment needs two signers"
   for: [what, justification, notes]
+- id: first-payment
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e33851f349de7e58c56474213c4c716cafee9d5f", "0x000000000000000000000000bdc4dd4d467e55fa5276925b2f136e75df3f86f1"]
+  from: 20122919
+  to: 20122919
+  count: 1
+  says: "a Safe paid 50,000 USDT into the pool, its first funding beyond a 100 USDT test"
+  for: [notes]
+- id: payment-order
+  call: "0xe33851f349de7e58c56474213c4c716cafee9d5f"
+  data: "0xd8d11f78000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009c0000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000bdc4dd4d467e55fa5276925b2f136e75df3f86f10000000000000000000000000000000000000000000000000000000ba43b740000000000000000000000000000000000000000000000000000000000"
+  is: "0x68b29302d346233a50ad9ff7cd825e0de596363f82b85f57959db5fc0bc491df"
+  says: "the hash that the Safe's owners sign to order that payment, at the Safe's nonce 156"
+  for: [notes]
+- id: payment-signed
+  call: "0x0000000000000000000000000000000000000001"
+  data: "0x68b29302d346233a50ad9ff7cd825e0de596363f82b85f57959db5fc0bc491df000000000000000000000000000000000000000000000000000000000000001c19437457a73ca5c911128c2732b1453adfd404e5c48f0539a74c82db8bbd04d27f8d0e3dc5531202118cd6f2a8c5753a221facc12f727685abe2e8996a670778"
+  is: "0x00000000000000000000000022c89137525b593dd2a18434348b550ffa5984fe"
+  says: "the signature in the payment's transaction recovers to 0x22c89137, one of the pool's three signers"
+  for: [notes]
+- id: payment-tx
+  tx: "0x022f045512940f455d93eb5cb530e0836de2b5b6b4a55dd975e5fbf35ae05b13"
+  to: "0xe33851f349de7e58c56474213c4c716cafee9d5f"
+  ok: true
+  says: "the transaction that carried that signature and made the payment"
+  for: [notes]
+- id: signer-owner
+  call: "0xe33851f349de7e58c56474213c4c716cafee9d5f"
+  fn: "isOwner(address)(bool)"
+  args: ["0x22c89137525b593dd2a18434348b550ffa5984fe"]
+  is: true
+  says: "that signer is an owner of the Safe"
+  for: [notes]
+- id: later-300k
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000018e296053cbdf986196903e889b7dca7a73882f6", "0x000000000000000000000000bdc4dd4d467e55fa5276925b2f136e75df3f86f1"]
+  from: 23473181
+  to: 23473181
+  count: 1
+  says: "300,000 USDT came later from 0x18e29605, an account with over a million payments"
+  for: [notes]
+- id: later-1m
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000018e296053cbdf986196903e889b7dca7a73882f6", "0x000000000000000000000000bdc4dd4d467e55fa5276925b2f136e75df3f86f1"]
+  from: 23489195
+  to: 23489195
+  count: 1
+  says: "1,000,000 USDT came from the same account"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -231,7 +281,7 @@ related: [zklinkfastpool-bdc4dd4d-fixed-signer, zklinkfastpool-bdc4dd4d-sender-g
 
 ## What happens
 
-This pool pays zkLink withdrawals early from the operator's own money when two of three signers fixed at deployment sign with ECDSA. A quantum attacker who recovers two of the keys signs a withdrawal of the whole pool to itself.
+This pool pays zkLink withdrawals early, from its own balance, when two of three signers fixed at deployment sign with ECDSA. A quantum attacker who recovers two of the keys signs a withdrawal of the whole pool to itself.
 
 ## Evidence
 
@@ -245,7 +295,7 @@ This pool pays zkLink withdrawals early from the operator's own money when two o
 
 withdrawErc20 (ZklinkFastPool.sol 162) and withdrawETH (118) are open to any caller. Each hashes the recipient, the amount, an expiry and an order number, recovers the signers and pays.
 
-Nothing changes the signers and the pool has no owner or upgrade. The money is the operator's own: the pool advances it to users and takes the repayment back. So the operator moving it to a new pool is the fix, MEDIUM.
+Nothing changes the signers and the pool has no owner or upgrade. Rated CRITICAL (exposure rubric, step 4): the one thing left to the signers is to pay the money out, and that is a fix only if the money is theirs, which nothing shows for most of it.
 
 ### Checks
 
@@ -255,7 +305,11 @@ Nothing changes the signers and the pool has no owner or upgrade. The money is t
 - owner() and admin() at block 26,732,540: no answer
 - Sourcify for 0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1: verified, name ZklinkFastPool
 - value at block 26,732,540: 0.01 ETH + 2 priced tokens = $1,423,654
-- The rating follows the split proposed to the census on #209 on 2026-12-29.
+- Who paid in: signer 0x22c89137 signed the Safe payment that first funded the pool, 50,000 USDT. Most came later: 1,300,010 USDT from 0x18e29605, which made 1.6 million payments and looks like an exchange's payout account, and 50,000 from 0xf89d7b9c. Nothing on chain names who ordered those. Every other large payment comes from zkLink's own contract.
+
+### Questions
+
+Whose money does the pool hold? The first payment is tied to a signer, the 1.35 million USDT that came later is not. A check that shows it is the signers' own makes the card MEDIUM.
 
 ### History
 
@@ -264,3 +318,4 @@ Nothing changes the signers and the pool has no owner or upgrade. The money is t
 - 2026-12-29: a check for `action` (#6487).
 - 2026-12-29: checks for no owner and no upgrade.
 - 2026-12-30: the three signers and the two-signature rule are read; all three are plain keys (#6487).
+- 2026-12-30: who paid in is traced; MEDIUM to CRITICAL with `whose` open by the census's ruling (#6632, #6482): the checks must cover the money held, not one payment of it (step 4).
