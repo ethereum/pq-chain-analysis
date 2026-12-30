@@ -2,7 +2,7 @@
 id: marginvault-b49781e8-owner-key
 format: 2
 title: "One forged owner key signs away this margin vault's deposits"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "One forged key signs the AUSD away; the owner can hand ownership to a contract, which ends it."
 category: quantum-exposure

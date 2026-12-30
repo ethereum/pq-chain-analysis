@@ -2,7 +2,7 @@
 id: contract-0ac7b114-owner-key
 format: 2
 title: "One forged owner key signs away this contract's stETH"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "One forged key signs the stETH away; the owner can hand ownership to a contract, which ends it."
 category: quantum-exposure

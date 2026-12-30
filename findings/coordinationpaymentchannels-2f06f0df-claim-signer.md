@@ -2,7 +2,7 @@
 id: coordinationpaymentchannels-2f06f0df-claim-signer
 format: 2
 title: "One forged key claims the auction earnings this contract holds"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key claims all unpaid earnings; an operator can hand control to a contract that uses one-time signers."
 category: quantum-exposure

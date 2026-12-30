@@ -2,7 +2,7 @@
 id: contract-1f2788f8-owner-keys
 format: 2
 title: "Three forged owner keys empty this four-owner wallet"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take everything; the owners can hand over to a contract that uses one-time owner keys."
 category: quantum-exposure

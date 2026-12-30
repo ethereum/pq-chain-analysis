@@ -2,7 +2,7 @@
 id: contract-0c0988e8-owner-key
 format: 2
 title: "One forged owner key signs away this contract's USDC"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged key signs the USDC away; the owner can clear the signer list and hand over to a contract, which ends it."
 category: quantum-exposure

@@ -2,7 +2,7 @@
 id: contract-b9feaf34-withdrawal-signer
 format: 2
 title: "One forged key withdraws the USDC in this players' pool"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "One forged key books the whole pool out within a day; the owner can cancel that, switch the key off and pay out."
 category: quantum-exposure

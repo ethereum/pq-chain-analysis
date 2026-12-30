@@ -2,7 +2,7 @@
 id: ethen-f4c27b8b-signed-orders
 format: 2
 title: "Forged orders sell Ethen's deposits for worthless tokens"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "Two forged keys trade a depositor's ETH away; the owner can pause trading while withdrawals stay open."
 category: quantum-exposure

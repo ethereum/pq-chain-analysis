@@ -2,7 +2,7 @@
 id: universallockboxl1-86734d2f-release-signer
 format: 2
 title: "Two forged keys release the tokens locked in this bridge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys release what users locked; the owner can hand control to a contract that uses one-time verifiers."
 category: quantum-exposure

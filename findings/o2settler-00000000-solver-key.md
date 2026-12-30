@@ -2,7 +2,7 @@
 id: o2settler-00000000-solver-key
 format: 2
 title: "One forged solver key signs away this settler's USDC"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "One forged solver key signs the USDC away; the admin Safe can take the solver off with one call."
 category: quantum-exposure

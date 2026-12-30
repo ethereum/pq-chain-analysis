@@ -2,7 +2,7 @@
 id: contract-0cff501c-owner-ecdsa-keys
 format: 2
 title: "Four forgeable signer keys take whatever funds or role a multisig is given"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys run any call with the funds or roles this multisig gets; the fix is a new multisig in its place."
 category: quantum-exposure

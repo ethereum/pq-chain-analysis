@@ -2,7 +2,7 @@
 id: contract-b0b92957-signer-key
 format: 2
 title: "One forged role key signs away this vault's USDC"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged key signs the USDC away; ending it takes the scheme's owner and the vault's owner, each with a call."
 category: quantum-exposure

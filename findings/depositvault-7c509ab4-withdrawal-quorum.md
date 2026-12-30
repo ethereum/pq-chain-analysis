@@ -2,7 +2,7 @@
 id: depositvault-7c509ab4-withdrawal-quorum
 format: 2
 title: "Two forged administrator keys withdraw this vault's deposits"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys withdraw any amount to anyone; the governance committee can install new code."
 category: quantum-exposure

@@ -2,7 +2,7 @@
 id: contract-dc206fda-signer-key
 format: 2
 title: "One forged role key signs away this vault's USDC"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged key signs the USDC away; the scheme's owner can revoke every key, and the fund still gets the money out."
 category: quantum-exposure
