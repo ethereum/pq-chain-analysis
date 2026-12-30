@@ -118,6 +118,32 @@ checks:
   - what
   - justification
   - notes
+- id: bob-served
+  call: '0xd4304d2d5c9cdf63124fd2a6c814f6b4f85925d9'
+  fn: isSupportedChain(uint64)(bool)
+  args:
+  - 3849287863852499584
+  is: true
+  at: 25448770
+  says: this pool served BOB until block 25,448,770
+  for:
+  - what
+  - justification
+  - evidence-3
+  - notes
+- id: bob-removed
+  logs: '0xd4304d2d5c9cdf63124fd2a6c814f6b4f85925d9'
+  topic: '0x5204aec90a3c794d8e90fded8b46ae9c7c552803e7e832e0c1d358396d859916'
+  from: 25448771
+  to: 25448771
+  count: 1
+  has: 356b6aeaf3268280
+  says: its ChainRemoved event took BOB off one block later
+  for:
+  - what
+  - justification
+  - evidence-3
+  - notes
 - id: chains-in-use
   call: '0x7b6e9ea71a78ce23c7abc0f421d2d71b8b4340ac'
   fn: getSupportedChains()(uint64[])
@@ -294,3 +320,4 @@ The off-ramp turns a message into a call of releaseOrMint on the pool that the r
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26740000.
 - 2026-12-30: filed as a dormant pool (#209), after the census asked for a card per closed bridge.
+- 2026-12-30: checks added that the pool served BOB and dropped it (#6680).
