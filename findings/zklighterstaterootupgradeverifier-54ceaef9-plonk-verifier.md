@@ -167,6 +167,42 @@ checks:
   says: an upgrade waits three weeks unless the council cuts the notice
   for:
   - notes
+- id: holds-no-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0x54ceaef9cd1e5c87827165d39c77e62bbfcca1c3'
+  is: 0
+  says: this contract holds no ETH
+  for:
+  - notes
+- id: holds-no-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x54ceaef9cd1e5c87827165d39c77e62bbfcca1c3'
+  is: 0
+  says: this contract holds no USDC
+  for:
+  - notes
+- id: holds-no-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x54ceaef9cd1e5c87827165d39c77e62bbfcca1c3'
+  is: 0
+  says: this contract holds no USDT
+  for:
+  - notes
+- id: holds-no-weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0x54ceaef9cd1e5c87827165d39c77e62bbfcca1c3'
+  is: 0
+  says: this contract holds no WETH
+  for:
+  - notes
 sources:
 - who: CPerezz:01a257fe
   date: 2026-12-09
@@ -219,7 +255,7 @@ updateStateRoot is open to an active validator. It asks stateRootUpgradeVerifier
 
 - Rated LOW by the closed-path rule (#5908): the path is shut, only the system's own administration can reopen it, and nobody is stranded. Guard: the empty slot. Reopened by: an upgrade through the gatekeeper 0x94da8a99, whose master is the Safe 0x97a90ec9 (3 of 5), a multisig of ECDSA keys. Stranded: none, since blocks are proven by another verifier.
 - The everyday verifiers have their own cards, which carry the money at stake.
-- Value: this contract holds nothing, and a proof accepted here releases nothing now.
+- Value: this contract holds no ETH, USDC, USDT or WETH, and a proof accepted here releases nothing now.
 
 ### History
 

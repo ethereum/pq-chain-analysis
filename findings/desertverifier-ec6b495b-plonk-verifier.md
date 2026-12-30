@@ -159,6 +159,42 @@ checks:
   says: an upgrade waits three weeks unless the council cuts the notice
   for:
   - notes
+- id: holds-no-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xec6b495b02f506fd3027e9235465f3d163c06fdc'
+  is: 0
+  says: this contract holds no ETH
+  for:
+  - notes
+- id: holds-no-usdc
+  call: '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xec6b495b02f506fd3027e9235465f3d163c06fdc'
+  is: 0
+  says: this contract holds no USDC
+  for:
+  - notes
+- id: holds-no-usdt
+  call: '0xdac17f958d2ee523a2206206994597c13d831ec7'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xec6b495b02f506fd3027e9235465f3d163c06fdc'
+  is: 0
+  says: this contract holds no USDT
+  for:
+  - notes
+- id: holds-no-weth
+  call: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xec6b495b02f506fd3027e9235465f3d163c06fdc'
+  is: 0
+  says: this contract holds no WETH
+  for:
+  - notes
 sources:
 - who: CPerezz:01a257fe
   date: 2026-12-09
@@ -205,7 +241,7 @@ The verifier is a gnark PLONK verifier over BN254: the folded KZG openings end i
 
 - Rated LOW by the closed-path rule (#5908): the path is shut, only the system's own administration can reopen it, and nobody is stranded. Guard: slot 5 names 0x8f9e35d7. Reopened by: an upgrade through the gatekeeper 0x94da8a99, whose master is the Safe 0x97a90ec9 (3 of 5), a multisig of ECDSA keys. Stranded: none, since exits have the verifier in use.
 - The verifier in use has its own card and the same weakness; that card carries the money at stake.
-- Value: this contract holds nothing, and a proof accepted here releases nothing now, so the exchange's holdings are no longer counted here.
+- Value: this contract holds no ETH, USDC, USDT or WETH, and a proof accepted here releases nothing now, so the exchange's holdings are no longer counted here.
 
 ### History
 
