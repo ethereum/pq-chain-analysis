@@ -2,7 +2,7 @@
 id: contract-43f3c246-rfq-signer
 format: 2
 title: One forged key trades a market maker's pool down by 7% of its value
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One forged key takes about 7% of the pool; its signer can't change, so the owner must move to a new pool.
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five relay-refused runs re-ran on a fork and match: seven trades take $568,492, the eighth is refused by its own error; the owner Safe (2 of 3) withdraws all, a stranger is refused. MEDIUM fits."
+  claims: "aa28f6ae5f67e3f9495bd7db0185a538e83459b4d625481d7adb0dc439a9ac8d"
 related: []
 checks:
 - id: signer
