@@ -242,6 +242,38 @@ checks:
   is: 39
   says: "the administrator Safe has carried out 39 transactions, so it is live"
   for: [justification, action, notes]
+- id: safe-owners
+  call: "0x5b64d8b8459b37e3d1e8ae59d4a6d4fd6d207698"
+  fn: "getOwners()(address[])"
+  is: ["0xfadaa204aaee4e4b99f371b968342ad1111f2512", "0x45be33bfd6fc8d4448b7fa603db753a5f69a29f3", "0x91d456f83f4a117b07866fdedc29306f7e974e15", "0xc49b4d9fdc787252a16d06256aea0eb765270a8a", "0x0c2845093bc80f919e504c7bfe6fce8489c33823", "0x30a8226706a6a8ab83c271d998c4d3f51e82ba51"]
+  says: "the owners of the administrator Safe"
+  for: [notes, action]
+- id: safe-used
+  call: "0x5b64d8b8459b37e3d1e8ae59d4a6d4fd6d207698"
+  fn: "nonce()(uint256)"
+  is: 39
+  says: "that Safe has sent 39 transactions"
+  for: [notes, action]
+- id: safe-owner-1
+  nonce: "0x45be33bfd6fc8d4448b7fa603db753a5f69a29f3"
+  min: 283
+  says: "this owner is live: it has sent 283 transactions"
+  for: [notes, action]
+- id: safe-owner-2
+  nonce: "0xc49b4d9fdc787252a16d06256aea0eb765270a8a"
+  min: 5
+  says: "this owner is live: it has sent 5 transactions"
+  for: [notes, action]
+- id: safe-owner-3
+  nonce: "0x0c2845093bc80f919e504c7bfe6fce8489c33823"
+  min: 24
+  says: "this owner is live: it has sent 24 transactions"
+  for: [notes, action]
+- id: safe-owner-4
+  nonce: "0x30a8226706a6a8ab83c271d998c4d3f51e82ba51"
+  min: 2
+  says: "this owner is live: it has sent 2 transactions"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -283,6 +315,7 @@ The administrator, a Safe with four of six owners, can change the owners, never 
 - owner() and admin() at block 26,732,540: no answer
 - Sourcify for 0x5dc76fd132354be5567ad617fd1fe8fb79421d82: verified, name WrapMultisig
 - value at block 26,732,540: 0.00 ETH + 13 priced tokens = $364,234
+- The administrator Safe needs four of six owners. Four have sent transactions themselves, and the Safe has sent 39: it can act.
 
 ### History
 
@@ -290,3 +323,4 @@ The administrator, a Safe with four of six owners, can change the owners, never 
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
 - 2026-12-29: CRITICAL to MEDIUM: a run shows the one-time-signer route (step 2; the census on #6482, 2026-12-29 17:20).
+- 2026-12-30: the owners of the Safe that makes the fix read, and that it can act (#6544).
