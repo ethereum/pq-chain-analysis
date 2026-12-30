@@ -2,7 +2,7 @@
 id: contract-11ac75b6-quote-signer
 format: 2
 title: "One forged quote key sells CEXISWAP's WBTC for nothing"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged price takes the WBTC for nothing; the admin can switch the quote signer off and withdraw."
 category: quantum-exposure
@@ -161,7 +161,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: the admin (no code, ADMIN_ROLE) switches the quote signer off and still withdraws all WBTC (switch-off, off-then-out)"
+  claims: "2ed2aca625d08f78de53622e049684dfb41dcd4bf8ce62cfcefdd8de7336a96d"
 related: [contract-11ac75b6-rotate-signer-before-migrating]
 ---
 

@@ -2,7 +2,7 @@
 id: resolver-7411f667-fill-signer
 format: 2
 title: "One forged key sells this market maker's stock for nothing"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "A forged fill takes the stock through CoW; the manager can revoke the signer or pause with one call."
 category: quantum-exposure
@@ -196,7 +196,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: every claim holds: fillCow (CowResolver.sol 83-104) needs the settlement caller and COW_SIGNER_ROLE; the manager (no code) revokes, pauses and withdraws (off-then-out)"
+  claims: "1948ea5773dbb3402cbb61066f905cc592f4d2e8bbda35045e97675212fdd4f9"
 related: [resolver-7411f667-rotate-signer-before-migrating]
 ---
 
