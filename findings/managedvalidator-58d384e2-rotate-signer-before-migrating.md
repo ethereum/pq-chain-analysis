@@ -492,9 +492,10 @@ The bridge proxy 0xb1632e7d (ChromiaTokenBridge, 0xf4cffc5c) calls isValidSignat
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-11: rewritten from checks that were re-run.
-- 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
-- 2026-12-28: INFORMATIONAL to HIGH: users' money waits on the signatures, and only an upgrade by the bridge's owner frees it (#6055).
+- 2026-12-11: rewritten from re-run checks.
+- 2026-12-28: moved from fixed/ to triage/: someone else loses and can't make the signer vouch (#6011).
+- 2026-12-28: INFORMATIONAL to HIGH: only an upgrade by the bridge's owner frees users' money (#6055).
 - 2026-12-28: the owner Safe's owners are now read (#6034).
 - 2026-12-29: "no withdrawal passes" now says no new one starts (batch 24, #6034).
-- 2026-12-29: the directory's keys were read: the same 12, so updateValidators is no other way out; HIGH stands (batch 30, #6034).
+- 2026-12-29: the directory's keys are the same 12, so updateValidators is no way out; HIGH stands (batch 30, #6034).
+- 2026-12-30: the bridge 0xb1632e7d is paused since block 26,631,956 (#6541).

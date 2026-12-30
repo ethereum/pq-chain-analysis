@@ -299,7 +299,8 @@ completeTransfer is gated to the recipient or a relayer; whoever submits it carr
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
-- 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-10: rewritten from re-run checks.
 - 2026-12-21: unfixed: third-party on skylenet's second reading (#4157, on #4132): a replayed completeTransfer reverts from another address, passes from its own sender; users' tokens have no exit the validators do not sign.
 - 2026-12-25: INFORMATIONAL to HIGH by R4 (the lead's reading, 2026-12-25), not CRITICAL: a quorum that needs no single key replaces keys.
 - 2026-12-26: HIGH to CRITICAL by the owner's answer of 2026-12-25: the validators' own key change is no update by a live admin or owner (R4); no owner or upgrade path exists.
+- 2026-12-30: paused since block 26,616,002; only validator signatures end it (#6541).

@@ -243,3 +243,4 @@ bridgeToBitcoin (0xcb226efe) locks tokens and opens a Pending request. It ends i
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-23: read for #4768, a second reading of the rows #4674 set aside: every signed function, its caller gate, and calls at the block. Filed: any user may send the co-signer's signature, and loses without it.
 - 2026-12-25: INFORMATIONAL to CRITICAL by R3/R4 (the owner, 2026-12-25): others' funds lock, and nothing frees them.
+- 2026-12-30: paused since block 26,687,452. That stops new requests and releases; refunds stay open, so the finding is unchanged (#6541).
