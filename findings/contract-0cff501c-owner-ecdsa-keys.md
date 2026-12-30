@@ -168,6 +168,12 @@ checks:
   reverts: true
   says: "nobody else could"
   for: [notes]
+- id: timelock-link
+  call: "0x514910771af9ca656af840dff83e8264ecf986ca"
+  data: "0x70a082310000000000000000000000009a709b7b69ea42d5eeb1cebc48674c69e1569ec6"
+  is: "0x0000000000000000000000000000000000000000000635cfd14f59404c32bb00"
+  says: "that timelock holds 7,507,673.9 LINK, over 7 million"
+  for: [evidence-3]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-27
@@ -213,3 +219,4 @@ setRoot (ManyChainMultiSig.sol 195) checks the signers' ECDSA signatures over a 
 - 2026-12-27: judgment and checks written for #5795 from this wallet's own state.
 - 2026-12-28: LOW to MEDIUM at step 3 (the lead on #5875): the LOW rested on holding nothing and having no role yet, which is today's use.
 - 2026-12-30: the second Evidence bullet now has its checks (#5875).
+- 2026-12-30: a check of the timelock's LINK balance backs the third Evidence bullet (census confirm, #5875).

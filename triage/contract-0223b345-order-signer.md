@@ -2,7 +2,7 @@
 id: contract-0223b345-order-signer
 format: 2
 title: "Two forged keys sell this vault's tokens through CoW for nothing"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "One forged key signs any sale; it is fixed in the code, so the operator has to move the money."
 category: quantum-exposure
