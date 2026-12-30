@@ -324,6 +324,12 @@ reviews:
     Claude''s log read), or through the immutable withdraw validator''s two fixed ECDSA keys; draws within the $6M
     hourly budget pay out; only a vault upgrade (4-of-7 Safe through a one-day timelock) fixes both paths. Two refuters
     agree; Claude read the sheet.'
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: withdraw needs an operator and two fixed ECDSA signers in an immutable validator; the validator set path is dead (power 0). Fix is a timelocked upgrade by a 4-of-7 Safe: MEDIUM."
+  claims: "588d885aac0269d98d3ea36c660a17365c111891cb217592ea2bec5e0b7d03c5"
 related: []
 ---
 
