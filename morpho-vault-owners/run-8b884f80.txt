@@ -1,0 +1,96 @@
+Compiling 1 files with Solc 0.8.30
+Solc 0.8.30 finished in 1.03s
+Compiler run successful with warnings:
+Warning (5667): Unused function parameter. Remove or comment out the variable name to silence this warning.
+  --> test/Kpk.t.sol:37:49:
+   |
+37 |  ... pull(V v, address ad, MP memory m, T a, uint256 dec) internal { for (uint ...
+   |                                         ^^^
+
+
+Ran 1 test for test/Kpk.t.sol:KpkTest
+[PASS] test_all() (gas: 46194180)
+Logs:
+  five keys that are not owners: refused
+  four forged keys: refused
+  ----
+  vault, first digits of address: 3586974304
+  holds, whole tokens: 24291074
+  moved from a real market, whole tokens: 7651
+  moved from a real market, whole tokens: 3284683
+  moved from a real market, whole tokens: 1226660
+  moved from a real market, whole tokens: 370796
+  moved from a real market, whole tokens: 220062
+  moved from a real market, whole tokens: 311517
+  ATTACKER TOOK, whole tokens: 5421373
+  ----
+  vault, first digits of address: 895097962
+  holds, whole tokens: 15437382
+  idle cash lent to the fake market: 5474309
+  moved from a real market, whole tokens: 2869292
+  moved from a real market, whole tokens: 237334
+  ATTACKER TOOK, whole tokens: 8580935
+  ----
+  vault, first digits of address: 1324694828
+  holds, whole tokens: 15209974
+  moved from a real market, whole tokens: 307103
+  moved from a real market, whole tokens: 221526
+  moved from a real market, whole tokens: 5095736
+  moved from a real market, whole tokens: 2000104
+  moved from a real market, whole tokens: 1962392
+  moved from a real market, whole tokens: 200070
+  moved from a real market, whole tokens: 1078702
+  moved from a real market, whole tokens: 5878
+  ATTACKER TOOK, whole tokens: 10871514
+  ----
+  vault, first digits of address: 1572828683
+  holds, whole tokens: 9609
+  idle cash lent to the fake market: 0
+  moved from a real market, whole tokens: 2582
+  moved from a real market, whole tokens: 0
+  moved from a real market, whole tokens: 671
+  moved from a real market, whole tokens: 613
+  ATTACKER TOOK, whole tokens: 3867
+  ----
+  vault, first digits of address: 2265910258
+  holds, whole tokens: 2605647
+  idle cash lent to the fake market: 0
+  moved from a real market, whole tokens: 1515467
+  moved from a real market, whole tokens: 304321
+  moved from a real market, whole tokens: 601214
+  moved from a real market, whole tokens: 6376
+  moved from a real market, whole tokens: 19909
+  moved from a real market, whole tokens: 43003
+  moved from a real market, whole tokens: 10731
+  ATTACKER TOOK, whole tokens: 2501023
+  ----
+  vault, first digits of address: 2054339794
+  holds, whole tokens: 1524909
+  moved from a real market, whole tokens: 598699
+  moved from a real market, whole tokens: 177779
+  moved from a real market, whole tokens: 300932
+  moved from a real market, whole tokens: 9764
+  ATTACKER TOOK, whole tokens: 1087175
+  ----
+  vault, first digits of address: 437880309
+  holds, whole tokens: 1377916
+  idle cash lent to the fake market: 0
+  moved from a real market, whole tokens: 1239609
+  moved from a real market, whole tokens: 76801
+  moved from a real market, whole tokens: 60891
+  ATTACKER TOOK, whole tokens: 1377302
+  ----
+  vault, first digits of address: 2551346749
+  holds, whole tokens: 242529
+  idle cash lent to the fake market: 0
+  moved from a real market, whole tokens: 0
+  moved from a real market, whole tokens: 186
+  moved from a real market, whole tokens: 92154
+  moved from a real market, whole tokens: 0
+  moved from a real market, whole tokens: 11266
+  ATTACKER TOOK, whole tokens: 103608
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 497.73s (497.72s CPU time)
+
+Ran 1 test suite in 497.73s (497.73s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+RUNDONE
