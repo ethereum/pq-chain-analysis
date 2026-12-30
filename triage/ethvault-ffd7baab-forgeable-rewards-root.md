@@ -24,7 +24,7 @@ contract:
   admin: '0xe01ecff2f6c4f2416e83e6861e8abf79b1c95950'
 value:
   usd: 0
-  whose: null
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -100,6 +100,7 @@ checks:
   has: _transferVaultAssets(msg.sender, exitedAssets);
   says: a claimed exit is paid in the vault's ETH
   for:
+  - whose
   - what
 - id: impl
   storage: '0xffd7baab840fe4a5fabfba825b611c97c02bf38e'
@@ -140,6 +141,7 @@ checks:
   is: 1000000000
   says: 'ETH held at the block: 0.000000001 ETH'
   for:
+  - whose
   - evidence-3
 - id: author
   source: '0x6b5815467da09daa7dc83db21c9239d98bb487b5'
@@ -187,7 +189,7 @@ The same code family as 0xe6d8d8ac54461b1c5ed15740eee322043f696c08 (code hash 0x
 - Every other check of that card was asked here at block 26,700,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (impl, admin, held) from this one, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Left out here: check total and what rests on it (notes), because it gives FAIL: 1000000000.
-- Left out here: whose, because its balance, 0.000000001 ETH, is not the card's, on which whose money it is was judged.
+- It holds next to nothing at the block; `whose` says whose the money it handles is: `pay` and `held`.
 - Left out here: check unclaimed and what rests on it (notes), because it gives FAIL: 0x000000000000000000000000000000000000000000000000000000000000000000000000.
 - Executed on a fork at block 26,700,000, on this vault. Six test keys, added by the Keeper's owner, stand for six forged oracle keys. They signed a false loss, then the assets back. A deposit of 1.00 ETH came back as 1.00 ETH at once. The gain is 94% of the under 0.0001 ETH the vault counts, staked ETH included. So little is at stake here that the run shows only how the code behaves. The same root signed by six keys that are not oracles was refused.
 
@@ -195,3 +197,4 @@ The same code family as 0xe6d8d8ac54461b1c5ed15740eee322043f696c08 (code hash 0x
 
 - 2026-12-28: Written by script from the reviewed card of the same code (ethvault-e6d8d8ac-forgeable-rewards-root), by tools/copies.py; no reader has read this address.
 - 2026-12-30: the forgery executed on this vault itself, which the copy had left out (#209).
+- 2026-12-30: whose is filled in as on the card it was copied from: the code shows it (#209).

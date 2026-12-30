@@ -131,6 +131,7 @@ The same code family as 0xc1824278b767d9efb304c63128b1a92babc3fa4b (the same cod
 
 ### History
 
-- 2026-12-22: Written by script from the reviewed card of the same code (doubler-c1824278-stipend-locked-payout), by tools/copies.py; no reader has read this address.
+- 2026-12-22: first written by tools/copies.py from doubler-c1824278-stipend-locked-payout.
 - 2026-12-24: #5097: at 26,690,000, the number of accounts owed is not established; at 26,699,774, the number refused is not established.
 - 2026-12-30: a note said whose was left out, though it is filled in; it now names the checks (#209).
+- 2026-12-30: a card of its own: it no longer follows the card it was copied from, whose other facts do not hold here. Still to be confirmed by a reader (#209).

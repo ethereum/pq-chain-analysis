@@ -146,14 +146,6 @@ checks:
   for:
   - evidence-3
   - notes
-- id: beacon-slot
-  storage: '0x42149f0a945952f80e462ca113fbdb8ca71756c8'
-  slot: '0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50'
-  is: '0x000000000000000000000000b91a42faade04549e6385c4d276ca519674c4720'
-  says: the vault takes its code from that beacon
-  for:
-  - upgradeable
-  - proxy_of
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-24
@@ -188,4 +180,4 @@ The same code family as 0x66d53a249cdb124bc388b0f2c7e30dab56bcef01 (the same cod
 ### History
 
 - 2026-12-28: Written by script from the reviewed card of the same code (machine-66d53a24-guardian-signatures), by tools/copies.py; no reader has read this address.
-- 2026-12-30: a check shows the vault uses the beacon whose owner can upgrade it; the check that shows whose money it is now says so (#209).
+- 2026-12-30: the check of the beacon's owner now backs who can upgrade the vault; the check that shows whose money it is now says so (#209).

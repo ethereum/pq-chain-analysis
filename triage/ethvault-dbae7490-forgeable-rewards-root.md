@@ -203,5 +203,6 @@ The same code family as 0xe6d8d8ac54461b1c5ed15740eee322043f696c08 (the same cod
 
 ### History
 
-- 2026-12-28: Written by script from the reviewed card of the same code (ethvault-e6d8d8ac-forgeable-rewards-root), by tools/copies.py; no reader has read this address.
+- 2026-12-28: first written by tools/copies.py from ethvault-e6d8d8ac-forgeable-rewards-root.
 - 2026-12-30: the forgery executed on this vault itself, which the copy had left out (#209).
+- 2026-12-30: a card of its own: it no longer follows the card it was copied from, whose other facts do not hold here. Still to be confirmed by a reader (#209).

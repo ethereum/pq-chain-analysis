@@ -149,6 +149,7 @@ The same code family as 0x37005accab2a7807d8572902a172c2a325021910 (the same cod
 
 ### History
 
-- 2026-12-23: Written by script from the reviewed card of the same code (etherdice-37005acc-stipend-locked-payout), by tools/copies.py; no reader has read this address.
+- 2026-12-23: first written by tools/copies.py from etherdice-37005acc-stipend-locked-payout.
 - 2026-12-24: #5097: at 26,690,000, no account is owed or holds value; none has code at 26,699,774.
 - 2026-12-30: one word of Evidence corrected (#209).
+- 2026-12-30: a card of its own: it holds nothing, so it does not say whose money it is, as the card it was copied from does. Still to be confirmed by a reader (#209).
