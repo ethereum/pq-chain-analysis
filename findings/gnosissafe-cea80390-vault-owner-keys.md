@@ -2,7 +2,7 @@
 id: gnosissafe-cea80390-vault-owner-keys
 format: 2
 title: "Four forged keys can empty ether.fi's Liquid vaults"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take what the vaults can move, most of it after a day; the owners can swap to post-quantum signers."
 category: quantum-exposure
@@ -436,7 +436,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4-of-6 Safe, six plain live keys, no module/guard; it owns the role lists and the 24h timelock (orders, runs, cancels); hand-over refused with real owners and one key short; swap-run works. MEDIUM."
+  claims: "faefa398ed280473de9ab1f8bcaf6e57a04d077f1ac0f621e676f97a0aab2b55"
 related: []
 ---
 

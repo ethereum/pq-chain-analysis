@@ -2,7 +2,7 @@
 id: gnosissafel2-b7cb7131-vault-owner-keys
 format: 2
 title: "Four forged keys can take the shares Lombard's BTC vault holds"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take what the vault holds after two days; the owners can swap to post-quantum signers."
 category: quantum-exposure
@@ -335,7 +335,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4-of-6 Safe, six plain live keys, no module/guard; it runs the 48h timelock that owns the vault's roles (orders, runs, cancels); refused with real owners and one key short; swap-run works. MEDIUM."
+  claims: "8013002c697d352b024ce3afc958fb25b91298d124eae98ef5c437a753f2d373"
 related: []
 ---
 

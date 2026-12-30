@@ -2,7 +2,7 @@
 id: safe-b8fc4940-vault-owner-keys
 format: 2
 title: "Three forged keys can empty the cap USDC vault at once"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take all the vault holds at once; the owners can swap their keys for post-quantum signers."
 category: quantum-exposure
@@ -279,7 +279,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: 3-of-5 plain-key Safe, no module, no guard (read), the vault's role manager; taken-over passes, real owners and one short refused (GS026); swap-run + GS031 show in-place swap."
+  claims: "170abe2298a83b1a36f5715ea19e2f24351669943a2c30020c60775ba4c7916e"
 related: []
 ---
 

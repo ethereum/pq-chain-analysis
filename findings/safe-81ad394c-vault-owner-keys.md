@@ -2,7 +2,7 @@
 id: safe-81ad394c-vault-owner-keys
 format: 2
 title: "Six forged keys can borrow away all the free money of Euler's USD0 vault"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged keys take what the vault has not lent out, at once; the owners can swap to post-quantum signers."
 category: quantum-exposure
@@ -352,7 +352,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 6-of-11 Safe, all plain keys, no module or guard, governs vault and router (checked); takeover works with six test keys, refused one short; swap-run shows the fix: MEDIUM fits; $13.33M = cash x $0.998"
+  claims: "1b609a20a073bc88e9f8d424599043e019a84af333476c07813c7ef9a763bca1"
 related: [safe-81ad394c-owner-ecdsa-keys]
 ---
 
