@@ -122,6 +122,11 @@ def short(a: str) -> str:
     return f"{a[:6]}…{a[-4:]}"
 
 
+def first_digits(a: str) -> str:
+    """A pattern for A written by its first eight digits: 0x99cfddaa, 0xa168e54d…, 0xa168e54d…0963."""
+    return rf"{re.escape(a[:10])}(?![0-9a-f])(?:(…|\.\.\.){re.escape(a[-4:])}(?![0-9a-f]))?"
+
+
 def eth_text(wei: int) -> str:
     """1.29, 0.005, 0.146: two decimals from 1 ETH up, else three significant digits."""
     d = Decimal(wei) / Decimal(10 ** 18)
@@ -267,7 +272,7 @@ def stale(t: str, m: dict, P: str) -> list[str]:
     out = []
     for old in m:
         if isinstance(old, str) and old != P:
-            if re.search(rf"{re.escape(old[2:])}|{re.escape(old[:6])}(?:…|\.\.\.){re.escape(old[-4:])}", t, re.I):
+            if re.search(rf"{re.escape(old[2:])}|{re.escape(old[:6])}(?:…|\.\.\.){re.escape(old[-4:])}|{first_digits(old)}", t, re.I):
                 out.append(f"the card's {old}")
         elif isinstance(old, tuple) and (names_eth(t, old[1]) or re.search(rf"\b{old[1]}\b", t)):
             out.append(f"the card's balance ({eth_text(old[1])} ETH)")
@@ -409,9 +414,13 @@ def card(parent: dict, body: str, a: str, f: dict, parent_facts: dict, asked: li
         for old, new in m.items():
             if isinstance(old, str):
                 t = re.sub(re.escape(old), new, t, flags=re.I).replace(short(old), short(new))
+                t = re.sub(first_digits(old), lambda x: new[:10] + (x[1] + new[-4:] if x[1] else ""), t, flags=re.I)
             else:
                 t = swap_eth(t, old[1], new)
         return t
+    said = [shown] + [str(k.get("says", "")) for k in c["checks"]]
+    if any(re.search(re.escape(a[2:10]), t, re.I) for t in said):
+        why.append("the card names this copy as another contract")
     shown = own(shown)
     if c.get("action") and stale(c["action"], m, P):
         c["action"] = None  # it names the card's own values: the copy's card says less
@@ -432,7 +441,7 @@ def card(parent: dict, body: str, a: str, f: dict, parent_facts: dict, asked: li
         if (len(str(v)) >= 4 and any(re.search(rf"(?<![\w.]){re.escape(str(v))}(?![\w])", t) for t in texts)) or \
                 (wei is not None and any(names_eth(t, wei) for t in texts)):
             why.append(f"its text states what check {i} read on the card, which differs here")
-    if re.search(re.escape(P[2:10]), shown, re.I):
+    if any(re.search(re.escape(P[2:10]), t, re.I) for t in texts):
         why.append("its text still names the card's address in a form the script does not replace")
     why += follows(parent, c, dropped=tuple(n for n in range(1, len(bullets) + 1) if f"evidence-{n}" in gone))
     if why:
@@ -1308,6 +1317,18 @@ def selftest() -> int:
                           facts["code_hash"], "2026-12-09")
     if not cid or short(other) not in text or short(owner) in text:
         bad.append(f"a value the copy read for itself is not put in place of the card's in what it says: {why}")
+    # an address the card gives by its first eight digits (`says` of contract-fd1e02b4's two keys, copied 17,644 times)
+    for form in (lambda x: x[:10], lambda x: x[:10] + "…", lambda x: f"{x[:10]}…{x[-4:]}"):
+        asked2 = copy.deepcopy(asked)
+        asked2[0]["says"] = f"{form(owner)} is a stored key of {form(P)}"
+        cid, text, why = card(head, body, a, facts, facts, asked2, {P: a, owner: other}, facts["code_hash"], "2026-12-09")
+        if not cid or f"{form(other)} is a stored key of {form(a)}" not in text or owner[:10] in text:
+            bad.append(f"an address written {form(owner)} beside a check is not put in place of the card's: {why}")
+    asked2[0]["says"] = f"the same admin as {a[:10]}"
+    if card(head, body, a, facts, facts, asked2, {P: a}, facts["code_hash"], "2026-12-09")[0]:
+        bad.append("a card that names the copy as another contract is copied")
+    if not stale(f"the key {owner[:10]}", {owner: other}, P) or stale(f"the hash {owner[:10]}ab", {owner: other}, P):
+        bad.append("stale() misses an address written by its first eight digits, or takes a longer number for it")
     h3, bal = copy.deepcopy(head), {"id": "bal", "call": MULTICALL, "fn": "getEthBalance(address)(uint256)", "args": [P], "is": "546000000000000000",
                                     "says": "it holds 0.546 ETH", "for": ["action"]}
     h3["checks"].append(bal)
