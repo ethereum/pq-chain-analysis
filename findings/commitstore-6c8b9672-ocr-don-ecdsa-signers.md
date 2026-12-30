@@ -342,6 +342,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: LOW holds: router isOffRamp true for this Bitlayer off-ramp; newer OffRamp 2.0.0 0x408428bc also listed and enabled for the chain; f+1=6 of 16 ecrecover, RMN always true; timelock owns router"
   claims: "3a75e01f492d823e05a50dd39d9866d071afb7d5f2d6845ff3965d96d6b3dcb8"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Bitlayer boxes ed3f, 5819 and new cd8b (35,446 USDC; selector is the lane's, release run ok) sum with the LINK pool to the $3.0M in value.usd and text; escrow fits; no nodegate refusals."
+  claims: "34c99405264f4b7967ef9032bbaa4005736a0568159766e2236b85dd875d030a"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

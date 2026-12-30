@@ -274,6 +274,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Wemix lane: 6 of 16 ecrecover signers, RMN always blesses; router lists old off-ramp and newer 0x408428bc (2.0.0), read on node; una.USDC pool mint of 299,700 simulated; no feed, so $0."
   claims: "fbd446044354870137c60ccb2dbc96dfa05fea46fbc2f2c623257c82dc75a9b5"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The Wemix USDC box's 1,199,133 USDC at $0.99983 is $1,198,930, the new value.usd; box selector is the lane's, release run pays 110,000 USDC; escrow fits; text's $1.2M box holds."
+  claims: "6918a64edc08d3bca231e512c6805e57bf44c39fee3328ea395dbcfaa874411c"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

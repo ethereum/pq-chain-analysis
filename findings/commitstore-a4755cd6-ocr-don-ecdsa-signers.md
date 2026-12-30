@@ -321,6 +321,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Wemix lane: ECDSA 6-of-16, RMN always true; router lists old off-ramp and newer 0x408428bc (OffRamp 2.0.0) for the selector; $2.5M = LINK 2,507,247 + SHIB 494 at feeds."
   claims: "9ad459fb26f57f8072ece891f55e76d7dd20a90d66746d759fc56f127febaf39"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Wemix: the LINK and SHIB pools plus the new USDC box c373 (1,199,133 USDC, release ok) give the $3.7M in value.usd and text (3,706,672 less 1,198,930 is the earlier $2.5M); escrow fits."
+  claims: "b2814df8eb22aeb90dafd39e8ed8801840a0bd8256543ea7bbc2a0c6ae95024f"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum
