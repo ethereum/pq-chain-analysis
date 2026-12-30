@@ -200,6 +200,37 @@ checks:
   says: Portal's owner 0x5112eba9 is a Safe needing 3 of its 5 owners
   for:
   - notes
+- id: g-owners
+  call: "0x5112eba9bc2468bb5134cbfbeab9334edae7106a"
+  fn: "getOwners()(address[])"
+  is: ["0x1ff01aecfe949a948fc28058fc36945c44e6a9c8", "0xdd335d90de6e4ece62c966ff07a000cf26e19c0e", "0x74bcc68b52e3de4c105cee3eb1814fe496a60ab9", "0x32e42eee9586d685a40a26f8bac4197cea967b5f", "0x03b297540faa0378de101ded2df308a6bb291d1c"]
+  says: "that Safe has five owners"
+  for: [notes]
+- id: g-owner-1ff01a
+  code: "0x1ff01aecfe949a948fc28058fc36945c44e6a9c8"
+  is: empty
+  says: "this owner of the Safe is a plain account"
+  for: [notes]
+- id: g-owner-dd335d
+  code: "0xdd335d90de6e4ece62c966ff07a000cf26e19c0e"
+  is: empty
+  says: "this owner of the Safe is a plain account"
+  for: [notes]
+- id: g-owner-74bcc6
+  code: "0x74bcc68b52e3de4c105cee3eb1814fe496a60ab9"
+  is: empty
+  says: "this owner of the Safe is a plain account"
+  for: [notes]
+- id: g-owner-32e42e
+  code: "0x32e42eee9586d685a40a26f8bac4197cea967b5f"
+  is: empty
+  says: "this owner of the Safe is a plain account"
+  for: [notes]
+- id: g-owner-03b297
+  code: "0x03b297540faa0378de101ded2df308a6bb291d1c"
+  is: empty
+  says: "this owner of the Safe is a plain account"
+  for: [notes]
 - id: g-admin-owner
   call: '0x1da522b35363c1eda4833bc121c8f3c67b2caa75'
   fn: owner()(address)
@@ -323,3 +354,4 @@ Portal.unsynthesize is onlyBridge and whenRunning (not paused, not in safe mode)
 - 2026-12-13: judgment and checks written (casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99).
 - 2026-12-13: #2332 (parithosh:01a257b2-46d3): read the MPC paths, the pause and safe-mode guards, the reserve floor and who owns each; checks g-* added. Confirmed.
 - 2026-12-29: read again at block 26,739,200 (#6541): the MPC key is 0x6fa7e8fa since block 26,734,346, still one key without code. USDC and value re-read. MEDIUM stands.
+- 2026-12-30: the five owners of the Safe that can make the fix are read; all are plain accounts (#6545).
