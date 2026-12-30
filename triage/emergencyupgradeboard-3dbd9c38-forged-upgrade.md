@@ -13,7 +13,7 @@ block: 26738500
 contract:
   address: "0x3dbd9c38cc4a0d380fe9e32ace0d2b147ad29ff1"
   name: "EmergencyUpgradeBoard"
-  project:
+  project: zksync
   label:
   code: verified
   code_url: https://etherscan.io/address/0x3dbd9c38cc4a0d380fe9e32ace0d2b147ad29ff1#code
@@ -277,6 +277,134 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [notes]
+- id: member-0-owners
+  call: "0x34ea62d4b9bbb8ad927efb6ab31e3ab3474ac93a"
+  fn: "getOwners()(address[])"
+  is: ["0xd20a09d16964aefc8c8c5355c5141f54274521c7", "0xdf1aa0495c815a1b9156796a741885a4834ec012"]
+  says: "its 2 owners: any one of them can sign for it and change its owners"
+  for: [justification, action, notes]
+- id: member-0-key
+  code: "0xdf1aa0495c815a1b9156796a741885a4834ec012"
+  is: empty
+  says: "an owner of that Safe without code: one ECDSA key is enough"
+  for: [what, justification, notes]
+- id: member-1-owners
+  call: "0x35ea56fd9ead2567f339eb9564b6940b9dd5653f"
+  fn: "getOwners()(address[])"
+  is: ["0x78834238c8f4ca04c73256d221cd6a1d29b9a81c", "0x6da259fd6b42d6bab9d22c01418f87c13a271478", "0xa5d0084a766203b463b3164dfc49d91509c12dab", "0x53a26f48ed901336d7c165b85e6f43d9f8dbeaa7", "0x3846c3a30e62075fa916216b35ef04b8f53931f6"]
+  says: "its 5 owners: two of them can sign for it and change its owners"
+  for: [justification, action, notes]
+- id: member-2-owners
+  call: "0x69462a81ba94d64c404575f1899a464f123497a2"
+  fn: "getOwners()(address[])"
+  is: ["0x3766ae19984f845bb149e05b6f7e14ffb4f85a1a", "0xaaadaa000867fb883089b7e528d7ea96937b777f", "0x5f18752518d81e4afbb28341edfba9aa0e16707c", "0xf3d913d11dd577dde5da4f2aa9611aa799185c46", "0x371f6e45784e7dfbea2dc18edb68cd90ad530e6c", "0x23aaad48a6409d98fcc2e9061cd2f437ff4e5839", "0x6754cafce32a1bd1a8c88abc19a113365b85917f", "0xe968fb773e54f77350a427b057fdb44e6592e338", "0x7be0ff978bb8c96f78fb1b1fc6c04b5b572a80b8", "0x670b24610df99b1685aeac0dfd5307b92e0cf4d7", "0x663ec2bfb273447dc236a646d6daaa333aab08f7"]
+  says: "its 11 owners: any one of them can sign for it and change its owners"
+  for: [justification, action, notes]
+- id: member-2-key
+  code: "0x663ec2bfb273447dc236a646d6daaa333aab08f7"
+  is: empty
+  says: "an owner of that Safe without code: one ECDSA key is enough"
+  for: [what, justification, notes]
+- id: member-3-owners
+  call: "0x84bf0ac41eeb74373ddddae8b7055bf2bd3ce6e0"
+  fn: "getOwners()(address[])"
+  is: ["0x12b2925293169a3ec4e794c44840c0f5737658fb", "0xb2be7f1957fe3c3be912e8c736d7e6e8459d386c", "0xb438667fea1ce20951430a68731f73f55d93d678", "0x3133781381bc58564d5e9888c208ed0b7bd7721f"]
+  says: "its 4 owners: two of them can sign for it and change its owners"
+  for: [justification, action, notes]
+- id: member-4-owners
+  call: "0x9b8be3278b7f0168d82059eb6bac5991dcdfa803"
+  fn: "getOwners()(address[])"
+  is: ["0xe2eb80c72fa12ba50b3bd6545709dc153d5b26d2", "0x98e24e308c4b7cdadcf4d116b2b8939a21420ba1", "0xc8e2806a97413b5496a1ba6050b517cc98d0efca", "0x7dca405b791cde56aa60f036c95ec2efe283647e", "0x239ccb0a6fc59fc6a53584613707f815503a6aaf", "0xc2cd2330a575af7f124e07820e7c4abfaed02392", "0xcb218cd15faa4dbac294b15c7ce99482783d7ad6", "0xd757d6a02cd5af9aef163d7eb8034f75ac22b553", "0xbab69188f07f2569a41c5b875e147216d974eb3e"]
+  says: "its 9 owners: any one of them can sign for it and change its owners"
+  for: [justification, action, notes]
+- id: member-4-key
+  code: "0xbab69188f07f2569a41c5b875e147216d974eb3e"
+  is: empty
+  says: "an owner of that Safe without code: one ECDSA key is enough"
+  for: [what, justification, notes]
+- id: member-5-owners
+  call: "0xb7ac3a79a23b148c85fba259712c5a1e7ad0ca44"
+  fn: "getOwners()(address[])"
+  is: ["0xdf28907a6a272fa06333a197d7f0379a0f8f00aa", "0xafc7805c640c4a9e5d28f6a5eae23b50e59b831c", "0xce20135ac0253650e28ea14911c69f1fadd8b06f"]
+  says: "its 3 owners: any one of them can sign for it and change its owners"
+  for: [justification, action, notes]
+- id: member-5-key
+  code: "0xce20135ac0253650e28ea14911c69f1fadd8b06f"
+  is: empty
+  says: "an owner of that Safe without code: one ECDSA key is enough"
+  for: [what, justification, notes]
+- id: member-6-owners
+  call: "0xc3abc9f9aa75be8341e831482cda0125a7b1a23e"
+  fn: "getOwners()(address[])"
+  is: ["0xf10697cd80ffc0a70bc8e9ab03d6d6596cc143e0", "0xbaeaaaad23d2c46665b95a4fd7a16303afd45747"]
+  says: "its 2 owners: any one of them can sign for it and change its owners"
+  for: [justification, action, notes]
+- id: member-6-key
+  code: "0xbaeaaaad23d2c46665b95a4fd7a16303afd45747"
+  is: empty
+  says: "an owner of that Safe without code: one ECDSA key is enough"
+  for: [what, justification, notes]
+- id: member-7-owners
+  call: "0xfb90da9dc45378a1b50775beb03ad10c7e8dc231"
+  fn: "getOwners()(address[])"
+  is: ["0x2f73918c0f92fa9ad3cfa87611677345a98cea6f"]
+  says: "its one owner can sign for it and change its owners"
+  for: [justification, action, notes]
+- id: member-7-key
+  code: "0x2f73918c0f92fa9ad3cfa87611677345a98cea6f"
+  is: empty
+  says: "an owner of that Safe without code: one ECDSA key is enough"
+  for: [what, justification, notes]
+- id: foundation-owners
+  call: "0xbc1653bd3829dfec575afc3816d4899cd103b51c"
+  fn: "getOwners()(address[])"
+  is: ["0x64feca7976955a512ab9159f91e7dd1d55425293", "0xa10fcd4b012467fac48ce63838b7be56ab16be52", "0x56b3120c32ae9c3188fafc5cc542f9c53b0b2222", "0x441e5c8910ef39996b2d01499509861228cbc2d1", "0x0b2e7ffbcd1e3e6f5034555fb638889fe7564709", "0x610e45f112e0c8a9aa7137677c83e7a198a1b991"]
+  says: "the Foundation Safe's six owners: three of them can sign for it and change its owners"
+  for: [justification, action, notes]
+- id: foundation-key-1
+  code: "0x64feca7976955a512ab9159f91e7dd1d55425293"
+  is: empty
+  says: "this Foundation owner has no code: it signs with an ECDSA key"
+  for: [what, justification, notes]
+- id: foundation-key-2
+  code: "0xa10fcd4b012467fac48ce63838b7be56ab16be52"
+  is: empty
+  says: "this Foundation owner has no code: it signs with an ECDSA key"
+  for: [what, justification, notes]
+- id: foundation-key-3
+  code: "0x56b3120c32ae9c3188fafc5cc542f9c53b0b2222"
+  is: empty
+  says: "this Foundation owner has no code: it signs with an ECDSA key"
+  for: [what, justification, notes]
+- id: foundation-key-4
+  code: "0x441e5c8910ef39996b2d01499509861228cbc2d1"
+  is: empty
+  says: "this Foundation owner has no code: it signs with an ECDSA key"
+  for: [what, justification, notes]
+- id: foundation-key-5
+  code: "0x0b2e7ffbcd1e3e6f5034555fb638889fe7564709"
+  is: empty
+  says: "this Foundation owner has no code: it signs with an ECDSA key"
+  for: [what, justification, notes]
+- id: foundation-key-6
+  code: "0x610e45f112e0c8a9aa7137677c83e7a198a1b991"
+  is: empty
+  says: "this Foundation owner has no code: it signs with an ECDSA key"
+  for: [what, justification, notes]
+- id: vault-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xbed1eb542f9a5aa6419ff3deb921a372681111f6"]
+  is: 39349596469755492048792
+  says: "the shared vault's ETH: 39,350"
+  for: [evidence-2, notes]
+- id: author
+  source: "0x3dbd9c38cc4a0d380fe9e32ace0d2b147ad29ff1"
+  file: "src/EmergencyUpgradeBoard.sol"
+  line: 10
+  has: "@author Matter Labs"
+  says: "the verified source names Matter Labs, which builds ZKsync"
+  for: [project]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -301,11 +429,11 @@ ZKsync's emergency upgrades pass here once six of eight council members and the 
 
 ### Mechanism
 
-The board checks no signature itself: it asks the council's contract and the Foundation's Safe (ERC-1271). The council accepts six of its eight members, all Safes. Six of those need one signature each and two need two, so six keys are enough; the Foundation's Safe needs three. The board then calls executeEmergencyUpgrade on the upgrade handler 0xe30dca30, which has no delay on this path and makes any call. The handler owns the proxy admin 0xc2a36181 of the shared vault, so one call replaces the vault's code.
+The board checks no signature itself: it asks the council's contract and the Foundation's Safe (ERC-1271). The council accepts six of its eight members, all Safes. Six of those need one signature each, and each has a plain ECDSA key among its owners, so six keys are enough. The Foundation's Safe needs three, and its six owners are all plain keys. That makes nine. The board then calls executeEmergencyUpgrade on the upgrade handler 0xe30dca30, which has no delay on this path and makes any call. The handler owns the proxy admin 0xc2a36181 of the shared vault, so one call replaces the vault's code.
 
 Anyone may submit the signatures.
 
-Rating: the fix needs no protocol change, but several parties act: three of the eight council Safes, or the Foundation's Safe, have to stop accepting ECDSA keys, and each Safe changes its owners itself. The handler can also be given another board, by an upgrade. MEDIUM.
+Rating: the fix needs no protocol change, but several parties act: three of the eight council Safes, or the Foundation's Safe, have to stop accepting ECDSA keys, and each Safe changes its owners itself, on its owners' signatures. The handler can also be given another board, by an upgrade. MEDIUM.
 
 ### Checks
 
@@ -323,3 +451,4 @@ Rating: the fix needs no protocol change, but several parties act: three of the 
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing the contracts that act as owner on a signature or another chain's message (#209); judgment, checks and the run written.
+- 2026-12-30: after skylenet's reading (#6595), the owners of all nine Safes are read and the keys counted from them: nine stands. The project and the vault's ETH now have checks.
