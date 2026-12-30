@@ -8,8 +8,8 @@ justification: Forged DVN signatures release the escrow; the owner can switch DV
 category: quantum-exposure
 pattern: PQ-5
 study: null
-as_of: 2026-12-09
-block: 26590000
+as_of: 2026-12-29
+block: 26739200
 contract:
   address: '0x28a92dde19d9989f39a49905d7c9c2fac7799bdf'
   name: USDCProxyOFTV2
@@ -23,7 +23,7 @@ contract:
   upgradeable: 'no'
   admin: '0x246f3777b04411bbe71779e7d7ebf7d6b56b7cfb'
 value:
-  usd: 1193531
+  usd: 1178190
   whose: users
   basis: held
 activity:
@@ -46,8 +46,8 @@ checks:
   fn: balanceOf(address)(uint256)
   args:
   - '0x28a92dde19d9989f39a49905d7c9c2fac7799bdf'
-  is: 1193661966728
-  says: the contract holds 1,193,662 USDC
+  is: 1178495616438
+  says: the contract holds 1,178,496 USDC
   for:
   - what
   - evidence-1
@@ -299,18 +299,18 @@ checks:
   call: '0x380275805876ff19055ea900cdb2b46a94ecf20d'
   fn: signers(address)(bool)
   args:
-  - '0x4777be04572cf445ff2c711fe924522bfd559193'
+  - '0x0f1c93bd0615ff0c495d0eed0c57cc7cb37a0647'
   is: true
-  says: 0x4777...9193 is one of its signers
+  says: 0x0f1c...0647 is one of its signers
   for:
   - notes
 - id: signer-38027580-b
   call: '0x380275805876ff19055ea900cdb2b46a94ecf20d'
   fn: signers(address)(bool)
   args:
-  - '0x8e5f5b2aa22ebc274e5e8da08aef90c60fb9b4e4'
+  - '0xa456953c79c10d853d5e2f44395dae363e267206'
   is: true
-  says: 0x8e5f...b4e4 is the other one
+  says: 0xa456...7206 is the other one
   for:
   - notes
 - id: size-589dedbd
@@ -377,7 +377,7 @@ checks:
   topic: '0xbf551ec93859b170f9b2141bd9298bf3f64322c6f7beb2543a0cb669834118bf'
   topics:
   - '0x0000000000000000000000000000000000000000000000000000000000000070'
-  from: 26580001
+  from: 26730000
   min: 1
   says: a ReceiveFromChain from chain 112 shows the release path paid out shortly before the block
   for:
@@ -467,7 +467,7 @@ checks:
 - id: cap
   call: '0x28a92dde19d9989f39a49905d7c9c2fac7799bdf'
   fn: outboundAmount()(uint256)
-  is: 1193661401315
+  is: 1178495050077
   says: what it recorded as sent out, which caps what releases can pay
   for:
   - notes
@@ -577,11 +577,11 @@ related:
 
 ## What happens
 
-This LayerZero v1 OFT adapter holds 1,193,662 USDC and pays it out for transfers from trusted chain 112; nothing pauses that live path. A quantum computer could forge the ECDSA keys of its 3 DVNs and executor, or 2 of its owner Safe's 4 keys to repoint them, and take the escrow.
+This LayerZero v1 OFT adapter holds 1,178,496 USDC and pays it out for transfers from trusted chain 112; nothing pauses that live path. A quantum computer could forge the ECDSA keys of its 3 DVNs and executor, or 2 of its owner Safe's 4 keys to repoint them, and take the escrow.
 
 ## Evidence
 
-- The [adapter](https://etherscan.io/address/0x28a92dde19d9989f39a49905d7c9c2fac7799bdf#readContract) is an OFT adapter for USDC and holds 1,193,662 USDC.
+- The [adapter](https://etherscan.io/address/0x28a92dde19d9989f39a49905d7c9c2fac7799bdf#readContract) is an OFT adapter for USDC and holds 1,178,496 USDC.
 - [ReceiveUln301](https://etherscan.io/address/0x245b6e8ffe9ea5fc301e32d16f66bd4c2123eefc#readContract) `getUlnConfig` requires 3 DVNs for chain 112, whose signer quorums are 2, 2 and 1.
 - The adapter's [verified source](https://etherscan.io/address/0x28a92dde19d9989f39a49905d7c9c2fac7799bdf#code) pays a delivered transfer out of its own USDC balance (ProxyOFTV2.sol line 75).
 
@@ -589,18 +589,18 @@ This LayerZero v1 OFT adapter holds 1,193,662 USDC and pays it out for transfers
 
 ### Mechanism
 
-The endpoint delivers a packet once ReceiveUln301 0x245b6e8f commits it: every required DVN must verify (no optional DVNs). lzReceive accepts only the endpoint and the trusted sender for chain 112; _creditTo pays from the contract's balance, capped by outboundAmount (1,193,661 USDC, about all it holds). There is no pause or rate limit, no stored payload blocks the pathway, and it paid out in block 26,584,325: the path is live. The DVNs are 0x38027580 (quorum 2 of 2), 0x589dedbd (2 of 3) and 0xa59ba433 (1 of 2), each with a card showing an ECDSA signer quorum; no signer is shared. ReceiveUln301 commits only when the app's executor calls it (line 88): the default executor 0x17327273, a proxy to Executor 0x1ed8e51e whose execute301 needs ADMIN_ROLE, held by 0xe93685f3, an account with no code and no DVN signer. The library and DVN config are defaults, which their owner 0xbe010a7e can change. The app's owner, a 2-of-4 Safe 0x246f3777 whose 4 owners have no code, can set its own library, DVNs and executor (setConfig, LzApp 71; setReceiveVersion) or clear the trusted remote; the code cannot be upgraded. Fewest keys 2 on the routes read: two of the owner Safe's four keys could repoint the verifiers; through the verifiers themselves, 6 (2 + 2 + 1 signers + 1 executor admin). The fix is a setting once DVN operators ship post-quantum ones: several parties, MEDIUM; the owner route changes the attack, not the fix.
+The endpoint delivers a packet once ReceiveUln301 0x245b6e8f commits it: every required DVN must verify (no optional DVNs). lzReceive accepts only the endpoint and the trusted sender for chain 112; _creditTo pays from the contract's balance, capped by outboundAmount (1,178,495 USDC, about all it holds). There is no pause or rate limit, no stored payload blocks the pathway, and it paid out in block 26,730,979: the path is live. The DVNs are 0x38027580 (quorum 2 of 2), 0x589dedbd (2 of 3) and 0xa59ba433 (1 of 2), each with a card showing an ECDSA signer quorum; no signer is shared. ReceiveUln301 commits only when the app's executor calls it (line 88): the default executor 0x17327273, a proxy to Executor 0x1ed8e51e whose execute301 needs ADMIN_ROLE, held by 0xe93685f3, an account with no code and no DVN signer. The library and DVN config are defaults, which their owner 0xbe010a7e can change. The app's owner, a 2-of-4 Safe 0x246f3777 whose 4 owners have no code, can set its own library, DVNs and executor (setConfig, LzApp 71; setReceiveVersion) or clear the trusted remote; the code cannot be upgraded. Fewest keys 2 on the routes read: two of the owner Safe's four keys could repoint the verifiers; through the verifiers themselves, 6 (2 + 2 + 1 signers + 1 executor admin). The fix is a setting once DVN operators ship post-quantum ones: several parties, MEDIUM; the owner route changes the attack, not the fix.
 
 ### Checks
 
 - 15,954 bytes; proxy slots empty, not a clone, no DELEGATECALL or upgrade selector
 - owner() at the block: Safe 0x246f3777
 - Sourcify/Blockscout/Routescan for 0x28a92dde19d9989f39a49905d7c9c2fac7799bdf: verified, name USDCProxyOFTV2
-- value: 0.00 ETH + 1 priced token = $1,193,531
+- value: 0.00 ETH + 1 priced token = $1,178,190
 - Chain 112's trusted sender was set in block 17,622,059 and is still set at the block; no check here covers other chains.
 - Read at the block: uaConfigLookup and getAppUlnConfig all zero (defaults), hasStoredPayload false, each DVN's quorum, the Safe's threshold and owners, each owner's code (empty).
-- Signer sets confirmed by signers() and signerSize(); 0x589dedbd and 0xa59ba433 from their UpdateSigner logs: 0x38027580 {0x4777, 0x8e5f}, 0x589dedbd {0x0342, 0x9b16, 0x238f}, 0xa59ba433 {0x86f0, 0x598c}; no address in two sets.
-- ReceiveFromChain logs from chain 112 in blocks 26,540,001 to the block: 16, the last in block 26,584,325.
+- Signer sets confirmed by signers() and signerSize(); 0x589dedbd and 0xa59ba433 from their UpdateSigner logs: 0x38027580 {0x0f1c, 0xa456}, 0x589dedbd {0x0342, 0x9b16, 0x238f}, 0xa59ba433 {0x86f0, 0x598c}; no address in two sets.
+- ReceiveFromChain logs from chain 112: the last before the block is in block 26,730,979.
 
 ### History
 
@@ -609,3 +609,4 @@ The endpoint delivers a packet once ReceiveUln301 0x245b6e8f commits it: every r
 - 2026-12-14: second reader for #2427: chain 112 trusted, every guard read, path live; MEDIUM kept (step 2).
 - 2026-12-14: executor added: committing needs the executor's admin key, so the fewest keys are 6 (5 signers + 1 executor admin); MEDIUM kept.
 - 2026-12-14: owner route added for #2427: fewest keys 2 (owner Safe, owners with no code) against 6 (verifiers); MEDIUM kept (step 2 unchanged).
+- 2026-12-29: #6541: re-read; DVN 0x38027580 replaced both signers, still 2 of 2.

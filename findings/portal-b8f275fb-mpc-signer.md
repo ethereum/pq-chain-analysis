@@ -8,8 +8,8 @@ justification: "Its only releaser runs calls signed by one ECDSA MPC key; only a
 category: quantum-exposure
 pattern: PQ-4
 study:
-as_of: 2026-12-09
-block: 26590000
+as_of: 2026-12-29
+block: 26739200
 contract:
   address: "0xb8f275fbf7a959f4bce59999a2ef122a099e81a8"
   name: "Portal"
@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin: "0x1da522b35363c1eda4833bc121c8f3c67b2caa75"
 value:
-  usd: 1487921
+  usd: 1444704
   whose: users
   basis: held
 activity:
@@ -128,13 +128,13 @@ checks:
 - id: mpc
   call: '0x5523985926aa12ba58dc5ad00ddca99678d7227e'
   fn: mpc()(address)
-  is: '0xe1f8900bf8a895e1ac795932f26345da116bb040'
-  says: the MPC signer is 0xe1f8900b
+  is: '0x6fa7e8fafa2bf1f0e0677d82716b0da405731f88'
+  says: the MPC signer is 0x6fa7e8fa
   for:
   - what
   - evidence-2
 - id: mpc-eoa
-  code: '0xe1f8900bf8a895e1ac795932f26345da116bb040'
+  code: '0x6fa7e8fafa2bf1f0e0677d82716b0da405731f88'
   is: empty
   says: the MPC signer has no code, so its signature is checked with ECDSA
   for:
@@ -160,8 +160,8 @@ checks:
   fn: balanceOf(address)(uint256)
   args:
   - '0xb8f275fbf7a959f4bce59999a2ef122a099e81a8'
-  is: 1313989251656
-  says: Portal holds about 1,313,989 USDC locked for bridged users
+  is: 1270862076492
+  says: Portal holds about 1,270,862 USDC locked for bridged users
   for:
   - what
   - whose
@@ -171,8 +171,8 @@ checks:
   fn: balanceOf(address)(uint256)
   args:
   - '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'
-  is: 1313956916529
-  says: of which it tracks about 1,313,957 USDC as releasable
+  is: 1270829740643
+  says: of which it tracks about 1,270,830 USDC as releasable
   for:
   - what
   - evidence-3
@@ -269,7 +269,7 @@ checks:
   for:
   - notes
 - id: g-mpc-nonce
-  nonce: '0xe1f8900bf8a895e1ac795932f26345da116bb040'
+  nonce: '0x6fa7e8fafa2bf1f0e0677d82716b0da405731f88'
   is: 0
   says: the MPC key has never sent a transaction itself; requests arrive signed
   for:
@@ -292,13 +292,13 @@ related:
 
 ## What happens
 
-This Symbiosis Portal holds tokens locked for bridged users and releases them only when its bridge calls. The bridge runs any request signed by one MPC key checked with ECDSA, so forging that key releases what Portal tracks, about 1.31 million USDC.
+This Symbiosis Portal holds tokens locked for bridged users and releases them only when its bridge calls. The bridge runs any request signed by one MPC key checked with ECDSA, so forging that key releases what Portal tracks, about 1.27 million USDC.
 
 ## Evidence
 
 - The [Portal](https://etherscan.io/address/0x4387bd011de13db2e7f22878337e4152d870e89b#code) pays the named token to the named recipient only when its bridge, BridgeV2 0x55239859, calls.
 - [BridgeV2](https://etherscan.io/address/0x1995bb51aabe557ce119249289c37e0bf5282f32#code) calls Portal, a trusted receive side, on a request signed by its MPC key, an account without code.
-- It holds about 1,313,989 [USDC](https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48?a=0xb8f275fbf7a959f4bce59999a2ef122a099e81a8), of which it tracks about 1,313,957 as releasable.
+- It holds about 1,270,862 [USDC](https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48?a=0xb8f275fbf7a959f4bce59999a2ef122a099e81a8), of which it tracks about 1,270,830 as releasable.
 
 ## Reviewer notes
 
@@ -308,12 +308,12 @@ Portal.unsynthesize is onlyBridge and whenRunning (not paused, not in safe mode)
 
 ### Checks
 
-- eth_getCode at block 26,590,000: 2,141 bytes
-- EIP-1967 implementation slot at block 26,590,000: 0x4387bd011de13db2e7f22878337e4152d870e89b
-- EIP-1967 admin slot at block 26,590,000: 0x1da522b35363c1eda4833bc121c8f3c67b2caa75
+- eth_getCode at block 26,739,200: 2,141 bytes
+- EIP-1967 implementation slot at block 26,739,200: 0x4387bd011de13db2e7f22878337e4152d870e89b
+- EIP-1967 admin slot at block 26,739,200: 0x1da522b35363c1eda4833bc121c8f3c67b2caa75
 - Sourcify/Blockscout/Routescan for 0xb8f275fbf7a959f4bce59999a2ef122a099e81a8: verified, name TransparentUpgradeableProxy
 - Sourcify/Blockscout/Routescan for 0x4387bd011de13db2e7f22878337e4152d870e89b: verified, name Portal
-- value at block 26,590,000: 0.00 ETH + 7 priced tokens = $1,487,921
+- value at block 26,739,200: 0.00 ETH + 7 priced tokens = $1,444,704
 - Only USDC's tracked balance and reserve floor are read; other tokens' releasable amounts are not read.
 - Rated MEDIUM like BridgeV2's card: the fix is an upgrade or a new signer, once a post-quantum one exists.
 
@@ -322,3 +322,4 @@ Portal.unsynthesize is onlyBridge and whenRunning (not paused, not in safe mode)
 - 2026-12-13: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-13: judgment and checks written (casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99).
 - 2026-12-13: #2332 (parithosh:01a257b2-46d3): read the MPC paths, the pause and safe-mode guards, the reserve floor and who owns each; checks g-* added. Confirmed.
+- 2026-12-29: read again at block 26,739,200 (#6541): the MPC key is 0x6fa7e8fa since block 26,734,346, still one key without code. USDC and value re-read. MEDIUM stands.
