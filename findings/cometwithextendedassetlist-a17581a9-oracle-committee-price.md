@@ -170,6 +170,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok at 26,600,000; the borrow path values collateral at a Chainlink answer accepted on f+1 ECDSA signatures, no guard bounds it, the feed is switchable by governance: MEDIUM"
   claims: "a5ba4ccb2b10e16eeca07f01783b9092406ee573783269968e36ebc202945a7c"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: forged committee price on a collateral feed; the timelock (owns proxy admin, governor) or the Chainlink proxy owner switches feeds, none PQ yet. Feed-path checks pass; no refusals."
+  claims: "8cc2c1b1b5fc0bd604526a6bce8091ba5b9fa2c8fac7bcd3f038ef7f8f6c51a3"
 related: []
 ---
 

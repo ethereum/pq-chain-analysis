@@ -225,6 +225,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. One key mints up to the cap and authorises upgrades, and one call hands both over. LOW stands (#1838)."
   claims: "8937bebc0d9cd91d194be0e43ddc7a4e6440721d366f44e2a1853893a1fa33bc"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW rests on one owner's setting, read and run: the owner (no code) mints, upgrades and hands over, others refused. Nothing on the card contradicts `mixed`; `no-pool` matches on a fork."
+  claims: "4baa1f40c514503cb9229b053e232cafe619faaaba2194aebad33caaa9e519b8"
 related: []
 ---
 

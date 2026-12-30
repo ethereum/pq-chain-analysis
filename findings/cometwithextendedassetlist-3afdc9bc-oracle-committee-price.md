@@ -136,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawBase gates borrows on isBorrowCollateralized (:993) pricing UNI via getPrice (:399,:345) from OCR2 aggregator needing f+1 ecrecover sigs (:665,:677); baseToken is USDT"
   claims: "ae643879ae644f12c9dd16d0d3c63e6f58b750af4a0594d4f23ebdd7ce7eb2ca"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: forged committee price on a collateral feed; the timelock (owns proxy admin, governor) or the Chainlink proxy owner switches feeds, none PQ yet. Feed-path checks pass; no refusals."
+  claims: "9d4c0d2284cda2b0e9ccdbd7a8a39bb233b3e597c6b48502a98647654826ccb0"
 related: []
 ---
 

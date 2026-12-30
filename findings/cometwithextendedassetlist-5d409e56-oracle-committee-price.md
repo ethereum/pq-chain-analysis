@@ -136,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawBase borrows only if isBorrowCollateralized (line 993) values WETH via getPrice/latestRoundData; feed 0xc0053f3f reads DualAggregator, f+1 ecrecover sigs (813, 842)"
   claims: "eeff506dd57b037b677d79c515fe188fd1de6efbf404bde3626e68ec7a4a34cd"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: forged committee price on a collateral feed; the timelock (owns proxy admin, governor) or the Chainlink proxy owner switches feeds, none PQ yet. Feed-path checks pass; no refusals."
+  claims: "6973265b112aafede2afc64a94f630f97a5df2a54c3950848288d2bc81f68c5d"
 related: []
 ---
 

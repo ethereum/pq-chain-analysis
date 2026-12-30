@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the contract gates a deposit or top-up on a stored 48-byte BLS key, which EIP-8530 replaces at its fork; every fact and check re-ran ok on the node; LOW per the protocol-change rubric, since an upgrade or an operator key replacement fixes it; no duplicate card for this address and pattern"
   claims: "db2b175bdce08020602d65e225ad11ec8b313054acde5f3a8784e7af698f3ea9"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran ok on the manager and registry at the new block; the LOW fix (operators add keys, the maintainer deletes pending ones, the admin can upgrade) is backed by source lines. LOW fits."
+  claims: "716eb45f20954a8c73635e212243a27c5217a5bb0efed8991b5d20063482fbc2"
 related: []
 ---
 
