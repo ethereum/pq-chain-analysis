@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1365935
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -218,86 +218,6 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
-- id: paid-by-owner-1
-  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000dc103fc408a66b926f06a25ae4dd61aa6571f73e", "0x0000000000000000000000002a733823cebd188e80959118cef7f475676556e5"]
-  from: 25065949
-  to: 25065949
-  min: 1
-  has: "000000000000000000000000000000000000000000000000000000d84aa24597"
-  says: "owner 0xdc103fc4 paid 928,965 USDC into the Safe"
-  for: [whose, notes]
-- id: paid-by-owner-2
-  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000dc103fc408a66b926f06a25ae4dd61aa6571f73e", "0x0000000000000000000000002a733823cebd188e80959118cef7f475676556e5"]
-  from: 26028460
-  to: 26028460
-  min: 1
-  has: "00000000000000000000000000000000000000000000000000000079a43300a0"
-  says: "owner 0xdc103fc4 paid 522,446 USDC into the Safe"
-  for: [whose, notes]
-- id: paid-by-owner-3
-  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000dc103fc408a66b926f06a25ae4dd61aa6571f73e", "0x0000000000000000000000002a733823cebd188e80959118cef7f475676556e5"]
-  from: 25802778
-  to: 25802778
-  min: 1
-  has: "0000000000000000000000000000000000000000000000000000006cec1a2405"
-  says: "owner 0xdc103fc4 paid 467,818 USDC into the Safe"
-  for: [whose, notes]
-- id: paid-by-owner-4
-  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000dc103fc408a66b926f06a25ae4dd61aa6571f73e", "0x0000000000000000000000002a733823cebd188e80959118cef7f475676556e5"]
-  from: 24370136
-  to: 24370136
-  min: 1
-  has: "0000000000000000000000000000000000000000000000000000006ceb863871"
-  says: "owner 0xdc103fc4 paid 467,808 USDC into the Safe"
-  for: [whose, notes]
-- id: paid-by-owner-5
-  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000dc103fc408a66b926f06a25ae4dd61aa6571f73e", "0x0000000000000000000000002a733823cebd188e80959118cef7f475676556e5"]
-  from: 26571769
-  to: 26571769
-  min: 1
-  has: "000000000000000000000000000000000000000000000000000000639d8f576c"
-  says: "owner 0xdc103fc4 paid 427,845 USDC into the Safe"
-  for: [whose, notes]
-- id: paid-by-owner-6
-  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000dc103fc408a66b926f06a25ae4dd61aa6571f73e", "0x0000000000000000000000002a733823cebd188e80959118cef7f475676556e5"]
-  from: 25793105
-  to: 25793105
-  min: 1
-  has: "000000000000000000000000000000000000000000000000000000610b64b51d"
-  says: "owner 0xdc103fc4 paid 416,803 USDC into the Safe"
-  for: [whose, notes]
-- id: paid-by-owner-7
-  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000dc103fc408a66b926f06a25ae4dd61aa6571f73e", "0x0000000000000000000000002a733823cebd188e80959118cef7f475676556e5"]
-  from: 24424379
-  to: 24424379
-  min: 1
-  has: "0000000000000000000000000000000000000000000000000000005fbd5ee84d"
-  says: "owner 0xdc103fc4 paid 411,199 USDC into the Safe"
-  for: [whose, notes]
-- id: paid-by-owner-8
-  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x000000000000000000000000dc103fc408a66b926f06a25ae4dd61aa6571f73e", "0x0000000000000000000000002a733823cebd188e80959118cef7f475676556e5"]
-  from: 25320999
-  to: 25320999
-  min: 1
-  has: "0000000000000000000000000000000000000000000000000000005b7e487fbc"
-  says: "owner 0xdc103fc4 paid 392,961 USDT into the Safe"
-  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -338,9 +258,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,038,716 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: owner 0xdc103fc4 paid in 3,642,884 USDC and 392,961 USDT (checks paid-by-owner). At the block's prices that is worth about $4.0M, more than the $3.4M the Safe holds. So the balance is read as the owners' own.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: `whose` left open again: other accounts paid in too, or the payments cited no longer cover the balance after what left (#6709).

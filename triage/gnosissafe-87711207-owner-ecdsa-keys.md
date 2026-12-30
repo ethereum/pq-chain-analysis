@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -212,12 +212,6 @@ checks:
   is: [193308258472163, 180622874343002, 3019971205552, 9650, 9500, 1032773230434778772]
   says: "Aave Prime counts $1.9M of this Safe's deposits and $1.8M of its debt"
   for: [what, justification, notes]
-- id: paid-by-owner
-  tx: "0x4e6a0903de55200db13bfc06aa4d0e26eb1f02b4474609c6c7d356ef76c1ff63"
-  to: "0x877112076b29f089536496a79a441ccad477d2f2"
-  ok: true
-  says: "owner 0x1ad3154a paid 700 ETH into the Safe with this transaction"
-  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -259,9 +253,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,933,083 at the block, by those protocols' own prices, before the debt against them.
 - Aave Prime counts $1.9M of deposits against $1.8M of debt, so $0.1M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0x1ad3154a paid in 700 ETH (check paid-by-owner). At the block's prices that is worth about $1.1M, more than the $127k the Safe holds, net of its debt. So the balance is read as the owners' own.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: `whose` left open again: other accounts paid in too, or the payments cited no longer cover the balance after what left (#6709).

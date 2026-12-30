@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 61831
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -284,38 +284,6 @@ checks:
   is: [155272758425560, 82038842095476, 40626637060716, 8200, 7900, 1551992430131829149]
   says: "Aave counts $1.6M of this Safe's deposits and $0.8M of its debt"
   for: [what, justification, notes]
-- id: payer-funded-owner
-  tx: "0x4ccae63055463155e1432c40eb3a9e29f8db0ad170fd09cfa0b14c37dbaea1b2"
-  to: "0x5350aa5a46bf36e6c99f8302d7f80e09de3f0854"
-  ok: true
-  says: "0x51d67966 sent 0.30 ETH to owner 0x5350aa5a with this transaction"
-  for: [whose, notes]
-- id: owner-ran-safe
-  tx: "0xcfc9bb51c0be83949ee153977dbf05d6f0946d8d4ec832b22de8ed8ca27d9ffb"
-  to: "0xab4c505e70b9abed3527911b42d72611a604abb5"
-  ok: true
-  says: "owner 0x5350aa5a ran a transaction of the Safe itself"
-  for: [whose, notes]
-- id: paid-by-owner-1
-  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x0000000000000000000000005350aa5a46bf36e6c99f8302d7f80e09de3f0854", "0x000000000000000000000000ab4c505e70b9abed3527911b42d72611a604abb5"]
-  from: 22216887
-  to: 22216887
-  min: 1
-  has: "000000000000000000000000000000000000000000000017c49368b61f3f1997"
-  says: "owner 0x5350aa5a paid 438 wstETH into the Safe"
-  for: [whose, notes]
-- id: paid-by-funder-2
-  logs: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x00000000000000000000000051d679666d6a24653f1fae57a8b1a04f69abab99", "0x000000000000000000000000ab4c505e70b9abed3527911b42d72611a604abb5"]
-  from: 16367675
-  to: 16367675
-  min: 1
-  has: "00000000000000000000000000000000000000000000004670273ab3b1a50fb9"
-  says: "0x51d67966 paid 1,299 stETH into the Safe"
-  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -358,9 +326,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,573,190 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $1.6M of deposits against $0.8M of debt, so $0.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0x5350aa5a paid in 438 wstETH and 0x51d67966 paid in 1,299 stETH (checks paid-by-owner and paid-by-funder). 0x51d67966 also sent owner 0x5350aa5a ETH, and that owner runs the Safe. At the block's prices that is worth about $2.8M, more than the $815k the Safe holds, net of its debt. So the balance is read as the owners' own.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from payments by an account that funded an owner, by the census's test on #6632.
+- 2026-12-30: `whose` left open again: other accounts paid in too, or the payments cited no longer cover the balance after what left (#6709).

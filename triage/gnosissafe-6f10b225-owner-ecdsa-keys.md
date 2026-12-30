@@ -242,6 +242,21 @@ checks:
   has: "000000000000000000000000000000000000000000000495a61b256247080000"
   says: "owner 0x1d35c7c9 paid 21,650 sUSDe into the Safe"
   for: [whose, notes]
+- id: payout-to-owner
+  logs: "0x4c9edd5852cd905f086c759e8383e09bff1e68b3"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000021a31ee1afc51d94c2efccaa2092ad1028285549", "0x0000000000000000000000001d35c7c948e4f270132c646376337abc37282497"]
+  from: 23560813
+  to: 23560813
+  min: 1
+  has: "00000000000000000000000000000000000000000000196ce639fc78d1900000"
+  says: "0x21a31ee1 sent 120,068 USDe to owner 0x1d35c7c9"
+  for: [whose, notes]
+- id: payer-is-service
+  nonce: "0x21a31ee1afc51d94c2efccaa2092ad1028285549"
+  min: 1000000
+  says: "0x21a31ee1 had sent more than a million transactions, as an exchange paying its customers does"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -283,9 +298,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,836,973 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $1.8M of deposits against $1.7M of debt, so $0.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0x1d35c7c9 paid in 148,130 USDe and 21,650 sUSDe (checks paid-by-owner). At the block's prices that is worth about $174k, about as much as the $173k the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: owner 0x1d35c7c9 paid in 148,130 USDe and 21,650 sUSDe (checks paid-by-owner). 120,068 USDe of it had just come to the owner from 0x21a31ee1 (check payout-to-owner), an account that pays very many others (check payer-is-service), so it is the owner's own withdrawal. At the block's prices that is worth about $174k, about as much as the $173k the Safe holds, net of its debt. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).

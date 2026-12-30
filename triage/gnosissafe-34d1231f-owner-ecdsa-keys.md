@@ -218,6 +218,18 @@ checks:
   ok: true
   says: "owner 0x90a328c5 paid 19,990 ETH into the Safe with this transaction"
   for: [whose, notes]
+- id: money-came-from
+  tx: "0x2703589584d85c1e1a30ddcbc62fd1c75fa61e659edff1e99ad467424f4a71c4"
+  to: "0x90a328c515f4d628321bc9e1f02d236d3ffff0fc"
+  ok: true
+  says: "0x6c831c12 sent 20,000 ETH to owner 0x90a328c5 with this transaction"
+  for: [whose, notes]
+- id: ran-after
+  tx: "0xef53e7dac84382e292f2b33997157f4d8f97a81a9ba51d138c2417d09ffdd400"
+  to: "0x34d1231f15da58762a84ead35242896e7fec4ac1"
+  ok: true
+  says: "owner 0x90a328c5 ran a transaction of the Safe after that"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -259,9 +271,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $19,898,747 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $19.9M of deposits against $15.7M of debt, so $4.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0x90a328c5 paid in 19,990 ETH (check paid-by-owner). At the block's prices that is worth about $30.6M, more than the $4.2M the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: owner 0x90a328c5 paid in 19,990 ETH (check paid-by-owner). The money had just come to owner 0x90a328c5 from 0x6c831c12, which also sent it ETH (check money-came-from) before that owner ran the Safe (check ran-after). At the block's prices that is worth about $30.6M, more than the $4.2M the Safe holds, net of its debt. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).

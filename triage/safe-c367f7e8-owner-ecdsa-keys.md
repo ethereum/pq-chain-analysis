@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 6764
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -356,6 +356,16 @@ checks:
   has: "000000000000000000000000000000000000000000000024c123dfcd52d80000"
   says: "0x55f3116a paid 678 ETH into the Safe (its SafeReceived event)"
   for: [whose, notes]
+- id: paid-by-other
+  logs: "0xc367f7e88a5684a7712c29282fb41765281df68f"
+  topic: "0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d"
+  topics: ["0x000000000000000000000000fc36ac776c5b6d22adba2b0d6249e0469f2dc0ab"]
+  from: 26561531
+  to: 26561531
+  min: 1
+  has: "000000000000000000000000000000000000000000000030ca024f987b900000"
+  says: "0xfc36ac77 paid 900 ETH into the Safe (its SafeReceived event)"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -397,9 +407,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $13,849,571 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $13.8M of deposits against $5.5M of debt, so $8.3M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: 0x55f3116a paid in 5,478 ETH (checks paid-by-funder). 0x55f3116a also sent owner 0xcab0abba ETH, and that owner runs the Safe. At the block's prices that is worth about $8.4M, about as much as the $8.3M the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: part is the owners' own, part isn't shown to be. 0x55f3116a paid in 5,478 ETH (checks paid-by-funder). 0x55f3116a also sent owner 0xcab0abba ETH, and that owner runs the Safe. But 0xfc36ac77 paid in 900 ETH (check paid-by-other), and it is no owner. Whose that money is was not established.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from payments by an account that funded an owner, by the census's test on #6632.
+- 2026-12-30: `whose` corrected from `operator` to `mixed`: accounts that are no owner paid in more than 1% (#6709).
