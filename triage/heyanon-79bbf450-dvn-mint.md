@@ -137,6 +137,7 @@ checks:
   ref: "https://github.com/skylenet/pq-chain-analysis/blob/9652ecba992326fdaebdd0057aba3b2fcfbfdb18/message-minters-below/MintersBelow3.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+
 sources:
 - who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
   date: 2026-12-30
@@ -177,8 +178,10 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 1,088,111 Anon; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- `whose` stays empty: the $13 is 4 USDT and 2,937,720 SHIB sent to the token's address, which its code does not track and has no function to move. They are no user's deposit and no operator's income, and who sent them was not read.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2026-12-30: whose read for #6707; left empty, with the reason in the notes (#6695).
