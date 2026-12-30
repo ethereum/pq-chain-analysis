@@ -24,7 +24,7 @@ contract:
   admin: "0xf2c6ebc0aad6e8024a2bd2623f97fea5d0ca8ef8"
 value:
   usd: 831
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -137,6 +137,48 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/83f6da8ffadd21bfc08c0ee763eca80242a4a199/message-minters/Minters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: sent-1
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000018e296053cbdf986196903e889b7dca7a73882f6", "0x0000000000000000000000006985884c4392d348587b19cb9eaaf157f13271cd"]
+  from: 24619165
+  to: 24619165
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000000000028633bc0"
+  says: "677.59 of its 831.62 USDT came from this account"
+  for: [whose, notes]
+- id: sent-2
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000050c12165544bbc48cdbeba293c538d183e135ff0", "0x0000000000000000000000006985884c4392d348587b19cb9eaaf157f13271cd"]
+  from: 20573561
+  to: 20573561
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000000000005f63d9a"
+  says: "100.02 more came from this one"
+  for: [whose, notes]
+- id: sent-3
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000050c12165544bbc48cdbeba293c538d183e135ff0", "0x0000000000000000000000006985884c4392d348587b19cb9eaaf157f13271cd"]
+  from: 20659636
+  to: 20659636
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000000000002faf080"
+  says: "and 50.00 more"
+  for: [whose, notes]
+- id: owner-not-sender
+  call: "0x6985884c4392d348587b19cb9eaaf157f13271cd"
+  fn: "owner()(address)"
+  is: "0xf2c6ebc0aad6e8024a2bd2623f97fea5d0ca8ef8"
+  says: "the token's owner is another account"
+  for: [whose, notes]
+- id: signers-list
+  call: "0xf2c6ebc0aad6e8024a2bd2623f97fea5d0ca8ef8"
+  fn: "getSigners()(address[])"
+  is: ["0x0cb72c1f6a36c225a7e2b21712e8853a4a1acc47", "0x771dcacb96024d1e55fd21fe8a8187aa7ec9e77e", "0xd144dad189f060bf6fda615cca60479329dd9e35", "0x73e9c017ad37e2113e709d8070cc9e1b28180e1e", "0xe67db04d7eff4e9ec282ed929632d4ff058112d7", "0x22b08baf0e988cafa80fcafb65f03d6b99aaf1ce"]
+  says: "the multisig's six signers"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -163,8 +205,6 @@ ZRO is a LayerZero token: it mints ZRO when a message from chain id 33002 says s
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 84. On the route run, chain id 33002, that takes four required verifiers, no optional one: 0x589dedbd, 0xa59ba433, 0xc9ec2e72, 0xf9d2c091. Together they need six keys. Each verifier is a contract that recovers its own signers with ECDSA.
 
-No other route is open.
-
 Who can change it: 0xf2c6ebc0, a multisig that needs four of six signers, sets the verifiers. 
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
@@ -180,8 +220,10 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 723,541,014 ZRO; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- The stablecoins here were sent by accounts that are not the owner, to a token contract that keeps no deposits. So the money is read as theirs (`users`).
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
+- 2026-12-30: whose money it holds shown from the transfers; the sentence on other routes dropped (#6579).

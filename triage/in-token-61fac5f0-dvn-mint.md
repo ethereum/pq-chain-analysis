@@ -24,7 +24,7 @@ contract:
   admin: "0x6fa56f0c01ed6898b9447ff0351e0b70c8756717"
 value:
   usd: 10
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -149,6 +149,22 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/83f6da8ffadd21bfc08c0ee763eca80242a4a199/message-minters/Minters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: sent-1
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000a9d1e08c7793af67e9d92fe308d5697fb81d3e43", "0x00000000000000000000000061fac5f038515572d6f42d4bcb6b581642753d50"]
+  from: 23090893
+  to: 23090893
+  count: 1
+  has: "000000000000000000000000000000000000000000000000000000000091eeb6"
+  says: "all 9.56 USDT came from this account"
+  for: [whose, notes]
+- id: owner-not-sender
+  call: "0x61fac5f038515572d6f42d4bcb6b581642753d50"
+  fn: "owner()(address)"
+  is: "0x9ebafd1bf4cd0cddcbf049b0927464f72be2ec8d"
+  says: "the token's owner is another account"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -175,8 +191,6 @@ IN is a LayerZero token: it mints IN when a message from BNB Chain says so. The 
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFTUpgradeable.sol line 94. On the route run, BNB Chain, that takes two required verifiers and two of four optional ones: 0x589dedbd, 0xd56e4eab, 0x15fadad8, 0x3a4636e9. Together they need six keys. Each verifier is a contract that recovers its own signers with ECDSA.
 
-No other route is open.
-
 Who can change it: 0x9ebafd1b, a Safe that needs four of seven owners, sets the verifiers. The Safe has sent 42 transactions.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
@@ -192,8 +206,10 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 869,252,083 IN; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- The stablecoins here were sent by accounts that are not the owner, to a token contract that keeps no deposits. So the money is read as theirs (`users`).
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
+- 2026-12-30: whose money it holds shown from the transfers; the sentence on other routes dropped (#6579).
