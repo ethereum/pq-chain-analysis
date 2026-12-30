@@ -2,7 +2,7 @@
 id: contract-fd34e186-ccip-commit-signers
 format: 2
 title: Forged CCIP signatures mint PayFi Strategy Token on Ethereum
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists.
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The mint is gated by the router, the 1.6 off-ramp (F=5, 6 of 16 signers, one sender) and a 7.7M limit; the owner timelock can reroute (run ok, stranger refused); MEDIUM fits; usd 0 matches the note."
+  claims: "5e110467be7b6eb92d28da12928336e96a2a873af88a9e6112ffba8a5451f303"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

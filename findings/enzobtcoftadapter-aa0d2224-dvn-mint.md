@@ -2,7 +2,7 @@
 id: enzobtcoftadapter-aa0d2224-dvn-mint
 format: 2
 title: enzoBTC can be minted on forged LayerZero verifier signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Two forged keys mint enzoBTC; the application can switch verifiers once a post-quantum one exists.
 category: quantum-exposure
@@ -239,7 +239,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: one required DVN (2 keys, no optionals, read) forges a 1e9 enzoBTC mint, one short mints 0; the 4-of-6 Safe delegate (6 owners) sets verifiers, others refused. No rate limiter in source."
+  claims: "57ff5012a9f97b8e10dd68e1bd3736fad6fead9c4dea6b8236cd376dd79bff85"
 related:
 - dvn-589dedbd-ecdsa-signer-quorum
 ---

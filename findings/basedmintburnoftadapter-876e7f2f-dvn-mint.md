@@ -2,7 +2,7 @@
 id: basedmintburnoftadapter-876e7f2f-dvn-mint
 format: 2
 title: BASED can be minted on forged LayerZero verifier signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Three forged keys mint BASED; the application can switch verifiers once a post-quantum one exists.
 category: quantum-exposure
@@ -272,7 +272,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: 3 required DVNs (no optionals, read), 3 keys forge a 1e9 BASED mint, one short mints 0; the 3-of-5 Safe delegate (plain owners) sets verifiers, others refused. No rate limiter in source."
+  claims: "6fff26e53543ef726ea051cdb959dfc8ae243ae44e9756aedc645b479916d590"
 related:
 - dvn-06559ee3-dvn-ecdsa-signers
 - dvn-58249a2e-dvn-ecdsa-signers
