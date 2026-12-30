@@ -1,0 +1,80 @@
+Compiling 1 files with Solc 0.8.30
+Solc 0.8.30 finished in 4.07s
+Compiler run successful with warnings:
+Warning (5667): Unused function parameter. Remove or comment out the variable name to silence this warning.
+  --> test/Owners.t.sol:41:49:
+   |
+41 |  ... pull(V v, address ad, MP memory m, T a, uint256 dec) internal { for (uint ...
+   |                                         ^^^
+
+
+Ran 1 test for test/Owners.t.sol:OwnersV2
+[PASS] test_owner() (gas: 101452605)
+Logs:
+  owner signatures needed: 3
+  test keys that are not owners: refused
+  one forged key short: refused
+  one of the orders has no wait: done at once
+  one of the orders has no wait: done at once
+  one of the orders has no wait: done at once
+  one of the orders has no wait: done at once
+  one of the orders has no wait: done at once
+  one of the orders has no wait: done at once
+  longest wait, seconds: 0
+  ----
+  vault, first digits of address: 700251858
+  holds, whole tokens: 10743
+  no adapter registry: the new owner added an adapter of its own
+  adapter: 0x98949521Ba2401b791f8DE32ecE6Ec22C6CAB83E
+    allocated, thousandths: 611859
+    taken back, thousandths: 611560
+  adapter: 0xc186A0778666Deb79A706b5D1aEf06d40FD08AA7
+    allocated, thousandths: 3111888
+    taken back, thousandths: 3140758
+  adapter: 0xb2d750bfA0B8c8C72945F5533442B467230CB4D7
+    allocated, thousandths: 222
+    taken back, thousandths: 222
+  adapter: 0x8AACC947c2f4E24D2Be4CBa4498f004079F35D87
+    allocated, thousandths: 1374621
+    taken back, thousandths: 1374621
+  adapter: 0xDE44c213F0730E9F38401DAf8Edf31129DE80681
+    allocated, thousandths: 1273403
+    taken back, thousandths: 0
+  adapter: 0x150bD9ec0BB6be5F210694F795949daa2F67A01E
+    allocated, thousandths: 0
+    taken back, thousandths: 0
+  adapter: 0x194711243cb846106080771Ad1C8b63D7627A8Ff
+    allocated, thousandths: 0
+    taken back, thousandths: 0
+  adapter: 0x8c8BA78A8be6047A71a183d6680fAf32FF9e0209
+    allocated, thousandths: 2945190
+    taken back, thousandths: 557975
+  adapter: 0x45d4B7b1343FB41a2b8c8CCBa7EB05E7C4eebf72
+    allocated, thousandths: 1212636
+    taken back, thousandths: 0
+  adapter: 0x26Fd41082B4DAe16CD1f90337a8AdDc84E17C79E
+    allocated, thousandths: 159486
+    taken back, thousandths: 0
+  ATTACKER TOOK, whole tokens: 5685
+  ----
+  vault, first digits of address: 2604986314
+  holds, whole tokens: 8287931
+  no adapter registry: the new owner added an adapter of its own
+  adapter: 0xdFDC17F784e16D7634AC270911D98755C68Ae220
+    allocated, thousandths: 3357619150
+    taken back, thousandths: 3357619150
+  adapter: 0xBE60E0BC077e5221A05D95bA8EF2BF233C799773
+    allocated, thousandths: 512
+    taken back, thousandths: 512
+  adapter: 0x320e38ca23FB11cC1f673b204E301210d3758653
+    allocated, thousandths: 1571984472
+    taken back, thousandths: 1616503563
+  adapter: 0x688Af26Bb164FDA2C9c87FCb9066e38eF28Fc3eF
+    allocated, thousandths: 3281986806
+    taken back, thousandths: 3312434926
+  ATTACKER TOOK, whole tokens: 8286558
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 850.39s (849.81s CPU time)
+
+Ran 1 test suite in 850.59s (850.39s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+XDONE
