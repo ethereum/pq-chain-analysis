@@ -1,0 +1,528 @@
+Ran 1 test for test/K.t.sol:KT
+[PASS] test_all() (gas: 2668048)
+Logs:
+  vault 0x05e393ec11d0197a88d84457908edd4ff235f323
+  vault ETH: 16813016585931580180
+  total assets: 271775595027072047102
+  fee, hundredths of a percent: 0
+  assets after the false loss: 1000000000000000000
+  attacker shares %: 96
+  still queued for the attacker: 245297698099930159447
+  worth of all earlier shares afterwards: 10609618427069840552
+  put in: 27177559502707204710
+  taken out: 43045838002779251811
+  vault ETH left: 944738085859533079
+  vault 0x06ec2d731b2fa8895e5a9482c22ee33573f44a13
+  vault ETH: 361673594565738
+  total assets: 361673594565726
+  fee, hundredths of a percent: 271
+  assets after the false loss: 3616735945657
+  attacker shares %: 99
+  still queued for the attacker: 0
+  worth of all earlier shares afterwards: 3617995843789
+  put in: 1000000000000000000
+  taken out: 1000348352257853332
+  vault ETH left: 13321336712406
+  vault 0x089a97a8bc0c0f016f89f9cf42181ff06afb2daf
+  vault ETH: 26410742588861793
+  total assets: 382132418987470063941
+  fee, hundredths of a percent: 600
+  assets after the false loss: 1000000000000000000
+  attacker shares %: 97
+  still queued for the attacker: 349101749541625692855
+  worth of all earlier shares afterwards: 10136313564007305465
+  put in: 38213241898747006394
+  taken out: 38239652641335868177
+  vault ETH left: 10
+  vault 0x136e6af5aada168c1b25b61ecf045fb375684d7b
+  vault ETH: 108168862678295531
+  total assets: 108168862678295531
+  fee, hundredths of a percent: 500
+  assets after the false loss: 1081688626782955
+  attacker shares %: 99
+  still queued for the attacker: 0
+  worth of all earlier shares afterwards: 1191612952223874
+  put in: 1000000000000000000
+  taken out: 1101622891023496028
+  vault ETH left: 6545971654799503
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 68.99ms (58.47ms CPU time)
+Ran 1 test for test/K.t.sol:KT
+[PASS] test_all() (gas: 2787354)
+Logs:
+  vault 0x1a698645adf018ff5ea860c0034ab57b8d62b663
+  vault ETH: 1000000000
+  total assets: 1000000000
+  fee, hundredths of a percent: 1500
+  assets after the false loss: 10000000
+  attacker shares %: 99
+  still queued for the attacker: 1
+  worth of all earlier shares afterwards: 10000000
+  put in: 1000000000000000000
+  taken out: 1000000000841499999
+  vault ETH left: 158500001
+  vault 0x1b3ce55dde0e0d4b9a200855406e7b14334c10b0
+  vault ETH: 83749645316688635216
+  total assets: 478429378314590951309
+  fee, hundredths of a percent: 1000
+  assets after the false loss: 999790773136469567
+  attacker shares %: 97
+  still queued for the attacker: 416789810271289336262
+  worth of all earlier shares afterwards: 9797347174471802094
+  put in: 47842937831459095130
+  taken out: 51944061510186516004
+  vault ETH left: 79648521637961214342
+  vault 0x217e3a53e66c5fd75838645728360e1bbee6af15
+  vault ETH: 1000000000
+  total assets: 1000000000
+  fee, hundredths of a percent: 500
+  assets after the false loss: 10000000
+  attacker shares %: 99
+  still queued for the attacker: 1
+  worth of all earlier shares afterwards: 10000000
+  put in: 1000000000000000000
+  taken out: 1000000000940499999
+  vault ETH left: 59500001
+  vault 0x2ca762ed936e48c23b8a32403dd754020b07e86f
+  vault ETH: 2032282255063722797
+  total assets: 42818294108481456746
+  fee, hundredths of a percent: 500
+  assets after the false loss: 428182941084814567
+  attacker shares %: 90
+  still queued for the attacker: 36471426030315901824
+  worth of all earlier shares afterwards: 4089147087359979115
+  put in: 4281829410848145674
+  taken out: 4420044843283889371
+  vault ETH left: 1894066822627979100
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 60.40ms (50.35ms CPU time)
+Ran 1 test for test/K.t.sol:KT
+[PASS] test_all() (gas: 2767506)
+Logs:
+  vault 0x2fdc8b619d2c471b6c52d9f0eb611bac174f82b8
+  vault ETH: 1000000000
+  total assets: 1000000000
+  fee, hundredths of a percent: 0
+  assets after the false loss: 10000000
+  attacker shares %: 99
+  still queued for the attacker: 1
+  worth of all earlier shares afterwards: 10000000
+  put in: 1000000000000000000
+  taken out: 1000000000989999999
+  vault ETH left: 10000001
+  vault 0x3f2f7424074bac9337ddca38e83e1518436e0ed0
+  vault ETH: 63634361975970437104
+  total assets: 131560615984420017993
+  fee, hundredths of a percent: 500
+  assets after the false loss: 1003934271620038907
+  attacker shares %: 92
+  still queued for the attacker: 115234746614115472773
+  worth of all earlier shares afterwards: 9797761911663526327
+  put in: 13156061598442001799
+  taken out: 13160072529482058698
+  vault ETH left: 63634285316550419112
+  vault 0x44cc6c8229f1873660012ba36a040b89d83f2cf8
+  vault ETH: 1000000000
+  total assets: 1000000000
+  fee, hundredths of a percent: 500
+  assets after the false loss: 10000000
+  attacker shares %: 99
+  still queued for the attacker: 1
+  worth of all earlier shares afterwards: 10000000
+  put in: 1000000000000000000
+  taken out: 1000000000940499999
+  vault ETH left: 59500001
+  vault 0x4aafdb911085dd7703e57951279744dd713f744d
+  vault ETH: 112410256415612337172
+  total assets: 8171287283821000000000
+  fee, hundredths of a percent: 800
+  assets after the false loss: 1000000000000000000
+  attacker shares %: 99
+  still queued for the attacker: 7442543796467857331368
+  worth of all earlier shares afterwards: 75422418822923960396
+  put in: 100000000000000000000
+  taken out: 99698085824538708235
+  vault ETH left: 112712170591073628937
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 62.48ms (52.07ms CPU time)
+Ran 1 test for test/K.t.sol:KT
+[PASS] test_all() (gas: 2708658)
+Logs:
+  vault 0x4c09bc47db288f998b33cd63bcc1b6ddcce13f33
+  vault ETH: 112005161376774361405
+  total assets: 5184218361015815603628
+  fee, hundredths of a percent: 800
+  assets after the false loss: 999986497042371964
+  attacker shares %: 99
+  still queued for the attacker: 4662682157227673614638
+  worth of all earlier shares afterwards: 48213480491645315902
+  put in: 100000000000000000000
+  taken out: 158665891936857975587
+  vault ETH left: 53339269439916385818
+  vault 0x5610297eb32542b8f13378fe7d783dcb1ac3b1a1
+  vault ETH: 3059602878346206556
+  total assets: 441255349415701518928
+  fee, hundredths of a percent: 300
+  assets after the false loss: 999975631821479232
+  attacker shares %: 97
+  still queued for the attacker: 415697635056644455708
+  worth of all earlier shares afterwards: 10463553619824086798
+  put in: 44125534941570151892
+  taken out: 46012265807896131480
+  vault ETH left: 1172872012020226968
+  vault 0x579684ecef8ea89224f1898d69fdcc820ee12431
+  vault ETH: 55828411000000027
+  total assets: 157761919198818079189
+  fee, hundredths of a percent: 450
+  assets after the false loss: 999652633934079667
+  attacker shares %: 94
+  still queued for the attacker: 140732224393807891205
+  worth of all earlier shares afterwards: 9923999763744728173
+  put in: 15776191919881807918
+  taken out: 15830700491890660152
+  vault ETH left: 1319838991147793
+  vault 0x5799be451ee9fddd171c23bf5be86eccfe1f062f
+  vault ETH: 1816727016228011683
+  total assets: 252393463568410863707
+  fee, hundredths of a percent: 500
+  assets after the false loss: 1000000000000000000
+  attacker shares %: 96
+  still queued for the attacker: 227926784717449875581
+  worth of all earlier shares afterwards: 10101743128129581233
+  put in: 25239346356841086370
+  taken out: 27034608901251950076
+  vault ETH left: 21464471817147977
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 64.89ms (54.02ms CPU time)
+Ran 1 test for test/K.t.sol:KT
+[PASS] test_all() (gas: 2758932)
+Logs:
+  vault 0x663580b3edad914d0b59cea88616f06278d42bb2
+  vault ETH: 125047719658618412
+  total assets: 2306593348262163099277
+  fee, hundredths of a percent: 495
+  assets after the false loss: 1000000000000000000
+  attacker shares %: 99
+  still queued for the attacker: 2169768789626753758013
+  worth of all earlier shares afterwards: 22697687896269168572
+  put in: 100000000000000000000
+  taken out: 100000000000163099276
+  vault ETH left: 125047719495519136
+  vault 0x66c9477eedb72b016745dbd630b152a9d18df2a3
+  vault ETH: 1000000000
+  total assets: 1000000000
+  fee, hundredths of a percent: 1430
+  assets after the false loss: 10000000
+  attacker shares %: 99
+  still queued for the attacker: 0
+  worth of all earlier shares afterwards: 10000000
+  put in: 1000000000000000000
+  taken out: 1000000000848430000
+  vault ETH left: 151570000
+  vault 0x725796f78032f54bd8cde07e84e06264543d0d6c
+  vault ETH: 1000000000
+  total assets: 1000000000
+  fee, hundredths of a percent: 1300
+  assets after the false loss: 10000000
+  attacker shares %: 99
+  still queued for the attacker: 0
+  worth of all earlier shares afterwards: 10000000
+  put in: 1000000000000000000
+  taken out: 1000000000861300000
+  vault ETH left: 138700000
+  vault 0x8216e50b1dd76faeb1ff4cafaba6790ea71910df
+  vault ETH: 117106166057307144
+  total assets: 906251086048071373981
+  fee, hundredths of a percent: 1000
+  assets after the false loss: 993811845928626019
+  attacker shares %: 98
+  still queued for the attacker: 805910198576402751722
+  worth of all earlier shares afterwards: 9892551597803960180
+  put in: 90625108604807137398
+  taken out: 90603364353239515854
+  vault ETH left: 138850417624928688
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 61.83ms (51.08ms CPU time)
+Ran 1 test for test/K.t.sol:KT
+[PASS] test_all() (gas: 2710847)
+Logs:
+  vault 0x8a93a876912c9f03f88bc9114847cf5b63c89f56
+  vault ETH: 23487699024776670053
+  total assets: 1651732089260557827268
+  fee, hundredths of a percent: 500
+  assets after the false loss: 1000000000000000000
+  attacker shares %: 99
+  still queued for the attacker: 1529854367590217292874
+  worth of all earlier shares afterwards: 16526687968292375603
+  put in: 100000000000000000000
+  taken out: 122814429239020267426
+  vault ETH left: 673269785756402627
+  vault 0x907660805fb78ae4e8419f76537671cc4df2d4ab
+  vault ETH: 97030048623444425298
+  total assets: 91291152161517604041
+  fee, hundredths of a percent: 500
+  assets after the false loss: 322644924748187943
+  attacker shares %: 96
+  still queued for the attacker: 0
+  worth of all earlier shares afterwards: 9205755304766759762
+  put in: 9129115216151760404
+  taken out: 92057553047667597670
+  vault ETH left: 14101610791928588032
+  vault 0x96fb413349cb4ec17410df929898ae9c0e56ae40
+  vault ETH: 3589837386617668768
+  total assets: 2574939064579605796
+  fee, hundredths of a percent: 400
+  assets after the false loss: 25749390645796057
+  attacker shares %: 97
+  still queued for the attacker: 0
+  worth of all earlier shares afterwards: 87182015504490000
+  put in: 1000000000000000000
+  taken out: 3385789462117763405
+  vault ETH left: 1204047924499905363
+  vault 0x992cae9a02f9914d26b6a58fad1877e0604a9641
+  vault ETH: 1000000000
+  total assets: 1000000000
+  fee, hundredths of a percent: 777
+  assets after the false loss: 10000000
+  attacker shares %: 99
+  still queued for the attacker: 0
+  worth of all earlier shares afterwards: 10000000
+  put in: 1000000000000000000
+  taken out: 1000000000913077000
+  vault ETH left: 86923000
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 63.73ms (53.71ms CPU time)
+Ran 1 test for test/K.t.sol:KT
+[PASS] test_all() (gas: 2800553)
+Logs:
+  vault 0x99510bfc5d420cd3c41458f4692b1c3321908734
+  vault ETH: 1549337141743435509
+  total assets: 301959301596336261345
+  fee, hundredths of a percent: 500
+  assets after the false loss: 837722477392147025
+  attacker shares %: 97
+  still queued for the attacker: 276833416021588240613
+  worth of all earlier shares afterwards: 10212945052281826298
+  put in: 30195930159633626134
+  taken out: 31555959501289578775
+  vault ETH left: 189307800087482868
+  vault 0x9f5f127982b8a2566cf53c375c0523f58789fd46
+  vault ETH: 1000000000
+  total assets: 1000000000
+  fee, hundredths of a percent: 6000
+  assets after the false loss: 10000000
+  attacker shares %: 99
+  still queued for the attacker: 0
+  worth of all earlier shares afterwards: 10000000
+  put in: 1000000000000000000
+  taken out: 1000000000396000000
+  vault ETH left: 604000000
+  vault 0xa283ad0de1ae8c0dfd0b87aa4770b6051e08663c
+  vault ETH: 1000000000
+  total assets: 1000000000
+  fee, hundredths of a percent: 500
+  assets after the false loss: 10000000
+  attacker shares %: 99
+  still queued for the attacker: 1
+  worth of all earlier shares afterwards: 10000000
+  put in: 1000000000000000000
+  taken out: 1000000000940499999
+  vault ETH left: 59500001
+  vault 0xa8cb2e35f594b308726b242136f0a8995bf19e97
+  vault ETH: 585563908160332173
+  total assets: 5344781592587000000000
+  fee, hundredths of a percent: 500
+  assets after the false loss: 1005040356762246397
+  attacker shares %: 99
+  still queued for the attacker: 5026073356351461230631
+  worth of all earlier shares afterwards: 51523154713707125415
+  put in: 100000000000000000000
+  taken out: 100005040356762246365
+  vault ETH left: 585641903602636081
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 63.27ms (52.22ms CPU time)
+Ran 1 test for test/K.t.sol:KT
+[PASS] test_all() (gas: 2692657)
+Logs:
+  vault 0xb0fd1783826ce1a254ba8d5c409b267238faa9cd
+  vault ETH: 8215072127817246470
+  total assets: 93125958459108897521
+  fee, hundredths of a percent: 390
+  assets after the false loss: 820888709781424891
+  attacker shares %: 91
+  still queued for the attacker: 82353234207665230941
+  worth of all earlier shares afterwards: 9073450539724691476
+  put in: 9312595845910889752
+  taken out: 8381271189581683840
+  vault ETH left: 9146396784146452382
+  vault 0xb36fc5e542cb4fc562a624912f55da2758998113
+  vault ETH: 1177918921858033956
+  total assets: 1655274078470546263047
+  fee, hundredths of a percent: 500
+  assets after the false loss: 816418349811372384
+  attacker shares %: 99
+  still queued for the attacker: 1558684970362518120551
+  worth of all earlier shares afterwards: 16588337696088757559
+  put in: 100000000000000000000
+  taken out: 100148799246357635419
+  vault ETH left: 1029119675500398537
+  vault 0xb72668d6ff7a0e318f83097a754c6aed0f8af034
+  vault ETH: 32000001000000000
+  total assets: 32000001000000000
+  fee, hundredths of a percent: 0
+  assets after the false loss: 368399353976276509
+  attacker shares %: 73
+  still queued for the attacker: 0
+  worth of all earlier shares afterwards: 376928217911187515
+  put in: 1000000000000000000
+  taken out: 1023151137055088982
+  vault ETH left: 376928217911187527
+  vault 0xc502a1008cae7ad560294ac987355dfdb287e597
+  vault ETH: 43155001231301351
+  total assets: 43155001231301345
+  fee, hundredths of a percent: 500
+  assets after the false loss: 431550012313013
+  attacker shares %: 99
+  still queued for the attacker: 0
+  worth of all earlier shares afterwards: 449057897389620
+  put in: 1000000000000000000
+  taken out: 1040569770772962307
+  vault ETH left: 2585230458339044
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 61.65ms (50.26ms CPU time)
+Ran 1 test for test/K.t.sol:KT
+[PASS] test_all() (gas: 2721959)
+Logs:
+  vault 0xcf8357e5d8d90aa3c86eeba3c494947dab28bfaf
+  vault ETH: 3587950586198944061
+  total assets: 35360463006798696900
+  fee, hundredths of a percent: 500
+  assets after the false loss: 353604630067986969
+  attacker shares %: 90
+  still queued for the attacker: 26722371489014188950
+  worth of all earlier shares afterwards: 3376924217149275554
+  put in: 3536046300679869690
+  taken out: 7046870682478566589
+  vault ETH left: 77126204400247162
+  vault 0xd21b6bc0a1434aef8cf468a20bf2daefcaf6eab9
+  vault ETH: 230897535463182230
+  total assets: 230897535463182218
+  fee, hundredths of a percent: 1000
+  assets after the false loss: 2308975354631822
+  attacker shares %: 99
+  still queued for the attacker: 0
+  worth of all earlier shares afterwards: 2782905877212651
+  put in: 1000000000000000000
+  taken out: 1205255773575114526
+  vault ETH left: 25641761888067704
+  vault 0xd93ce3b1610edb3b168c1195efa6600dc194821f
+  vault ETH: 0
+  total assets: 32005009910325167930
+  fee, hundredths of a percent: 500
+  assets after the false loss: 320050099103251679
+  attacker shares %: 90
+  still queued for the attacker: 27364283473328018583
+  worth of all earlier shares afterwards: 3056478446436053534
+  put in: 3200500991032516793
+  taken out: 3200500991032516793
+  vault ETH left: 0
+  vault 0xda0f64ceaa77c28a2747556bff1a0bb4f9bc9067
+  vault ETH: 1000000000
+  total assets: 1000000000
+  fee, hundredths of a percent: 500
+  assets after the false loss: 10000000
+  attacker shares %: 99
+  still queued for the attacker: 1
+  worth of all earlier shares afterwards: 10000000
+  put in: 1000000000000000000
+  taken out: 1000000000940499999
+  vault ETH left: 59500001
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 63.94ms (53.64ms CPU time)
+Ran 1 test for test/K.t.sol:KT
+[PASS] test_all() (gas: 2716543)
+Logs:
+  vault 0xdbae74906dcdbfe4fe7c296adec58863c16efbdf
+  vault ETH: 1495803435404502546
+  total assets: 2100963839489272751947
+  fee, hundredths of a percent: 10000
+  assets after the false loss: 1000000000000000000
+  attacker shares %: 99
+  still queued for the attacker: 0
+  worth of all earlier shares afterwards: 999999999999999999
+  put in: 100000000000000000000
+  taken out: 100000000000000000000
+  vault ETH left: 1495803435404502546
+  vault 0xdbdee04c72a02a740b9f26ada9203582c8a99daf
+  vault ETH: 71659304408305843430
+  total assets: 70998937302828523726
+  fee, hundredths of a percent: 500
+  assets after the false loss: 709989373028285237
+  attacker shares %: 90
+  still queued for the attacker: 0
+  worth of all earlier shares afterwards: 6780398512420124014
+  put in: 7099893730282852372
+  taken out: 67803985124201240159
+  vault ETH left: 10955213014387455643
+  vault 0xdee6d927edc33dee314db9f17ed7d26600060d92
+  vault ETH: 1000000000
+  total assets: 1000000000
+  fee, hundredths of a percent: 500
+  assets after the false loss: 10000000
+  attacker shares %: 99
+  still queued for the attacker: 1
+  worth of all earlier shares afterwards: 10000000
+  put in: 1000000000000000000
+  taken out: 1000000000940499999
+  vault ETH left: 59500001
+  vault 0xe964159468a24152ccff54ae2d6c0aaa90326548
+  vault ETH: 1000000000
+  total assets: 1000000000
+  fee, hundredths of a percent: 0
+  assets after the false loss: 10000000
+  attacker shares %: 99
+  still queued for the attacker: 1
+  worth of all earlier shares afterwards: 10000000
+  put in: 1000000000000000000
+  taken out: 1000000000989999999
+  vault ETH left: 10000001
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 65.18ms (53.60ms CPU time)
+Ran 1 test for test/K.t.sol:KT
+[PASS] test_all() (gas: 2156251)
+Logs:
+  vault 0xfcdff29b45035467f5d8b57febb559c0c7dc1c27
+  vault ETH: 1000000000
+  total assets: 1000000000
+  fee, hundredths of a percent: 777
+  assets after the false loss: 10000000
+  attacker shares %: 99
+  still queued for the attacker: 0
+  worth of all earlier shares afterwards: 10000000
+  put in: 1000000000000000000
+  taken out: 1000000000913077000
+  vault ETH left: 86923000
+  vault 0xfceefd777c10352d637187f83a2b27ebd817b3b8
+  vault ETH: 1000000000
+  total assets: 1000000000
+  fee, hundredths of a percent: 500
+  assets after the false loss: 10000000
+  attacker shares %: 99
+  still queued for the attacker: 1
+  worth of all earlier shares afterwards: 10000000
+  put in: 1000000000000000000
+  taken out: 1000000000940499999
+  vault ETH left: 59500001
+  vault 0xffd7baab840fe4a5fabfba825b611c97c02bf38e
+  vault ETH: 1000000000
+  total assets: 1000000000
+  fee, hundredths of a percent: 500
+  assets after the false loss: 10000000
+  attacker shares %: 99
+  still queued for the attacker: 1
+  worth of all earlier shares afterwards: 10000000
+  put in: 1000000000000000000
+  taken out: 1000000000940499999
+  vault ETH left: 59500001
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 46.30ms (35.03ms CPU time)

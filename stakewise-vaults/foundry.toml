@@ -1,0 +1,9 @@
+[profile.default]
+src='test'
+test='test'
+out='/tmp/hs/stakewise43-out'
+cache_path='/tmp/hs/stakewise43-cache'
+libs=[]
+solc='/tmp/solcbin/0.8.17'
+optimizer=true
+via_ir=true
