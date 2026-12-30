@@ -289,4 +289,4 @@ A proxy (EIP-1967) of 0x283890327b4c6080404b1174cbf8436bd446888c, unverified, re
 - 2026-12-29: its token list and its ETH were read (batch 30, #6034).
 - 2026-12-29: the notes no longer say that no token is listed: USDC is (batch 32, #6034).
 - 2026-12-29: a line that no token ever moved is dropped (batch 33, #6034).
-- 2026-12-30: at block 26,739,200 the governance Safe has four owners, not three; one is still enough. The finding is unchanged (#6541).
+- 2026-12-30: that Safe has four owners now (#6541).
