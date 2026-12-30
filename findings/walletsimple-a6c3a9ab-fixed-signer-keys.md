@@ -1,5 +1,5 @@
 ---
-id: walletsimple-63b69ff1-fixed-signer-keys
+id: walletsimple-a6c3a9ab-fixed-signer-keys
 format: 2
 title: Two forged keys empty this wallet, whose three signers can never change
 status: candidate
@@ -11,19 +11,19 @@ study: null
 as_of: 2026-12-30
 block: 26740000
 contract:
-  address: '0x63b69ff1dd735dcc4556257e63604a7087aef640'
+  address: '0xa6c3a9abca3b67b51efb860fdc60a15467a15c46'
   name: WalletSimple
   project: null
   label: null
   code: verified
-  code_url: https://etherscan.io/address/0x63b69ff1dd735dcc4556257e63604a7087aef640#code
-  proxy_of: '0xe8e847cf573fc8ed75621660a36affd18c543d7e'
+  code_url: https://etherscan.io/address/0xa6c3a9abca3b67b51efb860fdc60a15467a15c46#code
+  proxy_of: '0xe5dcdc13b628c2df813db1080367e929c1507ca0'
   copies: 1
   family: null
   upgradeable: 'no'
   admin: null
 value:
-  usd: 39850296
+  usd: 222657460
   whose: null
   basis: held
 activity:
@@ -37,13 +37,19 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c714-eb4c-7072-b640-a9ee3488356c, DeepSeek"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three plain signers set once (second init reverts), ecrecover + distinct signer, two test keys approve/drain and one is refused; 144,228.24 ETH matches; whose open allowed."
+  claims: "98e78220c93e3e8109009e001c0df59fefe670f8ae23771dcb0bd366e93ff46c"
 related: []
 checks:
 - id: recover
-  source: '0xe8e847cf573fc8ed75621660a36affd18c543d7e'
-  file: FlattenedWalletSimple.sol
-  line: 599
+  source: '0xe5dcdc13b628c2df813db1080367e929c1507ca0'
+  file: contracts/WalletSimple.sol
+  line: 546
   has: return ecrecover(operationHash, v, r, s);
   says: the second signer's approval is recovered with ecrecover
   for:
@@ -52,9 +58,9 @@ checks:
   - justification
   - notes
 - id: two
-  source: '0xe8e847cf573fc8ed75621660a36affd18c543d7e'
-  file: FlattenedWalletSimple.sol
-  line: 547
+  source: '0xe5dcdc13b628c2df813db1080367e929c1507ca0'
+  file: contracts/WalletSimple.sol
+  line: 451
   has: require(otherSigner != msg.sender, 'Signers cannot be equal');
   says: it must come from another signer than the sender
   for:
@@ -62,9 +68,9 @@ checks:
   - evidence-1
   - notes
 - id: fixed
-  source: '0xe8e847cf573fc8ed75621660a36affd18c543d7e'
-  file: FlattenedWalletSimple.sol
-  line: 251
+  source: '0xe5dcdc13b628c2df813db1080367e929c1507ca0'
+  file: contracts/WalletSimple.sol
+  line: 77
   has: function init(address[] calldata allowedSigners) external onlyUninitialized {
   says: the three signers are set once, when the wallet is set up
   for:
@@ -74,7 +80,7 @@ checks:
   - evidence-3
   - notes
 - id: no-second-init
-  call: '0x63b69ff1dd735dcc4556257e63604a7087aef640'
+  call: '0xa6c3a9abca3b67b51efb860fdc60a15467a15c46'
   data: '0xc6044c4600000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c00000000000000000000000002853dc9ca40d012969e25360cce0d9d326b24a86'
   from: '0xbebebebebebebebebebebebebebebebebebebebe'
   reverts_with: '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001c436f6e747261637420616c726561647920696e697469616c697a656400000000'
@@ -84,62 +90,62 @@ checks:
   - evidence-3
   - notes
 - id: signer-1
-  call: '0x63b69ff1dd735dcc4556257e63604a7087aef640'
+  call: '0xa6c3a9abca3b67b51efb860fdc60a15467a15c46'
   fn: isSigner(address)(bool)
   args:
-  - '0x2d06d9ad23cfeb1bd550f15741aa4f779dc5ee36'
+  - '0x1235818f323aab872e8dcc314bac7cc1f59f284e'
   is: true
   says: one of the three signers
   for:
   - what
   - notes
 - id: signer-1-plain
-  code: '0x2d06d9ad23cfeb1bd550f15741aa4f779dc5ee36'
+  code: '0x1235818f323aab872e8dcc314bac7cc1f59f284e'
   is: empty
   says: that signer is a plain account with an ECDSA key
   for:
   - what
   - notes
 - id: signer-2
-  call: '0x63b69ff1dd735dcc4556257e63604a7087aef640'
+  call: '0xa6c3a9abca3b67b51efb860fdc60a15467a15c46'
   fn: isSigner(address)(bool)
   args:
-  - '0x7655c288ebea4c39531d03d54fd515969f181df4'
+  - '0xc59bfd9ca4fc570937a767cec44d9de8914bc6d2'
   is: true
   says: one of the three signers
   for:
   - what
   - notes
 - id: signer-2-plain
-  code: '0x7655c288ebea4c39531d03d54fd515969f181df4'
+  code: '0xc59bfd9ca4fc570937a767cec44d9de8914bc6d2'
   is: empty
   says: that signer is a plain account with an ECDSA key
   for:
   - what
   - notes
 - id: signer-3
-  call: '0x63b69ff1dd735dcc4556257e63604a7087aef640'
+  call: '0xa6c3a9abca3b67b51efb860fdc60a15467a15c46'
   fn: isSigner(address)(bool)
   args:
-  - '0xc7ca3e23134ed10839da803dae92aaecbd6cf302'
+  - '0xaa5dfb4fd63899e7d69e49ac135411fba53678ff'
   is: true
   says: one of the three signers
   for:
   - what
   - notes
 - id: signer-3-plain
-  code: '0xc7ca3e23134ed10839da803dae92aaecbd6cf302'
+  code: '0xaa5dfb4fd63899e7d69e49ac135411fba53678ff'
   is: empty
   says: that signer is a plain account with an ECDSA key
   for:
   - what
   - notes
 - id: two-keys
-  call: '0x63b69ff1dd735dcc4556257e63604a7087aef640'
+  call: '0xa6c3a9abca3b67b51efb860fdc60a15467a15c46'
   data: '0x39125215000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000044095ea7b3000000000000000000000000bebebebebebebebebebebebebebebebebebebebeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000417da52e7ec8f3005dec362cc708cea407614f621224321e33541cd13ffb25dacc57163176002fd1be040c57ee86d2711a0311700e8726234bd9570e424a64b3571c00000000000000000000000000000000000000000000000000000000000000'
   from: '0x2853dc9ca40d012969e25360cce0d9d326b24a86'
   override:
-    '0x63b69ff1dd735dcc4556257e63604a7087aef640':
+    '0xa6c3a9abca3b67b51efb860fdc60a15467a15c46':
       stateDiff:
         '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000000000000000000000000000000000000000000000'
         '0x0000000000000000000000000000000000000000000000000000000000000003': '0x0000000000000000000000000000000000000000000000000000000000000000'
@@ -161,11 +167,11 @@ checks:
   - justification
   - notes
 - id: one-key
-  call: '0x63b69ff1dd735dcc4556257e63604a7087aef640'
+  call: '0xa6c3a9abca3b67b51efb860fdc60a15467a15c46'
   data: '0x39125215000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000044095ea7b3000000000000000000000000bebebebebebebebebebebebebebebebebebebebeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000417da52e7ec8f3005dec362cc708cea407614f621224321e33541cd13ffb25dacc57163176002fd1be040c57ee86d2711a0311700e8726234bd9570e424a64b3571c00000000000000000000000000000000000000000000000000000000000000'
   from: '0x2853dc9ca40d012969e25360cce0d9d326b24a86'
   override:
-    '0x63b69ff1dd735dcc4556257e63604a7087aef640':
+    '0xa6c3a9abca3b67b51efb860fdc60a15467a15c46':
       stateDiff:
         '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000000000000000000000000000000000000000000000'
         '0x0000000000000000000000000000000000000000000000000000000000000003': '0x0000000000000000000000000000000000000000000000000000000000000000'
@@ -184,11 +190,11 @@ checks:
   - evidence-2
   - notes
 - id: all-ether
-  call: '0x63b69ff1dd735dcc4556257e63604a7087aef640'
-  data: '0x39125215000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000057b40df7a760269d00000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000417197ccf84b8769caf167725309d8e87a98405e14db5da4bca7c6d1f4a21344b041ae94e952142bb82cd6210b8591978d324ded525ec6dd9fcbed311c784851a91b00000000000000000000000000000000000000000000000000000000000000'
+  call: '0xa6c3a9abca3b67b51efb860fdc60a15467a15c46'
+  data: '0x39125215000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000001e8aa0ed082b9558143600000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041bc368fb35e552c016c35273c11794371fad2d35d9b55b545e73de199409e7dbf3528e131effe219c13f948aaca5fcc1b1b56da35295c6c9b28e4de24ab14439c1b00000000000000000000000000000000000000000000000000000000000000'
   from: '0x2853dc9ca40d012969e25360cce0d9d326b24a86'
   override:
-    '0x63b69ff1dd735dcc4556257e63604a7087aef640':
+    '0xa6c3a9abca3b67b51efb860fdc60a15467a15c46':
       stateDiff:
         '0x0000000000000000000000000000000000000000000000000000000000000002': '0x0000000000000000000000000000000000000000000000000000000000000000'
         '0x0000000000000000000000000000000000000000000000000000000000000003': '0x0000000000000000000000000000000000000000000000000000000000000000'
@@ -203,7 +209,7 @@ checks:
         '0x30deff21cfd3993d2ab3e1cc3a0c7d9542896c4683f525bce0ade6c6555ec953': '0x0000000000000000000000000000000000000000000000000000000000000001'
         '0xc2974d978bf146b21ab0c9a20f6eab06436f9ddf5a461abde0d9f85982389be2': '0x0000000000000000000000000000000000000000000000000000000000000001'
   is: 0x
-  says: the same two keys send all 25,885.46 ETH to an attacker
+  says: the same two keys send all 144,228.24 ETH to an attacker
   for:
   - notes
 ---
@@ -214,9 +220,9 @@ This is a wallet with three signers. One signer sends a payment and a second one
 
 ## Evidence
 
-- [sendMultiSig](https://etherscan.io/address/0xe8e847cf573fc8ed75621660a36affd18c543d7e#code) takes the sender as one signer and recovers the other from an ECDSA signature.
-- In a simulation, two test signer keys make [the wallet](https://etherscan.io/address/0x63b69ff1dd735dcc4556257e63604a7087aef640) let an attacker spend all its USDC; with one key the call is refused.
-- The three signers are set once in [the code](https://etherscan.io/address/0xe8e847cf573fc8ed75621660a36affd18c543d7e#code), and no function adds or replaces one.
+- [sendMultiSig](https://etherscan.io/address/0xe5dcdc13b628c2df813db1080367e929c1507ca0#code) takes the sender as one signer and recovers the other from an ECDSA signature.
+- In a simulation, two test signer keys make [the wallet](https://etherscan.io/address/0xa6c3a9abca3b67b51efb860fdc60a15467a15c46) let an attacker spend all its USDC; with one key the call is refused.
+- The three signers are set once in [the code](https://etherscan.io/address/0xe5dcdc13b628c2df813db1080367e929c1507ca0#code), and no function adds or replaces one.
 
 ## Reviewer notes
 
@@ -229,12 +235,12 @@ A signer's account that moves to a post-quantum key inside a smart account can s
 ### Checks
 
 - eth_getCode at block 26,740,000: 45 bytes
-- EIP-1167 clone of 0xe8e847cf573fc8ed75621660a36affd18c543d7e (fixed in the code)
+- EIP-1167 clone of 0xe5dcdc13b628c2df813db1080367e929c1507ca0 (fixed in the code)
 - the clone's target: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,740,000: no answer
-- Etherscan for 0x63b69ff1dd735dcc4556257e63604a7087aef640: verified, name WalletSimple
-- Sourcify for 0xe8e847cf573fc8ed75621660a36affd18c543d7e: verified, name WalletSimple
-- value at block 26,740,000: 25,885.46 ETH + 1 priced token = $39,850,296
+- Sourcify and Etherscan (a Similar Match only) for 0xa6c3a9abca3b67b51efb860fdc60a15467a15c46: not verified; Etherscan shows only a Similar Match of 0x63863008d18b5bc4bcde71c092a1591cd1ab731d, a lead
+- Sourcify for 0xe5dcdc13b628c2df813db1080367e929c1507ca0: verified, name WalletSimple
+- value at block 26,740,000: 144,228.24 ETH + 1 priced token = $222,657,460
 - The simulations add two test keys to the signers and clear the wallet's list of used sequence numbers with an override; the wallet runs its real code.
 - Rated CRITICAL by the owner's ruling of 2026-12-29 (#6482): nobody can change the check or the signers, and the signers paying the money out is no fix. It would be MEDIUM if the money is shown to be the signers' own.
 - The team behind the wallet isn't named: the code is BitGo's, but nothing on chain says who runs this one.
