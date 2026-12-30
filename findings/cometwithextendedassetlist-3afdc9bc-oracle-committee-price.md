@@ -2,14 +2,14 @@
 id: cometwithextendedassetlist-3afdc9bc-oracle-committee-price
 format: 2
 title: "Compound's USDT market lends on oracle reports a quantum computer could forge"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "A forged UNI price lets a borrower take the market's USDT; Compound governance or Chainlink can switch feeds."
 category: quantum-exposure
 pattern: PQ-5
 study:
-as_of: 2026-12-10
-block: 26600000
+as_of: 2026-12-29
+block: 26738500
 contract:
   address: "0x3afdc9bca9213a35503b077a6072f3d0d5ab0840"
   name: "CometWithExtendedAssetList"
@@ -21,9 +21,9 @@ contract:
   copies: 1
   family:
   upgradeable: "yes"
-  admin: "0x1ec63b5883c3481134fd50d5daebc83ecd2e8779"
+  admin: "0x6eab7c2e26333037754c5eb53230cc15f2fa6ff0"
 value:
-  usd: 202265704
+  usd: 204242217
   whose: users
   basis: held
 activity:
@@ -106,7 +106,7 @@ checks:
   says: "the market's governor is Compound's timelock 0x6d903f60"
   for: [justification]
 - id: admin-owner
-  call: "0x1ec63b5883c3481134fd50d5daebc83ecd2e8779"
+  call: "0x6eab7c2e26333037754c5eb53230cc15f2fa6ff0"
   fn: "owner()(address)"
   is: "0x6d903f6003cca6255d85cca4d3b5e5146dc33925"
   says: "the proxy admin, which installs an implementation with new feeds, is owned by the timelock"
@@ -115,8 +115,14 @@ checks:
   call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
   fn: "balanceOf(address)(uint256)"
   args: ["0x3afdc9bca9213a35503b077a6072f3d0d5ab0840"]
-  is: 49863005196816
-  says: "the market holds 49,863,005 USDT"
+  is: 48898615276274
+  says: "the market holds 48,898,615 USDT"
+  for: [notes]
+- id: timelock-admin
+  call: "0x6d903f6003cca6255d85cca4d3b5e5146dc33925"
+  fn: admin()(address)
+  is: "0xefed08b791423c7d7937507cf840e86a7ddc11c1"
+  says: "the timelock acts for its admin, Compound's governor 0xefed08b7"
   for: [notes]
 sources:
 - who: "skylenet:T-01a260f8-5500-71c1-baba-a6a338031058"
@@ -150,18 +156,19 @@ withdraw (line 930) reaches withdrawBase, which lets the base balance go negativ
 
 ### Checks
 
-- Value basis held: what the market holds at block 26,600,000, including 49,863,005 USDT (check v-base) and its users' collateral, priced by the scaffold.
+- Value basis held: what the market holds at block 26,738,500, including 48,898,615 USDT (check v-base) and its users' collateral, priced by the scaffold.
 - Who can fix it: the feed addresses sit in the implementation's asset configuration, so Compound's timelock 0x6d903f60, which owns the proxy admin, installs an implementation with other feeds; the Chainlink proxy's owner 0x21f73d42 can point its proxy at another aggregator. Either needs a feed whose reports carry post-quantum signatures, which does not exist yet.
 - Only UNI's feed was followed to its aggregator; the other collateral feeds (several Chainlink proxies, CAPO wrappers and a constant feed for wUSDM, deUSD and sdeUSD) were not read.
-- isSupplyPaused and isWithdrawPaused were false at block 26,600,000 (read, not a check).
-- eth_getCode at block 26,600,000: 1,878 bytes
-- EIP-1967 implementation slot at block 26,600,000: 0xd8e843aba728b375acc45e47d08f1879bf7b80b9
-- EIP-1967 admin slot at block 26,600,000: 0x1ec63b5883c3481134fd50d5daebc83ecd2e8779
+- isSupplyPaused and isWithdrawPaused were false at block 26,738,500 (read, not a check).
+- eth_getCode at block 26,738,500: 1,878 bytes
+- EIP-1967 implementation slot at block 26,738,500: 0xd8e843aba728b375acc45e47d08f1879bf7b80b9
+- EIP-1967 admin slot at block 26,738,500: 0x6eab7c2e26333037754c5eb53230cc15f2fa6ff0
 - Sourcify/Blockscout for 0x3afdc9bca9213a35503b077a6072f3d0d5ab0840: verified, name TransparentUpgradeableProxy
 - Sourcify/Blockscout for 0xd8e843aba728b375acc45e47d08f1879bf7b80b9: verified, name CometWithExtendedAssetList
-- value at block 26,600,000: 0.00 ETH + 12 priced tokens = $202,265,704
+- value at block 26,738,500: 0.00 ETH + 12 priced tokens = $204,242,217
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
+- 2026-12-29: #6541: moved to block 26,738,500. The proxy admin is now 0x6eab7c2e, still owned by the timelock 0x6d903f60, whose admin is now the governor 0xefed08b7. MEDIUM kept, back to candidate.
