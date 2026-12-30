@@ -295,3 +295,4 @@ The address is an EOA (nonce 64) whose code is the EIP-7702 indicator to Calibur
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: copies 159,930 -> 145,861, every account on the delegate at block 26,438,999 (#3670).
+- 2026-12-30: at block 26,739,200 the account holds 0.59 ETH: it sent 600 ETH to another account. The finding is unchanged (#6541).

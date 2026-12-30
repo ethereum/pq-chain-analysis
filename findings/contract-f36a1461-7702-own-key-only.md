@@ -397,3 +397,4 @@ EOA (nonce 54) delegated by EIP-7702 to verified WalletCore 0x8029...c2bb (walle
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-24: copies 24,451 -> 24,442, every account on the delegate at block 26,438,999 (#3670).
+- 2026-12-30: at block 26,739,200 the account is almost empty: its ETH went to other accounts. The finding is unchanged (#6541).
