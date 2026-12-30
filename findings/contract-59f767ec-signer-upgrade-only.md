@@ -1,22 +1,22 @@
 ---
 id: contract-59f767ec-signer-upgrade-only
 format: 2
-title: "DOT stakers can't get their Ankr bonds if the pool's one signer takes real code"
+title: "If reopened, claims at Ankr's DOT pool fail once its signer takes real code"
 status: confirmed
-severity: HIGH
-justification: "If the signer takes real code, stakers can't mint what they are owed; only the live Safe's upgrade prevents it."
+severity: INFORMATIONAL
+justification: Claims are closed and only the team's Safe can reopen them; holders of bonds need no signature to hand them in.
 category: migration-notice
 pattern: PQ-17
 study: ecrecover-caller-census
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-29
+block: 26739200
 contract:
   address: '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e'
   project: ankr
   label: 'Ankr: DOT pool'
   code: bytecode
   code_url: https://etherscan.io/address/0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e#code
-  proxy_of: '0x010718f989bcc7b521d5e877b102329d94bc4e1c'
+  proxy_of: '0x526ca4fc03c5690ce76e49f7cf3cec5fd9338834'
   copies: 1
   upgradeable: 'yes'
   admin: '0x06bc821b2c200968512a4bb4a1636e768088b13c'
@@ -25,17 +25,19 @@ value:
   whose: users
   basis: held
 activity: {}
-impact: funds-locked
+impact: liveness
 unfixed: third-party
-action: "Have the admin Safe upgrade the proxy to replace the stored consensus signer before that account takes real code."
+action: Keep the claims closed. Before an upgrade reopens them, replace the stored signer, or claims stop once it takes real code.
 evidence_level: bytecode
 checks:
 - id: impl-slot
   storage: '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e'
   slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
-  is: '0x000000000000000000000000010718f989bcc7b521d5e877b102329d94bc4e1c'
-  says: the EIP-1967 implementation slot holds 0x010718f9
+  is: '0x000000000000000000000000526ca4fc03c5690ce76e49f7cf3cec5fd9338834'
+  says: the EIP-1967 implementation slot holds 0x526ca4fc
   for:
+  - what
+  - evidence-1
   - notes
 - id: admin-slot
   storage: '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e'
@@ -46,6 +48,7 @@ checks:
   - action
   - evidence-2
   - justification
+  - notes
 - id: admin-owner
   call: '0x06bc821b2c200968512a4bb4a1636e768088b13c'
   fn: owner()(address)
@@ -55,6 +58,7 @@ checks:
   - action
   - evidence-2
   - justification
+  - notes
 - id: safe-threshold
   call: '0xa3464e1b86ee6941a600f9f69c61a47322af918f'
   fn: getThreshold()(uint256)
@@ -64,11 +68,12 @@ checks:
   - action
   - evidence-2
   - justification
+  - notes
 - id: safe-nonce
   call: '0xa3464e1b86ee6941a600f9f69c61a47322af918f'
   fn: nonce()(uint256)
-  is: 79
-  says: the owner Safe has executed 79 transactions
+  is: 87
+  says: the owner Safe has executed 87 transactions
   for:
   - action
 - id: upgrade-sel
@@ -79,24 +84,22 @@ checks:
   - action
   - evidence-2
   - justification
+  - notes
 - id: signer-slot
   storage: '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e'
   slot: '0xfc'
   is: '0x000000000000000000000000098c562c57330edef0b4b906da54951569c181dc'
-  says: slot 252 holds the consensus signer 0x098c562c...81dc
+  says: slot 252 still holds the signer 0x098c562c
   for:
   - action
-  - evidence-2
-  - justification
-  - what
+  - notes
 - id: signer-code
   code: '0x098c562c57330edef0b4b906da54951569c181dc'
   is: empty
   says: the consensus signer account has no code at the block
   for:
-  - evidence-2
-  - justification
-  - what
+  - action
+  - notes
 - id: signer-nonce
   nonce: '0x098c562c57330edef0b4b906da54951569c181dc'
   is: 4
@@ -104,80 +107,27 @@ checks:
   for:
   - notes
 - id: claimbonds-sel
-  selector: '0x010718f989bcc7b521d5e877b102329d94bc4e1c'
+  selector: '0x526ca4fc03c5690ce76e49f7cf3cec5fd9338834'
   fn: claimBonds(address,uint256,uint256,uint256,address,bytes)
-  says: the implementation carries claimBonds 0x1cdbbf9b
+  says: the implementation still carries claimBonds
   for:
   - what
-  - whose
+  - evidence-1
+  - notes
 - id: claimfutures-sel
-  selector: '0x010718f989bcc7b521d5e877b102329d94bc4e1c'
+  selector: '0x526ca4fc03c5690ce76e49f7cf3cec5fd9338834'
   fn: claimFutures(address,uint256,uint256,uint256,address,bytes)
-  says: the implementation carries claimFutures 0x4f60f52f
+  says: and claimFutures
   for:
   - what
+  - evidence-1
+  - notes
 - id: ecrecover
-  bytecode: '0x010718f989bcc7b521d5e877b102329d94bc4e1c'
+  bytecode: '0x526ca4fc03c5690ce76e49f7cf3cec5fd9338834'
   has: 60019060a0016020604051602081039080840390855afa15
-  says: the signature check calls ecrecover (address 1) with all remaining gas
-  for:
-  - evidence-1
-  - justification
-  - what
-- id: slot252-compare
-  bytecode: '0x010718f989bcc7b521d5e877b102329d94bc4e1c'
-  has: 60fc549091506001600160a01b03166111a78285611373565b6001600160a01b03161498
-  says: the code loads slot 252 and compares the recovered signer with it
-  for:
-  - evidence-1
-  - justification
-  - what
-- id: claimbonds-verify
-  bytecode: '0x010718f989bcc7b521d5e877b102329d94bc4e1c'
-  has: '61047686868685878661114956'
-  says: claimBonds calls the shared signature check
-  for:
-  - evidence-1
-- id: claimfutures-verify
-  bytecode: '0x010718f989bcc7b521d5e877b102329d94bc4e1c'
-  has: '61062386868685878661114956'
-  says: claimFutures calls the shared signature check
-  for:
-  - evidence-1
-- id: mint-shares
-  bytecode: '0x010718f989bcc7b521d5e877b102329d94bc4e1c'
-  has: 63b87db242
-  says: claimBonds calls mintSharesTo(address,uint256) 0xb87db242 on the bond
-  for:
-  - what
-  - whose
-- id: mint-future
-  bytecode: '0x010718f989bcc7b521d5e877b102329d94bc4e1c'
-  has: 63156e29f6
-  says: claimFutures calls mint(address,uint256,uint256) 0x156e29f6 on the future
-  for:
-  - what
-- id: invalid-sig
-  bytecode: '0x010718f989bcc7b521d5e877b102329d94bc4e1c'
-  has: 496e76616c696420636c61696d207369676e6174757265
-  says: the code carries the revert text Invalid claim signature
+  says: the code still holds one ecrecover, in the view isClaimValid
   for:
   - notes
-- id: no-1271
-  selector: '0x010718f989bcc7b521d5e877b102329d94bc4e1c'
-  fn: isValidSignature(bytes32,bytes)
-  absent: true
-  says: the implementation has no ERC-1271 isValidSignature function
-  for:
-  - notes
-- id: init-writes-fc
-  bytecode: '0x010718f989bcc7b521d5e877b102329d94bc4e1c'
-  has: 60fc805487841690831617905560
-  says: initialize writes the address in slot 252
-  for:
-  - action
-  - evidence-1
-  - justification
 - id: init-locked
   call: '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e'
   fn: initialize(address,address,address,address)()
@@ -189,14 +139,6 @@ checks:
   reverts_with: 'Initializable: contract is already initialized'
   says: initialize is locked at the block
   for:
-  - action
-  - evidence-1
-  - justification
-- id: changeop-fb
-  bytecode: '0x010718f989bcc7b521d5e877b102329d94bc4e1c'
-  has: 60fb80546001600160a01b031916
-  says: changeOperator writes slot 251 (operator), not slot 252
-  for:
   - notes
 - id: paused
   call: '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e'
@@ -205,61 +147,23 @@ checks:
   says: the pool is not paused at the block
   for:
   - notes
-- id: claim-probe
-  call: '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e'
-  data: '0x1cdbbf9b0000000000000000000000005cc56c266143f29a5054b9ae07f3ac3513a7965e00000000000000000000000000000000000000000000000000000000075bcd1500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000001936d580000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf00000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000041c7739c6d1e4784fc59411f7a0bf375ed3f082caac78ddd16df934c8eeca32b814ba4255ca218da5be5766b1516d1fc4748821498706dee01d2222c11774368711c00000000000000000000000000000000000000000000000000000000000000'
-  from: '0x00000000000000000000000000000000000000aa'
-  override:
-    '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e':
-      stateDiff:
-        '0x00000000000000000000000000000000000000000000000000000000000000fc': '0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf'
-  is: 0x
-  says: with slot 252 replaced by a test signer, claimBonds succeeds for its signature
-  for:
-  - justification
-  - what
-  - whose
-- id: claim-revert
-  call: '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e'
-  data: '0x1cdbbf9b0000000000000000000000005cc56c266143f29a5054b9ae07f3ac3513a7965e00000000000000000000000000000000000000000000000000000000075bcd1500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000001936d580000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf00000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000041c7739c6d1e4784fc59411f7a0bf375ed3f082caac78ddd16df934c8eeca32b814ba4255ca218da5be5766b1516d1fc4748821498706dee01d2222c11774368711c00000000000000000000000000000000000000000000000000000000000000'
-  from: '0x00000000000000000000000000000000000000aa'
-  reverts_with: Invalid claim signature
-  says: without the override the same claim reverts Invalid claim signature
-  for:
-  - justification
-  - what
 - id: valid-probe
   call: '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e'
   fn: isClaimValid(address,uint256,uint256,uint256,address,bytes)(bool)
   args:
   - '0x5cc56c266143f29a5054b9ae07f3ac3513a7965e'
   - 123456789
-  - 26439000
+  - 99999999
   - 1
   - '0x7e5f4552091a69125d5dfcb7b8c2659029395bdf'
-  - '0xc7739c6d1e4784fc59411f7a0bf375ed3f082caac78ddd16df934c8eeca32b814ba4255ca218da5be5766b1516d1fc4748821498706dee01d2222c11774368711c'
+  - '0x980b47611d48d36b416e995b9574d0e0256835e9fdaf3833c86d93aaf830cefb0c22968807cb1e55a3fd5312b508ca46c08a31593b29fec2d15b4b9254b055521c'
   from: '0x00000000000000000000000000000000000000aa'
   override:
     '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e':
       stateDiff:
         '0x00000000000000000000000000000000000000000000000000000000000000fc': '0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf'
   is: true
-  says: isClaimValid returns true for a test signer's signature when slot 252 is replaced
-  for:
-  - notes
-- id: valid-false
-  call: '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e'
-  fn: isClaimValid(address,uint256,uint256,uint256,address,bytes)(bool)
-  args:
-  - '0x5cc56c266143f29a5054b9ae07f3ac3513a7965e'
-  - 123456789
-  - 26439000
-  - 1
-  - '0x7e5f4552091a69125d5dfcb7b8c2659029395bdf'
-  - '0xc7739c6d1e4784fc59411f7a0bf375ed3f082caac78ddd16df934c8eeca32b814ba4255ca218da5be5766b1516d1fc4748821498706dee01d2222c11774368711c'
-  from: '0x00000000000000000000000000000000000000aa'
-  is: false
-  says: isClaimValid returns false against the stored consensus signer
+  says: the view isClaimValid still accepts a test signer's signature when slot 252 is replaced; it changes nothing
   for:
   - notes
 - id: docs
@@ -290,36 +194,130 @@ checks:
   for:
   - project
 - id: safe-owners
-  call: "0xa3464e1b86ee6941a600f9f69c61a47322af918f"
-  fn: "getOwners()(address[])"
-  is: ["0xc63a2dc360707b718c534eec2f6dd09d4dd457c8", "0x922a8affe0a3f6bb8940281c05fc65f4993d64dc", "0x57f9672ba603251c9c03b36cabdbbca7ca8cfcf4", "0x39575f3413c727970e4ed642c27e801fa807dfff", "0xe088d9e0498a83f05871f8c09d6ce820586b0dd9"]
-  says: "the Safe's five owners"
-  for: [action, justification, notes]
+  call: '0xa3464e1b86ee6941a600f9f69c61a47322af918f'
+  fn: getOwners()(address[])
+  is:
+  - '0xc63a2dc360707b718c534eec2f6dd09d4dd457c8'
+  - '0x922a8affe0a3f6bb8940281c05fc65f4993d64dc'
+  - '0x57f9672ba603251c9c03b36cabdbbca7ca8cfcf4'
+  - '0x39575f3413c727970e4ed642c27e801fa807dfff'
+  - '0xe088d9e0498a83f05871f8c09d6ce820586b0dd9'
+  says: the Safe's five owners
+  for:
+  - action
+  - justification
+  - notes
 - id: safe-owner-1
-  code: "0xc63a2dc360707b718c534eec2f6dd09d4dd457c8"
-  is: "delegation"
-  says: "this owner is an account with an EIP-7702 delegation, which keeps its key"
-  for: [action, justification, notes]
+  code: '0xc63a2dc360707b718c534eec2f6dd09d4dd457c8'
+  is: delegation
+  says: this owner is an account with an EIP-7702 delegation, which keeps its key
+  for:
+  - action
+  - justification
+  - notes
 - id: safe-owner-2
-  code: "0x922a8affe0a3f6bb8940281c05fc65f4993d64dc"
-  is: "empty"
-  says: "this owner is a plain account with no code"
-  for: [action, justification, notes]
+  code: '0x922a8affe0a3f6bb8940281c05fc65f4993d64dc'
+  is: empty
+  says: this owner is a plain account with no code
+  for:
+  - action
+  - justification
+  - notes
 - id: safe-owner-3
-  code: "0x57f9672ba603251c9c03b36cabdbbca7ca8cfcf4"
-  is: "empty"
-  says: "this owner is a plain account with no code"
-  for: [action, justification, notes]
+  code: '0x57f9672ba603251c9c03b36cabdbbca7ca8cfcf4'
+  is: empty
+  says: this owner is a plain account with no code
+  for:
+  - action
+  - justification
+  - notes
 - id: safe-owner-4
-  code: "0x39575f3413c727970e4ed642c27e801fa807dfff"
-  is: "empty"
-  says: "this owner is a plain account with no code"
-  for: [action, justification, notes]
+  code: '0x39575f3413c727970e4ed642c27e801fa807dfff'
+  is: empty
+  says: this owner is a plain account with no code
+  for:
+  - action
+  - justification
+  - notes
 - id: safe-owner-5
-  code: "0xe088d9e0498a83f05871f8c09d6ce820586b0dd9"
-  is: "empty"
-  says: "this owner is a plain account with no code"
-  for: [action, justification, notes]
+  code: '0xe088d9e0498a83f05871f8c09d6ce820586b0dd9'
+  is: empty
+  says: this owner is a plain account with no code
+  for:
+  - action
+  - justification
+  - notes
+- id: bonds-closed
+  call: '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e'
+  data: '0x1cdbbf9b0000000000000000000000005cc56c266143f29a5054b9ae07f3ac3513a7965e00000000000000000000000000000000000000000000000000000000075bcd1500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000005f5e0ff0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf00000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000041980b47611d48d36b416e995b9574d0e0256835e9fdaf3833c86d93aaf830cefb0c22968807cb1e55a3fd5312b508ca46c08a31593b29fec2d15b4b9254b055521c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000000000aa'
+  override:
+    '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e':
+      stateDiff:
+        '0x00000000000000000000000000000000000000000000000000000000000000fc': '0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf'
+  reverts_with: 'PolkadotPool: stake closed'
+  says: a claim signed by a test signer put in the stored signer's place reverts with stake closed
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: futures-closed
+  call: '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e'
+  data: '0x4f60f52f0000000000000000000000005cc56c266143f29a5054b9ae07f3ac3513a7965e00000000000000000000000000000000000000000000000000000000075bcd1500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000005f5e0ff0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf00000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000041980b47611d48d36b416e995b9574d0e0256835e9fdaf3833c86d93aaf830cefb0c22968807cb1e55a3fd5312b508ca46c08a31593b29fec2d15b4b9254b055521c00000000000000000000000000000000000000000000000000000000000000'
+  from: '0x00000000000000000000000000000000000000aa'
+  override:
+    '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e':
+      stateDiff:
+        '0x00000000000000000000000000000000000000000000000000000000000000fc': '0x0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf'
+  reverts_with: 'PolkadotPool: stake closed'
+  says: so does a claim for future tokens
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: closed-text
+  bytecode: '0x526ca4fc03c5690ce76e49f7cf3cec5fd9338834'
+  has: 506f6c6b61646f74506f6f6c3a207374616b6520636c6f736564
+  says: 'the code holds the text PolkadotPool: stake closed'
+  for:
+  - evidence-1
+  - notes
+- id: bond-exit
+  call: '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e'
+  data: '0x561f1e630000000000000000000000005cc56c266143f29a5054b9ae07f3ac3513a7965e000000000000000000000000000000000000000000000000000001dbe299ba9100000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000020858c376a305157b6344b489f91b3dff4426f70d6d13c7f6474901a8ec56965dc'
+  from: '0x3d09df73f31a44a7ac1989dc9fcab6201e14008d'
+  is: 0x
+  says: the largest holder can hand in all its bonds with burnBond, and no signature is asked for
+  for:
+  - what
+  - evidence-3
+  - justification
+  - notes
+- id: bond-supply
+  call: '0x5cc56c266143f29a5054b9ae07f3ac3513a7965e'
+  fn: totalSupply()(uint256)
+  is: 8517746862458
+  says: 851.77 bonds are left, at 10 decimals
+  for:
+  - evidence-3
+  - notes
+- id: bond-name
+  call: '0x5cc56c266143f29a5054b9ae07f3ac3513a7965e'
+  fn: name()(string)
+  is: Ankr Reward Earning DOT
+  says: the bond is Ankr Reward Earning DOT
+  for:
+  - what
+  - evidence-3
+- id: last-claim
+  tx: '0xc784b6bae7b4d70511863847b3d2ff0d61709a47517b6d8772035258a8271c17'
+  to: '0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e'
+  ok: true
+  says: the last claim that went through, on 2024-07-24, at block 20,378,395
+  for:
+  - notes
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -328,38 +326,47 @@ sources:
   verdict: reported
 related: []
 reviews:
-- who: "skylenet:T-01a2bf91-a1bd-751a-b94e-e060b4bf555c, DeepSeek"
-  date: 2026-12-29
+- who: "skylenet:T-01a2c517-0eed-7570-be8f-9f7c6b926adc, DeepSeek"
+  date: 2026-12-30
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Claim checks ecrecover against slot-252 signer; init locked; ProxyAdmin owned by threshold-3 Safe can upgrade; all checks match."
-  claims: "f8b0130f5700e459a5b1e160fb0ab6af927f85470ab54355c1175e5cd55e2673"
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,739,200: both claims revert stake closed, the 3-of-5 Safe can upgrade, and holders can burn bonds without a signature."
+  claims: "cd6cfd9686af87508f35a66df63424bb8c3d022e0ebc9a63ba95aaccb9747e22"
 ---
 
 ## What happens
 
-Ankr's DOT pool mints bond shares or future tokens to stakers only on a claim signed by its one stored signer. If that signer's account takes real code, every claim reverts and stakers can't make it vouch. Nothing but an upgrade by the admin Safe replaces the signer.
+Ankr's DOT pool no longer gives out bonds: since an upgrade, both claim functions always fail. Its one signer decides nothing today. If the team's Safe reopens claims by another upgrade and keeps that signer, they stop again once its account takes real code.
 
 ## Evidence
 
-- [The implementation](https://etherscan.io/address/0x010718f989bcc7b521d5e877b102329d94bc4e1c#code) calls ecrecover and compares the result with the signer in slot 252; initialize, its writer, is locked, so an upgrade replaces it.
-- [The stored signer](https://etherscan.io/address/0x098c562c57330edef0b4b906da54951569c181dc) 0x098c…81dc has no code; the proxy admin is a ProxyAdmin owned by a Safe with threshold 3, so the team can upgrade.
-- [Ankr's documentation](https://github.com/Ankr-network/ankr-docs/blob/764618a64d51657eaa916a56d4c096488a6fcaf6/pages/staking-extra/staking-smart-contracts.mdx) names this address its polkadotPool.
+- [The implementation](https://etherscan.io/address/0x526ca4fc03c5690ce76e49f7cf3cec5fd9338834#code) reverts every claim with "stake closed", even one signed by a test key put in the stored signer's place.
+- Its [proxy admin](https://etherscan.io/address/0x06bc821b2c200968512a4bb4a1636e768088b13c) is owned by a [Safe](https://etherscan.io/address/0xa3464e1b86ee6941a600f9f69c61a47322af918f) that needs 3 of 5 signatures; only its upgrade can reopen claims.
+- Holders hand in their [bonds](https://etherscan.io/address/0x5cc56c266143f29a5054b9ae07f3ac3513a7965e) with burnBond, which asks for no signature: a run for the largest holder passes. 851.77 bonds are left.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Proxy 0x59f767ec659e9fe01ebcf930465e2ad4cc0f208e is an EIP-1967 proxy: the implementation slot holds 0x010718f989bcc7b521d5e877b102329d94bc4e1c (unverified), and the admin slot holds ProxyAdmin 0x06bc821b2c200968512a4bb4a1636e768088b13c, owned by Safe 0xa3464e1b86ee6941a600f9f69c61a47322af918f (threshold 3), whose code carries upgrade(address,address). The implementation has claimBonds 0x1cdbbf9b, claimFutures 0x4f60f52f, initialize 0xf8c8765e and changeOperator 0x06394c9b. Both claim functions call the check at 0x1149: it returns false when block.number > claimBeforeBlock, hashes abi.encode(token, claimId, amount, claimBeforeBlock, account), loads the signer from slot 0xfc (0x098c562c57330edef0b4b906da54951569c181dc), calls ecrecover with all gas and requires the recovered address to equal that slot. On a match claimBonds marks the claim id used, calls mintSharesTo(account, amount) 0xb87db242 on the bond, and emits TokensClaimed; claimFutures calls mint(account, block.number + maturity, amount) 0x156e29f6. initialize, the only writer of slot 0xfc, is locked (slot 0 = 1; calls revert already initialized). changeOperator writes slot 0xfb (operator), not slot 0xfc. owner slot 0x97 is the Safe; paused slot 0x33 is 0; the signer account in slot 0xfc has no code and nonce 4. With slot 0xfc overridden to test key 0x7e5f4552091a69125d5dfcb7b8c2659029395bdf, claimBonds succeeds for its signature and mints aDOTb shares; without the override it reverts Invalid claim signature.
+Dormant. The proxy runs 0x526ca4fc03c5690ce76e49f7cf3cec5fd9338834 (not verified) since block 26,730,582. There claimBonds 0x1cdbbf9b and claimFutures 0x4f60f52f share one body: the reentrancy and pause guards, then a revert that reads no setting. Only the view isClaimValid 0x7c2f54fc reaches ecrecover. Slot 252 still holds the signer 0x098c562c; initialize, its only writer, is locked.
 
-Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated HIGH (#6011): a claim here pays for DOT staked outside Ethereum, and no other function pays it. The admin Safe (three signatures, 79 transactions) can upgrade.
+Reopening: ProxyAdmin 0x06bc821b, owned by the live Safe 0xa3464e1b (87 transactions), can upgrade to code that takes signed claims again. By patterns.md a path a live key can reopen by an upgrade is dormant and keeps its card (the owner, 2026-12-24, #1312).
+
+Rated INFORMATIONAL by the census's rule for closed contracts (#6011, 2026-12-28, 09:23), whose three conditions hold:
+- The code shuts the path (`bonds-closed`, `futures-closed`).
+- Only the contract's own administration can lift that (`admin-owner`, `init-locked`).
+- Keeping it shut strands nobody that the chain shows. The pool holds nothing. Accounts that claimed here before hold all 851.77 bonds, and burnBond takes them back without a signature.
+
+Not visible on chain: someone who sent DOT to Ankr and never got a signed claim. No signed claim that went through was valid for more than 49 blocks, and the last one went through on 2024-07-24, so none of that kind is still open. If such a person exists, the closure keeps the bonds from him, whatever the signer does. If claims reopen with this signer, the card is HIGH again.
+
+`unfixed: third-party`: stakers could not make the signer vouch, and no direct call replaces it (PQ-17).
 
 ### Checks
 
-- Ruled out: A replaceable signer: changeOperator (owner-only) writes slot 0xfb (operator), not slot 0xfc; initialize, the only writer of slot 0xfc, is locked, so only a proxy upgrade replaces the consensus signer.
-- Ruled out: A closed or paused path: paused() is false at the block, the signer in slot 0xfc is set and its account has no code, and the claim probe succeeds.
-- Ruled out: A rated rechecked-later issue: the signature is checked in the same call that mints shares; no other party holds it and acts first.
-- Ruled out: A direct unsigned claim: claimBonds and claimFutures both call the signature check; burnBond burns the caller's own shares and the register functions are operator-only.
+- Code read by following every branch of all 16 functions of the unverified implementation.
+- With address 1 replaced so that it returns the stored signer, both claims still revert.
+- All 270 successful calls of claimBonds were read for the block each claim ends at.
+- skylenet's DeepSeek reader found the same code facts on its own (#6568).
 
 ### History
 
@@ -367,3 +374,4 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: re-rated from INFORMATIONAL to HIGH and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
 - 2026-12-28: Safe owners read (#6034).
+- 2026-12-30: new implementation read at block 26,739,200: claims are closed. Rewritten as dormant, HIGH to INFORMATIONAL (#6541, #6568).
