@@ -2,7 +2,7 @@
 id: contract-e9c814cc-pull-signer
 format: 2
 title: "Two forged keys pull the WETH out of this trading treasury"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys pull everything through the trading contract; the signer is fixed, so the money has to move."
 category: quantum-exposure
@@ -220,7 +220,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the pull needs the fixed signer and the trading contract's operator sender (taken, other-key, other-sender, real-pull-other); the plain-key guardian's evacuate runs (evacuate, guardian-code)"
+  claims: "1c463df00009d702d59d3a3fe53e18072337ac9cd830dd731f83610a0e27bd36"
 related: [contract-e9c814cc-fixed-signer]
 ---
 
