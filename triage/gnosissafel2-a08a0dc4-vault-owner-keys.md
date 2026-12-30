@@ -23,7 +23,7 @@ contract:
   upgradeable: 
   admin:
 value:
-  usd: 792450
+  usd: 904160
   whose: users
   basis: escrow
 activity:
@@ -288,6 +288,23 @@ checks:
   is: 30680597746029
   says: "holders have 30,680,598 shares of the vault"
   for: [whose, notes]
+- id: timelock-2
+  call: "0x8faacdc65de5d78975df4f9dc4b6548979ceb23a"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"]
+  is: true
+  says: "the Safe also orders changes in the timelock of more Nest vaults"
+  for: [evidence-3, notes]
+- id: timelock-2-wait
+  call: "0x8faacdc65de5d78975df4f9dc4b6548979ceb23a"
+  fn: "getMinDelay()(uint256)"
+  is: 172800
+  says: "the same wait there"
+  for: [notes]
+- id: run-2
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/acf25abbc968010bbda443cc7d02cda0d2526fae/vault-owners/run-boring-nest-2.txt"
+  says: "the run on three more vaults"
+  for: [evidence-3, notes]
 - id: taken-over
   call: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
   data: "0x6a76120200000000000000000000000034e8bb9e0fa50d63bfca1d8e83ddba0d9fd5c0620000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002e0000000000000000000000000000000000000000000000000000000000000016401d5062a0000000000000000000000004e9be1e46366e0f255ca7578467e3e0bbe7514de000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002a3000000000000000000000000000000000000000000000000000000000000000064c6b0263e000000000000000000000000119dd7daff816f29d7ee47596ae5e4bdc4299165f6e715d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c33ceb84bb12f4a6c6fdd59e8dc48ad259317e6baa9229fbecb509fdf7e6f20796114a62f65cd8590581b9f888d0c0a667c93c9d7e79b218f868968c39a29f54591c6a98ddcaf2a56d6707395100e20d20183432201b83dfa67bd940c8bd2e629ec158d5dee1ab38b9f7ed1df8550800af5a8b3e5b7a46e8a4a7fd77f7fc9519efd21bfa8ac277f6ff704eae802c19fd40b3e96c718969d5156020da146b0323ccee3203af634517bae2e3413fc42bebb1889c8b78f5a5fd68187a08c97037f20694051b0000000000000000000000000000000000000000000000000000000000"
@@ -321,11 +338,11 @@ checks:
   says: "with one test key fewer it is refused too"
   for: [notes]
 - id: run
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/58acaf498ccbc5a15ec6d56491fbbbf2ffc15b48/vault-owners/run-boring-nest.txt"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/acf25abbc968010bbda443cc7d02cda0d2526fae/vault-owners/run-boring-nest.txt"
   says: "the run on a fork: three test keys, and what leaves the vaults"
   for: [what, evidence-3, justification, notes]
 - id: run-test
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/58acaf498ccbc5a15ec6d56491fbbbf2ffc15b48/vault-owners/BoringOwners.t.sol"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/acf25abbc968010bbda443cc7d02cda0d2526fae/vault-owners/BoringOwners.t.sol"
   says: "the test that made it"
   for: [notes]
 - id: swap-run
@@ -360,7 +377,7 @@ This Safe runs the timelock behind Nest's BlackOpal LiquidStone II vault. It obe
 
 - [This Safe](https://etherscan.io/address/0xa08a0dc480bd60d1d56c8eec6c722125eafea982#readProxyContract) needs three of its six owners, all ECDSA keys.
 - [The timelock](https://etherscan.io/address/0x34e8bb9e0fa50d63bfca1d8e83ddba0d9fd5c062#readContract) that owns the vault's role list takes its orders from this Safe and waits 48 hours.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/58acaf498ccbc5a15ec6d56491fbbbf2ffc15b48/vault-owners/run-boring-nest.txt), three test keys take 33.9 million OALS2T tokens and $792,450 in USDC.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/acf25abbc968010bbda443cc7d02cda0d2526fae/vault-owners/run-boring-nest.txt), three test keys take 33.9 million OALS2T tokens and $792,450 in USDC. [Three more vaults](https://github.com/ethereum/pq-chain-analysis/blob/acf25abbc968010bbda443cc7d02cda0d2526fae/vault-owners/run-boring-nest-2.txt) lose their tokens too.
 
 ## Reviewer notes
 
@@ -379,8 +396,9 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - Sourcify for 0xa08a0dc480bd60d1d56c8eec6c722125eafea982: verified, name GnosisSafeProxy
 - Sourcify for 0xfb1bffc9d739b8d520daf37df666da4c687191ea: verified, name GnosisSafeL2
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
-- `value.usd` counts only the USDC the run took, from this vault and a smaller one. OALS2T has no price on chain; the vault counts 30.7 million shares against it, so it stands for about $30 million if a share is worth a dollar. Its issuer may be able to block transfers; that was not looked for.
-- Nobody reacts in the run.
+- `value.usd` counts only the USDC and USDT the runs took from five vaults. OALS2T has no price on chain; the vault counts 30.7 million shares against it, so it stands for about $30 million if a share is worth a dollar. Its issuer may be able to block transfers; that was not looked for.
+- The second run is through another timelock, 0x8faacdc6, with the same wait; only this Safe can cancel there. It takes 7.4 million nPRIME, shares of another Nest vault, 0.1 million nAPRIME and $111,710.
+- Nobody reacts in the runs.
 - The timelock's admin role belongs to another timelock, 0x442fc595, which waits 14 days.
 - Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. The owners' keys have sent transactions of their own.
 
