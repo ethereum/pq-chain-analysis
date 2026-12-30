@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: processMessage proves signals against checkpoints only the Shasta inbox saves after ZkRequiredVerifier, which accepts RISC0 plus SP1 with no SGX (lines 37-47); both legs are BN254"
   claims: "650d85590ad451ff07628dcfc19fc9c9d82558a973b1f820a53a9899d87371e8"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Step 7 closed (known threshold and delay): controller 0x75ba7640 is owned by the DAO 0x9cdf589c, whose council acts 3 of 5 (10-day veto) or 4 of 5 at once; upgrade runs, strangers refused. MEDIUM fits"
+  claims: "b733e3d438c5e2818d4a05ea4727438314ee7c4638c17a7d966d4257fbba9a7f"
 related:
 - securesgxverifier-41e79eb4-sgx-instance-keys
 - securesgxverifier-9d3c595b-sgx-instance-keys
