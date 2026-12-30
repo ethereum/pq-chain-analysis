@@ -255,8 +255,8 @@ reviews:
   date: 2026-12-30
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Checks pass: two forged signer keys send the whole 5,361.57 ETH; signers are fixed, and whose operator rests on the census's tie 3 (payer funded signer 1, which deployed it): MEDIUM."
-  claims: "3cbe83f7f3c7d8f96993b7e6e1d072715ee009c7d85a828ad8823ac51588d297"
+  note: "tools/verify_card.py, another model, from --prepare: Checks pass: two forged signer keys send the whole 5,361.57 ETH; no proxy, owner or upgrade changes the fixed signers; whose operator rests on the census's tie 3: MEDIUM."
+  claims: "7d7900d392013d1c823da9d05e2658d3ea4982152c9489cc92b9e920e88d836b"
 related: [contract-8e3a4a72-custody-wallets-fixed-signers]
 ---
 
