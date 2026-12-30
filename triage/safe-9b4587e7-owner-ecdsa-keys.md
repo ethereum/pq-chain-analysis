@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 491
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -257,6 +257,26 @@ checks:
   has: "00000000000000000000000000000000000000000000000776339fb52475a388"
   says: "owner 0x7df38874 paid 138 aEthWETH into the Safe"
   for: [whose, notes]
+- id: paid-by-other-1
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000006fbf4db7d72b98ddedabd9b8ed6b8dc898bae675", "0x0000000000000000000000009b4587e725785b115a1ef9e26874046ea84e68f2"]
+  from: 25688908
+  to: 25688908
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000436bb0d425"
+  says: "0x6fbf4db7 paid 289,570 USDT into the Safe"
+  for: [whose, notes]
+- id: paid-by-other-2
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000003d5dc8d8ef62348e8e2e1abe4aa6d1153b48f232", "0x0000000000000000000000009b4587e725785b115a1ef9e26874046ea84e68f2"]
+  from: 26564801
+  to: 26564801
+  min: 1
+  has: "00000000000000000000000000000000000000000000000000000017cb9f0f04"
+  says: "0x3d5dc8d8 paid 102,200 USDT into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -298,9 +318,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,102,677 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $2.1M of deposits against $1.2M of debt, so $0.9M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0x7df38874 paid in 676 aEthwstETH and 138 aEthWETH (checks paid-by-owner). At the block's prices that is worth about $1.5M, more than the $912k the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: part is the owners' own, part isn't shown to be. Owner 0x7df38874 paid in 676 aEthwstETH and 138 aEthWETH (checks paid-by-owner). But 0x6fbf4db7 paid in 289,570 USDT and 0x3d5dc8d8 paid in 102,200 USDT (checks paid-by-other), and neither is an owner. Whose that money is was not established.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: `whose` corrected from `operator` to `mixed`: accounts that are no owner paid in more than 1% (#6709).
