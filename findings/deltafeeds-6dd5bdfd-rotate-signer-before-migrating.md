@@ -2,7 +2,7 @@
 id: deltafeeds-6dd5bdfd-rotate-signer-before-migrating
 format: 2
 title: Empty Multidata price feed freezes for good if its owner key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the owner account takes real code; the owner can install a new key with changeOwner
   first.
@@ -230,6 +230,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, codex: Source confirms owner-only ECDSA and self-call-only key rotation; pinned reads establish a delegated live owner and zero metrics, so the dormant feed needs rotation before migration."
   claims: "85aeff8702b17242510ebdb138a7bc0cd046588049d7bd571c311f36a84b02fb"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold: only the owner key (EIP-7702, nonce 27) signs update and privilegedCall, so users can't make it vouch (unfixed fits); copies 2 is real (0x7f55ee2a, same code and deployer)."
+  claims: "79e7d56795aa809c90841123d31b460ad798d71105f5586292dc9640f5c54936"
 related: []
 ---
 
@@ -256,7 +262,6 @@ update() calls checkUpdateAccess, which hashes the epoch ids, metric ids, prices
 - Ruled out: a direct path: addMetrics, updateMetrics and changeOwner require the contract itself as caller (MultipartyCommons.sol line 17); privilegedCall is the only call the contract makes to itself (line 67).
 - Ruled out: a closed path: the owner key is set and live (EIP-7702 delegation, 27 transactions), so it can still add metrics and start the feed.
 - Ruled out: an upgrade path: no upgradeTo or upgradeToAndCall selector in the code.
-- Ruled out: copies: the dossier lists none.
 
 ### History
 
