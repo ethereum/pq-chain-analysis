@@ -358,6 +358,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds on the node: both oracle entries recover transmitter signatures with ecrecover against the EndPoint's allowed list (3 allowed at a 7,500 target, all three code-less EOAs unchanged since creation), the replacement chain is signature-gated end to end through the EndPoint and its governance roles, and the consumers who lose can neither warm nor vouch the transmitters, so the unfixed third-party reason stands"
   claims: "de3e68e7be41589f15e6bba46e4b351aafaaa5d7680c8e114c5aa4fa9b4d6d20"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The reader search up to block 26,730,000 found no contract that reads this oracle, so the INFORMATIONAL rating stays."
+  claims: "78ae9b0017b5b7ee1f0b8d6a88ef502f7581f8120d923b13b2e5282fcd27d7d1"
 related: []
 ---
 

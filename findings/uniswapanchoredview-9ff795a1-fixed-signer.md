@@ -178,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks confirm reporter 0x1919c581 is set once, price messages recover via ecrecover, and a zero recovery stops updates and the fallback; PQ-17 unfixed third-party fits."
   claims: "f975c7a96fcaacc4a7f424876229e1566eb9e1cdf79569a7fdf61675d4969279"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The reader search names Compound's Comptroller, last in August 2021, and the Comptroller's oracle() is 0x8cf42b08, not this feed."
+  claims: "4451b7b8649b15e4ac4e34a2a928d3ae9e51492654b15f484678af2a71c0a2d3"
 related: []
 ---
 
