@@ -2,7 +2,7 @@
 id: bridge-d60247c6-snark-proof-release
 format: 2
 title: Taiko's bridge pays ETH on checkpoints an SGX key and a BN254 proof can forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forging an SGX key and one RISC Zero or SP1 proof releases ETH; the inbox's verifier is immutable, so fix by upgrade."
 category: classical-exposure
