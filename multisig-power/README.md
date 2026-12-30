@@ -72,3 +72,5 @@ Where a timelock stands, execution before the wait was refused. With one owner k
 `owner-keys.py` and `owner-keys.json`: for the ten largest rows, the transaction in which an owner's signature shows its public key. For each Safe of those rows, and each Safe behind them that a run used, at least as many plain owners as its threshold have shown their key this way or by a transaction of their own. Not every owner has: Mantle's Safe has nine known keys of fourteen, ether.fi's eight of nine.
 
 `fork/ten-largest.txt` repeats the runs of the ten largest rows with every token that `tools/tokens.json` prices, such as Base's 100,950 cbETH, which the first runs didn't move; `polygon.txt` does the same for Polygon. `val.json` holds the balances and prices. `gen.py` and `rows.py` wrote the ten cards.
+
+`fork/kucoin-owner-keys.json`: KuCoin's five Safes and their four owners have never sent a transaction, so these Safes show no key. The same four keys also sign for the five Safes that pay from the vaults (4 of 7), and their signatures there show all four public keys.
