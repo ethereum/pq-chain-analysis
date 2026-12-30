@@ -316,8 +316,8 @@ reviews:
   date: 2026-12-30
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: its one ECDSA owner, no guard; one test key moves 5.02 aEthWBTC, refused without it; whole life read: only the owner paid in"
-  claims: "f83e387d6fdcfeec04e07c43d0bff81feef4fe3da097db5474dd81fd6e5c288b"
+  note: "tools/verify_card.py, another model, from --prepare: its one ECDSA owner, no guard; one test key moves 5.02 aEthWBTC, refused without it; whole life read: only the owner paid in, $0.5M of it from two services"
+  claims: "1d3a79a7d4bfd5b8dc235d7c57b3036e9819a9c9ef5a92ef797a8b0d8e620483"
 related: []
 ---
 
@@ -352,7 +352,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,886,050 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $2.9M of deposits against $2.1M of debt, so $0.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in: $6.7M at Aave's prices at the block, of which $4.3M went back out. Up to $3.3M of it had come to the owner from private accounts that had sent it ETH before it ran the Safe, and $0.5M from two accounts that pay many others, as a service does (checks service-1, service-2). So the balance is read as the owner's own.
+- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in: $6.7M at Aave's prices at the block, of which $4.3M went back out. Up to $3.3M of it had come to the owner from private accounts that had sent it ETH before it ran the Safe, and $0.5M from two services (checks service-1, service-2): up to that block, 0xa4b9569b paid 142 accounts in 364 transfers since block 26,720,484, and 0xbed09508 paid 380 in 753 since block 26,681,602. So the balance is read as the owner's own.
 
 ### History
 
