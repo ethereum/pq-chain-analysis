@@ -232,6 +232,36 @@ checks:
   is: 15
   says: "transactions the Safe has sent"
   for: [notes]
+- id: safe-c7ed-owner-1
+  code: '0xea4bf58d2fa895bc260fddf27c39ececf6be869b'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-c7ed-owner-2
+  code: '0x57f9e9f9294fd9ff124c8060ffa366100eebf29c'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-c7ed-owner-3
+  code: '0x63a61a31f087295a2b3fbe6f546913ccbe8127e8'
+  is: delegation
+  says: this owner is an account with an EIP-7702 delegation; its key still signs
+  for: [action, notes]
+- id: safe-c7ed-owner-4
+  code: '0xc14f7cf3b0a2b6513a0325614ba2d8e8300d06f7'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-c7ed-owner-5
+  code: '0x94f4f3ea145dd3554dac5bd8e8bc7e014121903b'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-c7ed-owner-6
+  code: '0x6a357a665f5cd28124e830a71856a72ca9434934'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -281,3 +311,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
 - 2026-12-30: the sentence on other routes that no check read is gone (#6579).
+- 2026-12-30: the owners of Safe 0xc7edf72b are read (#6579).

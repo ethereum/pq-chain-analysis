@@ -326,6 +326,76 @@ checks:
   is: empty
   says: "the first sender is a plain account, not the owner"
   for: [whose, notes]
+- id: gate-open
+  call: '0x123039db6c480f8383e2c6bc6e164233aac94f88'
+  fn: paused()(bool)
+  is: false
+  says: the pausable module of the default route is not paused
+  for:
+  - notes
+- id: gate-pause
+  call: '0x123039db6c480f8383e2c6bc6e164233aac94f88'
+  data: '0x8456cb59'
+  from: '0x60cc386c85717cb51c2827a75e14826883df5da4'
+  is: '0x'
+  says: its owner can pause it
+  for:
+  - notes
+- id: gate-pause-other
+  call: '0x123039db6c480f8383e2c6bc6e164233aac94f88'
+  data: '0x8456cb59'
+  from: '0x9999999999999999999999999999999999999999'
+  reverts: true
+  says: another account cannot
+  for:
+  - notes
+- id: safe-ec2e-owner-1
+  code: '0x861fc61a961f8afdf115b8de274101b9ecea2f26'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-ec2e-owner-3
+  code: '0x3b548e88ba3259a6f45deea91449cdda5cf164b3'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-ec2e-owner-4
+  code: '0x82950a6356316272df1928c72f5f0a44d9673c88'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-ec2e-owner-5
+  code: '0x67476b5f4f7a812b11d1b25d574376a24d3e9349'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-ec2e-owner-6
+  code: '0x8c9b09eb2312311bcabc4069ea2329c734e770cd'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-ec2e-owner-2
+  code: '0x87fcecb180e0275c22cef213ff301816bb24e74b'
+  is: contract
+  says: this owner is itself a Safe
+  for: [notes]
+- id: safe-ec2e-owner-2-need
+  call: '0x87fcecb180e0275c22cef213ff301816bb24e74b'
+  fn: getThreshold()(uint256)
+  is: 1
+  says: which acts on one signature
+  for: [notes]
+- id: safe-ec2e-owner-7
+  code: '0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6'
+  is: contract
+  says: this owner is itself a Safe too
+  for: [notes]
+- id: safe-ec2e-owner-7-need
+  call: '0x3965ac3d295641e452e0ea896a086a9cd7c6c5b6'
+  fn: getThreshold()(uint256)
+  is: 3
+  says: which acts on three signatures
+  for: [notes]
 ---
 
 ## What happens
@@ -344,7 +414,7 @@ HYPER is its own Hyperlane bridge: it mints tokens when a transfer message from 
 
 Mailbox.process asks the security module of the token to verify the message, then calls handle, which decodes a receiver and an amount and mints. The token names no module, so the default one of the Mailbox applies. For Base the modules end in one multisig that authenticates, 0xeb2a48ddc7d660ffb79a71b201cb6fd8daba850f; the others only pause. The run replaces 3 of its 5 validators with test keys and nothing else. Without them the same message mints nothing.
 
-The pausable module 0x123039db can stop every default route; that closes the bridge and fixes nothing.
+The pausable module 0x123039db is open. Its owner can pause it, which stops messages on this route and fixes nothing.
 
 Rated MEDIUM: the owner can set another security module or upgrade the token, so its own administration can make the fix, but a module that checks a post-quantum signature has to exist first.
 
@@ -364,3 +434,5 @@ Rated MEDIUM: the owner can set another security module or upgrade the token, so
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written (#209), from a count of the contracts that minted a token here on another chain's message.
 - 2026-12-30: whose now has checks (#6579).
+- 2026-12-30: the sentence on pausing the route now has checks (#6579).
+- 2026-12-30: the owners of Safe 0xec2edc01 are read (#6579).

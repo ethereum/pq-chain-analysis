@@ -2,7 +2,7 @@
 id: contract-9b64ac0a-ccip-forged-mint
 format: 2
 title: Forged CCIP messages mint XSWAP on Ethereum
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged CCIP signatures mint XSWAP; the owner can change the router or upgrade, once a safe route exists.
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ccipReceive's router and sender gate, the mint line, the off-ramp's 6-of-16 ECDSA commit check, the supply-capped run and its refusal at 80,000,000, the second off-ramp, and the plain-key owner's router setter and upgrade all re-read; MEDIUM by the setting with nothing to switch to"
+  claims: "95041ec4a55dd3e712388304212b2a12e7114f3275146905d0509dffd87c4fa2"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -283,3 +289,4 @@ Rated MEDIUM: the owner can point the contract at another router or upgrade it, 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written (#209), from a count of the contracts that minted a token here on another chain's message.
 - 2026-12-30: a check reads the second off-ramp (#6579).
+- 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands.

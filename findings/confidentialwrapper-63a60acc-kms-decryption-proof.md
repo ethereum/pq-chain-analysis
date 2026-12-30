@@ -196,6 +196,88 @@ checks:
   has: "which are deployed & maintained by Zama"
   says: "the verified source names Zama as the team that deploys and maintains the FHEVM config and KMS verifier this wrapper uses"
   for: [project]
+- id: dao-exec-6
+  call: "0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3"
+  fn: "hasPermission(address,address,bytes32,bytes)(bool)"
+  args: ["0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3", "0xbc860b6a4c860c5424b84a056e53acfb2c99a38f", "0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d", "0x"]
+  is: true
+  says: "this multisig may make the DAO call other contracts"
+  for: [action, justification, notes]
+- id: dao-exec-6-need
+  call: "0xbc860b6a4c860c5424b84a056e53acfb2c99a38f"
+  fn: "multisigSettings()(bool,uint16)"
+  is: [false, 3]
+  says: "it needs three approvals"
+  for: [action, justification, notes]
+- id: dao-exec-6-members
+  call: "0xbc860b6a4c860c5424b84a056e53acfb2c99a38f"
+  fn: "addresslistLength()(uint256)"
+  is: 6
+  says: "and has six members"
+  for: [notes, action]
+- id: dao-exec-17
+  call: "0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3"
+  fn: "hasPermission(address,address,bytes32,bytes)(bool)"
+  args: ["0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3", "0xe43c73aab2b6abbad6d0461997ce1cfea5abe66f", "0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d", "0x"]
+  is: true
+  says: "so may this one"
+  for: [notes, action]
+- id: dao-exec-17-need
+  call: "0xe43c73aab2b6abbad6d0461997ce1cfea5abe66f"
+  fn: "multisigSettings()(bool,uint16)"
+  is: [false, 9]
+  says: "it needs nine approvals"
+  for: [notes, action]
+- id: dao-exec-17-members
+  call: "0xe43c73aab2b6abbad6d0461997ce1cfea5abe66f"
+  fn: "addresslistLength()(uint256)"
+  is: 17
+  says: "and has 17 members"
+  for: [notes, action]
+- id: dao-exec-other
+  call: "0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3"
+  fn: "hasPermission(address,address,bytes32,bytes)(bool)"
+  args: ["0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3", "0x000000000000000000000000000000000000dead", "0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d", "0x"]
+  is: false
+  says: "an unrelated account may not"
+  for: [notes]
+- id: dao-acts
+  logs: "0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3"
+  topic: "0xd4e57c2049f004fb297ef78591cd409503ceb6b2c722d7ffed032fc99e5f3b58"
+  topics: ["0x000000000000000000000000bc860b6a4c860c5424b84a056e53acfb2c99a38f"]
+  from: 26584730
+  to: 26584730
+  count: 1
+  says: "the multisig of six made the DAO act in block 26,584,730: it is live"
+  for: [notes, action]
+- id: dao-upgrades
+  call: "0x63a60acc304b84ef829b263f28e7b636bf77d45a"
+  data: "0x4f1ef28600000000000000000000000035e980f5fe42bba64c1ed0332aadacb98fabddad00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3"
+  is: "0x"
+  says: "called by the DAO, the wrapper takes an upgrade"
+  for: [action, justification, notes]
+- id: other-upgrades
+  call: "0x63a60acc304b84ef829b263f28e7b636bf77d45a"
+  data: "0x4f1ef28600000000000000000000000035e980f5fe42bba64c1ed0332aadacb98fabddad00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: "called by another account, it refuses"
+  for: [notes]
+- id: dao-upgrades-verifier
+  call: "0x77627828a55156b04ac0dc0eb30467f1a552bb03"
+  data: "0x4f1ef286000000000000000000000000920e494dda62c2e07fdc23434c6b5084c218da4300000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xb6d69d5f334d8b97b194617b53c6ab62f8681ef3"
+  is: "0x"
+  says: "called by the DAO, the KMS verifier takes an upgrade too"
+  for: [action, notes]
+- id: other-upgrades-verifier
+  call: "0x77627828a55156b04ac0dc0eb30467f1a552bb03"
+  data: "0x4f1ef286000000000000000000000000920e494dda62c2e07fdc23434c6b5084c218da4300000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: "called by another account, it refuses"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-5531"
   date: 2026-12-09
@@ -214,6 +296,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the verified source's ZamaConfig.sol names Zama as the team that deploys and maintains the FHEVM config and KMS verifier, and every other claim re-ran ok at the block."
   claims: "7aebd0fac31fa8266b70df81766685725e0ee47298099fed927945ab46646a1f"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New checks back the fix: who can make the DAO act (3 of 6, 9 of 17) is read; its call upgrades wrapper and KMS verifier, a stranger is refused (own revert); wrapper holds users' tokens: MEDIUM holds."
+  claims: "b0f3480ba8bdc9516c3f818bd5a5655ee87148319aa785e668cd8aa8731b0c32"
 related:
 - kmsverifier-77627828-kms-committee-ecdsa
 ---
@@ -245,8 +333,10 @@ Proxy to ConfidentialWrapper (0x35e980f5). unwrap burns the caller's confidentia
 - Ruled out: a fix by rotating the KMS keys: a new signer set is still ECDSA; the wrapper owner can upgrade its verification.
 - Ruled out as a fix: the pauser can stop finalizeUnwrap (whenNotPaused), but a pause locks honest unwraps too; it is not a fix.
 - The verifier's own card covers the KMS committee; this card covers what this wrapper pays.
+- Who can make the DAO act (checks dao-exec): the multisig 0xbc860b6a, three of six members, or 0xe43c73aa, nine of 17. No other account holds the permission: the logs of the DAO's grants and revocations name one more, 0x01e2580d, revoked in block 23,790,777. The first made it act in block 26,584,730, among others.
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: filed for issue #375; the address list comes from CPerezz:01a257f1's research (zama-ai/protocol-apps, docs/addresses/mainnet/ethereum.md at b179362e).
+- 2026-12-30: who can make the DAO act, and that its call upgrades the wrapper and the verifier, are shown (#6552).
