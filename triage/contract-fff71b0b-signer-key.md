@@ -24,7 +24,7 @@ contract:
   admin: "0x0abed84c3ea07606ce8b9ab411257f0b97510dc3"
 value:
   usd: 873328
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -237,6 +237,100 @@ checks:
   reverts: true
   says: "after that the old owner can no longer withdraw"
   for: [notes, action]
+- id: owner-paid-1
+  logs: "0x02991ee6134dee504668e2227c5879dd78efcdc3"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000001597e4b7cf6d2877a1d690b6088668afdb045763", "0x000000000000000000000000fff71b0b66f076c60fa2f176a34a6ea709ccf21b"]
+  from: 23034809
+  to: 23034809
+  count: 1
+  has: "000000000000000000000000000000000000000000000000000000d8fba5e524"
+  says: "the vault's owner paid in 931,934.89 upINJUSDT shares"
+  for: [whose, notes]
+- id: owner-paid-2
+  logs: "0xda89af5bf2eb0b225d787abfa9095610f2e79e7d"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000001597e4b7cf6d2877a1d690b6088668afdb045763", "0x000000000000000000000000fff71b0b66f076c60fa2f176a34a6ea709ccf21b"]
+  from: 23133757
+  to: 23133757
+  count: 1
+  has: "000000000000000000000000000000000000000000000000000002003a34bf65"
+  says: "the vault's owner paid in 2,199,999.79 maxiUSR shares"
+  for: [whose, notes]
+- id: redeemed-2
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000da89af5bf2eb0b225d787abfa9095610f2e79e7d", "0x000000000000000000000000fff71b0b66f076c60fa2f176a34a6ea709ccf21b"]
+  from: 23735801
+  to: 23735801
+  count: 1
+  has: "000000000000000000000000000000000000000000000000000002070e13c883"
+  says: "the maxiUSR shares were redeemed for 2,229,324 USDC"
+  for: [whose, notes]
+- id: redeemed-1
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000002991ee6134dee504668e2227c5879dd78efcdc3", "0x000000000000000000000000fff71b0b66f076c60fa2f176a34a6ea709ccf21b"]
+  from: 23758089
+  to: 23758089
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000000019cdcf7df15"
+  says: "the upINJUSDT shares were redeemed for 1,773,234 USDT"
+  for: [whose, notes]
+- id: swapped
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000111111125421ca6dc452d289314280a0f8842a65", "0x000000000000000000000000fff71b0b66f076c60fa2f176a34a6ea709ccf21b"]
+  from: 23769742
+  to: 23769926
+  count: 3
+  has: "000000000000000000000000000000000000000000000000000000e8cfedbae4"
+  says: "three swaps of that USDT brought USDC in, one of them 999,921"
+  for: [whose, notes]
+- id: loan-1
+  call: "0xffa60f15fdd352e22a5b8a9d43f0b1f8907931fe"
+  fn: borrower()(address)
+  is: "0xfff71b0b66f076c60fa2f176a34a6ea709ccf21b"
+  says: "a loan contract that lent this vault 1,500,000 USDC"
+  for: [whose, notes]
+- id: loan-1-repaid
+  call: "0xffa60f15fdd352e22a5b8a9d43f0b1f8907931fe"
+  fn: getDebt()(uint256,uint256,uint256)
+  is: [0, 0, 0]
+  says: "nothing is owed on that loan any more"
+  for: [whose, notes]
+- id: loan-2
+  call: "0x8aa175c417a74c09d78e03be598fbf234f36e3c1"
+  fn: borrower()(address)
+  is: "0xfff71b0b66f076c60fa2f176a34a6ea709ccf21b"
+  says: "a loan contract that lent this vault 600,000 USDC"
+  for: [whose, notes]
+- id: loan-2-repaid
+  call: "0x8aa175c417a74c09d78e03be598fbf234f36e3c1"
+  fn: getDebt()(uint256,uint256,uint256)
+  is: [0, 0, 0]
+  says: "nothing is owed on that loan any more"
+  for: [whose, notes]
+- id: loan-3
+  call: "0x3be740783eab5fde8fcf382f3fda9ff58c13123e"
+  fn: borrower()(address)
+  is: "0xfff71b0b66f076c60fa2f176a34a6ea709ccf21b"
+  says: "a loan contract that lent this vault 1,000,000 AUSD"
+  for: [whose, notes]
+- id: loan-3-repaid
+  call: "0x3be740783eab5fde8fcf382f3fda9ff58c13123e"
+  fn: getDebt()(uint256,uint256,uint256)
+  is: [0, 0, 0]
+  says: "nothing is owed on that loan any more"
+  for: [whose, notes]
+- id: since-then
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0xfff71b0b66f076c60fa2f176a34a6ea709ccf21b"]
+  at: 23770610
+  is: 873516721831
+  says: "after the last loan payment it held today's USDC, less 0.0001"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -264,6 +358,8 @@ USDC's own transfer by signature asks a contract holder's isValidSignature, and 
 
 In the simulation the scheme's owner gives the same role to a test key first, which then plays the recovered key. A second key, 0x758f33c6, holds another role of the whole scheme that may sign too. The scheme's owner is one live account and can revoke both; the vault's owner then still withdraws everything by a direct call. The vault's owner is a plain key whose role may sign as well, so the owner has to hand the vault to an account without an ECDSA key, and the scheme's owner has to revoke the old owner's role, which the handover leaves in place. The simulation runs that whole sequence. It takes several parties acting: MEDIUM.
 
+Whose money it is: the vault's owner, whose key may sign for the vault, paid in shares of two other vaults. Their redemption brought 4.0 million dollars. Three lenders' contracts lent through this vault and nothing is owed on them. What was left after the last loan payment is today's balance. So the payer is a signer, and the balance is read as the owner's own (`operator`).
+
 ### Checks
 
 - eth_getCode at block 26,732,540: 2,001 bytes
@@ -274,13 +370,10 @@ In the simulation the scheme's owner gives the same role to a test key first, wh
 - value at block 26,732,540: 0.00 ETH + 1 priced token = $873,328
 - The rating follows the split proposed to the census on #209 on 2026-12-29.
 
-### Questions
-
-Whose money is it? The scheme covers many vaults of the same code; whether they hold the operator's money or customers' is not shown on chain.
-
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: a check for the party that makes the fix.
 - 2026-12-30: the census's point on #6511: the revocations, the direct withdrawal and the handover run; a second operator key and the vault owner's own key may sign too; LOW to MEDIUM (#6536).
+- 2026-12-30: whose money it is answered from the payments in and the repaid loans; the question is closed (#6536). MEDIUM stands: the two owners' calls still end the forgery.
