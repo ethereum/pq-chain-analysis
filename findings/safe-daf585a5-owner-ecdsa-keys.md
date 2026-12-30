@@ -287,7 +287,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two test owner keys send 2.98 aEthWBTC at the block and the real Safe refuses it; the module's executor waits seven days in the registry."
-  claims: "193eeccd3853493f55d3c5fccf53090299254179ab8c02c5b9efcf12045c6b9f"
+  claims: "fd593355dd283a0adccc5e19c20425f5c57ba6f2aa0d7293a2908cc2501eccc3"
 related: []
 ---
 
@@ -322,7 +322,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,426,132 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $1.4M of deposits against $0.9M of debt, so $0.5M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read for #6709 from Etherscan's full lists of the Safe's transfers up to block 26,738,500, by full address and with every payment counted, not re-run here. It covers ETH, the tokens Aave's oracle prices and their Aave deposits, at that block's prices. The owners' accounts paid in $0.5M and took out nothing; the Safe 0x790882cc, whose three owners all own this one too, left $4.8M. Other accounts left $8.3M, the largest 0x6cc5f688 with $2.5M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read for #6709 from Etherscan's full lists of the Safe's transfers up to block 26,738,500, by full address and with every payment counted, not re-run here. It covers ETH, the tokens Aave's oracle prices and their Aave deposits, at that block's prices. The owners' accounts paid in $0.5M and took out nothing; the Safe 0x790882cc left $4.8M. That is the owners' too: its three owners all own this Safe, and its own money, $17.8M, all came from one of them, 0x8341367d, who had it from three accounts with over 15 million transactions each, which reads as an exchange. Other accounts left $8.3M, the largest 0x6cc5f688 with $2.5M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
