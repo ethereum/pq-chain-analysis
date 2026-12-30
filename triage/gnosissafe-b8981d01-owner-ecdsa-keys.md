@@ -2,7 +2,7 @@
 id: gnosissafe-b8981d01-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-6 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -250,13 +250,7 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "CPerezz:helper-01a2b9b9, Claude"
-  date: 2026-12-30
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Three test owner keys send all 5,524,597 aEthUSDC at the block; the real Safe refuses it, one key fewer fails, and no module or guard is set."
-  claims: "e0751422c206f6eb5a32287a288e95b77970ba68089bd88a4232abf61199eb2d"
+reviews: []
 related: []
 ---
 
@@ -296,4 +290,3 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
-- 2026-12-30: read and confirmed for #6709.

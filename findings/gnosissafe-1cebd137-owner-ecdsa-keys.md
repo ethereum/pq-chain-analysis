@@ -201,21 +201,21 @@ checks:
   call: "0x2958582207cd570a85c4a0630cbc3dfed599935d"
   data: "0x491c18fa0000000000000000000000000000000000000000000000000000000000000060ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000032a6268f9ba3642dda7892add74f1d34469a4259000000000000000000000000000000000000000000000000000000000000000200000000000000000000000032a6268f9ba3642dda7892add74f1d34469a42590000000000000000000000001c0e06a0b1a4c160c17545ff2a951bfca57c0002"
   from: "0x000000000000000000000000000000000000dead"
-  reverts_with: "!a"
+  reverts_with: "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000022161000000000000000000000000000000000000000000000000000000000000"
   says: "any other account is refused"
   for: [what, notes]
 - id: module-no-add
   call: "0x2958582207cd570a85c4a0630cbc3dfed599935d"
   data: "0x5422224e000000000000000000000000000000000000000000000000000000000000dead"
   from: "0x4b2332ee92531ae2c6f032a20f247fcaacd9bd30"
-  reverts_with: "!a"
+  reverts_with: "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000022161000000000000000000000000000000000000000000000000000000000000"
   says: "the approved account cannot approve another one"
   for: [notes]
 - id: module-no-run
   call: "0x2958582207cd570a85c4a0630cbc3dfed599935d"
   data: "0xd8a6e4e3000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
   from: "0x4b2332ee92531ae2c6f032a20f247fcaacd9bd30"
-  reverts_with: "!a"
+  reverts_with: "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000022161000000000000000000000000000000000000000000000000000000000000"
   says: "nor use the module's function that calls any address: that one is the Safe's alone"
   for: [what, notes]
 - id: module-off
@@ -301,7 +301,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two test owner keys send 10% of the aEthcbBTC at the block and the real owners' Safe refuses the same call; the one module can only claim Aave rewards to the Safe."
-  claims: "7928cbc8d8a21f9277f0457d5505c0b53aabbf94796f882e6c38e795de2fe048"
+  claims: "b71fdea57f80217270e490bc501ad9975fcb9cda6715373480d6401815a0ee56"
 related: []
 ---
 
@@ -336,10 +336,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $17,921,624 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $17.9M of deposits against $13.5M of debt, so $4.4M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of 31 priced tokens and of ETH into or out of the Safe, each counted once at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. The owners' accounts paid in $119.6M and took out $66.9M. Other accounts left $156.2M, the largest 0xa9d1e08c with $144.2M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read for #6709 from Etherscan's full lists of the Safe's transfers up to block 26,738,500, by full address and with every payment counted, not re-run here. It covers ETH, the tokens Aave's oracle prices and their Aave deposits, at that block's prices. The owners' accounts paid in $133.0M and took out $84.8M, and protocols paid $4.2M more straight to them. The largest other account, 0xa9d1e08c, left $174.5M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
-- 2026-12-30: read for #6709: the module only claims rewards to the Safe, so it is no second way in; the reason and the action no longer name it.
+- 2026-12-30: read for #6709: the module only claims rewards to the Safe, so it is no second way in; the reason and the action no longer name it; the amounts under Checks recounted.
