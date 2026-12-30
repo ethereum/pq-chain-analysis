@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
 value:
-  usd: 2973451
+  usd: 3008891
   whose: users
   basis: escrow
 activity:
@@ -296,6 +296,40 @@ checks:
   is: "OffRamp 2.0.0"
   says: "that off-ramp is the newer version"
   for: [justification, notes]
+- id: "usdc-registry"
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getPool(address)(address)"
+  args: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]
+  is: "0xf70b4b6ec7adb8822b23119c844729e9b1b1683d"
+  says: "CCIP's token registry names this pool proxy for USDC"
+  for: [notes]
+- id: "usdc-price"
+  call: "0x8fffffd4afb6115b954bd326cbe7b4ba576818f6"
+  fn: "latestAnswer()(int256)"
+  is: 99983000
+  says: "Chainlink prices USDC at $0.99983"
+  for: [notes, whose]
+- id: "box-cd8b"
+  call: "0xed37ecdcc2bb79ab310457702713626d5c07fc2d"
+  fn: "getLockBox(uint64)(address)"
+  args: ["7937294810946806131"]
+  is: "0xcd8ba189347fc5e968778bbffdb656ea94a7737d"
+  says: "the siloed USDC pool keeps chain 7937294810946806131's USDC in the lock box 0xcd8ba189"
+  for: [notes, whose]
+- id: "held-cd8b"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xcd8ba189347fc5e968778bbffdb656ea94a7737d"]
+  is: 35446353425
+  says: "that box holds 35,446 USDC"
+  for: [notes, whose]
+- id: "release-cd8b"
+  call: "0xf70b4b6ec7adb8822b23119c844729e9b1b1683d"
+  data: "0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000006e26ef93b4092173000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000000000000000000000000000000840c46e11000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000ff170ad8f1d86efac90ca7a2e1204ba64ac5e0f90000000000000000000000000000000000000000000000000000000000000004fa7c07de000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x3b45dd27e0cf84f1af98deabdc8f96303475ef58"
+  is: "0x0000000000000000000000000000000000000000000000000000000840c46e11"
+  says: "on the off-ramp's word the pool pays 35,446 USDC from the box to an account it names"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-26
@@ -335,7 +369,8 @@ The owner, timelock 0x44835bbb (three-hour delay), can set new signers and trans
 
 - What each pool holds and pays on this lane: LINK 317,697, 55,000 now and 1,319,155 a day. Each release was simulated from the off-ramp.
 - Lock boxes: USDT 413,815 (ed3fc513), 55,000 now, 950,400 a day; WETH 33.92 (58197ddc), 114 now, 2,765 a day.
-- Value, basis escrow: what the pools and lock boxes of this lane hold, $2,973,451. The same money is on the holders' own cards (1b7492c3) and on those of the other lanes: it must not be added up.
+- USDC lock box (siloed pool ed37ecdc): 35,446 (cd8ba189), no limit.
+- Value, basis escrow: what the pools and lock boxes of this lane hold, $3,008,891. The same money is on the holders' own cards (1b7492c3) and on those of the other lanes: it must not be added up.
 - One whole forged report was executed on a fork, on commit store 0x8705f734, which has the same code version and signers: six test keys among the signers, a listed transmitter, and an hour later 100,000 WLD paid to an account with no role. Here only the payout was run, from the off-ramp.
 - Rated LOW (exposure rubric; the lead's answer of 2026-12-26, #5421): one router setting by its owner, the same timelock, takes this off-ramp off and ends the forgery through this store. It was simulated from the owner and refused from another account. Off-ramp 0x408428bc (2.0.0) serves the same chain and has its own card. Not checked: that every token of this lane also works on the newer one, or that no message is still under way here.
 - eth_getCode at block 26,700,000: 13,298 bytes
@@ -346,3 +381,4 @@ The owner, timelock 0x44835bbb (three-hour delay), can set new signers and trans
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment written by script for #5421, in the form of the nine existing commit store cards.
+- 2026-12-30: USDC lock boxes added ($2,973,451 to $3,008,891).

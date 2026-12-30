@@ -20,7 +20,7 @@ contract:
   upgradeable: 'no'
   admin: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
 value:
-  usd: 25887094
+  usd: 36961757
   whose: users
   basis: escrow
 activity:
@@ -399,6 +399,40 @@ checks:
   is: "OffRamp 2.0.0"
   says: "that off-ramp is the newer version"
   for: [justification, notes]
+- id: "usdc-registry"
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getPool(address)(address)"
+  args: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]
+  is: "0xf70b4b6ec7adb8822b23119c844729e9b1b1683d"
+  says: "CCIP's token registry names this pool proxy for USDC"
+  for: [notes]
+- id: "usdc-price"
+  call: "0x8fffffd4afb6115b954bd326cbe7b4ba576818f6"
+  fn: "latestAnswer()(int256)"
+  is: 99983000
+  says: "Chainlink prices USDC at $0.99983"
+  for: [notes, whose]
+- id: "box-e77a"
+  call: "0xed37ecdcc2bb79ab310457702713626d5c07fc2d"
+  fn: "getLockBox(uint64)(address)"
+  args: ["6916147374840168594"]
+  is: "0xe77ad12b305cd90eee6b769ac6490a42c0039d67"
+  says: "the siloed USDC pool keeps chain 6916147374840168594's USDC in the lock box 0xe77ad12b"
+  for: [notes, whose]
+- id: "held-e77a"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe77ad12b305cd90eee6b769ac6490a42c0039d67"]
+  is: 11076545518462
+  says: "that box holds 11,076,546 USDC"
+  for: [notes, whose]
+- id: "release-e77a"
+  call: "0xf70b4b6ec7adb8822b23119c844729e9b1b1683d"
+  data: "0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000005ffb1764e3994092000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000a12f58f9b7e000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000e26d9c68cf6d284367c5e90ec834c6ec0051f73c0000000000000000000000000000000000000000000000000000000000000004fa7c07de000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9a3ed7007809cfd666999e439076b4ce4120528d"
+  is: "0x00000000000000000000000000000000000000000000000000000a12f58f9b7e"
+  says: "on the off-ramp's word the pool pays 11,076,546 USDC from the box to an account it names"
+  for: [notes, whose]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -430,7 +464,7 @@ related: []
 
 ## What happens
 
-This CommitStore takes message roots for CCIP's Ronin lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit invented messages, which anyone can execute ten minutes later, and token pools holding $26 million pay out on them.
+This CommitStore takes message roots for CCIP's Ronin lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit invented messages, which anyone can execute ten minutes later, and token pools holding $37 million pay out on them.
 
 ## Evidence
 
@@ -446,12 +480,13 @@ Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the cu
 
 ### Checks
 
-- Header facts: this address alone, at block 26,700,000. It holds nothing itself; the value is what the pools and their lock boxes hold on this lane, $25,887,094, by basis `escrow`.
+- Header facts: this address alone, at block 26,700,000. It holds nothing itself; the value is what the pools and their lock boxes hold on this lane, $36,961,757, by basis `escrow`.
 - What each pool holds and pays on this lane: LINK 317,697, 50,000 now and 400,032 a day; rETH 43, 1,800 now and 500 a day. Each release was simulated from the off-ramp.
 - The same money is on the holders' own cards (1b7492c3, 3a2ea8ba) and on those of the other lanes: it must not be added up.
 - Signers and transmitters are read from storage slots 6 and 7 (16 each). All 65 commit stores in use share them.
 - Rated LOW (#5421, the lead, 2026-12-26): one router call by its owner, simulated, takes this off-ramp off; 0x408428bc (2.0.0) serves the chain. Not checked: that every token works there.
 - The Router also lists off-ramp 2.0.0 (0x408428bc) for Ronin; each of the two is enough for a release.
+- USDC lock box (siloed pool ed37ecdc): 11,076,546 (e77ad12b), no limit.
 - Lock boxes (widest lane): WETH 14,848 (3c59ab73), no limit; 1 smaller, $147,584.
 
 ### History
@@ -461,3 +496,4 @@ Path: OCR2Base.transmit (line 192) runs CommitStore._report, which checks the cu
 - 2026-12-25: value moved from $0 to what the pools of this lane hold (`escrow`), read at block 26,700,000; releases simulated.
 - 2026-12-25: lock boxes of version 2.0 pools added, which the first count missed ($2,585,874 became $25,887,094); releases simulated.
 - 2026-12-26: MEDIUM to LOW (#5421): one router setting closes the lane.
+- 2026-12-30: USDC lock boxes added ($25,887,094 to $36,961,757).
