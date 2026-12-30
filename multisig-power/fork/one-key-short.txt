@@ -1,0 +1,26 @@
+892bb7ee 5 of 9 short: GS020 | full: True
+a4e99d8d 3 of 5 short: GS020 | full: True
+24686038 3 of 5 short: GS020 | full: True
+42f38ec5 8 of 15 short: GS020 | full: True
+ca302172 3 of 4 short: WORKED | full: True
+f92f14a0 3 of 4 short: WORKED | full: True
+60589964 3 of 4 short: WORKED | full: True
+52acc443 3 of 4 short: WORKED | full: True
+3b0aaf6e 5 of 10 short: GS020 | full: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x76ed1ed9: 0000000000000000000000003b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc186200000000000000000000000066096e581863ec2682e4e317da41b80510a
+8baccca3 5 of 8 short: GS020 | full: True
+97a90ec9 3 of 5 short: GS020 | full: True
+cdd57d11 6 of 10 short: GS020 | full: True
+8d358b8a 4 of 7 short: GS020 | full: True
+33333333 3 of 5 short: GS020 | full: True
+b3696a81 6 of 10 short: GS020 | full: True
+d1e66263 3 of 5 short: GS020 | full: True
+242dae44 5 of 9 short: GS020 | full: True
+26b2ec4e 6 of 9 short: GS020 | full: True
+cca54b09 3 of 5 short: GS020 | full: True
+08ae0946 3 of 6 short: GS020 | full: True
+END
+ca302172 3 of 4 short: recorded, not executed | full: True
+f92f14a0 3 of 4 short: recorded, not executed | full: True
+60589964 3 of 4 short: recorded, not executed | full: True
+52acc443 3 of 4 short: recorded, not executed | full: True
+END

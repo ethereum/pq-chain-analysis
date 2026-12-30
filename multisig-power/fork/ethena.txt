@@ -1,0 +1,12 @@
+listed 1 code 0x nonce 1182 delay h 48.0 guard owner 0xa07591b02fbd07d03df21ed9a574f058bf45c344 owners listed [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+four keys and the sender: GS020
+  A 0x5d3a1ff2 [True, True, 'early:', False] | before {'USDe': 2392273846.7003} left {'USDe': 0.0}
+  A 0x9d39a5de [5, 'holders', True, 'early:', False, 'shares taken', 0.5978, True, 'USDe taken', 473731094.42496645, 'of', 792470850.6462831] | before {'USDe': 792470850.6463} left {'USDe': 318739756.2213}
+  A 0xe3490297 [True, 'early:', False, 'USDC', True] | before {'USDC': 30637645.7378} left {}
+B: guard off at once: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x56589786: 7d8f011894221640d52f0e4ada254576016a3d308fc30f688abbb5ef75e49683', 'data': '0x565897867d8f011894221640d52f0e4ada254576016a3
+scheduled True
+guard off after the delay True 00000000
+  B 0x5d3a1ff2 [True, True, 'early:', False] | before {'USDe': 2392273846.7003} left {'USDe': 0.0}
+  B 0x9d39a5de [5, 'holders', True, 'early:', False, 'shares taken', 0.5978, True, 'USDe taken', 473731094.42496645, 'of', 792470850.6462831] | before {'USDe': 792470850.6463} left {'USDe': 318739756.2213}
+  B 0xe3490297 [True, 'early:', False, 'USDC', True] | before {'USDC': 30637645.7378} left {}
+END

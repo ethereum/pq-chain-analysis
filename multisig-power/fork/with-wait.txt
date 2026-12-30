@@ -1,0 +1,34 @@
+## a4fb12d1 threshold 3 of 6 keys used 3 guard 0
+  one key short: GS020
+   0x470458c9 [True] pay True | before {'WBTC': 155.7728, 'UNI': 2001.0, 'WLD': 824745865.7301} ETH 0.0 | left {} 0
+## 3b0aaf6e threshold 5 of 10 keys used 5 guard 666076523452033148935304127209010753146211241257
+   0x5d3a1ff2 [False, "{'err': {'code': 3, 'message': 'execution reverted: custom error 0xc26bebcc: 000000000000000000000000000000000000000000000000000000000000759e00000000000000000000000000000000000000000000000000000000000", 'early:', None] pay {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}} | before {'USDe': 2392273846.7003} ETH 0.0 | left {'USDe': 2392273846700265471165449406} 0
+   0x9d39a5de [5, 'holders', "{'err': {'code': 3, 'message': 'execution reverted: custom error 0x76ed1ed9: 0000000000000000000000003b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc186200000000000000000000000022222222222222222222222222222222222", 'early:', None, 'shares taken', 0.0, "{'err': {'code': 3, 'message': 'execution reverted: custom error 0x2c5211c6', 'data': '0x2c5211c6'}}", 'USDe taken', 0.0, 'of', 792470850.6462831] pay {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}} | before {'USDe': 792470850.6463} ETH 0.0 | left {'USDe': 792470850646283061837820552} 0
+   0xe3490297 ["{'err': {'code': 3, 'message': 'execution reverted: custom error 0x76ed1ed9: 0000000000000000000000003b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc186200000000000000000000000022222222222222222222222222222222222", 'early:', None, 'USDC', "{'err': {'code': 3, 'message': 'execution reverted: AccessControl: account 0x00000000000000000000000000000000000a77ac is missing role 0x85e8f2d6819d6b24108062d87ea08f54651bcb8960d98062d3faf96e7873b8b9"] pay {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}} | before {'USDC': 30637645.7378} ETH 0.0 | left {'USDC': 30637645737800} 0
+## 8baccca3 threshold 5 of 8 keys used 5 guard 0
+   0x4ddc2d19 [True, True, True, 'early:', False, True, 'days', 3.0, True] pay True | before {'AAVE': 614.6911} ETH 19476.9976 | left {'AAVE': 614691117710000000000} 0
+   0x3afdc9bc [True, True, True, 'early:', False, True, 'days', 3.0] pay True | before {'USDT': 48897751.2772, 'WETH': 46598.9654, 'wstETH': 10451.4748, 'WBTC': 947.284, 'weETH': 2.1721, 'cbBTC': 271.9173, 'LINK': 121139.5721, 'UNI': 202771.9554, 'XAUt': 98.0155} ETH 0.0 | left {} 0
+   0xa17581a9 [True, True, True, 'early:', False, True, 'days', 3.0] pay True | before {'USDT': 151321.66, 'USDC': 689021.3619, 'WETH': 13163.3431, 'wstETH': 25288.2385, 'WBTC': 1.3454, 'weETH': 4696.9269, 'cbBTC': 0.4253} ETH 0.0 | left {} 0
+   0xc3d688b6 [True, True, True, 'early:', False, True, 'days', 3.0] pay True | before {'USDC': 71334595.9177, 'WETH': 89935.8052, 'wstETH': 30744.2577, 'WBTC': 3645.3197, 'weETH': 106.3104, 'cbBTC': 899.99, 'LINK': 552484.6225, 'UNI': 293237.661} ETH 0.0 | left {} 0
+   0xccf4429d [True, True, True, 'early:', False, True, 'days', 3.0] pay True | before {'WBTC': 225.3856} ETH 0.0 | left {} 0
+## 97a90ec9 threshold 3 of 5 keys used 3 guard 0
+   0x3b4d794a [2, 4, True, 'early:', 'GS013', 1, True, 2, True] pay True | before {'USDC': 490499032.0799, 'weETH': 3303.8806, 'LINK': 12542.0542, 'UNI': 30018.6395, 'AAVE': 832.5934, 'XAUt': 1957.8556} ETH 20032.1931 | left {} 0
+## cdd57d11 threshold 6 of 10 keys used 6 guard 0
+   0xcd2eb13d [True, 'early:', False, ''] pay True | before {'weETH': 302654.6148} ETH 0.0 | left {} 0
+## 8d358b8a threshold 4 of 7 keys used 4 guard 0
+   0x19ebb352 [True, 'early:', False, ''] pay True | before {'PRIME asset': 161149092.6581} ETH 0.0 | left {} 0
+## 33333333 threshold 3 of 5 keys used 3 guard 0
+   0x056b269e [True, 'early:', False, ''] pay True | before {} ETH 0.0 | left {} 0
+## b3696a81 threshold 6 of 10 keys used 6 guard 0
+   0x03667638 [True, 'early:', False, ''] pay True | before {'stETH': 61164.5624} ETH 305.8026 | left {'stETH': 1} 0
+## d1e66263 threshold 3 of 5 keys used 3 guard 0
+   0x5efc9d10 [True, 'early:', False, ''] pay True | before {'stETH': 42293.9772} ETH 89.8938 | left {'stETH': 1} 0
+## 242dae44 threshold 5 of 9 keys used 5 guard 0
+   0x2a3dd3eb [True, 'early:', False, ''] pay True | before {'USDT': 5621711.1811, 'USDC': 3898966.9872, 'wstETH': 11.0604, 'WBTC': 43.3613, 'DAI': 572064.8671, 'weETH': 729.817, 'LINK': 1893.5147, 'UNI': 13574.1334, 'AAVE': 28.2765, 'PAXG': 0.7594, 'MORPHO': 91364.8189, 'PEPE': 15775282864.5348} ETH 2888.3754 | left {} 0
+## 26b2ec4e threshold 6 of 9 keys used 6 guard 0
+   0x250893ca [True, 'early:', False, 'wstETH', True, 'WBTC', True] pay {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}} | before {'wstETH': 3391.7266, 'WBTC': 231.4646} ETH 0.0 | left {} 0
+## cca54b09 threshold 3 of 5 keys used 3 guard 0
+   0x6774bcbd [True, 'early:', False, True] pay True | before {} ETH 7072.3834 | left {} 0
+## 08ae0946 threshold 3 of 6 keys used 3 guard 0
+   0xf820fb46 [True, 'early:', False, ''] pay True | before {'USDT': 2344676.8709, 'USDC': 2994495.8056, 'WETH': 9.914, 'wstETH': 359.084, 'wBETH': 2420.6156} ETH 0.0 | left {} 0
+END

@@ -4,7 +4,7 @@ State at block 26,740,000. Every "power that ran" is an `eth_call` at that block
 
 | | Multisig | Keys | What it reaches | $M | Power that ran | Wait | Card of what it reaches |
 |--:|---|---|---|--:|---|---|---|
-| 1 | [`3b0aaf6e`](https://etherscan.io/address/0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862) | 5 of 10 | Ethena: USDe bridge adapter, sUSDe, mint contract | 3,214 | owner through its timelock: new bridge peer; moves holders’ sUSDe | 24 h | does not say it |
+| 1 | [`3b0aaf6e`](https://etherscan.io/address/0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862) | 5 of 10 | Ethena: USDe bridge adapter, sUSDe, mint contract | 3,214 | owner through its timelock: new bridge peer, moves holders’ sUSDe, new custodian | 24 h with the key of the guard’s listed sender; else 48 h, then 24 h | does not say it |
 | 2 | [`4dff9b5b`](https://etherscan.io/address/0x4dff9b5b0143e642a3f63a5bcf2d1c328e600bf8) | 3 of 5 | USDT0: USDT bridge adapter | 2,907 | upgrade | none | does not say it |
 | 3 | [`fa7d2a99`](https://etherscan.io/address/0xfa7d2a996ac6350f4b56c043112da0366a59b74c) | 5 of 9 | Polygon: ether and token bridge | 1,639 | gives itself the role that pays exits | none | does not say it |
 | 4 | [`7bb41c30`](https://etherscan.io/address/0x7bb41c3008b3f03fe483b28b8db90e19cf07595c) | 2 of 2 (11 keys) | Base: portal, token bridge | 1,361 | upgrade | none | none |
@@ -19,14 +19,14 @@ State at block 26,740,000. Every "power that ran" is an `eth_call` at that block
 | 13 | [`8d358b8a`](https://etherscan.io/address/0x8d358b8ae881f8ea92c3d07783abca21727c6309) | 4 of 7 | Hastra PRIME | 161 | upgrade | 24 h | none |
 | 14 | [`1fe3fe2d`](https://etherscan.io/address/0x1fe3fe2ddd19ab58b0c56054a5af217afb27ecea) | 4 of 7 | Aster: vault | 160 | gives itself the roles that set validators and the hourly limit | none | does not say it |
 | 15 | [`ca302172`](https://etherscan.io/address/0xca30217205742ecdc440b736aa65e0d28bd823c2) | 3 of 4 | Custody wallet `b203e117` | 132 | upgrade | none | says it: the same keys own the wallet |
-| 16 | [`33333333`](https://etherscan.io/address/0x33333333bd7045f1a601a1e289d7ab21036fb5ef) | 3 of 5 | USD3 | 115 | upgrade | 168 h | none |
+| 16 | [`33333333`](https://etherscan.io/address/0x33333333bd7045f1a601a1e289d7ab21036fb5ef) | 3 of 5 | USD3 (about $10M can leave at once, the rest is lent out) | 115 | upgrade | 168 h | none |
 | 17 | [`369e6f59`](https://etherscan.io/address/0x369e6f597e22eab55ffb173c6d9cd234bd699111) | 1 of 2 (9 keys) | EigenLayer: stETH strategy | 112 | upgrade | none | none |
 | 18 | [`b3696a81`](https://etherscan.io/address/0xb3696a817d01c8623e66d156b6798291fa10a46d) | 6 of 10 | Kelp: deposit pool | 95 | upgrade | 240 h | none |
 | 19 | [`62c004a8`](https://etherscan.io/address/0x62c004a89edbd7becbdf54e14779b7e7f5b390f7) | 1 of 2 (6 keys) | Derive: spot vault | 88 | upgrade | none | does not say it |
 | 20 | [`42f38ec5`](https://etherscan.io/address/0x42f38ec5a75accec50054671233dfac9c0e7a3f6) | 8 of 15 | Gnosis: xDAI bridge, Omnibridge | 77 | upgrade | none | does not say it |
 | 21 | [`d1e66263`](https://etherscan.io/address/0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a) | 3 of 5 | Renzo: withdraw queue | 65 | upgrade | 168 h | none |
 | 22 | [`76a07f14`](https://etherscan.io/address/0x76a07f14b53a205000d010af6cf96d4a41638629) | 4 of 7 | Compound: institutional USDC market | 55 | upgrade | none | does not say it |
-| 23 | [`892bb7ee`](https://etherscan.io/address/0x892bb7eed71efb060ab90140e7825d8127991dd3) | 5 of 9 | Linea: rollup | 31 | gives itself the role that sets the proof verifier | none | does not say it |
+| 23 | [`892bb7ee`](https://etherscan.io/address/0x892bb7eed71efb060ab90140e7825d8127991dd3) | 5 of 9 | Linea: rollup | 31 | gives itself the roles that send the ether to a yield manager of its choice | none | does not say it |
 | 24 | [`a4e99d8d`](https://etherscan.io/address/0xa4e99d8dbf3accc7adb7b6d090181f5ae0460a18) | 3 of 5 | USDT0: second USDT adapter | 26 | new bridge peer | none | does not say it |
 | 25 | [`24686038`](https://etherscan.io/address/0x2468603819bf09ed3fb6f3efeff24b1955f3cde1) | 3 of 5 | OmniBridge (NEAR) | 23 | upgrade | none | does not say it |
 | 26 | [`f92f14a0`](https://etherscan.io/address/0xf92f14a0853199dff4f06740be3d8c279f8a91dd) | 3 of 4 | Custody wallet `e47e5335` | 20 | upgrade | none | none |
@@ -51,3 +51,20 @@ An anvil fork at the same block. Each owner approves the transaction hash from i
 - `poly.py`, `polygon.txt`: Polygon's Safe `fa7d2a99`, five keys.
 - `vaults.py`, `kucoin-vaults.txt`: KuCoin's five vaults, three keys each. The team is named by [its proof of reserves](https://assets.staticimg.com/cms/media/mMNDYiZPnS2HdnBYksGU5tppWNqq0F2cXPhmBrL7B.pdf), which lists all five vaults.
 - `aster.py`, `aster.txt`: Aster's Safe `1fe3fe2d`, four keys.
+
+## The other 32 rows, from keys to emptied contracts (`fork/`)
+
+`run.py`, `special.py`, `ethena.py` and `short.py` on the same fork. Outputs: `no-wait.txt`, `with-wait.txt`, `ethena.txt`, `usd3.txt`, `one-key-short.txt`. In an upgrade run the new code sends every priced token and all ether to a test account (`D.sol`). Every contract ended with nothing left of its priced tokens and ether (stETH leaves one wei), with two exceptions:
+
+- sUSDe: the run takes the shares of its five largest holders found, 59.8% of all shares, and redeems them for 473.7M of 792.5M USDe. Each further holder needs one more pair of calls in the same batch.
+- USD3: of 114.9M USDC in assets, 10.4M can leave at once. The rest is lent out.
+
+Where a timelock stands, execution before the wait was refused. With one owner key short every Safe answers `GS020`; the four older wallets record the transaction and don't execute it.
+
+- `ethena.txt`: the Safe's guard `0x74abe780` accepts only a listed sender, a plain account (`0x352040dc`), and no owner is listed. Run A uses five owner keys and that account's key. Run B uses five owner keys alone: they schedule the guard's removal, wait 48 hours, remove it, and then go through the 24-hour timelock.
+- Derive's Safe also has a guard, `0xe5e3114d`. It did not stop the run.
+- The first Ethena attempts in `with-wait.txt` failed on the guard; `ethena.txt` replaces them. The World run in `no-wait.txt` missed WLD; `with-wait.txt` has the full one. The first USD3 run there upgraded and took nothing; `usd3.txt` replaces it.
+- USDT0's second adapter and Ethena's adapter: the run delivers the message of the new peer from the LayerZero endpoint's address, which stands for a true message from the attacker's own contract on another chain.
+- Lighter: `startPreparation` was refused before the three weeks, and the upgrade went through after them.
+- Compound: 24 hours in the first timelock and 48 in the second, 72 in all.
+- f(x): the assets go to a strategy contract of the attacker's choice.
