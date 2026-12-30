@@ -2,7 +2,7 @@
 id: contract-e6f87b8e-operator-key
 format: 2
 title: "One forged operator key can take this swap bot's tokens"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A forged operator key takes every token at once; the account itself can remove the operator and name another."
 category: quantum-exposure
@@ -163,13 +163,24 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, evidence-3, notes]
+- id: own-key
+  nonce: '0xe6f87b8eae04944d5209d0ba290e7067050b728b'
+  min: 27
+  says: "the account's own key sends its transactions: the tokens sit in the holder's own account"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the delegation to 0x63cafd14, the operator flag on a plain key, the caller lookup in the swap code, the operator's runs that take all USDT, USDC and WETH against a stranger's that moves nothing, the runs that show only the account itself removes or names an operator, the holdings, and the account's own key sending its transactions, all re-read; whose: operator, as the delegate takes no deposit for others; a different issue from the account's EIP-7702 card; MEDIUM: the account's holder removes the operator and names a post-quantum contract in place"
+  claims: "2566add44b80618c0c6e140cc778bf6d1f2a92724403c1620f023490a56d9ce4"
 related: [contract-e6f87b8e-7702-own-key-only]
 ---
 
@@ -204,7 +215,9 @@ Moving the account's own key to a post-quantum scheme doesn't end this: the oper
 - The run is kevaundray's, from contract-e6f87b8e-7702-own-key-only (#6557). The operator's address is given code that makes the call and then reads both balances; the named contract is a stand-in that answers zero.
 - The runs for the USDC and the WETH are ours: the same code with the other token and amount.
 - How many operators there are was not read: the list can't be enumerated.
+- Whose: the account's own key sends its transactions (nonce 28 at the block). The delegate's named functions are the operator list, swap callbacks and isValidSignature; none takes a deposit for someone else, so the tokens are the holder's own.
 
 ### History
 
 - 2026-12-30: filed from the census's note on #6557; kevaundray was asked first.
+- 2026-12-30: #6696: confirmed by a second reader (not the finder): operator path, removal and naming runs, holdings and whose re-read; a different issue from the account's EIP-7702 card; MEDIUM stands.
