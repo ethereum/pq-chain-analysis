@@ -329,6 +329,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The team name now rests on the verified implementation, which keeps its state under makina.storage.Machine; every check passes again and no other claim changed."
   claims: "fbc9e251bfd0279e587e988be07d07ef49fa4bb652d850a790d328618a5a1c39"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The reader search names the vault's own depositor, redeemer and accounting contracts, and redeem prices shares from the stored total without asking for a fresh one."
+  claims: "fb6e3a9e16e8f3798155f6bcaec49dfced98f9a8f09f39ac08969d6f3e06d0e7"
 related: []
 ---
 

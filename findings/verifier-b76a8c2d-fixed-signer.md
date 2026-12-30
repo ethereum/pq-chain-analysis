@@ -203,6 +203,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks confirm Verifier.isSigned ecrecover, consumer slot 0xc9, MetaERC721 owner set once, no setter/ERC-1271; PQ-17 third-party fits."
   claims: "cf7f41b87bb6e6c899287df065d0bcece28fc1dbd5970eda118dc3eb978242d6"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The reader search names MetakitAdminProxy 0x178e380c, which stores this verifier, and only its own owner has called it, in October 2022."
+  claims: "ed5d86b75a8ddfcc2666138728d6cfae7245df29daedf37bd5c4e3a498db1115"
 related: []
 ---
 

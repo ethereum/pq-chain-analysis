@@ -260,6 +260,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold: import_message_commitment and set changes check ECDSA signatures from the relayer set (threshold 3 of 5), with no ERC-1271 or owner; the set changes only by signatures of the current set, so users submitting roots lose and cannot make a relayer vouch: unfixed: third-party is right."
   claims: "4c8bf3369f3b23d0e4f3c033dc4d12305588dfbf43c889d835ef8d5a99946092"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The reader search names DarwiniaMessageVerifier for lane 0x4e210866, and the token bridge behind that lane has moved to a newer one."
+  claims: "4338243341c2bb3025eaa0d51af9c08ec6b6583c840161a7ae91b2550d01ca69"
 related: []
 ---
 
