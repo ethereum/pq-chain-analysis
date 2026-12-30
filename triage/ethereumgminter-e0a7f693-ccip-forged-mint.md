@@ -314,6 +314,36 @@ checks:
   is: true
   says: the router also lets off-ramp 0x408428bc deliver from Gravity
   for: [notes]
+- id: safe-bd6e-owner-1
+  code: '0xc946cdd415339e71005789be7168b7361ff8a636'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-bd6e-owner-2
+  code: '0x9b1166b2eb5e93839ff5e5d098c8432d27773b43'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-bd6e-owner-3
+  code: '0x48ff4137982eae25dd33bede26671da312419301'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-bd6e-owner-4
+  code: '0xbaf322546cd7b6b4aacfb2d0a20fe80b00302508'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-bd6e-owner-5
+  code: '0x4e84cbe6adf77a5c9abdc74d4a8f500654294a8f'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-bd6e-owner-6
+  code: '0x580c6c1fc68a31f2009f79df7242810764c17a1a'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
 ---
 
 ## What happens
@@ -352,3 +382,4 @@ Rated MEDIUM: the router is immutable, so the fix is a new minter, and the Safe 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written (#209), from a count of the contracts that minted a token here on another chain's message.
 - 2026-12-30: a check reads the second off-ramp (#6579).
+- 2026-12-30: the owners of Safe 0xbd6e434d are read (#6579).
