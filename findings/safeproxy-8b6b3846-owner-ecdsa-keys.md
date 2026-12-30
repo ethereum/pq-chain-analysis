@@ -244,7 +244,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two test owner keys send all 4,515,931 aEthUSDC at the block; the real Safe refuses it, one key fewer fails, and no module or guard is set."
-  claims: "b66884886339cb14012cb19e7c1d8c972e8b235a6fcfbb8b39cdd89bbf4857ec"
+  claims: "c228222619a478777c4c9af8a9bb6889ab6b4cfe1bb5904962886f445df9d01d"
 related: []
 ---
 
@@ -277,10 +277,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $5,774,311 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of 31 priced tokens and of ETH into or out of the Safe, each counted once at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. The owners' accounts paid in $3.8M and took out $0k. Other accounts left $2.0M, the largest 0xef1f360d with $2.0M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read for #6709 from Etherscan's full lists of the Safe's transfers up to block 26,738,500, by full address and with every payment counted, not re-run here. It covers ETH, the tokens Aave's oracle prices and their Aave deposits, at that block's prices. The owners' accounts paid in $3.8M and took out nothing. One other account, 0xef1f360d, paid in $2.0M; it funded no owner, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
-- 2026-12-30: read and confirmed for #6709.
+- 2026-12-30: read and confirmed for #6709; the amounts under Checks recounted.
