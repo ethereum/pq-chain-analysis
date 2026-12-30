@@ -300,6 +300,13 @@ checks:
   for:
   - evidence-3
   - notes
+- id: enter
+  source: "0x7160c3afbcc380a831cd4e0a70551ebda98c659e"
+  file: "contracts/NestShareOFT.sol"
+  line: 217
+  has: "if (assetAmount > 0) asset.safeTransferFrom(from, address(this), assetAmount);"
+  says: "a deposit pulls the asset from the depositor into this contract, for shares"
+  for: [whose, notes]
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-30
@@ -340,9 +347,10 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - Value: the balance at the price of tools/tokens.json.
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
-- Other routes, settings read but not simulated: endpoints 30370.
+- Only this route was simulated.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written; the forged message run through the full route.
+- 2026-12-30: whose now has a check; the sentence on other routes that no check read is gone (#6579).

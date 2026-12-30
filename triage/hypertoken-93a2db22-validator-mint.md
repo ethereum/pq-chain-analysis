@@ -301,6 +301,31 @@ checks:
   for:
   - evidence-3
   - notes
+- id: sent-1
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e84e0d935287f644f6b3eb52b47b2d6aaa917cf8", "0x00000000000000000000000093a2db22b7c736b341c32ff666307f4a9ed910f5"]
+  from: 22929072
+  to: 22929072
+  count: 1
+  has: "000000000000000000000000000000000000000000000000000000000676b51e"
+  says: "108.44 of its 175.55 USDC came from this account"
+  for: [whose, notes]
+- id: sent-2
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000001231deb6f5749ef6ce6943a275a1d3e7486f4eae", "0x00000000000000000000000093a2db22b7c736b341c32ff666307f4a9ed910f5"]
+  from: 24406600
+  to: 24406600
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000000000003fff7a1"
+  says: "and 67.11 came out of LI.FI's swap router"
+  for: [whose, notes]
+- id: sender-1
+  code: "0xe84e0d935287f644f6b3eb52b47b2d6aaa917cf8"
+  is: empty
+  says: "the first sender is a plain account, not the owner"
+  for: [whose, notes]
 ---
 
 ## What happens
@@ -338,3 +363,4 @@ Rated MEDIUM: the owner can set another security module or upgrade the token, so
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written (#209), from a count of the contracts that minted a token here on another chain's message.
+- 2026-12-30: whose now has checks (#6579).
