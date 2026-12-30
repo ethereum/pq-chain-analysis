@@ -1,0 +1,143 @@
+Compiling 1 files with Solc 0.8.30
+Solc 0.8.30 finished in 1.38s
+Compiler run successful!
+
+Ran 1 test for test/Kiln.t.sol:Kiln
+[PASS] test_kiln() (gas: 33202332)
+Logs:
+  test keys that are not owners: refused
+  two forged keys: refused
+  three forged keys: the beacon runs the new code at once, no wait
+  vault: 0x4D431856295413906075dD40266d83624E09C672
+    held of aEthUSDT, thousandths: 154406718073
+    TOOK: 154406718073
+  vault: 0x4D431856295413906075dD40266d83624E09C672
+    held of Duhash.games, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0x4D431856295413906075dD40266d83624E09C672
+    held of ha138com, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0x96B22EB7178d116797e57197e586b70FedAE8Fdd
+    held of steakUSDT, thousandths: 49598835508
+    TOOK: 49598835508
+  vault: 0x96B22EB7178d116797e57197e586b70FedAE8Fdd
+    held of Duhash.games, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0x96B22EB7178d116797e57197e586b70FedAE8Fdd
+    held of ha138com, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0xD2011d314aCAA68E5401E7f5AeC3Be6d2C574DCf
+    held of aEthUSDC, thousandths: 54607746688
+    TOOK: 54607746688
+  vault: 0xD2011d314aCAA68E5401E7f5AeC3Be6d2C574DCf
+    held of Duhash.games, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0xD2011d314aCAA68E5401E7f5AeC3Be6d2C574DCf
+    held of ha138com, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0xB9E62Cb9b4cE8ec13c886FaE67369Da417EE2714
+    held of cUSDCv3, thousandths: 22408396431
+    TOOK: 22408396431
+  vault: 0xB9E62Cb9b4cE8ec13c886FaE67369Da417EE2714
+    held of Duhash.games, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0xB9E62Cb9b4cE8ec13c886FaE67369Da417EE2714
+    held of ha138com, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0x334F5d28a71432f8fc21C7B2B6F5dBbcD8B32A7b
+    held of steakUSDC, thousandths: 18655472227
+    TOOK: 18655472227
+  vault: 0x334F5d28a71432f8fc21C7B2B6F5dBbcD8B32A7b
+    held of Duhash.games, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0x334F5d28a71432f8fc21C7B2B6F5dBbcD8B32A7b
+    held of ha138com, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0x2Df453aA9ac59Dc05030979CA67Af4BBff424333
+    held of aEthUSDT, thousandths: 21626496355
+    TOOK: 21626496355
+  vault: 0x2Df453aA9ac59Dc05030979CA67Af4BBff424333
+    held of Duhash.games, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0x2Df453aA9ac59Dc05030979CA67Af4BBff424333
+    held of ha138com, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0x323114536974D7f5BF9bF1B1D0f2a650C7e21a90
+    held of bbqUSDT, thousandths: 15987117984
+    TOOK: 15987117984
+  vault: 0x323114536974D7f5BF9bF1B1D0f2a650C7e21a90
+    held of Duhash.games, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0x323114536974D7f5BF9bF1B1D0f2a650C7e21a90
+    held of ha138com, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0xe7Bf38c635426caaCfa95966c4C6064e7637fE0A
+    held of aEthUSDC, thousandths: 12582654173
+    TOOK: 12582654173
+  vault: 0xe7Bf38c635426caaCfa95966c4C6064e7637fE0A
+    held of Duhash.games, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0xe7Bf38c635426caaCfa95966c4C6064e7637fE0A
+    held of ha138com, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0x13a5A916356242879B9509fd12bF8E4760A3F438
+    held of gtusdtf, thousandths: 3872841199
+    TOOK: 3872841199
+  vault: 0x13a5A916356242879B9509fd12bF8E4760A3F438
+    held of Duhash.games, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0x13a5A916356242879B9509fd12bF8E4760A3F438
+    held of ha138com, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0x75e4cE661A49B6bfb2d5b1a8231E32aB47F8b706
+    held of steakUSDT, thousandths: 3357907963
+    TOOK: 3357907963
+  vault: 0x75e4cE661A49B6bfb2d5b1a8231E32aB47F8b706
+    held of Duhash.games, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0x75e4cE661A49B6bfb2d5b1a8231E32aB47F8b706
+    held of ha138com, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0x9c4E4c15D0532204186ef757b246253A65B4562D
+    held of steakUSDC, thousandths: 3451005933
+    TOOK: 3451005933
+  vault: 0x9c4E4c15D0532204186ef757b246253A65B4562D
+    held of Duhash.games, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0x9c4E4c15D0532204186ef757b246253A65B4562D
+    held of ha138com, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0xc81aB5DE4871a447f1003B90c7Ff8C961702EEb2
+    held of gtUSDC, thousandths: 1724033734
+    TOOK: 1724033734
+  vault: 0xc81aB5DE4871a447f1003B90c7Ff8C961702EEb2
+    held of Duhash.games, thousandths: 100000000000000
+    TOOK: 0
+  vault: 0xc81aB5DE4871a447f1003B90c7Ff8C961702EEb2
+    held of ha138com, thousandths: 100000000000000
+    TOOK: 0
+  token: 0x23878914EFE38d27C4D67Ab83ed1b93A74D4086a
+  TOTAL aEthUSDT, thousandths: 176033214429
+  token: 0x98C23E9d8f34FEFb1B7BD6a91B7FF122F4e16F5c
+  TOTAL aEthUSDC, thousandths: 67190400861
+  token: 0xbEef047a543E45807105E51A8BBEFCc5950fcfBa
+  TOTAL steakUSDT, thousandths: 52956743471
+  token: 0xBEEF01735c132Ada46AA9aA4c54623cAA92A64CB
+  TOTAL steakUSDC, thousandths: 22106478160
+  token: 0xc3d688B66703497DAA19211EEdff47f25384cdc3
+  TOTAL cUSDCv3, thousandths: 22408396431
+  token: 0xA0804346780b4c2e3bE118ac957D1DB82F9d7484
+  TOTAL bbqUSDT, thousandths: 15987117984
+  token: 0x79FD640000F8563A866322483524a4b48f1Ed702
+  TOTAL gtusdtf, thousandths: 3872841199
+  token: 0xdd0f28e19C1780eb6396170735D45153D261490d
+  TOTAL gtUSDC, thousandths: 1724033734
+  token: 0x6051C1354Ccc51b4d561e43b02735DEaE64768B8
+  TOTAL yRise, thousandths: 0
+  token: 0xf82d598Ce6fCe9F2d46f046FC46653e3284040Aa
+  TOTAL DOG, thousandths: 11750
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 246.80s (246.69s CPU time)
+
+Ran 1 test suite in 246.81s (246.80s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
+KDONE

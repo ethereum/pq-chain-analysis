@@ -9,6 +9,7 @@ Who can take the deposits of a Euler, Yearn V3 or BoringVault-style vault by for
 | `0xb8fc49402df3ee4f8587268fb89fda4d621a8793` (cap USDC) | 3 of 5 | one Yearn V3 vault, as role manager | gives itself every role, adds a strategy of its own | none | $34.8M | `run-yearn-cap.txt` |
 | `0xb7cb7131ffc18f87eec66991becd18f2ff70d2af` (Lombard BTC Vault) | 4 of 6 | one BoringVault through a timelock | as ether.fi's | 48 hours | 580 BTCoc, 1.0 LBTC, 0.4 cbBTC | `run-boring-lombard.txt` |
 | `0x81ad394c0fa87e99ca46e1aca093bee020f203f4` (Euler's USD0 vault) | 6 of 11 | one Euler vault and its price router | sets a price for a worthless token, takes it as collateral, borrows all that isn't lent out | none | 13.35M USD0 | `run-euler-usd0.txt` |
+| `0x418c1f1f83cf34c0ea8bcfce951c5d7531789754` (Kiln) | 3: of its four owners, three; one is a plain key, two are Safes that act on one key | the shared code of 109 active vaults (127 ever created), through one beacon | gives the vaults new code that sends their deposits out | none | from the twelve largest vaults: 176.0M aEthUSDT, 67.2M aEthUSDC, 22.4M cUSDCv3, 53.0M steakUSDT, 22.1M steakUSDC, 16.0M bbqUSDT, 3.9M gtusdtf, 1.7M gtUSDC | `run-kiln.txt` |
 
 Nobody reacts in the runs. Money that a vault has lent out or locked elsewhere isn't counted.
 
