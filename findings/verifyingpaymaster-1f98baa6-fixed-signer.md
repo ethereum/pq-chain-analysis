@@ -2,7 +2,7 @@
 id: verifyingpaymaster-1f98baa6-fixed-signer
 format: 2
 title: Wallets lose this gas sponsor once its fixed signing key has real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Each sponsored operation needs one fixed key's signature; with real code there, none passes and no
   function replaces it.
@@ -39,7 +39,13 @@ sources:
   date: 2026-12-23
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Copy rules hold: parent's rating, pattern, no-vouch and judgment; code = parent's but two immutables (same-code, same-code-twin); signer immutable; take/take-other and gate run here."
+  claims: "7b5d205bda3fb23ace2fe281c5cb451a0fba857761eb2d42c710c96e53b00dad"
 related:
 - paypangeapaymaster-3f20c692-fixed-signer
 unfixed: no-vouch
