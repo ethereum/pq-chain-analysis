@@ -388,6 +388,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: HIGH under R4: until expiry the payee's only claim is the payer's voucher (settle-pays, refund-early), which a migrated payer voids; only an upgrade the admin's live key can announce prevents it. Every check re-ran at the block."
   claims: "70b276de9296c940033a274ca5e0d486b5a1120e34ccdc9fc7b4775f1d81a128"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The channels still run 0x082c2006 and hold no DINE, the stubbed settle, close and refund calls re-run at block 26,740,000, and 1,751.38 DINE exist."
+  claims: "9a9c276cf06810f55d42f8565c212764ac592dce3d9dee5fcaa49b041c5ebedd"
 related: [contract-67586010-voucher-voided-by-migration]
 ---
 

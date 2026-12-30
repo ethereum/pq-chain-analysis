@@ -279,6 +279,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: onRecvPacket (onlyRouter) pays from the destination client's escrow (ICS20Transfer.sol:326,367) after the router's cosmoshub-0 proof check; checks re-read ok"
   claims: "8144225b42e51b55552d49ac0fd38f340b90612fcec709d91119298438cbe038"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: paused() is false at block 26,699,383 and true from 26,699,384, the only Paused log, with no Unpaused log; unpause from the 4-of-7 Safe succeeds."
+  claims: "2f67e2b215eafca62c379c51faf0e4be79b3d212e19060ba6d40c86d6e01cc10"
 related: []
 ---
 
