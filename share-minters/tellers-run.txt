@@ -1,0 +1,216 @@
+
+Ran 11 tests for test/Tel.t.sol:Tellers
+[PASS] testEBtc() (gas: 2279008)
+Logs:
+  limit left now, raw shares: 300000000000
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  forger got, whole tokens: 3000
+  minted, raw shares: 300000000000
+  worth in asset, raw: 301369653000
+  vault holds of asset, raw: 866878965
+  operator pays before the hour: 0
+  forger redeems alone: 1
+  FORGER PAID, raw asset: 866792276
+
+[PASS] testLiquidBtc() (gas: 2396307)
+Logs:
+  limit left now, raw shares: 2000000000
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  forger got, whole tokens: 20
+  minted, raw shares: 2000000000
+  worth in asset, raw: 2065208400
+  vault holds of asset, raw: 787615407
+  operator pays before the hour: 0
+  forger redeems alone: 0
+  the operator account settled it
+  FORGER PAID, raw asset: 787536644
+
+[PASS] testLiquidBtcBad() (gas: 1336286)
+Logs:
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  unknown peer: refused
+
+[PASS] testLiquidBtcOver() (gas: 1712775)
+Logs:
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  delivery refused: 0x6a526abb
+  forger got, whole tokens: 0
+  over the limit: refused
+
+[PASS] testLiquidEth() (gas: 2476100)
+Logs:
+  limit left now, raw shares: 25000000000000000000000
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  forger got, whole tokens: 25000
+  minted, raw shares: 25000000000000000000000
+  worth in asset, raw: 25100676312756108975000
+  vault holds of asset, raw: 3897150428841729244290
+  operator pays before the hour: 0
+  forger redeems alone: 0
+  the operator account settled it
+  FORGER PAID, raw asset: 3896760713798845071364
+
+[PASS] testLiquidEthBad() (gas: 1336440)
+Logs:
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  unknown peer: refused
+
+[PASS] testLiquidEthOver() (gas: 1712897)
+Logs:
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  delivery refused: 0x6a526abb
+  forger got, whole tokens: 0
+  over the limit: refused
+
+[PASS] testLiquidUsd() (gas: 2346871)
+Logs:
+  limit left now, raw shares: 2000000000000
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  forger got, whole tokens: 2000000
+  minted, raw shares: 2000000000000
+  worth in asset, raw: 2389882000000
+  vault holds of asset, raw: 32296819060
+  operator pays before the hour: 0
+  forger redeems alone: 0
+  the operator account settled it
+  FORGER PAID, raw asset: 32293589376
+
+[PASS] testStakedEthfi() (gas: 2339720)
+Logs:
+  limit left now, raw shares: 1000000000000000000000000
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1000000
+  minted, raw shares: 1000000000000000000000000
+  worth in asset, raw: 1208082878710602834000000
+  vault holds of asset, raw: 95895586921859281521453272
+  operator pays before the hour: 0
+  forger redeems alone: 1
+  FORGER PAID, raw asset: 1208082878710602834000000
+
+[PASS] testStakedEthfiBad() (gas: 1336277)
+Logs:
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  unknown peer: refused
+
+[PASS] testStakedEthfiOver() (gas: 1712812)
+Logs:
+  required: 4
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  delivery refused: 0x6a526abb
+  forger got, whole tokens: 0
+  over the limit: refused
+
+Suite result: ok. 11 passed; 0 failed; 0 skipped; finished in 126.81s (230.38s CPU time)
+
+Ran 1 test suite in 126.81s (126.81s CPU time): 11 tests passed, 0 failed, 0 skipped (11 total tests)
