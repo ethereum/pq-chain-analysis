@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1330680
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -266,6 +266,56 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: paid-by-owner-1
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e629e424278a4883fd14ca1d898ed451c898664f", "0x000000000000000000000000a8970a661c177d40163bac9d9828ddd5f99c4f14"]
+  from: 19505148
+  to: 19505148
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000001d1a94a2000"
+  says: "owner 0xe629e424 paid 2,000,000 USDC into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-2
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e629e424278a4883fd14ca1d898ed451c898664f", "0x000000000000000000000000a8970a661c177d40163bac9d9828ddd5f99c4f14"]
+  from: 19505160
+  to: 19505160
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000001ba60d33800"
+  says: "owner 0xe629e424 paid 1,900,000 USDC into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-3
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e629e424278a4883fd14ca1d898ed451c898664f", "0x000000000000000000000000a8970a661c177d40163bac9d9828ddd5f99c4f14"]
+  from: 19505131
+  to: 19505131
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000e8d4a51000"
+  says: "owner 0xe629e424 paid 1,000,000 USDC into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-4
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e629e424278a4883fd14ca1d898ed451c898664f", "0x000000000000000000000000a8970a661c177d40163bac9d9828ddd5f99c4f14"]
+  from: 21538375
+  to: 21538375
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000e8b6d7ab00"
+  says: "owner 0xe629e424 paid 999,500 USDT into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-5
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e629e424278a4883fd14ca1d898ed451c898664f", "0x000000000000000000000000a8970a661c177d40163bac9d9828ddd5f99c4f14"]
+  from: 21538375
+  to: 21538375
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000e8b6d7ab00"
+  says: "owner 0xe629e424 paid 999,500 USDC into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -306,11 +356,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $4,197,854 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: owner 0xe629e424 paid in 5,899,500 USDC and 999,500 USDT (checks paid-by-owner). At the block's prices that is worth about $6.9M, more than the $5.5M the Safe holds. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
