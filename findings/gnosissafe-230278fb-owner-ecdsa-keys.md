@@ -2,7 +2,7 @@
 id: gnosissafe-230278fb-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-1 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owner can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -222,13 +222,26 @@ checks:
   has: "00000000000000000000000000000000000000000000001a76e17605a51abec7"
   says: "owner 0xff95410e paid 488 weETH into the Safe"
   for: [whose, notes]
+- id: weeth-price
+  call: "0x54586be62e3c3580375ae3723c145253060ca0c2"
+  fn: "getAssetPrice(address)(uint256)"
+  args: ["0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee"]
+  is: 170504044455
+  says: "Aave prices one weETH at $1,705.04 at the block"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: its one ECDSA owner, no module or guard; one test key moves 333 aEthweETH, refused without it; the owner's 488 weETH is 99.3% of what Aave counts as the Safe's own, at Aave's price"
+  claims: "0fdb1c612e5f174263190df2c070171304bbdcc3ac870ff146c31992afceaea2"
 related: []
 ---
 
@@ -263,9 +276,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $5,674,104 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $5.7M of deposits against $4.8M of debt, so $0.8M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0xff95410e paid in 488 weETH (check paid-by-owner). At the block's prices that is worth about $805k, about 96% of the $838k the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: owner 0xff95410e paid in 488 weETH (check paid-by-owner). At Aave's price at the block (check weeth-price) that is worth $832k, 99.3% of the $838k that Aave counts as the Safe's own, net of its debt. Nothing has left for a plain account since, and the rest is what that money gained. So the balance is read as the owner's own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: #6709: confirmed by a second reader (not the finder), who read every transfer to the block: apart from lending pools, swaps and flash loans, only the owner paid in 1% or more. The payment's share, first given as 96%, is priced as Aave prices the balance.
