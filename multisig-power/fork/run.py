@@ -3,7 +3,7 @@ import sys
 from lib import *
 RE=json.load(open('reach.json')); NE=json.load(open('../dpow/nest.json')); I=NE['I']; KD=NE['K']; DL=json.load(open('../dpow/facts.json'))['delay']
 TOK=[(t['symbol'],t['address'].lower()) for t in json.load(open('../../../../tools/tokens.json'))['tokens'] if t['symbol']!='ETH']
-TOK+=list(json.load(open('extra.json')).items()); HO=json.load(open('../downers/hold.json')); XT=[('waUSDC','0xd4fa2d31b7968e448877f69a96de69f5de8cd23e'),('PRIME asset','0x6ad038ca6c04e885630851278ca0a856ad9a66cc')]
+TOK+=list(json.load(open('extra.json')).items()); HO=json.load(open('../downers/hold.json')); VT=json.load(open('../dten/val.json')) if __import__('os').path.exists('../dten/val.json') else {}; XT=[('waUSDC','0xd4fa2d31b7968e448877f69a96de69f5de8cd23e'),('PRIME asset','0x6ad038ca6c04e885630851278ca0a856ad9a66cc')]
 DI='0x'+'33'*19+'01'; CI='0x'+'33'*19+'02'; ATT2=ATT; p32=lambda a:bytes(12)+bytes.fromhex(a[2:]); hb=lambda x:bytes.fromhex(x[2:])
 full=lambda p:next(x for x in list(RE)+[a for t in RE.values() for a in t]+[y for t in RE.values() for q,_ in t.values() for y in q] if x[2:].startswith(p))
 import itertools
@@ -45,7 +45,7 @@ class Run:
         return r
     def held(s,a):
         o={}
-        for n,t in (TOK+XT if a not in HO else [q for q in TOK if q[0].lower() in {y[0].lower() for y in HO[a]}]):
+        for n,t in ([(q,VT['price'][q]['address'].lower()) for q in VT[a]['t']] if a in VT else TOK+XT if a not in HO else [q for q in TOK if q[0].lower() in {y[0].lower() for y in HO[a]}]):
             x=s.f.sc(t,'balanceOf(address)',(a,))
             if isinstance(x,str) and len(x)==66 and int(x,16): o[n]=(t,int(x,16))
         return o,int(s.f.rpc('eth_getBalance',[a,'latest']),16)
