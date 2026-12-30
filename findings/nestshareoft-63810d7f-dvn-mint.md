@@ -2,7 +2,7 @@
 id: nestshareoft-63810d7f-dvn-mint
 format: 2
 title: nCLO can be minted on forged LayerZero verifier signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Five forged keys mint nCLO; the application can switch verifiers once a post-quantum one exists.
 category: quantum-exposure
@@ -348,7 +348,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the mint line, the route's verifiers and quorums, the account that sets other verifiers with its owners and threshold, and the fork run that mints and mints nothing one key short, all re-read; MEDIUM by the setting with nothing to switch to"
+  claims: "4d1bcc77b12a1710983c8f1097ed27502f54a84fd7b4c02516734c6fe47dbb45"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -391,3 +397,4 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - 2026-12-30: judgment and checks written; the forged message run through the full route.
 - 2026-12-30: whose now has a check; the sentence on other routes that no check read is gone (#6579).
 - 2026-12-30: the owners of Safe 0xa08a0dc4 are read (#6579).
+- 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands.

@@ -2,7 +2,7 @@
 id: wrappederc20burnablebridgeupgradable-0a40e573-dvn-mint
 format: 2
 title: "Forged bridge messages mint FUSE without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -268,7 +268,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the mint line, the route's verifiers and quorums, the account that sets other verifiers with its owners and threshold, and the fork run that mints and mints nothing one key short, all re-read; MEDIUM by the setting with nothing to switch to"
+  claims: "89aae73151e4eb053f6c3b00ac51a0fa281188c89b278c7da626d6a0a9c01ef5"
 related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a59ba433-dvn-ecdsa-signers]
 ---
 
@@ -312,3 +318,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
 - 2026-12-30: the sentence on other routes that no check read is gone (#6579).
 - 2026-12-30: the owners of Safe 0xc7edf72b are read (#6579).
+- 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands.
