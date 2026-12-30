@@ -2,7 +2,7 @@
 id: multichaincciptellerwithmultiassetsupport-41ab5d83-ccip-share-mint
 format: 2
 title: "Forged CCIP messages mint PAXGy shares backed by other holders' gold tokens"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Nine forged keys mint shares that pay out; the owner can stop messages, but no quantum-safe verifier exists yet."
 category: quantum-exposure
@@ -297,13 +297,29 @@ checks:
   min: 367
   says: "this owner is live: it has sent 367 transactions"
   for: [justification, notes]
+- id: safe-owner-4
+  nonce: "0x6be51156c578414e7893b91fde1627e8741d526e"
+  min: 1
+  says: "this owner has sent a transaction"
+  for: [notes]
+- id: safe-owner-5
+  nonce: "0x317eebf4b4a2cee0e9a73f276628986ab254a024"
+  min: 105
+  says: "this owner is live: it has sent 105 transactions"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ccipReceive mints with no asset; no verifier named, so the default committee (9 of 15, ecrecover) decides; limits, plain-key order and keeper accounts, timelock and live 3-of-5 Safe read"
+  claims: "725d7d58d7be0984b90e9aa600fabf9b8427179ddb2707e7fccadb581ac8dca1"
 related:
 - offramp-408428bc-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum
@@ -353,3 +369,4 @@ Rating: the owner, a one-day timelock run by a Safe of 3 signatures, can stop th
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by following who may mint the shares of vaults (#209); judgment, checks and runs written.
+- 2026-12-30: #6563: confirmed; two Safe owner checks added.
