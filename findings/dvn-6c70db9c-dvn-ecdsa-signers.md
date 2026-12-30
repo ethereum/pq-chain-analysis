@@ -192,6 +192,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Header-facts line now names 26,700,000; family hash, 68-copy list, as_of and 0 ETH hold there; all checks and header facts ok; MEDIUM follows (no PQ verifier to switch to yet, 2026-12-26 ruling)."
   claims: "18b85a1d76ce309337e40053f342d6a8d4b660ccc01adc6e335458b4406a3452"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: project wyoming-stable-token: wyostable/frontier-stable-token consts/wire.ts at 6b76f4e lists 0x6c70db9c under WYOMING for Ethereum (line 39); only team, check and History differ."
+  claims: "c06d26910a9338dfdc898c9647d2dcbc82c7039dab201805d5c3d7e4b0fe5631"
 related: []
 ---
 

@@ -186,6 +186,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 15 checks and the header facts hold at 26,700,000; three applications and their two owners are now each checked (uses-3, owner-3); MEDIUM stands: two owners must switch verifiers."
   claims: "d6f6c70a58a01997c286905b5b7e2fa52a9310dabef1f96ab77502f83d83715f"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team emptied: only the project line and one History line differ from main, no check names a team, and every check re-ran ok at block 26,700,000."
+  claims: "bbb4c5a1f189ec8b650621a1aadcde9ab146dcda3e22e615ba75875393a2cf13"
 related: []
 ---
 

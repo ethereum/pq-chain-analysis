@@ -233,6 +233,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass at 26,700,000; the header-facts line names that block, the old-block activity sentences are gone, and MEDIUM follows (an application owner can switch; no post-quantum verifier yet)."
   claims: "00c24c60c9ed322d7e743e66500e3f33ba09370afc716af6dfc9319db16fe015"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team emptied: only the project line and one History line differ from main, no check names a team, and every check re-ran ok at block 26,700,000."
+  claims: "3772bac09e1614c4faa088458c416e096170768d1e24e3a67165aea3f7d8e561"
 related: []
 ---
 
