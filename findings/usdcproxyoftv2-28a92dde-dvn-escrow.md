@@ -569,6 +569,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks settle each claim: USDC escrow 1,193,662, 3 required ECDSA DVNs (quorums 2,2,1) for chain 112, admin-only executor, live path (payout 26,584,325), 2-of-4 Safe owner can repoint"
   claims: "dec0815dce9fa5394a9f48a67a352264cc3323b52fe2e455a56b6f79b6365c04"
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: all 3 ECDSA DVNs must verify, then the adapter pays its 1,178,496 USDC (dvns, required-all, ecdsa-*, credit); the 2-of-4 Safe of plain-key owners sets its DVNs (owner, owner-*, set-config)"
+  claims: "d167ffe8ed537f438ad47f9d1189527381357913dd9fbbdc9bd3299c6a59296d"
 related:
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
