@@ -2,7 +2,7 @@
 id: hypertoken-93a2db22-validator-mint
 format: 2
 title: Forged Hyperlane validator signatures mint HYPER on Ethereum
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Three forged validator keys mint HYPER; the owner can switch the security module once a safe one exists.
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the route's module path down to the multisig and its ECDSA recovery, the forged run and one-short run, and the owner's module setter with its owners and threshold, all re-read; MEDIUM by the setting with nothing to switch to"
+  claims: "4da3fd54cf65b8c36e418bf2b9bc5a9d3313f58c36f2c4f0d8abaa39a9a704b7"
 related:
 - contract-eb2a48dd-hyperlane-multisig-ism-validators
 - contract-eb2a48dd-fixed-signer
@@ -427,7 +433,7 @@ Rated MEDIUM: the owner can set another security module or upgrade the token, so
 - Sourcify for 0x6ea7a6ae662f20a19723acb4d9b25244185873b2: verified, name HyperToken
 - value at block 26,738,500: 0.00 ETH + 1 priced token = $176
 - Keys each origin needs: Arbitrum 3 of 5; Base 3 of 5; BNB Chain 4 of 6; OP Mainnet 3 of 5.
-- The token is its own bridge, so what it mints is the asset itself: 589,863,207 HYPER exist on Ethereum. It has no approved price, so value.usd is 0.
+- The token is its own bridge, so what it mints is the asset itself: 589,863,207 HYPER exist on Ethereum. HYPER has no approved price, so value.usd counts only the 175.55 USDC sent to the token.
 
 ### History
 
@@ -436,3 +442,4 @@ Rated MEDIUM: the owner can set another security module or upgrade the token, so
 - 2026-12-30: whose now has checks (#6579).
 - 2026-12-30: the sentence on pausing the route now has checks (#6579).
 - 2026-12-30: the owners of Safe 0xec2edc01 are read (#6579).
+- 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands. The note on value.usd now says it counts the USDC sent to the token, not 0.

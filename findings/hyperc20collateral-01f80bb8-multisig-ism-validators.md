@@ -2,7 +2,7 @@
 id: hyperc20collateral-01f80bb8-multisig-ism-validators
 format: 2
 title: Hyperlane LCAI route pays out its escrow on two forgeable validator keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Two forged validator keys release all the LCAI; the owner can switch the security module once a safe one exists.
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the route's module path down to the multisig and its ECDSA recovery, the forged run and one-short run, and the owner's module setter with its owners and threshold, all re-read; MEDIUM by the setting with nothing to switch to"
+  claims: "679b93372d3e104ae6eee0ddbffc78cc8bbccec0352650ca8812a18bb4ea8f30"
 related:
 - staticmessageidmultisigism-a9eee5de-fixed-signer
 - contract-a9eee5de-signer-quorum
@@ -305,3 +311,4 @@ Rated MEDIUM: the owner can set another security module or upgrade the route, so
 - 2026-12-30: judgment and checks written (#209), from a search for bridges with an open route and no card.
 - 2026-12-30: the sentence on other routes that no check read is gone (#6579).
 - 2026-12-30: the owners of Safe 0xa95bcce6 are read (#6579).
+- 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands.

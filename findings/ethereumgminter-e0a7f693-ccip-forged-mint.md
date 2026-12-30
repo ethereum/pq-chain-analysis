@@ -2,7 +2,7 @@
 id: ethereumgminter-e0a7f693-ccip-forged-mint
 format: 2
 title: Forged CCIP messages mint G on Ethereum
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged CCIP signatures mint G; its owner can give the minting right to a new minter once a safe route exists.
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: ccipReceive's router and sender gate, the minter's limit on G, the off-ramp's 6-of-16 ECDSA commit check, the run and its refusal above the limit, and the Safe that owns the minter and G, all re-read; MEDIUM: the router is fixed, so the fix is a new minter that the Safe enables"
+  claims: "b8c9366fa03aa7cdea74ae29baef7c82c8d896daa7d8f36874d832fa6409ffb5"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -383,3 +389,4 @@ Rated MEDIUM: the router is immutable, so the fix is a new minter, and the Safe 
 - 2026-12-30: judgment and checks written (#209), from a count of the contracts that minted a token here on another chain's message.
 - 2026-12-30: a check reads the second off-ramp (#6579).
 - 2026-12-30: the owners of Safe 0xbd6e434d are read (#6579).
+- 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands.

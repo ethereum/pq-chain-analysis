@@ -2,7 +2,7 @@
 id: yusdmintburnoftadapter-af12b0ae-dvn-mint
 format: 2
 title: YUSD can be minted on forged LayerZero verifier signatures
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Six forged keys mint YUSD; the application can switch verifiers once a post-quantum one exists.
 category: quantum-exposure
@@ -372,7 +372,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the mint line, the route's verifiers and quorums, the account that sets other verifiers with its owners and threshold, and the fork run that mints and mints nothing one key short, all re-read; MEDIUM by the setting with nothing to switch to"
+  claims: "dafee43bd8971a3109eaed4de5113f8d37c96e0578124d783f48428599349d62"
 related:
 - dvn-373a6e5c-dvn-ecdsa-signers
 - dvn-38027580-dvn-ecdsa-signers
@@ -416,3 +422,4 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - 2026-12-30: judgment and checks written; the forged message run through the full route.
 - 2026-12-30: the sentence on other routes that no check read is gone (#6579).
 - 2026-12-30: the owners of Safe 0x4fe78ef6 are read (#6579).
+- 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands.
