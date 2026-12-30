@@ -3,9 +3,8 @@ id: contract-d6441fad-wallet-owner-keys
 format: 2
 title: 'Wallet with seven fixed ECDSA owners: forging three keys moves its tokens'
 status: candidate
-severity: MEDIUM
-justification: Forging three of seven fixed owner keys moves the funds; only the owners moving them to a new wallet
-  fixes it.
+severity: CRITICAL
+justification: Three of seven forged owner keys take everything; nothing changes the owners, and the money isn't shown as theirs.
 category: quantum-exposure
 pattern: PQ-12
 study: eip-8151-impact
@@ -312,7 +311,12 @@ Unverified code, same code hash as the filed wallet 0x40f9f920 (checked by the p
 - Ruled out: idle state: nonce was 0 and the AAVE balance 0 at block 25,500,000, so the tokens arrived and one execute ran since; who owns the tokens is not shown, so whose is empty.
 - Ruled out: copies: this card is this address alone; its owners, 2,500 AAVE and no ETH differ from 0x40f9f920's seven other owners and 20,205.93 ETH.
 
+### Questions
+
+- Whose money is it: the owners' own, or others' deposits? No read shows it. The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.

@@ -249,6 +249,36 @@ checks:
   is: empty
   says: "so is the second"
   for: [whose, notes]
+- id: safe-caf8-owner-1
+  code: '0x398f9cc7593e2f32694c2e19c2a9b92966bea732'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-caf8-owner-2
+  code: '0x69cbcebc65b4f8ff88ed812e450941a5c2cb317e'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-caf8-owner-3
+  code: '0x4ef8972ae4a8a082bfee3c37c6e09251a2e7e2d6'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-caf8-owner-4
+  code: '0x836665b0f001b94900255744346243be751a70df'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-caf8-owner-5
+  code: '0x8aed7c6a26b8cec80d8d8c04ad79136a223ac070'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-caf8-owner-6
+  code: '0xb1f9f30661227c20ad7a6d60894180384dccdf97'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -296,3 +326,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
 - 2026-12-30: whose filled in, with checks; the sentence on other routes that no check read is gone (#6579).
+- 2026-12-30: the owners of Safe 0xcaf836a0 are read (#6579).

@@ -198,6 +198,42 @@ checks:
   for:
   - evidence-3
   - notes
+- id: safe-owners-125b
+  call: '0x125bad0a49d6c2055d6c67707efb38f88316dff3'
+  fn: getOwners()(address[])
+  is: ['0x614e2d1be1597e7d8466f6ce247cf81692e311b6', '0xb54df3ae49a69d2fbd01335b99d6d5c90e951357', '0x0a582bc917016e82ec0df48167fe047fda348344', '0xc2028ff0bb395c10eb87890a9d0abcb3e6b99eec', '0x80dcd17284cb5da7f47fe9ea3f94a84ca92028d1', '0x03db22c204cda695d387f43cff7a4be711933226']
+  says: the 6 owners of Safe 0x125bad0a; 4 of them make it act
+  for: [justification, action, notes]
+- id: safe-125b-owner-1
+  code: '0x614e2d1be1597e7d8466f6ce247cf81692e311b6'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-125b-owner-2
+  code: '0xb54df3ae49a69d2fbd01335b99d6d5c90e951357'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-125b-owner-3
+  code: '0x0a582bc917016e82ec0df48167fe047fda348344'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-125b-owner-4
+  code: '0xc2028ff0bb395c10eb87890a9d0abcb3e6b99eec'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-125b-owner-5
+  code: '0x80dcd17284cb5da7f47fe9ea3f94a84ca92028d1'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-125b-owner-6
+  code: '0x03db22c204cda695d387f43cff7a4be711933226'
+  is: delegation
+  says: this owner is an account with an EIP-7702 delegation; its key still signs
+  for: [action, notes]
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-30
@@ -243,3 +279,4 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written; the forged message run through the full route.
 - 2026-12-30: the sentence on other routes that no check read is gone (#6579).
+- 2026-12-30: the owners of Safe 0x125bad0a are read (#6579).

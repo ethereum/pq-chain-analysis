@@ -265,6 +265,36 @@ checks:
   min: 125
   says: "another recovery owner had sent 125 transactions"
   for: [action, notes]
+- id: recovery-start
+  call: "0xcbcf180dbd02460dcfcdd282a0985ddc049a4c94"
+  data: "0x316c92b6"
+  from: "0x2bb2a5a724170357cb691841f40d26a950d8c33d"
+  is: "0x"
+  says: "the recovery Safe can start the 14-day recovery"
+  for: [justification, action, evidence-3, notes]
+- id: recovery-acts
+  call: "0xcbcf180dbd02460dcfcdd282a0985ddc049a4c94"
+  data: "0x4626abee0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000200000000000000000000000004f50a7081792063693f46a6402390b96475624570000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000004499a88ec4000000000000000000000000a734ede8229970776e1b68085d579b6b6e97dad4000000000000000000000000fc4060e4fd5979f848b8edc8505d2f89d83b9e0400000000000000000000000000000000000000000000000000000000"
+  from: "0x2bb2a5a724170357cb691841f40d26a950d8c33d"
+  override:
+    "0xcbcf180dbd02460dcfcdd282a0985ddc049a4c94":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000001": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x"
+  says: "once recovery is active (recoveryActiveAt, slot 1, set), the recovery Safe orders the router to set the replica's code"
+  for: [justification, action, evidence-3, notes]
+- id: recovery-orders
+  call: "0x2bb2a5a724170357cb691841f40d26a950d8c33d"
+  fn: "nonce()(uint256)"
+  is: 2
+  says: "the recovery Safe has run two orders"
+  for: [notes]
+- id: recovery-order
+  tx: "0x9599e514120494c0d7a82177590660e88b09893f47482ee8b1db1512ca0ad597"
+  to: "0x2bb2a5a724170357cb691841f40d26a950d8c33d"
+  ok: true
+  says: "the second of them, on 26 November 2021"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -297,9 +327,9 @@ This bridge holds tokens that people sent to Celo and pays them back when a mess
 
 Who can fix it:
 
-- Governance is led by a Safe on Celo, 0x070c2843, that needs four of seven owners (read on Celo's public node on 2026-12-30). Its orders cross through the same Celo replica. It can replace the updater or upgrade the replica.
+- Governance is led by a Safe on Celo, 0x070c2843, that needs four of seven owners (read on Celo's public node on 2026-12-30; no check here can read Celo, and the rating rests on the route on Ethereum below). Its orders cross through the same Celo replica. It can replace the updater or upgrade the replica.
 - If Celo's side fails, the recovery Safe on Ethereum, 0x2bb2a5a7, with the same seven owners and the same threshold, can take over 14 days after it asks, and then has the same powers here.
-- The Safe on Ethereum last acted on 2021-11-26. Its owners are accounts without code and at least one is in use: 0x7519db53 sent a transaction on 2026-12-21. Nothing shows that four can no longer sign.
+- The Safe on Ethereum has run two orders, the later on 2021-11-26. Its owners are accounts without code and at least one is in use: 0x7519db53 sent a transaction on 2026-12-21. Nothing shows that four can no longer sign.
 
 What was read:
 
@@ -310,3 +340,4 @@ What was read:
 ### History
 
 - 2026-12-30: filed by parithosh:01a257b2-46d3, from the search for contracts that act as owner on another chain's message.
+- 2026-12-30: after skylenet's reading (#6603), the Safe that makes the fix is shown ordering it; its past orders have checks.

@@ -304,6 +304,52 @@ checks:
   for:
   - evidence-3
   - notes
+- id: safe-owners-6012
+  call: '0x6012dbcb4350ab297feb7f96d4d86258062aeb03'
+  fn: getOwners()(address[])
+  is: ['0xeb75f4e9f27b6075889fb57f00e70d462ea21c6f', '0xb5dfe3a88c77a885362a9616405eaabb5e0db280', '0x3329025a40607910695ee5ea2dff1ca492ced7d2', '0xf4bf633596879bb4cb75a83ed02e77ec502a3053', '0x4e7a820d4528f7a0d16085d4b89dd5bb8b2500ff', '0xa8868d99fad907b6daa637783c84456b92111b39', '0xdc96ea6f55b52112bc4f4a0db0518690d2d0001e', '0xca5d258b2337999a064ec541aa23ed9abe1527e5']
+  says: the 8 owners of Safe 0x6012dbcb; 2 of them make it act
+  for: [justification, action, notes]
+- id: safe-6012-owner-1
+  code: '0xeb75f4e9f27b6075889fb57f00e70d462ea21c6f'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-6012-owner-2
+  code: '0xb5dfe3a88c77a885362a9616405eaabb5e0db280'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-6012-owner-3
+  code: '0x3329025a40607910695ee5ea2dff1ca492ced7d2'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-6012-owner-4
+  code: '0xf4bf633596879bb4cb75a83ed02e77ec502a3053'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-6012-owner-5
+  code: '0x4e7a820d4528f7a0d16085d4b89dd5bb8b2500ff'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-6012-owner-6
+  code: '0xa8868d99fad907b6daa637783c84456b92111b39'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-6012-owner-7
+  code: '0xdc96ea6f55b52112bc4f4a0db0518690d2d0001e'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-6012-owner-8
+  code: '0xca5d258b2337999a064ec541aa23ed9abe1527e5'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
 sources:
 - who: parithosh:01a25a43-beea, Claude
   date: 2026-12-30
@@ -353,3 +399,4 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written; the forged message run through the full route.
 - 2026-12-30: the sentence on other routes that no check read is gone (#6579).
+- 2026-12-30: the owners of Safe 0x6012dbcb are read (#6579).
