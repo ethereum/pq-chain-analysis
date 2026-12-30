@@ -269,7 +269,7 @@ This Hyperlane route holds 4,849,955,934 LCAI for users who moved theirs to Ligh
 
 Mailbox.process asks the security module of the token to verify the message, then calls handle, which decodes a receiver and an amount and pays the receiver. The route names no module, so the default one of the Mailbox applies. For Lightchain the modules end in one multisig that authenticates, 0xa9eee5dea04780ce0b1b1bce0a996d21d10d910e. The run replaces 2 of its 3 validators with test keys and nothing else. Without them the same message pays nothing.
 
-The Mailbox 0x287cf56e is not the one most Hyperlane routes use; its default module applies because the route names none.
+The Mailbox is 0x287cf56e; its default module applies because the route names none.
 
 Rated MEDIUM: the owner can set another security module or upgrade the route, so its own administration can make the fix, but a module that checks a post-quantum signature has to exist first.
 
@@ -288,3 +288,4 @@ Rated MEDIUM: the owner can set another security module or upgrade the route, so
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written (#209), from a search for bridges with an open route and no card.
+- 2026-12-30: the sentence on other routes that no check read is gone (#6579).

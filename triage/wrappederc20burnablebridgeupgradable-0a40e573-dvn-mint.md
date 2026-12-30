@@ -258,7 +258,7 @@ This bridge mints FUSE when a message from Fuse says so. The message counts once
 
 The attacker's signatures pass each verifier's quorum check. `quorumChangeAdmin` makes the attacker an admin on those signatures alone, and `execute` then calls `verify` on ReceiveUln301. Only the executor 0x17327273 may call `commitVerification`, which delivers the message through LayerZero's first endpoint; its admin 0xe93685f3 is one plain key, the seventh. The contract checks the sender it has on file for Fuse and mints at WrappedERC20BurnableBridgeUpgradable.sol line 2499. Keys per verifier: 0x38027580 2, 0x589dedbd 2, 0xa4fe5a5b 1, 0xa59ba433 1.
 
-It is the only route with a sender on file among those read.
+Only this route was simulated.
 
 Who can change it: 0xc7edf72b, a Safe that needs 2 of 6 owners and has sent 15 transactions, sets the verifiers of this contract, which today uses LayerZero's default list. The same Safe can replace the bridge's code.
 
@@ -280,3 +280,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
+- 2026-12-30: the sentence on other routes that no check read is gone (#6579).

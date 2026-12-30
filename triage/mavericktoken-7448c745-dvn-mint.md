@@ -24,7 +24,7 @@ contract:
   admin: "0xcaf836a03d8adcdff48f6d0354061f468ae8b2a3"
 value:
   usd: 706
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -219,6 +219,36 @@ checks:
   is: 11
   says: "transactions the Safe has sent"
   for: [notes]
+- id: sent-1
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000ec30d02f10353f8efc9601371f56e808751f396f", "0x0000000000000000000000007448c7456a97769f6cd04f1e83a4a23ccdc46abd"]
+  from: 17571734
+  to: 17571734
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000000000029b92700"
+  says: "700.00 of its 706.79 USDT came from this account"
+  for: [whose, notes]
+- id: sent-2
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000a910f92acdaf488fa6ef02174fb86208ad7722ba", "0x0000000000000000000000007448c7456a97769f6cd04f1e83a4a23ccdc46abd"]
+  from: 17535459
+  to: 17535459
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000000000000678a66"
+  says: "and 6.79 from this one"
+  for: [whose, notes]
+- id: sender-1
+  code: "0xec30d02f10353f8efc9601371f56e808751f396f"
+  is: empty
+  says: "the first sender is a plain account, not the owner's Safe"
+  for: [whose, notes]
+- id: sender-2
+  code: "0xa910f92acdaf488fa6ef02174fb86208ad7722ba"
+  is: empty
+  says: "so is the second"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -245,8 +275,6 @@ MAV is a LayerZero token: it mints MAV when a message from zkSync Era says so. T
 
 The attacker's signatures pass each verifier's quorum check. `quorumChangeAdmin` makes the attacker an admin on those signatures alone, and `execute` then calls `verify` on ReceiveUln301. Only the executor 0x17327273 may call `commitVerification`, which delivers the message through LayerZero's first endpoint; its admin 0xe93685f3 is one plain key, the seventh. The contract checks the sender it has on file for zkSync Era and mints at OFT.sol line 34. Keys per verifier: 0x38027580 2, 0x589dedbd 2, 0xa4fe5a5b 1, 0xa59ba433 1.
 
-The other routes with a sender on file, BNB Chain, Arbitrum, Base, need the same four verifiers; the same forged message passed on each.
-
 Who can change it: 0xcaf836a0, a Safe that needs 4 of 6 owners and has sent 11 transactions, sets the verifiers of this contract, which today uses LayerZero's default list.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
@@ -259,6 +287,7 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - owner() at block 26,738,500: 0xcaf836a03d8adcdff48f6d0354061f468ae8b2a3
 - Sourcify for 0x7448c7456a97769f6cd04f1e83a4a23ccdc46abd: verified, name MaverickToken
 - value at block 26,738,500: 0.00 ETH + 2 priced tokens = $706
+- Whose: two plain accounts sent the USDT to the token's own address (`sent-1`, `sent-2`); neither is the owner. Who stands behind them was not read.
 - `value.usd` is what the contract itself holds. The run minted 1,908,425,274 MAV; what they would sell for was not measured.
 - The simulation adds test keys to each verifier's signers and calls from the executor's own address, which stands for its admin's key. Every other contract runs its real code. With the real signers in place the forged message mints nothing.
 
@@ -266,3 +295,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
+- 2026-12-30: whose filled in, with checks; the sentence on other routes that no check read is gone (#6579).

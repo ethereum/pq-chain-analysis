@@ -307,6 +307,13 @@ checks:
   for:
   - evidence-3
   - notes
+- id: second-off-ramp
+  call: '0x80226fc0ee2b096224eeac085bb9a8cba1146f7d'
+  fn: isOffRamp(uint64,address)(bool)
+  args: ['2988178761202034333', '0x408428bca0e24a25ac8baac1b70f64af257717c3']
+  is: true
+  says: the router also lets off-ramp 0x408428bc deliver from Gravity
+  for: [notes]
 ---
 
 ## What happens
@@ -344,3 +351,4 @@ Rated MEDIUM: the router is immutable, so the fix is a new minter, and the Safe 
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written (#209), from a count of the contracts that minted a token here on another chain's message.
+- 2026-12-30: a check reads the second off-ramp (#6579).
