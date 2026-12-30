@@ -315,6 +315,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks re-run at block 26,700,000: three fixed peers' ecrecover signatures pay the whole 0.01 ETH; adding is closed, no unmark or upgrade; CRITICAL under R1/R2."
   claims: "d6b62383b2e4ed4c9f9bebc32c8350f2db1614804c33fe0e15f18e38d482bdad"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of three fixed peers, adding closed for good, no upgrade path and a full 0.01 ETH payout by test keys are settled by peers-count, flag, addpeer-closed and pay-all."
+  claims: "d6b62383b2e4ed4c9f9bebc32c8350f2db1614804c33fe0e15f18e38d482bdad"
 related:
 - contract-547afff8-fixed-peers
 ---

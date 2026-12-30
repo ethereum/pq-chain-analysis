@@ -2,7 +2,7 @@
 id: contract-8060f351-fixed-signer
 format: 2
 title: Red packet claims stop if the packet's signing key moves to real code
-status: confirmed
+status: candidate
 severity: INFORMATIONAL
 justification: A packet's key is fixed when it is made; with real code there, nobody can claim, and the creator takes the rest back.
 category: migration-notice
@@ -37,19 +37,12 @@ sources:
   date: 2026-12-22
   by: ai-assisted
   verdict: reported
-reviews:
-- who: "skylenet:T-01a2a049-5ce3-744a-80ff-e5aa27452d0a, Ergo"
-  date: 2026-12-23
+- who: "skylenet:T-01a29d9b-e3c6-7012-a70e-8d764642a0f5"
+  date: 2026-12-22
   by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The claim recovers the packet key's signature over the claimer; the creator names that key at creation and alone refunds after expiry, so a claimer cannot make the key vouch."
-  claims: "d8af7cdd7bda6a0e3ef014f9fbce1baf8134d5ab9fee7d0c220e0659f1706e36"
-- who: "skylenet:T-01a2a049-5ce3-744a-80ff-e5aa27452d0a, Ergo"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: The claim recovers the packet key's signature over the claimer; the creator names that key at creation and alone refunds after expiry, so a claimer cannot make the key vouch."
-  claims: "8508f29a1e1ba8f31ad2c7f9a024fbeddc514b47ade215f5b1220db833e0732b"
+  verdict: reported
+  pattern: PQ-17
+reviews: []
 related: []
 unfixed: third-party
 checks:
@@ -169,3 +162,4 @@ A creator puts tokens in a red packet and names a signing key for it. A claimer 
 
 - 2026-12-22: scaffolded by tools/new_finding.py at block 26680000.
 - 2026-12-22: read the decompiled code and the transactions for #4657 and filed.
+- 2026-12-28: skylenet's record of 2026-12-22 on #4548 named this issue before it was filed; added as a source, and skylenet's stamp removed (#5918).

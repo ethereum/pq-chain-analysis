@@ -1,0 +1,259 @@
+---
+id: contract-c6e50432-owner-ecdsa-keys
+format: 2
+title: "A quantum attacker with two signer keys empties this 2-of-3 wallet"
+status: candidate
+severity: CRITICAL
+justification: "Two forged keys take everything; nobody can change the signers, and it isn't shown whose money it is."
+category: quantum-exposure
+pattern: PQ-12
+study:
+as_of: 2026-12-29
+block: 26732540
+contract:
+  address: "0xc6e50432a79674e9b8ca0c158246302a658a067c"
+  name:
+  project:
+  label:
+  code: bytecode
+  code_url: https://etherscan.io/address/0xc6e50432a79674e9b8ca0c158246302a658a067c#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin:
+value:
+  usd: 532939
+  whose:
+  basis: held
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: "Have the signers move the money to a wallet that checks post-quantum signatures, before a quantum computer can forge theirs."
+evidence_level: executed
+checks:
+- id: dispatch
+  bytecode: '0xc6e50432a79674e9b8ca0c158246302a658a067c'
+  has: 6080604052600436106100c5576000357c0100000000000000000000000000000000000000000000000000000000900463ffffffff1680630dcd7a6c146101425780632079fb9a146102095780632da034091461027657806339125215146102d957806373bb0cb5146103c65780637df73e2714610413578063a0b7967b1461046e578063a275425914610499578063a68a76cc1461055c578063abe3219c146105a6578063d258967b146105d5578063ed9989c114610672578063fc0f392d146106b357
+  says: the dispatcher lists the wallet's functions; none sets signers
+  for:
+  - evidence-3
+  - justification
+  - what
+- id: gateno
+  call: '0xc6e50432a79674e9b8ca0c158246302a658a067c'
+  data: '0x391252150000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: Invalid signer
+  says: sendMultiSig from a non-signer reverts at the caller check
+  for:
+  - evidence-1
+  - what
+- id: selfstr
+  bytecode: '0xc6e50432a79674e9b8ca0c158246302a658a067c'
+  has: 43616e6e6f742073656c6620617070726f7665207472616e73616374696f6e
+  says: the recovered signer must differ from the caller
+  for:
+  - evidence-1
+- id: replaytoday
+  replay: '0xd76fc809a622388b1be734725c26fff7dff98d9d630d1898696b97be87414516'
+  run: eip8151
+  ok: true
+  says: the payout still succeeds under EIP-8151 with nobody migrating
+  for:
+  - notes
+- id: replaycode
+  replay: '0xd76fc809a622388b1be734725c26fff7dff98d9d630d1898696b97be87414516'
+  run: eip8151_signer_code
+  ok: false
+  says: the payout reverts under EIP-8151 when the recovered signer has real code
+  for:
+  - evidence-1
+  - what
+  - justification
+- id: safemode
+  call: '0xc6e50432a79674e9b8ca0c158246302a658a067c'
+  fn: safeMode()(bool)
+  is: false
+  says: safe mode is off
+  for:
+  - notes
+- id: no1271a
+  selector: '0xc6e50432a79674e9b8ca0c158246302a658a067c'
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: the code never asks a signer through ERC-1271
+  for:
+  - notes
+- id: s0
+  call: '0xc6e50432a79674e9b8ca0c158246302a658a067c'
+  fn: signers(uint256)(address)
+  args:
+  - 0
+  is: '0xe110abb2e909e7e1d2177b59b44f5a465edf062e'
+  says: stored signer 0 at the block
+  for:
+  - what
+- id: s1
+  call: '0xc6e50432a79674e9b8ca0c158246302a658a067c'
+  fn: signers(uint256)(address)
+  args:
+  - 1
+  is: '0xd4e678e050d1840beab60ef7aef54c338f0ec23b'
+  says: stored signer 1 at the block
+  for:
+  - what
+- id: s2
+  call: '0xc6e50432a79674e9b8ca0c158246302a658a067c'
+  fn: signers(uint256)(address)
+  args:
+  - 2
+  is: '0xeda319933e36ef3dc813842b9da448d353819f9f'
+  says: stored signer 2 at the block
+  for:
+  - what
+- id: held
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0xc6e50432a79674e9b8ca0c158246302a658a067c"]
+  is: 533039368280
+  says: "the wallet's USDC, 6 decimals"
+  for: [evidence-2]
+- id: taken
+  call: "0x8ae9809fc61b3260a133cf9a45a61ad01cf0e91a"
+  data: "0x00000000"
+  override:
+    "0x8ae9809fc61b3260a133cf9a45a61ad01cf0e91a":
+      code: "0x62000144620000715f395f5f620001445f5f73c6e50432a79674e9b8ca0c158246302a658a067c5af162000035573d5f5f3e3d5ffd5b62000024620001b55f3960205f620000245f5f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485af16200006c573d5f5f3e3d5ffd5b60205ff30dcd7a6c0000000000000000000000008ae9809fc61b3260a133cf9a45a61ad01cf0e91a0000000000000000000000000000000000000000000000000000007c1b9f4858000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000006b33136b000000000000000000000000000000000000000000000000000000000000001700000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000041808e1e682142e2a990c9cb32e4b9a8ddc739d3207df83b48dc21a16cf1bd2b4916927c42e32d1d5b09f39dccab9e4417dc783a06fdc5f67c72b06cf5af94f3bd1c0000000000000000000000000000000000000000000000000000000000000070a082310000000000000000000000008ae9809fc61b3260a133cf9a45a61ad01cf0e91a"
+    "0xc6e50432a79674e9b8ca0c158246302a658a067c":
+      stateDiff:
+        "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563": "0x0000000000000000000000008ae9809fc61b3260a133cf9a45a61ad01cf0e91a"
+        "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e564": "0x000000000000000000000000b7dbccd94064cda1c260b4bf0bf4f1365b9b1fd0"
+  is: "0x0000000000000000000000000000000000000000000000000000007c1b9f4858"
+  says: "with two test keys listed as signers, their signatures send the wallet's whole USDC to the attacker"
+  for: [what, evidence-2, justification]
+- id: one-short
+  call: "0x8ae9809fc61b3260a133cf9a45a61ad01cf0e91a"
+  data: "0x00000000"
+  override:
+    "0x8ae9809fc61b3260a133cf9a45a61ad01cf0e91a":
+      code: "0x62000144620000715f395f5f620001445f5f73c6e50432a79674e9b8ca0c158246302a658a067c5af162000035573d5f5f3e3d5ffd5b62000024620001b55f3960205f620000245f5f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485af16200006c573d5f5f3e3d5ffd5b60205ff30dcd7a6c0000000000000000000000008ae9809fc61b3260a133cf9a45a61ad01cf0e91a0000000000000000000000000000000000000000000000000000007c1b9f4858000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000006b33136b000000000000000000000000000000000000000000000000000000000000001700000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000041129392cc0659cf2a9463ab6816011d64500940a2afe830e44fc63c9d920d66f173e5bc9ba41b3948dbe8fc82c1f9407bb42e0c1065dbcf3c534a70e720c79cdf1b0000000000000000000000000000000000000000000000000000000000000070a082310000000000000000000000008ae9809fc61b3260a133cf9a45a61ad01cf0e91a"
+    "0xc6e50432a79674e9b8ca0c158246302a658a067c":
+      stateDiff:
+        "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563": "0x0000000000000000000000008ae9809fc61b3260a133cf9a45a61ad01cf0e91a"
+        "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e564": "0x000000000000000000000000b7dbccd94064cda1c260b4bf0bf4f1365b9b1fd0"
+  reverts: true
+  says: "with one signature fewer the payment is refused"
+  for: [evidence-2]
+- id: same-twice
+  call: "0x8ae9809fc61b3260a133cf9a45a61ad01cf0e91a"
+  data: "0x00000000"
+  override:
+    "0x8ae9809fc61b3260a133cf9a45a61ad01cf0e91a":
+      code: "0x62000144620000715f395f5f620001445f5f73c6e50432a79674e9b8ca0c158246302a658a067c5af162000035573d5f5f3e3d5ffd5b62000024620001b55f3960205f620000245f5f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485af16200006c573d5f5f3e3d5ffd5b60205ff30dcd7a6c0000000000000000000000008ae9809fc61b3260a133cf9a45a61ad01cf0e91a0000000000000000000000000000000000000000000000000000007c1b9f4858000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000006b33136b000000000000000000000000000000000000000000000000000000000000001700000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000041129392cc0659cf2a9463ab6816011d64500940a2afe830e44fc63c9d920d66f173e5bc9ba41b3948dbe8fc82c1f9407bb42e0c1065dbcf3c534a70e720c79cdf1b0000000000000000000000000000000000000000000000000000000000000070a082310000000000000000000000008ae9809fc61b3260a133cf9a45a61ad01cf0e91a"
+    "0xc6e50432a79674e9b8ca0c158246302a658a067c":
+      stateDiff:
+        "0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563": "0x0000000000000000000000008ae9809fc61b3260a133cf9a45a61ad01cf0e91a"
+  reverts: true
+  says: "one signature given twice does not count as two"
+  for: [notes]
+- id: not-listed
+  call: "0x8ae9809fc61b3260a133cf9a45a61ad01cf0e91a"
+  data: "0x00000000"
+  override:
+    "0x8ae9809fc61b3260a133cf9a45a61ad01cf0e91a":
+      code: "0x62000144620000715f395f5f620001445f5f73c6e50432a79674e9b8ca0c158246302a658a067c5af162000035573d5f5f3e3d5ffd5b62000024620001b55f3960205f620000245f5f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485af16200006c573d5f5f3e3d5ffd5b60205ff30dcd7a6c0000000000000000000000008ae9809fc61b3260a133cf9a45a61ad01cf0e91a0000000000000000000000000000000000000000000000000000007c1b9f4858000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000006b33136b000000000000000000000000000000000000000000000000000000000000001700000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000041808e1e682142e2a990c9cb32e4b9a8ddc739d3207df83b48dc21a16cf1bd2b4916927c42e32d1d5b09f39dccab9e4417dc783a06fdc5f67c72b06cf5af94f3bd1c0000000000000000000000000000000000000000000000000000000000000070a082310000000000000000000000008ae9809fc61b3260a133cf9a45a61ad01cf0e91a"
+  reverts: true
+  says: "without the test keys on the list, the same call is refused"
+  for: [notes]
+- id: owners-pay
+  tx: "0xdc7a221b6fe720e8c75fd6da3fbdf12ae0794a0b87ebd54288a9243e15e79985"
+  to: "0xc6e50432a79674e9b8ca0c158246302a658a067c"
+  ok: true
+  says: "the signers paid 9,990 USDC out with their own signatures, in block 26,702,064"
+  for: [action, notes]
+- id: owners-pay-run
+  call: "0xc6e50432a79674e9b8ca0c158246302a658a067c"
+  from: "0xe110abb2e909e7e1d2177b59b44f5a465edf062e"
+  at: 26702063
+  data: "0x0dcd7a6c00000000000000000000000016f7635d11f2f7a325503faa58e1cdab5be8a6fc0000000000000000000000000000000000000000000000000000000253734d80000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000000000000000000000000000000000006b36a058000000000000000000000000000000000000000000000000000000000000001600000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000004119fe785145ffd11caca9d9fddca3c9ce001f798a2c876e0befefdb874a491d8c2f1718b074b5d6ee11dbc222da5a1c190f30554a33c798f571b2f37045754e831c00000000000000000000000000000000000000000000000000000000000000"
+  is: "0x"
+  says: "the same signed payment, run again one block earlier, passes"
+  for: [action, notes]
+- id: not-a-proxy
+  storage: "0xc6e50432a79674e9b8ca0c158246302a658a067c"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [justification, notes]
+- id: no-upgrade-to
+  selector: "0xc6e50432a79674e9b8ca0c158246302a658a067c"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0xc6e50432a79674e9b8ca0c158246302a658a067c"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-owner
+  selector: "0xc6e50432a79674e9b8ca0c158246302a658a067c"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0xc6e50432a79674e9b8ca0c158246302a658a067c"
+  has: "5af4"
+  absent: true
+  says: "it never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
+sources:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: reported
+reviews: []
+related: [contract-c6e50432-wallets-fixed-signers]
+---
+
+## What happens
+
+This wallet pays out when one of its three signers calls it with a second signer's ECDSA signature. No function changes the signers. A quantum attacker who recovers two of the keys sends its 533,039 USDC to itself.
+
+## Evidence
+
+- [The wallet's code](https://etherscan.io/address/0xc6e50432a79674e9b8ca0c158246302a658a067c#code) requires the caller to be a signer and recovers a second, different signer with ecrecover.
+- In a simulation, two test keys send all 533,039 USDC of [the wallet](https://etherscan.io/address/0xc6e50432a79674e9b8ca0c158246302a658a067c) to the attacker; with one signature fewer it fails.
+- [Its functions](https://etherscan.io/address/0xc6e50432a79674e9b8ca0c158246302a658a067c#code) include none that adds, removes or replaces a signer.
+
+## Reviewer notes
+
+### Mechanism
+
+Unverified code in the layout of BitGo's WalletSimple, read from the disassembly. The token send (0x0dcd7a6c) hashes the word ERC20, the recipient, the amount, the token, an expiry and a sequence number with the eth_sign prefix, recovers the signer, and requires it to be listed and different from the caller. The attacker needs one key to send the transaction and one to sign.
+
+The signers are set at deployment and nothing writes them later. Rated CRITICAL (exposure rubric, step 4): the one thing left to the signers is to pay the money out, and that is a fix only if the money is theirs, which nothing shows.
+
+### Checks
+
+- eth_getCode at block 26,732,540: 11,779 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() and admin() at block 26,732,540: no answer
+- Sourcify and Etherscan for 0xc6e50432a79674e9b8ca0c158246302a658a067c: not verified
+- value at block 26,732,540: 0.01 ETH + 1 priced token = $532,939
+
+### Questions
+
+Is the money the signers' own, or deposits of other people? The chain does not show it. A check that shows it is the signers' own makes the card MEDIUM.
+
+### History
+
+- 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
+- 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
+- 2026-12-29: MEDIUM to CRITICAL: `whose` is open and nobody can change the signers, so step 4 decides (the census on #6482, 2026-12-29 17:20).
+- 2026-12-29: checks for no owner and no upgrade.

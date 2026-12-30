@@ -1,10 +1,10 @@
 ---
 id: presale-b5f2b7d8-fixed-signer
 format: 2
-title: 'Presale: dormant claims need a fixed signer without real code'
+title: "Presale buyers can never claim their tokens once its fixed key takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: 'If the key takes real code, participants lose their deposit or claim and cannot make it vouch; nothing replaces it.'
+severity: CRITICAL
+justification: "Buyers who paid USDT would never get their tokens: a claim needs the key, and nothing replaces it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -24,9 +24,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-loss
 unfixed: third-party
-action: Keep the signer 0x3033…82c2 without real code while participants may still need to deposit or claim.
+action: "Mint the sale tokens and let every buyer claim before the signer 0x3033…82c2 takes real code."
 evidence_level: source
 checks:
 - id: signer
@@ -125,6 +125,30 @@ checks:
   says: no ERC-1271 selector
   for:
   - what
+- id: tok-owner-code
+  code: '0xff189035a74fd4e5ff710f1db96fc4126df55446'
+  is: empty
+  says: "the token's owner is an account with no code"
+  for: [action, notes]
+- id: tok-owner-nonce
+  nonce: '0xff189035a74fd4e5ff710f1db96fc4126df55446'
+  is: 10
+  says: "it has sent 10 transactions"
+  for: [action, notes]
+- id: set-minter-runs
+  call: '0x1fa34d9c32049f2cd775693904cfebb9cfa3927e'
+  data: '0xfca3b5aa000000000000000000000000ff189035a74fd4e5ff710f1db96fc4126df55446'
+  from: '0xff189035a74fd4e5ff710f1db96fc4126df55446'
+  is: '0x'
+  says: "the token's owner can name a minter"
+  for: [action, what, notes]
+- id: set-minter-refused
+  call: '0x1fa34d9c32049f2cd775693904cfebb9cfa3927e'
+  data: '0xfca3b5aa000000000000000000000000ff189035a74fd4e5ff710f1db96fc4126df55446'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts_with: "Ownable: caller is not the owner"
+  says: "nobody else can"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -148,18 +172,18 @@ reviews:
     and could still pay if the token''s owner funds the presale, and then needs the signer: liveness. Re-rated MEDIUM
     to INFORMATIONAL, PQ-17. The first refuter''s objection was applied by the author; a second refuter checked
     the claim path and agreed.'
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-23
+- who: "skylenet:T-01a2bffe-51b3-7155-9cbc-e7830a824901, DeepSeek"
+  date: 2026-12-29
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: participants send the key's signature and lose the deposit or claim; SIGNER is a constant; the USDT has no exit anyway; they cannot make the key vouch"
-  claims: "0fa282dc1a2c27ad234f6c829a74525d25520224be59b35a98387d1319a0446c"
+  note: "tools/verify_card.py, another model, from --prepare: Node and source checks confirm claim needs ECDSA recovery equal to the constant SIGNER, finalize reverts, the sale holds 50,614 USDT, and the token supply is 0."
+  claims: "800e04692272ac0d6a52881cba113a124fb717247089a0029b8a6187a267d598"
 related: []
 ---
 
 ## What happens
 
-Deposits and claims need an ECDSA signature of a signer fixed in the code. If its account takes real code, participants lose both and cannot make it vouch. The sale is dormant: finalize reverts for the owner, and claims pay only if the token's owner mints sale tokens to it.
+Buyers paid 50,614 USDT into this presale and get their tokens only by a claim that needs the ECDSA signature of a key fixed in the code. If that key's account takes real code, no claim passes and nothing replaces the key. The sale tokens are not minted yet; the token's owner can still do it.
 
 ## Evidence
 
@@ -170,7 +194,7 @@ Deposits and claims need an ECDSA signature of a signer fixed in the code. If it
 
 ### Mechanism
 
-SIGNER is a constant (Presale.sol, line 691). _verifySignature (line 738) recovers with ECDSA and requires SIGNER; deposit (749) and claim (825-826) call it. claim pays a share of the Presale's sale-token balance. At the block finalize, called by the owner, reverts, the sale token's supply is 0, and the USDT has no other exit. The sale token's owner is the Presale's owner, a live account, and the token has setMinter, so sale tokens could still reach the Presale; claims would then need SIGNER. No setter or upgrade path exists for SIGNER. Amended text: participants send the key's signature and lose their deposit or claim when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). The 50,614 USDT has no exit whatever the signer does, because finalize reverts, so impact stays liveness.
+SIGNER is a constant (Presale.sol, line 691). _verifySignature (line 738) recovers with ECDSA and requires SIGNER; deposit (749) and claim (825-826) call it. claim pays a share of the Presale's sale-token balance. At the block finalize, called by the owner, reverts, the sale token's supply is 0, and the USDT has no other exit. The sale token's owner is the Presale's owner, a live account, and the token has setMinter, so sale tokens could still reach the Presale; claims would then need SIGNER. No setter or upgrade path exists for SIGNER. Amended text: participants send the key's signature and lose their deposit or claim when it is refused; the key does not lose, they cannot make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). The 50,614 USDT has no exit whatever the signer does, because finalize reverts; what buyers would lose is the claim on the tokens they paid for. No update path: CRITICAL.
 
 ### Checks
 
@@ -184,3 +208,5 @@ SIGNER is a constant (Presale.sol, line 691). _verifySignature (line 738) recove
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: moved back from fixed/ with unfixed third-party: the one who loses cannot make the key vouch, and no direct call replaces it (#4903).
+- 2026-12-28: INFORMATIONAL to CRITICAL: buyers have paid, their claim needs the fixed key, and nothing replaces it (the census's rule on #6055, #6070).
+- 2026-12-29: the token owner's call that lets the sale tokens be minted was run (#6034).

@@ -1,10 +1,10 @@
 ---
 id: hyperion-6bc48075-rotate-signer-before-migrating
 format: 2
-title: Validator keys must be rotated before their accounts move to real code
+title: "Users' tokens stay locked if this bridge's one validator takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: A validator signature is checked by ecrecover alone; updateValset can store a new set's checkpoint.
+severity: CRITICAL
+justification: "Users' deposits would be locked for good: a payout and a new validator both need the one validator's signature."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -21,12 +21,13 @@ contract:
   admin: '0x7e62c5e7eba41fc8c25e605749c476c0236e0604'
 value:
   usd: 0
+  whose: users
   basis: held
 activity:
   txs_90d: 6
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: Replace any validator key with updateValset before moving that validator's account to real code.
+action: "Name a new validator with updateValset before moving the current validator's account to real code."
 evidence_level: source
 checks:
 - id: name
@@ -119,6 +120,66 @@ checks:
   says: "ecRecover returns empty for rejected code unless the account's own code vouched in that transaction; 2,800 gas, plus 3,100 cold or 200 warm"
   for:
   - what
+- id: users-deposit
+  source: "0x6bc48075f283e1c2b048e94765c3398b5b057497"
+  file: "contracts/Hyperion.sol"
+  lines: [548, 552]
+  has: 'IERC20(_tokenContract).safeTransferFrom('
+  says: "sendToHelios moves the user's tokens into the bridge"
+  for: [what, justification, notes, whose]
+- id: sweep
+  source: "0x6bc48075f283e1c2b048e94765c3398b5b057497"
+  file: "contracts/Hyperion.sol"
+  line: 615
+  has: 'IERC20(_tokenContract).safeTransfer(msg.sender, _amount);'
+  says: "testnetWithdraw pays its caller, the owner"
+  for: [what, justification, notes]
+- id: sweep-owner
+  source: "0x6bc48075f283e1c2b048e94765c3398b5b057497"
+  file: "contracts/Hyperion.sol"
+  line: 609
+  has: ') external onlyOwner {'
+  says: "only the owner can call testnetWithdraw"
+  for: [what, justification, notes]
+- id: payout
+  source: "0x6bc48075f283e1c2b048e94765c3398b5b057497"
+  file: "contracts/Hyperion.sol"
+  line: 499
+  has: 'IERC20(_tokenContract).safeTransfer('
+  says: "submitBatch pays tokens out"
+  for: [what, justification, notes]
+- id: owner
+  call: '0x6bc48075f283e1c2b048e94765c3398b5b057497'
+  fn: owner()(address)
+  is: '0x7e62c5e7eba41fc8c25e605749c476c0236e0604'
+  says: "the bridge's owner"
+  for: [what, notes]
+- id: owner-code
+  code: '0x7e62c5e7eba41fc8c25e605749c476c0236e0604'
+  is: empty
+  says: "the owner is an account with no code"
+  for: [notes]
+- id: set-one
+  call: "0x6bc48075f283e1c2b048e94765c3398b5b057497"
+  data: "0xa5352f5b00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000002e00000000000000000000000000000000000000000000000000000000000000320000000000000000000000000000000000000000000000000000000000000036000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000018427f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000007e62c5e7eba41fc8c25e605749c476c0236e0604000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000ffffffff00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000018427e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000007e62c5e7eba41fc8c25e605749c476c0236e0604000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000ffffffff0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000001b0000000000000000000000000000000000000000000000000000000000000001010101010101010101010101010101010101010101010101010101010101010100000000000000000000000000000000000000000000000000000000000000010101010101010101010101010101010101010101010101010101010101010101"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "Validator signature does not match."
+  says: "updateValset accepts a set of one validator, the owner, as the stored set, and refuses a wrong signature"
+  for: [what, evidence-2, justification, action, notes]
+- id: set-none
+  call: "0x6bc48075f283e1c2b048e94765c3398b5b057497"
+  data: "0xa5352f5b00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000002e00000000000000000000000000000000000000000000000000000000000000320000000000000000000000000000000000000000000000000000000000000036000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000018427f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000007e62c5e7eba41fc8c25e605749c476c0236e0604000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000ffffffff00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000018427e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000007e62c5e7eba41fc8c25e605749c476c0236e0604000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000ffffffff000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "Submitted validator set signatures do not have enough power."
+  says: "without that validator's signature no new set passes"
+  for: [what, evidence-2, justification, action, notes]
+- id: owner-short
+  source: "0x6bc48075f283e1c2b048e94765c3398b5b057497"
+  file: contracts/Hyperion.sol
+  lines: [271, 275]
+  has: "_currentValidators[i] == owner()"
+  says: "in a set of fewer than ten, the owner's signature is enough on its own"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -139,34 +200,29 @@ reviews:
   note: 're-rated: PQ-17 INFORMATIONAL: validator signatures are checked with ecrecover alone and updateValset stores
     a new set''s checkpoint; reader corrections after two reviewer rejections (unproven): the batch and power-threshold
     sentences and the owner-shortcut remark, no check reading them, were cut; refuter agreed on the earlier draft.'
-- who: "reader-86"
-  date: 2026-12-13
+- who: "skylenet:T-01a2bffe-51b3-7155-9cbc-e7830a824901, DeepSeek"
+  date: 2026-12-29
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: verifySig (Hyperion.sol:199-210, pure) is the only validator signature check, via checkValidatorSignatures in updateValset; ecdsa, setcp, nopause, paused and thr back each sentence; path live."
-  claims: "90c6e9067d1ea8c49663de27c3bdf45d587be875c4b8e49469f3a2555f3ab66c"
-- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
-  date: 2026-12-19
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Hyperion.sol:209 ecrecover only, updateValset (341-363) needs the current set, submitBatch (398-415) open, paused() false; owner has no valset setter, so third-party and liveness hold"
-  claims: "519d3d108bee735d82509c29e204b453d58c4499d7225a87a08af650006aed48"
+  note: "tools/verify_card.py, another model, from --prepare: Node and source checks confirm the single validator is also the owner, payouts and set changes check ecrecover, and updateValset refuses without that validator's signature."
+  claims: "681931432766911d070c4fe33f0acbe944af02d8c0565a173cd06cdc2156a94f"
 related: []
 ---
 
 ## What happens
 
-Hyperion runs batches anyone submits when validators above its power threshold sign, each matched with ecrecover alone; it is not paused. A validator with real code cannot vouch there: its code does not run in that transaction. Only the current set's signatures replace the set, so batches can stop.
+Users send tokens to another chain through this bridge and get them back only on an ECDSA signature of its one validator, which is also its owner. If that account takes real code, payouts stop, and so does the only way to name a new one. The owner can still take the tokens, but only for itself.
 
 ## Evidence
 
 - [verifySig](https://etherscan.io/address/0x6bc48075f283e1c2b048e94765c3398b5b057497#code) compares the signer with the ecrecover result, with no ERC-1271 call.
+- The bridge's only validator is [its owner](https://etherscan.io/address/0x7e62c5e7eba41fc8c25e605749c476c0236e0604), and a [new set](https://etherscan.io/address/0x6bc48075f283e1c2b048e94765c3398b5b057497#code) needs its signature.
 
 ## Reviewer notes
 
 ### Mechanism
 
-ecdsa shows each validator signature is matched with ecrecover. rotate shows updateValset takes the current set and signatures; setcp shows it stores the new checkpoint. nopause shows it runs only while not paused; paused reads false. Amended text: submitBatch takes any caller (open-submit); the validator's code never runs there to vouch, and only updateValset signed by the current set (setter) replaces the set.
+ecdsa shows each validator signature is matched with ecrecover. rotate shows updateValset takes the current set and signatures; setcp shows it stores the new checkpoint. nopause shows it runs only while not paused; paused reads false. Amended text: submitBatch takes any caller (open-submit); the validator's code never runs there to vouch, and only updateValset signed by the current set (setter) replaces the set. The set at the block is one validator, the owner 0x7e62…0604 with all the power: updateValset takes that set as the stored one, asks for its signature and refuses without it (`set-one`, `set-none`). With fewer than ten validators the owner's signature alone passes whatever its power (271 to 275), which adds no other key. sendToHelios (520) takes users' tokens and submitBatch (398) pays them back. testnetWithdraw (606) lets the owner take any token for itself. An owner's own choice to pay is no way out for users (the census on #6055). No update path: CRITICAL.
 
 ### Checks
 
@@ -178,3 +234,6 @@ ecdsa shows each validator signature is matched with ecrecover. rotate shows upd
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
 - 2026-12-19: #3675: back from fixed/: a relayer or user submits, and the signers' code cannot vouch there (unfixed: third-party).
+- 2026-12-28: INFORMATIONAL to CRITICAL: users' deposits wait on the validators' signatures, and the owner's withdrawal pays the owner (the census's rule on #6055, #6070).
+- 2026-12-29: the owner was read (#6034).
+- 2026-12-29: the current set was read: one validator, the owner. The owner's shortcut is therefore the same key, and nothing else names a new set: CRITICAL stands (batch 30, #6034).

@@ -343,5 +343,6 @@ submitInitial (src/BeefyClient.sol:279) proves the proof's account into the set'
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: rewritten from re-run checks.
-- 2026-12-18: kept under the amended EIP-8151: users submit, and the keys cannot vouch there.
-- 2026-12-25: INFORMATIONAL to HIGH (R4, the lead's reading, 2026-12-25).
+- 2026-12-18: kept: users submit, keys can't vouch.
+- 2026-12-25: INFORMATIONAL to HIGH (R4, the lead's reading).
+- 2026-12-30: 320 validators since block 26,499,281 (#6541).

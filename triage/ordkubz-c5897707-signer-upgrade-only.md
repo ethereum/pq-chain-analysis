@@ -239,6 +239,17 @@ checks:
   says: the collection is fully minted at the block
   for:
   - notes
+- id: owner
+  call: "0xc589770757cd0d372c54568bf7e5e1d56b958015"
+  fn: "owner()(address)"
+  is: "0x6c8ee01f1f8b62e987b3d18f6f28b22a0ada755f"
+  says: "the contract's own owner"
+  for: [notes]
+- id: owner-code
+  code: "0x6c8ee01f1f8b62e987b3d18f6f28b22a0ada755f"
+  is: empty
+  says: "the contract's owner is a plain account"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -287,7 +298,7 @@ OrdKubz returns a token bridged into it only through withdraw, which needs an EC
 
 ### Mechanism
 
-withdraw (OrdKubz.sol 333-351) builds the string 'ord-kubz-withdraw_<tokenId>_<nonce>' and calls checkValidity (294-308), which recovers with OpenZeppelin ECDSA over toEthSignedMessageHash(keccak256(msg.sender, action)) and requires the result == signer; there is no ERC-1271 branch. signer is a storage variable (line 31) written only in initialize (line 82); the proxy's initialize reverts as already initialized and the runtime has no setSigner or updateSigner selector, so only a code upgrade replaces it. The EIP-1967 admin slot names ProxyAdmin 0xf025a72e, whose upgrade() is onlyOwner (ProxyAdmin.sol line 62); that owner 0x759c5F29 is an EOA with nonce 1780. ECDSA.recover calls the builtin ecrecover (ECDSA.sol line 169), which forwards all gas, so no amount is fixed. canBridge is false and balanceOf(this) is 0, so nothing waits; the contract's owner 0x6C8Ee01F (EOA, nonce 2429) can reopen deposits with setCanBridge. An EIP-7702 delegation at the signer still recovers; only real code breaks it. withdraw pays its sender, who brings the signature. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH: others' funds would lock for good, and an upgrade by the proxy admin's live owner prevents it. No token waits at the block, but the owner can reopen deposits.
+withdraw (OrdKubz.sol 333-351) builds the string 'ord-kubz-withdraw_<tokenId>_<nonce>' and calls checkValidity (294-308), which recovers with OpenZeppelin ECDSA over toEthSignedMessageHash(keccak256(msg.sender, action)) and requires the result == signer; there is no ERC-1271 branch. signer is a storage variable (line 31) written only in initialize (line 82); the proxy's initialize reverts as already initialized and the runtime has no setSigner or updateSigner selector, so only a code upgrade replaces it. The EIP-1967 admin slot names ProxyAdmin 0xf025a72e, whose upgrade() is onlyOwner (ProxyAdmin.sol line 62); that owner 0x759c5F29 is an account without code. ECDSA.recover calls the builtin ecrecover (ECDSA.sol line 169), which forwards all gas, so no amount is fixed. canBridge is false and balanceOf(this) is 0, so nothing waits; the contract's owner 0x6C8Ee01F (an account without code) can reopen deposits with setCanBridge. An EIP-7702 delegation at the signer still recovers; only real code breaks it. withdraw pays its sender, who brings the signature. They can't make it vouch, and no function called directly replaces it: unfixed third-party (patterns.md, PQ-17). Rated HIGH: others' funds would lock for good, and an upgrade by the proxy admin's live owner prevents it. No token waits at the block, but the owner can reopen deposits.
 
 ### Checks
 
@@ -305,3 +316,5 @@ withdraw (OrdKubz.sol 333-351) builds the string 'ord-kubz-withdraw_<tokenId>_<n
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-12: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: the contract's owner is now read (#6034).
+- 2026-12-29: census ruling #6034; triage.

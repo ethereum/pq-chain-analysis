@@ -150,3 +150,4 @@ The address is an EIP-1967 proxy of BackingOracle, the GVNR Diamond Hands contra
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the deployed code (task #559).
 - 2026-12-10: confirmed; the justification said no function could rotate the key, corrected to the admin-module rotation the source shows (setBackingSigner, line 269).
+- 2026-12-28: re-read for issue #6132. Holds.

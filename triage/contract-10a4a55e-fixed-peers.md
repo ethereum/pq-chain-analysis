@@ -190,6 +190,64 @@ checks:
   - action
   - justification
   - what
+- id: registry
+  storage: "0x10a4a55e4cb59f99dcfe4b15c1f127718a3fe35f"
+  slot: "0x6"
+  is: "0x000000000000000000000000ca4961b9ecfa2fb9db023d5e432647e0759493ca"
+  says: "the registry the withdrawal asks about the sender and the recipient"
+  for: [notes]
+- id: whitelisted
+  call: "0xca4961b9ecfa2fb9db023d5e432647e0759493ca"
+  fn: "isWhiteListed(address,address)(bool)"
+  args: ["0x1111111111111111111111111111111111111111", "0x9999999999999999999999999999999999999999"]
+  is: true
+  says: "it answers yes for two test accounts it never saw"
+  for: [notes]
+- id: not-a-proxy
+  storage: "0x10a4a55e4cb59f99dcfe4b15c1f127718a3fe35f"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [justification, notes]
+- id: no-upgrade-to
+  selector: "0x10a4a55e4cb59f99dcfe4b15c1f127718a3fe35f"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0x10a4a55e4cb59f99dcfe4b15c1f127718a3fe35f"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0x10a4a55e4cb59f99dcfe4b15c1f127718a3fe35f"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
+- id: twin-code
+  code: "0x164fe081694ccf1963060f3d1ae34ced15629416"
+  is: contract
+  bytes: 3431
+  says: "the twin contract-164fe081 has code of the same length, 3,431 bytes"
+  for: [notes]
+- id: own-code
+  code: "0x10a4a55e4cb59f99dcfe4b15c1f127718a3fe35f"
+  is: contract
+  bytes: 3431
+  says: "this contract's code is 3,431 bytes"
+  for: [notes]
+- id: same-code
+  call: "0x00000000000000000000000000000000000a77ac"
+  data: "0x00000000"
+  override:
+    "0x00000000000000000000000000000000000a77ac":
+      code: "0x7310a4a55e4cb59f99dcfe4b15c1f127718a3fe35f3f73164fe081694ccf1963060f3d1ae34ced156294163f147310a4a55e4cb59f99dcfe4b15c1f127718a3fe35f3f73547afff8e3d9b678dbb3ae55d2994a4978859ffc3f14165f5260205ff3"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "this address, 0x164fe081 and 0x547afff8 have the same code hash, so they run the same code"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a2a0b8-243a-77bf-84f6-05f764c8126d"
   date: 2026-12-23
@@ -212,7 +270,7 @@ This bridge pays out ETH and tokens only when its one peer signs the withdrawal,
 
 ### Mechanism
 
-withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) requires the adding-disabled flag, an unspent txHash and a yes from the registry in slot 6 to isWhiteListed(from, to), which answered yes for every pair tried at the block. It hashes the prefixed packed (token, amount, to, txHash, from), recovers each signature with ecrecover and counts a recovered address once, only when peers[address] (slot 1) is 1; it needs peersCount - (peersCount - 1) / 3 of them, here 1. It then marks txHash spent and pays to: ETH with a 2,300-gas transfer, tokens with transfer. Peers are marked only by the internal add behind addPeer, which reverts once the owner calls disableAdding; the flag has no other writer, and no function unmarks a peer. There is no proxy and no owner path that moves ETH. In this family users deposit to their own relay contract, an operator sweeps relays into a master, and a user's relay sends withdraw with the peers' signatures; when a peer does not vouch, the user loses the payout and the peer loses nothing: third-party. This address runs the same runtime code as contract-164fe081-fixed-peers and contract-547afff8-fixed-peers, and has the same peer as the first; the owner set it up and switched adding off in one block, and nothing has been deposited or withdrawn since.
+withdraw(token, amount, to, txHash, v[], r[], s[], from) (selector 0xeea29e3e) requires the adding-disabled flag, an unspent txHash and a yes from the registry in slot 6 to isWhiteListed(from, to), which answers yes for two unknown test accounts. It hashes the prefixed packed (token, amount, to, txHash, from), recovers each signature with ecrecover and counts a recovered address once, only when peers[address] (slot 1) is 1; it needs peersCount - (peersCount - 1) / 3 of them, here 1. It then marks txHash spent and pays to: ETH with a 2,300-gas transfer, tokens with transfer. Peers are marked only by the internal add behind addPeer, which reverts once the owner calls disableAdding; the flag has no other writer, and no function unmarks a peer. There is no proxy and no owner path that moves ETH. In this family users deposit to their own relay contract, an operator sweeps relays into a master, and a user's relay sends withdraw with the peers' signatures; when a peer does not vouch, the user loses the payout and the peer loses nothing: third-party. This address runs the same runtime code as contract-164fe081-fixed-peers and contract-547afff8-fixed-peers, and has the same peer as the first; the owner set it up and then switched adding off.
 
 Amended text: those who lose can't make the signer vouch, and no function called directly replaces it: unfixed third-party (patterns.md PQ-17). Rated CRITICAL (#6011): its twins contract-164fe081 and contract-547afff8 run the same code and are CRITICAL. What it holds does not change the rating.
 
@@ -222,11 +280,13 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - Peer at the block: 0x7432fc60; it has no code and nonce 0, so presumed live.
 - The runtime code at the block is byte for byte that of 0x164fe081 and 0x547afff8.
 - The withdraw path is live: a withdrawal signed by a test key passes when the peers mapping marks it, and reverts as deployed.
-- Use: the only transactions to it are the owner's addPeer and disableAdding at block 6,461,734; no internal call has brought ETH or a withdrawal.
-- Impact: liveness, since it holds no ETH; ETH swept in later would be locked the same way.
+- Impact: funds-locked. It holds no ETH; ETH or tokens sent in later would be locked.
 
 ### History
 
 - 2026-12-23: scaffolded by tools/new_finding.py at block 26660000.
 - 2026-12-23: confirmed for task #4736 (parithosh:01a25a43-beea): the code is byte for byte that of the confirmed contract-164fe081-fixed-peers; the peer, the flag and the refused addPeer were re-read at the block. It was set up and never used, which doesn't decide whether it has a card.
 - 2026-12-28: re-rated from INFORMATIONAL to CRITICAL and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
+- 2026-12-29: the notes' impact follows the header; the registry's answer is now a check, and a line on its use no check showed is dropped (#6034).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).
+- 2026-12-29: the comparison with both twins is now a check (#6034).

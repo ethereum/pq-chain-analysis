@@ -13,7 +13,7 @@ block: 26700000
 contract:
   address: '0x3a4636e9ab975d28d3af808b4e1c9fd936374e30'
   name: DVN
-  project: layerzero
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x3a4636e9ab975d28d3af808b4e1c9fd936374e30#code
   copies: 68
@@ -200,6 +200,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three checks show eleven distinct delegates able to change the verifier settings of eleven applications that require this verifier, each accepting a simulated message that mints or pays out tokens."
   claims: "f8ab028634abc47269efbcdfc35a8da8ac4ada5ce1634aa3b12ab658e921e2e2"
+- who: "skylenet:T-01a2c0a8-65f7-7314-8d57-15d26b84741b, DeepSeek"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team is empty and History says who runs it is not named; only contract.project and History differ from main, and every check passed."
+  claims: "e84abc63c6b75eb243faa81f61a75f7407ebf0caa49b7f2eda66cb1c4552dccf"
 related: []
 ---
 
@@ -233,7 +239,9 @@ Forged together with it: P2P (0x06559ee3), Horizen (0x38027580), LayerZero Labs 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
-- 2026-11-22: reviewed again and rewritten from checks that were re-run.
+- 2026-11-22: rewritten from re-run checks.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-25: corrected for issue #5278: value from $0 held to what the applications that require it can release, with the verifiers forged with it. Rating unchanged.
 - 2026-12-25: #5330: MEDIUM to HIGH: more than ten independent owners make the fix (#5341, the owner, 2026-12-25).
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.
+- 2026-12-30: since block 26,701,316 another Safe, 0x998de98f, can change the settings of the wrapped ether pool; the finding is unchanged. This card was found by the study top-callers-classification; skylenet's and parithosh's sessions checked it (#6541).

@@ -143,6 +143,30 @@ checks:
   says: 'a liquidity provider withdraws its liquidity by a direct call, with no message'
   for:
   - notes
+- id: actor
+  code: "0xd937666c647b2723a5b000e9ee1d461ff3dbee70"
+  is: empty
+  says: "the proxy admin's owner is a plain account without code"
+  for: [justification, action, notes]
+- id: upgrade-runs
+  call: "0xc94e526b2d597702c8fc10dabf7aaacaf89c2d49"
+  data: "0x99a88ec400000000000000000000000033a48e64e4c7163ccbb78ade0a0a4a28e91cade4000000000000000000000000c5174fc20aedd142b6615ad41cd2e018b4f35ac6"
+  from: "0xd937666c647b2723a5b000e9ee1d461ff3dbee70"
+  is: "0x"
+  says: "an upgrade call from the owner goes through"
+  for: [justification, action, notes]
+- id: upgrade-refused
+  call: "0xc94e526b2d597702c8fc10dabf7aaacaf89c2d49"
+  data: "0x99a88ec400000000000000000000000033a48e64e4c7163ccbb78ade0a0a4a28e91cade4000000000000000000000000c5174fc20aedd142b6615ad41cd2e018b4f35ac6"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "the same call from another account is refused"
+  for: [justification, action, notes]
+- id: actor-live
+  nonce: "0xd937666c647b2723a5b000e9ee1d461ff3dbee70"
+  min: 14
+  says: "that account is live: it has sent transactions"
+  for: [justification, action, notes]
 ---
 
 ## What happens
@@ -173,3 +197,5 @@ The message path calls the Wormhole core's parseAndVerifyVM before changing stat
 - 2026-12-20: scaffolded by tools/new_finding.py.
 - 2026-12-20: #4017 (second reader): confirmed; quorum wording corrected, and impact liveness, since providers withdraw directly.
 - 2026-12-28: INFORMATIONAL to HIGH: transfers on their way need the guardians' signatures, and only an upgrade frees them (the census's rule on #6055, #6070).
+- 2026-12-29: the owner and its upgrade are now read (#6034).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

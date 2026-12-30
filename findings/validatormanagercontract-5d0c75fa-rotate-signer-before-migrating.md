@@ -27,6 +27,10 @@ unfixed: third-party
 action: Replace the validator key with rotateValidators before moving that validator's account to real code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: name
   source: '0x5d0c75fa055549ff4fe9e38928c8b1d82ffff895'
   file: ValidatorManagerContract.sol
@@ -177,6 +181,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only a refused approval is lost: value 0, no funds, no relier found; the lone validator is fixed behind rotateValidators, which itself needs its signature; 14 checks ok."
   claims: "2f37aff0e4d93f69badd1b46e480556bee0f14501cd44bdeeda5c2ed9c22a2f4"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkThreshold requires ecrecover to equal the listed validator (ecdsa, whole); rotateValidators needs that same threshold (setter-whole); one validator holds all 100 power (vals, powers)"
+  claims: "c131d0acdb75ad9e06588aef778ffa91430c90b017e85a76161b3c03b9c057c4"
 related: []
 ---
 
@@ -196,6 +206,7 @@ ecdsa and whole show checkThreshold recovering each signature with ECDSA and req
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999; 3 addresses run this code.
 - Ruled out: An ERC-1271 branch: whole covers the whole checkThreshold body and has none.
 
@@ -204,3 +215,4 @@ ecdsa and whole show checkThreshold recovering each signature with ECDSA and req
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: someone other than the signer loses and can't make it vouch (#6011).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).

@@ -109,14 +109,21 @@ checks:
   call: "0x0cff501cdb93e72221231ca5b6b1a3321a338b14"
   fn: owner()(address)
   is: "0x062f05cd6c835677b05a8658a351969476861316"
-  says: "only this account can change the multisig's signers"
-  for: [admin, notes]
+  says: "the multisig's owner"
+  for: [admin, evidence-2, notes]
+- id: owner-only
+  source: "0x195e3bdc1f3359e70a10caddc44b0dc8196f5795"
+  file: src/ManyChainMultiSig.sol
+  lines: [393, 399]
+  has: "external onlyOwner"
+  says: "only the owner can call setConfig, which sets the signers"
+  for: [evidence-2, notes]
 - id: ops
   call: "0x0cff501cdb93e72221231ca5b6b1a3321a338b14"
   fn: getOpCount()(uint40)
   is: 0
-  says: "how many operations the multisig has run"
-  for: [notes]
+  says: "the multisig has run no operation"
+  for: [evidence-2, notes]
 - id: take
   call: "0x2222222222222222222222222222222222222222"
   data: "0x00000000"
@@ -205,3 +212,4 @@ setRoot (ManyChainMultiSig.sol 195) checks the signers' ECDSA signatures over a 
 - 2026-12-27: scaffolded by tools/new_finding.py at block 26720000.
 - 2026-12-27: judgment and checks written for #5795 from this wallet's own state.
 - 2026-12-28: LOW to MEDIUM at step 3 (the lead on #5875): the LOW rested on holding nothing and having no role yet, which is today's use.
+- 2026-12-30: the second Evidence bullet now has its checks (#5875).

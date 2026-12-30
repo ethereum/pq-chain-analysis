@@ -1861,3 +1861,4 @@ buyMintPass (DutchAuction.sol 116-129, whenNotPaused) reads signingAuthorities[t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132. Holds.

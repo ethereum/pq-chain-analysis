@@ -1,0 +1,349 @@
+---
+id: sgxandzkverifier-07f6eaf2-zk-verifiers
+format: 2
+title: "Taiko's proof verifier passes a false state on one SGX key and one forged proof"
+status: confirmed
+severity: MEDIUM
+justification: "A forged enclave key and a forged ZK proof release Taiko's pool; its DAO can upgrade the inbox to another verifier."
+category: classical-exposure
+pattern: PQ-7
+study:
+as_of: 2026-12-29
+block: 26738500
+contract:
+  address: "0x07f6eaf2006728d4166542df6fd0bb88d73f5b35"
+  name: "SgxAndZkVerifier"
+  project: taiko
+  label:
+  code: verified
+  code_url: https://etherscan.io/address/0x07f6eaf2006728d4166542df6fd0bb88d73f5b35#code
+  proxy_of:
+  copies: 1
+  family:
+  upgradeable: "no"
+  admin: none
+value:
+  usd: 1522441
+  whose: users
+  basis: escrow
+activity:
+  txs_90d:
+  last:
+impact: funds-loss
+action: "Upgrade the inbox to a proof verifier that needs a post-quantum proof."
+evidence_level: executed
+checks:
+- id: live
+  call: '0x6f21c543a4af5189ebdb0723827577e1ef57ef1f'
+  data: '0xc3f909d4'
+  is: '0x00000000000000000000000007f6eaf2006728d4166542df6fd0bb88d73f5b35000000000000000000000000fd019460881e6eec632258222393d5821029b2ac000000000000000000000000ea798547d97e345395da071a0d7ed8144cd612ae0000000000000000000000009e0a24964e5397b566c1ed39258e21ab5e35c77c00000000000000000000000010dea67478c5f8c5e2d90e5e9b26dbe60c54d800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000093a800000000000000000000000000000000000000000000000000000000000003840000000000000000000000000000000000000000000000000000000000006978000000000000000000000000000000000000000000000000000000000000000b400000000000000000000000000000000000000000000000000000000000054600000000000000000000000000000000000000000000000000000000000000064000000000000000000000000000000000000000000000000000000000000024000000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000000000000000000000000000000000000000003200000000000000000000000000000000000000000000000000000000000000a0'
+  says: the first word of the live inbox's configuration, its proof verifier, is this contract; the fourth is the signal service 0x9e0a2496
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: inbox-impl
+  storage: '0x6f21c543a4af5189ebdb0723827577e1ef57ef1f'
+  slot: '0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc'
+  is: '0x0000000000000000000000007d79bd16fbd5544b1fbbfe04a89c6f26df5e589a'
+  says: the inbox runs the implementation whose source is cited
+  for:
+  - evidence-2
+  - notes
+- id: inbox-verify
+  source: '0x7d79bd16fbd5544b1fbbfe04a89c6f26df5e589a'
+  file: contracts/layer1/core/impl/Inbox.sol
+  line: 394
+  has: _proofVerifier.verifyProof(
+  says: prove reverts unless the proof verifier accepts
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: inbox-save
+  source: '0x7d79bd16fbd5544b1fbbfe04a89c6f26df5e589a'
+  file: contracts/layer1/core/impl/Inbox.sol
+  line: 364
+  has: _signalService.saveCheckpoint(
+  says: in the same call prove saves the proven state as a checkpoint
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: pair-count
+  source: '0x07f6eaf2006728d4166542df6fd0bb88d73f5b35'
+  file: contracts/layer1/verifiers/compose/SgxAndZkVerifier.sol
+  line: 36
+  has: if (_verifiers.length != 2) return false;
+  says: it takes exactly two sub-proofs
+  for:
+  - what
+  - evidence-1
+  - notes
+- id: pair
+  source: '0x07f6eaf2006728d4166542df6fd0bb88d73f5b35'
+  file: contracts/layer1/verifiers/compose/SgxAndZkVerifier.sol
+  lines:
+  - 38
+  - 39
+  has: '&& (_verifiers[1] == risc0RethVerifier || _verifiers[1] == sp1RethVerifier);'
+  says: one must be an SGX proof and the other a RISC Zero or SP1 proof
+  for:
+  - what
+  - evidence-1
+  - justification
+  - notes
+- id: sub
+  source: '0x07f6eaf2006728d4166542df6fd0bb88d73f5b35'
+  file: contracts/layer1/verifiers/compose/ComposeVerifier.sol
+  line: 83
+  has: IProofVerifier(verifier).verifyProof(_proposalAge, _commitmentHash, subProofs[i].proof);
+  says: each sub-proof goes to its own verifier
+  for:
+  - what
+  - evidence-1
+- id: enough
+  source: '0x07f6eaf2006728d4166542df6fd0bb88d73f5b35'
+  file: contracts/layer1/verifiers/compose/ComposeVerifier.sol
+  line: 89
+  has: require(areVerifiersSufficient(verifiers), CV_VERIFIERS_INSUFFICIENT());
+  says: an insufficient pair reverts
+  for:
+  - evidence-1
+- id: sgx-geth
+  call: '0x07f6eaf2006728d4166542df6fd0bb88d73f5b35'
+  fn: sgxGethVerifier()(address)
+  is: '0x41e79eb4f03abb5df8716b759528dc5d8f6a84ee'
+  says: its SGX (geth) verifier is 0x41e79eb4, which has a card of its own
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: sgx-reth
+  call: '0x07f6eaf2006728d4166542df6fd0bb88d73f5b35'
+  fn: sgxRethVerifier()(address)
+  is: '0x9d3c595bff6ff7d2b2cbdecf94ad917eb2fcffd8'
+  says: its SGX (reth) verifier is 0x9d3c595b, which has a card of its own
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: risc0
+  call: '0x07f6eaf2006728d4166542df6fd0bb88d73f5b35'
+  fn: risc0RethVerifier()(address)
+  is: '0x059daf31f571da48ab4e74ae12f64f907681cd8b'
+  says: its RISC Zero verifier is 0x059daf31, which has a card of its own
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: sp1
+  call: '0x07f6eaf2006728d4166542df6fd0bb88d73f5b35'
+  fn: sp1RethVerifier()(address)
+  is: '0x73a0db393ef87ce781ac7957be10d6628432100f'
+  says: its SP1 verifier is 0x73a0db39, which has a card of its own
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: sgx-key
+  source: '0x41e79eb4f03abb5df8716b759528dc5d8f6a84ee'
+  file: contracts/layer1/verifiers/SgxVerifier.sol
+  line: 187
+  has: require(instance == ECDSA.recover(signatureHash, signature), SGX_INVALID_PROOF());
+  says: an SGX proof is one ECDSA signature of a registered enclave key
+  for:
+  - what
+  - evidence-3
+  - justification
+- id: groth16
+  call: '0x059daf31f571da48ab4e74ae12f64f907681cd8b'
+  fn: riscoGroth16Verifier()(address)
+  is: '0x8eab2d97dfce405a1692a21b3ff3a172d593d319'
+  says: the RISC Zero leg checks a Groth16 proof there
+  for:
+  - what
+  - evidence-3
+  - notes
+- id: false-state-pays
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  data: '0x82ad56cb000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000005a0000000000000000000000000d60247c6848b7ca29eddf63aa924e53db6ddd8ec0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000002042035065e000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000003b9aca01000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c10000000000000000000000000000000000000000000000000000000000028c58000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000d9b5322251f0c0000000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d60247c6848b7ca29eddf63aa924e53db6ddd8ec0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000002042035065e000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000003b9aca02000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c10000000000000000000000000000000000000000000000000000000000028c58000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000d8d726b7177a80000000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000244d2301cc000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000451d8fe3a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000d8d726b7177a80000'
+  override:
+    '0x9e0a24964e5397b566c1ed39258e21ab5e35c77c':
+      code: '0x60a43611600a575f5ffd5b00'
+  says: with a false state accepted, the bridge refuses 251 ETH in a day and pays 250 ETH
+  for:
+  - what
+  - notes
+  - justification
+  - whose
+- id: real-state-refused
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  data: '0x82ad56cb00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000002e0000000000000000000000000d60247c6848b7ca29eddf63aa924e53db6ddd8ec0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000002042035065e000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000003b9aca02000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f4240000000000000000000000000c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c10000000000000000000000000000000000000000000000000000000000028c58000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000d8d726b7177a80000000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000244d2301cc000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000'
+  is: '0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000004a2826398000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000'
+  says: against the real state the same message is refused
+  for:
+  - notes
+- id: bridge-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args:
+  - '0xd60247c6848b7ca29eddf63aa924e53db6ddd8ec'
+  is: 818511760124495908919
+  says: the bridge holds 818.51 ETH
+  for:
+  - what
+  - notes
+  - whose
+- id: whitelist
+  call: '0xea798547d97e345395da071a0d7ed8144cd612ae'
+  fn: isProverWhitelisted(address)(bool,uint256)
+  args:
+  - '0x0000000000000000000000000000000000000001'
+  is:
+  - false
+  - 2
+  says: the prover whitelist is on, with two provers
+  for:
+  - notes
+- id: inbox-owner
+  call: '0x6f21c543a4af5189ebdb0723827577e1ef57ef1f'
+  fn: owner()(address)
+  is: '0x75ba76403b13b26ad1bec70d6ee937314eeacd0a'
+  says: the inbox's owner, who can upgrade it, also owns the bridge
+  for:
+  - notes
+  - action
+  - justification
+- id: quota-period
+  call: '0xbacb003f0b13ceaf09eb9baf5915a640bd4bc6cc'
+  fn: quotaPeriod()(uint24)
+  is: 86400
+  says: the quota refills over one day
+  for:
+  - notes
+- id: whitelist-enforced
+  source: '0x7d79bd16fbd5544b1fbbfe04a89c6f26df5e589a'
+  file: contracts/layer1/core/impl/Inbox.sol
+  line: 778
+  has: require(isWhitelisted, ProverNotWhitelisted());
+  says: while the list names any prover, prove reverts for anyone else
+  for:
+  - what
+  - notes
+- id: deposit
+  source: '0x56438dc221456de95fbfae0161aadf0384690882'
+  file: contracts/shared/bridge/Bridge.sol
+  line: 365
+  has: _consumeEtherQuota(
+  says: a processed message draws its ETH from the daily quota
+  for:
+  - notes
+- id: team
+  source: '0x07f6eaf2006728d4166542df6fd0bb88d73f5b35'
+  file: contracts/layer1/verifiers/compose/ComposeVerifier.sol
+  line: 11
+  has: security@taiko.xyz
+  says: the source names Taiko's security contact
+  for:
+  - project
+- id: controller-owner
+  call: '0x75ba76403b13b26ad1bec70d6ee937314eeacd0a'
+  fn: owner()(address)
+  is: '0x9cdf589c941ee81d75f34d3755671d614f7cf261'
+  says: the inbox's owner is a controller contract that 0x9cdf589c owns
+  for: [justification, action, notes]
+- id: dao-name
+  ref: https://github.com/taikoxyz/taiko-mono/blob/d8f5ff19c8f39acff7d9f879bd2626e6acd54466/packages/protocol/deployments/mainnet-contract-logs-L1.md
+  says: Taiko's own deployment log names 0x75ba7640 its DAO controller and 0x9cdf589c the Taiko DAO
+  for: [justification, action, notes]
+- id: dao-upgraded
+  tx: '0x4c88aa4124272fe62d77061940fe34b0062d574b146ecb17b5bd937ed2c182a0'
+  to: '0x2affadeb2ef5e1f2a7f58964ee191f1e88317ecd'
+  ok: true
+  says: a call to the DAO's emergency council executed at block 26,717,909, the block of the inbox's last upgrade
+  for: [justification, action, notes]
+- id: inbox-upgraded
+  logs: '0x6f21c543a4af5189ebdb0723827577e1ef57ef1f'
+  topic: '0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b'
+  topics: ['0x0000000000000000000000007d79bd16fbd5544b1fbbfe04a89c6f26df5e589a']
+  from: 26717909
+  to: 26717909
+  count: 1
+  says: the inbox was upgraded to its present code in that block
+  for: [justification, action, notes]
+- id: dao-executor
+  call: '0x9cdf589c941ee81d75f34d3755671d614f7cf261'
+  fn: isGranted(address,address,bytes32,bytes)(bool)
+  args: ['0x9cdf589c941ee81d75f34d3755671d614f7cf261', '0x989e348275b659d36f8751ea1c10d146211650be', '0xbf04b4486c9663d805744005c3da000eda93de6e3308a4a7a812eb565327b78d', '0x']
+  is: true
+  says: the DAO's voting plugin 0x989e3482 may execute for the DAO
+  for: [notes]
+- id: council-standard
+  call: '0xd7da1c25e915438720692bc55eb3a7170ca90321'
+  fn: multisigSettings()(bool,uint16,uint32,address,uint32)
+  is: [true, 3, 864000, '0x0f95e6968ec1b28c794cf1ad99609431de5179c2', 1209600]
+  says: a proposal needs three approvals of listed council members, and then stays open ten days for a veto
+  for: [notes]
+- id: council-emergency
+  call: '0x2affadeb2ef5e1f2a7f58964ee191f1e88317ecd'
+  fn: multisigSettings()(bool,uint16,address,uint32)
+  is: [true, 4, '0x0f95e6968ec1b28c794cf1ad99609431de5179c2', 1209600]
+  says: an emergency proposal needs four approvals of the same list
+  for: [justification, action, notes]
+- id: council-size
+  call: '0x0f95e6968ec1b28c794cf1ad99609431de5179c2'
+  fn: addresslistLength()(uint256)
+  is: 5
+  says: the list has five members
+  for: [notes]
+sources:
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-29
+  by: ai-assisted
+  verdict: reported
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks pass: the inbox accepts a state on one forged SGX key plus one forged BN254 proof; Taiko's DAO, which a live council drives, upgrades the inbox: MEDIUM."
+  claims: "d12095db0f5f67e29da1783a04ca80035c60a6277eeb648549c470764cf3128c"
+related: []
+---
+
+## What happens
+
+Taiko's inbox accepts a state proof when this contract does. It wants one SGX proof, an ECDSA signature of an enclave key, and one RISC Zero or SP1 proof, which rest on BN254. With both forged and a listed prover's key, an attacker proves a false state, and the bridge and vault pay out.
+
+## Evidence
+
+- [The verifier](https://etherscan.io/address/0x07f6eaf2006728d4166542df6fd0bb88d73f5b35#code) takes exactly two sub-proofs, one from SGX and one from RISC Zero or SP1, and sends each to its own verifier.
+- [Taiko's inbox](https://etherscan.io/address/0x7d79bd16fbd5544b1fbbfe04a89c6f26df5e589a#code) reverts unless this verifier accepts, then saves the proven state as a checkpoint for the bridge.
+- [The SGX verifier](https://etherscan.io/address/0x41e79eb4f03abb5df8716b759528dc5d8f6a84ee#code) recovers an ECDSA signer; [the RISC Zero one](https://etherscan.io/address/0x059daf31f571da48ab4e74ae12f64f907681cd8b#code) asks a Groth16 verifier.
+
+## Reviewer notes
+
+### Mechanism
+
+Inbox.prove (implementation 0x7d79bd16) calls verifyProof on this contract (line 394) and saves the end state root as a checkpoint in signal service 0x9e0a2496 (line 364). areVerifiersSufficient wants two sub-proofs: index 0 SGX (geth or reth), index 1 RISC Zero or SP1. RISC Zero with SP1, which the verifier before it (0x7284aac0) took, is refused. The bridge 0xd60247c6 and the ERC20 vault 0x996282ca pay a message proven against a checkpoint. With the signal service answering that a message was sent, the bridge pays 250 ETH and refuses 251: a daily quota. The attacker needs a registered enclave's ECDSA key, a forged BN254 proof, and one of the two listed provers' keys. A classical attacker who breaks BN254 alone still lacks the two ECDSA keys. The four sub-verifiers have cards of their own, and they count the same money.
+
+### Checks
+
+- eth_getCode at block 26,738,500: 2,532 bytes
+- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
+- owner() and admin() at block 26,738,500: no answer
+- Etherscan for 0x07f6eaf2006728d4166542df6fd0bb88d73f5b35: verified, name SgxAndZkVerifier
+- value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
+- Live since block 26,717,890, when the inbox was upgraded; before that the inbox used 0x7284aac0 (zkrequiredverifier-7284aac0-zk-verifiers).
+- Value: the bridge's $1,254,872 and the ERC20 vault's $267,569 at the block, the same money as on bridge-d60247c6-snark-proof-release and the four sub-verifiers' cards: don't add them up.
+- Rating: the inbox's verifier is fixed in its implementation, so the fix is an upgrade by the inbox's owner, Taiko's DAO controller 0x75ba7640: MEDIUM, as on the sub-verifiers' cards.
+- Who makes the DAO act: its voting plugin executes for it. Three of a five-member council start a proposal that token holders can veto for ten days; four of the five can act at once. They did in block 26,717,909, for the inbox's last upgrade.
+
+### History
+
+- 2026-12-29: scaffolded by tools/new_finding.py at block 26738500.
+- 2026-12-29: judgment written for #209: the replacement of a carded verifier, found when all cards of $1M or more were read again.
+- 2026-12-30: checks added for who owns the inbox and who can make that DAO act, which a reader found missing (#6559).

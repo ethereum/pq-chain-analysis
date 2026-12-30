@@ -193,6 +193,37 @@ checks:
   for:
   - what
   - justification
+- id: actor
+  code: "0x420e8aa32c31626f7f31d6fcc154eeccd6e6e9cb"
+  is: empty
+  says: "the owner is a plain account without code"
+  for: [justification, action, notes]
+- id: held-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x70287c79ee41c5d1df8259cd68ba0890cd389c47"]
+  is: 0
+  says: "the router holds no ETH"
+  for: [notes]
+- id: upgrade-runs
+  call: "0x70287c79ee41c5d1df8259cd68ba0890cd389c47"
+  data: "0xeb2c0223000000000000000000000000e33c682aa6f7f6e31f0e861aaccd7db9c002b965"
+  from: "0x420e8aa32c31626f7f31d6fcc154eeccd6e6e9cb"
+  is: "0x"
+  says: "an upgrade call from the owner goes through"
+  for: [justification, action, notes]
+- id: upgrade-refused
+  call: "0x70287c79ee41c5d1df8259cd68ba0890cd389c47"
+  data: "0xeb2c0223000000000000000000000000e33c682aa6f7f6e31f0e861aaccd7db9c002b965"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "the same call from another account is refused"
+  for: [justification, action, notes]
+- id: actor-live
+  nonce: "0x420e8aa32c31626f7f31d6fcc154eeccd6e6e9cb"
+  min: 13
+  says: "that account is live: it has sent transactions"
+  for: [justification, action, notes]
 sources:
 - who: skylenet:T-01a28e35-9d4c-7749-beea-2f6fe8802d31, Anthropic Claude
   date: 2026-12-19
@@ -236,3 +267,5 @@ redeemFill (RedeemFill.sol 26-70) calls verifyVaaAndMint (51): the immutable Wor
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-22: team name backed by a re-run check (#4199).
 - 2026-12-28: INFORMATIONAL to HIGH: USDC already burned needs the guardians' signatures, and only an upgrade frees it (the census's rule on #6055, #6070).
+- 2026-12-29: the owner and its upgrade are now read (#6034).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

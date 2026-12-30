@@ -4,8 +4,7 @@ format: 2
 title: Vault withdrawals stop if its trustee signers move to real code
 status: candidate
 severity: INFORMATIONAL
-justification: Breaks only if a trustee moves to real code; only an unknown auth-master holder can reassign the
-  role.
+justification: "Withdrawals stop if the trustee key moves to real code; a live Safe can grant the role to another key first."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+action: "Have the Safe 0xf6a5689f grant the trustee role to another key on 0x40ac6207 before 0x4d774f9a takes real code."
 evidence_level: source
 checks:
 - id: project
@@ -189,6 +189,96 @@ checks:
   says: 'the vault''s owner cannot upgrade the vault: it lacks UPGRADER_ROLE'
   for:
   - justification
+- id: trustee
+  call: '0x9209a2ceb2949316e70485f9f6de67c12e27e763'
+  fn: hasRole(bytes32,address)(bool)
+  args:
+  - '0x74665faf06b8658682dc40fd2301b8639f9682574511fcbf31f52477b20fe57f'
+  - '0x4d774f9af460b8662770e27120720cdbcfbd7a14'
+  is: 'true'
+  says: the deployer 0x4d774f9a holds the vault-trustee role
+  for: [what, justification, action, notes]
+- id: trustee-code
+  code: '0x4d774f9af460b8662770e27120720cdbcfbd7a14'
+  is: empty
+  says: the trustee's account has no code
+  for: [justification, notes]
+- id: trustee-live
+  nonce: '0x4d774f9af460b8662770e27120720cdbcfbd7a14'
+  min: 484
+  says: the trustee's account has sent 484 transactions
+  for: [justification, notes]
+- id: trustee-switches
+  call: '0xab36be5921cf1807e6e18c46abc4df76974bd642'
+  data: '0x058a628f0000000000000000000000009209a2ceb2949316e70485f9f6de67c12e27e763'
+  from: '0x4d774f9af460b8662770e27120720cdbcfbd7a14'
+  is: '0x'
+  says: the trustee's account also passes the auth-manager check of setAuthorizer, a direct call
+  for: [justification, action, evidence-2, notes]
+- id: trustee-upgrades
+  call: '0xab36be5921cf1807e6e18c46abc4df76974bd642'
+  data: '0x4f1ef2860000000000000000000000003a27c1ec9c16ddf95eacfdc8fecb3b38f62eeeda00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x4d774f9af460b8662770e27120720cdbcfbd7a14'
+  is: '0x'
+  says: it can also upgrade the vault
+  for: [justification, notes]
+- id: stranger-refused
+  call: '0xab36be5921cf1807e6e18c46abc4df76974bd642'
+  fn: setAuthorizer(address)()
+  args: ['0x9209a2ceb2949316e70485f9f6de67c12e27e763']
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: nobody without the role can
+  for: [justification, notes]
+- id: parent
+  storage: '0x9209a2ceb2949316e70485f9f6de67c12e27e763'
+  slot: '0xb4631d79838b5f9d9784961d891b692d2dcc39d66c971d73daa17465c4e83d67'
+  is: '0x00000000000000000000000040ac6207b1fffc94bcbd9a67a57f4e5a5fe1d22a'
+  says: the authorizer's parent is 0x40ac6207
+  for: [justification, action, notes]
+- id: inherits
+  source: '0xc963dbf5783b6e09731a4303683b777e202ec433'
+  file: src/auth/MoonpassHierarchicalAuthorizer.sol
+  line: 63
+  has: return IMoonpassAuthorizer(parent).hasRole(role, account);
+  says: a role the authorizer doesn't set itself comes from its parent
+  for: [justification, action, notes]
+- id: safe-grants
+  call: '0x40ac6207b1fffc94bcbd9a67a57f4e5a5fe1d22a'
+  data: '0x2f2ff15d74665faf06b8658682dc40fd2301b8639f9682574511fcbf31f52477b20fe57f0000000000000000000000007e57000000000000000000000000000000000abc'
+  from: '0xf6a5689fb09da6736e2f7d739585e2d8d666fe0c'
+  is: '0x'
+  says: the Safe 0xf6a5689f can grant the trustee role to another key on the parent
+  for: [justification, action, notes]
+- id: safe-grants-other
+  call: '0x40ac6207b1fffc94bcbd9a67a57f4e5a5fe1d22a'
+  data: '0x2f2ff15d74665faf06b8658682dc40fd2301b8639f9682574511fcbf31f52477b20fe57f0000000000000000000000007e57000000000000000000000000000000000abc'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts: true
+  says: an account without the role can't
+  for: [justification, notes]
+- id: safe-threshold
+  call: '0xf6a5689fb09da6736e2f7d739585e2d8d666fe0c'
+  fn: getThreshold()(uint256)
+  is: 2
+  says: that Safe acts on two signatures
+  for: [justification, action, notes]
+- id: safe-owners
+  call: '0xf6a5689fb09da6736e2f7d739585e2d8d666fe0c'
+  fn: getOwners()(address[])
+  is: ['0x4d774f9af460b8662770e27120720cdbcfbd7a14', '0x340955a859aaeea8462e752735d885e7cef93741', '0xa20bc170801b0b52f41260758821b82442a9f26b']
+  says: it has three owners, the trustee among them, so the other two can act without it
+  for: [justification, action, notes]
+- id: safe-owner-2
+  code: '0x340955a859aaeea8462e752735d885e7cef93741'
+  is: empty
+  says: this owner is a plain account
+  for: [notes]
+- id: safe-owner-3
+  code: '0xa20bc170801b0b52f41260758821b82442a9f26b'
+  is: empty
+  says: this owner is a plain account
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -248,14 +338,14 @@ withdraw (MoonpassVault, lines 96-113) builds an EIP-712 digest of the request a
 - Ruled out: a fixed gas amount: ECDSA.recover calls ecrecover as a Solidity builtin, which forwards all gas (ECDSA.sol line 142).
 - Ruled out: the vault's owner as a role holder: owner() is 0x3b38e3de...55e7, an account without code, and hasRole returns false for it on the trustee, auth-master, auth-manager and upgrader roles.
 - Ruled out: a paused or uninitialized vault: paused() is false and the authorizer slot is set at the block.
-
-### Questions
-
-- Which accounts hold VAULT_TRUSTEE_ROLE (0x74665faf06b8658682dc40fd2301b8639f9682574511fcbf31f52477b20fe57f) in authorizer 0x9209a2ceb2949316e70485f9f6de67c12e27e763 at block 26,438,999, and does any have real code? The authorizer is not enumerable (getRoleMemberCount reverts); only its RoleGranted and RoleRevoked logs show the holders.
-- Which accounts hold AUTH_MASTER_ROLE (the trustee role's admin there), AUTH_MANAGER_ROLE and UPGRADER_ROLE in that authorizer, and are they live? Without a live holder nobody can reassign the trustee role, switch the authorizer or upgrade the vault.
-- Who holds the trustee key (Moonpass's service or its client), so that the action can be addressed to them, and whose ETH the vault holds (its EIP-712 domain name is wmcapital)?
+- The trustee: 0x4d774f9a, the deployer, holds the role. The authorizer inherits it from its parent 0x40ac6207, so its own logs don't show it.
+- Who can replace the trustee: the 2-of-3 Safe 0xf6a5689f holds AUTH_MASTER_ROLE on the parent. Run at the block: once it grants the trustee role there to a new key, hasRole on this vault's authorizer reads true for that key. It can take the role from 0x4d774f9a the same way. On the vault's own authorizer the Safe's grant is refused, because this version's caller checks count only roles set there.
+- The trustee's account also passes the auth-manager and upgrader checks of the vault.
+- Not established: whether other accounts hold the role (the authorizer can't list them), and who the team is (the vault's EIP-712 name is wmcapital).
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: no new candidate found for AUTH_MASTER_ROLE; the authorizer stays non-enumerable and the owner is already shown not to hold it. The open questions stand.
+- 2026-12-29: back from triage/ to fixed/ (#6276): the trustee is found, and a live Safe can replace it by a direct call on the authorizer's parent, which PQ-17 covers.

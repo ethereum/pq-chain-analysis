@@ -129,8 +129,9 @@ checks:
   call: '0x019aa9b2465e5d7fe129d95995e0b6d4734d5b62'
   fn: owner()(address)
   is: '0x8fa9aa69a6e94c1cd49fbf214c833b2911d02553'
-  says: the ProxyAdmin's owner can upgrade the implementation
+  says: the ProxyAdmin's owner is that plain account
   for:
+  - action
   - justification
   - what
 - id: key4
@@ -249,6 +250,34 @@ checks:
   reverts_with: "insufficient-balance"
   says: "the vault can draw only the sDAI the strategy holds itself, not the position"
   for: [what, notes]
+- id: "upgrade"
+  call: "0x019aa9b2465e5d7fe129d95995e0b6d4734d5b62"
+  data: "0x99a88ec4000000000000000000000000f9dba61260527724d567abbab573e751bf26cc7c000000000000000000000000108a0cc4f56f8b9bb3a3db96bb88b7a8185fc749"
+  from: "0x8fa9aa69a6e94c1cd49fbf214c833b2911d02553"
+  is: "0x"
+  says: "that owner can change the strategy's implementation"
+  for: [justification, what, action, notes]
+- id: "upgrade-other"
+  call: "0x019aa9b2465e5d7fe129d95995e0b6d4734d5b62"
+  data: "0x99a88ec4000000000000000000000000f9dba61260527724d567abbab573e751bf26cc7c000000000000000000000000108a0cc4f56f8b9bb3a3db96bb88b7a8185fc749"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts_with: "caller is not the owner"
+  says: "another account cannot"
+  for: [justification, notes]
+- id: "initializer"
+  call: "0xf9dba61260527724d567abbab573e751bf26cc7c"
+  data: "0x73f36f71000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x8fa9aa69a6e94c1cd49fbf214c833b2911d02553"
+  reverts_with: "contract is already initialized"
+  says: "the function 0x73f36f71 is the initializer, and it ran already"
+  for: [justification, notes]
+- id: "owner-fee"
+  call: "0xf9dba61260527724d567abbab573e751bf26cc7c"
+  data: "0xc69bebe40000000000000000000000008fa9aa69a6e94c1cd49fbf214c833b2911d02553"
+  from: "0x8fa9aa69a6e94c1cd49fbf214c833b2911d02553"
+  reverts_with: "insufficient-balance"
+  says: "the owner's change of the fee receiver pays the fee from sDAI the strategy holds itself, and fails when that is too little"
+  for: [justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -305,17 +334,16 @@ Rated HIGH: people who did nothing would have funds locked for good, and a live 
 
 ### Checks
 
+- Whose keys: RedStone's data service, by the verified feed that names the first; RedStone hasn't confirmed it. The card needs only that the sender isn't one of them.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: a stored, replaceable signer set: the keys are constants in the bytecode and the lookup reverts for any other address.
 - The two runs at block 21,542,113 use the state before the transaction shown; the refusal without prices is at the card's block.
-- Other ways out: the vault's withdraw(uint256) on the strategy pays only sDAI already there, about $18, and stops above it. Two of the owner's functions were run and move nothing out of Spark. The code names Spark's withdraw once. One function, 0x73f36f71, wasn't identified.
-
-### Questions
-
-- Who holds the five signer keys? RedStone's data service, by the feed that names the first; not confirmed by RedStone.
+- Other ways out: the vault's withdraw(uint256) on the strategy pays only sDAI already there, about $18, and stops above it. The owner's functions change an address (the vault, the rebalancer, the flash-loan helper), a ratio or a rate, or pay the fee from that loose sDAI; run from the owner, none takes money out of Spark. The code names Spark's withdraw once. 0x73f36f71 is the initializer, which already ran.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: the sender isn't the signers' operator and the vault's holders lose (#5973).
+- 2026-12-29: the question on who holds the signer keys is closed: the card doesn't rest on it (#6034).
+- 2026-12-29: checks added for who can upgrade and for the initializer and the owner's fee function (batch 35, #6034).

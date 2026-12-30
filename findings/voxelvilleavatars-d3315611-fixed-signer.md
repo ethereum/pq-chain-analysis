@@ -94,6 +94,49 @@ checks:
   - what
   - justification
   - notes
+- id: still-runs
+  call: '0xd331561191428b8937080e516e25ad379257c38b'
+  data: '0x348ec3830000000000000000000000007e57000000000000000000000000000000000abc00000000000000000000000000000000000000000000000000000000000000011111111111111111111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000001b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001'
+  from: '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+  reverts_with: "Voxel Ville Avatars: Invalid Coupon"
+  says: "an airdrop mint with a wrong signature stops at the signature"
+  for: [notes]
+- id: state-1
+  call: '0xd331561191428b8937080e516e25ad379257c38b'
+  fn: totalSupplyRemaining()(uint16)
+  is: "7499"
+  says: "7,499 tokens left"
+  for: [notes]
+- id: state-2
+  call: '0xd331561191428b8937080e516e25ad379257c38b'
+  fn: MAX_SUPPLY()(uint16)
+  is: "9999"
+  says: "the cap, 9,999 tokens"
+  for: [notes]
+- id: guard-1
+  source: '0xd331561191428b8937080e516e25ad379257c38b'
+  file: "/contracts/VoxelVilleAvatars.sol"
+  line: 181
+  has: "require(airdroppedTokens[to] + count <= allocated, 'Voxel Ville Avatars: Cannot exceed max airdrops permitted by this Coupon');"
+  says: "the counter per account, set by the coupon"
+  for: [notes]
+- id: full-run
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/445367fc9a05aeaf906524e9c6e9f3e32e71f928/signed-path-runs/README.md'
+  says: "the run of the whole signed function at the block, with the signature test answered as the signer would"
+  for: [notes]
+- id: mint-locked
+  call: "0xd331561191428b8937080e516e25ad379257c38b"
+  fn: getCurrentPhase()(uint8)
+  is: 0
+  says: "the sale phase is Locked at the block, so mint is closed"
+  for: [notes]
+- id: mint-reopen
+  source: "0xd331561191428b8937080e516e25ad379257c38b"
+  file: contracts/VoxelVilleAvatars.sol
+  line: 76
+  has: "function setSalePhase(SalePhase salePhase) public onlyOwner {"
+  says: "only the owner can open mint again"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -108,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: minters need the key's signature and lose the mint; the who-sends check shows who brings it; no function replaces the key; nothing already paid or owed waits on it"
   claims: "8547ecf9390642215fb2fda4dd94b2a4cec19fd16be326e3a22d30fb72079ae1"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: airdropMint passes on a fork of the block with ecrecover answered as the signer; mint, the other coupon function, stops there at the Locked phase, which only the owner sets"
+  claims: "dcd8d1bc1c2c49410215344d3e2ce055bfbb2fec0a2d210eebcb042194dd8287"
 related: []
 ---
 
@@ -131,10 +180,12 @@ _isVerifiedCoupon (contracts/VoxelVilleAvatars.sol, line 190) recovers a signer 
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-test path for a signer with code: neither selector is in the code, and no function that recovers has such a branch.
-- Ruled out: Not read here: whether the signed function can still run (a sale that ended, a cap reached, a one-time call). It last recovered a signature on record on 2022-07-26, recovering 0x96bf…00ca; 7 transactions called the address in the 90 days before the block.
+- A signed function can still run: airdropMint has no flag, window or pause. mint, the other function that takes a coupon, is closed at the block: the phase is Locked, and only the owner can open it (setSalePhase). 7,499 of 9,999 tokens are left, and an account can take what its coupon says. With the signature test answered as the signer would, a call passes at the block (check `full-run`).
+- The contract last recovered a signature on record on 2022-07-26, recovering 0x96bf…00ca; 7 transactions called the address in the 90 days before the block.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: read whether the signed function can still run (#209).

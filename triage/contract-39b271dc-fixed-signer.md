@@ -161,7 +161,7 @@ related: []
 
 ## What happens
 
-This unverified contract settles token trades on a quote signed by one signer address fixed in its code. Any account can send the signed call; the trader can't make that signer vouch. If the signer's account takes real code, signed trades revert (an EIP-7702 delegation works). It holds nothing.
+This unverified contract settles token trades on a quote signed by one signer address fixed in its code. Any account can send the signed call; the trader can't make that signer vouch. If the signer's account takes real code, signed trades revert (an EIP-7702 delegation works). It holds no ETH.
 
 ## Evidence
 
@@ -188,3 +188,4 @@ Unverified code, read from the disassembly (not decompiled). Two external functi
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate: who sends the signed call, and so who loses when it is refused, isn't established (the census on #6011).
 - 2026-12-28: #6112: answered who sends the signed call (any account: who-sends-a, who-sends-b) and what it holds (no ETH, no deposit or balance record; a refused signature reverts the whole call). The trader can't make the signer vouch, so it says `unfixed: third-party`; INFORMATIONAL stands, as nothing is held. Left in triage/ as a candidate.
+- 2026-12-29: screened for a reader: "it holds nothing" now says what was read, no ETH (#209).

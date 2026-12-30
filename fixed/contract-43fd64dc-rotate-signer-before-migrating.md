@@ -183,6 +183,33 @@ checks:
   says: the KYC contract does not accept this contract, so it cannot open new positions now
   for:
   - what
+- id: kyc-rbac
+  call: '0xb12c82d3e8b6f2ba7b242296f96527bdd27629c7'
+  fn: rbac()(address)
+  is: '0x12e39721e3727c06ee15ac8111b0b74f75e08153'
+  says: the KYC contract asks this role registry
+  for:
+  - notes
+- id: kyc-role-holder
+  call: '0xd95a170f3528cbba48ac63788d9b13e98ce800bd'
+  data: '0x00000000'
+  override:
+    '0xd95a170f3528cbba48ac63788d9b13e98ce800bd':
+      code: '0x61010860485f395f5f60e45f5f7312e39721e3727c06ee15ac8111b0b74f75e081535af15060205f602460e473b12c82d3e8b6f2ba7b242296f96527bdd27629c75afa5060205ff33f565f52000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000043fd64dce55928fb939af921d234bb46c489a7560000000000000000000000000000000000000000000000000000000000000004757365720000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000086578706f73757265000000000000000000000000000000000000000000000000e6f091f900000000000000000000000043fd64dce55928fb939af921d234bb46c489a756'
+  is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+  says: the admin's own role on that registry can accept this contract again, and isAccepted then reads true
+  for:
+  - what
+  - justification
+  - notes
+- id: kyc-role-stranger
+  call: '0x12e39721e3727c06ee15ac8111b0b74f75e08153'
+  data: '0x3f565f52000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000043fd64dce55928fb939af921d234bb46c489a7560000000000000000000000000000000000000000000000000000000000000004757365720000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000086578706f73757265000000000000000000000000000000000000000000000000'
+  from: '0x7777777777777777777777777777777777777713'
+  reverts: true
+  says: the same call from a stranger is refused
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -246,12 +273,17 @@ Unverified code, read from bytecode and a decompilation. Function 0x68a30874(id,
 - Ruled out: a fixed gas amount: the ecrecover call forwards GAS.
 - Ruled out: rechecked later (PQ-15): the price is checked in the same call that uses it.
 - Ruled out: use: Blockscout lists four transactions, all from the owner in 2018, and one position-open event (July 2018); the market's last transactions are from March 2019.
-
-### Questions
-
-- Can the KYC contract's role holder accept this contract again? If nobody can, no position can open or close through the signed path and the row is not affected.
+- The KYC question: the market's owner can give this contract the role that the KYC asks for; a combined call
+  (grant, then isAccepted) shows it reads true after, and the same grant is refused to a stranger.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: the signed-close gating itself is sound (ecrecover vs exposureManager,
+  replaceable by the live market owner). Tried to settle the KYC question: the KYC contract delegates to an
+  unverified rbac() contract with no plaintext role string in its own bytecode and no enumeration function; could
+  not settle without a wide log scan. Question stays open. Holds.
+- 2026-12-29: parithosh's reading on #6132 (21:30): the market's own owner/exposure manager can give this contract
+  the role the KYC asks for, so the path isn't closed for good. Confirmed directly: the owner's grant call makes
+  isAccepted read true, and the same call is refused to a stranger. Question closed. Holds.

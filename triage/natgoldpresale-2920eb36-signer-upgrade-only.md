@@ -135,6 +135,7 @@ checks:
   has: function _authorizeUpgrade(address newImpl) view internal override onlyOwner { }
   says: only the owner can upgrade the presale's code
   for:
+  - action
   - evidence-3
   - justification
   - what
@@ -155,6 +156,7 @@ checks:
   is: '0x3c1363c020baaf863590e62fbdd5330864016b63'
   says: the owner that can upgrade
   for:
+  - action
   - evidence-3
   - what
 - id: threshold

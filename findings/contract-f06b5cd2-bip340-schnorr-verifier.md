@@ -3,8 +3,8 @@ id: contract-f06b5cd2-bip340-schnorr-verifier
 format: 2
 title: A quantum computer could forge the Schnorr signatures this verifier accepts
 status: confirmed
-severity: MEDIUM
-justification: Forged group signatures pass and custody DAOs approve operations on them; a new deployment can fix it.
+severity: CRITICAL
+justification: "Forged group signatures approve what the custody DAOs and their vault act on; nobody can change the check."
 category: quantum-exposure
 pattern: PQ-11
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: Move these approvals to a post-quantum scheme in a new deployment before it holds value, and point the custody DAOs at it.
+action: "Take no deposits here; deploy the custody contracts again with a post-quantum signature check."
 evidence_level: bytecode
 checks:
 - id: gx
@@ -141,6 +141,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every claim holds: the checks re-run at the block, the header facts match the node, and the open question is answered by the probe recorded under Checks"
   claims: "fd434913892d3ddf6cb8d065964a5c4dddbf7073e41315c0b100b235d228d295"
+- who: "siriusthemaster:reader-5584, Grok"
+  date: 2026-12-27
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CRITICAL holds: 22 checks pass; a real DAO approval calls this BIP340 verifier, and the verifier has no owner, proxy or upgrade."
+  claims: "f401447f4f55abb9b87817a29047d6d9cfcb42b5c377f3d808ef2d518804c4d5"
 related: []
 ---
 
@@ -183,7 +189,7 @@ DAO `0x4e677e6d`. A quantum computer recovers the group secret from the publishe
 
 - No claim has ever run: the vault's only transaction is its creation, and no contract of the stack holds value at
   the block. What the vault's claim entry would pay out runs through the stack's unverified contracts and was not
-  established; the rating rests on the DAO's approvals themselves, which a forged group key controls.
+  established; the rating rests on the DAO's approvals themselves, which a forged group key controls. Rated CRITICAL (step 3; the owner's census session, 2026-12-26): a contract that can still take in or release value is rated as if it does. The vault still asks the DAO before it processes a withdrawal.
 
 ### History
 
@@ -191,3 +197,4 @@ DAO `0x4e677e6d`. A quantum computer recovers the group secret from the publishe
 - 2026-12-09: judged and checked (task #465, filed on the owner's request with the post-snapshot sweep).
 - 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): who runs it dropped; all three DAOs name this copy; whether claimed operations move funds stays open.
 - 2026-12-10: open question closed: the DAO's approval is the authority, no claim has ever run, and nothing of the stack holds value; the vault's claim entry and its read of the DAO are now checks.
+- 2026-12-26: MEDIUM to CRITICAL (the owner's census session, 2026-12-26): rated by design, not by what it holds.

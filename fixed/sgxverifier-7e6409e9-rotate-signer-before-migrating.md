@@ -145,3 +145,4 @@ verifyProof recovers the proof signer with OpenZeppelin ECDSA and requires it to
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: same Taiko SgxVerifier template as the other 3 copies in this batch; addInstances onlyOwner, live governance owner. Holds.

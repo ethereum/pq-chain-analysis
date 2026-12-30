@@ -275,6 +275,11 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check returned ok at the block; I re-verified Bridge.sol lines 194-195/26, IVerifierBase.sol 10-12 and all bytecode patterns on the node: stored 3-signer set, quorum 2, no ERC-1271 path, live path, replaceable keys; no other card covers this address."
   claims: "dfd625230542235734f600b385b096aa93a52ab1457ee5d453fddd67a034c15f"
+- who: "CPerezz:helper-01a2b9b9"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "re-read for issue #6132. Holds."
 related: []
 ---
 

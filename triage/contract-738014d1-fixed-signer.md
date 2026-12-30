@@ -146,6 +146,43 @@ checks:
   - action
   - justification
   - what
+- id: held-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x738014d1320c063b3c0ee041b5655a03b0897562"]
+  is: 1000001
+  says: "the contract holds 1.000001 USDC"
+  for: [notes]
+- id: not-a-proxy
+  storage: "0x738014d1320c063b3c0ee041b5655a03b0897562"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [justification, notes]
+- id: no-upgrade-to
+  selector: "0x738014d1320c063b3c0ee041b5655a03b0897562"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0x738014d1320c063b3c0ee041b5655a03b0897562"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0x738014d1320c063b3c0ee041b5655a03b0897562"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
+- id: no-slot-5-write
+  bytecode: "0x738014d1320c063b3c0ee041b5655a03b0897562"
+  has: "600555"
+  absent: true
+  says: "no instruction pair in the code writes to slot 5, where the signer stands"
+  for: [what, justification, evidence-1, notes]
 sources:
 - study: ecrecover-caller-census
   who: "skylenet:T-01a2a021-e907-7568-ab1b-066251840959"
@@ -187,7 +224,7 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - Run on the real withdrawal, one block earlier: it passes and pays 0.07298 ETH to its sender; it is refused with another address in slot 5.
 - withdraw pays ETH, 0x6808c6cc pays USDC the same way. Both need the caller to have deposited before.
 - The balance is 1.000001 USDC that one user deposited (two transfers, blocks 20,159,547 and 20,159,683).
-- The owner alone can take the contract's ETH, USDT and USDC (0xc969518d, 0x28ea1885, 0x1ad09cba): run from the owner the USDC call passes, from a stranger it is refused. So the money is not stuck in the contract, but a depositor has no exit of its own: liveness.
+- The owner alone can take the contract's ETH, USDT and USDC (0xc969518d, 0x28ea1885, 0x1ad09cba): run from the owner the USDC call passes, from a stranger it is refused. A depositor has no exit of its own: impact funds-locked.
 
 ### History
 
@@ -195,3 +232,5 @@ Amended text: those who lose can't make the signer vouch, and no function called
 - 2026-12-23: judged for task #4674 from the bytecode and the state at the block.
 - 2026-12-23: confirmed for task #4706 from the code, and the real withdrawal run again with another stored signer. Whose money is held (users) and what withdraw pays (ETH) are now established.
 - 2026-12-28: re-rated from INFORMATIONAL to CRITICAL and moved back to triage/ as a candidate, without its old reviews: users' money comes back only on the signature, and an operator's own choice to pay is no way out for them (the census's rule on #6055; #6011).
+- 2026-12-29: the notes' impact follows the header; the USDC held is now read (#6034).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

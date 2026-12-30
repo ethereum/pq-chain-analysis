@@ -144,3 +144,4 @@ verifyProof recovers the proof signer with OpenZeppelin ECDSA and requires it to
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
+- 2026-12-28: re-read for issue #6132: addInstances is onlyOwner (a live Taiko governance contract), already documented; the mechanical pass's probed registerInstance call needs a real DCAP attestation, which a placeholder correctly fails for any caller. Holds.

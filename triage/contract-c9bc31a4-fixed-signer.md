@@ -169,6 +169,37 @@ checks:
   for:
   - what
   - justification
+- id: actor
+  code: "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"
+  is: delegation
+  target: "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b"
+  at: 26700000
+  says: "the route's owner is a key with an EIP-7702 delegation, so it still sends transactions itself"
+  for: [justification, action, notes]
+- id: held-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xc9bc31a423876f0866c326e6b8b21d8418a60461"]
+  is: 0
+  says: "the module holds no ETH"
+  for: [notes]
+- id: actor-live
+  nonce: "0xa7eccdb9be08178f896c26b7bbd8c3d4e844d9ba"
+  min: 10654
+  says: "that account is live: it has sent transactions"
+  for: [justification, action, notes]
+- id: sibling-set
+  call: "0x222f5c38069c665ff04b0629ec99405bdf6e11f6"
+  fn: "validatorsAndThreshold(bytes)(address[],uint8)"
+  args: ["0x"]
+  is: [["0x4f977a59fdc2d9e39f6d780a84d5b4add1495a36", "0xa2adc5fb1ecdbb65a4ffdc92a6fb6210a5181eee", "0xa5962efa3ec138bf7ca8f7fde86b7ee32e24bf03", "0xad5f240f0187d16281f407ed8f019569a5ae6c48"], 3]
+  at: 26700000
+  says: "the other module on this route has the same four validators and also wants three, so it is no way around them"
+  for: [what, justification, notes]
+- id: received
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/486a462b260f009037f976607707675d94d752ba/holdings/README.md"
+  says: "every token this module ever received, and what it held of each at the block: it never received one"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a26094-2b55-72d6-9ba9-a70cb9b2cd6b"
   date: 2026-12-10
@@ -204,12 +235,8 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 
 ### Checks
 
-  clones of that family each embed their own validator set, one card each. No validator has code at the block.
-- Not established: which Mailbox route or recipient uses this ISM; the card does not depend on it.
-- eth_getCode at block 26,590,000: 310 bytes
-- EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
+- Ruled out: the other module that the route would accept instead, 0x222f5c38069c665ff04b0629ec99405bdf6e11f6: the same four validators, three needed (check sibling-set).
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,590,000: no answer
 - Sourcify/Blockscout for 0xc9bc31a423876f0866c326e6b8b21d8418a60461: not verified
 - value at block 26,590,000: 0.00 ETH + 0 priced tokens = $0
 
@@ -220,3 +247,5 @@ Who relies on it, at block 26,700,000 (list: check routes-list). Searched: every
 - 2026-12-24: moved back from fixed/ with unfixed third-party: the recipient of a message cannot make a validator vouch, and no direct call replaces one (#4920).
 - 2026-12-28: #6071: re-rated from INFORMATIONAL to HIGH by the contracts that rely on it, and moved back to triage/ as a candidate, without its old reviews.
 - 2026-12-28: #6071: the contracts are counted by design, empty ones too, and who can switch each was read again (the census on #6118).
+- 2026-12-29: a line that contradicted the list of routes is dropped; the owners and the holdings are now read (#6034).
+- 2026-12-29: checks added: ways to change the code, who can act, no token held (#6034).

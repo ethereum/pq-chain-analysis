@@ -13,7 +13,7 @@ block: 26438999
 contract:
   address: '0x3f965b507a3ab2dd945c1796c973b206af4e5fcb'
   name: DVN
-  project: layerzero
+  project: citrea
   code: bytecode
   code_url: https://etherscan.io/address/0x3f965b507a3ab2dd945c1796c973b206af4e5fcb#code
   copies: 1
@@ -27,11 +27,6 @@ unfixed: third-party
 action: "Swap each signer key through execute with setSigner before that signer's account takes real code."
 evidence_level: source
 checks:
-- id: layerzero-dvn
-  ref: https://github.com/LayerZero-Labs/LayerZero-v2/blob/9c741e7f9790639537b1710a203bcdfd73b0b9ac/packages/layerzero-v2/evm/messagelib/contracts/uln/dvn/DVN.sol
-  says: LayerZero publishes the DVN contract this address runs
-  for:
-  - project
 - id: ecdsa
   source: '0x3f965b507a3ab2dd945c1796c973b206af4e5fcb'
   file: contracts/uln/dvn/MultiSig.sol
@@ -210,6 +205,46 @@ checks:
   for:
   - name
   - notes
+- id: operator
+  ref: "https://github.com/chainwayxyz/token-bridge/blob/79ba2f13ed0608cecd86232e2cee5992976976c1/config/mainnet/config.toml#L110"
+  says: "the bridge repository of Citrea's developers names this verifier as Citrea's"
+  for: [project]
+- id: not-a-proxy
+  storage: "0x3f965b507a3ab2dd945c1796c973b206af4e5fcb"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: 0
+  says: "no implementation is stored: it is not an EIP-1967 proxy"
+  for: [justification, notes]
+- id: no-upgrade-to
+  selector: "0x3f965b507a3ab2dd945c1796c973b206af4e5fcb"
+  fn: "upgradeTo(address)"
+  absent: true
+  says: "it has no upgradeTo function"
+  for: [justification, notes]
+- id: no-upgrade-call
+  selector: "0x3f965b507a3ab2dd945c1796c973b206af4e5fcb"
+  fn: "upgradeToAndCall(address,bytes)"
+  absent: true
+  says: "it has no upgradeToAndCall function"
+  for: [justification, notes]
+- id: no-owner
+  selector: "0x3f965b507a3ab2dd945c1796c973b206af4e5fcb"
+  fn: "owner()"
+  absent: true
+  says: "it has no owner function"
+  for: [justification, notes]
+- id: no-delegatecall
+  bytecode: "0x3f965b507a3ab2dd945c1796c973b206af4e5fcb"
+  has: "5af4"
+  absent: true
+  says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
+  for: [justification, notes]
+- id: actor-live
+  call: "0xc85c827133913dda49f642ec9100f5b6b2cd2bb3"
+  fn: "nonce()(uint256)"
+  is: 13
+  says: "that multisig has carried out 13 transactions"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -267,3 +302,5 @@ MultiSig.verifySignatures (line 93) requires quorum*65 bytes (line 94), recovers
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: INFORMATIONAL to HIGH: rated by the applications that need it, which their owners can switch (#6053).
 - 2026-12-28: names who can switch the example application.
+- 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code.
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

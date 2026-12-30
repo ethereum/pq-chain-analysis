@@ -2,7 +2,7 @@
 id: erc7412redstonefeed-993b33f7-fixed-signer
 format: 2
 title: RedStone feed stops updating if three of five fixed signers take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'Once three of five signers have real code, updates stop and readers can''t make them vouch; nothing replaces them.'
 category: migration-notice
@@ -28,6 +28,10 @@ action: Deploy a new feed with RedStone's current signer keys before a third of 
   code.
 evidence_level: source
 checks:
+- id: readers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/01e8fec479d275af733a8e28b6b859c969c0bfd6/feed-readers/README.md"
+  says: "the search for contracts that read this one, and what it found"
+  for: [notes, justification]
 - id: signers
   source: '0x993b33f7bdd6b60fa3b09e4cf32c72868cce3c82'
   file: contracts/redstone-lib/ERC7412RedstoneFeed.sol
@@ -206,6 +210,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: three of five signers with real code stop the feed (threshold and signers read from the chain), readers can't make them vouch, and nothing replaces them"
   claims: "24cdab8635cd2f66e1ed7f38ce2c90181b786a60e5818afcd7487f5068ad283d"
+- who: "skylenet:T-01a2b680-1cef-71e0-8d24-106a5ae8e224, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran clean at the block; the readers record answers the closed question, and the signed path stays as the card says."
+  claims: "274dbd7dafc877e7aedb65f86d2761320082641e567934e94dcc0b1ad187a438"
 related: []
 ---
 
@@ -225,18 +235,17 @@ fulfillOracleQuery (no caller check, requireAuthorisedUpdater is empty) calls up
 
 ### Checks
 
+- Readers, from a search of calls, contract code and storage writes up to block 26,730,000 (check `readers`): none found. So a halt locks nobody's money for good: INFORMATIONAL (the census on #6070).
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for signers with code: the recovered address is only compared with the five constants (ERC7412RedstoneFeed.sol 49-58).
 - Ruled out: a fixed gas amount: recovery uses the ecrecover builtin, which forwards all gas (flatten line 973).
 - Ruled out: a setter or upgrade: signers and threshold are constants, and the address is no proxy (tool facts).
-- Ruled out: whose money: the feed holds nothing and no dependent is known; who reads it is open.
-
-### Questions
-
-- Which contracts read this feed? It has never been updated, and the dossier lists no dependents; logs would show any user.
+- Ruled out: whose money: the feed holds nothing, and the search found no contract that reads it.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party (the owner's ruling of that day).
+- 2026-12-28: its readers named from a search; the rating stays (#6070).
+- 2026-12-28: the question about its readers is answered by that search and closed (#6131).

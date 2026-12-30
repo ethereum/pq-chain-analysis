@@ -35,6 +35,7 @@ checks:
   has: address constant SIGNER = 0x8983B079f9bD27F6Aec4bd637016b22b0E80D729;
   says: the signing key is a constant in the code
   for:
+  - action
   - evidence-1
   - justification
   - what
@@ -150,3 +151,4 @@ whitelistMint and waitListMint use signerIsValid (HZN.sol 211-220): ECDSA recove
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
 - 2026-12-28: census reading: the action is filled in; who holds the key does not change it.
+- 2026-12-29: screened for a reader: the check on the fixed signer now backs the action (#209).

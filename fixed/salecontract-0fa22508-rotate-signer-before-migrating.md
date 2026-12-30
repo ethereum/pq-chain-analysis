@@ -154,3 +154,4 @@ verify (contracts/ProjectTokenAndSale/sale/SaleContract.sol, line 364) recovers 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: second reading (#394) states the shut signed path and how it reopens; migration notice and rating stand.
+- 2026-12-29: re-read for #6132. Holds.

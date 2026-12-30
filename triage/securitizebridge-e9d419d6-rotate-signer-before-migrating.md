@@ -182,6 +182,30 @@ checks:
   for:
   - what
   - justification
+- id: actor
+  code: "0xe01605f6b6dc593b7d2917f4a0940db2a625b09e"
+  is: empty
+  says: "the owner is a plain account without code"
+  for: [justification, action, notes]
+- id: upgrade-runs
+  call: "0xe9d419d61935bb511dd6b59c495ca16d5e084e76"
+  data: "0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xe01605f6b6dc593b7d2917f4a0940db2a625b09e"
+  is: "0x"
+  says: "an upgrade call from the owner goes through"
+  for: [justification, action, notes]
+- id: upgrade-refused
+  call: "0xe9d419d61935bb511dd6b59c495ca16d5e084e76"
+  data: "0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "the same call from another account is refused"
+  for: [justification, action, notes]
+- id: actor-live
+  nonce: "0xe01605f6b6dc593b7d2917f4a0940db2a625b09e"
+  min: 21
+  says: "that account is live: it has sent transactions"
+  for: [justification, action, notes]
 sources:
 - who: skylenet:T-01a28e35-9d4c-7749-beea-2f6fe8802d31, Anthropic Claude
   date: 2026-12-19
@@ -217,7 +241,6 @@ executeVAAv1 (SecuritizeBridge.sol 328-400) has the Wormhole core verify the mes
 - Sourcify/Blockscout/Routescan for 0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e: verified, name SecuritizeBridge
 - value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
 - The owner upgrades the bridge; no function replaces the verifier.
-- Not read: whether the token's issuer can reissue a stuck transfer by hand.
 - SecuritizeBridge (SecuritizeBridge.sol 105) inherits BaseContract, whose _authorizeUpgrade (BaseContract.sol 38) is onlyOwner; no override follows it, and the runtime code has upgradeToAndCall.
 
 ### History
@@ -226,3 +249,5 @@ executeVAAv1 (SecuritizeBridge.sol 328-400) has the Wormhole core verify the mes
 - 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
 - 2026-12-19: review settled the upgrade question: SecuritizeBridge inherits BaseContract, whose _authorizeUpgrade is the only one in its chain and is onlyOwner, and its code has upgradeToAndCall.
 - 2026-12-28: INFORMATIONAL to HIGH: transfers already sent need the guardians' signatures, and only an upgrade frees them (the census's rule on #6055, #6070).
+- 2026-12-29: the owner and its upgrade are now read; a line on the issuer's own choice, no way out for users, is dropped (#6034).
+- 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

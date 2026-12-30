@@ -68,7 +68,7 @@ checks:
 - id: signer-code
   code: '0xe68be8d5788646a3c9fd61fec32c2df27e23fe46'
   is: empty
-  says: 'the address recovered in the latest signature check on record has no code: an ECDSA key controls it'
+  says: 'the signer has no code: an ECDSA key controls it'
   for:
   - action
   - evidence-3
@@ -124,6 +124,11 @@ checks:
   - what
   - justification
   - notes
+- id: signer-const
+  bytecode: "0xff003b436c441ea8377dd3756b0e42e549d2704c"
+  has: "73e68be8d5788646a3c9fd61fec32c2df27e23fe46"
+  says: "the code pushes the constant signer 0xe68b...fe46"
+  for: [what, justification, notes, evidence-3]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -149,7 +154,7 @@ multivers3 checks the signer's ECDSA signature for free mints, but the free mint
 
 - [_verifySignature](https://etherscan.io/address/0xff003b436c441ea8377dd3756b0e42e549d2704c#code) recovers the signature with ECDSA and accepts only a signer fixed at deployment; the code never asks that account.
 - The signer is written [at deployment](https://etherscan.io/address/0xff003b436c441ea8377dd3756b0e42e549d2704c#code) and nothing rewrites it; the free mint is off, and the owner can turn it on with toggleFreeMintStatus.
-- The address recovered in its latest signature check on record is [0xe68b…fe46](https://etherscan.io/address/0xe68be8d5788646a3c9fd61fec32c2df27e23fe46), an account without code.
+- The signer kept in the code is [0xe68b…fe46](https://etherscan.io/address/0xe68be8d5788646a3c9fd61fec32c2df27e23fe46), an account without code.
 
 ## Reviewer notes
 
@@ -170,3 +175,4 @@ _verifySignature (multivers3.sol, line 1638) recovers a signer on line 1639 and 
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: the sweep's reading states the shut signed path and the owner's way to reopen it; migration notice and rating stand.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-29: screened for a reader: a check ties the signer to the contract (#209).

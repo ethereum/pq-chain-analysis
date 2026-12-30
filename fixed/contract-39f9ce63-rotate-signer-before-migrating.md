@@ -187,6 +187,11 @@ checks:
   says: the proxy's mint fee (slot 10) is 0 at the block
   for:
   - what
+- id: impl-unused
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/e13c0e712e7b282b858fc88857f0820f9adae34c/implementation-removals/README.md#L42
+  says: 'the search of storage and calls over all blocks: only this proxy runs the implementation, and nobody called it directly'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -239,7 +244,7 @@ Unverified code read from the disassembly. The proxy handles owner, pendingOwner
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: ERC-1271 for an owner with code: selector 0x1626ba7e is absent from the proxy and the implementation, and the comparison is a plain equality with slot 0.
-- Ruled out: Unused implementation: this address is a proxy with its own storage and a live owner, not implementation code; the implementation 0x33953d8d has its own card.
+- Ruled out: Unused implementation: this address is a proxy with its own storage and a live owner, not implementation code; nobody uses the implementation 0x33953d8d on its own.
 - Ruled out: Gas: the recovery in the implementation forwards all gas, so no fixed gas amount breaks under the change.
 - Ruled out: Path closed: the owner is a live key (nonce 10) and an eth_call of the mint reaches the signer check, so the signed path is open at the block.
 
@@ -247,3 +252,4 @@ Unverified code read from the disassembly. The proxy handles owner, pendingOwner
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: the note on the implementation is corrected, because its own card is removed: its address is not used on its own (#6053).

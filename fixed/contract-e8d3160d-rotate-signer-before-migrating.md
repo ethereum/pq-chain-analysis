@@ -191,3 +191,4 @@ The front delegates to logic 0xebaa93de, whose address is in its code. That logi
 - 2026-12-09: judged from bytecode beside the verified Prop AMM landing logic (task #558, row 154).
 - 2026-12-10: compared the two codes' full disassemblies (parithosh:01a25b36-9d47): 36 call sites each, one to one with a small offset drift; the landing logic's two extra blocks (about 165 and 146 bytes) contain no call sites, and the recovered-signature call sites sit at matching positions; the tail constants differ. Whether the maker-key comparison itself differs was not read.
 - 2026-12-10: second reading (#1133): the comparison matches the verified landing logic; no listing has a bound maker key (dormant); action changed to binding a maker key.
+- 2026-12-28: re-read for issue #6132. Holds.

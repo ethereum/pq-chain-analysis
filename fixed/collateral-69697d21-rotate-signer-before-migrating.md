@@ -188,3 +188,4 @@ The beacon proxy runs Collateral 0x7781cad3. _verifyAdminSignatures (line 555) c
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000, moved from the implementation entry collateral-7781cad3 (#1553).
 - 2026-12-11: checked by parithosh:01a25fd0-9680 (GLM): beacon wiring re-read through the proxy's beacon slot, implementation and owner; holdings enumerated from transfers and read at the block — 0 ETH, 0 USDT.
+- 2026-12-28: re-read for issue #6132: admin signature path re-confirmed (SignatureChecker, EIP-7702-delegated admin still recovers). Holds.

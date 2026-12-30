@@ -1,10 +1,10 @@
 ---
 id: monkestake-ed6552d7-fixed-signer
 format: 2
-title: 'Cool Monkes stakers can''t unstake if a fixed key takes real code'
+title: "Staked Cool Monkes stay locked if the contract's fixed key takes real code"
 status: confirmed
-severity: INFORMATIONAL
-justification: 'Stakers need the fixed key to unstake and can''t make it vouch; only the owner can then return the NFTs.'
+severity: CRITICAL
+justification: "Stakers' NFTs would be locked for good: unstake needs the fixed key, and nothing replaces it."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -26,9 +26,9 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: liveness
+impact: funds-locked
 unfixed: third-party
-action: 'Before the signing key''s account takes real code, have the owner return staked NFTs with emergencyRescue.'
+action: "Before the signing key's account takes real code, have the owner return staked NFTs with emergencyRescue."
 evidence_level: source
 checks:
 - id: enforcer
@@ -185,6 +185,20 @@ checks:
   - what
   - justification
   - notes
+- id: rescue-runs
+  call: '0xed6552d7e16922982bf80cf43090d71bb4ec2179'
+  data: '0x7018db120000000000000000000000003333333333333333333333333333333333333333000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
+  from: '0xbbaef1cf314755f3182fb8388061da3cf8724fee'
+  is: '0x'
+  says: "the owner can send a staked Monke to any account"
+  for: [action, evidence-2, justification, notes]
+- id: rescue-refused
+  call: '0xed6552d7e16922982bf80cf43090d71bb4ec2179'
+  data: '0x7018db120000000000000000000000003333333333333333333333333333333333333333000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x2222222222222222222222222222222222222222'
+  reverts_with: "Ownable: caller is not the owner"
+  says: "nobody else can"
+  for: [justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -209,24 +223,18 @@ reviews:
     the owner''s emergencyRescue returns NFTs without a signature, so impact is liveness. Re-rated MEDIUM to INFORMATIONAL,
     PQ-17 (a migration notice). Refuter agreed (it notes the Boost contract''s own stake call needs no signature,
     which changes nothing for users); no correction by the reader.'
-- who: "reader-22"
-  date: 2026-12-09
+- who: "skylenet:T-01a2bffe-51b3-7155-9cbc-e7830a824901, DeepSeek"
+  date: 2026-12-29
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Monkestake (verified): stake and unstake need a signature recovered by plain ecrecover to the constant enforcerAddress 0xD8A7...99CE (no code, nonce 0); holds 7,749 Cool Monkes and 8,377 Boosts, no..."
-  claims: "03c21a6be6d798e8d2f801a8d4e07d5b65ef7ff6ce942634f63711b7c5d01ce3"
-- who: "parithosh:01a257b2-46d3, Claude"
-  date: 2026-12-23
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: unstake binds the caller and a constant enforcer key; stakers lose, and only the owner's emergencyRescue still moves the NFTs"
-  claims: "695fbe9ba76f8b00bf04e3b570148483325b03c6def6cef3ec27a735b25df5a6"
+  note: "tools/verify_card.py, another model, from --prepare: Node and source checks confirm stake and unstake need the constant enforcer key by ecrecover, holdings are 7,749 Monkes and 8,377 Boosts, and only the owner's rescue moves NFTs."
+  claims: "65b0c428166f4815ddd2b1949d4e6f0b2e655e39f8e5cebb9117f53354d7de5d"
 related: []
 ---
 
 ## What happens
 
-This contract holds 7,749 Cool Monkes and 8,377 Boosts. Stakers get theirs back only with a signature from one key fixed in the code. If that key's account takes real code, no staker can unstake or make the key vouch; the NFTs then come out only if the owner sends them back with emergencyRescue.
+This contract holds 7,749 Cool Monkes and 8,377 Boosts. Stakers get theirs back only with a signature from one key fixed in the code. If that key's account takes real code, no staker can unstake, and nothing replaces the key. The owner can send the NFTs to anyone, but stakers can't make it do so.
 
 ## Evidence
 
@@ -237,7 +245,7 @@ This contract holds 7,749 Cool Monkes and 8,377 Boosts. Stakers get theirs back 
 
 ### Mechanism
 
-stake (lines 123-155) and unstake (lines 157-173) call verify(enforcerAddress, msg.sender, amount, nounce, signature), which rebuilds an eth_sign hash of (sender, amount, nonce), recovers it with raw ecrecover and compares the result with enforcerAddress (line 106). enforcerAddress is a constant (line 63) with no setter, and the contract is not a proxy. Under EIP-8151 an enforcer account with real code recovers nothing, the comparison fails and both functions revert ('Staking must be done from our website!'). The revert strings show the team's website produces the signatures. emergencyRescue (lines 176-188) is onlyOwner and sends any staked Monke or Boost to any account without a signature; the owner at the block is an account with no code and 151 sent transactions. The contract is not paused at the block and holds 7,749 Cool Monkes and 8,377 Boosts; stake records name the staker as owner (line 136). The staker sends unstake and the contract never calls the key's account, so its code cannot run first and vouch: third-party. The owner's emergencyRescue still moves the NFTs, so impact stays liveness.
+stake (lines 123-155) and unstake (lines 157-173) call verify(enforcerAddress, msg.sender, amount, nounce, signature), which rebuilds an eth_sign hash of (sender, amount, nonce), recovers it with raw ecrecover and compares the result with enforcerAddress (line 106). enforcerAddress is a constant (line 63) with no setter, and the contract is not a proxy. Under EIP-8151 an enforcer account with real code recovers nothing, the comparison fails and both functions revert ('Staking must be done from our website!'). The revert strings show the team's website produces the signatures. emergencyRescue (lines 176-188) is onlyOwner and sends any staked Monke or Boost to any account without a signature; the owner at the block is an account with no code and 151 sent transactions. The contract is not paused at the block and holds 7,749 Cool Monkes and 8,377 Boosts; stake records name the staker as owner (line 136). The staker sends unstake and the contract never calls the key's account, so its code cannot run first and vouch: third-party. emergencyRescue moves the NFTs where the owner chooses. An owner's own choice to pay is no way out for users (the census on #6055). No update path: CRITICAL.
 
 ### Checks
 
@@ -254,3 +262,5 @@ stake (lines 123-155) and unstake (lines 157-173) call verify(enforcerAddress, m
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4903: moved back from fixed/ with unfixed third-party: stakers lose and cannot make the key vouch, and no direct call replaces it.
+- 2026-12-28: INFORMATIONAL to CRITICAL: only the owner's own choice returns the NFTs, and nothing replaces the key (the census's rule on #6055, #6070).
+- 2026-12-29: the owner's rescue was run (#6034).
