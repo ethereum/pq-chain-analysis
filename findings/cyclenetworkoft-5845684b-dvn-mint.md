@@ -2,7 +2,7 @@
 id: cyclenetworkoft-5845684b-dvn-mint
 format: 2
 title: "Forged bridge messages mint CYC without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -137,7 +137,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint line, the route's required verifiers and quorums, the setter that switches them (and refuses others), and the pinned fork run, which mints and refuses one verifier short, all re-read"
+  claims: "ab052e97bbd7330f6c4adc0cba16143f4a611a6860523108c06327887008f7d7"
 related: [dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating]
 ---
 
@@ -156,8 +162,6 @@ CYC is a LayerZero token: it mints CYC when a message from BNB Chain says so. Th
 ### Mechanism
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85. On the route run, BNB Chain, that takes one required verifier, no optional one: 0x589dedbd. Together they need two keys. Each verifier is a contract that recovers its own signers with ECDSA.
-
-No other route is open.
 
 Who can change it: 0x40b1f8a3, a Safe that needs two of three owners, sets the verifiers. The Safe has sent 4 transactions.
 
@@ -179,3 +183,4 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
+- 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands. The sentence on the other routes was dropped: no check reads them.

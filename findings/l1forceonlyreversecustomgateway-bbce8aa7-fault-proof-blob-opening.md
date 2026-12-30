@@ -2,7 +2,7 @@
 id: l1forceonlyreversecustomgateway-bbce8aa7-fault-proof-blob-opening
 format: 2
 title: "A false Arbitrum withdrawal mints ARB on Ethereum without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "A false withdrawal mints ARB at will; Arbitrum's governance can upgrade the gateway, once a safe check is built."
 category: classical-exposure
@@ -185,7 +185,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: finalizeInboundTransfer mints via bridgeMint for the counterpart; the KZG opening, the false-root run, the upgrade executor's timelock and 9-of-12 Safe all re-read at the block"
+  claims: "d19f13fa2fe2fa76c809af21395cbbde1aa6bbbe931d7b6b6f692c557c05a33e"
 related:
 - onestepproverhostio-a07cd154-fault-proof-blob-opening
 ---
@@ -226,3 +232,4 @@ Rating: the gateway is upgradeable by one organisation's governance, but a new c
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment and checks written, on the pattern of the other gateways' cards.
+- 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands.
