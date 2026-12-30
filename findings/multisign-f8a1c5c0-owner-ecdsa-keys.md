@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: no admin; only the signers' own 2-of-31 vote changes them, so Ripple must move the RLUSD; taken moves all of it, three controls revert with real errors; whose backed by burner checks."
   claims: "e5da8b4916cb9b56ae4d9d9d3e51ff9e0f8fcd7d20f06e58c4226f7d4996a332"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Operator stands: inflows are mints (99.9M, 10.0M, both checked) and 15M from burner wallet 0xd48ede10 (payer-burner); no 0xb723d5ef money. Never empty, so every inflow class is covered."
+  claims: "7549740654ea90136ce9f73648647c0ecff06dc70f85dfc2386848629588da85"
 related: [multisign-f8a1c5c0-rotate-signer-before-migrating, multisign-f8a1c5c0-sender-gas-limits]
 ---
 

@@ -297,6 +297,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks pass: two forged signer keys send the whole 5,361.57 ETH; no proxy, owner or upgrade changes the fixed signers; whose operator rests on the census's tie 3: MEDIUM."
   claims: "7d7900d392013d1c823da9d05e2658d3ea4982152c9489cc92b9e920e88d836b"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Limb 2 holds: signer 1 (nonce 0 before) was funded by 0x14e318c0 then deployed the wallet; all six deposits name it, and Etherscan shows no other ETH inflow. whose=operator backed."
+  claims: "7e1842272cab74456709f1b2c9966d7489407f9686f1a98084672b38b599caf2"
 related: [contract-8e3a4a72-custody-wallets-fixed-signers]
 ---
 

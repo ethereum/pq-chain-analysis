@@ -209,6 +209,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds. The new checks back project ripple and whose=operator beyond authorship: Ripple's docs name the token, its repo says internal accounts are MultiSign, a Ripple MultiSign paid 6M in."
   claims: "64e5107cc4222739839585b3e69f9518c804b6c0e05e674481ba53a75275d585"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Now covered: burner-d4707b51 shows 0xd4707b51 holds the burner role (an issuer wallet), so all inflow classes since the last empty pass (fbca8b5f by mints, d4707b51 by role). whose=operator holds."
+  claims: "59c2af974f45838249c222054b9556f6fa657c20743b0226e9eb71e8bc1aff10"
 related: [multisign-a2eea193-rotate-signer-before-migrating]
 ---
 
