@@ -1,8 +1,8 @@
 ---
-id: hypxerc20lockbox-0b386cae-validator-signatures
+id: hypxerc20lockbox-dff621f9-validator-signatures
 format: 2
 title: A retired ezETH bridge is shut, though forged signatures would satisfy it
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'Shut: ezETH''s bridge token gives it a minting limit of zero. Only that token''s owner can raise it.'
 category: quantum-exposure
@@ -11,17 +11,17 @@ study: null
 as_of: 2026-12-30
 block: 26740000
 contract:
-  address: '0x0b386cae2851e954b52d10aee4ba8ccdc11463e1'
+  address: '0xdff621f952c23972dfd3a9e5d7b9f6339e9c078b'
   name: HypXERC20Lockbox
   project: null
   label: null
   code: verified
-  code_url: https://etherscan.io/address/0x0b386cae2851e954b52d10aee4ba8ccdc11463e1#code
-  proxy_of: '0xfc707336281686b94c081b1fc55ce23d6c4a5f66'
+  code_url: https://etherscan.io/address/0xdff621f952c23972dfd3a9e5d7b9f6339e9c078b#code
+  proxy_of: '0xcd95b8df351400bf4cbab340b6eff2454adb299e'
   copies: 1
   family: null
   upgradeable: 'yes'
-  admin: '0x477614191c3ccf8e10a6d1291dbaf098d17497be'
+  admin: '0x319f5a1da75f72ac10a87d45af4789d6fdb9f170'
 value:
   usd: 0
   whose: null
@@ -41,15 +41,15 @@ reviews: []
 related: []
 checks:
 - id: ism
-  call: '0x0b386cae2851e954b52d10aee4ba8ccdc11463e1'
+  call: '0xdff621f952c23972dfd3a9e5d7b9f6339e9c078b'
   fn: interchainSecurityModule()(address)
-  is: '0xa1cd40aeb1f4c0f8f4be5bd0c11edc18d7156a62'
+  is: '0xe80a386632f0ac2e69f2e6fd3db9af7ff05f6b24'
   says: the module that decides whether a message is genuine
   for:
   - what
   - notes
 - id: mailbox
-  call: '0x0b386cae2851e954b52d10aee4ba8ccdc11463e1'
+  call: '0xdff621f952c23972dfd3a9e5d7b9f6339e9c078b'
   fn: mailbox()(address)
   is: '0xc005dc82818d67af737725bd4bf75435d065d239'
   says: messages come from Hyperlane's Mailbox
@@ -57,7 +57,7 @@ checks:
   - what
   - notes
 - id: xerc20
-  call: '0x0b386cae2851e954b52d10aee4ba8ccdc11463e1'
+  call: '0xdff621f952c23972dfd3a9e5d7b9f6339e9c078b'
   fn: xERC20()(address)
   is: '0x2416092f143378750bb29b79ed961ab195cceea5'
   says: the bridge token it asks to mint
@@ -75,7 +75,7 @@ checks:
   - notes
 - id: validators
   call: '0xeb2a48ddc7d660ffb79a71b201cb6fd8daba850f'
-  data: '0x2e0ed2340000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d0300000001000021050000000000000000000000004b36617b3d2cab714a056090306a88dd6dd4cccf000000010000000000000000000000000b386cae2851e954b52d10aee4ba8ccdc11463e1000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000002386f26fc1000000000000000000000000000000000000000000'
+  data: '0x2e0ed2340000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000008d030000000100002105000000000000000000000000584ba77ec804f8b6a559d196661c0242c6844f4900000001000000000000000000000000dff621f952c23972dfd3a9e5d7b9f6339e9c078b000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000002386f26fc1000000000000000000000000000000000000000000'
   is: '0x00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000500000000000000000000000034a14934d7c18a21440b59dfe9bf132ce601457d0000000000000000000000005450447aee7b544c462c9352bef7cad049b0c2dc000000000000000000000000a5962efa3ec138bf7ca8f7fde86b7ee32e24bf03000000000000000000000000b8cf45d7bab79c965843206d5f4d83bb866d6e86000000000000000000000000e957310e17730f29862e896709cce62d24e4b773'
   says: a message from Base needs three of five validators, each with an ECDSA signature, in this module of its path
   for:
@@ -83,8 +83,8 @@ checks:
   - evidence-2
   - notes
 - id: refused
-  call: '0x0b386cae2851e954b52d10aee4ba8ccdc11463e1'
-  data: '0x56d5d47500000000000000000000000000000000000000000000000000000000000021050000000000000000000000004b36617b3d2cab714a056090306a88dd6dd4cccf00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000002386f26fc10000'
+  call: '0xdff621f952c23972dfd3a9e5d7b9f6339e9c078b'
+  data: '0x56d5d4750000000000000000000000000000000000000000000000000000000000002105000000000000000000000000584ba77ec804f8b6a559d196661c0242c6844f4900000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000040000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000000000000000000000000000002386f26fc10000'
   from: '0xc005dc82818d67af737725bd4bf75435d065d239'
   reverts_with: '0x0b6842aa'
   says: 'a message for 0.01 ezETH, delivered by the Mailbox, is refused: over the minting limit'
@@ -96,7 +96,7 @@ checks:
   call: '0x2416092f143378750bb29b79ed961ab195cceea5'
   fn: mintingMaxLimitOf(address)(uint256)
   args:
-  - '0x0b386cae2851e954b52d10aee4ba8ccdc11463e1'
+  - '0xdff621f952c23972dfd3a9e5d7b9f6339e9c078b'
   is: 0
   says: the bridge token gives this bridge a minting limit of zero
   for:
@@ -115,7 +115,7 @@ checks:
   - notes
 - id: raise
   call: '0x2416092f143378750bb29b79ed961ab195cceea5'
-  data: '0xa08d56540000000000000000000000000b386cae2851e954b52d10aee4ba8ccdc11463e100000000000000000000000000000000000000000000003635c9adc5dea0000000000000000000000000000000000000000000000000003635c9adc5dea00000'
+  data: '0xa08d5654000000000000000000000000dff621f952c23972dfd3a9e5d7b9f6339e9c078b00000000000000000000000000000000000000000000003635c9adc5dea0000000000000000000000000000000000000000000000000003635c9adc5dea00000'
   from: '0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a'
   is: 0x
   says: one call by that owner opens it again
@@ -125,25 +125,24 @@ checks:
   - notes
 - id: raise-stranger
   call: '0x2416092f143378750bb29b79ed961ab195cceea5'
-  data: '0xa08d56540000000000000000000000000b386cae2851e954b52d10aee4ba8ccdc11463e100000000000000000000000000000000000000000000003635c9adc5dea0000000000000000000000000000000000000000000000000003635c9adc5dea00000'
+  data: '0xa08d5654000000000000000000000000dff621f952c23972dfd3a9e5d7b9f6339e9c078b00000000000000000000000000000000000000000000003635c9adc5dea0000000000000000000000000000000000000000000000000003635c9adc5dea00000'
   from: '0xbebebebebebebebebebebebebebebebebebebebe'
   reverts_with: '0x08c379a0'
   says: anyone else is refused
   for:
   - notes
 - id: chains-here
-  call: '0x0b386cae2851e954b52d10aee4ba8ccdc11463e1'
+  call: '0xdff621f952c23972dfd3a9e5d7b9f6339e9c078b'
   fn: domains()(uint32[])
   is:
   - 42161
   - 8453
   - 81457
   - 56
-  - 252
   - 59144
   - 34443
   - 10
-  says: this bridge has 8 chains
+  says: this bridge has 7 chains
   for:
   - evidence-3
   - notes
@@ -205,11 +204,11 @@ checks:
 
 ## What happens
 
-This Hyperlane bridge paid out ezETH on messages from 8 chains. Validators' ECDSA signatures prove a message, and a quantum attacker can forge them. The bridge token now gives this bridge a minting limit of zero, so every message fails. Another bridge took over.
+This Hyperlane bridge paid out ezETH on messages from 7 chains. Validators' ECDSA signatures prove a message, and a quantum attacker can forge them. The bridge token now gives this bridge a minting limit of zero, so every message fails. Another bridge took over.
 
 ## Evidence
 
-- A delivered message is refused, because [the bridge token](https://etherscan.io/address/0x2416092f143378750bb29b79ed961ab195cceea5#readContract) lets [this bridge](https://etherscan.io/address/0x0b386cae2851e954b52d10aee4ba8ccdc11463e1) mint nothing.
+- A delivered message is refused, because [the bridge token](https://etherscan.io/address/0x2416092f143378750bb29b79ed961ab195cceea5#readContract) lets [this bridge](https://etherscan.io/address/0xdff621f952c23972dfd3a9e5d7b9f6339e9c078b) mint nothing.
 - A message from Base needs three of five [validators](https://etherscan.io/address/0xeb2a48ddc7d660ffb79a71b201cb6fd8daba850f#readContract), who sign with ECDSA keys.
 - [The bridge in use](https://etherscan.io/address/0xc59336d8edda9722b4f1ec104007191ec16f7087#readContract) serves every chain that this one served, with the same token.
 
@@ -222,10 +221,10 @@ Hyperlane's Mailbox calls handle once the bridge's module has accepted the messa
 ### Checks
 
 - eth_getCode at block 26,740,000: 2,882 bytes
-- EIP-1967 implementation slot at block 26,740,000: 0xfc707336281686b94c081b1fc55ce23d6c4a5f66
-- EIP-1967 admin slot at block 26,740,000: 0x477614191c3ccf8e10a6d1291dbaf098d17497be
-- Sourcify for 0x0b386cae2851e954b52d10aee4ba8ccdc11463e1: verified, name TransparentUpgradeableProxy
-- Sourcify for 0xfc707336281686b94c081b1fc55ce23d6c4a5f66: verified, name HypXERC20Lockbox
+- EIP-1967 implementation slot at block 26,740,000: 0xcd95b8df351400bf4cbab340b6eff2454adb299e
+- EIP-1967 admin slot at block 26,740,000: 0x319f5a1da75f72ac10a87d45af4789d6fdb9f170
+- Sourcify for 0xdff621f952c23972dfd3a9e5d7b9f6339e9c078b: verified, name TransparentUpgradeableProxy
+- Sourcify for 0xcd95b8df351400bf4cbab340b6eff2454adb299e: verified, name HypXERC20Lockbox
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - Rated LOW by the closed-path rule (#5908; the census, 2026-12-30): the limit shuts it, only the bridge token's owner can raise it, and the bridge in use serves its chains with the same token, so nobody is stranded.
 - Who can open it: the Safe 0xd1e66263, 3 of 5 owners.

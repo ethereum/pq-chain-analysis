@@ -2,7 +2,7 @@
 id: contract-dfdbe980-retired-ccip-pool
 format: 2
 title: CCIP no longer uses this FUSDLP pool, which forged signatures would open
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'Shut: CCIP''s registry names another pool. Only the token''s administrator there can name this one again.'
 category: quantum-exposure

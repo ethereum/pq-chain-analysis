@@ -2,7 +2,7 @@
 id: burnminttokenpool-9797e886-retired-ccip-pool
 format: 2
 title: An old WMTX pool is shut, but one key could open it to forged messages
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Shut today, but no CCIP pool brings WMTX back here, so it's rated as if open; one plain key could open it.
 category: quantum-exposure

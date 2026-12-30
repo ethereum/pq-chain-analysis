@@ -2,7 +2,7 @@
 id: burnminttokenpool-de71a07e-retired-ccip-pool
 format: 2
 title: CCIP no longer uses this uniBTC pool, which forged signatures would open
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Shut today, but its users on 6 chains have no pool in its place, so it's rated as if it were open.
 category: quantum-exposure

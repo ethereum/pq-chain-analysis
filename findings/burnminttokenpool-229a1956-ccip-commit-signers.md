@@ -2,7 +2,7 @@
 id: burnminttokenpool-229a1956-ccip-commit-signers
 format: 2
 title: The WMTX pool is shut, but its keys could open it to forged CCIP messages
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Shut today, but it is the only CCIP pool that brings WMTX back here, so it's rated as if it were open.
 category: quantum-exposure

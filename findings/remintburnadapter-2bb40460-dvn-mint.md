@@ -2,7 +2,7 @@
 id: remintburnadapter-2bb40460-dvn-mint
 format: 2
 title: A retired reUSD bridge is shut, though forged signatures would satisfy it
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'Shut twice: its owner paused it, and the token''s administrator took away its right to mint. Both must act to open it.'
 category: quantum-exposure

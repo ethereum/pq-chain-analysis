@@ -2,7 +2,7 @@
 id: fraxoftmintableadapterupgradeable-9033bad7-dvn-mint
 format: 2
 title: The FPI bridge is shut, but its owner could open it to forged messages
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'Shut today: it trusts no contract on any chain read. Holders there have no way back shown, so it''s rated as open.'
 category: quantum-exposure

@@ -2,7 +2,7 @@
 id: ccippeer-55a67cf0-ccip-commit-signers
 format: 2
 title: A paused uniBTC bridge would mint on forged CCIP messages if opened again
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'Shut twice: paused, and without the right to mint. BOB, which it served, has no pool in its place, so it is rated open.'
 category: quantum-exposure

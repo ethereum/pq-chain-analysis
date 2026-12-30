@@ -1,22 +1,22 @@
 ---
-id: contract-d4304d2d-retired-ccip-pool
+id: burnminttokenpool-3300f27e-retired-ccip-pool
 format: 2
-title: CCIP no longer uses this SolvBTC.BERA pool, which forged signatures would open
-status: candidate
+title: CCIP no longer uses this SolvBTC pool, which forged signatures would open
+status: confirmed
 severity: MEDIUM
-justification: Shut today, but its users on 1 chain have no pool in its place, so it's rated as if it were open.
+justification: Shut today, but its users on 6 chains have no pool in its place, so it's rated as if it were open.
 category: quantum-exposure
 pattern: PQ-5
 study: null
 as_of: 2026-12-30
 block: 26740000
 contract:
-  address: '0xd4304d2d5c9cdf63124fd2a6c814f6b4f85925d9'
-  name: null
+  address: '0x3300f27edeeeb59cc4c4203785406cbeafec8df3'
+  name: BurnMintTokenPool
   project: null
   label: null
-  code: bytecode
-  code_url: https://etherscan.io/address/0xd4304d2d5c9cdf63124fd2a6c814f6b4f85925d9#code
+  code: verified
+  code_url: https://etherscan.io/address/0x3300f27edeeeb59cc4c4203785406cbeafec8df3#code
   proxy_of: null
   copies: 1
   family: null
@@ -30,7 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: Serve the chains left behind from the pool in use, never name this one again, and take away its right to mint SolvBTC.BERA.
+action: Serve the chains left behind from the pool in use, never name this one again, and take away its right to mint SolvBTC.
 evidence_level: executed
 sources:
 - who: parithosh:01a25a43-beea, Claude
@@ -39,21 +39,21 @@ sources:
   verdict: reported
 reviews: []
 related:
-- contract-7b6e9ea7-ccip-commit-signers
+- contract-df4cd862-ccip-commit-signers
 checks:
 - id: token
-  call: '0xd4304d2d5c9cdf63124fd2a6c814f6b4f85925d9'
+  call: '0x3300f27edeeeb59cc4c4203785406cbeafec8df3'
   fn: getToken()(address)
-  is: '0xe7c253ead50976caf7b0c2cbca569146a7741b50'
+  is: '0x7a56e1c57c7475ccf742a1832b028f0456652f97'
   says: the pool's token
   for:
   - what
   - notes
 - id: token-symbol
-  call: '0xe7c253ead50976caf7b0c2cbca569146a7741b50'
+  call: '0x7a56e1c57c7475ccf742a1832b028f0456652f97'
   fn: symbol()(string)
-  is: SolvBTC.BERA
-  says: that token calls itself SolvBTC.BERA
+  is: SolvBTC
+  says: that token calls itself SolvBTC
   for:
   - what
   - notes
@@ -61,9 +61,9 @@ checks:
   call: '0xb22764f98dd05c789929716d677382df22c05cb6'
   fn: getPool(address)(address)
   args:
-  - '0xe7c253ead50976caf7b0c2cbca569146a7741b50'
-  is: '0x7b6e9ea71a78ce23c7abc0f421d2d71b8b4340ac'
-  says: CCIP's token registry names another pool for it, 0x7b6e9ea7
+  - '0x7a56e1c57c7475ccf742a1832b028f0456652f97'
+  is: '0xdf4cd86259bee33bf74e94c8207e9cd44cfd2e94'
+  says: CCIP's token registry names another pool for it, 0xdf4cd862
   for:
   - what
   - evidence-1
@@ -110,7 +110,7 @@ checks:
   - evidence-2
   - notes
 - id: no-chain
-  call: '0xd4304d2d5c9cdf63124fd2a6c814f6b4f85925d9'
+  call: '0x3300f27edeeeb59cc4c4203785406cbeafec8df3'
   fn: getSupportedChains()(uint64[])
   is: []
   says: the pool has no chain set up
@@ -119,12 +119,22 @@ checks:
   - justification
   - notes
 - id: chains-in-use
-  call: '0x7b6e9ea71a78ce23c7abc0f421d2d71b8b4340ac'
+  call: '0xdf4cd86259bee33bf74e94c8207e9cd44cfd2e94'
   fn: getSupportedChains()(uint64[])
   is:
-  - 11344663589394136015
   - 1294465214383781161
-  says: the pool in use serves 2 chains
+  - 15971525489660198786
+  - 6433500567565415381
+  - 11344663589394136015
+  - 124615329519749607
+  - 3461204551265785888
+  - 11964252391146578476
+  - 4949039107694359620
+  - 12505351618335765396
+  - 9027416829622342829
+  - 3849287863852499584
+  - 8481857512324358265
+  says: the pool in use serves 12 chains
   for:
   - notes
   - justification
@@ -133,11 +143,11 @@ checks:
   call: '0xb22764f98dd05c789929716d677382df22c05cb6'
   fn: getTokenConfig(address)(address,address,address)
   args:
-  - '0xe7c253ead50976caf7b0c2cbca569146a7741b50'
+  - '0x7a56e1c57c7475ccf742a1832b028f0456652f97'
   is:
   - '0x44835bbba9d40deda9b64858095ecfb2693c9449'
-  - '0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d'
-  - '0x7b6e9ea71a78ce23c7abc0f421d2d71b8b4340ac'
+  - '0x0000000000000000000000000000000000000000'
+  - '0xdf4cd86259bee33bf74e94c8207e9cd44cfd2e94'
   says: the token's administrator in the registry comes first
   for:
   - justification
@@ -145,7 +155,7 @@ checks:
   - notes
 - id: rename
   call: '0xb22764f98dd05c789929716d677382df22c05cb6'
-  data: '0x4e847fc7000000000000000000000000e7c253ead50976caf7b0c2cbca569146a7741b50000000000000000000000000d4304d2d5c9cdf63124fd2a6c814f6b4f85925d9'
+  data: '0x4e847fc70000000000000000000000007a56e1c57c7475ccf742a1832b028f0456652f970000000000000000000000003300f27edeeeb59cc4c4203785406cbeafec8df3'
   from: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
   is: 0x
   says: that administrator can name this pool again
@@ -155,15 +165,15 @@ checks:
   - notes
 - id: rename-stranger
   call: '0xb22764f98dd05c789929716d677382df22c05cb6'
-  data: '0x4e847fc7000000000000000000000000e7c253ead50976caf7b0c2cbca569146a7741b50000000000000000000000000d4304d2d5c9cdf63124fd2a6c814f6b4f85925d9'
+  data: '0x4e847fc70000000000000000000000007a56e1c57c7475ccf742a1832b028f0456652f970000000000000000000000003300f27edeeeb59cc4c4203785406cbeafec8df3'
   from: '0xbebebebebebebebebebebebebebebebebebebebe'
-  reverts_with: '0xed5d85b5000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000e7c253ead50976caf7b0c2cbca569146a7741b50'
+  reverts_with: '0xed5d85b5000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000007a56e1c57c7475ccf742a1832b028f0456652f97'
   says: anyone else is refused
   for:
   - justification
   - notes
 - id: owner
-  call: '0xd4304d2d5c9cdf63124fd2a6c814f6b4f85925d9'
+  call: '0x3300f27edeeeb59cc4c4203785406cbeafec8df3'
   fn: owner()(address)
   is: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
   says: the pool's owner
@@ -264,13 +274,13 @@ checks:
 
 ## What happens
 
-This pool minted SolvBTC.BERA when CCIP delivered a message, and six forged signer keys are enough to fake one. CCIP now sends SolvBTC.BERA through another pool, so no message reaches this one. But 1 chain it served isn't served by the new pool.
+This pool minted SolvBTC when CCIP delivered a message, and six forged signer keys are enough to fake one. CCIP now sends SolvBTC through another pool, so no message reaches this one. But 6 chains it served aren't served by the new pool.
 
 ## Evidence
 
-- [CCIP's registry](https://etherscan.io/address/0xb22764f98dd05c789929716d677382df22c05cb6#readContract) names [another pool](https://etherscan.io/address/0x7b6e9ea71a78ce23c7abc0f421d2d71b8b4340ac) for SolvBTC.BERA, and [an off-ramp](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code) pays only through the pool it names.
+- [CCIP's registry](https://etherscan.io/address/0xb22764f98dd05c789929716d677382df22c05cb6#readContract) names [another pool](https://etherscan.io/address/0xdf4cd86259bee33bf74e94c8207e9cd44cfd2e94) for SolvBTC, and [an off-ramp](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code) pays only through the pool it names.
 - [The off-ramp](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code) accepts messages on ECDSA signatures from 6 of 16 signers, which a quantum attacker can forge.
-- [The pool in use](https://etherscan.io/address/0x7b6e9ea71a78ce23c7abc0f421d2d71b8b4340ac) serves 2 chains; 1 that this one served is not among them.
+- [The pool in use](https://etherscan.io/address/0xdf4cd86259bee33bf74e94c8207e9cd44cfd2e94) serves 12 chains; 6 that this one served are not among them.
 
 ## Reviewer notes
 
@@ -284,11 +294,11 @@ The off-ramp turns a message into a call of releaseOrMint on the pool that the r
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,740,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
-- Sourcify and Etherscan (a Similar Match only) for 0xd4304d2d5c9cdf63124fd2a6c814f6b4f85925d9: not verified; Etherscan shows only a Similar Match of 0xd4c6184dec4e10395ab84b9e7a7ab46d0d57329e, a lead
+- Sourcify for 0x3300f27edeeeb59cc4c4203785406cbeafec8df3: verified, name BurnMintTokenPool
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
-- Rated as if open (#5908; the census, 2026-12-30), because the third condition isn't shown: selectors 3849287863852499584 have no pool in its place here.
+- Rated as if open (#5908; the census, 2026-12-30), because the third condition isn't shown: selectors 1562403441176082196, 1673871237479749969, 2442541497099098535, 4051577828743386545, 4627098889531055414, 16468599424800719238 have no pool in its place here.
 - Who can name it again: Chainlink's timelock 0x44835bbb: two many-signer contracts propose, with three hours' delay, and a third skips it.
-- SolvBTC.BERA left on that chain, BOB, read once on its public node on 2026-12-30: 0.001.
+- SolvBTC left on those chains, read once on their public nodes on 2026-12-30: 0.12 on Linea, 0.12 on Sonic, 0.03 on HyperEVM, less than 0.01 on each of the rest.
 
 ### History
 

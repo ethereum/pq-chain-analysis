@@ -2,7 +2,7 @@
 id: hypxerc20lockbox-8dfbea25-validator-signatures
 format: 2
 title: A retired ezETH bridge is shut, though forged signatures would satisfy it
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'Shut: ezETH''s bridge token gives it a minting limit of zero. Only that token''s owner can raise it.'
 category: quantum-exposure

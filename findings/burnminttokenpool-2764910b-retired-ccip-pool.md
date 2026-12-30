@@ -2,7 +2,7 @@
 id: burnminttokenpool-2764910b-retired-ccip-pool
 format: 2
 title: A retired XSWAP pool still mints on forged CCIP messages from Base
-status: candidate
+status: confirmed
 severity: LOW
 justification: Forged messages still mint through an old off-ramp; one router setting ends it, and a newer pool serves the chain.
 category: quantum-exposure

@@ -2,7 +2,7 @@
 id: burnminttokenpool-d8f734c9-retired-ccip-pool
 format: 2
 title: An old SolvBTC pool is shut, but could mint on forged messages if reopened
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Shut today, but its users on 4 chains have no pool in its place, so it's rated as if it were open.
 category: quantum-exposure

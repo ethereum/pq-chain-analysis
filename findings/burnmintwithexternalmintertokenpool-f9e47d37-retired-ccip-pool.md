@@ -1,8 +1,8 @@
 ---
-id: contract-be776c85-retired-ccip-pool
+id: burnmintwithexternalmintertokenpool-f9e47d37-retired-ccip-pool
 format: 2
-title: CCIP no longer uses this PST pool, which forged signatures would open
-status: candidate
+title: CCIP no longer uses this USD1 pool, which forged signatures would open
+status: confirmed
 severity: LOW
 justification: 'Shut: CCIP''s registry names another pool. Only the token''s administrator there can name this one again.'
 category: quantum-exposure
@@ -11,17 +11,17 @@ study: null
 as_of: 2026-12-30
 block: 26740000
 contract:
-  address: '0xbe776c85fe1f35be8341167a6305230075f30d3d'
-  name: null
+  address: '0xf9e47d3720d5142930444ae6773c7f6d05696228'
+  name: BurnMintWithExternalMinterTokenPool
   project: null
   label: null
-  code: bytecode
-  code_url: https://etherscan.io/address/0xbe776c85fe1f35be8341167a6305230075f30d3d#code
+  code: verified
+  code_url: https://etherscan.io/address/0xf9e47d3720d5142930444ae6773c7f6d05696228#code
   proxy_of: null
   copies: 1
   family: null
   upgradeable: 'no'
-  admin: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  admin: '0x0d190b74308669e8f4fe7dbce3466169b285289d'
 value:
   usd: 0
   whose: null
@@ -30,7 +30,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: Never name this pool in CCIP's registry again, and take away any right it has to mint PST.
+action: Never name this pool in CCIP's registry again, and take away any right it has to mint USD1.
 evidence_level: executed
 sources:
 - who: parithosh:01a25a43-beea, Claude
@@ -39,21 +39,21 @@ sources:
   verdict: reported
 reviews: []
 related:
-- contract-fd34e186-ccip-commit-signers
+- hybridwithexternalmintertokenpool-36a72ed0-ccip-commit-signers
 checks:
 - id: token
-  call: '0xbe776c85fe1f35be8341167a6305230075f30d3d'
+  call: '0xf9e47d3720d5142930444ae6773c7f6d05696228'
   fn: getToken()(address)
-  is: '0x22ae3d9a738471f405169af055d31c687087d4c7'
+  is: '0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d'
   says: the pool's token
   for:
   - what
   - notes
 - id: token-symbol
-  call: '0x22ae3d9a738471f405169af055d31c687087d4c7'
+  call: '0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d'
   fn: symbol()(string)
-  is: PST
-  says: that token calls itself PST
+  is: USD1
+  says: that token calls itself USD1
   for:
   - what
   - notes
@@ -61,9 +61,9 @@ checks:
   call: '0xb22764f98dd05c789929716d677382df22c05cb6'
   fn: getPool(address)(address)
   args:
-  - '0x22ae3d9a738471f405169af055d31c687087d4c7'
-  is: '0xfd34e1866092f2d422ae77acd242a88bacb123a8'
-  says: CCIP's token registry names another pool for it, 0xfd34e186
+  - '0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d'
+  is: '0x36a72ed0096b414521c45e3ddc9ed657d1d9c141'
+  says: CCIP's token registry names another pool for it, 0x36a72ed0
   for:
   - what
   - evidence-1
@@ -109,31 +109,45 @@ checks:
   - what
   - evidence-2
   - notes
-- id: refused
-  call: '0xbe776c85fe1f35be8341167a6305230075f30d3d'
-  data: '0x390775370000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000001bab8fb6197c9e7000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000000f424000000000000000000000000022ae3d9a738471f405169af055d31c687087d4c700000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
-  from: '0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5'
-  reverts_with: '0x24eb47e5'
-  says: a call by an off-ramp of today is refused as well
+- id: would-pay
+  call: '0xf9e47d3720d5142930444ae6773c7f6d05696228'
+  data: '0x39077537000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000009d70576d8e253bcf000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000000000000000000000000de0b6b3a76400000000000000000000000000008d0d000ee44948fc98c9b98a4fa4921476f08b0d0000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000ce3f7378ae409e1ce0dd6ffa70ab683326b73f0400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x408428bca0e24a25ac8baac1b70f64af257717c3'
+  is: '0x0000000000000000000000000000000000000000000000000de0b6b3a7640000'
+  says: if an off-ramp called this pool it would still mint, so the registry is all that shuts it
   for:
   - what
+  - evidence-2
   - notes
 - id: chains-in-use
-  call: '0xfd34e1866092f2d422ae77acd242a88bacb123a8'
+  call: '0x36a72ed0096b414521c45e3ddc9ed657d1d9c141'
   fn: getSupportedChains()(uint64[])
   is:
+  - 11344663589394136015
+  - 17912061998839310979
+  - 4741433654826277614
+  - 4829375610284793157
+  - 8481857512324358265
+  - 1556008542357238666
+  - 18164309074156128038
   - 124615329519749607
-  says: the pool in use serves 1 chains
+  - 3016212468291539606
+  - 7281642695469137430
+  - 18240105181246962294
+  - 7222032299962346917
+  - 2308837218439511688
+  says: the pool in use serves 13 chains
   for:
   - notes
   - justification
   - evidence-3
 - id: chains-here
-  call: '0xbe776c85fe1f35be8341167a6305230075f30d3d'
+  call: '0xf9e47d3720d5142930444ae6773c7f6d05696228'
   fn: getSupportedChains()(uint64[])
   is:
-  - 124615329519749607
-  says: this pool still lists 1
+  - 11344663589394136015
+  - 17912061998839310979
+  says: this pool still lists 2
   for:
   - notes
   - justification
@@ -142,11 +156,11 @@ checks:
   call: '0xb22764f98dd05c789929716d677382df22c05cb6'
   fn: getTokenConfig(address)(address,address,address)
   args:
-  - '0x22ae3d9a738471f405169af055d31c687087d4c7'
+  - '0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d'
   is:
   - '0x44835bbba9d40deda9b64858095ecfb2693c9449'
-  - '0x8c245711032b426945d04df60c28df04d30c15eb'
-  - '0xfd34e1866092f2d422ae77acd242a88bacb123a8'
+  - '0x0000000000000000000000000000000000000000'
+  - '0x36a72ed0096b414521c45e3ddc9ed657d1d9c141'
   says: the token's administrator in the registry comes first
   for:
   - justification
@@ -154,7 +168,7 @@ checks:
   - notes
 - id: rename
   call: '0xb22764f98dd05c789929716d677382df22c05cb6'
-  data: '0x4e847fc700000000000000000000000022ae3d9a738471f405169af055d31c687087d4c7000000000000000000000000be776c85fe1f35be8341167a6305230075f30d3d'
+  data: '0x4e847fc70000000000000000000000008d0d000ee44948fc98c9b98a4fa4921476f08b0d000000000000000000000000f9e47d3720d5142930444ae6773c7f6d05696228'
   from: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
   is: 0x
   says: that administrator can name this pool again
@@ -164,17 +178,17 @@ checks:
   - notes
 - id: rename-stranger
   call: '0xb22764f98dd05c789929716d677382df22c05cb6'
-  data: '0x4e847fc700000000000000000000000022ae3d9a738471f405169af055d31c687087d4c7000000000000000000000000be776c85fe1f35be8341167a6305230075f30d3d'
+  data: '0x4e847fc70000000000000000000000008d0d000ee44948fc98c9b98a4fa4921476f08b0d000000000000000000000000f9e47d3720d5142930444ae6773c7f6d05696228'
   from: '0xbebebebebebebebebebebebebebebebebebebebe'
-  reverts_with: '0xed5d85b5000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000022ae3d9a738471f405169af055d31c687087d4c7'
+  reverts_with: '0xed5d85b5000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000008d0d000ee44948fc98c9b98a4fa4921476f08b0d'
   says: anyone else is refused
   for:
   - justification
   - notes
 - id: owner
-  call: '0xbe776c85fe1f35be8341167a6305230075f30d3d'
+  call: '0xf9e47d3720d5142930444ae6773c7f6d05696228'
   fn: owner()(address)
-  is: '0x44835bbba9d40deda9b64858095ecfb2693c9449'
+  is: '0x0d190b74308669e8f4fe7dbce3466169b285289d'
   says: the pool's owner
   for:
   - notes
@@ -273,27 +287,27 @@ checks:
 
 ## What happens
 
-This pool minted PST when CCIP delivered a message, and six forged signer keys are enough to fake one. CCIP now sends PST through another pool, so no message reaches this one. The token's administrator could name it again.
+This pool minted USD1 when CCIP delivered a message, and six forged signer keys are enough to fake one. CCIP now sends USD1 through another pool, so no message reaches this one. The token's administrator could name it again.
 
 ## Evidence
 
-- [CCIP's registry](https://etherscan.io/address/0xb22764f98dd05c789929716d677382df22c05cb6#readContract) names [another pool](https://etherscan.io/address/0xfd34e1866092f2d422ae77acd242a88bacb123a8) for PST, and [an off-ramp](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code) pays only through the pool it names.
+- [CCIP's registry](https://etherscan.io/address/0xb22764f98dd05c789929716d677382df22c05cb6#readContract) names [another pool](https://etherscan.io/address/0x36a72ed0096b414521c45e3ddc9ed657d1d9c141) for USD1, and [an off-ramp](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code) pays only through the pool it names.
 - [The off-ramp](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code) accepts messages on ECDSA signatures from 6 of 16 signers, which a quantum attacker can forge.
-- [The pool in use](https://etherscan.io/address/0xfd34e1866092f2d422ae77acd242a88bacb123a8) serves every chain that this one served.
+- [The pool in use](https://etherscan.io/address/0x36a72ed0096b414521c45e3ddc9ed657d1d9c141) serves every chain that this one served.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The off-ramp turns a message into a call of releaseOrMint on the pool that the registry names for the token. This pool isn't named any more, and its own call is refused too (0x24eb47e5). None of the oldest off-ramps, which keep a list of their own, names it. To open it again, the registry must name it.
+The off-ramp turns a message into a call of releaseOrMint on the pool that the registry names for the token. This pool isn't named any more, and it would still mint if an off-ramp called it, so the registry alone shuts it. None of the oldest off-ramps, which keep a list of their own, names it. To open it again, the registry must name it.
 
 ### Checks
 
-- eth_getCode at block 26,740,000: 17,334 bytes
+- eth_getCode at block 26,740,000: 18,424 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,740,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
-- Sourcify and Etherscan (a Similar Match only) for 0xbe776c85fe1f35be8341167a6305230075f30d3d: not verified; Etherscan shows only a Similar Match of m_3081915977ef1d27d1353453176801d382ecf845, a lead
+- owner() at block 26,740,000: 0x0d190b74308669e8f4fe7dbce3466169b285289d
+- Sourcify for 0xf9e47d3720d5142930444ae6773c7f6d05696228: verified, name BurnMintWithExternalMinterTokenPool
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - Rated LOW by the closed-path rule (#5908; the census, 2026-12-30): the registry shuts it, only the token's administrator can name it again, and the pool in use serves its chains, so nobody is stranded.
 - Who can name it again: Chainlink's timelock 0x44835bbb: two many-signer contracts propose, with three hours' delay, and a third skips it.
