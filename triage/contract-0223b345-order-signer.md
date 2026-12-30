@@ -147,6 +147,42 @@ checks:
   min: 84598
   says: "that solver has sent 84,598 transactions, so its public key is known"
   for: [what, notes]
+- id: stock-usdc
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000a9d635ef85bc37eb9ff9d6165481ea230ed32392", "0x0000000000000000000000000223b3452bc68ba5d9268c2030d16ac7212ac79e"]
+  from: 26455049
+  to: 26455049
+  count: 1
+  says: "the administrator paid in the first USDC"
+  for: [whose, notes]
+- id: stock-weth
+  logs: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000a9d635ef85bc37eb9ff9d6165481ea230ed32392", "0x0000000000000000000000000223b3452bc68ba5d9268c2030d16ac7212ac79e"]
+  from: 26455059
+  to: 26455059
+  count: 1
+  says: "the administrator paid in the first WETH"
+  for: [whose, notes]
+- id: stock-wbtc
+  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000a9d635ef85bc37eb9ff9d6165481ea230ed32392", "0x0000000000000000000000000223b3452bc68ba5d9268c2030d16ac7212ac79e"]
+  from: 26455041
+  to: 26455041
+  count: 1
+  says: "the administrator paid in the first WBTC"
+  for: [whose, notes]
+- id: fills-in
+  logs: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000009008d19f58aabd9ed0d60971565aa8510560ab41", "0x0000000000000000000000000223b3452bc68ba5d9268c2030d16ac7212ac79e"]
+  from: 26523336
+  to: 26523336
+  count: 1
+  says: "other WETH comes from CoW's settlement contract: a sale's proceeds"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -182,9 +218,11 @@ The signer and administrator are the same constant, so no setting can end this. 
 - owner() and admin() at block 26,732,540: no answer
 - Sourcify and Etherscan for 0x0223b3452bc68ba5d9268c2030d16ac7212ac79e: not verified
 - value at block 26,732,540: 0.00 ETH + 5 priced tokens = $25,233
+- Whose money: every token transfer into the vault up to the block came from the administrator or from CoW's settlement contract, the proceeds of the vault's own sales.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-30: says that a CoW solver has to settle the forged order, a second key (#6544).
+- 2026-12-30: `whose: operator` shown from where the stock came from: the administrator and the sales' proceeds (census on #6544).
