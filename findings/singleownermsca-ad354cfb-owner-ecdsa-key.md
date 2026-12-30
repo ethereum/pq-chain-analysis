@@ -47,7 +47,7 @@ reviews:
 related: []
 checks:
 - id: binance-list
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/6f105c1fbd9dfc83bfdac36f1e2c3747fede10dc/money-owners/binance-reserves-20261201.txt"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2221289299ec700443092dd188fb247789fc65d8/money-owners/binance-reserves-20261201.txt"
   says: "Binance's own proof of reserves of 1 December lists this account with its 1,400,000,001 USDC"
   for: [whose, notes]
 - id: paid-in-1
