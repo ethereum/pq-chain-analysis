@@ -136,12 +136,22 @@ checks:
   says: 'all 1,555 tokens remain: none was ever minted'
   for:
   - what
-- id: "who-sends"
+- id: "claim-open"
   source: "0x2e19b3cf0e5149dec523680c00fc15671c88af1b"
   file: "ERC721CollectionBase.sol"
   line: 145
   has: "function claim(uint16 amount, bytes32 message, bytes calldata signature, string calldata nonce) external virtual override {"
-  says: "claim doesn't limit who sends it: any account can bring the signature"
+  says: "any account can call claim, with a signature"
+  for:
+  - what
+  - justification
+  - notes
+- id: "who-sends"
+  source: "0x2e19b3cf0e5149dec523680c00fc15671c88af1b"
+  file: "CollectionBase.sol"
+  lines: [122, 123]
+  has: "keccak256(abi.encodePacked(\"\\x19Ethereum Signed Message:\\n\", (20+bytes(nonce).length+bytes(uint256(amount).toString()).length).toString(), msg.sender, nonce, uint256(amount).toString()));\n        require(message == expectedMessage, \"Malformed message\");"
+  says: "the signed message has to name the caller"
   for:
   - what
   - justification
@@ -179,6 +189,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Free-mint claim needs a constructor-set signer (the owner's account), no setter; sale inactive, owner can reopen; only a mint is refused; nothing held"
   claims: "577d85de49995bd9de83242fd7763835eb2e45a46c47883b37bd76d5c0358e11"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: who-sends now backs it: CollectionBase 122-123 hash msg.sender into the signed message and require a match; claim reaches them (lines 85-86); claimants can't make the key vouch: unfixed holds."
+  claims: "eb03973d270f8a53033cc694b7212e63bd00d81e088893677bd0f2a17fb98fb3"
 related: []
 ---
 
@@ -211,3 +227,4 @@ claim (ERC721CollectionBase.sol 145-151) calls _validateClaimRestrictions (Colle
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ as a candidate, unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: #6034: the check on who sends the signature now says that it names the caller.

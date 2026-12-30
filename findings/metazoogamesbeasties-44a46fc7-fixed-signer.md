@@ -142,12 +142,22 @@ checks:
   says: the owner key has sent transactions and is live
   for:
   - what
-- id: "who-sends"
+- id: "claim-open"
   source: "0x44a46fc706798e203c405667e70802e5b18a2867"
   file: "MetaZoo/ERC721CollectionBase.sol"
   line: 151
   has: "function claim(uint16 amount, bytes32 message, bytes calldata signature, bytes32 nonce) external virtual override {"
-  says: "claim doesn't limit who sends it: any account can bring the signature"
+  says: "any account can call claim, with a signature"
+  for:
+  - what
+  - justification
+  - notes
+- id: "who-sends"
+  source: "0x44a46fc706798e203c405667e70802e5b18a2867"
+  file: "MetaZoo/CollectionBase.sol"
+  lines: [111, 112]
+  has: "keccak256(abi.encodePacked(\"\\x19Ethereum Signed Message:\\n54\", msg.sender, nonce, amount));\n        require(message == expectedMessage, \"Malformed message\");"
+  says: "the signed message has to name the caller"
   for:
   - what
   - justification
@@ -192,6 +202,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signing key set only in the constructor (init, setkey checks); the sold-out claim window is shut and a refused claim mints nothing, so no funds sit behind it."
   claims: "177bee5a5919e1854322bcb14f6e0a350dfe42a2cb5700fcb08aff8396a79c38"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: who-sends now backs it: CollectionBase 111-112 hash msg.sender into the signed message and require a match; claim reaches them (lines 76-77); claimants can't make the key vouch: unfixed holds."
+  claims: "cafcb988fc6c514ee0d6930d853ca1801e6870c1e420ca41e79c5bf8552bc256"
 related: []
 ---
 
@@ -223,3 +239,4 @@ claim (ERC721CollectionBase.sol 151-160) checks _validateClaimRestrictions (Coll
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-11: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#6011).
+- 2026-12-28: #6034: the check on who sends the signature now says that it names the caller.
