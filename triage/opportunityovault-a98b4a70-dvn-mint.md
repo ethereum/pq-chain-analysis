@@ -24,7 +24,7 @@ contract:
   admin: "0x5c2affd48b26cb604c555b158eecaa4f8ed30093"
 value:
   usd: 127
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -155,6 +155,36 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/83f6da8ffadd21bfc08c0ee763eca80242a4a199/message-minters/Minters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: deposit
+  source: "0xa98b4a70e17e55045cde4972b95bc2e8cec22a0f"
+  file: "src/OpportunityOVault.sol"
+  line: 276
+  has: "IERC20(ASSET).safeTransferFrom(msg.sender, address(this), assets);"
+  says: "a deposit pulls USDC from the caller"
+  for: [whose, notes]
+- id: sent-1
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000003063c5907faa10c01b242181aa689beb23d2bd65", "0x000000000000000000000000a98b4a70e17e55045cde4972b95bc2e8cec22a0f"]
+  from: 25739909
+  to: 25739909
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000000048c1c77bdf4"
+  says: "one deposit: 4,999,819.54 USDC from this account"
+  for: [whose, notes]
+- id: depositor-no-role
+  call: "0xa98b4a70e17e55045cde4972b95bc2e8cec22a0f"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775", "0x3063c5907faa10c01b242181aa689beb23d2bd65"]
+  is: false
+  says: "that account has no admin role here"
+  for: [whose, notes]
+- id: shares-out
+  call: "0xa98b4a70e17e55045cde4972b95bc2e8cec22a0f"
+  fn: "totalSupply()(uint256)"
+  is: 8581501170826293048084207
+  says: "shares depositors hold, which the vault redeems in USDC"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -181,8 +211,6 @@ aguaUSDCgc is a LayerZero token: it mints aguaUSDCgc when a message from Monad s
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFT.sol line 85. On the route run, Monad, that takes four required verifiers, no optional one: 0x373a6e5c, 0x38027580, 0x589dedbd, 0xc9ca319f. Together they need eight keys. Each verifier is a contract that recovers its own signers with ECDSA.
 
-No other route is open.
-
 Who can change it: 0x5c2affd4, a plain account, sets the verifiers. It has sent 0 transactions.
 
 The token is a vault share. Any holder can redeem it at once for USDC the vault holds (redeemEarly, line 410), and the vault holds 119.87 at the block. Forged shares could take that, and what arrives there later. That redemption was not run.
@@ -200,8 +228,10 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 8,581,501 aguaUSDCgc; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- It is a vault: accounts with no role deposit USDC and redeem shares for it, so what it holds is read as the depositors' (`users`). An admin moves most deposits out and sends USDC back in for redemptions.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
+- 2026-12-30: whose money it holds shown from a deposit and the code; the sentence on other routes dropped (#6579).

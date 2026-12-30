@@ -24,7 +24,7 @@ contract:
   admin: "0x8365aa031806a1ac2b31a5d3b8323020fc85dfec"
 value:
   usd: 43
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -143,6 +143,22 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/83f6da8ffadd21bfc08c0ee763eca80242a4a199/message-minters/Minters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: sent-1
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000b8001c3ec9aa1985f6c747e25c28324e4a361ec1", "0x0000000000000000000000003073f7aaa4db83f95e9fff17424f71d4751a3073"]
+  from: 21705044
+  to: 21705044
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000029020c0"
+  says: "all 43.00 USDC came from this account"
+  for: [whose, notes]
+- id: owner-not-sender
+  call: "0x3073f7aaa4db83f95e9fff17424f71d4751a3073"
+  fn: "owner()(address)"
+  is: "0xd7e22951de7af453aac5400d6e072e3b63beb7e2"
+  says: "the token's owner is another account"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -169,8 +185,6 @@ MOVE is a LayerZero token: it mints MOVE when a message from Movement says so. T
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFTUpgradeable.sol line 94. On the route run, Movement, that takes three required verifiers, no optional one: 0x06559ee3, 0x38027580, 0x589dedbd. Together they need five keys. Each verifier is a contract that recovers its own signers with ECDSA.
 
-The other routes, with the approvals each needs: Avalanche 3; Base 3; HyperEVM 3.
-
 Who can change it: 0xd7e22951, a Safe that needs three of seven owners, sets the verifiers. The Safe has sent 59 transactions.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
@@ -186,8 +200,10 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 9,035,560,670 MOVE; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- The stablecoins here were sent by accounts that are not the owner, to a token contract that keeps no deposits. So the money is read as theirs (`users`).
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
+- 2026-12-30: whose money it holds shown from the transfers; the sentence on other routes dropped (#6579).

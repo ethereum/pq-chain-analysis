@@ -24,7 +24,7 @@ contract:
   admin: "0x8fbb932524311fad5692fa3dcf7f00433d18eb9c"
 value:
   usd: 13
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -141,6 +141,42 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/83f6da8ffadd21bfc08c0ee763eca80242a4a199/message-minters/Minters.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: sent-1
+  logs: "0x8e870d67f660d95d5be530380d0ec0bd388289e1"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000a9d1e08c7793af67e9d92fe308d5697fb81d3e43", "0x000000000000000000000000915424ac489433130d92b04096f3b96c82e92a9d"]
+  from: 22676854
+  to: 22676854
+  count: 1
+  has: "0000000000000000000000000000000000000000000000006f4185469b8b5c00"
+  says: "8.02 of its 12.69 USDP came from this account"
+  for: [whose, notes]
+- id: sent-2
+  logs: "0x8e870d67f660d95d5be530380d0ec0bd388289e1"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000a9d1e08c7793af67e9d92fe308d5697fb81d3e43", "0x000000000000000000000000915424ac489433130d92b04096f3b96c82e92a9d"]
+  from: 22698479
+  to: 22698479
+  count: 1
+  has: "0000000000000000000000000000000000000000000000002f020ba1f723e800"
+  says: "3.39 more came from it"
+  for: [whose, notes]
+- id: sent-3
+  logs: "0x8e870d67f660d95d5be530380d0ec0bd388289e1"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000a9d1e08c7793af67e9d92fe308d5697fb81d3e43", "0x000000000000000000000000915424ac489433130d92b04096f3b96c82e92a9d"]
+  from: 22668463
+  to: 22668463
+  count: 1
+  has: "00000000000000000000000000000000000000000000000011ccd0a2716d0c00"
+  says: "and 1.28 more"
+  for: [whose, notes]
+- id: owner-not-sender
+  call: "0x915424ac489433130d92b04096f3b96c82e92a9d"
+  fn: "owner()(address)"
+  is: "0x8fbb932524311fad5692fa3dcf7f00433d18eb9c"
+  says: "the token's owner is another account"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -167,8 +203,6 @@ PROS is a LayerZero token: it mints PROS when a message from BNB Chain says so. 
 
 The LayerZero endpoint delivers a message once the receive library has the approvals the settings ask for. The token then checks the sender it has on file for that chain and mints at OFTUpgradeable.sol line 94. On the route run, BNB Chain, that takes four required verifiers, no optional one: 0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433. Together they need six keys. Each verifier is a contract that recovers its own signers with ECDSA.
 
-The other routes, with the approvals each needs: Base 4.
-
 Who can change it: 0x06c7d811, a plain account, sets the verifiers. It has sent 43 transactions.
 
 Rating: that is one setting, but no verifier checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
@@ -185,8 +219,10 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 52,216,829 PROS; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- The stablecoins here were sent by accounts that are not the owner, to a token contract that keeps no deposits. So the money is read as theirs (`users`).
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
+- 2026-12-30: whose money it holds shown from the transfers; the sentence on other routes dropped (#6579).
