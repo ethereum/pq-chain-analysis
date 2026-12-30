@@ -2,7 +2,7 @@
 id: staking-2bfb1b36-withdraw-needs-no-code
 format: 2
 title: Stakers whose account has code cannot call for their MANYU back
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The only call that returns a stake refuses an account with code; the pool is empty, so nothing gets locked today.
 category: migration-notice
@@ -216,7 +216,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Card text is the earlier one, only the status changed; all 17 checks re-ran ok. The pool holds 0 MANYU and withdraw refuses an account with code (override runs), so `liveness` holds."
+  claims: "5202f5fbfa112deb6406fd2da44e6601e1d0011bdce42103d4ae1c7dc5545602"
 related:
 - staking-4f9edd43-withdraw-needs-no-code
 ---
