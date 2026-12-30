@@ -265,6 +265,25 @@ checks:
   min: 22
   says: "a governor owner had sent 22 transactions"
   for: [justification, action, notes]
+- id: governor-acts
+  call: "0x42303634f37956687fb7ff2c6146ac842481a052"
+  data: "0x4626abee000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000bb6d6333fafd2cae7ef4c5efbf8f048f2f109d1b0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000004499a88ec400000000000000000000000010a432946e24c49866c243a13be7205b3ef929ee0000000000000000000000008f6b6adb49cdca3b9f6947f61a1201242c3d827f00000000000000000000000000000000000000000000000000000000"
+  from: "0x5fa96b622d1f4e920b92040c10fa297ca496ad37"
+  is: "0x"
+  says: "the governor Safe orders the router to set the replica's code (callLocal)"
+  for: [justification, action, evidence-3, notes]
+- id: governor-orders
+  call: "0x5fa96b622d1f4e920b92040c10fa297ca496ad37"
+  fn: "nonce()(uint256)"
+  is: 2
+  says: "the governor Safe has run two orders"
+  for: [notes]
+- id: governor-order
+  tx: "0x39afd1a341f65572e64b14ed93bfae614bd413f7be5c8738ddbcc5dd3d5453b4"
+  to: "0x5fa96b622d1f4e920b92040c10fa297ca496ad37"
+  ok: true
+  says: "the second of them, on 10 December 2021"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -300,7 +319,7 @@ Who can fix it:
 
 - The governor is a Safe on Ethereum, 0x5fa96b62, that needs three of seven owners. The replica has no function that replaces the updater, so the fix is an upgrade, which this Safe can order at once.
 - A second Safe, 0x2bb2a5a7, four of seven, can put governance into recovery one second after it asks and then has the same powers.
-- The governor Safe last acted on 2021-12-10. At least one owner of the second Safe is in use: 0x7519db53 sent a transaction on 2026-12-21. Nothing shows that the owners can no longer sign.
+- The governor Safe has run two orders, the later on 2021-12-10. At least one owner of the second Safe is in use: 0x7519db53 sent a transaction on 2026-12-21. Nothing shows that the owners can no longer sign.
 
 What was read:
 
@@ -311,3 +330,4 @@ What was read:
 ### History
 
 - 2026-12-30: filed by parithosh:01a257b2-46d3, from the search for contracts that act as owner on another chain's message.
+- 2026-12-30: after skylenet's reading (#6603), the Safe that makes the fix is shown ordering it; its past orders have checks.
