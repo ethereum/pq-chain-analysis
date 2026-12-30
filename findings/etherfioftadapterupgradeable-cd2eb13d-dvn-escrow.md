@@ -101,6 +101,49 @@ checks:
 - {"id": "peer", "call": "0xcd2eb13d6831d4602d80e5db9230a57596cdca63", "fn": "peers(uint32)(bytes32)", "args": [30111], "is": "0x0000000000000000000000005a7facb970d094b6c7ff1df0ea68d99e6e73cbff", "says": "The sampled inbound pathway has a configured peer.", "for": ["what", "notes"]}
 - {"id": "receive-source", "source": "0xc02ab410f0734efa3f14628780e6e695156024c2", "file": "contracts/uln/ReceiveUlnBase.sol", "line": 110, "has": "uint8 threshold = _config.optionalDVNThreshold;", "says": "Verification requires every required DVN and the configured optional threshold.", "for": ["what", "evidence-2", "notes"]}
 - {"id": "delegate-source", "source": "0x1a44076050125825900e736c501f859c50fe728c", "file": "contracts/EndpointV2.sol", "line": 356, "has": "if (msg.sender != _oapp && msg.sender != delegates[_oapp]) revert Errors.LZ_Unauthorized();", "says": "The OApp or its delegate can authorize configuration changes.", "for": ["action", "justification", "notes"]}
+- id: second-need
+  call: "0xcdd57d11476c22d265722f68390b036f3da48c21"
+  fn: "getThreshold()(uint256)"
+  is: 6
+  says: "the Safe behind the second route needs 6 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0xa9e9bbf04f95688d7fd82036f83544630e463cac"
+  fn: "owner()(address)"
+  is: "0x9f26d4c958fd811a1f59b01b86be7dffc9d20761"
+  says: "the adapter's proxy admin obeys the timelock"
+  for: [evidence-3, notes]
+- id: second-2
+  call: "0x9f26d4c958fd811a1f59b01b86be7dffc9d20761"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0xcdd57d11476c22d265722f68390b036f3da48c21"]
+  is: true
+  says: "the Safe orders what the timelock does"
+  for: [evidence-3, notes]
+- id: second-3
+  call: "0x9f26d4c958fd811a1f59b01b86be7dffc9d20761"
+  fn: "getMinDelay()(uint256)"
+  is: 864000
+  says: "an order waits ten days, in seconds"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0xa9e9bbf04f95688d7fd82036f83544630e463cac"
+  from: "0x9f26d4c958fd811a1f59b01b86be7dffc9d20761"
+  data: "0x9623609d000000000000000000000000cd2eb13d6831d4602d80e5db9230a57596cdca63000000000000000000000000a82cc578927058af14fd84d96a817dc85ac4f94600000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x"
+  says: "the timelock can replace the adapter's code"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0xa9e9bbf04f95688d7fd82036f83544630e463cac"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x9623609d000000000000000000000000cd2eb13d6831d4602d80e5db9230a57596cdca63000000000000000000000000a82cc578927058af14fd84d96a817dc85ac4f94600000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -114,6 +157,7 @@ reviews:
   note: "tools/verify_card.py, another model, from --prepare: Pinned checks and source establish four ECDSA DVN quorums, quorum-authorized admin access, packet verification and rate-limited weETH release; the delegate can change DVNs."
   claims: "8e9d6a073848a6735c6ef10e7a5c426ccd472246c58f6e7fbb1168863dad6285"
 related:
+- gnosissafe-cdd57d11-admin-owner-keys
 - dvn-06559ee3-dvn-ecdsa-signers
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
@@ -128,6 +172,7 @@ This LayerZero adapter holds 226,073 weETH. Its Optimism pathway requires four E
 
 - The [adapter](https://etherscan.io/address/0xcd2eb13d6831d4602d80e5db9230a57596cdca63#readContract) is an OFT adapter for weETH and holds 226,073 of it.
 - Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) requires 4 DVNs for messages from Optimism.
+- A second route: six forged owner keys of [the Safe](https://etherscan.io/address/0xcdd57d11476c22d265722f68390b036f3da48c21) that orders upgrades replace the adapter's code after ten days.
 
 ## Reviewer notes
 
@@ -150,3 +195,4 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #377; proposed MEDIUM.
 - 2026-12-09: checked the named pathway, DVNs, peer, pause and inbound capacity; other pathways are outside this claim.
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0xcdd57d11 reach the same money. Rating unchanged: the owners can swap their keys.

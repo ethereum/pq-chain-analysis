@@ -308,6 +308,42 @@ checks:
     PLONK check'
   for:
   - notes
+- id: second-need
+  call: "0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "the Safe behind the second route needs 3 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67"
+  fn: "getMaster()(address)"
+  is: "0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2"
+  says: "the escrow's upgrade contract obeys the Safe"
+  for: [evidence-3, notes]
+- id: second-2
+  call: "0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67"
+  fn: "approvedUpgradeNoticePeriod()(uint256)"
+  is: 1814400
+  says: "an upgrade waits three weeks, in seconds"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67"
+  from: "0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2"
+  data: "0x31a94da300000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f"
+  is: "0x"
+  says: "the Safe can start an upgrade of the escrow"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x31a94da300000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -350,7 +386,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The verified source shows the blob-hash read and the point-evaluation precompile call with its revert; the commit tx is real and the 3-of-5 Safe upgrade path is read on chain."
   claims: "edc8e47cbd7e9e173ced7da07220baac580257fcf85b9260d8290496ec3eccdb"
-related: []
+related: [safe-97a90ec9-admin-owner-keys]
 ---
 
 ## What happens
@@ -361,7 +397,7 @@ This rollup commits each batch with a blob and checks a KZG opening of that blob
 
 - [A batch commit](https://etherscan.io/tx/0x1d740559e636cab7a8031986d80326284ae4e8b43f432cef7871601446310893) is sent by an active validator, an account with no code.
 - The [implementation's verified source](https://etherscan.io/address/0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f#code) reads the blob's hash and calls the point-evaluation precompile, and reverts when the opening fails.
-- The [contract](https://etherscan.io/address/0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7) holds 11,247 ETH plus tokens; upgrades go through a gatekeeper run by a 3-of-5 Safe.
+- The [contract](https://etherscan.io/address/0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7) holds 11,247 ETH plus tokens; upgrades go through a gatekeeper run by a 3-of-5 Safe. Three forged keys of its owners replace the code after three weeks.
 
 ## Reviewer notes
 
@@ -371,14 +407,13 @@ Proxy 0x3b4d794a (verified zkSync-style Proxy) delegates to 0x9b4a5f3c (ZkLighte
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
 - Ruled out: unused implementation: the proxy is in use; committedBatchesCount is 270,644 and a batch was committed at block 26,438,995.
 - Ruled out: the code being elsewhere: the point-evaluation call is in the implementation's verified source.
 - Ruled out: an EIP-8151 gas/ecrecover issue: the 0x0a call forwards all gas; this card is about the KZG setup only.
 - Ruled out: desert mode already active: desertMode() is false at the block.
 - Ruled out: a forged opening alone moving funds: stateRoot equals lastVerifiedStateRoot; state changes only via verifyBatch's own PLONK check, which the withholding validator need not break.
 - Ruled out: the batch-proof verifier (slot 4, BN254 pairing): its own card (first/lighter-plonk-verifier).
-- Ruled out: value: the tool reads $488.0M held; the old card's $907.8M priced LIT differently. Not folded in: validators' own ECDSA keys.
+- Ruled out: value: the tool reads $488.0M held; Not folded in: validators' own ECDSA keys.
 - Ruled out: commitBatch allows zero chunks (calldata-only path): even so any validator could still choose blobs, so the rating holds.
 
 ### Questions
@@ -391,3 +426,4 @@ Proxy 0x3b4d794a (verified zkSync-style Proxy) delegates to 0x9b4a5f3c (ZkLighte
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: the implementation's code re-read as verified source (Routescan); bytecode and selector checks replaced with source checks.
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x97a90ec9 reach the same money. Rating unchanged: the owners can swap their keys.

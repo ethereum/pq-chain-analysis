@@ -202,6 +202,42 @@ checks:
   is: "148964098740882228075"
   says: "Uniswap v3's 1% pool 0xcd4abaf39691dcbb877165b7ba6d04ec6436c22a would pay 149.0 WETH for all of that LIT"
   for: [notes]
+- id: second-need
+  call: "0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "the Safe behind the second route needs 3 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67"
+  fn: "getMaster()(address)"
+  is: "0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2"
+  says: "the escrow's upgrade contract obeys the Safe"
+  for: [evidence-3, notes]
+- id: second-2
+  call: "0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67"
+  fn: "approvedUpgradeNoticePeriod()(uint256)"
+  is: 1814400
+  says: "an upgrade waits three weeks, in seconds"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67"
+  from: "0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2"
+  data: "0x31a94da30000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000abe5f0ea56cb91a7f6e18fe6905520c7935c250a0000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x"
+  says: "the Safe can start an upgrade of the escrow"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x31a94da30000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000abe5f0ea56cb91a7f6e18fe6905520c7935c250a0000000000000000000000000000000000000000000000000000000000000000"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 sources:
 - who: "skylenet:T-01a27d94-5486-7730-b069-e2b069b5ca4b"
   date: 2026-12-16
@@ -233,6 +269,7 @@ reviews:
   note: "tools/verify_card.py, another model, from --prepare: verifyBatch trusts a PLONK verifier over BLS12-381, now 0x62fefe16; a proven batch's withdrawals are paid from this escrow; the 3-of-5 Safe can upgrade it"
   claims: "51a91ce2aab7503d8de45094d11762ef94b8f6a122e6fb9d88c3ab7e8acbae0f"
 related:
+- safe-97a90ec9-admin-owner-keys
 - zklighterverifier-ac3ce44b-plonk-bn254-verifier
 - contract-3b4d794a-blob-kzg-opening
 ---
@@ -245,7 +282,7 @@ This contract holds the collateral of Lighter's exchange. A validator posts each
 
 - The [implementation](https://etherscan.io/address/0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a#code) accepts a batch on its verifier's answer, credits its withdrawals and pays them out.
 - The batch [verifier](https://sourcify.dev/#/lookup/0x62fefe16b5853e9b0faad58788473fa9eed46b03) is a gnark PLONK verifier over BLS12-381.
-- It also holds 136.0 million [LIT](https://etherscan.io/token/0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2?a=0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7), which has no approved price.
+- It also holds 136.0 million [LIT](https://etherscan.io/token/0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2?a=0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7), which has no approved price. A second route: three forged owner keys of [the Safe](https://etherscan.io/address/0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2) behind upgrades replace the code after three weeks.
 
 ## Reviewer notes
 
@@ -272,3 +309,4 @@ Proxy 0x3b4d794a runs ZkLighter 0xabe5f0ea. An active validator commits a batch,
 - 2026-12-16: confirmed by casparschwa's agent (#3077). MEDIUM stands: the fix is a new proof system and an upgrade through the gatekeeper; added the council check.
 - 2026-12-26: unpriced tokens named for #5394; value unchanged.
 - 2026-12-27: re-pinned at block 26,724,000 for #5830. The batch verifier proxy moved from 0xc3c3fcb8 to 0x4a38a874 (block 26,695,613) and to 0x62fefe16 (block 26,722,618), both gnark PLONK over BLS12-381; a batch verified on it at block 26,723,969. Value $539,932,089 (was $517,420,689); MEDIUM unchanged.
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x97a90ec9 reach the same money. Rating unchanged: the owners can swap their keys.
