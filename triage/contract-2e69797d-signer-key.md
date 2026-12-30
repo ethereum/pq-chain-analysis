@@ -185,6 +185,29 @@ checks:
   is: empty
   says: "the admin is a plain account, not a contract with rules of its own"
   for: [action, justification, notes]
+- id: out
+  call: "0xc493f943a1fd910d01dcabea86e61415ce43e787"
+  data: "0x00000000"
+  override:
+    "0xc493f943a1fd910d01dcabea86e61415ce43e787":
+      code: "0x62000044620000dd5f395f5f620000445f5f732e69797d37e888d62974a1ffa20816a5f55f898d5af162000035573d5f5f3e3d5ffd5b62000044620001215f395f5f620000445f5f732e69797d37e888d62974a1ffa20816a5f55f898d5af16200006b573d5f5f3e3d5ffd5b62000004620001655f395f5f620000045f5f732e69797d37e888d62974a1ffa20816a5f55f898d5af1620000a1573d5f5f3e3d5ffd5b62000024620001695f3960205f620000245f5f73a0b86991c6218b36c1d19d4a2e9eb0ce3606eb485af1620000d8573d5f5f3e3d5ffd5b60205ff3d547741fe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f7000000000000000000000000071ee594280e058006a33e9b25b31ce3abf91a7d0d547741fe2f4eaae4a9751e85a3e4a7b9587827a877f29914755229b07a7b2da98285f70000000000000000000000000eddbdcd74f3e4a8c7435b380ef4866631051cd19dd19171970a08231000000000000000000000000fe669162e8c58547ee0756e04b364ca7a8be1dd1"
+  is: "0x00000000000000000000000000000000000000000000000000000028c04e682b"
+  says: "after both signers are revoked, the admin still sends the contract's whole USDC to the account 0xfe669162"
+  for: [evidence-3, justification, action, notes]
+- id: out-before
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: balanceOf(address)(uint256)
+  args: ["0xfe669162e8c58547ee0756e04b364ca7a8be1dd1"]
+  is: 0
+  says: "what 0xfe669162 held before that run"
+  for: [notes]
+- id: out-other
+  call: "0x2e69797d37e888d62974a1ffa20816a5f55f898d"
+  data: "0xdd191719"
+  from: "0x000000000000000000000000000000000000dEaD"
+  reverts: true
+  says: "another account cannot send the money out"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -210,7 +233,7 @@ This contract tells other contracts whether a message is signed for it. It says 
 
 USDC's own transfer by signature asks a contract holder's isValidSignature, and pays when it says yes. Any account can submit it. Markets that ask the same question, where the contract has approved them, would sell its other tokens the same way.
 
-The admin is one account. Revoking the role from both keys stops the signatures at once, one known operator changing a setting: LOW.
+The admin is one account. Revoking the role from both keys stops the signatures at once, and the money stays reachable: in a run, the admin revokes both and then sends all the USDC out through 0xdd191719, to the fixed account 0xfe669162. One known operator changes a setting: LOW. The admin is a plain ECDSA account too, so it has to act, or move to post-quantum keys, before a quantum attacker recovers its key.
 
 ### Checks
 
@@ -231,3 +254,4 @@ Whose money is it? The code and the holdings look like a trading firm's, but not
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: checks for no upgrade and one for the party that makes the fix.
+- 2026-12-30: the census's point on #6511 answered with a run: after both signers are revoked the money still leaves by the admin's own call; LOW holds (#6536).
