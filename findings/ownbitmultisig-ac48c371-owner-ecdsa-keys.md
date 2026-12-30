@@ -180,7 +180,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds and the #6497 check exists: the payer wallet needs all 3 signers incl. 0xa905a19a, an owner here; it paid 1,227,539.83 + 100 USDT = the balance. whose=operator backed."
+  claims: "637683795a56bdd2451fd794cf218df17157bf5ba1984ff4c9c8c0a478c8b2b1"
 related: [ownbitmultisig-ac48c371-wallets-fixed-signers]
 ---
 

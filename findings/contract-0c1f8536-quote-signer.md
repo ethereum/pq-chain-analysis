@@ -243,7 +243,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds: the admin MultiSign is run by two plain keys (switch-on key and caller, both live, incl. on this wallet); both-off clears the validator, one-off reverts 'admin disabled'. whose=operator."
+  claims: "d685b0f232ffcdefeb02da10fa6f91d08ab68eb2385f7f56fe2e6857b39c4e88"
 related: [contract-0c1f8536-fixed-signer]
 ---
 

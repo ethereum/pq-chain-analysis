@@ -137,7 +137,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW holds: the live plain-key owner (17 txs) removes the trader (`off`) and is the only one who withdraws; whose=operator: the trader paid in 198,953.92 USDT; taken/not-listed give real errors."
+  claims: "07441f4ed4374882300e2a57aaff79c2d5f3b0185c02601ad37e90f9e8ac6bf5"
 related: [tradingvault-b5378cf5-rotate-signer-before-migrating]
 ---
 
