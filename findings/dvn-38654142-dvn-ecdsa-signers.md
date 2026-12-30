@@ -156,6 +156,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Header facts line now names 26,700,000; 8 of 9 checks re-ran ok and the facts hold. MEDIUM follows from up to ten owners; only the dated History line names the old block."
   claims: "b3fdde6e6063f15db1e942544ee930f98befcab8430fe64c71385d40fcdd1e96"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: project frax-finance: Frax's config/dvn/1.json at e9531ac labels 0x38654142f5e6 \"frax\" on Ethereum's routes (line 5); only team, check and History differ; all checks ok."
+  claims: "9fdfdcedec697f7f01ffa6b2a67510bb01eafcc14ea18050f8b41e0f385885b9"
 related: []
 ---
 

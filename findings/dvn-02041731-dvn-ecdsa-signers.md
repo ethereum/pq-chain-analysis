@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Header-facts line now names 26,700,000; all 11 checks ok incl. the no-default checks; MEDIUM follows by the census ruling (one setting by any application, nothing post-quantum to switch to)"
   claims: "47b793bbfacf02b872691d68b873d8bf5b645e4347f048620d7d1c90e7710e82"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team emptied: only the project line and one History line differ from main, no check names a team, and every check re-ran ok at block 26,700,000."
+  claims: "4184b2ac8313c09842eca9f4d71d402499efa4a4a531d6f8af77ada2f73729ef"
 related: []
 ---
 

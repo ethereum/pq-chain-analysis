@@ -173,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Header-facts line now names 26,700,000; family hash, 68-copy list, as_of and 0 ETH hold there; all checks and header facts ok; MEDIUM follows (no PQ verifier to switch to yet, 2026-12-26 ruling)."
   claims: "45192e06f4124d1c4d4ec75d6b380626cb1e090ddbbcaee353a2b467a4466a4b"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: project curve: curvefi/fast-bridge deploy.py line 82 labels 0xcc35923c \"Swiss Stake\", and Curve's docs line 187 call Swiss Stake the developer of Curve's technology; rest unchanged."
+  claims: "df1dd3e70ea89de02c22dadd5ac452008121d1c89d4de932b18c454698639ce2"
 related: []
 ---
 

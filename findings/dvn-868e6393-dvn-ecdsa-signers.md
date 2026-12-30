@@ -157,6 +157,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Facts hold at 26,700,000; both applications' configs name this DVN and their delegates are read (uses/owner checks ok); two owners, so MEDIUM follows; Header facts line now names 26,700,000"
   claims: "77e13070fbf23af0c456af6b6eef13ded9834cda83183d9f13e975be0c4e91ce"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Team emptied: only the project line and one History line differ from main, no check names a team, and every check re-ran ok at block 26,700,000."
+  claims: "6240d2b6422f0f7fbaf2d1cbaf504901263412c4424a928483431de872cdd850"
 related: []
 ---
 
