@@ -3,9 +3,8 @@ id: contract-4d216d26-owner-keys
 format: 2
 title: Multisig wallet trusts five fixed ECDSA signer keys that cannot be replaced
 status: candidate
-severity: MEDIUM
-justification: Forging three signer keys takes all it holds; signers cannot change, but they can still move the
-  funds out.
+severity: CRITICAL
+justification: Three of five forged signer keys take everything; nothing changes the signers, and the money isn't shown as theirs.
 category: quantum-exposure
 pattern: PQ-12
 study: top-callers-classification
@@ -291,7 +290,12 @@ The address is a 45-byte EIP-1167 clone of unverified 0x0d424072. Dispatcher (by
 - Ruled out: a separate EIP-8151 notice may apply (fixed signers: once three signers move their accounts to real code the wallet cannot pay out); not folded into this card.
 - Ruled out: other clones of 0x0d424072 with the same signers are separate rows; this card covers this address only.
 
+### Questions
+
+- Whose money is it: the owners' own, or others' deposits? No read shows it. The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
+
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.

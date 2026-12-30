@@ -3,9 +3,8 @@ id: contract-aab0039d-owner-keys
 format: 2
 title: Multisig wallet pays out on three ECDSA signer keys it cannot replace
 status: candidate
-severity: MEDIUM
-justification: Three forged signer keys empty the wallet; its code and signer setup cannot change, so the funds
-  have to move.
+severity: CRITICAL
+justification: Three of five forged signer keys take everything; nothing changes the signers, and the money isn't shown as theirs.
 category: quantum-exposure
 pattern: PQ-12
 study: top-callers-classification
@@ -340,15 +339,20 @@ The address is an EIP-1167 clone of unverified 0x0d424072. Read from the disasse
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path for a signer with code: neither isValidSignature selector is in the code, and the only STATICCALL is the one to the recovery precompile.
-- Ruled out: a function that replaces signers or upgrades: the code has nine selectors (initialized, safeMode, signers, isSigner, init, activateSafeMode, two spends) and three SSTOREs; init reverts on this address.
+- Ruled out: a function that replaces signers or upgrades: the code has nine selectors and three SSTOREs; init reverts on this address.
 - Ruled out: an unused clone: slot 1 reads initialized, three signers answer isSigner true, and it sent payouts in 2025 and 2026 (0x048e5a2c, 0xe33782f5).
 - Ruled out: the five signer keys of the old bundled card (0x7f6a0886, 0x6761ee52, 0x1458e52d, 0xd59a643b, 0xe4af0df0): isSigner is false for all five on this clone; it has its own signer set.
 - Ruled out: a spend without signatures: both spend functions reach the two-signature check; a signer alone can only call activateSafeMode, which restricts destinations to signers.
 - Ruled out: a fixed gas amount for the recovery: the STATICCALL forwards all gas (GAS opcode).
-- Ruled out: value: the tool's $56 is 0.0312 ETH and one priced token; USDT balance is 0. The wallet moved large USDT amounts earlier (0x048e5a2c), so it is rated as a wallet in use that is near empty at the block.
+- Ruled out: value: the tool's $56 is 0.0312 ETH and one priced token; USDT balance is 0. The wallet moved large USDT amounts earlier (0x048e5a2c), so it is a wallet in use, near empty at the block.
 - Ruled out: Signers: read by Claude from setup tx 0xba44854a5e…, each confirmed by isSigner.
+
+### Questions
+
+- Whose money is it? The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.

@@ -3,8 +3,8 @@ id: contract-0edd5b0d-fixed-signer-keys
 format: 2
 title: A multisig wallet's five ECDSA signer keys cannot be replaced
 status: candidate
-severity: MEDIUM
-justification: Three forged signer keys can take the funds; the fix is the signers moving them to a new wallet.
+severity: CRITICAL
+justification: Three of five forged signer keys take everything; nothing changes the signers, and the money isn't shown as theirs.
 category: quantum-exposure
 pattern: PQ-12
 study: top-callers-classification
@@ -386,7 +386,12 @@ The address is an EIP-1167 clone of 0x0d424072 (unverified, solc 0.8.10; judged 
 - Ruled out: The dossier lists no replay or trace for this address, so nothing executed is cited.
 - Ruled out: Signers: the five addresses of setup transaction 0x3aa889c968… (block 19,146,318), found by Claude in that block and each confirmed by isSigner at the block; all distinct, none has code.
 
+### Questions
+
+- Whose money is it: the owners' own, or others' deposits? No read shows it. The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
+
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.

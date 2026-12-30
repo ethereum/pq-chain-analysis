@@ -3,8 +3,8 @@ id: contract-70213959-owner-keys
 format: 2
 title: Custody wallet with five fixed ECDSA signers can be drained by forged keys
 status: candidate
-severity: MEDIUM
-justification: Forging three of five fixed signer keys takes everything; the fix needs the signers to move the funds.
+severity: CRITICAL
+justification: Three of five forged signer keys take everything; nothing changes the signers, and the money isn't shown as theirs.
 category: quantum-exposure
 pattern: PQ-12
 study: top-callers-classification
@@ -235,6 +235,33 @@ checks:
   for:
   - evidence-3
   - what
+- id: from-hot
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000001ab4973a48dc892cd9971ece8e01dcc7688f8f23", "0x00000000000000000000000070213959a644baa94840bbfb4129550bceceb3c2"]
+  from: 25123302
+  to: 25123302
+  count: 1
+  says: "0x1ab4973a sent this wallet 149,254,172.74 USDT"
+  for: [whose, notes]
+- id: bitget-hot
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000001ab4973a48dc892cd9971ece8e01dcc7688f8f23", "0x000000000000000000000000770b10b273fc44fe9197d6bf20f145c2e98463ee"]
+  from: 26049254
+  to: 26049254
+  count: 1
+  says: "that account was robbed on 24 September 2026: this payment went to the address that Bitget's own notice names as the thief's"
+  for: [whose, notes]
+- id: hot-busy
+  nonce: "0x1ab4973a48dc892cd9971ece8e01dcc7688f8f23"
+  min: 3000000
+  says: "0x1ab4973a has sent millions of transactions, as an account that pays customers does"
+  for: [whose, notes]
+- id: money-record
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/ad44c39915e3a66dd0ea63c2a4e505648a0342c4/money-owners/six-large-wallets.md"
+  says: "Bitget's customers and Bitget itself both have a part in its pool; nothing says how much of either is in this wallet"
+  for: [whose, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -290,11 +317,17 @@ The address is an EIP-1167 clone of unverified 0x0d424072 (no DELEGATECALL, no u
 - Ruled out: key-state: all five isSigner reads are true; all five signers have no code.
 - Ruled out: setter / reopened: no add, remove or replace function for signers; init reverts once initialized; no upgrade path in clone or implementation.
 - Ruled out: path-closed: safeMode is off; even when on it only limits destinations to signer addresses, which a key forger controls.
-- Ruled out: wrong-code: selectors and revert texts read from the implementation's runtime code at the block; the old card's two-signature threshold misses the required signer sender, so three keys are needed, not two.
-- Ruled out: value-whose: 45,899.2 ETH is this address's own balance (Multicall3 read), not a family total; whose money it is cannot be shown, so whose is left empty.
-- Ruled out: Separate from this card: under EIP-8151 a signer whose account takes real code stops counting (replay eip8151_signer_code of tx 0x14a78281 on sibling clone 0x59708733 reverts); that is a migration notice for another row, not cited here.
+- Ruled out: wrong-code: selectors and revert texts read from the implementation's runtime code at the block; three keys are needed (the sender and two signers), not two.
+- Ruled out: value-whose: 45,899.2 ETH is this address's own balance (Multicall3 read), not a family total.
+- Ruled out: the EIP-8151 effect (a signer with real code stops counting): a migration notice for another row.
+
+### Questions
+
+- Whose money is it? It came from an exchange's pool of customers' money and the exchange's own; nothing shows each part here. The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.
+- 2026-12-29: deposit checks added (#6493): an exchange's pool, so whose stays open; CRITICAL stands.
