@@ -315,7 +315,7 @@ onRecvPacket (ICS27GMP.sol line 134) is callable only by the router and only whi
 - Sourcify/Blockscout/Routescan for 0x75688b39248a0a70549da82e00ff722eca91b1c3: verified, name ICS27GMP
 - value at block 26,740,000: 0.00 ETH + 0 priced tokens = $0
 - Rated as if open. The closed-path rule (#5908) makes a card LOW only when keeping the path shut strands nobody. An account's address follows from the sender before it exists, so funds may wait at one, and nothing on chain shows that none do.
-- Not read here: when the Hub's validators could move to post-quantum keys.
+- Not read: when the Hub's validators could move.
 
 ### History
 
