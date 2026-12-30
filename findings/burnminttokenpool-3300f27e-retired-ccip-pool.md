@@ -124,6 +124,97 @@ checks:
   - what
   - justification
   - notes
+- id: six-dropped
+  logs: '0x3300f27edeeeb59cc4c4203785406cbeafec8df3'
+  topic: '0x5204aec90a3c794d8e90fded8b46ae9c7c552803e7e832e0c1d358396d859916'
+  from: 26559808
+  to: 26559808
+  count: 6
+  has: 15aec5a6db25f714
+  says: this pool dropped six chains it had served in one block, by six ChainRemoved events
+  for:
+  - what
+  - justification
+  - evidence-3
+  - notes
+- id: served-1
+  call: '0x3300f27edeeeb59cc4c4203785406cbeafec8df3'
+  fn: isSupportedChain(uint64)(bool)
+  args:
+  - 1562403441176082196
+  is: true
+  at: 26559807
+  says: this pool served chain 1562403441176082196 until that block, and the pool in use doesn't list it
+  for:
+  - what
+  - justification
+  - evidence-3
+  - notes
+- id: served-2
+  call: '0x3300f27edeeeb59cc4c4203785406cbeafec8df3'
+  fn: isSupportedChain(uint64)(bool)
+  args:
+  - 1673871237479749969
+  is: true
+  at: 26559807
+  says: this pool served chain 1673871237479749969 until that block, and the pool in use doesn't list it
+  for:
+  - what
+  - justification
+  - evidence-3
+  - notes
+- id: served-3
+  call: '0x3300f27edeeeb59cc4c4203785406cbeafec8df3'
+  fn: isSupportedChain(uint64)(bool)
+  args:
+  - 2442541497099098535
+  is: true
+  at: 26559807
+  says: this pool served chain 2442541497099098535 until that block, and the pool in use doesn't list it
+  for:
+  - what
+  - justification
+  - evidence-3
+  - notes
+- id: served-4
+  call: '0x3300f27edeeeb59cc4c4203785406cbeafec8df3'
+  fn: isSupportedChain(uint64)(bool)
+  args:
+  - 4051577828743386545
+  is: true
+  at: 26559807
+  says: this pool served chain 4051577828743386545 until that block, and the pool in use doesn't list it
+  for:
+  - what
+  - justification
+  - evidence-3
+  - notes
+- id: served-5
+  call: '0x3300f27edeeeb59cc4c4203785406cbeafec8df3'
+  fn: isSupportedChain(uint64)(bool)
+  args:
+  - 4627098889531055414
+  is: true
+  at: 26559807
+  says: this pool served chain 4627098889531055414 until that block, and the pool in use doesn't list it
+  for:
+  - what
+  - justification
+  - evidence-3
+  - notes
+- id: served-6
+  call: '0x3300f27edeeeb59cc4c4203785406cbeafec8df3'
+  fn: isSupportedChain(uint64)(bool)
+  args:
+  - 16468599424800719238
+  is: true
+  at: 26559807
+  says: this pool served chain 16468599424800719238 until that block, and the pool in use doesn't list it
+  for:
+  - what
+  - justification
+  - evidence-3
+  - notes
 - id: chains-in-use
   call: '0xdf4cd86259bee33bf74e94c8207e9cd44cfd2e94'
   fn: getSupportedChains()(uint64[])
@@ -310,3 +401,4 @@ The off-ramp turns a message into a call of releaseOrMint on the pool that the r
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26740000.
 - 2026-12-30: filed as a dormant pool (#209), after the census asked for a card per closed bridge.
+- 2026-12-30: checks added that the pool served these six chains and dropped them (#6680).
