@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -212,6 +212,12 @@ checks:
   is: [504089858208660, 328099030404707, 80213754744307, 8405, 8100, 1291447471211926253]
   says: "Aave counts $5.0M of this Safe's deposits and $3.3M of its debt"
   for: [what, justification, notes]
+- id: paid-by-owner
+  tx: "0xc99fac969015ca8e90d09c410f02c61be3f940bce60287eaf54b34013839f69d"
+  to: "0xab5a28b6ca2d1e12fe5acc7341352d5032b74438"
+  ok: true
+  says: "owner 0x9a571056 paid 2,715 ETH into the Safe with this transaction"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -253,11 +259,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $5,040,898 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $5.0M of deposits against $3.3M of debt, so $1.8M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: owner 0x9a571056 paid in 2,715 ETH (check paid-by-owner). At the block's prices that is worth about $4.2M, more than the $1.8M the Safe holds, net of its debt. So the balance is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
