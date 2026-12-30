@@ -318,7 +318,7 @@ related: []
 
 ## What happens
 
-This Safe obeys three of its six owners, all ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 27,661,115 USDY. Its Allowance Module also lets three more keys each send 100,000 USDC or USDT a week, on one signature.
+This Safe obeys three of its six owners, all ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 27,661,115 USDY. Its Allowance Module also lets three of the owners each send 100,000 USDC or USDT a week, on one signature.
 
 ## Evidence
 
@@ -343,7 +343,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x13134b8d770907ecb263cb88a67f9af833007afc: verified, name GnosisSafeProxy
 - Sourcify for 0xff51a5898e281db6dfc7855790607438df2ca44b: verified, name Safe
 - value at block 26,738,500: 1,909.37 ETH + 7 priced tokens = $16,439,417
-- The Allowance Module is a separate key set: three delegates, one of whom may send both tokens. No guard is set.
+- The Allowance Module obeys three of the owners, each alone; one of them may send both tokens. It keeps obeying those keys when the owners change, so it has to be disabled too. No guard is set.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $37,831,282 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
 

@@ -270,7 +270,7 @@ related: []
 
 ## What happens
 
-This Safe obeys both its owners, ECDSA keys. A quantum attacker who derives both can take what it holds, above all 11,700 aEthosETH, less the $16.0M it owes Aave. One more key can act for it alone, through a roles module, within the limits the owners set there.
+This Safe obeys both its owners, ECDSA keys. A quantum attacker who derives both can take what it holds, above all 11,700 aEthosETH, less the $16.0M it owes Aave. One owner alone can also act for it through a roles module, within the limits the owners set there.
 
 ## Evidence
 
@@ -295,7 +295,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xaf3f8594261bbb4b913b21870614262981bcb9ef: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.00 ETH + 1 priced token = $0
-- The Roles module is a separate key set of one key, 0x57de9c31. What its role allows was not read, so nothing here says how much that key alone can take. No guard is set.
+- The Roles module obeys owner 0x57de9c31 alone, and keeps obeying that key when the owners change, so it has to be disabled too. What its role allows was not read, so nothing here says how much that key alone can take. No guard is set.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $31,422,197 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $19.5M of deposits against $16.0M of debt, so $3.5M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.

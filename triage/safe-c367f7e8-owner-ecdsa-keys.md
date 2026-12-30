@@ -368,7 +368,7 @@ related: []
 
 ## What happens
 
-This Safe obeys two of its three owners, all ECDSA keys. A quantum attacker who derives two of them can take what it holds, above all 9,030 aEthWETH, less the $5.5M it owes Aave. One more forged key can queue any transaction in its delay module; it runs after three days unless the owners stop it.
+This Safe obeys two of its three owners, all ECDSA keys. A quantum attacker who derives two of them can take what it holds, above all 9,030 aEthWETH, less the $5.5M it owes Aave. One owner alone can queue any transaction in its delay module; it runs after three days unless the owners stop it.
 
 ## Evidence
 
@@ -393,7 +393,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify and Etherscan (a Similar Match only) for 0xc367f7e88a5684a7712c29282fb41765281df68f: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.20 ETH + 3 priced tokens = $6,764
-- The Delay module is a separate key set of one key. Its transactions wait three days, in which the Safe can skip them. No guard is set.
+- The Delay module obeys one owner alone, and keeps obeying that key when the owners change, so it has to be disabled too. Its transactions wait three days, in which the Safe can skip them. No guard is set.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $13,849,571 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $13.8M of deposits against $5.5M of debt, so $8.3M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
