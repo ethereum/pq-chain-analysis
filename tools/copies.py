@@ -123,8 +123,9 @@ def short(a: str) -> str:
 
 
 def first_digits(a: str) -> str:
-    """A pattern for A written by its first eight digits: 0x99cfddaa, 0xa168e54d…, 0xa168e54d…0963."""
-    return rf"{re.escape(a[:10])}(?![0-9a-f])(?:(…|\.\.\.){re.escape(a[-4:])}(?![0-9a-f]))?"
+    """A pattern for A written by its first eight digits: 0x99cfddaa, 0xa168e54d…, 0xa168e54d…0963. Other digits after
+    the dots are another address."""
+    return rf"{re.escape(a[:10])}(?![0-9a-f])(?:(…|\.\.\.){re.escape(a[-4:])}(?![0-9a-f])|(?!(?:…|\.\.\.)[0-9a-f]))"
 
 
 def eth_text(wei: int) -> str:
@@ -272,7 +273,10 @@ def stale(t: str, m: dict, P: str) -> list[str]:
     out = []
     for old in m:
         if isinstance(old, str) and old != P:
-            if re.search(rf"{re.escape(old[2:])}|{re.escape(old[:6])}(?:…|\.\.\.){re.escape(old[-4:])}|{first_digits(old)}", t, re.I):
+            named = rf"{re.escape(old[2:])}|{re.escape(old[:6])}(?:…|\.\.\.){re.escape(old[-4:])}"
+            if m[old][:10] != old[:10]:  # else the eight digits are the copy's own too
+                named += f"|{first_digits(old)}"
+            if re.search(named, t, re.I):
                 out.append(f"the card's {old}")
         elif isinstance(old, tuple) and (names_eth(t, old[1]) or re.search(rf"\b{old[1]}\b", t)):
             out.append(f"the card's balance ({eth_text(old[1])} ETH)")
@@ -418,8 +422,9 @@ def card(parent: dict, body: str, a: str, f: dict, parent_facts: dict, asked: li
             else:
                 t = swap_eth(t, old[1], new)
         return t
-    said = [shown] + [str(k.get("says", "")) for k in c["checks"]]
-    if any(re.search(re.escape(a[2:10]), t, re.I) for t in said):
+    said = [shown] + [str(k.get("says", "")) for k in c["checks"]] + [str(c.get(k) or "") for k in ("title", "justification", "action")]
+    named = re.escape(a) + (f"|{first_digits(a)}" if a[:10] != P[:10] else "")
+    if any(re.search(named, t, re.I) for t in said):
         why.append("the card names this copy as another contract")
     shown = own(shown)
     if c.get("action") and stale(c["action"], m, P):
@@ -441,7 +446,8 @@ def card(parent: dict, body: str, a: str, f: dict, parent_facts: dict, asked: li
         if (len(str(v)) >= 4 and any(re.search(rf"(?<![\w.]){re.escape(str(v))}(?![\w])", t) for t in texts)) or \
                 (wei is not None and any(names_eth(t, wei) for t in texts)):
             why.append(f"its text states what check {i} read on the card, which differs here")
-    if any(re.search(re.escape(P[2:10]), t, re.I) for t in texts):
+    left = re.escape(P[2:]) + (rf"|(?<![0-9a-f]){re.escape(P[2:10])}(?![0-9a-f])" if a[:10] != P[:10] else "")
+    if any(re.search(left, t, re.I) for t in texts):
         why.append("its text still names the card's address in a form the script does not replace")
     why += follows(parent, c, dropped=tuple(n for n in range(1, len(bullets) + 1) if f"evidence-{n}" in gone))
     if why:
@@ -1329,6 +1335,15 @@ def selftest() -> int:
         bad.append("a card that names the copy as another contract is copied")
     if not stale(f"the key {owner[:10]}", {owner: other}, P) or stale(f"the hash {owner[:10]}ab", {owner: other}, P):
         bad.append("stale() misses an address written by its first eight digits, or takes a longer number for it")
+    # the same eight digits inside another address are not the card's address or the copy's (fixed/faceterc20bridge-00000000)
+    asked2[0]["says"] = f"upgrades come from 0x0000{P[2:10]}{'ab' * 14} and 0x0000{a[2:10]}{'cd' * 14}, and {owner[:10]}…ffff is another key"
+    cid, text, why = card(head, body, a, facts, facts, asked2, {P: a, owner: other}, facts["code_hash"], "2026-12-09")
+    if not cid or asked2[0]["says"] not in " ".join(text.split()):
+        bad.append(f"another address with the same digits in it is taken for the card's: {why}")
+    if stale(f"the key {owner[:10]}", {owner: owner[:10] + "56" * 16}, P):
+        bad.append("stale() refuses eight digits that the card's address and the copy's share")
+    if card(head | {"justification": f"The same admin as {a[:10]}."}, body, a, facts, facts, asked, {P: a}, facts["code_hash"], "2026-12-09")[0]:
+        bad.append("a card whose justification names the copy as another contract is copied")
     h3, bal = copy.deepcopy(head), {"id": "bal", "call": MULTICALL, "fn": "getEthBalance(address)(uint256)", "args": [P], "is": "546000000000000000",
                                     "says": "it holds 0.546 ETH", "for": ["action"]}
     h3["checks"].append(bal)
