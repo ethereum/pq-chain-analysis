@@ -264,7 +264,7 @@ This market maker's pool trades with whoever holds a price signed by one ECDSA k
 - The runs put a test key's address in the pool's code in the signer's place and give the attacker 1,500 WETH to trade with; the pool, the tokens and the oracle run their real code.
 - Who can fix it: the owner, a Safe that needs two of its three owners: two plain accounts and a Safe of its own (four of six). It can withdraw everything (owner-withdraw), but it can't replace the signer. Rated MEDIUM: one team, but the fix is a new deployment.
 - The 7% is what one attack can take. If the owner sets the mark anew (0x91a242ad, which only it can call) without moving to another key, the attacker can take another 7%.
-- Whose money: the owner's Safe paid in the first WETH, USDC, USDT and WBTC, and the rest came from trades: read as the operator's own.
+- Whose money: before any trade, the owner's Safe paid in $8.1 million of WETH, USDC, USDT and WBTC, as much as the pool holds now ($8.3 million). The rest came from trades, so the money is read as the operator's own.
 
 ### History
 

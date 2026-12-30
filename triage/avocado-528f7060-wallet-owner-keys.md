@@ -161,6 +161,15 @@ checks:
   for:
   - whose
   - notes
+- id: paid-in-2
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  from: 21931845
+  to: 21931845
+  topics: ["0x0000000000000000000000003d3323f905077d799a33f62d4800ba7cf11b4408", "0x000000000000000000000000528f7060deb4ca134c4419ac24bfce6ab4868a20"]
+  count: 1
+  says: "the owner paid 3,790,618 USDC in as well, in block 21,931,845"
+  for: [whose, notes]
 ---
 
 ## What happens
@@ -190,7 +199,7 @@ The owner stays a signer for good: removeSigners refuses it. But requiredSigners
 - Sourcify for 0x528f7060deb4ca134c4419ac24bfce6ab4868a20: verified, name Avocado
 - value at block 26,740,000: 0.00 ETH + 2 priced tokens = $10,499,074
 - Rated MEDIUM: the owner can fix it alone, in the wallet or by moving the money, and the money is read as its own.
-- Whose money: the payer is the wallet's own signer (paid-in), so the balance is read as the signer's, by the first test of #6497.
+- Whose money: only the owner, its one signer, ever paid it in from outside: 2,811 wstETH and 3.8 million USDC (paid-in, paid-in-2). Everything else it received over $30,000 is its own money coming back from the lending pool 0x52aa8994, where it had put it, or from swaps; the 5,467 wstETH it holds came that way. So the first test of #6497 covers the money held (Etherscan, every transfer).
 - Ruled out: a spending limit or a delay on the signed path: neither is in the source of castAuthorized.
 
 ### History
