@@ -1,0 +1,1239 @@
+## UP 0x00007ac313f4f4c1ad809e8a4ca42bc613aa0000, message from LayerZero chain id 30102
+[PASS] test_00007ac3
+Logs:
+  supply, whole tokens: 50003446
+  held, whole tokens: 0
+  required: 2
+  optional needed: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 50003446
+  RAW GOT: 50003446372823000000000000
+  supply grew, raw: 50003446372823000000000000
+
+## WOLF 0x044fe33895cb7c6e4566da8e24420c1110933a63, message from LayerZero chain id 30168
+[PASS] test_044fe338
+Logs:
+  supply, whole tokens: 73187083260
+  held, whole tokens: 0
+  required: 1
+  optional needed: 0
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 1
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 73187083260
+  RAW GOT: 73187083260836147000000000000
+  supply grew, raw: 73187083260836147000000000000
+
+## PIEVERSE 0x0e63b9c287e32a05e6b9ab8ee8df88a2760225a9, message from LayerZero chain id 30102
+[PASS] test_0e63b9c2
+Logs:
+  supply, whole tokens: 909238907
+  held, whole tokens: 112
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 112
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xD56e4eAb23cb81f43168F9F45211Eb027b9aC7cc
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 909238907
+  RAW GOT: 909238907562179000000000000
+  supply grew, raw: 909238907562179000000000000
+
+## LA 0x0fc2a55d5bd13033f1ee0cdd11f60f7efe66f467, message from LayerZero chain id 30168
+[PASS] test_0fc2a55d
+Logs:
+  supply, whole tokens: 995969437
+  held, whole tokens: 1060
+  required: 3
+  optional needed: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+    DVN forged: 0xD56e4eAb23cb81f43168F9F45211Eb027b9aC7cc
+      quorum: 2
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 1060
+  required: 3
+  optional needed: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+    DVN forged: 0xD56e4eAb23cb81f43168F9F45211Eb027b9aC7cc
+      quorum: 2
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 995969437
+  RAW GOT: 995969437140929000000000000
+  supply grew, raw: 995969437140929000000000000
+
+## KITE 0x118b70df4f06fa5678e7d543e6066e028c8ea0c0, message from LayerZero chain id 30102
+[PASS] test_118b70df
+Logs:
+  supply, whole tokens: 9765375577
+  held, whole tokens: 10
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 10
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 9765375577
+  RAW GOT: 9765375577107820000000000000
+  supply grew, raw: 9765375577107820000000000000
+
+## RAVE 0x17205fab260a7a6383a81452ce6315a39370db97, message from LayerZero chain id 30102
+[PASS] test_17205fab
+Logs:
+  supply, whole tokens: 918620054
+  held, whole tokens: 8918
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 8918
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 918620054
+  RAW GOT: 918620054152279000000000000
+  supply grew, raw: 918620054152279000000000000
+
+## uniBTC 0x17c3b688badd6dd11244096a9fbc4ae0add551ab, message from LayerZero chain id 30362
+[PASS] test_17c3b688
+Logs:
+  supply, whole tokens: 1333
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  delivery refused: 0xa78f1e0200000000000000000000000000000000000000000000000000000000c0ffee77
+  forger got, whole tokens: 0
+  RAW GOT: 0
+  supply grew, raw: 0
+
+## BRON 0x2211ce2b4d65a21cc472d613a996509ded99f01c, message from LayerZero chain id 30111
+[PASS] test_2211ce2b
+Logs:
+  supply, whole tokens: 9740133032
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  delivery refused: 0x584a7938
+  forger got, whole tokens: 0
+  RAW GOT: 0
+  supply grew, raw: 0
+
+## tGBP 0x27f6c8289550fce67f6b50bed1f519966afe5287, message from LayerZero chain id 30184
+[PASS] test_27f6c828
+Logs:
+  supply, whole tokens: 14017919
+  held, whole tokens: 99
+  required: 3
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 99
+  required: 3
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+    DVN forged: 0xD56e4eAb23cb81f43168F9F45211Eb027b9aC7cc
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 14017919
+  RAW GOT: 14017919346005000000000000
+  supply grew, raw: 14017919346005000000000000
+
+## PROMPT 0x28d38df637db75533bd3f71426f3410a82041544, message from LayerZero chain id 30184
+[PASS] test_28d38df6
+Logs:
+  supply, whole tokens: 781893246
+  held, whole tokens: 120
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 120
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 781893246
+  RAW GOT: 781893246030566000000000000
+  supply grew, raw: 781893246030566000000000000
+
+## MOVE 0x3073f7aaa4db83f95e9fff17424f71d4751a3073, message from LayerZero chain id 30325
+[PASS] test_3073f7aa
+Logs:
+  supply, whole tokens: 9035560669
+  held, whole tokens: 8386
+  required: 3
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 8386
+  required: 3
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 9035560669
+  RAW GOT: 903556066952884054
+  supply grew, raw: 903556066952884054
+
+## BTW 0x3a63de3572c69a1307ff08394f3ee7702c16d25d, message from LayerZero chain id 30102
+[PASS] test_3a63de35
+Logs:
+  supply, whole tokens: 7291863941
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 7291863941
+  RAW GOT: 7291863941502932000000000000
+  supply grew, raw: 7291863941502932000000000000
+
+## liquidUSD 0x3f820576912165600dd2e0630dffc29f76880f4a, message from LayerZero chain id 30214
+[FAIL: EvmError: Revert] test_3f820576
+
+## CORN 0x44f49ff0da2498bcb1d3dc7c0f999578f67fd8c6, message from LayerZero chain id 30331
+[PASS] test_44f49ff0
+Logs:
+  supply, whole tokens: 1994176059
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1994176059
+  RAW GOT: 1994176059712445000000000000
+  supply grew, raw: 1994176059712445000000000000
+
+## VATRENI 0x4cda244c7e93045c88f86e6ec571c223bec2fc70, message from LayerZero chain id 30109
+[PASS] test_4cda244c
+Logs:
+  supply, whole tokens: 4002695
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x06559EE34D85a88317Bf0bfE307444116c631b67
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 4002695
+  RAW GOT: 4002695836359000000000000
+  supply grew, raw: 4002695836359000000000000
+
+## IRYS 0x50f41f589afaca2ef41fdf590fe7b90cd26dee64, message from LayerZero chain id 30408
+[PASS] test_50f41f58
+Logs:
+  supply, whole tokens: 2100457421
+  held, whole tokens: 30
+  required: 3
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 30
+  required: 3
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 2100457421
+  RAW GOT: 2100457421729476000000000000
+  supply grew, raw: 2100457421729476000000000000
+
+## CLEAR 0x5200f539478f58d9aea962095ba3b16b5e550e00, message from LayerZero chain id 30181
+[PASS] test_5200f539
+Logs:
+  supply, whole tokens: 1424007102
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1424007102
+  RAW GOT: 1424007102180000000000000000
+  supply grew, raw: 1424007102180000000000000000
+
+## nUSDdw 0x579c5f22bd274a54b3df17d5f372733feb5c6fab, message from LayerZero chain id 30370
+[PASS] test_579c5f22
+Logs:
+  supply, whole tokens: 2969939
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 2969939
+  RAW GOT: 2969939898304
+  supply grew, raw: 2969939898304
+
+## CYC 0x5845684b49aef79a5c0f887f50401c247dca7ac6, message from LayerZero chain id 30102
+[PASS] test_5845684b
+Logs:
+  supply, whole tokens: 500104101
+  held, whole tokens: 0
+  required: 1
+  optional needed: 0
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 1
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 500104101
+  RAW GOT: 500104101331101000000000000
+  supply grew, raw: 500104101331101000000000000
+
+## AVL 0x5c8d0c48810fd37a0a824d074ee290e64f7a8fa2, message from LayerZero chain id 30102
+[PASS] test_5c8d0c48
+Logs:
+  supply, whole tokens: 293595855
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 293595855
+  RAW GOT: 293595855443911000000000000
+  supply grew, raw: 293595855443911000000000000
+
+## FT 0x5dd1a7a369e8273371d2dbf9d83356057088082c, message from LayerZero chain id 30332
+[PASS] test_5dd1a7a3
+Logs:
+  supply, whole tokens: 497119493
+  held, whole tokens: 0
+  required: 2
+  optional needed: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 497119493
+  RAW GOT: 497119493886504000000000000
+  supply grew, raw: 497119493886504000000000000
+
+## IN 0x61fac5f038515572d6f42d4bcb6b581642753d50, message from LayerZero chain id 30102
+[PASS] test_61fac5f0
+Logs:
+  supply, whole tokens: 869252083
+  held, whole tokens: 0
+  required: 2
+  optional needed: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xD56e4eAb23cb81f43168F9F45211Eb027b9aC7cc
+      quorum: 2
+    DVN forged: 0x15FaDad87913c3bb95f8f9f2e2b287E71Ba7817D
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xD56e4eAb23cb81f43168F9F45211Eb027b9aC7cc
+      quorum: 2
+    DVN forged: 0x15FaDad87913c3bb95f8f9f2e2b287E71Ba7817D
+      quorum: 1
+    DVN forged: 0x3a4636E9AB975d28d3Af808b4e1c9fd936374E30
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 869252083
+  RAW GOT: 869252083493522000000000000
+  supply grew, raw: 869252083493522000000000000
+
+## ZRO 0x6985884c4392d348587b19cb9eaaf157f13271cd, message from LayerZero chain id 33002
+[PASS] test_6985884c
+Logs:
+  supply, whole tokens: 723541014
+  held, whole tokens: 2244
+  required: 4
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+    DVN forged: 0xC9eC2E72E8265868BEcceE5c8696C981898eeDf0
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 2244
+  required: 4
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+    DVN forged: 0xC9eC2E72E8265868BEcceE5c8696C981898eeDf0
+      quorum: 2
+    DVN forged: 0xF9D2C0915cac4C75b7ae359089333c8Ac258E12C
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 723541014
+  RAW GOT: 723541014240269000000000000
+  supply grew, raw: 723541014240269000000000000
+
+## OPN 0x7977bf3e7e0c954d12cdca3e013adaf57e0b06e0, message from LayerZero chain id 30102
+[PASS] test_7977bf3e
+Logs:
+  supply, whole tokens: 804451036
+  held, whole tokens: 0
+  required: 2
+  optional needed: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xD56e4eAb23cb81f43168F9F45211Eb027b9aC7cc
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xD56e4eAb23cb81f43168F9F45211Eb027b9aC7cc
+      quorum: 2
+    DVN forged: 0x7E65BDd15C8Db8995F80aBf0D6593b57dc8BE437
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 804451036
+  RAW GOT: 804451036470241000000000000
+  supply grew, raw: 804451036470241000000000000
+
+## WFBTC 0x7aad7a95fcf14b826ac96176590c8e7aad19bbd4, message from LayerZero chain id 30325
+[PASS] test_7aad7a95
+Logs:
+  supply, whole tokens: 166
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 166
+  RAW GOT: 16600247400
+  supply grew, raw: 16600247400
+
+## G 0x7b7fda78d7c262b5eff124db57d3434f1f3bffd8, message from LayerZero chain id 30294
+[FAIL: EvmError: Revert] test_7b7fda78
+
+## ALLO 0x8408d45b61f5823298f19a09b53b7339c0280489, message from LayerZero chain id 30102
+[PASS] test_8408d45b
+Logs:
+  supply, whole tokens: 73482516
+  held, whole tokens: 835
+  required: 3
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x58249a2Ec05c1978bF21DF1f5eC1847e42455CF4
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 835
+  required: 3
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x58249a2Ec05c1978bF21DF1f5eC1847e42455CF4
+      quorum: 1
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 73482516
+  RAW GOT: 73482516962577000000000000
+  supply grew, raw: 73482516962577000000000000
+
+## PACT 0x9102a20f4ad56026eeffa8e121b14a9f7575f43f, message from LayerZero chain id 30108
+[PASS] test_9102a20f
+Logs:
+  supply, whole tokens: 19652397117
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 19652397117
+  RAW GOT: 19652397117547676560000000000
+  supply grew, raw: 19652397117547676560000000000
+
+## PROS 0x915424ac489433130d92b04096f3b96c82e92a9d, message from LayerZero chain id 30102
+[PASS] test_915424ac
+Logs:
+  supply, whole tokens: 52216829
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 52216829
+  RAW GOT: 52216829495329000000000000
+  supply grew, raw: 52216829495329000000000000
+
+## nALPHA 0x9bb98100f20d8ab02dd5b2995237c099ed99f4f0, message from LayerZero chain id 30370
+[PASS] test_9bb98100
+Logs:
+  supply, whole tokens: 3292076
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  delivery refused: 0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000c554e415554484f52495a45440000000000000000000000000000000000000000
+  forger got, whole tokens: 0
+  RAW GOT: 0
+  supply grew, raw: 0
+
+## nOPAL 0xa5f8e5843dd597a179453bf782844e8bf808a90b, message from LayerZero chain id 30370
+[FAIL: EvmError: Revert] test_a5f8e584
+
+## aguaUSDCgc 0xa98b4a70e17e55045cde4972b95bc2e8cec22a0f, message from LayerZero chain id 30390
+[PASS] test_a98b4a70
+Logs:
+  supply, whole tokens: 8581501
+  held, whole tokens: 11
+  required: 4
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 11
+  required: 4
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xc9ca319f6Da263910fd9B037eC3d817A814ef3d8
+      quorum: 3
+  signer keys forged: 3
+  every verifier forged from keys: 1
+  forger got, whole tokens: 8581501
+  RAW GOT: 8581501170826000000000000
+  supply grew, raw: 8581501170826000000000000
+
+## DRV 0xb1d1eae60eea9525032a6dcb4c1ce336a1de71be, message from LayerZero chain id 30184
+[PASS] test_b1d1eae6
+Logs:
+  supply, whole tokens: 1189678576
+  held, whole tokens: 244
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 244
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1189678576
+  RAW GOT: 1189678576916442000000000000
+  supply grew, raw: 1189678576916442000000000000
+
+## GBPA 0xbbe6aab0ed76e90aea0d1cd978ec231c8adcdf8b, message from LayerZero chain id 30184
+[PASS] test_bbe6aab0
+Logs:
+  supply, whole tokens: 1004727
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x3a4636E9AB975d28d3Af808b4e1c9fd936374E30
+      quorum: 1
+    DVN forged: 0x58249a2Ec05c1978bF21DF1f5eC1847e42455CF4
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x3a4636E9AB975d28d3Af808b4e1c9fd936374E30
+      quorum: 1
+    DVN forged: 0x58249a2Ec05c1978bF21DF1f5eC1847e42455CF4
+      quorum: 1
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1004727
+  RAW GOT: 1004727500000
+  supply grew, raw: 1004727500000
+
+## CARV 0xc08cd26474722ce93f4d0c34d16201461c10aa8c, message from LayerZero chain id 30110
+[PASS] test_c08cd264
+Logs:
+  supply, whole tokens: 192739830
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 192739830
+  RAW GOT: 192739830011909000000000000
+  supply grew, raw: 192739830011909000000000000
+
+## nALPHA 0xc9f6a492fb1d623690dc065bbced6dfb4a324a35, message from LayerZero chain id 30370
+[FAIL: EvmError: Revert] test_c9f6a492
+
+## FXRP 0xce6170ea245dc8d1f275a710a062b70f125f0110, message from LayerZero chain id 30295
+[PASS] test_ce6170ea
+Logs:
+  supply, whole tokens: 33552209
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  delivery refused: 0xa74c1c5f
+  forger got, whole tokens: 0
+  RAW GOT: 0
+  supply grew, raw: 0
+
+## IMD 0xd34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7, message from LayerZero chain id 30416
+[PASS] test_d34a99bc
+Logs:
+  supply, whole tokens: 4193912
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 4193912
+  RAW GOT: 4193912168476000000000000
+  supply grew, raw: 4193912168476000000000000
+
+## USN 0xda67b4284609d2d48e5d10cfac411572727dc1ed, message from LayerZero chain id 30165
+[PASS] test_da67b428
+Logs:
+  supply, whole tokens: 38374907
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x38654142F5E672Ae86a1b21523AAfC765E6A1e08
+      quorum: 2
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x38654142F5E672Ae86a1b21523AAfC765E6A1e08
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  delivery refused: 0x5f7135860000000000000000000000000000000000000000001fbe33ebe540b275e92000000000000000000000000000000000000000000000034f086f3b33b684000000
+  forger got, whole tokens: 0
+  RAW GOT: 0
+  supply grew, raw: 0
+
+## RIVER 0xda7ad9dea9397cffddae2f8a052b82f1484252b3, message from LayerZero chain id 30102
+[PASS] test_da7ad9de
+Logs:
+  supply, whole tokens: 54487597
+  held, whole tokens: 245
+  required: 2
+  optional needed: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 245
+  required: 2
+  optional needed: 1
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 54487597
+  RAW GOT: 54487597605315000000000000
+  supply grew, raw: 54487597605315000000000000
+
+## ZKP 0xe1be424f442d0687129128c6c38aace44f8c8dbc, message from LayerZero chain id 30102
+[PASS] test_e1be424f
+Logs:
+  supply, whole tokens: 926319424
+  held, whole tokens: 3548
+  required: 3
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x58249a2Ec05c1978bF21DF1f5eC1847e42455CF4
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 3548
+  required: 3
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x58249a2Ec05c1978bF21DF1f5eC1847e42455CF4
+      quorum: 1
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  delivery refused: 0x1cb15d26000000000000000000000000000000000000000005fc77894be9e0ea12d5a0000000000000000000000000000000000000000000033b2e3c9fd0803ce8000000
+  forger got, whole tokens: 0
+  RAW GOT: 0
+  supply grew, raw: 0
+
+## SHELL 0xf2c88757f8d03634671208935974b60a2a28bdb3, message from LayerZero chain id 30102
+[PASS] test_f2c88757
+Logs:
+  supply, whole tokens: 525082960
+  held, whole tokens: 1490
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 1490
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 525082960
+  RAW GOT: 525082960536202000000000000
+  supply grew, raw: 525082960536202000000000000
+
+## ZBT 0xfab99fcf605fd8f4593edb70a43ba56542777777, message from LayerZero chain id 30102
+[PASS] test_fab99fcf
+Logs:
+  supply, whole tokens: 875004335
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 875004335
+  RAW GOT: 875004335183731000000000000
+  supply grew, raw: 875004335183731000000000000
+
+## FXRP 0xce6170ea245dc8d1f275a710a062b70f125f0110, message from LayerZero chain id 30295
+[PASS] test_ce6170ea
+Logs:
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  one verifier short: refused
+  supply, whole tokens: 33552209
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 20000000
+  RAW GOT: 20000000000000
+  supply grew, raw: 20000000000000
+
+## FXRP 0xce6170ea245dc8d1f275a710a062b70f125f0110, message from LayerZero chain id 30295
+[PASS] test_ce6170ea_over
+Logs:
+  held, whole tokens: 0
+  required: 4
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  delivery refused: 0xa74c1c5f
+  forger got, whole tokens: 0
+  over the limit: refused
+
+## USN 0xda67b4284609d2d48e5d10cfac411572727dc1ed, message from LayerZero chain id 30165
+[PASS] test_da67b428
+Logs:
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x38654142F5E672Ae86a1b21523AAfC765E6A1e08
+      quorum: 2
+  one verifier short: refused
+  supply, whole tokens: 38374907
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x38654142F5E672Ae86a1b21523AAfC765E6A1e08
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  signer keys forged: 2
+  every verifier forged from keys: 1
+  forger got, whole tokens: 3996000
+  RAW GOT: 3996000000000000000000000
+  supply grew, raw: 3996000000000000000000000
+
+## USN 0xda67b4284609d2d48e5d10cfac411572727dc1ed, message from LayerZero chain id 30165
+[PASS] test_da67b428_over
+Logs:
+  held, whole tokens: 0
+  required: 3
+  optional needed: 0
+    DVN forged: 0x380275805876Ff19055EA900CDb2B46a94ecF20D
+      quorum: 2
+    DVN forged: 0x38654142F5E672Ae86a1b21523AAfC765E6A1e08
+      quorum: 2
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  signer keys forged: 6
+  every verifier forged from keys: 1
+  delivery refused: 0x5f7135860000000000000000000000000000000000000000000421f1b3e3498caa800000000000000000000000000000000000000000000000034f086f3b33b684000000
+  forger got, whole tokens: 0
+  over the limit: refused
+
+## ZKP 0xe1be424f442d0687129128c6c38aace44f8c8dbc, message from LayerZero chain id 30102
+[PASS] test_e1be424f
+Logs:
+  held, whole tokens: 3548
+  required: 3
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x58249a2Ec05c1978bF21DF1f5eC1847e42455CF4
+      quorum: 1
+  one verifier short: refused
+  supply, whole tokens: 926319424
+  held, whole tokens: 3548
+  required: 3
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x58249a2Ec05c1978bF21DF1f5eC1847e42455CF4
+      quorum: 1
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 73680575
+  RAW GOT: 73680575032419000000000000
+  supply grew, raw: 73680575032419000000000000
+
+## ZKP 0xe1be424f442d0687129128c6c38aace44f8c8dbc, message from LayerZero chain id 30102
+[PASS] test_e1be424f_over
+Logs:
+  held, whole tokens: 3548
+  required: 3
+  optional needed: 0
+    DVN forged: 0x373a6E5c0C4E89E24819f00AA37ea370917AAfF4
+      quorum: 1
+    DVN forged: 0x58249a2Ec05c1978bF21DF1f5eC1847e42455CF4
+      quorum: 1
+    DVN forged: 0xa4fE5A5B9A846458a70Cd0748228aED3bF65c2cd
+      quorum: 1
+  signer keys forged: 3
+  every verifier forged from keys: 1
+  delivery refused: 0x1cb15d260000000000000000000000000000000000000000033c01febb9f4d2a890000000000000000000000000000000000000000000000033b2e3c9fd0803ce8000000
+  forger got, whole tokens: 0
+  over the limit: refused
