@@ -2,7 +2,7 @@
 id: opportunityovault-a98b4a70-dvn-mint
 format: 2
 title: "Forged bridge messages mint aguaUSDCgc without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -185,13 +185,26 @@ checks:
   is: 8581501170826293048084207
   says: "shares depositors hold, which the vault redeems in USDC"
   for: [whose, notes]
+- id: admin-withdraw
+  source: "0xa98b4a70e17e55045cde4972b95bc2e8cec22a0f"
+  file: "src/OpportunityOVault.sol"
+  lines: [479, 483]
+  has: "function adminWithdraw( address token, uint256 amount, address receiver ) external onlyRole(ADMIN_ROLE) {"
+  says: "an admin may move any token out of the vault"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint line, required verifiers and quorums, the delegate that switches them, the pinned fork run, and whose: transfers from non-owner accounts (deposit code for the vault), all re-read"
+  claims: "9ff605cd8d046433cfade17299a8d6ecf47eed307c29d336bed3e40365a3b404"
 related: [dvn-373a6e5c-dvn-ecdsa-signers, dvn-373a6e5c-rotate-signer-before-migrating, dvn-38027580-dvn-ecdsa-signers, dvn-38027580-rotate-signer-before-migrating, dvn-589dedbd-ecdsa-signer-quorum, dvn-589dedbd-rotate-signer-before-migrating, dvn-c9ca319f-dvn-ecdsa-signers, dvn-c9ca319f-rotate-signer-before-migrating]
 ---
 
@@ -228,10 +241,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted 8,581,501 aguaUSDCgc; what they would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
-- It is a vault: accounts with no role deposit USDC and redeem shares for it, so what it holds is read as the depositors' (`users`). An admin moves most deposits out and sends USDC back in for redemptions.
+- It is a vault: accounts with no role deposit USDC and redeem shares for it, so what it holds is read as the depositors' (`users`). An admin may move any token out (adminWithdraw), so the USDC here now is not tied to one depositor.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing every contract that mints on a message from another chain (#209); judgment, checks and runs written.
 - 2026-12-30: whose money it holds shown from a deposit and the code; the sentence on other routes dropped (#6579).
+- 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands. Added admin-withdraw, which backs the admin sentence.
