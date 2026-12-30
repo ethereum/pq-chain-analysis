@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2539
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -217,16 +217,6 @@ checks:
   is: [178619081770536, 60238294572657, 81424499179555, 8231, 7931, 2440799028142291528]
   says: "Aave counts $1.8M of this Safe's deposits and $0.6M of its debt"
   for: [what, justification, notes]
-- id: paid-by-owner
-  logs: "0x79c0230b1772ac789cb443e1a23cd725b31bad42"
-  topic: "0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d"
-  topics: ["0x0000000000000000000000000315840bd98a8279838a7ad799adde5dda1fceba"]
-  from: 25265780
-  to: 25265780
-  min: 1
-  has: "00000000000000000000000000000000000000000000004d3fd8fe06c3a40000"
-  says: "owner 0x0315840b paid 1,425 ETH into the Safe (its SafeReceived event)"
-  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -268,9 +258,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,786,191 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $1.8M of deposits against $0.6M of debt, so $1.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0x0315840b paid in 1,425 ETH (check paid-by-owner). At the block's prices that is worth about $2.2M, more than the $1.2M the Safe holds, net of its debt. So the balance is read as the owners' own.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
+- 2026-12-30: `whose` left open again: other accounts paid in too, or the payments cited no longer cover the balance after what left (#6709).
