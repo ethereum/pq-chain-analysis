@@ -37,3 +37,18 @@ The six later runs give one list of sentinels and curators for all vaults; the t
 - The kpk run used an earlier version of the test with the same steps and the Safe written in.
 
 **Run it:** `SAFE=<owner> VAULTS=<vault>,<vault> SENTINELS=<account>,<account> RPC=<node> forge test -vv` with `via_ir` and the optimizer on. Addresses need their checksum.
+
+## The older vaults (MetaMorpho)
+
+`OwnersV1.t.sol` does the same for the vaults of Morpho's first version. The owner Safe names a new curator and allocator at once. The new curator orders a cap for a lending market of its own, waits the vault's timelock, moves there what the vault's real markets can pay back, and borrows it all.
+
+A guardian, where the vault has one, can cancel the waiting cap. The test shows that such a cancellation would work, undoes it, and lets the guardian stay silent.
+
+| Owner | Signatures | Vaults | Taken in the run | Guardian | Output |
+|---|---|---|---|---|---|
+| `0x0a0e559bc3b0950a7e448f0d4894db195b9cf8dd` (Steakhouse) | 5 of 9 | 7 | $81.7M | five vaults: a DAO that acts only on a vote of the vault's depositors, open for a day at least; one: a Safe of Safes with plain keys; one: another DAO contract, not read | `run-v1-0a0e559b.txt` |
+| `0xc684c6587712e5e7bdf9fd64415f23bd2b05faec` (Gauntlet) | 4 | 9 | $36.5M | one Safe for all, 3 of 7 plain keys | `run-v1-c684c658.txt` |
+| `0x345023d92f3051bb2b68df79dff760eccfee80ed` (Hakutora) | 2 | 2 | see the output | none | `run-v1-345023d9.txt` |
+| `0x38afc3aa2c76b4ca1f8e1daba68e998e1f4782db` (MEV Capital) | 2 | 1 | see the output | none | `run-v1-38afc3aa.txt` |
+
+Run it: `SAFE=<owner> VAULTS=<vault>,<vault> RPC=<node> forge test -vv`.

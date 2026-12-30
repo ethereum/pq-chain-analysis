@@ -1,0 +1,26 @@
+No files changed, compilation skipped
+
+Ran 1 test for test/OwnersV1.t.sol:OwnersV1
+[PASS] test_owner_v1() (gas: 5051225)
+Logs:
+  owner signatures needed: 2
+  test keys that are not owners: refused
+  one forged key short: refused
+  longest wait, seconds: 259200
+  ----
+  vault: 0x974c8FBf4fd795F66B85B73ebC988A51F1A040a9
+  holds, whole tokens: 9200262
+  no guardian
+  moved from a real market, whole tokens: 9200262
+  ATTACKER TOOK, whole tokens: 9200262
+  ----
+  vault: 0xa71D08A159258553a5Ac190d60Fa919425Ff02EA
+  holds, whole tokens: 4876144
+  no guardian
+  moved from a real market, whole tokens: 40898
+  moved from a real market, whole tokens: 4835245
+  ATTACKER TOOK, whole tokens: 4876144
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 65.27s (64.34s CPU time)
+
+Ran 1 test suite in 65.32s (65.27s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
