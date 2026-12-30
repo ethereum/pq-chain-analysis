@@ -2,7 +2,7 @@
 id: portfoliotokenmanager-54ac0e5f-quote-signer-key
 format: 2
 title: One forged signer key lets a buyer drain Ondo's portfolio token cash
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: One forged key prices every trade up to 10% off; ending that takes an upgrade Ondo can make.
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: Safe 4-of-7 (194 txs, 7 plain owners) orders an upgrade via the 2h timelock that owns the proxy admin; another Safe executes. forged-trades 10M to 12M USDC, no-key refused."
+  claims: "1c2733009e605ba7ff06401451c96eb7816614db4a9702d70bc25e48dbd4bb30"
 related:
 - portfoliotokenmanager-54ac0e5f-rotate-signer-before-migrating
 checks:

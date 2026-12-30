@@ -2,7 +2,7 @@
 id: multisign-66fc2d9e-owner-ecdsa-keys
 format: 2
 title: Three forged signer keys can take over RLUSD and mint without limit
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Three forged keys mint RLUSD at will; the multisig can hand its admin role to a post-quantum contract.
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Fits the admin-role frame: the multisig (weight 7 of 11 plain signers) gives RLUSD's admin role to a post-quantum contract and drops its own; both runs pass. `team` names Ripple. MEDIUM fits."
+  claims: "9d40568e1fc3a46a22efa9c85e5171de4c76781a0bf51686274dcf2691ce0ca9"
 related:
 - multisign-97e9d0b0-owner-ecdsa-keys
 checks:

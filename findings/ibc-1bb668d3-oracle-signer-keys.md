@@ -2,7 +2,7 @@
 id: ibc-1bb668d3-oracle-signer-keys
 format: 2
 title: Three forged oracle signatures mint Acurast's ACU without limit
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Three forged keys mint ACU at will; its owner can switch to a new contract that checks other signatures.
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The fix is the token bridge's owner Safe (4 of 7, plain accounts) pointing it at a new message contract: `switch` runs, a stranger is refused. Both mint runs re-ran ok. MEDIUM fits."
+  claims: "c339da35fb8e4073b02dd3a256edbba9fb406053d03ef4b798519348b8e76b45"
 related:
 - ibc-1bb668d3-rotate-signer-before-migrating
 - ibc-1bb668d3-sender-gas-limits

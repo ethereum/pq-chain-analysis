@@ -2,7 +2,7 @@
 id: walletsimple-4250d9f2-walletsimple-ecdsa-signers
 format: 2
 title: Two forgeable signer keys control the owner of WBTC's LayerZero bridge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Two forged keys empty the bridge's WBTC; the wallet can move its ownership to a post-quantum multisig.
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the 2-of-3 plain-key wallet owns the WBTC adapter and is its LayerZero delegate; hand-owner/hand-delegate run from it, stranger refused; the 768.16 WBTC stay in the adapter."
+  claims: "94eef422aa998396d7dea17b6c9e0dca6c4286e51da5a7daf34bb46d49425547"
 related:
 - wbtcoftadapter-0555e30d-dvn-escrow
 checks:
