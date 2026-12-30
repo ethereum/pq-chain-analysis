@@ -149,6 +149,13 @@ checks:
   says: the verified Keeper names StakeWise
   for:
   - project
+- id: fork-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/ea26e489652c86abaf89dfebb068426b8134397d/stakewise-vaults/run.txt
+  says: "the run on this vault: 1.00 ETH in, a gain of 85% of the vault's assets"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - who: parithosh:01a257b2-46d3
   date: 2026-12-26
@@ -182,8 +189,9 @@ The same code family as 0xe6d8d8ac54461b1c5ed15740eee322043f696c08 (code hash 0x
 - Left out here: check total and what rests on it (notes), because it gives FAIL: 1000000000.
 - Left out here: whose, because its balance, 0.000000001 ETH, is not the card's, on which whose money it is was judged.
 - Left out here: check unclaimed and what rests on it (notes), because it gives FAIL: 0x000000000000000000000000000000000000000000000000000000000000000000000000.
-- Left out with those parts: check fork-run.
+- Executed on a fork at block 26,700,000, on this vault. Six test keys, added by the Keeper's owner, stand for six forged oracle keys. They signed a false loss, then the assets back. A deposit of 1.00 ETH came back as 1.00 ETH at once. The gain is 85% of the under 0.0001 ETH the vault counts, staked ETH included. So little is at stake here that the run shows only how the code behaves. The same root signed by six keys that are not oracles was refused.
 
 ### History
 
 - 2026-12-28: Written by script from the reviewed card of the same code (ethvault-e6d8d8ac-forgeable-rewards-root), by tools/copies.py; no reader has read this address.
+- 2026-12-30: the forgery executed on this vault itself, which the copy had left out (#209).
