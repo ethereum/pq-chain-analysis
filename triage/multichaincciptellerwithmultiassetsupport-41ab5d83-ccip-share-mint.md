@@ -270,6 +270,33 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/248df9bf51e0432fb863c4785c0711a9fd85b8fd/share-minters/PaxgyTeller.t.sol"
   says: "the test that made them"
   for: [evidence-3, notes]
+- id: safe-owners
+  call: "0x0000000000417626ef34d62c4dc189b021603f2f"
+  fn: "getOwners()(address[])"
+  is: ["0x41431e315a84659012b5622627b8f9e9bf79652c", "0x6be51156c578414e7893b91fde1627e8741d526e", "0xfbf73c3622668cfe655faff8fcb9876015001a5e", "0x317eebf4b4a2cee0e9a73f276628986ab254a024", "0x1d607e4eb747f1294ae632d3490f121b00db9312"]
+  says: "the owners of that Safe"
+  for: [justification, notes]
+- id: safe-used
+  call: "0x0000000000417626ef34d62c4dc189b021603f2f"
+  fn: "nonce()(uint256)"
+  is: 1074
+  says: "that Safe has sent 1074 transactions"
+  for: [justification, notes]
+- id: safe-owner-1
+  nonce: "0x41431e315a84659012b5622627b8f9e9bf79652c"
+  min: 191
+  says: "this owner is live: it has sent 191 transactions"
+  for: [justification, notes]
+- id: safe-owner-2
+  nonce: "0xfbf73c3622668cfe655faff8fcb9876015001a5e"
+  min: 270
+  says: "this owner is live: it has sent 270 transactions"
+  for: [justification, notes]
+- id: safe-owner-3
+  nonce: "0x1d607e4eb747f1294ae632d3490f121b00db9312"
+  min: 367
+  says: "this owner is live: it has sent 367 transactions"
+  for: [justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -317,6 +344,7 @@ Rating: the owner, a one-day timelock run by a Safe of 3 signatures, can stop th
 - owner() at block 26,738,500: 0x0dcc87bc40e775a8207eb2e65b68cf51964cdf08
 - Sourcify for 0x41ab5d8387e60e30aaccf11357c306f6d875a6f7: verified, name MultiChainCCIPTellerWithMultiAssetSupport
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
+- The Safe needs three of five owners. All five have sent transactions themselves, and the Safe has sent 1,074: it can act.
 - `value.usd` is what the run paid out, 465.551923 PAXG at $3,526.88, by the escrow rule. The vault pays only from the PAXG it holds, so a forger could come back when it is refilled.
 - Refused in the runs: eight signatures, another sender, one unit above the limit, an order from an account not on the list, and processing by any account.
 - Not run: the older off-ramp, a sale of the shares on a market, and a pause or freeze by the team.
