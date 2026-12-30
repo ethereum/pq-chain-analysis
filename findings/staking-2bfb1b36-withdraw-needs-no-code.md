@@ -2,7 +2,7 @@
 id: staking-2bfb1b36-withdraw-needs-no-code
 format: 2
 title: Stakers whose account has code cannot call for their MANYU back
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The only call that returns a stake refuses an account with code; the pool is empty, so nothing gets locked today.
 category: migration-notice
