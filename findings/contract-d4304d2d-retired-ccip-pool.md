@@ -2,7 +2,7 @@
 id: contract-d4304d2d-retired-ccip-pool
 format: 2
 title: CCIP no longer uses this SolvBTC.BERA pool, which forged signatures would open
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Shut today, but its users on 1 chain have no pool in its place, so it's rated as if it were open.
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bob-served (BOB supported at 25,448,770) and bob-removed (ChainRemoved at 25,448,771, BOB's selector) back the text; chains-in-use lacks BOB; third condition fails, so MEDIUM as if open follows."
+  claims: "6fa771f4574e96586d2178bea76623d11c81c20b6556da8d682f28f89ad3b0fc"
 related:
 - contract-7b6e9ea7-ccip-commit-signers
 checks:
