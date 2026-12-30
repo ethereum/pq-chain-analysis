@@ -251,6 +251,21 @@ checks:
   for:
   - evidence-3
   - notes
+- id: safe-a95b-owner-1
+  code: '0xfbe810101064e326f871bf20576d8e42c75d5dd7'
+  is: delegation
+  says: this owner is an account with an EIP-7702 delegation; its key still signs
+  for: [action, notes]
+- id: safe-a95b-owner-2
+  code: '0x7ceda1f4d12cb1e82cb95585fda78ae05e6ea662'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
+- id: safe-a95b-owner-3
+  code: '0x9bff7667c1619d4cf9f309f74584b192bc05513b'
+  is: empty
+  says: this owner has no code, so it is a plain key
+  for: [action, notes]
 ---
 
 ## What happens
@@ -289,3 +304,4 @@ Rated MEDIUM: the owner can set another security module or upgrade the route, so
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written (#209), from a search for bridges with an open route and no card.
 - 2026-12-30: the sentence on other routes that no check read is gone (#6579).
+- 2026-12-30: the owners of Safe 0xa95bcce6 are read (#6579).

@@ -4,11 +4,13 @@ family	address	why
 0x0806cfc6b0bebfc3b31422b91ae200214cda627111b9a439aa82de195be0e1d7	0x56a9e83b857c3b693c84c2fb3d16d97c73b2c20e	check ownercode gives FAIL: delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b here, and the card's what rest on it
 0x0806cfc6b0bebfc3b31422b91ae200214cda627111b9a439aa82de195be0e1d7	0xce8742f9f212dd373fc15815e0fe6700b287c497	check ownercode gives FAIL: delegation, 23 bytes, delegated to 0x63c0c19a282a1b52b here, and the card's what rest on it
 0x25b206f1d7c269e5ae8503953030c7a0c98c2193f217a09e00e13b88bcc71ff1	0xf1fadee45fdde3058cf3d142ff586aa447741783	check holdings gives FAIL: 41999999999580 here, and the card's what rest on it; an earlier token named test, same owner, whose holdings differ from the card's 1,000,000
-0x2c144e21e2d3ef769a7b939f28d30840f5c8e629c9c0415362feeda9f37c2e4c	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x2c144e21e2d3ef769a7b939f28d30840f5c8e629c9c0415362feeda9f37c2e4c	0x719c4ea2318fdc04887268298bc72512a847e107	check reserve gives FAIL: 419960000000000000000000000000 here, and the card's what rest on it
 0x5262e49b2bc2a8eebc92fc3750d1b5eddbded8878241f0ae422b2a5cd134844d	0xfb0f0c63f6f36a7f9d979b3af3144470a99f1337	check peers-count gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it	PQ-17
 0x5262e49b2bc2a8eebc92fc3750d1b5eddbded8878241f0ae422b2a5cd134844d	0xfb0f0c63f6f36a7f9d979b3af3144470a99f1337	check peers-count gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it	PQ-5
 0x6d83a9c223a43d22361847298918d873e571e6da24a5bd5db281cc79da426e2b	*	not yet asked: tools/copies.py has not asked this family's other addresses
-0x81c372c9bd8d4a7bf8edcf91cc585bdf42679a163d5ab0d32a13f18a2481958c	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0x6d83a9c223a43d22361847298918d873e571e6da24a5bd5db281cc79da426e2b	0xe331dfa04a3fc7860ed69f5f47ca02883e916c37	check sub7reserved gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what rest on it
+0x81c372c9bd8d4a7bf8edcf91cc585bdf42679a163d5ab0d32a13f18a2481958c	0x84e5e9bf7b6fa562e32b2a4ed2bca59d9dfb8401	check clone gives FAIL: contract, 15,941 bytes here, and the card's justification rest on it
+0x81c372c9bd8d4a7bf8edcf91cc585bdf42679a163d5ab0d32a13f18a2481958c	0x9f12d5d4bd8a7e617629882a5521991c996104d9	check fees gives FAIL: 0 here, and the card's what rest on it
 0xbad9f477142c7182dd831ce7b2ccee1156e5f6662f147ec27a04c6fb286930f2	0x1e0867293bd3833272268e7cf42ae18391b57a5c	check auth-count gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it	PQ-17
 0xbad9f477142c7182dd831ce7b2ccee1156e5f6662f147ec27a04c6fb286930f2	0x1e0867293bd3833272268e7cf42ae18391b57a5c	check auth-count gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it	PQ-5
 0xbad9f477142c7182dd831ce7b2ccee1156e5f6662f147ec27a04c6fb286930f2	0x284b8b9019ecb64fa278d4ef772e4b036a0dc3a3	check auth-count gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it	PQ-17
@@ -35,6 +37,45 @@ family	address	why
 0xbad9f477142c7182dd831ce7b2ccee1156e5f6662f147ec27a04c6fb286930f2	0xb076a8fac6d1ef943f7e48df60544a5f4b57c69d	check auth-count gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's what, justification rest on it	PQ-5
 0xbad9f477142c7182dd831ce7b2ccee1156e5f6662f147ec27a04c6fb286930f2	0xcc0a76ee23bbc536b0a72c965c1b76289a48d7d4	check auths gives FAIL: ('0x5fad223da5cacbe794062fc35093a40373da041d', '0x2115 here, and the card's what rest on it	PQ-5
 0xbad9f477142c7182dd831ce7b2ccee1156e5f6662f147ec27a04c6fb286930f2	0xcc0a76ee23bbc536b0a72c965c1b76289a48d7d4	check pct gives FAIL: 0x0000000000000000000000000000000000000000000000000000 here, and the card's justification, what rest on it	PQ-17
-0xbf7d11ce8ba66bb5bddc8112ccd43b52908b2a1e087eb7bcba51da1ba5b7b034	*	not yet asked: tools/copies.py has not asked this family's other addresses
-0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	*	not yet asked: tools/copies.py has not asked this family's other addresses
+0xbf7d11ce8ba66bb5bddc8112ccd43b52908b2a1e087eb7bcba51da1ba5b7b034	0x0b1863aaed331ec7fc348cb4f68c585246e98e24	check dai-bal gives FAIL: 0 here, and the card's what rest on it
+0xbf7d11ce8ba66bb5bddc8112ccd43b52908b2a1e087eb7bcba51da1ba5b7b034	0x1ad7a6a2d4e6fa478bf40f0563877b31622fc7ce	check dai-bal gives FAIL: 0 here, and the card's what rest on it
+0xbf7d11ce8ba66bb5bddc8112ccd43b52908b2a1e087eb7bcba51da1ba5b7b034	0x41d9a0a9706d7c1df5df43ddd1dae6edbde73fc1	check dai-bal gives FAIL: 0 here, and the card's what rest on it
+0xbf7d11ce8ba66bb5bddc8112ccd43b52908b2a1e087eb7bcba51da1ba5b7b034	0x75416e64ea4e6a2caea769ea07ecb414102e09f4	check dai-bal gives FAIL: 0 here, and the card's what rest on it
+0xbf7d11ce8ba66bb5bddc8112ccd43b52908b2a1e087eb7bcba51da1ba5b7b034	0x7d0d3ab3a33068aaa746054d0f4c06bf5030bad8	check dai-bal gives FAIL: 0 here, and the card's what rest on it
+0xbf7d11ce8ba66bb5bddc8112ccd43b52908b2a1e087eb7bcba51da1ba5b7b034	0x836dc5b469b9fafbebf093037d19da087ed3d432	check dai-bal gives FAIL: 0 here, and the card's what rest on it
+0xbf7d11ce8ba66bb5bddc8112ccd43b52908b2a1e087eb7bcba51da1ba5b7b034	0x9ede6b6011b9cc3fd124669cb47f3678b60c346e	check dai-bal gives FAIL: 0 here, and the card's what rest on it
+0xbf7d11ce8ba66bb5bddc8112ccd43b52908b2a1e087eb7bcba51da1ba5b7b034	0xa74775733de08cba13709f4331f1399befff1803	check dai-bal gives FAIL: 0 here, and the card's what rest on it
+0xbf7d11ce8ba66bb5bddc8112ccd43b52908b2a1e087eb7bcba51da1ba5b7b034	0xc73be817b3d800cac86aaff8047d81decbecb610	check dai-bal gives FAIL: 0 here, and the card's what rest on it
+0xbf7d11ce8ba66bb5bddc8112ccd43b52908b2a1e087eb7bcba51da1ba5b7b034	0xcc01e69e5594192b7e20136b9ac75fb7c477e8d4	check dai-bal gives FAIL: 0 here, and the card's what rest on it
+0xbf7d11ce8ba66bb5bddc8112ccd43b52908b2a1e087eb7bcba51da1ba5b7b034	0xde402696f46f9f6d5415dd82de024a0aae8b2dd2	check dai-bal gives FAIL: 0 here, and the card's what rest on it
+0xbf7d11ce8ba66bb5bddc8112ccd43b52908b2a1e087eb7bcba51da1ba5b7b034	0xe9c7a5fbaa1c5dbec1525400c5dba14eb73d84f0	check dai-bal gives FAIL: 0 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x03a6a96cd2e43e8058f734cf6b15c0d5eb22aab8	check treasury-bal gives FAIL: 72745793931708426418394490 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x06891af62325d4535138596a42f64ef10ce587f8	check treasury-bal gives FAIL: 160170701073971066552210006 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x0a453ecaaae9a42d36ad59ba09a8beb60c517f4d	check treasury-bal gives FAIL: 116240003588921264154014215 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x1250711666f56502a2034a2eb8455ba717933e50	check treasury-bal gives FAIL: 125836571644253990347185194 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x145aa4e56644786781b276f4596f83df553770cc	check treasury-bal gives FAIL: 107537796301045721662942101 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x157f266de18765696e18f70381b011f75e127fd2	check treasury-bal gives FAIL: 135000000000000000045000000 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x211fce4880c8a443f2a6076bf6b93c0d3b04c565	check treasury-bal gives FAIL: 40023616933523592579081165 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x2a346570648cbad9c19e5419a1db356085937933	check treasury-bal gives FAIL: 68201525946327570501464899 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x2a7703074292847a1e3dbded91834f696e1f2086	check treasury-bal gives FAIL: 129003905400899431092754631 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x3725a1606f4f4835feb05498661253814e316176	check treasury-bal gives FAIL: 121181042520744094954321302 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x494522674b2bb91d0f14970e96d5595e9005b37a	check treasury-bal gives FAIL: 37537258146712037416895190 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x4ba898221b48c5274b55f782ccd15503c108f490	check treasury-bal gives FAIL: 77370491249722611754456677 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x5a69b44a618c44bf528ecc4b6d2183c976f7f4a5	check treasury-bal gives FAIL: 66442419375855106605030049 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x6219c82e68f9282cf6ce38a80c1dcd5c488f292f	check treasury-bal gives FAIL: 99820252081452214814980314 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x6f3e84a4a8f7f7052d57ebdae2ef8cc7fb5d28d7	check treasury-bal gives FAIL: 138749999995525883820000000 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x70746870925899c81fbf59549d2253858b4d6bb1	check treasury-bal gives FAIL: 9000000000000000000000000 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x723c832d975ba8ac954acd706f8e6cd6be7ac48c	check treasury-bal gives FAIL: 82919646297274642493201506 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x9339d482c309c1ef896c1352a1037969948368b0	check treasury-bal gives FAIL: 91680758266879596484255083 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x96a6a513b091fa1cea2addabe8e6c841b272303a	check treasury-bal gives FAIL: 122482465473197641437079587 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0x98c2a2a7b053f9e56e67ad655a27dcc0c875f28f	check treasury-bal gives FAIL: 70473615451113799596593350 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0xa0543fc684d63293fd00b6e1b72ed89bcd602b22	check treasury-bal gives FAIL: 112207314240445402560104056 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0xabedc6d95cccf90d8641d4f70bb14c596ebfd19e	check treasury-bal gives FAIL: 69327519336275513376959291 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0xc728f8bb2ea93c1de717639a106d7cb9e7118b0c	check treasury-bal gives FAIL: 125756637701238073984099715 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0xcb0d3a04c10ba6a92d878bc98d447725460670b3	check treasury-bal gives FAIL: 118975997579950300544568314 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0xccf8b0950f1836008e175bd048f3a4b2bd2b3299	check treasury-bal gives FAIL: 59824326469552562806435442 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0xe321a63020b9f844a6901103e991feedf25e8b72	check treasury-bal gives FAIL: 64801808791267692365803881 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0xe718a7722ea387f6f4f72cd9e912788cd2d4fae6	check treasury-bal gives FAIL: 61081795588512310488000000 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0xe9f632d251bc0bc2c7c44f93669c011f74b27fe1	check treasury-bal gives FAIL: 113649919749036693955776455 here, and the card's what rest on it
+0xd0715d48967b4317f397c5753af1da7052f3c8b424878976c1e67af1bcb07653	0xf6ea4fd39d10230c29364564cfa30ac32419e082	check treasury-bal gives FAIL: 115162533219113681056716375 here, and the card's what rest on it
 0xe74a3102569a48bef91c1e38ac99cc35a099e605f05278c25c600e37c2bb588a	0xdc371da5eb0b7ed0d3a41ff67a25f2ff11cdc2ea	check deposit-log gives FAIL: 0 logs in blocks 8,580,066 to 8,580,066 here, and the card's what rest on it
