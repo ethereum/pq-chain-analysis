@@ -1,0 +1,44 @@
+# Multisigs that can upgrade or drain contracts holding $10M or more
+
+State at block 26,740,000. Every "power that ran" is an `eth_call` at that block, made from the multisig (or from its timelock, where one stands on the way) with the state unchanged except that Multicall3's code stood at the caller for runs of several calls. An upgrade run sets the implementation the proxy already has. `run.json` holds the single-call runs; `tl.py` schedules on the timelocks; `hand.py`, `h3.py`, `h4.py` and `h6.py` make the others and need the local graph data behind `walk.py`.
+
+| | Multisig | Keys | What it reaches | $M | Power that ran | Wait | Card of what it reaches |
+|--:|---|---|---|--:|---|---|---|
+| 1 | [`3b0aaf6e`](https://etherscan.io/address/0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862) | 5 of 10 | Ethena: USDe bridge adapter, sUSDe, mint contract | 3,214 | owner through its timelock: new bridge peer; moves holders’ sUSDe | 24 h | does not say it |
+| 2 | [`4dff9b5b`](https://etherscan.io/address/0x4dff9b5b0143e642a3f63a5bcf2d1c328e600bf8) | 3 of 5 | USDT0: USDT bridge adapter | 2,907 | upgrade | none | does not say it |
+| 3 | [`fa7d2a99`](https://etherscan.io/address/0xfa7d2a996ac6350f4b56c043112da0366a59b74c) | 5 of 9 | Polygon: ether and token bridge | 1,639 | gives itself the role that pays exits | none | does not say it |
+| 4 | [`7bb41c30`](https://etherscan.io/address/0x7bb41c3008b3f03fe483b28b8db90e19cf07595c) | 2 of 2 (11 keys) | Base: portal, token bridge | 1,361 | upgrade | none | none |
+| 5 | [`8baccca3`](https://etherscan.io/address/0x8baccca3e83843555867b3865d7689d099406567) | 5 of 8 | Compound: USDC, USDT and WETH markets, two v2 markets | 814 | upgrade (three markets), admin (two) | 24 h, then 48 h | does not say it |
+| 6 | [`5a0aae59`](https://etherscan.io/address/0x5a0aae59d09fccbddb6c6cceb07b7279367c3d2a) | 2 of 2 (15 keys) | Optimism and one more chain: ETH lockboxes, token bridge | 746 | upgrade | none | none |
+| 7 | [`187aae17`](https://etherscan.io/address/0x187aae17d4931310b3fc75743e7f16bdc9ed77e9) | 5 of 8 | Aave V4: four hubs | 603 | upgrade | none | none |
+| 8 | [`97a90ec9`](https://etherscan.io/address/0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2) | 3 of 5 | Lighter: exchange escrow | 534 | upgrade | 3 weeks, unless its security council cuts it | does not say it |
+| 9 | [`cdd57d11`](https://etherscan.io/address/0xcdd57d11476c22d265722f68390b036f3da48c21) | 6 of 10 | ether.fi: bridge adapter | 519 | upgrade | 240 h | does not say it |
+| 10 | [`4e59e778`](https://etherscan.io/address/0x4e59e778a0fb77fbb305637435c62faed9aed40f) | 6 of 14 | Mantle: portal, token bridge | 253 | upgrade | none | does not say it |
+| 11 | [`eb009215`](https://etherscan.io/address/0xeb0092150dde7348bf577277af30d92ddc940130) and 4 more Safes with the same owners | 3 of 4 | Five `Vault` contracts, owner unknown (`44f1b02d`, `bee64116`, `5b234aaa`, `6d6cc65e`, `651f1d41`) | 235 | upgrade, or a direct transfer | none | none |
+| 12 | [`a4fb12d1`](https://etherscan.io/address/0xa4fb12d15eb85dc9284a7df0adbc8b696edbbf1d) | 3 of 6 | World Chain: token bridge | 204 | upgrade | none | none |
+| 13 | [`8d358b8a`](https://etherscan.io/address/0x8d358b8ae881f8ea92c3d07783abca21727c6309) | 4 of 7 | Hastra PRIME | 161 | upgrade | 24 h | none |
+| 14 | [`1fe3fe2d`](https://etherscan.io/address/0x1fe3fe2ddd19ab58b0c56054a5af217afb27ecea) | 4 of 7 | Aster: vault | 160 | gives itself the roles that set validators and the hourly limit | none | does not say it |
+| 15 | [`ca302172`](https://etherscan.io/address/0xca30217205742ecdc440b736aa65e0d28bd823c2) | 3 of 4 | Custody wallet `b203e117` | 132 | upgrade | none | says it: the same keys own the wallet |
+| 16 | [`33333333`](https://etherscan.io/address/0x33333333bd7045f1a601a1e289d7ab21036fb5ef) | 3 of 5 | USD3 | 115 | upgrade | 168 h | none |
+| 17 | [`369e6f59`](https://etherscan.io/address/0x369e6f597e22eab55ffb173c6d9cd234bd699111) | 1 of 2 (9 keys) | EigenLayer: stETH strategy | 112 | upgrade | none | none |
+| 18 | [`b3696a81`](https://etherscan.io/address/0xb3696a817d01c8623e66d156b6798291fa10a46d) | 6 of 10 | Kelp: deposit pool | 95 | upgrade | 240 h | none |
+| 19 | [`62c004a8`](https://etherscan.io/address/0x62c004a89edbd7becbdf54e14779b7e7f5b390f7) | 1 of 2 (6 keys) | Derive: spot vault | 88 | upgrade | none | does not say it |
+| 20 | [`42f38ec5`](https://etherscan.io/address/0x42f38ec5a75accec50054671233dfac9c0e7a3f6) | 8 of 15 | Gnosis: xDAI bridge, Omnibridge | 77 | upgrade | none | does not say it |
+| 21 | [`d1e66263`](https://etherscan.io/address/0xd1e6626310fd54eceb5b9a51da2ec329d6d4b68a) | 3 of 5 | Renzo: withdraw queue | 65 | upgrade | 168 h | none |
+| 22 | [`76a07f14`](https://etherscan.io/address/0x76a07f14b53a205000d010af6cf96d4a41638629) | 4 of 7 | Compound: institutional USDC market | 55 | upgrade | none | does not say it |
+| 23 | [`892bb7ee`](https://etherscan.io/address/0x892bb7eed71efb060ab90140e7825d8127991dd3) | 5 of 9 | Linea: rollup | 31 | gives itself the role that sets the proof verifier | none | does not say it |
+| 24 | [`a4e99d8d`](https://etherscan.io/address/0xa4e99d8dbf3accc7adb7b6d090181f5ae0460a18) | 3 of 5 | USDT0: second USDT adapter | 26 | new bridge peer | none | does not say it |
+| 25 | [`24686038`](https://etherscan.io/address/0x2468603819bf09ed3fb6f3efeff24b1955f3cde1) | 3 of 5 | OmniBridge (NEAR) | 23 | upgrade | none | does not say it |
+| 26 | [`f92f14a0`](https://etherscan.io/address/0xf92f14a0853199dff4f06740be3d8c279f8a91dd) | 3 of 4 | Custody wallet `e47e5335` | 20 | upgrade | none | none |
+| 27 | [`60589964`](https://etherscan.io/address/0x60589964b3aaa034541ce314a70b2c94b9df220b) | 3 of 4 | Custody wallet `26a59bae` | 20 | upgrade | none | says it: the same keys own the wallet |
+| 28 | [`52acc443`](https://etherscan.io/address/0x52acc44323b11edc1877ce10e08b087e41845f77) | 3 of 4 | Custody wallet `b5b4da2c` | 20 | upgrade | none | none |
+| 29 | [`242dae44`](https://etherscan.io/address/0x242dae44f5d8fb54b198d03a94da45b5a4413e21) | 5 of 9 | Polygon: Agglayer bridge | 18 | upgrade | 72 h | does not say it |
+| 30 | [`26b2ec4e`](https://etherscan.io/address/0x26b2ec4e02ebe2f54583af25b647b1d619e67bbf) | 6 of 9 | f(x): pool manager | 18 | gives itself the role that moves assets | 72 h | none |
+| 31 | [`2bb6304c`](https://etherscan.io/address/0x2bb6304c9b7c96c41be6286cd586538caec104a5) | 2 of 2 (6 keys) | ETH vault `19449f0f`, owner unknown | 16 | upgrade | none | none |
+| 32 | [`3c46c05c`](https://etherscan.io/address/0x3c46c05c2eba8edd0b0f0c8b1d2fbf9fc53ea01e) | 5 of 7 | An OP-stack portal, `9168765e` | 13 | upgrade | none | none |
+| 33 | [`4a496227`](https://etherscan.io/address/0x4a4962275df8c60a80d3a25faec5aa7de116a746) | 4 of 11 | An OP-stack token bridge, `4082c964` | 12 | upgrade | none | none |
+| 34 | [`cca54b09`](https://etherscan.io/address/0xcca54b0916cee2186b47e9709bedcb7041a8f761) | 3 of 5 | Scroll: messenger | 11 | upgrade | 72 h | does not say it |
+| 35 | [`08ae0946`](https://etherscan.io/address/0x08ae09467ff962af105c23775b9bc8eaa175d27f) | 3 of 6 | Moolah lending market (Lista) | 10 | upgrade | 24 h | none |
+Values are prices of the holder scan of 30 December; Hastra PRIME and USD3 were read by a second session. "Keys" in brackets is the smallest number of plain keys when some owners are Safes themselves.
+
+Left out, no power to take funds found: Morpho Blue's owner (sets fees), ether.fi's role-holder `2aca7102`, Chainlink staking `7e10a625`, StakeWise `fd8100aa` (only registered versions), Compound's governor role `4f05f11c`, a Symbiotic vault's `5721ce64` and `9c729226` (a new version needs the vault owner too), one unverified group `c2a61fe7` and the second owner of `19449f0f` (`482baa3f`), both without source, a post-quantum vault `7d37fff7`, and Linea's `b8f5524d` (it can only schedule).
