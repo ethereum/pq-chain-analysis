@@ -177,6 +177,49 @@ checks:
   absent: true
   says: "it never hands a call over to other code (no GAS, DELEGATECALL in it)"
   for: [justification, notes]
+- id: signer-1
+  call: "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1"
+  fn: "signers(uint256)(address)"
+  args: ["0"]
+  is: "0xa783ac7cb07f4750cacf51757bf51e27124faf6c"
+  says: "one of the three signers"
+  for: [justification, action, notes]
+- id: signer-1-key
+  code: "0xa783ac7cb07f4750cacf51757bf51e27124faf6c"
+  is: empty
+  says: "it has no code: it is a plain key"
+  for: [justification, action, notes]
+- id: signer-2
+  call: "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1"
+  fn: "signers(uint256)(address)"
+  args: ["1"]
+  is: "0x6b4c1234b4d58f014a401311aed28b4e8085f9eb"
+  says: "one of the three signers"
+  for: [justification, action, notes]
+- id: signer-2-key
+  code: "0x6b4c1234b4d58f014a401311aed28b4e8085f9eb"
+  is: empty
+  says: "it has no code: it is a plain key"
+  for: [justification, action, notes]
+- id: signer-3
+  call: "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1"
+  fn: "signers(uint256)(address)"
+  args: ["2"]
+  is: "0x22c89137525b593dd2a18434348b550ffa5984fe"
+  says: "one of the three signers"
+  for: [justification, action, notes]
+- id: signer-3-key
+  code: "0x22c89137525b593dd2a18434348b550ffa5984fe"
+  is: empty
+  says: "it has no code: it is a plain key"
+  for: [justification, action, notes]
+- id: need-two
+  source: "0xbdc4dd4d467e55fa5276925b2f136e75df3f86f1"
+  file: contracts/core/ZklinkFastPool.sol
+  line: 171
+  has: 'require(allSigners.length >=2, "invalid allSigners length");'
+  says: "a token payment needs two signers"
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -220,3 +263,4 @@ Nothing changes the signers and the pool has no owner or upgrade. The money is t
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: a check for `action` (#6487).
 - 2026-12-29: checks for no owner and no upgrade.
+- 2026-12-30: the three signers and the two-signature rule are read; all three are plain keys (#6487).
