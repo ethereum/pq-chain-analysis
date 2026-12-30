@@ -1,0 +1,128 @@
+
+Ran 1 test for test/BoringOwners.t.sol:BoringOwners
+[PASS] test_boring() (gas: 23524357)
+Logs:
+  owner signatures needed: 4
+  test keys that are not owners: refused
+  one forged key short: refused
+  wait in the timelock, seconds: 86400
+  ----
+  vault: 0xf0bb20865277aBd641a307eCe5Ee04E79073416C
+  shares, whole: 118518
+    held of WETH, thousandths: 39743
+    TOOK WETH, thousandths: 39743
+    held of weETH, thousandths: 3897150
+    TOOK weETH, thousandths: 3897150
+    held of stETH, thousandths: 841
+    TOOK stETH, thousandths: 841
+    held of sUSDe, thousandths: 253
+    TOOK sUSDe, thousandths: 253
+    held of USDe, thousandths: 499
+    TOOK USDe, thousandths: 499
+    held of ETHFI, thousandths: 5100466751
+    TOOK ETHFI, thousandths: 5100466751
+    held of senPYUSDPRIMEv2, thousandths: 1553999295
+    TOOK senPYUSDPRIMEv2, thousandths: 1553999295
+    held of aEthweETH, thousandths: 424796345
+    TOOK aEthweETH, thousandths: 13455998
+    held of spwstETH, thousandths: 27770146
+    TOOK spwstETH, thousandths: 879656
+    held of subVaultLiquidETH, thousandths: 63279093
+    TOOK subVaultLiquidETH, thousandths: 63279093
+    held of weETHs, thousandths: 50
+    TOOK weETHs, thousandths: 50
+    held of variableDebtWETH, thousandths: 31192510
+    held of AURA, thousandths: 12127514
+    TOOK AURA, thousandths: 12127514
+    held of KERNEL, thousandths: 3228754
+    TOOK KERNEL, thousandths: 3228754
+    held of kpdWETH, thousandths: 2500000
+    TOOK kpdWETH, thousandths: 2500000
+    held of YT-weETH-27JUN2024, thousandths: 2393660
+    TOOK YT-weETH-27JUN2024, thousandths: 2393660
+    held of YT-weETH-26SEP2024, thousandths: 1407814
+    TOOK YT-weETH-26SEP2024, thousandths: 1407814
+    held of ZIK, thousandths: 1010000
+    TOOK ZIK, thousandths: 1010000
+  ----
+  vault: 0x08c6F91e2B681FaF5e17227F2a44C307b3C1364C
+  shares, whole: 15189585
+    held of USDC, thousandths: 32296819
+    TOOK USDC, thousandths: 32296819
+    held of USDT, thousandths: 47600993
+    TOOK USDT, thousandths: 47600993
+    held of USDS, thousandths: 99031
+    TOOK USDS, thousandths: 99031
+    held of sUSDe, thousandths: 67299
+    TOOK sUSDe, thousandths: 67299
+    held of USDe, thousandths: 836721
+    TOOK USDe, thousandths: 836721
+    held of RLUSD, thousandths: 44036
+    TOOK RLUSD, thousandths: 44036
+    held of PYUSD, thousandths: 21838033
+    TOOK PYUSD, thousandths: 21838033
+    held of senPYUSDPRIMEv2, thousandths: 14387285390
+    TOOK senPYUSDPRIMEv2, thousandths: 14387285390
+    held of aEthUSDC, thousandths: 104664
+    TOOK aEthUSDC, thousandths: 104664
+    held of senPYUSDmain, thousandths: 256769
+    TOOK senPYUSDmain, thousandths: 256769
+    held of ZIK, thousandths: 166000
+    TOOK ZIK, thousandths: 166000
+    held of steakUSDT, thousandths: 351952341
+    TOOK steakUSDT, thousandths: 351952341
+    held of sDAI, thousandths: 288446
+    TOOK sDAI, thousandths: 288446
+    held of GHO, thousandths: 76966
+    TOOK GHO, thousandths: 76966
+  ----
+  vault: 0x86B5780b606940Eb59A062aA85a07959518c0161
+  shares, whole: 71296727
+    held of USDC, thousandths: 7135
+    TOOK USDC, thousandths: 7135
+    held of ETHFI, thousandths: 95895586921
+    TOOK ETHFI, thousandths: 95895586921
+  ----
+  vault: 0x917ceE801a67f933F2e6b33fC0cD1ED2d5909D88
+  shares, whole: 6307
+    held of WETH, thousandths: 50
+    TOOK WETH, thousandths: 50
+    held of weETH, thousandths: 428
+    TOOK weETH, thousandths: 428
+    held of wstETH, thousandths: 4890
+    TOOK wstETH, thousandths: 4890
+    held of stETH, thousandths: 1368
+    TOOK stETH, thousandths: 1368
+    held of USDC, thousandths: 39431340
+    TOOK USDC, thousandths: 39431340
+  ----
+  vault: 0x5f46d540b6eD704C3c8789105F30E075AA900726
+  shares, whole: 119
+    held of WETH, thousandths: 0
+    TOOK WETH, thousandths: 0
+    held of wstETH, thousandths: 32
+    TOOK wstETH, thousandths: 32
+    held of USDT, thousandths: 763742
+    TOOK USDT, thousandths: 763742
+    held of WBTC, thousandths: 70
+    TOOK WBTC, thousandths: 70
+    held of cbBTC, thousandths: 100
+    TOOK cbBTC, thousandths: 100
+    held of RLUSD, thousandths: 63201
+    TOOK RLUSD, thousandths: 63201
+    held of PYUSD, thousandths: 669445
+    TOOK PYUSD, thousandths: 669445
+    held of senPYUSDPRIMEv2, thousandths: 3905093139
+    TOOK senPYUSDPRIMEv2, thousandths: 3905093139
+    held of aEthWBTC, thousandths: 264964
+    TOOK aEthWBTC, thousandths: 111782
+    held of aEthcbBTC, thousandths: 120279
+    TOOK aEthcbBTC, thousandths: 16055
+    held of eBTC, thousandths: 7876
+    TOOK eBTC, thousandths: 7876
+    held of ZIK, thousandths: 299000
+    TOOK ZIK, thousandths: 299000
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 275.24s (275.21s CPU time)
+
+Ran 1 test suite in 275.35s (275.24s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

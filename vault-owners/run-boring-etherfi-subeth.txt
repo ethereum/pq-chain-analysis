@@ -1,0 +1,36 @@
+No files changed, compilation skipped
+
+Ran 1 test for test/BoringOwners.t.sol:BoringOwners
+[PASS] test_boring() (gas: 2437641)
+Logs:
+  owner signatures needed: 4
+  test keys that are not owners: refused
+  one forged key short: refused
+  no wait
+  ----
+  vault: 0x144ADb2e7Db81349A20A9A3241aa07161dA6BD0A
+  shares, whole: 63279
+    held of weETH, thousandths: 12000000
+    TOOK weETH, thousandths: 12000000
+  ----
+  vault: 0x7223442cad8e9cA474fC40109ab981608F8c4273
+  shares, whole: 593
+    held of weETH, thousandths: 116993
+    TOOK weETH, thousandths: 116993
+    held of WETH, thousandths: 12138
+    TOOK WETH, thousandths: 12138
+    held of wstETH, thousandths: 236493
+    TOOK wstETH, thousandths: 236493
+  ----
+  vault: 0x83599937c2C9bEA0E0E8ac096c6f32e86486b410
+  shares, whole: 589
+    held of weETH, thousandths: 8308
+    TOOK weETH, thousandths: 8308
+    held of WETH, thousandths: 8457
+    TOOK WETH, thousandths: 8457
+    held of stETH, thousandths: 206
+    TOOK stETH, thousandths: 206
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 36.73s (36.69s CPU time)
+
+Ran 1 test suite in 36.75s (36.73s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

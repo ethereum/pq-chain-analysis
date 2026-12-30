@@ -1,0 +1,91 @@
+No files changed, compilation skipped
+
+Ran 1 test for test/YearnV3.t.sol:YearnV3
+[PASS] test_yearn_v3() (gas: 28500788)
+Logs:
+  owner signatures needed: 6
+  test keys that are not owners: refused
+  one forged key short: refused
+  wait in the timelock, seconds: 604800
+  ----
+  vault: 0x182863131F9a4630fF9E27830d945B1413e347E8
+  holds, whole tokens: 25115070
+  idle, whole tokens: 2415
+  called back from strategy: 0xc9f01b5c6048B064E6d925d1c2d7206d4fEeF8a3
+    whole tokens: 21696534
+  called back from strategy: 0xe060B80438771f13078048c3b0d930efECA6E622
+    whole tokens: 3416120
+  ATTACKER TOOK, whole tokens: 25115070
+  ----
+  vault: 0xBe53A109B494E5c9f97b9Cd39Fe969BE68BF6204
+  holds, whole tokens: 17092141
+  idle, whole tokens: 0
+  could not call back from strategy: 0xcb1Eb72F2a27E9EAD2e2Fb3F0AAC7E4Ee39F2EeB
+  called back from strategy: 0x68Aea7b82Df6CcdF76235D46445Ed83f85F845A3
+    whole tokens: 562406
+  ATTACKER TOOK, whole tokens: 562406
+  ----
+  vault: 0x696d02Db93291651ED510704c9b286841d506987
+  holds, whole tokens: 12318481
+  idle, whole tokens: 22175
+  called back from strategy: 0x31c92Fe1DEF31e0a280f5a1BB7b30b4BB4B072A0
+    whole tokens: 0
+  called back from strategy: 0x0e297dE4005883C757c9F09fdF7cF1363C20e626
+    whole tokens: 1351616
+  ATTACKER TOOK, whole tokens: 1373791
+  ----
+  vault: 0x9F4330700a36B29952869fac9b33f45EEdd8A3d8
+  holds, whole tokens: 9804668
+  idle, whole tokens: 0
+  called back from strategy: 0xd5C19ca24191419dF37273BfC37B0C47D61f14dB
+    whole tokens: 3428927
+  called back from strategy: 0x93b0B74e7b44293e3935dEf9C26B5689674021de
+    whole tokens: 3483065
+  called back from strategy: 0x3B8214d12fd913e629BA6Ff593efecA449E29647
+    whole tokens: 2892675
+  ATTACKER TOOK, whole tokens: 9804668
+  ----
+  vault: 0xF470EB50B4a60c9b069F7Fd6032532B8F5cC014d
+  holds, whole tokens: 7712626
+  idle, whole tokens: 0
+  called back from strategy: 0xFDAdC09f678755A84DfD01eEAf4A1709F224F5C3
+    whole tokens: 0
+  ATTACKER TOOK, whole tokens: 0
+  ----
+  vault: 0xc56413869c6CDf96496f2b1eF801fEDBdFA7dDB0
+  holds, whole tokens: 4577
+  idle, whole tokens: 3
+  could not call back from strategy: 0x470e0e048F85CFD72EEf325895e02c8D297E7435
+  called back from strategy: 0xE89371eAaAC6D46d4C3ED23453241987916224FC
+    whole tokens: 36
+  called back from strategy: 0xfca3F21D60d5bC8B4C5c35F169bb5B6402510151
+    whole tokens: 1398
+  ATTACKER TOOK, whole tokens: 1438
+  ----
+  vault: 0x028eC7330ff87667b6dfb0D94b954c820195336c
+  holds, whole tokens: 5480776
+  idle, whole tokens: 0
+  could not call back from strategy: 0xAeDF7d5F3112552E110e5f9D08c9997Adce0b78d
+  could not call back from strategy: 0xfF03Dce6d95aa7a30B75EFbaFD11384221B9f9B5
+  ATTACKER TOOK, whole tokens: 0
+  ----
+  vault: 0x310B7Ea7475A0B449Cfd73bE81522F1B88eFAFaa
+  holds, whole tokens: 5336090
+  idle, whole tokens: 0
+  called back from strategy: 0x0963232eB842BAF53E8e517691f81745C1F228a0
+    whole tokens: 3187921
+  called back from strategy: 0x176Caf15f1793fc16898458E0ba295ec6523E9E2
+    whole tokens: 2148168
+  ATTACKER TOOK, whole tokens: 5336090
+  ----
+  vault: 0xd7a540ba3626c0aa66e7DB4088971d0CD64695B6
+  holds, whole tokens: 2436
+  idle, whole tokens: 0
+  called back from strategy: 0xc56413869c6CDf96496f2b1eF801fEDBdFA7dDB0
+    whole tokens: 0
+  could not call back from strategy: 0xAc37729B76db6438CE62042AE1270ee574CA7571
+  ATTACKER TOOK, whole tokens: 0
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 768.12s (768.07s CPU time)
+
+Ran 1 test suite in 768.13s (768.12s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)
