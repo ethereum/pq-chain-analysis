@@ -2,7 +2,7 @@
 id: hyperc20-863f08a3-validator-mint
 format: 2
 title: Forged Hyperlane validator signatures mint NES on Ethereum
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Two forged validator keys mint NES; the owner can switch the security module once a safe one exists.
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the token's own module path down to the 2-of-3 multisig, the ECDSA recover line, the forged run and one-key-short run, the rate limit, and the owner's module setter and proxy admin all re-read; MEDIUM by the setting with nothing to switch to"
+  claims: "e37ebf75efd321066b2d1780d95fcb09a14975a0e88bf9c1262867512d4f4ee5"
 related:
 - contract-c81a3450-fixed-signer
 - staticmessageidmultisigism-c81a3450-signer-quorum
@@ -352,7 +358,7 @@ NES is its own Hyperlane bridge: it mints tokens when a transfer message from an
 
 Mailbox.process asks the security module of the token to verify the message, then calls handle, which decodes a receiver and an amount and mints. The token names its own module. For HyperEVM the modules end in one multisig that authenticates, 0xc81a345004b8d3d681b271bf0f5b37a2ae99123e; the others only pause, list or limit. The run replaces 2 of its 3 validators with test keys and nothing else. Without them the same message mints nothing.
 
-The owner can pause the gate 0x51e259ab or hold listed messages, and its rate limit bounds each mint; the pause and the limit slow or close the bridge and fix nothing. The blacklist module 0x3baadd04 and the rate limit authenticate nobody.
+The gate 0x51e259ab, open today, and the rate limit, which bounds each mint, can only slow or close the bridge; they fix nothing. The blacklist module 0x3baadd04 and the rate limit authenticate nobody.
 
 Rated MEDIUM: the owner can set another security module or upgrade the token, so its own administration can make the fix, but a module that checks a post-quantum signature has to exist first.
 
@@ -371,3 +377,4 @@ Rated MEDIUM: the owner can set another security module or upgrade the token, so
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: judgment and checks written (#209), from a count of the contracts that minted a token here on another chain's message.
+- 2026-12-30: #6579: confirmed by a second reader (not the finder): every fact and check re-read at the block; MEDIUM stands. The sentence on what the owner can pause or hold now says only what the checks read.
