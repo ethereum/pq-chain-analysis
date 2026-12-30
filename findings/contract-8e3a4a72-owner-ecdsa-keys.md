@@ -2,7 +2,7 @@
 id: contract-8e3a4a72-owner-ecdsa-keys
 format: 2
 title: "A quantum attacker with two signer keys empties this fixed-signer wallet"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take everything; the signers' own money is safe once they move it to another wallet."
 category: quantum-exposure
@@ -220,7 +220,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks pass: two forged signer keys send the whole 5,361.57 ETH; signers are fixed, and whose operator rests on the census's tie 3 (payer funded signer 1, which deployed it): MEDIUM."
+  claims: "3cbe83f7f3c7d8f96993b7e6e1d072715ee009c7d85a828ad8823ac51588d297"
 related: [contract-8e3a4a72-custody-wallets-fixed-signers]
 ---
 
