@@ -28,7 +28,7 @@ activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: "Move the operations account, also the signer, to post-quantum keys at its address; point the signer at a keyless one; withdraw."
+action: "Move the operations account to post-quantum keys at its address, point the signer at a keyless address, then withdraw."
 evidence_level: source
 checks:
 - id: c1
