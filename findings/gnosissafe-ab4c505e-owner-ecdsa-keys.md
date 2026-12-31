@@ -345,4 +345,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
-- 2026-12-31: #6716: confirmed again after the recount by a second reader (not the finder): owners, threshold and each module or guard read as side authorities, every fact and check re-read at the block; whose read under the census's ruling of 17:10 on #6709, with nothing on the card or on chain against it; MEDIUM stands.
+- 2026-12-31: #6716: confirmed again after the recount by a second reader (not the finder): owners, threshold and each module or guard read as side authorities, every check re-read; MEDIUM stands.
