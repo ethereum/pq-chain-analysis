@@ -42,3 +42,19 @@ The owners' approvals are set by a state override, `approvedHashes` for a Safe a
 `paid.tsv`: who paid those deposits. In each deposit transaction the ETH every account sent is set against what it received (Xatu, `canonical_execution_traces`); an account that is left more than 0.5 ETH short paid. `who` says whether that is the wallet, one of its owners or another account. Four Safes (`0x0a152c95`, `0x55c62e88`, `0xa178e527`, `0xea855371`) staked 590 ETH through P2P's contract `0x23be839a`, which takes the ETH in one transaction and stakes it in a later one; there the row names the Safe that put it in. `who-paid.md` follows the ETH one step further back for the 25 whose card named the owners.
 
 Twelve Safes let a recovery key queue any order in a Zodiac Delay module, which runs after 28 to 180 days unless the owners skip it. Two of those keys have sent transactions, so their public keys are known: `recovery_key.py` runs those Safes, `0x4e71be21` and `0x1f957b44`, and the one key orders the exit and the merge after 56 days. The other ten keys had never sent a transaction at block 26,738,500.
+
+## Who owns the 563 EigenPods
+
+`eigenpod-owners.tsv` has each pod's owner (`podOwner()`) at block 26,740,000, the size of the owner's code, and the beacon or implementation in its EIP-1967 slots. `eigenpod_owners.py` reads them. Shares are of the 2,030,417 ETH staked at epoch 499,359.
+
+| Owner | Pods | ETH | Share | How it was named |
+|---|--:|--:|--:|---|
+| ether.fi | 258 | 1,751,426 | 86.26% | every owner takes its code from beacon `0x3c55986c`, which names the verified `EtherFiNode` `0x73df4a00` |
+| Kelp | 4 | 143,336 | 7.06% | every owner runs the verified `NodeDelegator` `0xa86f7554`; its config names rsETH |
+| Plain accounts | 281 | 96,993 | 4.78% | no code, or an EIP-7702 delegation; the largest has 19,172 ETH, 0.94% |
+| Swell | 6 | 10,820 | 0.53% | verified `StakerProxy` `0x0790a0f0` |
+| Bedrock | 1 | 10,050 | 0.49% | verified `Restaking` `0x1e4d0a96` |
+| Puffer | 4 | 7,841 | 0.39% | verified `PufferModule` `0x181cdaf6` |
+| Not named | 9 | 9,951 | 0.49% | one `RestakingPod` with 9,537 ETH, and eight small ones |
+
+ether.fi's nodes hand their ETH to its pool `0x308861a4`. The pool counts 2,341,870 ETH staked at the block, more than these pods hold, and all of it backs eETH, whose holders can ask for their ETH back. Kelp mints rsETH for a deposit and pays it back the same way.
