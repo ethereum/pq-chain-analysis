@@ -359,6 +359,52 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [notes]
+- id: timelock-admin
+  call: "0x34e8bb9e0fa50d63bfca1d8e83ddba0d9fd5c062"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x442fc59547ec00018a395c7416ed12d88a9082e6"]
+  is: true
+  says: "another timelock is the admin of this one"
+  for: [notes]
+- id: timelock-admin-wait
+  call: "0x442fc59547ec00018a395c7416ed12d88a9082e6"
+  fn: "getMinDelay()(uint256)"
+  is: 1209600
+  says: "it waits 14 days, in seconds"
+  for: [notes]
+- id: timelock-admin-order
+  call: "0x442fc59547ec00018a395c7416ed12d88a9082e6"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x65c595ee5df3c91deb44343a7ebd99dc857c9482"]
+  is: true
+  says: "another Safe orders there"
+  for: [notes]
+- id: timelock-admin-need
+  call: "0x65c595ee5df3c91deb44343a7ebd99dc857c9482"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "that Safe acts on three approvals"
+  for: [notes]
+- id: owner-1-live
+  nonce: "0xe57f85ddf8923ebf787d09e4d20968d266731199"
+  is: 0
+  says: "this key has sent 0 transactions"
+  for: [notes]
+- id: owner-2-live
+  nonce: "0x1d90a75791a1d3ce6cd56d4184f7a8f255f41ae3"
+  is: 0
+  says: "this key has sent 0 transactions"
+  for: [notes]
+- id: owner-5-live
+  nonce: "0x635123a42549896177612eaa6f8218f752b03783"
+  is: 0
+  says: "this key has sent 0 transactions"
+  for: [notes]
+- id: owner-6-live
+  nonce: "0xeb74798214b99fc36c065238cb4d8555c5fb3f89"
+  is: 0
+  says: "this key has sent 0 transactions"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -372,6 +418,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: 3-of-6 plain-key Safe, no module, no guard; it orders, runs and cancels in the 48h timelock that owns the vault's roles; a second 2-of-3 Safe also cancels (plain keys, nonce 0)."
   claims: "b9824cc204b2b5bb294e349144c29fd2a3ac7e09ceda611b0c157e4b3cac0e6a"
+- who: "skylenet:T-01a2caaa-7b99-7105-8783-3714cd41a767, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: the 3-of-6 plain-key Safe orders and runs in the 48-hour timelock, the 14-day admin timelock takes orders from the 3-of-7 Safe, and the run shows 33.9M OALS2T and about $0.8M USDC leaving."
+  claims: "7d5a999b26931ca7a8275fd8463807691272d8202e9e686db33cf735cf954e3e"
 related: []
 ---
 
@@ -383,7 +435,7 @@ This Safe runs the timelock behind Nest's BlackOpal LiquidStone II vault. It obe
 
 - [This Safe](https://etherscan.io/address/0xa08a0dc480bd60d1d56c8eec6c722125eafea982#readProxyContract) needs three of its six owners, all ECDSA keys.
 - [The timelock](https://etherscan.io/address/0x34e8bb9e0fa50d63bfca1d8e83ddba0d9fd5c062#readContract) that owns the vault's role list takes its orders from this Safe and waits 48 hours.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/acf25abbc968010bbda443cc7d02cda0d2526fae/vault-owners/run-boring-nest.txt), three test keys take 33.9 million OALS2T tokens and $792,450 in USDC. [Three more vaults](https://github.com/ethereum/pq-chain-analysis/blob/acf25abbc968010bbda443cc7d02cda0d2526fae/vault-owners/run-boring-nest-2.txt) lose their tokens too.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/acf25abbc968010bbda443cc7d02cda0d2526fae/vault-owners/run-boring-nest.txt), three test keys take 33.9 million OALS2T tokens and about $0.8 million in USDC. [Three more vaults](https://github.com/ethereum/pq-chain-analysis/blob/acf25abbc968010bbda443cc7d02cda0d2526fae/vault-owners/run-boring-nest-2.txt) lose their tokens too.
 
 ## Reviewer notes
 
@@ -405,9 +457,11 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - `value.usd` counts only the USDC and USDT the runs took from five vaults. OALS2T has no price on chain; the vault counts 30.7 million shares against it, so it stands for about $30 million if a share is worth a dollar. Its issuer may be able to block transfers; that was not looked for.
 - The second run is through another timelock, 0x8faacdc6, with the same wait; only this Safe can cancel there. It takes 7.4 million nPRIME, shares of another Nest vault, 0.1 million nAPRIME and $111,710.
 - Nobody reacts in the runs.
-- The timelock's admin role belongs to another timelock, 0x442fc595, which waits 14 days.
-- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. The owners' keys have sent transactions of their own.
+- The timelock's admin role belongs to another timelock, 0x442fc595, which waits 14 days and takes orders from the 3-of-7 Safe 0x65c595ee.
+- The vault held 790,667 USDC at the card's block (held-usdc); the run is of another block and took 792,450.
+- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. Two of the six owner keys have sent transactions of their own. The others show their public keys only in signatures for this Safe.
 
 ### History
 
 - 2026-12-30: found by reading who owns the vaults of other systems (#209).
+- 2026-12-31: the USDC amount in Evidence rounded, because run and card are of different blocks; the 14-day admin timelock checked (#6803).

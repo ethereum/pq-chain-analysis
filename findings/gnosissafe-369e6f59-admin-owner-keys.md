@@ -461,7 +461,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owners and threshold, proxy admin owner, timelock wait and cancellers read; pinned runs match 72,802 stETH at once and after ten days; whose reading not contradicted."
   claims: "1c1ddcc53e113f35e6e8eae838cbc53dece26700e532d0b2ef9d7f8195376c58"
-related: []
+related: [safe-461854d8-admin-owner-keys]
 ---
 
 ## What happens
@@ -495,3 +495,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: the 3-of-5 Safe 0x461854d8, which orders the timelock, has a card of its own; its owners alone can close that way (#209).
