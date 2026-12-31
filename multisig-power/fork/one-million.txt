@@ -737,3 +737,15 @@ END
    at once: refused: execution reverted: custom error 0x621e25c3
    after the wait: True
    the curator makes himself allocator: True
+==== man67
+## 0a0e559b 5 keys, guard 00000000
+   a new curator, one key short: GS020
+   a new curator, all keys: True
+  wait for a new token 259200
+   order a worthless token: True
+   at once: refused: execution reverted: custom error 0x621e25c3
+   after the wait: True
+   the curator makes himself allocator: True
+   swap all for it: True
+     0xe2324cf1 before {'USDC': 1200001.001} left {} | got {'USDC': 1200001.001}
+END
