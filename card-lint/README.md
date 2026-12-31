@@ -25,3 +25,5 @@ ETH_RPC_URL=<node> uv run --with pyyaml python card-lint/lint.py PATH_TO_CHECKOU
 On old versions of cards that readers rejected, it flagged the three empty deposit vaults (`contract-1827778e`,
 `contract-a27e0cc6`, `contract-c340779f`) and `safe-abf2a7d9`. It can't catch `safe-a711a3a6`, whose front made a claim
 about a run that nobody had made.
+
+`held.py` writes the map for `--held`. `held-2026-12-31.tsv` lists the flagged cards we could not touch that day, with who holds each.
