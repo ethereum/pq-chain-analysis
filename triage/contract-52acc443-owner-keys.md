@@ -2,7 +2,7 @@
 id: contract-52acc443-owner-keys
 format: 2
 title: "Three forged owner keys control the admin of a multisig wallet"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Three forged keys upgrade the wallet it administers; its own owners are fixed, but it can hand that role to a new admin."
 category: quantum-exposure
@@ -200,13 +200,7 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
-  date: 2026-12-31
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Factory source, owners and threshold 3 of 4, admin slot and upgrade read; pinned run matches 20M USDT; whose reading not contradicted."
-  claims: "f9f6d86d5d52a68f501687f599dbf3f25fe2a27271492af143119cf610043ddb"
+reviews: []
 related: [multisigv1-b5b4da2c-owner-keys]
 ---
 
