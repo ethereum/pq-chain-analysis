@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 10360210
+  usd: 12664300
   whose: users
   basis: escrow
 activity:
@@ -267,6 +267,63 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/owner-keys.json"
   says: "for each owner key, a transaction in which its signature shows the public key"
   for: [what, justification, notes]
+- id: auction-wait
+  call: "0x1dccd4628d48a50c1a7adea3848bcc869f08f8c2"
+  fn: "getMinDelay()(uint256)"
+  is: 86400
+  says: "an order in the second timelock waits one day, in seconds"
+  for: [what, notes]
+- id: auction-may-order
+  call: "0x1dccd4628d48a50c1a7adea3848bcc869f08f8c2"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x33333333bd7045f1a601a1e289d7ab21036fb5ef"]
+  is: true
+  says: "this Safe may order changes there"
+  for: [what, notes]
+- id: auction-may-run
+  call: "0x1dccd4628d48a50c1a7adea3848bcc869f08f8c2"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x33333333bd7045f1a601a1e289d7ab21036fb5ef"]
+  is: true
+  says: "and run them"
+  for: [what, notes]
+- id: auction-owner
+  call: "0xc0a85920209f764e3c04d1db00b05313b9b8591e"
+  fn: "owner()(address)"
+  is: "0x1dccd4628d48a50c1a7adea3848bcc869f08f8c2"
+  says: "the second timelock owns the USD3 redemption auction"
+  for: [what, notes]
+- id: auction-held
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc0a85920209f764e3c04d1db00b05313b9b8591e"]
+  is: 2324413211975
+  says: "the auction holds 2.3 million USDC"
+  for: [what, notes]
+- id: auction-spread
+  call: "0xc0a85920209f764e3c04d1db00b05313b9b8591e"
+  fn: "accruedSpread()(uint256)"
+  is: 19726000808
+  says: "of which 19,726 USDC is a spread that must stay"
+  for: [notes]
+- id: auction-withdraw
+  call: "0xc0a85920209f764e3c04d1db00b05313b9b8591e"
+  data: "0xd9caed12000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000a77ac000000000000000000000000000000000000000000000000000002189a10029f"
+  from: "0x1dccd4628d48a50c1a7adea3848bcc869f08f8c2"
+  is: "0x"
+  says: "the second timelock can send the rest to any account"
+  for: [what, notes]
+- id: auction-stranger
+  call: "0xc0a85920209f764e3c04d1db00b05313b9b8591e"
+  data: "0xd9caed12000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000000000000000000000000000000000000a77ac000000000000000000000000000000000000000000000000000002189a10029f"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: auction-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1f086af18e2bfbc7ad5b67e269f771f4aa1f7faa/multisig-power/fork/one-million.txt"
+  says: "the run on a fork: three keys, one day, and all but the spread leaves the auction"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -279,7 +336,7 @@ related: []
 
 ## What happens
 
-This Safe runs the timelock that can replace the code of the USD3 vault, where users hold 114.9 million USDC. It obeys three of its five ECDSA keys. A quantum attacker who derives three takes the 10.4 million that isn't lent out after seven days, and whatever borrowers pay back later.
+This Safe runs the timelock that can replace the code of the USD3 vault, where users hold 114.9 million USDC. It obeys three of its five ECDSA keys. A quantum attacker who derives three takes the 10.4 million that isn't lent out after seven days, and 2.3 million from an auction after one.
 
 ## Evidence
 
@@ -291,7 +348,9 @@ This Safe runs the timelock that can replace the code of the USD3 vault, where u
 
 ### Mechanism
 
-The forged owners order an upgrade in the timelock and run it after the wait. The new code withdraws from the lending market in which the vault keeps its money. That market can pay only what isn't lent out.
+The forged owners order an upgrade in the timelock and run it after the wait. The new code withdraws from the lending market in which the vault keeps its money. That market can pay only what isn't lent out. As loans are paid back, the rest follows.
+
+The Safe also orders a second timelock, 0x1dccd462, with a wait of one day. It owns the USD3 redemption auction 0xc0a85920, whose function withdraw sends 2.3 million USDC to any account.
 
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
@@ -306,3 +365,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: the USD3 redemption auction added, which the same keys reach through a second timelock after one day (#209).
