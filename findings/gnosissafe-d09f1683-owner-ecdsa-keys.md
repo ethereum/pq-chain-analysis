@@ -285,6 +285,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, the forged-owner runs and the swap runs, all re-read; whose: mixed, with the figures of the recount on #6709 that main now carries: the payers it names include accounts that meet no limb, and nothing on the card or on chain contradicts it; MEDIUM: the owners can swap in post-quantum contract owners"
   claims: "d209ce726deab9ea34f4d1bc2433cd897e747ea2111adabb15c5b75811e1ab44"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: 3-of-5 plain ECDSA owners, no modules or guard, 338 spcbBTC and 2,754 spwstETH held, $6.7M Spark debt; test keys move them."
+  claims: "55181140c72f27a903fd567a685095149e8a2fa0a6ec67e88cd6db2a29b58309"
 related: []
 ---
 
