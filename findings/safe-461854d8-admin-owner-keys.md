@@ -2,7 +2,7 @@
 id: safe-461854d8-admin-owner-keys
 format: 2
 title: "Three forged keys can order EigenLayer's pods and stETH emptied in ten days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds after ten days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -533,7 +533,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: users holds: all 258 ether.fi owners run its beacon (I read them), the nodes pay the pool, eETH and rsETH holders withdraw; shares match the record; plain accounts are users; the rest is unchanged."
+  claims: "90c32bc97121266f30984be88e304b997522df97d9060b10beab511848f7b5e9"
 related: [gnosissafe-369e6f59-admin-owner-keys]
 ---
 

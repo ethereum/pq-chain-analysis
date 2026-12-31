@@ -2,7 +2,7 @@
 id: gnosissafe-369e6f59-admin-owner-keys
 format: 2
 title: "Three forged keys can empty EigenLayer's pods and stETH strategy in ten days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the stake and stETH after ten days, nine at once; the Safes behind can swap owners."
 category: quantum-exposure
@@ -687,7 +687,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owners are the timelock and a 9-of-13 Safe (threshold 1, no module or guard); both routes, the ten-day wait, the 3-of-6 canceller and the pod conditions hold; MEDIUM and (bytes,bytes) fit."
+  claims: "0a074eb0cad7c850831c8d52e76b8c8cebfe40810e58558c09d7d9e3908bd55f"
 related: [safe-461854d8-admin-owner-keys]
 ---
 
