@@ -266,6 +266,13 @@ checks:
   ref: 'https://github.com/ethereum/pq-chain-analysis/blob/45cfc89a654c98c78e89f69ee1cedbdf4166f091/money-owners/deposit-addresses.md'
   says: "who paid in: two wallets of the same kind, whose ETH came from a common account of a service"
   for: [notes]
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Accepted as a candidate: every check re-ran ok at block 26,740,000, payers are traced over the wallet's whole life, and the open owner question is listed."
+  claims: "66b77927dc8fc9a31b84d37d7965f4572d46dc1f7517a3e59f11161dd190a26f"
 ---
 
 ## What happens

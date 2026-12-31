@@ -38,7 +38,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Accepted as a candidate: every check re-ran ok at block 26,740,000, the signers are fixed, and whose: users fits its deposit-address fan-out of thousands of payers and payees."
+  claims: "9d4862fdd189f95c7adf62af170b73a15bbed41d47b817bc292d258a15f42f1e"
 related: []
 checks:
 - id: recover
