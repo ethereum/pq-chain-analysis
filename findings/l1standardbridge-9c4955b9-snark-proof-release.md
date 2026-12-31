@@ -363,7 +363,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: payout relays the bridge's WETH and WBTC through the real portal, registry and messenger on a settled game; pays (StandardBridge.sol:304) sends to the named recipient"
   claims: "374590f6060466dd397988de14a940adf5aea0a1726c4a246494162d2af43087"
-related: [optimismportal2-c5c5d157-snark-proof-release]
+related: [optimismportal2-c5c5d157-snark-proof-release, gnosissafe-4092a77b-admin-owner-keys]
 ---
 
 ## What happens

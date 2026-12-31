@@ -259,7 +259,7 @@ sources:
   verdict: reported
   rating: MEDIUM
 reviews: []
-related: [contract-fa3bcd76-admin-owner-keys, contract-41af1f28-admin-owner-keys, contract-57ae11e0-admin-owner-keys, contract-2dfdc3ad-admin-owner-keys]
+related: [contract-fa3bcd76-admin-owner-keys, contract-41af1f28-admin-owner-keys, contract-57ae11e0-admin-owner-keys, contract-2dfdc3ad-admin-owner-keys, contract-9545fdbd-admin-owner-keys, contract-15c363bf-admin-owner-keys, contract-02f5aa2f-admin-owner-keys, contract-2c753c40-admin-owner-keys, contract-1213099d-admin-owner-keys]
 ---
 
 ## What happens

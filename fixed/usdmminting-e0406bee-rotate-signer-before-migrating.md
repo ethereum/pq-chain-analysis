@@ -244,7 +244,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyOrder (USDmMinting.sol:512-516) trusts a stored delegate; benefactors replace it by direct setDelegatedSigner (357-360); no other path signs for a delegate"
   claims: "d205a2db869e09cc8dd317d948a0bde902be7ed07e8a259220c239f1f41c7e17"
-related: []
+related: [safe-141c03ab-admin-owner-keys]
 ---
 
 ## What happens
