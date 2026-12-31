@@ -2,7 +2,7 @@
 id: safeproxy-ecbaba89-owner-ecdsa-keys
 format: 2
 title: "Five forged owner keys can empty this 5-of-8 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -288,7 +288,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 5-of-8 Safe, eight plain ECDSA owners; five test keys send all 234,999,995 USDT, refused with real owners or one key short; no modules or guard; swapOwner is a self-call; operator whose reading in Checks."
+  claims: "7a9601810947e2982761f77c70df269def374df9fa69b0ac4e0728022e230b8c"
 related: []
 ---
 
