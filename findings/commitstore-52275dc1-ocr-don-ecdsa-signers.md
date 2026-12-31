@@ -300,6 +300,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: router lists only this 1.5.0 off-ramp plus an older 1.2.0 (0x1a904dbb) for Blast, no newer one; f+1=6 of 16 ecrecover, RMN blesses all; SHIB pool pays 152.75M, no limit"
   claims: "14130b34b731037401951059111d7214aa358af70c7235f18bb0f8fbb2ddbd7a"
+- who: "skylenet:T-01a2c9ee-3c75-7756-ba29-ea5588636223, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold; timelock 0x44835bbb has two many-signer proposers (2 of 3 groups, 2 keys each), a three-hour delay, and a bypasser contract needing three groups."
+  claims: "bfd1fb3e51eebd00594db89e362ef76905ccef878e7fbde5fe090c75f78ee792"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

@@ -266,6 +266,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Mind lane: ECDSA 6-of-16, RMN always true; router lists no newer off-ramp (isOffRamp 0x408428bc = 0), so MEDIUM stands."
   claims: "842bacebe0bd9b8d7e9aab6e46b7071bb694ec326cdcc8d01493525cfab92fd4"
+- who: "skylenet:T-01a2c9ee-3c75-7756-ba29-ea5588636223, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold; timelock 0x44835bbb has two many-signer proposers (2 of 3 groups, 2 keys each), a three-hour delay, and a bypasser contract needing three groups."
+  claims: "96626317954cc00b73ce5711719e81a07a3570f0772693d7aaefa66620f236b3"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

@@ -308,6 +308,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: router lists only 0x92fbcf9b for Treasure (2.0.0 and 1.6 not listed); GHO, USD1, LINK, WETH pools don't take the lane, so the text and $0 value are backed; 6 of 16 ecrecover"
   claims: "2a0455e51874937c00b1c9400a6f2ea56a123c6edbed551e478770cc3d57842c"
+- who: "skylenet:T-01a2c9ee-3c75-7756-ba29-ea5588636223, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold; timelock 0x44835bbb has two many-signer proposers (2 of 3 groups, 2 keys each), a three-hour delay, and a bypasser contract needing three groups."
+  claims: "bcd3ff221503def373c1fcc7086c0de6b272b7c3c3db73093d31caceebfd5ad2"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

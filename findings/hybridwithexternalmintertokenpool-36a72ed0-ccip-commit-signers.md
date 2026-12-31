@@ -286,6 +286,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays on an off-ramp the router lists, whose messages rest on the commit store's ECDSA signers; limit, ramp-widest and pays read the widest lane and simulate its release at the block"
   claims: "cdae64a9f25a82d210e35de061aacb73ad621c49397cce14e966f85f80acdcf9"
+- who: "skylenet:T-01a2c9ee-3c75-7756-ba29-ea5588636223, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold; timelock 0x44835bbb has two many-signer proposers (2 of 3 groups, 2 keys each), a three-hour delay, and a bypasser contract needing three groups."
+  claims: "2d0d9f0882053eba7b2acfb9d9bd9cb0543186e49e71ec6b2291143851a19799"
 related:
 - offramp-26d3681d-commit-signer-quorum
 ---

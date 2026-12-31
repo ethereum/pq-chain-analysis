@@ -266,6 +266,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM, no newer lane: router lists the old Polygon zkEVM off-ramp 0x0ab48c50 and I found it the chain's only off-ramp in getOffRamps (166 pairs); same ecrecover 6-of-16 and always-blessing RMN."
   claims: "85b5ab83b9218a5f3c85cbe3c304f82bd1d1e7fc6e2fbf8390ab54f82901c778"
+- who: "skylenet:T-01a2c9ee-3c75-7756-ba29-ea5588636223, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Claims hold; timelock 0x44835bbb has two many-signer proposers (2 of 3 groups, 2 keys each), a three-hour delay, and a bypasser contract needing three groups."
+  claims: "6e9cb46ae164f1a44add42cbd70ac25f2b412f117cccc2f6c1593e60f51332c6"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum
