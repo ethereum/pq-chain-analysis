@@ -180,7 +180,7 @@ checks:
   file: "contracts/ERC721CollectionBase.sol"
   line: 145
   has: "function claim(uint16 amount, bytes32 message, bytes calldata signature, string calldata nonce) external virtual override {"
-  says: "claim doesn't limit who sends it: any account can bring the signature"
+  says: "any account can call claim, each with a signature that names it"
   for:
   - what
   - justification
@@ -217,6 +217,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: sold out and the claim window is shut, so only a possible later claim or purchase is refused; nothing is held; signer fixed in the constructor, so third-party."
   claims: "a02ee9b3f8782a79f008485d15a7d6bda15481dbb86df3798192e0e9595033ff"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL holds: a refused mint, users submit the signature (who-sends reads claim, any sender), no function replaces the stored signer; sold out, claim window shut, live owner could reopen."
+  claims: "14586bc1434be7a7c25b9ec2ff54c5dcafdef2cceb668f041943e6256b267cdc"
 related: []
 ---
 
@@ -251,3 +257,4 @@ claim and purchase (ERC721CollectionBase.sol, lines 145-195) call _validatePurch
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ with unfixed third-party: the one who loses can't make the key vouch, and no direct call replaces it (#209).
+- 2026-12-28: #6034: the check on who sends the signature now says that it names the caller.

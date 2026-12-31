@@ -120,4 +120,5 @@ The same code family as 0x0fc53f7c2659a708f46d0c4336eb8c1e0f551307 (the same cod
 
 ### History
 
-- 2026-12-24: Written by script from the reviewed card of the same code (contract-0fc53f7c-withdraw-needs-no-code), by tools/copies.py; no reader has read this address.
+- 2026-12-24: first written by tools/copies.py from contract-0fc53f7c-withdraw-needs-no-code.
+- 2026-12-30: a card of its own: it no longer follows the card it was copied from, whose other facts do not hold here. Still to be confirmed by a reader (#209).

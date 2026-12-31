@@ -19,6 +19,7 @@ contract:
   copies: 1
 value:
   usd: 0
+  whose: users
   basis: held
 activity: {}
 impact: funds-locked
@@ -188,6 +189,38 @@ checks:
   says: the container holds no ETH
   for:
   - what
+- id: deposit
+  tx: "0x0366cd2c909f2deb742d545855b25257fbb1c86bb7756cf5267eb76519400d80"
+  to: "0x9118e7c656be4104482ecc7e0ee79222ba61bbb9"
+  ok: true
+  says: "an outside account, 0x5797f722, pays 0.4966 ETH into the deposit address 0x9118e7c6"
+  for: [whose, notes]
+- id: collected
+  tx: "0x4eb62a9ffbff8c2613bf68c587d0db12d449c33ae908b8752895fb21bfe8c85f"
+  to: "0x9118e7c656be4104482ecc7e0ee79222ba61bbb9"
+  ok: true
+  says: "eight blocks later the custodian's sender moves the same amount on into this container"
+  for: [whose, notes]
+- id: facets
+  call: "0xe93c996c408888b2bca4be78ca38d6dc87d37c63"
+  fn: "facetAddresses()(address[])"
+  is: ["0x53be9a1ecaede5c2c4c4a45afed90d9bcd2acf3a", "0x1e6d92e7133e04544575e37005b112033573b7b0", "0xf551e7ab1f859ba2680f5797a1166e57f13fdc4b", "0x5522a42eec4291617e299e466dfb6f14e0b8870d", "0x2d54396db5fd92b0d1def5df0ef2205900cfec7d", "0xe72898204af461af5ee3ab0dd94cc069e4cc79ac", "0xa0e7fc15223feeafa6837d76bf21d84c1360e5a6"]
+  says: "the container's seven parts, all of them read"
+  for: [justification, notes]
+- id: castl-needs-castl
+  source: "0xe72898204af461af5ee3ab0dd94cc069e4cc79ac"
+  file: "src/facets/KeyManagementOthersFacet.sol"
+  line: 63
+  has: "if (s.castlKeys[castlKey] != KeyStatus.Enabled) revert InvalidCASTLSig();"
+  says: "adding a CASTL key or an intervention key needs the signature of a CASTL key that is enabled"
+  for: [justification, notes]
+- id: emergency
+  source: "0x2d54396db5fd92b0d1def5df0ef2205900cfec7d"
+  file: "src/facets/KeyManagementEmgFacet.sol"
+  line: 132
+  has: "if (s.interventionKeys[recoveredInterventionKey] != KeyStatus.Enabled)"
+  says: "the emergency path replaces an approver's keys only, on signatures too"
+  for: [justification, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -242,10 +275,8 @@ The container is a diamond whose fallback delegates each selector to a facet fix
 - Ruled out: a fixed signer: the CASTL and approver keys are storage mappings that addCASTLKey, expireCASTLKey, addApprovalKey and removeApprovalKey change; the root issue is a stored key that functions replace, not a fixed one.
 - Ruled out: a fixed gas amount: the recovery is OpenZeppelin ECDSA.recover, which calls the ecrecover builtin with all gas.
 - Ruled out: a direct path without signatures: withdraw has no owner or caller check that bypasses the CASTL and approver signatures (lines 337-447).
-
-### Questions
-
-- What does the container hold besides ETH (none at the block), and whose is it? The rating assumes clients' assets, with no facet that replaces the keys without the CASTL key's signature.
+- What it holds and whose: nothing at the block and nothing at block 26,740,000. It is an intake container: deposits from outside accounts reach it through the deposit address 0x9118e7c6, and withdraw moves them on to a second Prometheum container, 0xae569242. By block 26,740,000 five deposits of ETH and three of UNI had come in, and all had left again. So the money in it is depositors'.
+- No part replaces a CASTL key without a CASTL key's signature: seven facets, all verified, read. The emergency path (KeyManagementEmgFacet) replaces an approver's keys, on an emergency, an intervention and an approval key's signatures.
 
 ### History
 
@@ -254,3 +285,4 @@ The container is a diamond whose fallback delegates each selector to a facet fix
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
 - 2026-12-28: re-read: INFORMATIONAL to CRITICAL: only the custodian's and approvers' own signatures replace the CASTL keys, and clients lose withdrawals.
 - 2026-12-28: code set to bytecode: the explorer shows a Similar Match only.
+- 2026-12-30: the open question answered (#6168): it passes depositors' money on, and no facet replaces the CASTL keys without their signature. CRITICAL stands.

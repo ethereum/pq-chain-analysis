@@ -231,6 +231,11 @@ checks:
   says: setProxyLogic is refused for anyone but the owner
   for:
   - upgradeable
+- id: impl-unused
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/e13c0e712e7b282b858fc88857f0820f9adae34c/implementation-removals/README.md#L32
+  says: 'the search of storage and calls over all blocks: only this proxy runs the implementation, and nobody called it directly'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -288,7 +293,7 @@ The address is ProxyEntry (verified): its fallback delegatecalls the address in 
 - Ruled out: a fixed gas amount: the ecrecover staticcall forwards all gas, so nothing breaks under EIP-8151 with nobody migrating.
 - Ruled out: a closed path: the last known signer's entry is zero, but the owner, a live account without code, can set a signer with setBifrostAddr, so the path is dormant, not closed.
 - Ruled out: a direct path for users: a caller without the signer's approval is refused ('ecrecover fail'); the owner can also call setETHUser and setBTCuser (calls from the owner succeed, from others revert 'only Admin'), an operator path whose exact effect is read only from unverified code.
-- Ruled out: an unused implementation: this address is the proxy in use, with the database set in slot 4; the implementation 0x287ed35e has its own card.
+- Ruled out: an unused implementation: this address is the proxy in use, with the database set in slot 4; nobody uses the implementation 0x287ed35e on its own.
 - Ruled out: holdings: the address holds 0 ETH and 0 BFC (the token in its BFC slot) at the block.
 
 ### Questions
@@ -299,3 +304,4 @@ The address is ProxyEntry (verified): its fallback delegatecalls the address in 
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: the note on the implementation is corrected, because its own card is removed: its address is not used on its own (#6053).

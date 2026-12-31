@@ -4,7 +4,7 @@ format: 2
 title: StakeWise's EthVault pays exits on a rewards root forged oracle keys can set
 status: candidate
 severity: MEDIUM
-justification: Six forged oracle keys drain it; the vault's admin can upgrade it once a new Keeper exists.
+justification: Six forged oracle keys wipe out its stakers' shares; its admin can upgrade it once a new Keeper exists.
 category: quantum-exposure
 pattern: PQ-5
 study: null
@@ -24,7 +24,7 @@ contract:
   admin: '0xbf6953e026e5ae70889a357a66c341f3453ccaec'
 value:
   usd: 2332
-  whose: null
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -100,6 +100,7 @@ checks:
   has: _transferVaultAssets(msg.sender, exitedAssets);
   says: a claimed exit is paid in the vault's ETH
   for:
+  - whose
   - what
 - id: impl
   storage: '0xdbae74906dcdbfe4fe7c296adec58863c16efbdf'
@@ -141,6 +142,7 @@ checks:
   says: 'ETH held at the block: 1.5 ETH'
   for:
   - evidence-3
+  - whose
 - id: author
   source: '0x6b5815467da09daa7dc83db21c9239d98bb487b5'
   file: contracts/keeper/Keeper.sol
@@ -149,6 +151,21 @@ checks:
   says: the verified Keeper names StakeWise
   for:
   - project
+- id: fee
+  call: '0xdbae74906dcdbfe4fe7c296adec58863c16efbdf'
+  fn: feePercent()(uint16)
+  is: 10000
+  says: this vault's fee is 100% of any gain
+  for:
+  - what
+  - notes
+- id: fork-run
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/ea26e489652c86abaf89dfebb068426b8134397d/stakewise-vaults/run.txt
+  says: "the run on this vault: the false loss and its reversal leave the attacker's deposit whole and the stakers' shares worth almost nothing"
+  for:
+  - what
+  - justification
+  - notes
 sources:
 - who: parithosh:01a257b2-46d3
   date: 2026-12-26
@@ -161,7 +178,7 @@ related:
 
 ## What happens
 
-This staking vault prices its shares on rewards that StakeWise's oracles sign. Six forged ECDSA keys can report a false loss, buy shares cheaply, then report the assets back. The attacker's exit takes ETH that belongs to the other stakers.
+This staking vault prices its shares on rewards that StakeWise's oracles sign. Six forged ECDSA keys can report a false loss, then report the assets back. This vault takes any gain as its operator's fee, so the stakers' assets end up with the fee recipient.
 
 ## Evidence
 
@@ -180,10 +197,12 @@ The same code family as 0xe6d8d8ac54461b1c5ed15740eee322043f696c08 (the same cod
 - Every other check of that card was asked here at block 26,700,000 and gave the card's result: those on the card's address of this address, the values it read from its contract (impl, admin, held) from this one, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Left out here: check total and what rests on it (notes), because it gives FAIL: 2100963839489272751947.
-- Left out here: whose, because its balance, 1.5 ETH, is not the card's, on which whose money it is was judged.
+- Whose money it is was judged from this address: `pay`, `held`.
 - Left out here: check unclaimed and what rests on it (notes), because it gives FAIL: 0x000000000000000000000000000000000000000000000000000000000000000000000000.
-- Left out with those parts: check fork-run.
+- Executed on a fork at block 26,700,000, on this vault. Six test keys, added by the Keeper's owner, stand for six forged oracle keys. They signed a false loss, then the assets back. The vault's fee is 100% of any gain, so the restored assets go to its fee recipient as new shares. The attacker's 100 ETH came back unchanged, and the stakers' earlier shares fell to 0.05% of the 2,100.96 ETH the vault counts. The same root signed by six keys that are not oracles was refused.
 
 ### History
 
-- 2026-12-28: Written by script from the reviewed card of the same code (ethvault-e6d8d8ac-forgeable-rewards-root), by tools/copies.py; no reader has read this address.
+- 2026-12-28: first written by tools/copies.py from ethvault-e6d8d8ac-forgeable-rewards-root.
+- 2026-12-30: the forgery executed on this vault itself, which the copy had left out (#209).
+- 2026-12-30: a card of its own: it no longer follows the card it was copied from, whose other facts do not hold here. Still to be confirmed by a reader (#209).

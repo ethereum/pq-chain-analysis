@@ -3,9 +3,8 @@ id: contract-dbe46a02-fixed-owner-keys
 format: 2
 title: Fixed-signer multisig stays forgeable through its signers' ECDSA keys
 status: candidate
-severity: MEDIUM
-justification: 'Only fixable by the signers moving the funds to a new wallet: the signer set and the code cannot
-  change.'
+severity: CRITICAL
+justification: Three of five forged signer keys take everything; nothing changes the signers, and the money isn't shown as theirs.
 category: quantum-exposure
 pattern: PQ-12
 study: top-callers-classification
@@ -267,7 +266,7 @@ This wallet sends ETH or tokens when one signer calls it with ECDSA signatures f
 
 ### Mechanism
 
-Unverified; read from the disassembly of the clone target 0x0d424072 (heimdall output as a lead). Nine selectors: init 0xc6044c46 (requires exactly 5 non-zero signers, sets signers[a]=true, then initialized; reverts once initialized), 0xca34837b (ETH/call send, hash prefixed 'ETHER') and 0x72276991 (token send via transfer, prefix 'ERC20'), activateSafeMode 0xfc0f392d (any signer; then sends only to signers), getters isSigner 0x7df73e27/signers 0x736c0d5b, safeMode 0xabe3219c, initialized 0x158ef93e. Both send paths require msg.sender to be a signer (0x5a3/0x286 -> isSigner 0x349), then 0x817: exactly two signatures, each recovered by staticcall to precompile 1 with all gas (0xe2e-0xe62), checks expiry against timestamp, both recovered addresses are signers (0x9e8, 0xa30), differ from each other (0xa78) and from msg.sender (0xae7, 0xb56). No other path moves funds. Storage slot 1 = 0x100: initialized, safe mode off. Quantum-exposure rating: a CRQC holding three signer keys (one sends the transaction, two sign) takes the holdings; the code (non-upgradeable clone, no DELEGATECALL in target) and signer set cannot change, so the fix is the signers moving the funds to a new wallet (MEDIUM, a new deployment users move to).
+Unverified; read from the disassembly of the clone target 0x0d424072 (heimdall output as a lead). Nine selectors: init 0xc6044c46 (requires exactly 5 non-zero signers, sets signers[a]=true, then initialized; reverts once initialized), 0xca34837b (ETH/call send, hash prefixed 'ETHER') and 0x72276991 (token send via transfer, prefix 'ERC20'), activateSafeMode 0xfc0f392d (any signer; then sends only to signers), getters isSigner 0x7df73e27/signers 0x736c0d5b, safeMode 0xabe3219c, initialized 0x158ef93e. Both send paths require msg.sender to be a signer (0x5a3/0x286 -> isSigner 0x349), then 0x817: exactly two signatures, each recovered by staticcall to precompile 1 with all gas (0xe2e-0xe62), checks expiry against timestamp, both recovered addresses are signers (0x9e8, 0xa30), differ from each other (0xa78) and from msg.sender (0xae7, 0xb56). No other path moves funds. Storage slot 1 = 0x100: initialized, safe mode off. Quantum-exposure rating: a CRQC holding three signer keys (one sends the transaction, two sign) takes the holdings; the code (non-upgradeable clone, no DELEGATECALL in target) and signer set cannot change, so only the signers can move the funds to a new wallet, which step 4 does not count as a fix.
 
 ### Checks
 
@@ -279,7 +278,12 @@ Unverified; read from the disassembly of the clone target 0x0d424072 (heimdall o
 - Ruled out: safe mode as a closed path: safeMode() is false at the block, and safe mode only limits recipients to signers.
 - Ruled out: Signers: the five addresses of setup transaction 0x0b57d085b7… (block 19,146,336), found by Claude in that block and each confirmed by isSigner at the block; all distinct, none has code.
 
+### Questions
+
+- Whose money is it: the owners' own, or others' deposits? No read shows it. The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
+
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.

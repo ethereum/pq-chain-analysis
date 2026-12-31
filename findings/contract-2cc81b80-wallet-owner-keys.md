@@ -3,9 +3,8 @@ id: contract-2cc81b80-wallet-owner-keys
 format: 2
 title: 'Wallet with five fixed ECDSA signers: forging three of their keys moves its ETH'
 status: candidate
-severity: MEDIUM
-justification: Forging three of five fixed signer keys moves the funds; only the signers moving the funds to a new
-  wallet fixes it.
+severity: CRITICAL
+justification: Three of five forged signer keys take everything; nothing changes the signers, and the money isn't shown as theirs.
 category: quantum-exposure
 pattern: PQ-12
 study: eip-8151-impact
@@ -414,6 +413,40 @@ checks:
   for:
   - evidence-2
   - what
+- id: from-gate
+  logs: "0x2cc81b80a293408a89084c77a0983de0730f731a"
+  topic: "0x0113761859388286b05db53a5354f9ae21375ba9131de67113c0964d7bc397b1"
+  from: 26404393
+  to: 26404393
+  has: "0xc882b111a75c0c657fc507c04fbfcd2cc984f071"
+  says: "0xc882b111 paid 2,590 ETH into this wallet"
+  for: [whose, notes]
+- id: back-to-hot
+  logs: "0x2cc81b80a293408a89084c77a0983de0730f731a"
+  topic: "0xef086cd9254f3e0e91fdf7c0a8fee684f3cdd9cedfef870b4d55ce1a300dd762"
+  from: 24869367
+  to: 24869367
+  has: "0x0d0707963952f2fba59dd06f2b425ace40b492fe"
+  says: "the wallet sent 1,000 ETH to 0x0d070796"
+  for: [whose, notes]
+- id: hot-busy
+  nonce: "0x0d0707963952f2fba59dd06f2b425ace40b492fe"
+  min: 10000000
+  says: "0x0d070796 has sent more than ten million transactions, as an account that pays customers does"
+  for: [whose, notes]
+- id: gate-token
+  logs: "0xe66747a101bff2dba3697199dcce5b743b454759"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000005a0c161cdd3d3e2a82f3ace2d38a4646c32f96dd", "0x0000000000000000000000000d0707963952f2fba59dd06f2b425ace40b492fe"]
+  from: 7726941
+  to: 7726941
+  count: 1
+  says: "the account that deployed Gate's token GT sent 0x0d070796 its whole supply, 300,000,000 GT, 47 blocks later"
+  for: [whose, notes]
+- id: money-record
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/ad44c39915e3a66dd0ea63c2a4e505648a0342c4/money-owners/six-large-wallets.md"
+  says: "Gate's customers and Gate itself both have a part in its pool; nothing says how much of either is in this wallet"
+  for: [whose, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -464,7 +497,13 @@ Unverified, read from the disassembly (offsets are program counters). The two se
 - Ruled out: the EIP-8151 effect: the migration notice on this address (wallets-fixed-signers) carries it; this card is the quantum exposure alone.
 - Ruled out: copies: 30 more addresses run this code; this card is this address alone.
 
+### Questions
+
+- Whose money is it? It came from an exchange's pool of customers' money and the exchange's own; nothing shows each part here. The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
+
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.
+- 2026-12-29: deposit checks added (#6493): an exchange's pool, so whose stays open; CRITICAL stands.

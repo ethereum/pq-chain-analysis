@@ -3,9 +3,8 @@ id: contract-d871c03d-wallet-owner-keys
 format: 2
 title: 'Wallet with eight fixed ECDSA signers: forging four of their keys moves its ETH'
 status: candidate
-severity: MEDIUM
-justification: Forging four of eight fixed signer keys moves the funds; only the signers moving the funds to a new
-  wallet fixes it.
+severity: CRITICAL
+justification: Four of eight forged signer keys take everything; nothing changes the signers, and the money isn't shown as theirs.
 category: quantum-exposure
 pattern: PQ-12
 study: eip-8151-impact
@@ -20,6 +19,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 36271805
+  whose: users
   basis: held
 activity:
   txs_90d: 9
@@ -265,6 +265,37 @@ checks:
   says: signer 8 has sent no transaction
   for:
   - evidence-3
+- id: deposit-1
+  logs: "0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e"
+  topic: "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"
+  topics: ["0x0000000000000000000000003262f13a39efaca789ae58390441c9ed76bc658a"]
+  from: 26291338
+  to: 26291338
+  count: 1
+  says: "0x3262f13a paid 100 ETH into this wallet"
+  for: [whose, notes]
+- id: deposit-2
+  logs: "0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e"
+  topic: "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"
+  topics: ["0x0000000000000000000000003262f13a39efaca789ae58390441c9ed76bc658a"]
+  from: 26292032
+  to: 26292032
+  count: 1
+  says: "0x3262f13a paid 10,000 ETH into this wallet"
+  for: [whose, notes]
+- id: deposit-3
+  logs: "0xd871c03dd4e1ce40b51280ce58c6450b2e060d2e"
+  topic: "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"
+  topics: ["0x0000000000000000000000003262f13a39efaca789ae58390441c9ed76bc658a"]
+  from: 26385048
+  to: 26385048
+  count: 1
+  says: "0x3262f13a paid 10,000 ETH into this wallet"
+  for: [whose, notes]
+- id: customers
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f5c8c4c88d4911a9d3d1bef83825e594ed87901/custody-wallets/README.md"
+  says: "the custodian takes ETH from thousands of accounts and pays them back"
+  for: [whose, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -319,3 +350,5 @@ Unverified, read from the disassembly. Eight selectors: blockNonce, isNonceUsed,
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.
+- 2026-12-29: whose set to users by deposit checks (#6493): a custodian's customers' money. CRITICAL stands.

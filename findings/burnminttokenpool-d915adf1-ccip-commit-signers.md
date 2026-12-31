@@ -182,6 +182,60 @@ checks:
   has: "transmitter.role == Role.Transmitter"
   says: "only a configured transmitter may send a report"
   for: [what, evidence-1, notes]
+- id: tl-order
+  call: "0xd2160ad387c592010650b3bfe14a5e1a17dc7e5e"
+  data: "0x01d5062a000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000002a3000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xa2a9700407934e913c840556b3d29f19cf6f203d"
+  is: "0x"
+  at: 26738500
+  says: "0xa2a97004 can schedule a call in the timelock"
+  for: [notes]
+- id: tl-run
+  call: "0xd2160ad387c592010650b3bfe14a5e1a17dc7e5e"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0xa2a9700407934e913c840556b3d29f19cf6f203d"]
+  is: true
+  at: 26738500
+  says: "the same account may run it once the wait is over"
+  for: [notes]
+- id: tl-keys
+  call: "0xa2a9700407934e913c840556b3d29f19cf6f203d"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  at: 26738500
+  says: "that account is a Safe that needs four signatures"
+  for: [notes]
+- id: tl-owners
+  call: "0xa2a9700407934e913c840556b3d29f19cf6f203d"
+  fn: "getOwners()(address[])"
+  is: ["0x1c6acbdc24f88cc538ca9b2a4f872019e8d39f95", "0x87b39bacc760a39822807e358bf21bd5772d7ce2", "0xa92cb0695913b0fac4dc87048f958105d2e2ca7c", "0x1ec4d0023c89c34903026ab8a3056e5b21490483", "0x0939dc5cc492c4ba54ba1fab0ee3b3e1b4adb60f"]
+  at: 26738500
+  says: "its owners"
+  for: [notes]
+- id: tl-owner-1
+  code: "0x1c6acbdc24f88cc538ca9b2a4f872019e8d39f95"
+  is: empty
+  at: 26738500
+  says: "this owner is a plain key"
+  for: [notes]
+- id: tl-owner-2
+  code: "0x87b39bacc760a39822807e358bf21bd5772d7ce2"
+  is: empty
+  at: 26738500
+  says: "this owner is a plain key"
+  for: [notes]
+- id: tl-owner-3
+  code: "0xa92cb0695913b0fac4dc87048f958105d2e2ca7c"
+  is: empty
+  at: 26738500
+  says: "this owner is a plain key"
+  for: [notes]
+- id: tl-owner-4
+  code: "0x1ec4d0023c89c34903026ab8a3056e5b21490483"
+  is: empty
+  at: 26738500
+  says: "this owner is a plain key"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-25
@@ -194,6 +248,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 48h timelock owner, rate-limit admin 0x238faec6, mint 3,300,000 syzUSD from the 6-of-16 ECDSA off-ramp, router and rate-limit setter calls, owner counts, value $0 and checks re-read; code bytecode."
   claims: "937bd64cc3281b74df164c95bacc317ea4a55b6ec7055d37bf345dcef1c89bc1"
+- who: "skylenet:T-01a2c9ee-3c75-7756-ba29-ea5588636223, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: six forged signer keys and one transmitter key mint 3,300,000 syzUSD; timelock 0xd2160ad3 has a 4-of-5 Safe and a two-day wait; the source is only a similar match."
+  claims: "ebb87dad36e2504297b63692bf33e736ca3d7d80c3b3c695f4f4e6151f9c425c"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
@@ -228,8 +288,10 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - Inbound limits by source chain (now, a day): 3,300,000, 3,300,000.
 - Who sets the limits: the owner, and 0x238faec6 (a plain account).
 - No verified source: the behaviour rests on the reads and simulations above.
+- Who can use the timelock 0xd2160ad3, at block 26,738,500: four of the five owner keys of Safe 0xa2a97004 order any call, and two days later the same Safe runs the call.
 
 ### History
 
 - 2026-12-25: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-25: judgment written by script for #5421, from a read of every pool in CCIP's token registry; the amount, limits and owner re-read by a second script that sends a forged message through the off-ramp.
+- 2026-12-31: who can start the timelock, with checks (#209).

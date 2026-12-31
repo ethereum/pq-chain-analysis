@@ -8,8 +8,8 @@ justification: "A forged ETH price lets a borrower take the market's USDS; Compo
 category: quantum-exposure
 pattern: PQ-5
 study:
-as_of: 2026-12-10
-block: 26600000
+as_of: 2026-12-29
+block: 26738500
 contract:
   address: "0x5d409e56d886231adaf00c8775665ad0f9897b56"
   name: "CometWithExtendedAssetList"
@@ -21,9 +21,9 @@ contract:
   copies: 1
   family:
   upgradeable: "yes"
-  admin: "0x1ec63b5883c3481134fd50d5daebc83ecd2e8779"
+  admin: "0x6eab7c2e26333037754c5eb53230cc15f2fa6ff0"
 value:
-  usd: 2033087
+  usd: 1830618
   whose: users
   basis: held
 activity:
@@ -106,7 +106,7 @@ checks:
   says: "the market's governor is Compound's timelock 0x6d903f60"
   for: [justification]
 - id: admin-owner
-  call: "0x1ec63b5883c3481134fd50d5daebc83ecd2e8779"
+  call: "0x6eab7c2e26333037754c5eb53230cc15f2fa6ff0"
   fn: "owner()(address)"
   is: "0x6d903f6003cca6255d85cca4d3b5e5146dc33925"
   says: "the proxy admin, which installs an implementation with new feeds, is owned by the timelock"
@@ -115,8 +115,14 @@ checks:
   call: "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
   fn: "balanceOf(address)(uint256)"
   args: ["0x5d409e56d886231adaf00c8775665ad0f9897b56"]
-  is: 1748936895771928774015887
-  says: "the market holds 1,748,937 USDS"
+  is: 1065159840013828995190061
+  says: "the market holds 1,065,160 USDS"
+  for: [notes]
+- id: timelock-admin
+  call: "0x6d903f6003cca6255d85cca4d3b5e5146dc33925"
+  fn: admin()(address)
+  is: "0xefed08b791423c7d7937507cf840e86a7ddc11c1"
+  says: "the timelock acts for its admin, Compound's governor 0xefed08b7"
   for: [notes]
 sources:
 - who: "skylenet:T-01a260f8-5500-71c1-baba-a6a338031058"
@@ -130,6 +136,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdrawBase borrows only if isBorrowCollateralized (line 993) values WETH via getPrice/latestRoundData; feed 0xc0053f3f reads DualAggregator, f+1 ecrecover sigs (813, 842)"
   claims: "eeff506dd57b037b677d79c515fe188fd1de6efbf404bde3626e68ec7a4a34cd"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: forged committee price on a collateral feed; the timelock (owns proxy admin, governor) or the Chainlink proxy owner switches feeds, none PQ yet. Feed-path checks pass; no refusals."
+  claims: "6973265b112aafede2afc64a94f630f97a5df2a54c3950848288d2bc81f68c5d"
 related: []
 ---
 
@@ -150,18 +162,19 @@ withdraw (line 930) reaches withdrawBase, which lets the base balance go negativ
 
 ### Checks
 
-- Value basis held: what the market holds at block 26,600,000, including 1,748,937 USDS (check v-base) and its users' collateral, priced by the scaffold.
+- Value basis held: what the market holds at block 26,738,500, including 1,065,160 USDS (check v-base) and its users' collateral, priced by the scaffold.
 - Who can fix it: the feed addresses sit in the implementation's asset configuration, so Compound's timelock 0x6d903f60, which owns the proxy admin, installs an implementation with other feeds; the Chainlink proxy's owner 0x21f73d42 can point its proxy at another aggregator. Either needs a feed whose reports carry post-quantum signatures, which does not exist yet.
 - Only WETH's feed was followed to its aggregator; the other collateral feeds were not read.
-- isSupplyPaused and isWithdrawPaused were false at block 26,600,000 (read, not a check).
-- eth_getCode at block 26,600,000: 1,878 bytes
-- EIP-1967 implementation slot at block 26,600,000: 0x9f12a1e87987941daa709297317fc33052fe1830
-- EIP-1967 admin slot at block 26,600,000: 0x1ec63b5883c3481134fd50d5daebc83ecd2e8779
+- isSupplyPaused and isWithdrawPaused were false at block 26,738,500 (read, not a check).
+- eth_getCode at block 26,738,500: 1,878 bytes
+- EIP-1967 implementation slot at block 26,738,500: 0x9f12a1e87987941daa709297317fc33052fe1830
+- EIP-1967 admin slot at block 26,738,500: 0x6eab7c2e26333037754c5eb53230cc15f2fa6ff0
 - Sourcify/Blockscout for 0x5d409e56d886231adaf00c8775665ad0f9897b56: verified, name TransparentUpgradeableProxy
 - Sourcify/Blockscout for 0x9f12a1e87987941daa709297317fc33052fe1830: verified, name CometWithExtendedAssetList
-- value at block 26,600,000: 0.00 ETH + 9 priced tokens = $2,033,087
+- value at block 26,738,500: 0.00 ETH + 9 priced tokens = $1,830,618
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
+- 2026-12-29: #6541: moved to block 26,738,500. The proxy admin is now 0x6eab7c2e, still owned by the timelock 0x6d903f60, whose admin is now the governor 0xefed08b7. MEDIUM kept, back to candidate.

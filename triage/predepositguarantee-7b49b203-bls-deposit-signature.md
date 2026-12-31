@@ -93,7 +93,7 @@ checks:
   fn: implementation()(address)
   is: '0x3A93C17FC82CC33420d1809dDA9Fb715cc89dd37'
   says: the proxy's admin is itself an upgradeable Lido app proxy, the same admin as the carded PredepositGuarantee
-    0x7b49b203
+    0xd38500c1
   for:
   - justification
   - action
@@ -163,3 +163,4 @@ predeposit checks each validator's deposit signature with the EIP-2537 pairing p
 - 2026-12-20: first written by tools/copies.py from predepositguarantee-d38500c1-bls-deposit-signature.
 - 2026-12-27: code facts corrected (#5760): the implementation has no verified source of its own. Nothing else changes.
 - 2026-12-27: a card of its own (#5760): predepositguarantee-d38500c1-bls-deposit-signature is verified at its own address and this one isn't, so it can't repeat that card's facts. Still to be confirmed by a reader.
+- 2026-12-30: the text beside the proxy-admin check named this card's own address as the other contract; corrected (#209).

@@ -3,9 +3,8 @@ id: contract-6364f21c-fixed-ecdsa-signers
 format: 2
 title: Multisig trusts fixed ECDSA signer keys to move its funds
 status: candidate
-severity: MEDIUM
-justification: Three forged signer keys can empty it; the signers cannot be replaced, so the fix is moving the funds
-  out.
+severity: CRITICAL
+justification: Three of five forged signer keys take everything; nothing changes the signers, and the money isn't shown as theirs.
 category: quantum-exposure
 pattern: PQ-12
 study: top-callers-classification
@@ -200,7 +199,12 @@ Same runtime code as 0x8028270e06fca18e212306a7c93bfee52b440fc5, whose card an a
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Anything about this address beyond those checks: no author or refuter looked at it.
 
+### Questions
+
+- Whose money is it: the owners' own, or others' deposits? No read shows it. The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
+
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.

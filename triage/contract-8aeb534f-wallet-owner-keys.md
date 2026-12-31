@@ -25,7 +25,7 @@ contract:
   admin: none
 value:
   usd: 0
-  whose: null
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -46,8 +46,9 @@ checks:
   call: '0x8aeb534f7b5a26d94e2d6443806c3d91038e1acf'
   fn: controller()(address)
   is: '0xe970380dc3b3da6c1c7d3eb0c26b87f7bcbc753d'
-  says: the wallet's controller is 0x99cfddaa
+  says: the wallet's controller is 0xe970380d
   for:
+  - whose
   - what
   - evidence-1
 - id: test-owner
@@ -127,3 +128,4 @@ The same code family as 0xfca9a2dc88dac5179cac61e08b207a68a07e907e (the same cod
 ### History
 
 - 2026-12-28: Written by script from the reviewed card of the same code (contract-fca9a2dc-wallet-owner-keys), by tools/copies.py; no reader has read this address.
+- 2026-12-30: whose is filled in as on the card it was copied from: only the controller moves what the wallet holds; the controller named beside its check is corrected (#209).

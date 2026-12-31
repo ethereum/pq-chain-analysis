@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
 value:
-  usd: 2540191
+  usd: 2611956
   whose: users
   basis: escrow
 activity:
@@ -269,6 +269,40 @@ checks:
   is: "OffRamp 2.0.0"
   says: "that off-ramp is the newer version"
   for: [justification, notes]
+- id: "usdc-registry"
+  call: "0xb22764f98dd05c789929716d677382df22c05cb6"
+  fn: "getPool(address)(address)"
+  args: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]
+  is: "0xf70b4b6ec7adb8822b23119c844729e9b1b1683d"
+  says: "CCIP's token registry names this pool proxy for USDC"
+  for: [notes]
+- id: "usdc-price"
+  call: "0x8fffffd4afb6115b954bd326cbe7b4ba576818f6"
+  fn: "latestAnswer()(int256)"
+  is: 99983000
+  says: "Chainlink prices USDC at $0.99983"
+  for: [notes, whose]
+- id: "box-966a"
+  call: "0xed37ecdcc2bb79ab310457702713626d5c07fc2d"
+  fn: "getLockBox(uint64)(address)"
+  args: ["3849287863852499584"]
+  is: "0x966a3be75103c680b6a4248689630c788659d2a5"
+  says: "the siloed USDC pool keeps chain 3849287863852499584's USDC in the lock box 0x966a3be7"
+  for: [notes, whose]
+- id: "held-966a"
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x966a3be75103c680b6a4248689630c788659d2a5"]
+  is: 71777086536
+  says: "that box holds 71,777 USDC"
+  for: [notes, whose]
+- id: "release-966a"
+  call: "0xf70b4b6ec7adb8822b23119c844729e9b1b1683d"
+  data: "0x3907753700000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000356b6aeaf3268280000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000010b63f6c48000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb480000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000554652e7f10fb8aa3e12226213c6826f98b09cf00000000000000000000000000000000000000000000000000000000000000004fa7c07de000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xde81f1627ef2f6e23a2c0f338623c78c10ea57ac"
+  is: "0x00000000000000000000000000000000000000000000000000000010b63f6c48"
+  says: "on the off-ramp's word the pool pays 71,777 USDC from the box to an account it names"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-26
@@ -281,6 +315,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BOB lane: router lists old off-ramp 0xde81f162 and enabled OffRamp 2.0.0 for the chain; 6-of-16 ecrecover commit, RMN blesses all; LINK pool holds $2.5M (feed-priced, limit 55k/1.3M a day)."
   claims: "e09eb63456869f43c4b0ee360bdc5eb477b37237596b3f9ff713bd869214aa77"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: BOB: the LINK and tBTC pools plus new box 966a (71,777 USDC, selector is the lane's, release pays all) give the $2.6M in value.usd and text; escrow fits; no nodegate refusals."
+  claims: "6aeae0fe260b70824a42859630b51963957bc25c2a9b9f9ac501225b87816339"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum
@@ -288,7 +328,7 @@ related:
 
 ## What happens
 
-This CommitStore takes message roots for CCIP's BOB lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit invented messages, which anyone can execute an hour later, and token pools holding $2.5 million pay out on them.
+This CommitStore takes message roots for CCIP's BOB lane. It accepts a report that 6 of 16 signers signed with ECDSA and a transmitter sent. Forged keys commit invented messages, which anyone can execute an hour later, and token pools holding $2.6 million pay out on them.
 
 ## Evidence
 
@@ -307,7 +347,8 @@ The owner, timelock 0x44835bbb (three-hour delay), can set new signers and trans
 ### Checks
 
 - What each pool holds and pays on this lane: LINK 317,697, 55,000 now and 1,319,155 a day; tBTC 1, no limit. Each release was simulated from the off-ramp.
-- Value, basis escrow: what the pools and lock boxes of this lane hold, $2,540,191. The same money is on the holders' own cards (1b7492c3, 03e34273) and on those of the other lanes: it must not be added up.
+- USDC lock box (siloed pool ed37ecdc): 71,777 (966a3be7), no limit.
+- Value, basis escrow: what the pools and lock boxes of this lane hold, $2,611,956. The same money is on the holders' own cards (1b7492c3, 03e34273) and on those of the other lanes: it must not be added up.
 - One whole forged report was executed on a fork, on commit store 0x8705f734, which has the same code version and signers: six test keys among the signers, a listed transmitter, and an hour later 100,000 WLD paid to an account with no role. Here only the payout was run, from the off-ramp.
 - Rated LOW (exposure rubric; the lead's answer of 2026-12-26, #5421): one router setting by its owner, the same timelock, takes this off-ramp off and ends the forgery through this store. It was simulated from the owner and refused from another account. Off-ramp 0x408428bc (2.0.0) serves the same chain and has its own card. Not checked: that every token of this lane also works on the newer one, or that no message is still under way here.
 - eth_getCode at block 26,700,000: 13,298 bytes
@@ -318,3 +359,4 @@ The owner, timelock 0x44835bbb (three-hour delay), can set new signers and trans
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment written by script for #5421, in the form of the nine existing commit store cards.
+- 2026-12-30: USDC lock boxes added ($2,540,191 to $2,611,956).

@@ -237,6 +237,33 @@ checks:
   is: 214
   says: "the Safe has carried out 214 transactions, so it is live"
   for: [action, justification, notes]
+- id: safe-owners
+  call: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
+  fn: "getOwners()(address[])"
+  is: ["0x3f1dc467a002504030c0402e1b544a447be9d1e1", "0x6044eef7179034319e2c8636ea885b37cbfa9aba", "0xb3e1859e64a0001f7812017652f7ca0087398621", "0x861c373ea4e04b1736e2aeadf68cd42fc0af28ee", "0x011c99220db1b61d535e4615710cacf158f9911f"]
+  says: "the owners of Native's Safe"
+  for: [notes, action]
+- id: safe-used
+  call: "0x83fc28e6962e41e38f7854308eff827e3f6b906b"
+  fn: "nonce()(uint256)"
+  is: 214
+  says: "that Safe has sent 214 transactions"
+  for: [notes, action]
+- id: safe-owner-1
+  nonce: "0x6044eef7179034319e2c8636ea885b37cbfa9aba"
+  min: 73
+  says: "this owner is live: it has sent 73 transactions"
+  for: [notes, action]
+- id: safe-owner-2
+  nonce: "0xb3e1859e64a0001f7812017652f7ca0087398621"
+  min: 76
+  says: "this owner is live: it has sent 76 transactions"
+  for: [notes, action]
+- id: safe-owner-3
+  nonce: "0x011c99220db1b61d535e4615710cacf158f9911f"
+  min: 198
+  says: "this owner is live: it has sent 198 transactions"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -249,6 +276,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks pass: two forged keys take the vault's whole USDC in one swap; one live 3-of-5 Safe runs router, pool and vault, so the fix is a new deployment it connects: MEDIUM."
   claims: "fd41f9b4fb5c32865b4fd45d35ecadab0726614a1c7901337d59d41a6803ec33"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The fix is the vault's owner contract, under the 3-of-5 Safe (live, 214 txs, three owners live), cutting the pool off after a new pool exists; `unplug` runs, others refused. MEDIUM fits; mixed backed."
+  claims: "626525b68bd3db2c737c0a5369ce2b96d71e6964e2b044d9bf21e40ae6d813a0"
 related: [contract-4777a6b3-rotate-signer-before-migrating, contract-ef435b99-rfq-signer]
 ---
 
@@ -281,9 +314,11 @@ The signature check cannot be changed here: neither contract is a proxy, and the
 - value at block 26,732,540: 0.00 ETH + 0 priced tokens = $0
 - The value is the USDC, USDT, WETH and WBTC of the vault at the block, not what this contract holds. The vault, the router and the pool each have a card for the same money.
 - XATU traces of blocks 26,400,000 to 26,735,000 show about 48,000 trades through this router and pool.
+- The Safe needs three of five owners. Three have sent transactions themselves, and the Safe has sent 214: it can act.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209, from a search for contracts with money that obey a carded address.
 - 2026-12-29: `project` backed by Native's documentation, `whose` corrected from users to mixed, and the vault's owner traced to the Safe (#6479).
+- 2026-12-30: the owners of the Safe that makes the fix read, and that it can act (#6544).

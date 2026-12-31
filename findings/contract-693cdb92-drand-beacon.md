@@ -3,8 +3,8 @@ id: contract-693cdb92-drand-beacon
 format: 2
 title: Drand round checker uses a BLS key a quantum computer can recover
 status: confirmed
-severity: MEDIUM
-justification: A recovered drand key gives foresight of rounds; the code has no owner or upgrade, so users must move.
+severity: LOW
+justification: A recovered drand key foresees rounds, but nothing found relies on this checker; its one user has finished.
 category: classical-exposure
 pattern: PQ-6
 study:
@@ -29,8 +29,8 @@ value:
 activity:
   txs_90d: 1
   last: 2026-11-01
-impact: funds-loss
-action: Contracts that read rounds from it move to a post-quantum randomness source; this code cannot change.
+impact: liveness
+action: Build no new contract on this checker; use a post-quantum randomness source, since its key cannot change.
 evidence_level: source
 checks:
 - id: name
@@ -91,8 +91,21 @@ checks:
 - id: user
   bytecode: "0xac10e7132e2fb3e72751873d760f3bed4ddc56b3"
   has: 693cdb922c25202a6e0c5e80c98ce7b0f40671bd
-  says: an unverified pot game holds this checker's address in its code
+  says: a pot game holds this checker's address in its code
   for: [evidence-2, what]
+- id: user-asks-once
+  source: "0xac10e7132e2fb3e72751873d760f3bed4ddc56b3"
+  file: SieveBook.sol
+  lines: [276, 284]
+  has: "if (armBlock != 0) revert AlreadyArmed();"
+  says: the game checks a round only in arm, which refuses to run once it has run
+  for: [evidence-2, what, justification, notes]
+- id: user-done
+  call: "0xac10e7132e2fb3e72751873d760f3bed4ddc56b3"
+  fn: "armBlock()(uint64)"
+  is: 26322845
+  says: arm ran at block 26,322,845, so the game never asks this checker again
+  for: [evidence-2, what, justification, notes]
 - id: key-x1
   bytecode: "0x693cdb922c25202a6e0c5e80c98ce7b0f40671bd"
   has: 03cf0f2896adee7eb8b5f01fcad39122
@@ -138,30 +151,35 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: SieveDrand.verify (167) pairs with 0x0f (202) after map-to-G1 0x10 (240); the quicknet key is in immutables set only by the constructor, and no function writes state."
   claims: "182b0a7f68a80406a7484b1e726643575efe409c9cc38c9726b49362ca40e61f"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LOW fits 'nothing can be taken through the check': the game's arm() (its only DRAND.verify call, lines 276-284) ran at 26,322,845 and now reverts AlreadyArmed; no other reader is shown."
+  claims: "4dafe4ee624b81bb2bae2fb0c395ecc7e553cee835de0c00c4d1f19361113f50"
 related: []
 ---
 
 ## What happens
 
-This contract checks drand rounds on chain with a BLS12-381 pairing against drand's public key. A
-quantum computer recovers drand's secret key and computes every round in advance; BLS signatures are unique, so it
-learns rounds early but cannot choose them.
+This contract checks drand rounds with a BLS12-381 pairing against drand's public key. A quantum computer recovers drand's secret key and knows every round in advance. Today nobody is known to depend on it: the one contract that used it, a pot game, took its only round in November 2026.
 
 ## Evidence
 
 - Its [verified source](https://etherscan.io/address/0x693cdb922c25202a6e0c5e80c98ce7b0f40671bd#code) checks a round with the BLS12-381 pairing and map-to-G1 precompiles under the BLS signature domain tag.
-- An unverified [pot game](https://etherscan.io/address/0xac10e7132e2fb3e72751873d760f3bed4ddc56b3#code) holds its address and checks rounds through it.
+- The one contract that used it, a [pot game](https://etherscan.io/address/0xac10e7132e2fb3e72751873d760f3bed4ddc56b3#code), checks a single round, did so at block 26,322,845, and refuses to do it again.
 
 ## Reviewer notes
 
 ### Mechanism
 
-From the verified source (SieveDrand): verify(round, sig) decompresses the 48-byte G1 signature, hashes sha256(round) to G1 under RFC 9380 (map-to-G1 0x10, line 240) and accepts iff e(-sig, G2) * e(H(round), key) == 1 in one pairing call (0x0f, line 202). The G2 key is eight immutables written only by the constructor (lines 79-86, 120-121); there is no owner, no setter and no proxy slot, so the key cannot change. Its one caller in the window is 0xac10...56b3, filed on its own. Rated MEDIUM as an immutable verifier, like masque's Beacon.
+From the verified source (SieveDrand): verify(round, sig) decompresses the 48-byte G1 signature, hashes sha256(round) to G1 under RFC 9380 (map-to-G1 0x10, line 240) and accepts iff e(-sig, G2) * e(H(round), key) == 1 in one pairing call (0x0f, line 202). The G2 key is eight immutables written only by the constructor (lines 79-86, 120-121); there is no owner, no setter and no proxy slot, so the key cannot change. Its one caller was 0xac10...56b3, once, at block 26,322,845; that game's card was removed (#6670), since its draw is over. Rated LOW: nothing can be taken through the check. A new contract that adopts it would be a finding of its own.
 
 ### Checks
 
 - Block 26,588,000: the source lines above, the key words in the runtime code (immutables) and the empty implementation slot.
 - Activity from XATU traces of the 90 days to the block.
+- Who relies on it: Xatu, from its creation (26,322,789) to block 26,740,000. The game is the only contract created with its address in the code, and the only caller. A contract that keeps the address in storage and never called it would not show.
 
 ### History
 
@@ -169,3 +187,4 @@ From the verified source (SieveDrand): verify(round, sig) decompresses the 48-by
 - 2026-12-09: question settled at block 26,588,000: the four G2 words in its code are exactly the quicknet key the verified DrandQuicknet (0x9ab9cbee) pins from drand's own chain info, so the rounds it checks are quicknet's.
 - 2026-12-09: confirmed MEDIUM: a public, immutable round checker whose key cannot change.
 - 2026-12-13: re-read against its verified source (#2313): code verified, name SieveDrand, precompile and tag bytecode checks replaced with source checks; the key-word checks stay, since immutables appear only in the runtime code. MEDIUM stands; whose emptied (holds $0).
+- 2026-12-30: MEDIUM to LOW and impact to liveness (step 1): its one user, the pot game, took its only round before this block (#6670).

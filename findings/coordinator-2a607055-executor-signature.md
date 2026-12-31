@@ -174,6 +174,24 @@ checks:
   reverts: true
   says: "others cannot allow it"
   for: [notes]
+- id: safe-threshold
+  call: "0x6454cf0127a153295435160768c85225cd19bf15"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "the operator is a Safe that needs four of its owners"
+  for: [notes, action]
+- id: safe-owners
+  call: "0x6454cf0127a153295435160768c85225cd19bf15"
+  fn: "getOwners()(address[])"
+  is: ["0x8c8b3cdbf904c3a3e4d8696fa83a0b56fc82e770", "0xa632d9dd6b48e835f17b9b900e5887e54a649669", "0x29d792846a0f2769007aedb05d4fe0184cae7719", "0x506b5b1ecc169c39c02bdcc63eafcd8ba50bc846", "0x225750e0939db00c8f0147a01c5dcfa373074f7f", "0x4c676497c840f953e33ac74617a440a0d84d1bc4", "0x21ebc2f23a91fd7eb8406cdce2fd653de280b5fc"]
+  says: "the owners of the operator Safe"
+  for: [notes, action]
+- id: safe-used
+  call: "0x6454cf0127a153295435160768c85225cd19bf15"
+  fn: "nonce()(uint256)"
+  is: 10
+  says: "that Safe has sent 10 transactions"
+  for: [notes, action]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -186,6 +204,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: two parties (credit-line admin allows, operator names a new coordinator) plus a new deployment; executor and one admin signature both needed; whose=users backed by admin and held."
   claims: "84d854b7a1a6ad653c3519bea8a4b017c4b672d818951494f9c06f6fb0561b8e"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The fix is two parties: the credit line's admin allows updateCoordinator, then its operator Safe (4 of 7, 10 txs) names a new coordinator; `allow` runs and others are refused. MEDIUM fits."
+  claims: "cdcf53434b06b91e8fef543b7de951c165016a4a6aaaf3020865e1560853e612"
 related: [coordinator-2a607055-rotate-signer-before-migrating, coordinator-2a607055-sender-gas-limits]
 ---
 
@@ -218,8 +242,10 @@ The fix is the administration's. The factory, the shared code's beacon and the c
 - Read for all 1,304 collateral contracts of the factory: 345 hold USDC or USDT, 16,377,432 and 4,384,330 in all, which is the value here. Each of the 345 needs one admin signature; 340, with $20.2 million, have an admin that is a plain or delegated account.
 - Other tokens in those contracts are not counted.
 - The team behind the coordinator is not named here: no check for it yet.
+- The operator is a Safe that needs four of seven owners. It has sent ten transactions, so four of them do sign. Six have never sent a transaction themselves.
 
 ### History
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209, from a search for contracts with money that obey a carded address.
+- 2026-12-30: the owners of the Safe that makes the fix read, and that it can act (#6544).

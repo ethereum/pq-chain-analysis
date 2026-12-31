@@ -3,9 +3,8 @@ id: contract-f207b2f9-fixed-owner-keys
 format: 2
 title: Multisig wallet with fixed ECDSA signers that a quantum computer can forge
 status: candidate
-severity: MEDIUM
-justification: The signers cannot be replaced and the code cannot change; the fix is the signers moving the funds
-  to a new wallet.
+severity: CRITICAL
+justification: Three of five forged signer keys take everything; nothing changes the signers, and the money isn't shown as theirs.
 category: quantum-exposure
 pattern: PQ-12
 study: top-callers-classification
@@ -266,7 +265,12 @@ The address is a 45-byte EIP-1167 clone of 0x0d424072 (unverified, 7,934 bytes, 
 - Ruled out: the old card counted 21 clones of this code together; this card describes this address only.
 - Ruled out: Signers: the five addresses of setup transaction 0x0442e0089d… (block 19,146,305), found by Claude in that block and each confirmed by isSigner at the block; all distinct, none has code.
 
+### Questions
+
+- Whose money is it: the owners' own, or others' deposits? No read shows it. The owners' own makes the card MEDIUM; others' keeps it CRITICAL.
+
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: MEDIUM to CRITICAL by step 4 (census ruling, #6482): nothing changes the owners or the check, and whose money it is isn't shown.

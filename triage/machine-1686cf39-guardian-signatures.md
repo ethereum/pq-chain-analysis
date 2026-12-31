@@ -68,6 +68,7 @@ checks:
   has: return DecimalsUtils.SHARE_TOKEN_UNIT.mulDiv(aum + 1, supply + 10 ** shareTokenDecimalsOffset);
   says: the share price divides that total by the shares
   for:
+  - whose
   - what
   - justification
 - id: beacon-owner
@@ -76,6 +77,8 @@ checks:
   is: '0xb7444ccf1236b5df1b7820a551268e9ee420cef4'
   says: the beacon's owner can replace the vault's code
   for:
+  - admin
+  - upgradeable
   - justification
   - action
   - notes
@@ -177,3 +180,4 @@ The same code family as 0x66d53a249cdb124bc388b0f2c7e30dab56bcef01 (code hash 0x
 ### History
 
 - 2026-12-28: Written by script from the reviewed card of the same code (machine-66d53a24-guardian-signatures), by tools/copies.py; no reader has read this address.
+- 2026-12-30: the check of the beacon's owner now backs who can upgrade the vault; the check that shows whose money it is now says so (#209).

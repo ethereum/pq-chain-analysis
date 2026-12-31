@@ -290,3 +290,4 @@ The market proxy (a TransparentUpgradeableProxy) runs CometWithExtendedAssetList
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-13: reviewed again and rewritten from checks that were re-run.
+- 2026-12-29: read again for #209: the market has run a new implementation, 0x17cf567a, since block 26,601,097. Its source is the same and only values fixed at deployment differ (the asset list); the extension that checks the signature is unchanged. The card stays as read at its block.

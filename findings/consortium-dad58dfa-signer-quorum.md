@@ -4,7 +4,7 @@ format: 2
 title: "Consortium proofs rest on nine of 12 validators' forgeable signatures"
 status: confirmed
 severity: MEDIUM
-justification: "Forged keys pass any proof; the proxy admin's owner can upgrade the contract."
+justification: "Nine forged keys pass any proof; three of the upgrade Safe's keys change the code in two days."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -284,6 +284,7 @@ checks:
   says: the timelock waits a day
   for:
   - notes
+  - justification
 - id: fx-tl-admin
   call: '0x055e84e7fe8955e2781010b866f10ef6e1e77e59'
   fn: hasRole(bytes32,address)(bool)
@@ -314,6 +315,7 @@ checks:
   says: a Safe holds the proposer role
   for:
   - notes
+  - justification
 - id: fx-executor-safe
   call: '0x055e84e7fe8955e2781010b866f10ef6e1e77e59'
   fn: hasRole(bytes32,address)(bool)
@@ -324,6 +326,7 @@ checks:
   says: the same Safe holds the executor role
   for:
   - notes
+  - justification
 - id: fx-executor-eoa-not
   call: '0x055e84e7fe8955e2781010b866f10ef6e1e77e59'
   fn: hasRole(bytes32,address)(bool)
@@ -341,6 +344,7 @@ checks:
   says: the Safe needs three owners
   for:
   - notes
+  - justification
 - id: fx-owner-d7b78b
   call: '0x251a604e8e8f6906d60f8dedc5aaeb8cd38f4892'
   fn: isOwner(address)(bool)
@@ -393,6 +397,7 @@ checks:
   says: the Safe has a guard that checks each of its transactions
   for:
   - notes
+  - justification
 - id: fx-guard-keeper
   call: '0x87bde523e05fee2c557d6f592f7eb686c69189ab'
   fn: getRoleMember(bytes32,uint256)(address)
@@ -431,6 +436,7 @@ checks:
   says: three owners can start the guard's one-day revoke timelock; it is pre-approved
   for:
   - notes
+  - justification
   is: '0x0000000000000000000000000000000000000000000000000000000000000001'
 - id: fx-guard-early
   call: '0x251a604e8e8f6906d60f8dedc5aaeb8cd38f4892'
@@ -461,6 +467,7 @@ checks:
   says: 'hypothetical, the revoke timelock run out: three owners remove the guard'
   for:
   - notes
+  - justification
   is: '0x0000000000000000000000000000000000000000000000000000000000000001'
 - id: fx-exec-after
   call: '0x251a604e8e8f6906d60f8dedc5aaeb8cd38f4892'
@@ -480,6 +487,20 @@ checks:
   - notes
   - justification
   is: '0x0000000000000000000000000000000000000000000000000000000000000001'
+- id: fx-guard-pass
+  source: "0x87bde523e05fee2c557d6f592f7eb686c69189ab"
+  file: "src/HypernativeGuard.sol"
+  lines: [376, 377]
+  has: "else if (isValidKeeperSignature) {"
+  says: "the guard lets a call through at once when its keeper has signed it"
+  for: [notes]
+- id: fx-guard-day
+  source: "0x87bde523e05fee2c557d6f592f7eb686c69189ab"
+  file: "src/HypernativeGuard.sol"
+  line: 553
+  has: "revokeTimelockBlock = block.timestamp + 1 days;"
+  says: "the guard's removal waits one day"
+  for: [notes, justification]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-24
@@ -504,6 +525,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: justification is now backed by fx-pa-owner and fx-exec-after (21 fx checks ok); live timelock, Safe 3/5 upgrades the proxy through the guard's one-day route; MEDIUM holds"
   claims: "12698540dbc9d9c9639636b62c27a6600293ad4c67d370c1d707add98c8e437f"
+- who: "skylenet:T-01a2c9ee-3c75-7756-ba29-ea5588636223, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: 9-of-12 ECDSA proofs; the upgrade Safe needs 3 of its 5 owners and two days through guard and timelock, one day with the guard keeper or the proposer key."
+  claims: "7c60741275eeb6558d9f904a841c4a92262853fb56789ea73c01f0a10ccfd517"
 related:
 - consortium-dad58dfa-rotate-signer-before-migrating
 ---
@@ -526,7 +553,6 @@ _checkProof (165-242) reads the epoch's set, recovers each 64-byte signature wit
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 1,159 bytes
 - EIP-1967 implementation slot at block 26,700,000: 0xed43b662a6a69d3b2cdd651763435507e920ebe5
 - EIP-1967 admin slot at block 26,700,000: 0x1629ae77cc70daac95ec479caaea23ece77c67c5
 - Sourcify for 0xdad58dfa5c1a7a34419afdbe1f0d610efeea95e4: verified, name TransparentUpgradeableProxy
@@ -535,7 +561,7 @@ _checkProof (165-242) reads the epoch's set, recovers each 64-byte signature wit
 - the mailbox 0x964677f337d6528d659b1892d0045b8b27183fc0 asks this consortium and delivers messages such as an LBTC mint; LBTC has 3,519.536875 tokens (8 decimals) at the block, about $169,753,324 (value.basis market-cap, whose users)
 - On a fork, nine test keys minted 300 LBTC through the bridge, and 300 more after three hours. Through the asset router they minted nothing without a report; with the reporter's and the signer's keys too, 400 LBTC, that path's limit per six hours. Both are ECDSA keys whose signatures are on chain, so they are two more keys to forge and no barrier.
 - Ruled out: a sender check: checkProof is open to any account.
-- Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Who can change the code: three of Safe 0x251a604e's five owner keys, in two days. Its guard refuses their calls until they have started its removal and waited a day; the timelock then takes another day. A fourth key makes it one day: the guard's keeper, or 0x3f6bf1c3, which may schedule meanwhile.
 
 ### History
 
@@ -543,3 +569,4 @@ _checkProof (165-242) reads the epoch's set, recovers each 64-byte signature wit
 - 2026-12-25: checked for #5227; epoch 23 set read as 9 of 12 validators; value set to LBTC supply as market-cap.
 - 2026-12-26: Bascule's approval, its two keys and the bridge's limit added; the forged mints run at block 26,700,000.
 - 2026-12-27: second reading (#5776): MEDIUM stands; the timelock can upgrade the check and its signers; checks added.
+- 2026-12-31: who can use the timelock, and how the guard slows it (#209).

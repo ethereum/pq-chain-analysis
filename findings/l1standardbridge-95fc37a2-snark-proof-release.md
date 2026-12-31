@@ -394,6 +394,36 @@ checks:
   says: anyone else is refused the proxy upgrade
   for:
   - notes
+- id: second-need
+  call: "0x4e59e778a0fb77fbb305637435c62faed9aed40f"
+  fn: "getThreshold()(uint256)"
+  is: 6
+  says: "the Safe behind the second route needs 6 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0xca35f8338054739d138884685e08b39ee2217794"
+  fn: "owner()(address)"
+  is: "0x4e59e778a0fb77fbb305637435c62faed9aed40f"
+  says: "the proxy admin obeys the same Safe"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0xca35f8338054739d138884685e08b39ee2217794"
+  from: "0x4e59e778a0fb77fbb305637435c62faed9aed40f"
+  data: "0x99a88ec400000000000000000000000095fc37a27a2f68e3a647cdc081f0a89bb47c3012000000000000000000000000b4133552ba49dfb60da6eb5ca0102d0f94ce071f"
+  is: "0x"
+  says: "the Safe can replace this contract's code at once"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0xca35f8338054739d138884685e08b39ee2217794"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x99a88ec400000000000000000000000095fc37a27a2f68e3a647cdc081f0a89bb47c3012000000000000000000000000b4133552ba49dfb60da6eb5ca0102d0f94ce071f"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -412,7 +442,19 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BN254 proof path forgeable; Safe 6-of-14 (live, no guard) runs updateVerifier and ProxyAdmin.upgrade via execTransaction (new checks ok); MEDIUM; $88,009,246 matches the 12 priced tokens"
   claims: "d9c4ff58efbe72a0f63554caebb9b8d60a599d7b9a219a62b9b5b79da1627bf1"
-related: [opsuccinctl2outputoracle-31d543e7-sp1-proof-release, optimismportal-c54cb229-snark-proof-release]
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New line holds: second-need (6), second-1 (ProxyAdmin owner is the Safe), second-power (upgrade of the bridge proxy runs), second-stranger refused; admin slot matches; MEDIUM stays."
+  claims: "3dd8d9bb7bf8dc3fef256bdb3d8b7f6bda173f4686a9ec264942fd564ed005aa"
+- who: "skylenet:T-01a2caaa-7b99-7105-8783-3714cd41a767, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: the 6-of-14 Safe owns the oracle and proxy admin, can replace the bridge's code at once with six keys, and the proof route waits 12 hours."
+  claims: "75fd1b6b1f33c5a468417ab5ad65eff641b82aba30de3442a7db52ced662ee12"
+related: [gnosissafe-4e59e778-admin-owner-keys, opsuccinctl2outputoracle-31d543e7-sp1-proof-release, optimismportal-c54cb229-snark-proof-release]
 ---
 
 ## What happens
@@ -423,7 +465,7 @@ This bridge pays out tokens on messages from Mantle, proven against states an or
 
 - [finalizeBridgeERC20](https://etherscan.io/address/0xb4133552ba49dfb60da6eb5ca0102d0f94ce071f#code) sends tokens on a message from the L2 bridge. The bridge holds 26,568 mETH, 4,990 XAUt, 16.0 million USDC and 7.9 million USDT.
 - [OPSuccinctL2OutputOracle](https://etherscan.io/address/0x4059509ffb703b048d1e9ce3118f90e759076f50#code) stores a state only after its proof check, which ends in a BN254 pairing in SP1's [Plonk verifier](https://etherscan.io/address/0xc3c6dddac8829b233dc6536ec024775a57b0af2a#code).
-- Safe [0x4e59e778](https://etherscan.io/address/0x4e59e778a0fb77fbb305637435c62faed9aed40f), on six signatures, can name another verifier with [updateVerifier](https://etherscan.io/address/0x4059509ffb703b048d1e9ce3118f90e759076f50#code); until a state is final, only the challenger can delete it.
+- Safe [0x4e59e778](https://etherscan.io/address/0x4e59e778a0fb77fbb305637435c62faed9aed40f), on six signatures, can name another verifier with [updateVerifier](https://etherscan.io/address/0x4059509ffb703b048d1e9ce3118f90e759076f50#code); until a state is final, only the challenger can delete it. Six forged keys can also replace this code at once.
 
 ## Reviewer notes
 
@@ -431,13 +473,11 @@ This bridge pays out tokens on messages from Mantle, proven against states an or
 
 finalizeBridgeERC20 (L1StandardBridge line 692) accepts only Mantle's messenger 0x676a795f relaying for the L2 bridge, and pays the recipient (line 710). The messenger acts on withdrawals the portal 0xc54cb229 finalizes, proven against roots in the oracle 0x31d543e7, which stores a root when SP1's gateway accepts a proof; the open route goes to the BN254 Plonk verifier 0xc3c6ddda. Limits: only an approved proposer may send a state, and the one checked, 0xbc6ff929, is an account without code, so an attacker needs its ECDSA key too. A state and a proven withdrawal each wait 12 hours; meanwhile the challenger 0x2f44bd2a can delete the state and, as the portal's guardian, pause withdrawals. Optimistic mode is off. No amount is capped. Two overridden calls show the payout, each reading the recipient's balances before and after: with a withdrawal recorded in the portal as proven 12 hours earlier against a stored state, the portal pays all its ETH and MNT, and its messages make the bridge pay its mETH, XAUt, USDC and USDT to an address they name. Mantle's Safe 0x4e59e778 (six signatures) owns the oracle and can name another verifier with updateVerifier, but no route read on SP1's two gateways avoids the curve: the one open route of 12 on its Plonk gateway goes to this BN254 Plonk verifier, the one of 5 on its Groth16 gateway to a BN254 Groth16 verifier. The oracle's optimistic mode, which the owner can switch on, needs no proof and rests on the proposer's ECDSA key alone. So the team must first get a post-quantum proof system, prover and verifier. The switch then ends the forgery and leaves the funds where they are: a fix by the contract's own administration (the owner's R1/R2, 2026-12-25), which needs a new deployment: MEDIUM. The same Safe owns the proxy admin 0xca35f833, which can upgrade the bridge.
 
+The 12 hours belong to the proof route. The second route, the owners of Safe 0x4e59e778, has no wait, and nobody else can stop it.
+
 ### Checks
 
-- eth_getCode at block 26,700,000: 1,909 bytes
-- EIP-1967 implementation slot at block 26,700,000: 0xb4133552ba49dfb60da6eb5ca0102d0f94ce071f
 - EIP-1967 admin slot at block 26,700,000: 0xca35f8338054739d138884685e08b39ee2217794
-- Sourcify for 0x95fc37a27a2f68e3a647cdc081f0a89bb47c3012: verified, name L1ChugSplashProxy
-- Sourcify for 0xb4133552ba49dfb60da6eb5ca0102d0f94ce071f: verified, name L1StandardBridge
 - value at block 26,700,000: 0.00 ETH + 12 priced tokens = $88,009,246
 - Simulated at blocks 26,699,906 and 26,700,000 with a verifier that accepts any proof in place of the real one, since no real proof can be forged. Unmodified, the false state is refused.
 
@@ -447,3 +487,5 @@ finalizeBridgeERC20 (L1StandardBridge line 692) accepts only Mantle's messenger 
 - 2026-12-25: judgment written for #5321, which found the contract behind SP1's verifier 0xc3c6ddda.
 - 2026-12-25: confirmed (#5347): guards re-read, payouts re-run with balances before and after, MEDIUM kept.
 - 2026-12-27: #5776: checks of who acts on the fix added (#5805's step).
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x4e59e778 reach the same money. Rating unchanged: the owners can swap their keys.
+- 2026-12-31: the 12-hour wait said to cover the proof route only (#209).

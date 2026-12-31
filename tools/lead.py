@@ -48,6 +48,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
@@ -468,6 +470,25 @@ def unsorted_cards(body: str, root: Path = ROOT) -> set[str]:
     return out
 
 
+def close_blocker(remote: str, root: Path = ROOT) -> str | None:
+    """Only judge a close at current main with clean task inputs (#6882)."""
+    try:
+        subprocess.run(["git", "fetch", "--quiet", "--no-tags", remote, "refs/heads/main"], cwd=root, check=True, capture_output=True)
+        head, main = subprocess.check_output(["git", "rev-parse", "HEAD", "FETCH_HEAD"], cwd=root, text=True).splitlines()
+    except subprocess.CalledProcessError:
+        return "cannot verify HEAD against fresh main; check the fetch and retry"
+    if head != main:
+        return f"HEAD ({head[:9]}) differs from fetched main ({main[:9]}); check out main at {main} and retry"
+    inputs = ("triage", "findings", "review")
+    dirty = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=normal", "--", *inputs], cwd=root)
+    if dirty:
+        return "uncommitted changes in triage/, findings/ or review/; retry from a clean checkout"
+    # A clean status can hide skip-worktree (sparse) or assume-unchanged entries. Only H is an ordinary tracked file.
+    listed = subprocess.check_output(["git", "ls-files", "-v", "--", *inputs], cwd=root)
+    if any(not (root / folder).is_dir() for folder in inputs) or any(not line.startswith(b"H ") for line in listed.splitlines()):
+        return "missing or hidden files in triage/, findings/ or review/; retry from a full checkout"
+
+
 def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs: list[dict], unsettled: int = 0,
           unsorted: set[str] = frozenset()) -> list[str]:
     """What TASK (an open issue: number, title, body) still holds, so that closing it would leave work with nobody: each
@@ -550,8 +571,9 @@ def lane_flags(name: str, outcomes: collections.Counter, open_rows: int) -> list
 
 def not_asked_families(root: Path = ROOT) -> list[str]:
     """Families whose only no-card.tsv coverage is a `*` "not yet asked" line (tools/copies.py has never asked their
-    other addresses), sorted. A family with any address's own line, or whose `*` line stands for PQ-20 instead, is not
-    due: it has been asked, or needs no asking."""
+    other addresses), sorted. A family with any address's own line, with a copy card (asked, the rest left on the `*`
+    line by a card line such as #6612's $10,000), or whose `*` line stands for PQ-20 instead, is not due: it has been
+    asked, or needs no asking."""
     star, other = set(), set()
     for path in sorted(root.glob("studies/*/results/copies/no-card.tsv")) + sorted(root.glob("results/copies/no-card.tsv")):
         for row in filter(None, path.read_text(encoding="utf-8").split("\n")[1:]):
@@ -560,7 +582,18 @@ def not_asked_families(root: Path = ROOT) -> list[str]:
                 star.add(family)
             elif address != "*":
                 other.add(family)
-    return sorted(star - other)
+    waiting = star - other
+    for path in (p for where in ("triage", "findings", "fixed") for p in (root / where).glob("*.md")):
+        if not waiting:
+            break
+        text = path.read_text(encoding="utf-8")
+        if copies.MARK not in text or not any(f in text for f in waiting):  # parse only the few headers that can matter
+            continue
+        head, _, body = text.partition("\n---\n")
+        history = re.search(r"(?ms)^### History[ \t]*\n(.*?)(?=^#{1,6} |\Z)", body)  # to the next heading
+        if history and copies.MARK in history[1]:
+            waiting.discard(copies.get(yaml.load(head, Loader=build.Loader), "contract.family"))
+    return sorted(waiting)
 
 
 def lane_states() -> tuple[dict[str, collections.Counter], dict[str, list[str]], dict]:
@@ -1100,9 +1133,23 @@ def selftest() -> int:
             f"only-star\t*\t{copies.NOT_ASKED}\n"
             f"asked\t*\t{copies.NOT_ASKED}\n"
             f"asked\t0x{'1' * 40}\ta real reason that is twenty characters or more\n"
-            f"pq20-stands\t*\t{copies.PQ20_STANDS}\n")
-        assert not_asked_families(r) == ["only-star"], \
-            "not_asked_families() names only a family whose sole no-card.tsv line is a `*` \"not yet asked\" one"
+            f"pq20-stands\t*\t{copies.PQ20_STANDS}\n"
+            + "".join(f"{family}\t*\t{copies.NOT_ASKED}\n" for family in ("carded-findings", "carded-triage", "carded-fixed", "carded-block", "asks")))
+        history = f"### History\n\n- 2026-12-30: {copies.MARK}.\n"
+        for name, head, body in (
+                ("findings/copy", "contract:\n  family: carded-findings", history),
+                ("triage/copy", "contract:\n  family: 'carded-triage'", history),
+                ("fixed/copy", 'contract:\n  family: "carded-fixed"', history + "\n### Questions\n\n- one\n"),
+                # a line of a text field that looks like the family's (skylenet's review of #6740)
+                ("findings/block", "justification: |-\n  family: only-star\ncontract:\n  family: carded-block", history),
+                # the sentence quoted before and after a History that does not say it (the same review)
+                ("findings/parent", "contract:\n  family: only-star", f"### Checks\n\n- its copies say: {copies.MARK}\n\n### History\n\n- filed\n"),
+                ("findings/asks", "contract:\n  family: asks", f"### History\n\n- filed\n\n### Questions\n\n- do its copies say: {copies.MARK}\n")):
+            (r / name).parent.mkdir(exist_ok=True)
+            (r / f"{name}.md").write_text(f"---\nid: x\n{head}\n---\n\n{body}")
+        assert not_asked_families(r) == ["asks", "only-star"], \
+            "not_asked_families() names only a family whose sole no-card.tsv line is a `*` \"not yet asked\" one and that no copy " \
+            "card's `contract.family` names, a copy card being one whose History section says so"
     cards = {"a": [f"findings/a{i}.md" for i in range(50)], "b": ["findings/b0.md"], "c": []}
     got = sample(cards, 6, 7)
     assert got == sample(cards, 6, 7) and len(got) == 6 and ("b", "findings/b0.md") in got and len({p for _, p in got}) == 6, got
@@ -1325,6 +1372,59 @@ def selftest() -> int:
         not done_open(tasks[:1], cited, {60}, {60, 558}), "an issue the handoff cites is no pull request; an open pull request it names holds the task"
     assert discover_due(0) and discover_due(2) and discover_due(3) is None and discover_due(5) is None, \
         "fewer than three open question tasks is due; three or more is not"
+    from io import StringIO
+    from unittest.mock import patch
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        git = ["git", "-C", tmp, "-c", "user.name=test", "-c", "user.email=test@example.org", "-c", "commit.gpgsign=false"]
+        subprocess.run([*git, "init", "-q", "-b", "main"], check=True)
+        card = root / "triage/card.md"
+        card.parent.mkdir()
+        card.touch()
+        for folder in ("findings", "review"):
+            (root / folder).mkdir()
+            (root / folder / "tracked").touch()
+        subprocess.run([*git, "add", "."], check=True)
+        subprocess.run([*git, "commit", "-qm", "base"], check=True)
+        (root / "unrelated").touch()
+
+        def check_close(status: int, reason: str, remote: str = ".") -> None:
+            guard = close_blocker
+            task = {"number": 6882, "title": "Confirm entries", "body": "triage/card.md"}
+            with (
+                patch.object(sys, "argv", ["lead.py", "--can-close", "6882"]),
+                patch.object(sys, "stderr", StringIO()) as err,
+                patch.object(sys, "stdout", StringIO()) as out,
+                patch.dict(os.environ, GITHUB_REPOSITORY="test/repo"),
+                patch.object(sys.modules[__name__], "ROOT", root),
+                patch.object(sys.modules[__name__], "close_blocker", lambda url: guard(remote, root)),
+                patch.object(gate, "gh_list", side_effect=[[task], []]),
+            ):
+                result = main()
+                assert result == status and reason in (err if status == 2 else out).getvalue(), (result, err.getvalue(), out.getvalue())
+
+        check_close(1, "triage/card.md")
+        subprocess.run([*git, "sparse-checkout", "set", "--cone", "findings", "review"], check=True)
+        assert not card.parent.exists()
+        check_close(2, "full checkout")
+        subprocess.run([*git, "sparse-checkout", "disable"], check=True)
+        subprocess.run([*git, "update-index", "--assume-unchanged", "review/tracked"], check=True)
+        check_close(2, "full checkout")
+        subprocess.run([*git, "update-index", "--no-assume-unchanged", "review/tracked"], check=True)
+        check_close(2, "cannot verify", "./missing")
+        card.unlink()
+        check_close(2, "uncommitted")
+        subprocess.run([*git, "restore", "triage"], check=True)
+        (root / "review/row").touch()
+        check_close(2, "uncommitted")
+        (root / "review/row").unlink()
+        (root / "findings/card.md").touch()
+        subprocess.run([*git, "add", "findings"], check=True)
+        check_close(2, "uncommitted")
+        subprocess.run([*git, "commit", "-qm", "new main"], check=True)
+        subprocess.run([*git, "checkout", "-q", "--detach", "HEAD^"], check=True)
+        check_close(2, "differs from fetched main")
     task = {"number": 670, "title": "Confirm the triage entries of #523, #526 (27)", "body": "and `crisp-1-x` too"}
     tl = "@1\tMerge pull request #523 from a/b\ntriage/a-1-x.md\ntriage/b-2-x.md\n@1\tMerge pull request #526 from a/c\ntriage/c-3-x.md\n"
     got = holds(task, [{"number": 1048, "title": "Answer the questions", "body": "- `b-2-x`"}], tl,
@@ -1430,6 +1530,9 @@ def main() -> int:
     repo = os.environ.get("GITHUB_REPOSITORY") or re.search(r"github\.com[:/](.+?)(?:\.git)?$", gate.git(
         "remote", "get-url", "upstream" if "upstream" in gate.git("remote").split() else "origin").strip()).group(1)
     if args.can_close:
+        if blocker := close_blocker(f"https://github.com/{repo}.git"):
+            print(f"--can-close: {blocker}", file=sys.stderr)
+            return 2
         issues = gate.gh_list(f"repos/{repo}/issues", "select(.pull_request | not) | {number, title, body}", "state=open", "per_page=100")
         task = next((i for i in issues if i["number"] == args.can_close), None) or json.loads(
             gate.gh("api", f"repos/{repo}/issues/{args.can_close}", "--jq", "{number, title, body, pr: (.pull_request != null)}"))

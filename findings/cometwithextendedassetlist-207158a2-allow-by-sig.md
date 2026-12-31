@@ -125,6 +125,36 @@ checks:
   says: the market's verified source names Compound as its author
   for:
   - project
+- id: second-need
+  call: "0x76a07f14b53a205000d010af6cf96d4a41638629"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "the Safe behind the second route needs 4 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0x362739f84ffe4e5f06395301617a90f62ee1f4cf"
+  fn: "owner()(address)"
+  is: "0x76a07f14b53a205000d010af6cf96d4a41638629"
+  says: "the market's proxy admin obeys the Safe"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0x362739f84ffe4e5f06395301617a90f62ee1f4cf"
+  from: "0x76a07f14b53a205000d010af6cf96d4a41638629"
+  data: "0x99a88ec4000000000000000000000000207158a267cbd2598bb3d611d8cbdee2709f2f8c0000000000000000000000001d6f91b4452f74765a2e0d3ad3791c9e270bc40d"
+  is: "0x"
+  says: "the Safe can replace the market's code at once"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0x362739f84ffe4e5f06395301617a90f62ee1f4cf"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x99a88ec4000000000000000000000000207158a267cbd2598bb3d611d8cbdee2709f2f8c0000000000000000000000001d6f91b4452f74765a2e0d3ad3791c9e270bc40d"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/no-wait.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-09
@@ -143,7 +173,13 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: allowBySig recovers via ecrecover (CometExt.sol:223), requires owner==signatory and sets isAllowed (228), which withdrawFrom (1178) needs; no 1271 call; PQ-19 card is a different issue."
   claims: "f54773c46588ea55fa8836e8cae1003ae2caa263754a775036bec0b0011dab1f"
-related: []
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds. Only the new line, second-* checks, related and History changed vs main; the 4-of-7 Safe owns the proxy admin directly, second-power ok, stranger refused; no timelock in the way."
+  claims: "d42fa1fa39876ba2268442ac7be59e7746b79c8d969ceb1e45af2b1d2de5c17b"
+related: [safe-76a07f14-admin-owner-keys]
 ---
 
 ## What happens
@@ -154,6 +190,7 @@ This Compound market lets a user grant another address the right to withdraw for
 
 - [allowBySig](https://etherscan.io/address/0x0eb77e9afa9655118b14bfb6e72180e7d3b21ee2#code) recovers the signer with ecrecover, requires it to be the owner, and marks the manager as allowed; it never asks the owner's account.
 - [withdrawFrom](https://etherscan.io/address/0x1d6f91b4452f74765a2e0d3ad3791c9e270bc40d#code) lets an allowed manager withdraw the owner's collateral or base balance.
+- A second route: four forged owner keys of [the Safe](https://etherscan.io/address/0x76a07f14b53a205000d010af6cf96d4a41638629) that can replace the market's code take its funds at once.
 
 ## Reviewer notes
 
@@ -180,3 +217,5 @@ The market proxy runs CometWithExtendedAssetList, whose fallback (lines 1540 to 
 - 2026-12-09: judgment filled from verified source and the contract's event history.
 - 2026-12-09: confirmed at block 26,590,000: every check and header fact re-read on the archive node.
 - 2026-12-26: run end to end for #5330; what a forger reaches added. MEDIUM kept.
+- 2026-12-29: read again for #209: the market has run a new implementation, 0x17cf567a, since block 26,601,097. Its source is the same and only values fixed at deployment differ (the asset list); the extension that checks the signature is unchanged. The card stays as read at its block.
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x76a07f14 reach the same money. Rating unchanged: the owners can swap their keys.

@@ -65,73 +65,73 @@ checks:
   fn: "requiredSigners()(uint8)"
   is: 6
   says: "six signatures are needed"
-  for: [what, evidence-1, justification]
+  for: [what, evidence-1, justification, action]
 - id: signers
   call: "0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e"
   fn: "signers()(address[])"
   is: ["0x1d895e5cf6e5288c9a56face942e016696fb0c90", "0x2f1584337426e699f449fe4e582816f610a3249f", "0x33581f263ddd51035ab61da3b9fbc9563d5f839a", "0x45769071b5832b09cd429d0c3fa6d976cf3ff55f", "0x4604e3bfbaccb317a6ffede8bf24105f476a7329", "0x5612c18e33ff219f29d463d39bb7e68731638fac", "0x88bb9b99084dcf809c4e423b90b2dd402f04c826", "0xa32e5237e32b17e6a374dbc4c062eeeb21d69506", "0xa7615cd307f323172331865181dc8b80a2834324", "0xc0c72156c4007b727d1ca4a583d06a2ff9e554f3", "0xc7810aa3b0c6a2778eecc114b93d59b2e9da9e05", "0xd33d3fce969f0470c723e45a3e5b34ce2ed78db7"]
-  says: "its twelve signers"
-  for: [what, evidence-1, notes]
+  says: "its twelve signers: six of them order any call, a change of signers included"
+  for: [what, evidence-1, justification, action, notes]
 - id: signer-1
   code: "0x1d895e5cf6e5288c9a56face942e016696fb0c90"
   is: empty
   says: "this signer has no code: it signs with an ECDSA key"
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: signer-2
   code: "0x2f1584337426e699f449fe4e582816f610a3249f"
   is: empty
   says: "this signer has no code: it signs with an ECDSA key"
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: signer-3
   code: "0x33581f263ddd51035ab61da3b9fbc9563d5f839a"
   is: empty
   says: "this signer has no code: it signs with an ECDSA key"
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: signer-4
   code: "0x45769071b5832b09cd429d0c3fa6d976cf3ff55f"
   is: empty
   says: "this signer has no code: it signs with an ECDSA key"
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: signer-5
   code: "0x4604e3bfbaccb317a6ffede8bf24105f476a7329"
   is: empty
   says: "this signer has no code: it signs with an ECDSA key"
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: signer-6
   code: "0x5612c18e33ff219f29d463d39bb7e68731638fac"
   is: empty
   says: "this signer has no code: it signs with an ECDSA key"
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: signer-7
   code: "0x88bb9b99084dcf809c4e423b90b2dd402f04c826"
   is: empty
   says: "this signer has no code: it signs with an ECDSA key"
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: signer-8
   code: "0xa32e5237e32b17e6a374dbc4c062eeeb21d69506"
   is: empty
   says: "this signer has no code: it signs with an ECDSA key"
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: signer-9
   code: "0xa7615cd307f323172331865181dc8b80a2834324"
   is: empty
   says: "this signer has no code: it signs with an ECDSA key"
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: signer-10
   code: "0xc0c72156c4007b727d1ca4a583d06a2ff9e554f3"
   is: empty
   says: "this signer has no code: it signs with an ECDSA key"
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: signer-11
   code: "0xc7810aa3b0c6a2778eecc114b93d59b2e9da9e05"
   is: empty
   says: "this signer has no code: it signs with an ECDSA key"
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: signer-12
   code: "0xd33d3fce969f0470c723e45a3e5b34ce2ed78db7"
   is: empty
   says: "this signer has no code: it signs with an ECDSA key"
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: proposes
   call: "0x4d6ce4f4498d59eed397bcbc687805a07f9b2346"
   fn: "hasRole(bytes32,address)(bool)"
@@ -249,6 +249,17 @@ checks:
   is: "0x"
   says: "the wallet can add a signer to itself"
   for: [action, justification]
+- id: safe-owner-5
+  code: "0x599cc75cbc26d6eb20faf70b9e68a939171fa94d"
+  is: empty
+  says: "the executing Safe's fifth owner has no code either; the other four are signers above"
+  for: [notes]
+- id: wallet-live
+  call: "0x4f6f977acdd1177dcd81ab83074855ecb9c2d49e"
+  fn: "avoNonce()(uint88)"
+  is: 248
+  says: "how many signed orders the wallet has run"
+  for: [justification, action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
