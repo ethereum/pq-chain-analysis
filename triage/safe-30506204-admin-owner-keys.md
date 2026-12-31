@@ -2,7 +2,7 @@
 id: safe-30506204-admin-owner-keys
 format: 2
 title: "Three forged keys can empty a redemption contract that holds 2,176 ETH"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Three forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -68,6 +68,17 @@ checks:
   has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
   for: [action, justification, notes]
+- id: sig-bytes
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: "isValidSignature(bytes,bytes)"
+  says: "the Safe code calls a contract owner through the bytes,bytes signature selector"
+  for: [action, notes]
+- id: sig-bytes32-absent
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: "isValidSignature(bytes32,bytes)"
+  absent: true
+  says: "the Safe code has no bytes32,bytes signature selector"
+  for: [action, notes]
 - id: swap
   source: "0x41675c099f32341bf84bfc5382af534df5c7461a"
   file: "contracts/base/OwnerManager.sol"
@@ -251,13 +262,7 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
-  date: 2026-12-31
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Three of five ECDSA owners sign; the Safe owns the Redeem proxy admin and its upgrade passes from the Safe, not a stranger; the run takes all 2,176 ETH; no guard, module or wait."
-  claims: "09c1447706ce0aecf48bc04bebc5eae4d301a19778e26dce45d00b912ec4dba6"
+reviews: []
 related: []
 ---
 
@@ -290,5 +295,3 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
-
-- 2026-12-31: read and confirmed for #6869.

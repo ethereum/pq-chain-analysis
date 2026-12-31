@@ -2,7 +2,7 @@
 id: gnosissafe-eb0566b1-admin-owner-keys
 format: 2
 title: "Six forged keys of two Safes can empty four of Rain's collateral contracts"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Six forged keys take the funds at once; the owners of both Safes can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -417,13 +417,7 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
-  date: 2026-12-31
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Two of five and four of seven ECDSA keys sign; the first Safe whitelists updateImplementation on the spigot and the second calls the beacon; the run takes 9.27M USDC and 2.43M USDT at once."
-  claims: "2b19960fdfaa03a2b1fffcfa007134991016489887357371addbafea567c6c2b"
+reviews: []
 related: []
 ---
 
@@ -456,5 +450,3 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
-
-- 2026-12-31: read and confirmed for #6869.

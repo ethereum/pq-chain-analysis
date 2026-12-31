@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -68,6 +68,17 @@ checks:
   has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
   for: [action, justification, notes]
+- id: sig-bytes
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: "isValidSignature(bytes,bytes)"
+  says: "the Safe code calls a contract owner through the bytes,bytes signature selector"
+  for: [action, notes]
+- id: sig-bytes32-absent
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: "isValidSignature(bytes32,bytes)"
+  absent: true
+  says: "the Safe code has no bytes32,bytes signature selector"
+  for: [action, notes]
 - id: swap
   source: "0x41675c099f32341bf84bfc5382af534df5c7461a"
   file: "contracts/base/OwnerManager.sol"
@@ -266,6 +277,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two of three ECDSA owners sign; the Safe owns both LayerZero OFTs and setPeer passes from the Safe, not a stranger; the run takes 3.45M USDT and 17.59 WBTC at once; no guard, module or wait."
   claims: "cff24cf4ffb837ac916acb7e698824a88b6daa3a03c2a7236826b2d7aee91417"
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of three ECDSA owners sign; the Safe owns both LayerZero OFTs and setPeer passes from the Safe, not a stranger; the run takes 3.45M USDT and 17.59 WBTC at once; no guard, module or wait."
+  claims: "fcbb63bca7d1ffba2fa1856a8295e58c59da62e7165e56842ec72f363020da80"
 related: [productionoftadapter-c2e75f4d-dvn-escrow, productionwbtcadapter8-713441e6-dvn-escrow]
 ---
 

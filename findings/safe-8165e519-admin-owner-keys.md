@@ -75,6 +75,17 @@ checks:
   has: "if (ISignatureValidator(owner).isValidSignature(dataHash, contractSignature) != EIP1271_MAGIC_VALUE) revertWithError(\"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes32,bytes)"
   for: [action, justification, notes]
+- id: sig-bytes32
+  selector: "0xff51a5898e281db6dfc7855790607438df2ca44b"
+  fn: "isValidSignature(bytes32,bytes)"
+  says: "the Safe code calls a contract owner through the bytes32,bytes signature selector"
+  for: [action, notes]
+- id: sig-bytes-absent
+  selector: "0xff51a5898e281db6dfc7855790607438df2ca44b"
+  fn: "isValidSignature(bytes,bytes)"
+  absent: true
+  says: "the Safe code has no bytes,bytes signature selector"
+  for: [action, notes]
 - id: swap
   source: "0xff51a5898e281db6dfc7855790607438df2ca44b"
   file: "contracts/base/OwnerManager.sol"
@@ -326,6 +337,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three of four ECDSA owners sign; the Safe orders and cancels in the 14-day timelock and can upgrade the exchange; the 2-of-4 Safe 0x51d01bef is the only other canceller; the run takes 2.54M USDC and 1.56M USDS."
   claims: "49077f3f14e57685421189b6348620f2b6d8341bf0d6b575a832f18abac05b7a"
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of four ECDSA owners sign; the Safe orders and cancels in the 14-day timelock and can upgrade the exchange; the 2-of-4 Safe 0x51d01bef is the only other canceller; the run takes 2.54M USDC and 1.56M USDS."
+  claims: "c79b5ac6917ba8afdf636a908df959ba143b6ff4d396bfa76ec42f1851ac3967"
 related: []
 ---
 
