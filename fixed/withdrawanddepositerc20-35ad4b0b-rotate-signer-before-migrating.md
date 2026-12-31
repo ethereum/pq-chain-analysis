@@ -176,6 +176,25 @@ checks:
   says: the bridge would hold depositors' tokens
   for:
   - whose
+- id: large-nonce
+  call: "0x3435359df1d8c126ea1b68bb51e958fdf43f8272"
+  fn: "largeNonce()(uint64)"
+  is: 37
+  says: "the large oracle is at its 37th key"
+  for: [notes]
+- id: large-key
+  call: "0x3435359df1d8c126ea1b68bb51e958fdf43f8272"
+  data: "0xd4eec37f0000000000000000000000000000000000000000000000000000000000000025"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000025ea07c6162e278d7ceb342b15212dc4f38bd8612bc28bab30e3881e90244d9b9e000000000000000000000000cb444a1892721d9aa7a075c92a67051134033ccd"
+  says: "its current key, 0xcb444a18, signs a new oracle set"
+  for: [notes]
+- id: no-small-key
+  call: "0x35ad4b0b41d01ae67c747c37cedf6e26b08eb906"
+  fn: "oracles(uint256)(address)"
+  args: [0]
+  reverts: true
+  says: "this contract stores no key of its own"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -233,13 +252,10 @@ The address is an EIP-1967 proxy to WithdrawAndDepositErc20, initialized with to
 - Ruled out: the large oracle's own key: LargeOracle 0x3435...8272 verifies update and upgrade signatures with its keys and has its own card (largeoracle-3435359d-rotate-signer-before-migrating).
 - Ruled out: withdrawFromPastEpoch: it pays on a Merkle proof against a stored epoch root, with no signature; epochs(0) is empty here.
 
-### Questions
-
-- Does the large oracle sign with keys other than the oracle keys it installs? If so, another key replaces them (#6053 step 2); if not, its upgrade is the update path.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: re-read: the large oracle installs the keys; the rating waits on whose keys sign for it.
+- 2026-12-31: the large oracle’s current key is none of this contract’s keys, so another key replaces a migrated one: back to fixed/ (#6053 step 2, #6858; skylenet’s reading on #6782, re-run here).
