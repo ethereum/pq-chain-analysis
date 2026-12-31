@@ -2,7 +2,7 @@
 id: gnosissafe-d09f1683-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can take the money of this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -252,7 +252,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, the forged-owner runs and the swap runs, all re-read; whose: mixed, read under the census's ruling of 17:10 on #6709 from the Safe's whole life: the payers it names include accounts that meet no limb, and nothing on the card or on chain contradicts it; MEDIUM: the owners can swap in post-quantum contract owners"
+  claims: "8ce5e7d845ab6700a5645a6cd7ac2afe7d7be3ca24e61bd12bd85840a5318314"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, the forged-owner runs and the swap runs, all re-read; whose: mixed, with the figures of the recount on #6709 that main now carries: the payers it names include accounts that meet no limb, and nothing on the card or on chain contradicts it; MEDIUM: the owners can swap in post-quantum contract owners"
+  claims: "d209ce726deab9ea34f4d1bc2433cd897e747ea2111adabb15c5b75811e1ab44"
 related: []
 ---
 
@@ -294,3 +306,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: #6656: confirmed again after the recount by a second reader (not the finder): owners and threshold, no module and no guard, every fact and check re-read at the block; whose read under the census's ruling of 17:10 on #6709, with nothing on the card or on chain against it; MEDIUM stands.
