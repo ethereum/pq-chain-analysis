@@ -1,0 +1,42 @@
+No files changed, compilation skipped
+
+Ran 6 tests for test/Hop.t.sol:HopTest
+[PASS] test_dai() (gas: 903895)
+Logs:
+  bridge holds: 290576597150714512738871
+  chain used: 42161
+  taken: 290576597150714512738871
+
+[PASS] test_eth() (gas: 895399)
+Logs:
+  bridge holds: 573636257851042469865
+  chain used: 42161
+  taken: 573636257851042469865
+
+[PASS] test_hop() (gas: 910151)
+Logs:
+  bridge holds: 90229437445733387869389963
+  chain used: 10
+  taken: 54544184378071047784537569
+
+[PASS] test_matic() (gas: 906110)
+Logs:
+  bridge holds: 371147358233908278684375
+  chain used: 137
+  taken: 353074726709867643768324
+
+[PASS] test_usdc() (gas: 935716)
+Logs:
+  bridge holds: 518080841585
+  chain used: 10
+  taken: 518080841585
+
+[PASS] test_usdt() (gas: 922213)
+Logs:
+  bridge holds: 256472649122
+  chain used: 42161
+  taken: 256472649122
+
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 29.19s (57.08s CPU time)
+
+Ran 1 test suite in 29.22s (29.19s CPU time): 6 tests passed, 0 failed, 0 skipped (6 total tests)

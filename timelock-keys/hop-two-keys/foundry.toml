@@ -1,0 +1,6 @@
+[profile.default]
+src="src"
+test="test"
+via_ir=true
+optimizer=true
+evm_version="cancun"
