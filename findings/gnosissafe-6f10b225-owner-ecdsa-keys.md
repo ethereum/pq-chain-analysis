@@ -257,6 +257,24 @@ checks:
   min: 1000000
   says: "0x21a31ee1 had sent more than a million transactions, as an exchange paying its customers does"
   for: [whose, notes]
+- id: holds-2
+  call: "0x4f5923fc5fd4a93352581b38b7cd26943012decf"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6f10b22517ab7a3f5aa722e62a6917a3a7c2e2b8"]
+  is: 901333260440840652537823
+  says: "the Safe holds 901,333 aEthUSDe"
+  for: [what, notes]
+- id: taken-2
+  call: "0x6f10b22517ab7a3f5aa722e62a6917a3a7c2e2b8"
+  data: "0x6a7612020000000000000000000000004f5923fc5fd4a93352581b38b7cd26943012decf0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c0000000000000000000000000000000000000000000003d13a3c120da3018b84000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041057e5df843d6174bcc3111012df13698d637c42a530ab386cfee44aaa23a86424047be7c79d6fdb66c9f5d336aad294dc73b0ec8cebe85f306416ef70cd1b9691c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x6f10b22517ab7a3f5aa722e62a6917a3a7c2e2b8":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send 18,027 aEthUSDe to a stranger"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -275,7 +293,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that its one owner signs, and that owner is an ECDSA key. A quantum attacker who derives that key can take what it holds, above all 740,447 aEthsUSDe, less the $1.7M it owes Aave.
+This Safe runs any transaction that its one owner signs, and that owner is an ECDSA key. A quantum attacker who derives that key can take what it holds, above all 740,447 aEthsUSDe and 901,333 aEthUSDe, less the $1.7M it owes Aave.
 
 ## Evidence
 
@@ -301,7 +319,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 1 priced token = $0
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,836,973 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 740,447 aEthsUSDe ($0.9M), 901,333 aEthUSDe ($0.9M). It owes $1.7M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $1.8M of deposits against $1.7M of debt, so $0.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: owner 0x1d35c7c9 paid in 148,130 USDe and 21,650 sUSDe (checks paid-by-owner). 120,068 USDe of it had just come to the owner from 0x21a31ee1 (check payout-to-owner), an account that pays very many others (check payer-is-service), so it is the owner's own withdrawal. At the block's prices that is worth about $174k, about as much as the $173k the Safe holds, net of its debt. So the balance is read as the owners' own.
@@ -311,3 +329,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
