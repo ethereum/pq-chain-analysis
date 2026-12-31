@@ -1,0 +1,57 @@
+members 9 ['0xd7f94c53691afb5a616c6af96e7075c1ffa1d8ee', '0x9f56f3aeed0e79f0e7612119aca0bab15477cec6', '0xc5d291607600044348e5014404cc18394bd1d57d', '0x8d074ad69b55dd57da2708306f1c200ae1803359', '0x751683968fd078341c48b90bc657d6babc2339f7', '0x2354628919e1d53d2a69cf700cc53c4093977b94', '0x8fb569c14b372430f9af8b235940187b449d0dec', '0x9c69e7fce961fd837f99c808ad75ed39a2c549cb', '0xf84913ace82ff20558d588149d675981cf540723']
+vote starts after 604800 s; an upgrade waits 604800 s
+   a stranger proposes: {'err': {'code': 3, 'message': 'execution reverted: Invalid trusted node', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000
+   member proposes new code for rocketMinipoolDelegate: True
+   member proposes new code for rocketMegapoolDelegate: True
+   member proposes new code for rocketDepositPool: True
+   member proposes new code for rocketNodeStaking: True
+   four votes: run the proposal: {'err': {'code': 3, 'message': 'execution reverted: Proposal has not succeeded, has expired or has already been executed', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000
+   the fifth vote [True, True, True, True]
+   run the proposal: True
+   run the proposal: True
+   run the proposal: True
+   run the proposal: True
+   run the upgrade at once: {'err': {'code': 3, 'message': 'execution reverted: Proposal has not succeeded or has been vetoed or executed', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000
+   the council has 1 member 0x6c565af34f15de064b56afedf7b0f59c15bb20fe
+   a member runs the upgrade after the wait: True
+   a member runs the upgrade after the wait: True
+   a member runs the upgrade after the wait: True
+   a member runs the upgrade after the wait: True
+   names now: [True, True, True, True]
+   mint rETH for a made-up 1,000,000 ETH: True
+      rETH supply before 290398.83978882973 minted 848346.6285371361
+   take the deposit pool's ETH from the vault: True
+      ETH 16.336320333442742
+   take the operators' RPL from the vault: True
+      RPL 8631706.148516096
+   minipool 0x56b678c9be79dbf30b19f7361aeb5c7bcb973916 always the newest code
+         merge of its validator: True
+         exit of its validator: True
+   minipool 0x91595d677f2a19b771815965f926e3ef53537d0c always the newest code
+         merge of its validator: True
+         exit of its validator: True
+   minipool 0xa8d65b85bc0a9167a6c6c53c65d65be0a785a42f the code its operator chose
+         merge of its validator: {'err': {'code': 3, 'message': 'execution reverted: Transaction reverted silently', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000
+         exit of its validator: {'err': {'code': 3, 'message': 'execution reverted: Transaction reverted silently', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000
+   minipool 0xf1a3b98f0d4b68dfc6e3c191c9f9aa9890d019c2 always the newest code
+         merge of its validator: True
+         exit of its validator: True
+   megapools that always use the newest code ['0xc46dbe2bab2fa15ad4fd24f69c04ff407ec5d744', '0x07a6bb771eb95d06c58fa4206df17d6e19baadae', '0x4a1d58b784bf1808472f108dbef2ab41c97c02b7']
+      0xc46dbe2b orders merge of one validator: True
+      0xc46dbe2b orders exit of one validator: True
+      0x07a6bb77 orders merge of one validator: True
+      0x07a6bb77 orders exit of one validator: True
+      0x4a1d58b7 orders merge of one validator: True
+      0x4a1d58b7 orders exit of one validator: True
+      0x39c3911c orders merge of one validator: {'err': {'code': 3, 'message': 'execution reverted: Transaction reverted silently', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000
+      0x39c3911c orders exit of one validator: {'err': {'code': 3, 'message': 'execution reverted: Transaction reverted silently', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000
+   the old code starts to expire: True
+   it expires in 120.0 days
+      0x39c3911c orders merge of one validator: True
+      0x39c3911c orders exit of one validator: True
+      0xf70f8aaa orders merge of one validator: True
+      0xf70f8aaa orders exit of one validator: True
+      0x2a555266 orders merge of one validator: True
+      0x2a555266 orders exit of one validator: True
+   on the new code 56 of 56
+END
