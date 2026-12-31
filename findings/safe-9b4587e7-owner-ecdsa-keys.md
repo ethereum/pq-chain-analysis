@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so three owners approve them
   for: [action, justification]
 - id: threshold
   call: "0x9b4587e725785b115a1ef9e26874046ea84e68f2"
@@ -277,6 +277,26 @@ checks:
   has: "00000000000000000000000000000000000000000000000000000017cb9f0f04"
   says: "0x3d5dc8d8 paid 102,200 USDT into the Safe"
   for: [whose, notes]
+- id: holds-2
+  call: "0x0b925ed163218f6662a35e0f0371ac234f9e9371"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x9b4587e725785b115a1ef9e26874046ea84e68f2"]
+  is: 477353398358696308686
+  says: "the Safe holds 477 aEthwstETH"
+  for: [what, notes]
+- id: taken-2
+  call: "0x9b4587e725785b115a1ef9e26874046ea84e68f2"
+  data: "0x6a7612020000000000000000000000000b925ed163218f6662a35e0f0371ac234f9e93710000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c00000000000000000000000000000000000000000000000cf04df9571bd057e70000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c39c21996a5bb0c110394488078fbeb63309180ab14cf0cc94d4ef65e358f41c1c51867f7cb446af2e8f53187494a4583256a1414c85eb459ae9124b92e9d492ab1c7976856402ad7ec996651fe00d8f1c0f1767628539c5b7bf71e8f1c7b5c5dcb15b1dbeda0abc67541176e2f80347f38184fa28336cab14b69023ebc550890ed61bf19be40bccd2b8bc5e93279b3c7c3f0248cea9f317ebc2b2b70a69b84ebb331a53787f819c98cf4024f532beaebb1890b384409fadbaf5422c70d5de2cc43d951c0000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x9b4587e725785b115a1ef9e26874046ea84e68f2":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x02070375f1c9c69daf9724b72d8e639d300cee89a64c8b7797e2fb1466b58980": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send 239 aEthwstETH to a stranger"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -290,12 +310,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-5 Safe with five ECDSA owners; three test keys move 10.03 aEthcbBTC, refused with real owners and one key short; no module or guard; mixed whose backed by owner and non-owner transfers."
   claims: "0b44e4520846a610872789d0f18f01955ef6cd3f18dd6d08cd64e7497541fc56"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: Safe 1.4.1 proxy, 3-of-5 plain ECDSA owners, no modules or guard, 20.05 aEthcbBTC and 477 aEthwstETH held, $1.1M Aave debt; test keys move them."
+  claims: "17de8c8f736a5a99576da55232a2a2523d216b68331729066342d1775d717744"
 related: []
 ---
 
 ## What happens
 
-This Safe runs any transaction that three of its five owners sign. All five owners are ECDSA keys. A quantum attacker who derives three of them can take what it holds, above all 20.05 aEthcbBTC, less the $1.2M it owes Aave.
+This Safe runs any transaction that three of its five owners sign. All five owners are ECDSA keys. A quantum attacker who derives three of them can take what it holds, above all 20.05 aEthcbBTC and 477 aEthwstETH, less the $1.1M it owes Aave.
 
 ## Evidence
 
@@ -321,7 +347,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.32 ETH + 0 priced tokens = $491
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,102,677 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 20.05 aEthcbBTC ($1.0M), 477 aEthwstETH ($0.9M), 107 aEthWETH ($0.2M), 673 aEthAAVE ($61k). It owes $1.1M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $2.1M of deposits against $1.2M of debt, so $0.9M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: part is the owners' own, part isn't shown to be. Owner 0x7df38874 paid in 676 aEthwstETH and 138 aEthWETH (checks paid-by-owner). But 0x6fbf4db7 paid in 289,570 USDT and 0x3d5dc8d8 paid in 102,200 USDT (checks paid-by-other), and neither is an owner. Whose that money is was not established.
@@ -331,3 +357,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: `whose` corrected from `operator` to `mixed`: accounts that are no owner paid in more than 1% (#6709).
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.

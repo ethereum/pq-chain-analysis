@@ -2,7 +2,7 @@
 id: gnosissafe-b35096b0-admin-owner-keys
 format: 2
 title: "Five forged keys can empty SSV Network's contract at once"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys take all its SSV and ETH at once; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -412,7 +412,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five of nine ECDSA owners sign; the Safe owns SSV Network, whose upgrade is owner-only, so the run takes 5,372,264.92 SSV and 432.59 ETH; the Safe holds 468,107 SSV, 407,919 aEthUSDC, 143.53 ETH."
+  claims: "20517788293a37004f96232d80f9e57fb3fda12522a6c43d6105ea0e419a79b9"
 related: [ssvnetworkssvstakingupgrade-dd9bc35a-rsa-encrypted-secret]
 ---
 
@@ -453,3 +459,4 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 
 - 2026-12-31: found by reading who controls the contracts of the cards on main (#209).
 - 2026-12-31: the front also names what the Safe holds itself, after skylenet's reading (#6922).
+- 2026-12-31: read and confirmed for #6922.
