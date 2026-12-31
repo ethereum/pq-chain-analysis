@@ -443,6 +443,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: candidate: every stated claim holds; value.whose could not be established from the code and the chain, so it is empty and the open question records what is missing."
   claims: "aedc494f3e9c40dc4b7a87ca6fb74f5f45321837a14791868f537977f196e480"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Candidate stays candidate (whose open); nine Safes share the same 7 owners and threshold 4; the others' USDT balances checked; group totals about $1.36B; all 49 checks ok (header lookup 403)."
+  claims: "d88cfabe9f1df92897f87c5f3ec7b73f495263b3fb32ac8655fa4509e2a5bd7c"
 related: [gnosissafe-ee136c03-owner-ecdsa-keys, safe-d67f25ef-safe-owner-keys, safe-f016e1d4-owner-ecdsa-keys, safe-1f737079-owner-ecdsa-keys, safe-76bf215a-owner-ecdsa-keys, safe-c411ab12-owner-ecdsa-keys, safe-e4e3eca6-owner-ecdsa-keys, safe-469afe80-owner-ecdsa-keys]
 ---
 
