@@ -713,3 +713,27 @@ END
    run 0 after the wait: True
      0xc0a85920 before {'USDC': 2324413.212} left {'USDC': 19726000808} | got {'USDC': 2304687.211}
 END
+==== man66
+## 10ab2d9c 5 keys, guard 00000000
+   a new function, one key short: GS020
+   a new function, all keys: True
+   the new code pays out: True
+     0x367e59b5 before {'LINK': 25423.673, 'USDC': 119740.964, 'USDT': 57136.631, 'WBTC': 1.12, 'WETH': 30.138, 'DAI': 1604.744} left {} | got {'LINK': 25423.673, 'USDC': 119740.964, 'USDT': 57136.631, 'WBTC': 1.12, 'WETH': 30.138, 'DAI': 1604.744}
+## 418c1f1f 3 keys, guard 00000000
+   new code for every contract of the hatcher, one key short: GS020
+   new code for every contract of the hatcher, all keys: True
+   the new code pays out: True
+     0x8d6fd650 before {'ETH': 597.531} left {} | got {'ETH': 597.531}
+## 8044f710 3 keys, guard 00000000
+   a new module, one key short: GS020
+   a new module, all keys: True
+   the module pays out: True
+     0xc81fd894 before {'WETH': 536.597, 'ETH': 0.01} left {'ETH': 10000000000000000} | got {'WETH': 536.597, 'ETH': -0.0}
+## 0a0e559b 5 keys, guard 00000000
+   a new curator, one key short: GS020
+   a new curator, all keys: True
+  wait for a new token 259200
+   order a worthless token: True
+   at once: refused: execution reverted: custom error 0x621e25c3
+   after the wait: True
+   the curator makes himself allocator: True
