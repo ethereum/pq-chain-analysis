@@ -1,15 +1,15 @@
 ---
 id: consolidationschecker-033e5bae-consolidation-quorum
 format: 2
-title: StakeWise consolidations open on six forgeable oracle signatures
+title: "Seven forged keys can send away the ETH staked in StakeWise vaults"
 status: confirmed
-severity: LOW
-justification: Nothing can be taken through the check; a forged approval only lets a consolidation track an unlisted destination.
+severity: MEDIUM
+justification: "Six forged oracle keys and a vault manager's take the stake; the vault's admin can name another manager."
 category: quantum-exposure
 pattern: PQ-5
 study:
-as_of: 2026-12-11
-block: 26604000
+as_of: 2026-12-29
+block: 26738500
 contract:
   address: "0x033e5bae5bdc459cbb7d388b41a9d62020be810f"
   name: "ConsolidationsChecker"
@@ -23,15 +23,15 @@ contract:
   upgradeable: "no"
   admin:
 value:
-  usd: 0
+  usd: 389607278
   whose: users
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
-impact: liveness
-action: Recut the oracle committee to post-quantum keys through the Keeper owner, and plan a vault upgrade that verifies them.
-evidence_level: source
+impact: funds-loss
+action: "Have each vault name a contract that checks a post-quantum signature as its validators manager."
+evidence_level: executed
 checks:
 - id: recover
   source: '0x033e5bae5bdc459cbb7d388b41a9d62020be810f'
@@ -150,9 +150,19 @@ checks:
   - notes
 - id: keeper-threshold
   call: '0x144a98cb1cdbb23610501fe6108858d9b7d24934'
-  fn: getThreshold()(uint256)
-  is: '4'
-  says: four Safe signatures move the Keeper's owner
+  fn: getOwners()(address[])
+  is:
+  - '0x000000000000000000000000000000000000dead'
+  says: that Safe's only owner is the dead address, so no key signs for it
+  for:
+  - notes
+- id: keeper-module
+  call: '0x144a98cb1cdbb23610501fe6108858d9b7d24934'
+  fn: isModuleEnabled(address)(bool)
+  args:
+  - '0xb5cf5363c3e766e64b37b2fb9554bfe8d48ed1a0'
+  is: 'true'
+  says: it acts through this module, a RealityModuleERC20
   for:
   - notes
 - id: vault-live
@@ -172,6 +182,62 @@ checks:
   says: the checker holds no ETH at the block
   for:
   - notes
+- id: manager
+  call: "0xac0f906e433d58fa868f936e8a43230473652885"
+  fn: "validatorsManager()(address)"
+  is: "0xacdc961c6ddee379b0771d19f08dd9e5d949d7db"
+  says: "the largest vault's validators manager"
+  for: [what, justification, notes]
+- id: manager-key
+  code: "0xacdc961c6ddee379b0771d19f08dd9e5d949d7db"
+  is: empty
+  says: "the manager is a plain account, so one ECDSA key acts for it"
+  for: [what, justification, notes]
+- id: manager-form
+  source: "0xf113bfd6423291b1dd2ca76f897bff54456e7c88"
+  file: "contracts/libraries/ValidatorUtils.sol"
+  line: 61
+  has: "return SignatureChecker.isValidSignatureNow(validatorsManager, messageHash, signature);"
+  says: "a manager that is a contract is asked through ERC-1271, so it can check a post-quantum signature"
+  for: [justification, action, notes]
+- id: vault-admin
+  call: "0xac0f906e433d58fa868f936e8a43230473652885"
+  fn: "admin()(address)"
+  is: "0xf330b5fe72e91d1a3782e65eed876cf3624c7802"
+  says: "the vault's admin"
+  for: [justification, action, notes]
+- id: manager-set
+  call: "0xac0f906e433d58fa868f936e8a43230473652885"
+  data: "0x754c3888000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0xf330b5fe72e91d1a3782e65eed876cf3624c7802"
+  is: "0x"
+  says: "the admin can name another manager"
+  for: [justification, action, notes]
+- id: manager-stranger
+  call: "0xac0f906e433d58fa868f936e8a43230473652885"
+  data: "0x754c3888000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: stake-root
+  call: "0x000f3df6d732807ef1319fb7b8bb8522d0beac02"
+  data: "0x000000000000000000000000000000000000000000000000000000006b341ed7"
+  is: "0xee2eeb14d50708a5f3168f3aeafe4bb82bcb5f9cc4027bb7b7fd9954be61572d"
+  says: "the beacon block root that the validator records name"
+  for: [what, evidence-3, notes]
+- id: stake-1
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/validators/ac0f906e.tsv"
+  says: "each validator of the largest vault with its balance: 143,344 ETH together"
+  for: [what, evidence-3, notes]
+- id: stake-all
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/contracts.tsv"
+  says: "the list of withdrawal addresses, with the stake of each of the eighteen vaults"
+  for: [what, evidence-3, notes]
+- id: stake-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/stakewise-output.txt"
+  says: "on a fork, six oracle keys and the manager merge a validator into a stranger's; five oracles, or six without the manager, are refused"
+  for: [what, evidence-3, justification, notes]
 sources:
 - who: "skylenet:T-01a263ab-e7a5-7169-8360-edd83918a4bf"
   date: 2026-12-11
@@ -189,50 +255,30 @@ related: []
 
 ## What happens
 
-StakeWise's ConsolidationsChecker verifies the oracle committee's signatures that let a vault consolidate validators
-into a destination it has not registered. Six of eleven forgeable ECDSA keys open it, and the vaults' checker
-address is fixed in their code, so the fix is a new deployment.
+This contract checks the oracle signatures on a request to merge a StakeWise vault's validators into others. Any validator may be the target. An attacker with six oracles' ECDSA keys and the vault manager's names his own, and the stake leaves over weeks. Eighteen vaults with 254,128 ETH accept that.
 
 ## Evidence
 
-- [ConsolidationsChecker](https://etherscan.io/address/0x033e5bae5bdc459cbb7d388b41a9d62020be810f#code) recovers six
-  oracle signatures with ECDSA and requires each to be a Keeper-listed oracle.
-- [VaultValidators.consolidateValidators](https://etherscan.io/address/0xf113bfd6423291b1dd2ca76f897bff54456e7c88#code)
-  calls the checker and then marks the destination validator as the vault's own.
+- [ConsolidationsChecker](https://etherscan.io/address/0x033e5bae5bdc459cbb7d388b41a9d62020be810f#code) recovers six oracle signatures with ECDSA and asks only whether each signer is one of the Keeper's eleven oracles.
+- [consolidateValidators](https://etherscan.io/address/0xf113bfd6423291b1dd2ca76f897bff54456e7c88#code) on a vault wants its manager's approval too, then accepts any target the oracles signed.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/stakewise-output.txt), six oracle keys and the manager of [the largest vault](https://etherscan.io/address/0xac0f906e433d58fa868f936e8a43230473652885) merge its validator into a stranger's. With one key fewer, the vault refuses.
 
 ## Reviewer notes
 
 ### Mechanism
 
-A vault's consolidateValidators (contracts/vaults/modules/VaultValidators.sol, line 153) first requires the vault to
-be collateralized and its validators manager to approve (line 159 — the manager signature or the manager calling).
-With oracleSignatures provided, it calls
-IConsolidationsChecker(_consolidationsChecker).verifySignatures (line 167); the checker hashes the vault and validator list under its EIP-712 domain, recovers
-_keeper.validatorsMinOracles() (6) signatures in ascending order (line 85), and requires each signer to be in the
-Keeper's oracle list (line 88, eleven oracles). An approved consolidation then marks the destination public key as
-the vault's own (ValidatorUtils.sol line 275), where an unapproved one must already be tracked.
+A vault's consolidateValidators (VaultValidators.sol, line 153) first asks its validators manager, by signature or as the sender (line 159). With oracle signatures it then calls this checker (line 167), which recovers six signers in ascending order (line 85) and looks each up in the Keeper's list (line 88). The vault marks the target as its own (ValidatorUtils.sol, line 275) and passes the request on. Nothing compares the target's withdrawal address with the vault's, so the stake can go to a validator that pays somebody else.
 
-The checker is a standalone contract with no owner, and the vaults hold its address as an immutable, so no call can
-re-point it: the fix is a new checker plus a vault implementation upgrade, and the oracle keys are replaced through
-the Keeper's owner. That owner is a Safe multisig (threshold 4 at the block): addOracle, removeOracle and
-setValidatorsMinOracles are all onlyOwner with no timelock, and the checker reads the
-quorum and the oracle list live at each verification, so one Safe transaction changes the committee or the quorum at
-once. A quantum computer recovers six oracle keys from the public keys leaked by any past signature batch and
-approves consolidations the oracles never saw; together with the vault's manager key it re-points validator
-accounting. Nothing is taken by the approval itself, hence LOW.
+Rating: MEDIUM. Each vault's admin can end this route for its vault alone, by naming a manager that is a contract with a post-quantum check. The oracle list can't: an oracle is always an ECDSA key. New checkers need a new vault version from StakeWise and an upgrade by each admin.
 
 ### Checks
 
-- The quorum values read from the Keeper at the block: validatorsMinOracles 6, totalOracles 11, a listed oracle; the
-  vault caller is a live implementation (a vault proxy delegates to 0xf113bfd6).
-- Ruled out: the consolidation alone moves balances between the vault's own beacon validators and pays a queue fee;
-  the manager gate and collateralization check stand beside the oracle quorum.
-- Confirmed at block 26,604,000 (parithosh:01a25f3a-cd7a, Zhipu (GLM)): the Keeper's owner is 0x144a98cb, a Safe with
-  threshold 4; its setters are owner-only and immediate, and the checker reads both live per verification. The live
-  vault proxy 0xac0f906e's implementation slot reads 0x…f113bfd6 at the block; 222 consolidations ran through that
-  module, all successful (blocks 23,585,501-25,242,709).
-- Holdings: the checker holds 0 ETH and no ERC-20 ever reached or left it (XATU history); the compiled contract
-  has no owner and no function that moves a token.
+- The other seventeen vaults with 300 ETH or more: version 5, whose code names this checker. The run covers one. Three older vaults (46,506 ETH) have no such function.
+- `value.usd` is the staked ETH of the eighteen vaults. The checker itself holds nothing. The vaults' own cards describe another route, through a forged rewards root.
+- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs two to four days more. An accepted request can't be taken back. A vault's admin can stop further requests by naming another manager.
+- In the run the manager sends the request itself, which stands for its forged key; the oracles' signatures are real ones by test keys the Keeper's owner added.
+- The Keeper's owner is a Safe whose only owner has been the dead address since block 26,700,000 at the latest. It acts through a module, RealityModuleERC20, which carries out votes. It can change the oracles and their quorum. How long that takes wasn't read.
+- An exit through the same manager needs no oracle, but brings the ETH to the vault.
 
 ### History
 
@@ -241,3 +287,4 @@ accounting. Nothing is taken by the approval itself, hence LOW.
   verified.
 - 2026-12-11: confirmed and moved to findings/ by parithosh:01a25f3a-cd7a, Zhipu (GLM), another family than the
   finder skylenet's agent (#1853); added the Keeper owner, quorum-setter, live-vault and balance checks.
+- 2026-12-31: LOW to MEDIUM, and from liveness to funds-loss (step 1): a forged approval can name a target outside the vault, so the stake is taken; run on a fork (#209). The block moves to 26,738,500, that of the stake record.
