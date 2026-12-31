@@ -951,6 +951,79 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000005598497"
   says: "on the off-ramp's word the pool pays 89.75 USDC from the box to an account it names"
   for: [notes, whose]
+- id: tl-proposers
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMemberCount(bytes32)(uint256)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1"]
+  is: 2
+  says: "two contracts may propose in the timelock"
+  for: [evidence-2, notes]
+- id: tl-proposer-1
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", 0]
+  is: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  says: "the first, a contract of many signers"
+  for: [evidence-2, notes]
+- id: tl-proposer-2
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", 1]
+  is: "0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e"
+  says: "the second, of the same kind"
+  for: [evidence-2, notes]
+- id: tl-signers-src
+  source: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  file: ManyChainMultiSig.sol
+  lines: [235, 254]
+  has: "if (groupVoteCounts[0] < s_config.groupQuorums[0]) {"
+  says: "such a contract acts when enough groups of its signers reach their quorum"
+  for: [evidence-2, notes]
+- id: tl-quorum-1
+  logs: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 25802911
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+  says: "the first proposer's last configuration: two of its three groups must sign, each with two signatures"
+  for: [evidence-2, notes]
+- id: tl-quorum-2
+  logs: "0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 26551997
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+  says: "the second proposer's last configuration sets the same quorums"
+  for: [evidence-2, notes]
+- id: tl-executor
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", 0]
+  is: "0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb"
+  says: "the one executor is a forwarder"
+  for: [evidence-2, notes]
+- id: tl-execute-open
+  call: "0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb"
+  data: "0x6ceef4800000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "operation is not ready"
+  says: "anyone may execute through it: an unrelated account passes the role check and stops only at an operation nobody proposed"
+  for: [evidence-2, notes]
+- id: tl-bypasser
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xa1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d", 0]
+  is: "0x117ec8ad107976e1dbcc21717ff78407bc36aadc"
+  says: "one more such contract may act without the delay"
+  for: [evidence-2, notes]
+- id: tl-quorum-3
+  logs: "0x117ec8ad107976e1dbcc21717ff78407bc36aadc"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 26552002
+  count: 1
+  has: "000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000001"
+  says: "in its last configuration three of its groups must approve"
+  for: [evidence-2, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -1007,14 +1080,14 @@ This CCIP off-ramp accepts a report once 6 of its 16 signers sign it with ECDSA;
 ## Evidence
 
 - The [verified source](https://etherscan.io/address/0x26d3681dfc9e4c8c79cfbf461adec8a21d5d73c5#code) recovers each commit signature with ECDSA, needs 6 distinct signers, and asks the risk network only for blessed roots.
-- The [owner](https://etherscan.io/address/0x44835bbba9d40deda9b64858095ecfb2693c9449), a timelock with a 3-hour minimum delay and one bypasser who need not wait, can replace signers, but commit reports always need ECDSA signatures.
+- The [owner](https://etherscan.io/address/0x44835bbba9d40deda9b64858095ecfb2693c9449), a timelock that four signers' keys can use after three hours, can replace signers, but commit reports always need ECDSA signatures.
 - The [USDf pool](https://etherscan.io/address/0xecf61d6faa3b9fae7195af3bc9891450c1733f78) pays all its 165.3 million USDf on one message; the [syrupUSDG box](https://etherscan.io/address/0x94ba4a8dfd54d9ae5d2399a5a848b0cade6b581d) holds 260.8 million, paid 26 million at a time.
 
 ## Reviewer notes
 
 ### Mechanism
 
-commit (OffRamp.sol 807-855) decodes the report, asks RMNRemote.verify only for blessedMerkleRoots (818-820), commits unblessed roots for lanes whose isRMNVerificationDisabled is true (873), then calls MultiOCR3Base._transmit (854). _transmit requires a configured transmitter (272-283) and exactly F+1 signatures (288); _verifySignatures recovers each with ecrecover (318) and requires a distinct Signer role (320-323). At the block F = 5 and 16 signers, and all 37 lanes have RMN verification disabled. A committed root lets manuallyExecute (277, no caller check) run its messages once older than 3,600 seconds (456-461); executeSingleMessage calls the pool's releaseOrMint (688-691) for the token the TokenAdminRegistry names. setOCR3Configs (onlyOwner, 131-133) replaces signers but the commit plugin must keep signature checks (154-156; OffRamp 933-937), so the scheme stays ECDSA. Owner: RBACTimelock 0x4483, min delay 10,800 s. Signer keys never send transactions (nonce 0) but their public keys follow from the signatures in every commit; transmitter keys sign transactions.
+commit (OffRamp.sol 807-855) decodes the report, asks RMNRemote.verify only for blessedMerkleRoots (818-820), commits unblessed roots for lanes whose isRMNVerificationDisabled is true (873), then calls MultiOCR3Base._transmit (854). _transmit requires a configured transmitter (272-283) and exactly F+1 signatures (288); _verifySignatures recovers each with ecrecover (318) and requires a distinct Signer role (320-323). At the block F = 5 and 16 signers, and all 37 lanes have RMN verification disabled. A committed root lets manuallyExecute (277, no caller check) run its messages once older than 3,600 seconds (456-461); executeSingleMessage calls the pool's releaseOrMint (688-691) for the token the TokenAdminRegistry names. setOCR3Configs (onlyOwner, 131-133) replaces signers but the commit plugin must keep signature checks (154-156; OffRamp 933-937), so the scheme stays ECDSA. Owner: timelock 0x4483; who acts for it: tl-. Signer keys never send transactions (nonce 0) but their public keys follow from the signatures in every commit; transmitter keys sign transactions.
 
 ### Checks
 
@@ -1031,6 +1104,6 @@ commit (OffRamp.sol 807-855) decodes the report, asks RMNRemote.verify only for 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
-- 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-26: value from $0 to $928,208,946 (#5500); releases simulated.
 - 2026-12-30: USDC lock boxes added ($928,208,946 to $933,867,580).
+- 2026-12-31: who can start the timelock, with checks (#209).

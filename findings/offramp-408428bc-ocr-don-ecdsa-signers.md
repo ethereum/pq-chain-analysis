@@ -1315,7 +1315,7 @@ This CCIP off-ramp executes a message once Chainlink's committee verifier accept
 ## Evidence
 
 - The [off-ramp](https://etherscan.io/address/0x408428bca0e24a25ac8baac1b70f64af257717c3#code) asks the [committee verifier](https://etherscan.io/address/0x7bce1a3297604cafa601f05799b6ed98e8c01b7f#code), which recovers each signature with ecrecover and needs 9 of Base's 15 signers.
-- Its [owner](https://etherscan.io/address/0x44835bbba9d40deda9b64858095ecfb2693c9449), a timelock with a three-hour delay, can set another verifier for a lane.
+- Its [owner](https://etherscan.io/address/0x44835bbba9d40deda9b64858095ecfb2693c9449), a timelock that four signers' keys can use after three hours, can set another verifier for a lane.
 - The [USDf pool](https://etherscan.io/address/0xecf61d6faa3b9fae7195af3bc9891450c1733f78) pays all its 165.3 million USDf on one message; the [syrupUSDG box](https://etherscan.io/address/0x94ba4a8dfd54d9ae5d2399a5a848b0cade6b581d) holds 260.8 million, paid 26 million at a time.
 
 ## Reviewer notes
@@ -1339,9 +1339,9 @@ execute (OffRamp.sol 188-193) takes a message and verifier results from any call
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
-- 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-25: rewritten from its signature path, pools and value.
 - 2026-12-26: lock boxes, syrup tokens added (#5500): $373,034,326 to $960,644,312.
 - 2026-12-28: the action also removes the old version; simulated (#6124). MEDIUM kept.
 - 2026-12-28: step 7: names who acts through the owner's timelock (#6194).
 - 2026-12-30: USDC lock boxes added ($960,644,312 to $978,703,859).
+- 2026-12-31: the number of keys behind the timelock on the card (#209).
