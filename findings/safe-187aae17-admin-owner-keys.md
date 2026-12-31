@@ -377,6 +377,24 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/owner-keys.json"
   says: "for each owner key, a transaction in which its signature shows the public key"
   for: [what, justification, notes]
+- id: users-in
+  logs: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: [null, "0x000000000000000000000000cca852bc40e560adc3b1cc58ca5b55638ce826c9"]
+  from: 26732801
+  to: 26740000
+  count: 69
+  says: "in the day before the block there were 69 payments of WETH into the largest hub"
+  for: [whose, notes]
+- id: users-out
+  logs: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000cca852bc40e560adc3b1cc58ca5b55638ce826c9"]
+  from: 26732801
+  to: 26740000
+  count: 31
+  says: "in the day before the block there were 31 payments of WETH out of the largest hub"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -390,6 +408,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 5-of-8 Safe, eight plain keys, no module/guard; owns all four hubs' proxy admins directly (no wait, upgrade ran), stranger refused; five keys replace the code and drain; swap-run ok. MEDIUM."
   claims: "2ab6166462d0ad5d406e9fd1a0021d45090a87edc08d8e9894481837504584b6"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff is two logs checks and one line; both pass (69 in, 31 out of WETH at hub 0xcca852bc, which holds 15,216 WETH). Not a contradiction, so it accepts; values, rating and whose unchanged."
+  claims: "099265280c64ebf17d5410aa2fb09d0fad946a2699aab02c44f15ef8dadff8c9"
 related: []
 ---
 
@@ -413,6 +437,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the lenders' and borrowers'. They supply tokens and pledge collateral, and take both back.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).

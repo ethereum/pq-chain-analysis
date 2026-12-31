@@ -2,7 +2,7 @@
 id: avocado-4f6f977a-wallet-owner-keys
 format: 2
 title: "Six forged team keys empty the Instadapp Lite ETH vault after a day"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged keys take users' deposits after a one-day wait; the wallet's signers can add post-quantum ones."
 category: quantum-exposure
@@ -266,7 +266,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's check passes at the block; a contract signer is checked by ERC-1271 (core line 324), so the wallet's own signers can add a post-quantum signer."
+  claims: "9e79cc9b0275dbdd8e2045df26d72190e8616007757a15ec0ddf2eed3aee57c5"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim's check passes at the block, including the Safe's fifth owner and the wallet's nonce; six of twelve ECDSA signers order any call, and a contract signer is checked by ERC-1271, so the wallet's signers can add a post-quantum one: MEDIUM."
+  claims: "c58ed681f32d6f3ab2284add8ec020fc17584d2f3d51c607a6492f919f7839e4"
 related: [avocado-ec6ad77f-wallet-owner-keys]
 ---
 
