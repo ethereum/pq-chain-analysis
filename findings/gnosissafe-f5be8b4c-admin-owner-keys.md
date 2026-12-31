@@ -2,7 +2,7 @@
 id: gnosissafe-f5be8b4c-admin-owner-keys
 format: 2
 title: "Two forged keys can empty an Enzyme fund that holds stETH"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -244,7 +244,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of three ECDSA owners sign; the Safe owns the Enzyme fund and can have it trade through any adapter via callOnExtension; the run takes 1,492.51 stETH and 1.09 WETH at once."
+  claims: "dcfb5ac08dbfdca0ba9a5f49a0f4a323ba5fe10226560dc565bf92547c02683d"
 related: []
 ---
 
@@ -276,3 +282,5 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
+
+- 2026-12-31: read and confirmed for #6869.

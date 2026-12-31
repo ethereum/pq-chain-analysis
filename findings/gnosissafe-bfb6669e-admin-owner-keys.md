@@ -2,7 +2,7 @@
 id: gnosissafe-bfb6669e-admin-owner-keys
 format: 2
 title: "Two forged keys can empty LooksRare's WETH rewards"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -231,7 +231,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of five ECDSA owners sign; the Safe holds the setter's admin role and can make its reward contract pay it 2,851 of 2,854 WETH; no guard, module or wait."
+  claims: "ac317bf4f8ac87204ba55c75a530a5e98648ca1e379463237ba65c419e58d51c"
 related: []
 ---
 
@@ -263,3 +269,5 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
+
+- 2026-12-31: read and confirmed for #6869.

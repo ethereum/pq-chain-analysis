@@ -2,7 +2,7 @@
 id: safe-56121a86-admin-owner-keys
 format: 2
 title: "Two forged keys can empty an OP Stack chain's portal and token bridge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -268,7 +268,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of seven ECDSA owners sign; the Safe owns the portal and token bridge proxy admin and both upgrades pass from the Safe, not a stranger; the run takes 1,158 ETH, 735,560 USDC and 6.92 WBTC."
+  claims: "4f54fefa5b73ef05c3da6f105a95d7627780aab9986d8e69140ddd098213ac04"
 related: [optimismportal2-7b02d139-fault-proof-blob-opening]
 ---
 
@@ -300,3 +306,5 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
+
+- 2026-12-31: read and confirmed for #6869.

@@ -2,7 +2,7 @@
 id: gnosissafe-45b977ce-admin-owner-keys
 format: 2
 title: "Six forged keys can empty three of Stader's ETH contracts after a week"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged keys take the funds after seven days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -328,7 +328,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Six of ten ECDSA owners sign; the Safe is the only proposer and canceller in the 7-day timelock and can upgrade the three Stader proxies; the run takes all 1,786.71 ETH after the wait."
+  claims: "9eb513d9216cb88a5bb15bf849ef78472b75f500d3c427f3ec42b8ceefffff3e"
 related: []
 ---
 
@@ -361,3 +367,5 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
+
+- 2026-12-31: read and confirmed for #6869.

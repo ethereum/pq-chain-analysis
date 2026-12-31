@@ -2,7 +2,7 @@
 id: gnosissafe-545a65a9-admin-owner-keys
 format: 2
 title: "Three forged keys can empty Injective's Ethereum bridge by replacing its code"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -247,7 +247,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of five ECDSA owners sign; the Safe owns the proxy admin of Injective's Peggy bridge and its upgrade passes from the Safe, not a stranger; the run takes 3.63M USDT, 207,364 USDe and 91.9 WETH."
+  claims: "13ebea5bdad1705f9b5086066d9f839457b77a90ce5ea5ba46da47474c2b37ad"
 related: [peggy-f955c57f-validator-signatures]
 ---
 
@@ -279,3 +285,5 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
+
+- 2026-12-31: read and confirmed for #6869.

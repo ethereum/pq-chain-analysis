@@ -2,7 +2,7 @@
 id: gnosissafe-32da6013-admin-owner-keys
 format: 2
 title: "Four forged keys can empty Fuel's two bridge contracts by replacing their code"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -292,7 +292,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four of six ECDSA owners sign; the Safe holds the admin role on both Fuel contracts and their upgrades pass from the Safe, not a stranger; the run takes 1,076.93 ETH, 1.39M USDC and 204,506 USDT."
+  claims: "da9dd0b589a93945e310c5e5d43385b96ecb570c50fc184528331b30e3ca96fd"
 related: []
 ---
 
@@ -323,3 +329,5 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
+
+- 2026-12-31: read and confirmed for #6869.

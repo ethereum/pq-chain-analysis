@@ -2,7 +2,7 @@
 id: safe-8893335c-admin-owner-keys
 format: 2
 title: "Two forged keys can empty a USDT and a WBTC bridge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -259,7 +259,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of three ECDSA owners sign; the Safe owns both LayerZero OFTs and setPeer passes from the Safe, not a stranger; the run takes 3.45M USDT and 17.59 WBTC at once; no guard, module or wait."
+  claims: "cff24cf4ffb837ac916acb7e698824a88b6daa3a03c2a7236826b2d7aee91417"
 related: [productionoftadapter-c2e75f4d-dvn-escrow, productionwbtcadapter8-713441e6-dvn-escrow]
 ---
 
@@ -290,3 +296,5 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
+
+- 2026-12-31: read and confirmed for #6869.
