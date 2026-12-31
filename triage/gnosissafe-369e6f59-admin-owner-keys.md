@@ -455,7 +455,7 @@ sources:
   verdict: reported
   rating: MEDIUM
 reviews: []
-related: []
+related: [safe-461854d8-admin-owner-keys]
 ---
 
 ## What happens
@@ -489,3 +489,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: the 3-of-5 Safe 0x461854d8, which orders the timelock, has a card of its own; its owners alone can close that way (#209).
