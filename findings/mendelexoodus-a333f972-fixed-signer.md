@@ -2,7 +2,7 @@
 id: mendelexoodus-a333f972-fixed-signer
 format: 2
 title: 'MendelExoodus: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the free or presale mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -161,6 +161,21 @@ checks:
   has: "736a6b0c3d0c9123777ea2bf2e6344071a18da3c42"
   says: "the code pushes the constant signer 0x6a6b...3c42"
   for: [what, justification, notes, evidence-3]
+- id: owner-code
+  code: '0x4911bfc29c707d958a5d913459d05732352d6b77'
+  is: empty
+  says: 'the owner has no code'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-nonce
+  nonce: '0x4911bfc29c707d958a5d913459d05732352d6b77'
+  min: 1
+  says: 'the owner is an account that sends transactions'
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -175,6 +190,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(isFreeMintActive, \"Free mint is not active\");') that fails at the block ( fn: 'isFreeMintActive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function toggleFreeMintStatus() external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "dbbaa18f24771a2aa11e7f5a4c4914668c7363ae8e83bd06c239c8d4dcc51af1"
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MendelExoodus.sol:33 fixes the signer; _verifySignature recovers it (line 151); free and presale mints are off, owner (nonce 91) can reopen; signer has no code; no 1271 path"
+  claims: "781480782d22fc5970d7f2d8729e5001883c44348338b65ba42f9cb08fddcd58"
 related: []
 ---
 

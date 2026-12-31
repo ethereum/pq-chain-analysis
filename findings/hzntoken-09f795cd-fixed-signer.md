@@ -2,7 +2,7 @@
 id: hzntoken-09f795cd-fixed-signer
 format: 2
 title: 'HZN mint key must stay an EOA or delegation: it cannot be replaced'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, minters lose the mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -92,6 +92,48 @@ checks:
   - what
   - justification
   - notes
+- id: uses-wl
+  source: '0x09f795cd8d4074e00c7b75b75cc33ca5d53f79c4'
+  file: HZN.sol
+  line: 71
+  has: signerIsValid(HASH_1, _signature)
+  says: whitelistMint requires the signature to recover the constant signer
+  for:
+  - what
+  - evidence-1
+  - justification
+- id: uses-wait
+  source: '0x09f795cd8d4074e00c7b75b75cc33ca5d53f79c4'
+  file: HZN.sol
+  line: 83
+  has: signerIsValid(HASH_2, _signature)
+  says: waitListMint requires the signature to recover the constant signer
+  for:
+  - what
+  - justification
+- id: team-mint
+  source: '0x09f795cd8d4074e00c7b75b75cc33ca5d53f79c4'
+  file: HZN.sol
+  lines:
+  - 91
+  - 96
+  has: function teamMint(uint256 _quantity)
+  says: teamMint is onlyOwner and mints without a signature
+  for:
+  - what
+  - notes
+- id: owner-code
+  code: '0xf7684cf162df806cb31dc72ca337aba68ebfed69'
+  is: empty
+  says: 'the owner has no code'
+  for:
+  - what
+- id: owner-nonce
+  nonce: '0xf7684cf162df806cb31dc72ca337aba68ebfed69'
+  min: 1
+  says: 'the owner is an account that sends transactions'
+  for:
+  - what
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -120,6 +162,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both mint times read 1920736800 (2030) via whitelistBatchTime and waitlistBatchTime checks; SIGNER is a constant (HZN.sol:44, 218), no setter or ERC-1271 path; setMintTime is owner-only."
   claims: "98f15d5e77afd76afc9eaaf1657c3db3ef6a3d68b257589b771c50d504ff97df"
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: HZN.sol:44 fixes SIGNER; whitelistMint and waitListMint recover it (lines 71, 83), teamMint is onlyOwner unsigned; owner (nonce 68) only sets the 2030 mint times; no setter or 1271 path"
+  claims: "953b19618c0ed39be6bd908e9c78eadefc22ae204033c6cdb9d7851476cd94bf"
 related: []
 ---
 

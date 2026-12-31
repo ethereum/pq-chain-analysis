@@ -2,7 +2,7 @@
 id: w3artpass-e178e7cf-fixed-signer
 format: 2
 title: 'W3artPass: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the free mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -135,6 +135,22 @@ checks:
   has: "736a6b0c3d0c9123777ea2bf2e6344071a18da3c42"
   says: "the code pushes the constant signer 0x6a6b...3c42"
   for: [what, justification, notes]
+- id: signer-code
+  code: '0x6a6b0c3d0c9123777ea2bf2e6344071a18da3c42'
+  is: empty
+  says: 'the signer has no code: an ECDSA key controls it'
+  for:
+  - what
+  - justification
+  - action
+  - notes
+- id: signer-nonce
+  nonce: '0x6a6b0c3d0c9123777ea2bf2e6344071a18da3c42'
+  is: '0'
+  says: 'the signer account has sent no transaction'
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -149,6 +165,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks hold: freeMint needs isFreeMintActive (weart.sol:62), off; owner without code can toggle it; signer is a constant (line 33)"
   claims: "6e6e00b3a8d2cc88858839fca6bccaa5fdb2d6855bd132c387063495809dc67b"
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: weart.sol:33 fixes the signer; freeMint recovers it (line 145) and needs isFreeMintActive (off); owner (nonce 181) can toggle; signer has no code; no 1271 path"
+  claims: "7b9a508bf4255907d52f3f1cd962e270f4cdca301d5ad4e71f099221a60acb23"
 related: []
 ---
 
