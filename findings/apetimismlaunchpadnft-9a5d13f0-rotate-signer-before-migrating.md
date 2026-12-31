@@ -2,7 +2,7 @@
 id: apetimismlaunchpadnft-9a5d13f0-rotate-signer-before-migrating
 format: 2
 title: 'ApetimismLaunchpadNFT: replace the signer before its account moves to real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Buyers mint only on the stored signer's signature, and only that signer's own signature can replace it.
 category: migration-notice
@@ -109,7 +109,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setSignerAddressFromSignature (line 379) and mint both go through _validateNonceAndSignature (397-401), which accepts only signerAddress; no owner setter for it; a mint reaches the signature test."
+  claims: "298febef47bf788e0857142e173436461a242cf1bda0ea2845e38949e2dd0a08"
 related: []
 ---
 
