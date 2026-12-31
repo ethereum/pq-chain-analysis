@@ -2,7 +2,7 @@
 id: gnosissafe-26b2ec4e-admin-owner-keys
 format: 2
 title: "Six forged keys can empty f(x)'s pool manager after three days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged keys take the assets after three days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -308,7 +308,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Six of nine owners, timelock wait and role power read; pinned run matches 231 WBTC and 3,392 wstETH; whose reading not contradicted."
+  claims: "a8cc6135c7c287cbaa5ea36713aeb72d3b2ee82389318b0918690cbf991233a3"
 related: []
 ---
 

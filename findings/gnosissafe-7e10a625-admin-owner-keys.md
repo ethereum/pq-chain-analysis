@@ -2,7 +2,7 @@
 id: gnosissafe-7e10a625-admin-owner-keys
 format: 2
 title: "Five forged keys can take Chainlink operators' stakes after 31 days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys take the stakes after 31 days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -313,7 +313,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five of nine owners, 31-day wait and slasher power read; pinned run matches 1,706,469 LINK; whose reading not contradicted."
+  claims: "9fcc3c4411d7dd5fac944a59fdccac4731705dcbfdeb7a636d76c8714af2d0b7"
 related: []
 ---
 
