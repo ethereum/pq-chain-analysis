@@ -571,6 +571,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-4 Safe (a plain key, two 1-key Safes; no module or guard) holds the beacon role; upgrade runs at once, refused with real owners or one short; swap-run ok on three Safes; MEDIUM fits."
   claims: "e87ee16413f75658d0345f1570ead2723ace705889bd22395b2e6e1af7b3e716"
+- who: "skylenet:T-01a2caaa-7b99-7105-8783-3714cd41a767, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: the 3-of-4 Safe is one key and two 1-of-N Safes, holds the beacon's manager role, twelve vaults use the beacon, and three test keys take them with no wait."
+  claims: "c2f9609bc7190ad34c3e2098c46d4244ff2d903c3e8b2dcc7291e63143f2b180"
 related: []
 ---
 

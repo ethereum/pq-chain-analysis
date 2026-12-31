@@ -489,6 +489,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 5-of-8 plain-key Safe, no module or guard, owns the proxy admins directly; upgrade runs at once, refused with real owners or one short; swap-run ok; MEDIUM fits."
   claims: "2cd75b1a71e336b575caa166643bc25174ee3bfc8b2e26498ba5eb3112c2c7a6"
+- who: "skylenet:T-01a2caaa-7b99-7105-8783-3714cd41a767, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: the 5-of-8 plain-key Safe owns all 19 upgrade admins and the stRATEGY vault's admin, and the run shows five test keys take about $76M at once with no wait."
+  claims: "09c5b0e5faae48d4a38c162f22df672dee8e301e40de2c97436f6de84416fec0"
 related: []
 ---
 

@@ -424,6 +424,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the blob-hash read and point-evaluation call with its revert in the implementation's verified source, the batch commit, the escrow's upgrade contract obeying the 3-of-5 Safe, the three-week notice, the Safe starting an upgrade while another sender reverts, all re-read; the forged-owner fork run read from its record; MEDIUM: the owners can swap their keys, and exits can be frozen through the blob check"
   claims: "8c7650f5a04f33e5657f35b3f50f85943966ffbf8427c15bf9c01514fdbd34bb"
+- who: "skylenet:T-01a2caaa-7b99-7105-8783-3714cd41a767, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: the blob-hash read and point-evaluation precompile, the 3-of-5 Safe with a three-week notice, and a 4-of-7 council of plain keys that can cut the notice to zero."
+  claims: "dcef47048e5ee5f91dd6c5a017bee83fd25cb16e0fac12d6a748e4800cb77d7f"
 related: [safe-97a90ec9-admin-owner-keys]
 ---
 
