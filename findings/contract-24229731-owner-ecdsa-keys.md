@@ -221,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-3 ECDSA owners (all code-less) proven by a live checkSignatures and a real transaction, with no ERC-1271 or approved-hash path in the singleton"
   claims: "622511cd7f9ab8b91418f99d20872db3854cd8ffc775e6fb9332634f55beab85"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two ECDSA owners pass checkSignatures and no ERC-1271 path exists; I re-read the payers: owner 0x2cf459c6 sent the 1.5 USDT, and 0x4e2f99bd had funded that owner before it ran the wallet."
+  claims: "da08ac076e1ce1d715481df72e84153e18779af3a76c6e66c849bcaafd9eb60b"
 related: []
 ---
 

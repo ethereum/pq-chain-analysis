@@ -151,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkNSignatures loops ecrecover and requires each recovered signer to be an owner (NXV.sol 175-177); the only 0x1626ba7e text is an unused interface constant."
   claims: "819474a09dd776da2b7f485bde225e00e0be1c1388249bb46d0b57897b0ceaaa"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: NXV checks owners with ecrecover only (NXV.sol:175-177), 2 of 3 plain keys; I re-read the payers: the owner 0x05503ab9 deployed the wallet and sent its only 0.002 ETH, so operator holds."
+  claims: "546205336c4bc81c97934c0f46443bc3466c4704f34ec2da361498abffa148d1"
 related: []
 ---
 
