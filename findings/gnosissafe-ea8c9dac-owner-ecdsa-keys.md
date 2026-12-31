@@ -222,6 +222,32 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0xb576765fb15505433af24fee2c0325895c559fb2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xea8c9dacf681fbb0760bc2fc5e21475f3a234f75"]
+  is: 248277272387669764977911
+  says: "the Safe holds 248,277 senPYUSDmain"
+  for: [what, notes]
+- id: taken-2
+  call: "0xea8c9dacf681fbb0760bc2fc5e21475f3a234f75"
+  data: "0x6a761202000000000000000000000000b576765fb15505433af24fee2c0325895c559fb20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000003493234dbf3843bdb4f7000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000082cfe4ad952e93cf165995c4bcba976e6c87a501344cfe59cc16bc5ea22ded9aea6382a08d575c015606a352fa9d6685b1404109d1913539ecd2d4b8ab8efa518f1c3e10e7bcc0ab7ba5606f6ac8785dca0e12183ab4523500fd36e18d34135f032e090a65842a9913f64b7257a2a8f5e175251dc415789d60a7f32a6a413a07c6a21c000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xea8c9dacf681fbb0760bc2fc5e21475f3a234f75":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 248,277 senPYUSDmain to a stranger"
+  for: [what, notes]
+- id: holds-3
+  call: "0xbeef0c075da5d01112ae5cf34d257074fb5ddb2f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xea8c9dacf681fbb0760bc2fc5e21475f3a234f75"]
+  is: 313730432202329082170244
+  says: "the Safe holds 313,730 steakEURCV"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -240,7 +266,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that both its owners sign. Both are ECDSA keys. A quantum attacker who derives both can take all it holds, above all 1,615,460 senRLUSDv2.
+This Safe runs any transaction that both its owners sign. Both are ECDSA keys. A quantum attacker who derives both can take all it holds, above all 1,615,460 senRLUSDv2, 248,277 senPYUSDmain and 313,730 steakEURCV.
 
 ## Evidence
 
@@ -266,7 +292,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 1 priced token = $0
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,151,518 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,615,460 senRLUSDv2 ($1.6M), 248,277 senPYUSDmain ($0.5M), 313,730 steakEURCV ($0.3M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $5.3M and took out $4.2M. 0x617c34a9 left $963k and 0x82b7ab2e left $27k, and each had sent ETH to an owner who then ran the Safe. Other accounts left $66k, the largest 0xf05ae39b with $66k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
@@ -274,3 +300,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.
