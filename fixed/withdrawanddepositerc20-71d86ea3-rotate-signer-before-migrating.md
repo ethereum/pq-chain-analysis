@@ -160,6 +160,39 @@ checks:
   says: the verified source names Partisia Blockchain Foundation as its author
   for:
   - project
+- id: large-nonce
+  call: "0x3435359df1d8c126ea1b68bb51e958fdf43f8272"
+  fn: "largeNonce()(uint64)"
+  is: 37
+  says: "the large oracle is at its 37th key"
+  for: [notes]
+- id: large-key
+  call: "0x3435359df1d8c126ea1b68bb51e958fdf43f8272"
+  data: "0xd4eec37f0000000000000000000000000000000000000000000000000000000000000025"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000025ea07c6162e278d7ceb342b15212dc4f38bd8612bc28bab30e3881e90244d9b9e000000000000000000000000cb444a1892721d9aa7a075c92a67051134033ccd"
+  says: "its current key, 0xcb444a18, signs a new oracle set"
+  for: [notes]
+- id: small-key-0
+  call: "0x71d86ea3f8f3d45ebbd2b54fde7361067fdf1fd4"
+  fn: "oracles(uint256)(address)"
+  args: [0]
+  is: "0x577279fc9fce774ec857cc076d02e44a34602aac"
+  says: "a key of this contract; it is not the large oracle’s"
+  for: [notes]
+- id: small-key-1
+  call: "0x71d86ea3f8f3d45ebbd2b54fde7361067fdf1fd4"
+  fn: "oracles(uint256)(address)"
+  args: [1]
+  is: "0x59f0ecee41420b58cb2ca88a4cc92a62e241e38c"
+  says: "a key of this contract; it is not the large oracle’s"
+  for: [notes]
+- id: small-key-2
+  call: "0x71d86ea3f8f3d45ebbd2b54fde7361067fdf1fd4"
+  fn: "oracles(uint256)(address)"
+  args: [2]
+  is: "0xc343b9cd0a177dc96838294b44d8e8ec0525ad8d"
+  says: "a key of this contract; it is not the large oracle’s"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -214,13 +247,10 @@ The address is an EIP-1967 proxy to WithdrawAndDepositErc20 (token WBTC). withdr
 - Ruled out: not in use: the proxy is initialized (3 oracles, token WBTC, oracle set updated once, oracleNonce 1); it has never taken a deposit (depositNonce 0) and holds no WBTC, but nothing read shows it retired.
 - Ruled out: the large oracle contract 0x3435359df1d8c126ea1b68bb51e958fdf43f8272 verifies update and upgrade signatures with its own keys; that is its own contract and not judged here.
 
-### Questions
-
-- Does the large oracle sign with keys other than the oracle keys it installs? If so, another key replaces them (#6053 step 2); if not, its upgrade is the update path.
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: re-read: the large oracle installs the keys; the rating waits on whose keys sign for it.
+- 2026-12-31: the large oracle’s current key is none of this contract’s keys, so another key replaces a migrated one: back to fixed/ (#6053 step 2, #6858; skylenet’s reading on #6782, re-run here).

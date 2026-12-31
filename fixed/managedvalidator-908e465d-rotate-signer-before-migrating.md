@@ -318,6 +318,8 @@ isValidSignatures (BaseManagedValidator.sol lines 96-115) needs total - (total-1
 
 ### Checks
 
+- Readers: none. No contract's storage or code holds this address (every storage change and all code created on mainnet from its creation to block 26,500,000, searched for its address), and in the call record only its owner has called it (skylenet on #6782). Nobody's money waits on it.
+- Its set comes from the directory validator's keys, which are not its own: another key set replaces a migrated one.
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: an ERC-1271 path for a validator with code: line 158 only compares ecrecover results, and 1626ba7e is absent from the runtime code.
 - Ruled out: an owner path to the set: setBlockchainRid, called by the owner 0xff92…063e, reverts because the RID is set.
@@ -325,13 +327,10 @@ isValidSignatures (BaseManagedValidator.sol lines 96-115) needs total - (total-1
 - Ruled out: a fixed gas amount: the recovery is Solidity's ecrecover (ECDSA.sol line 60).
 - Ruled out: the directory validator 0xc755…3d00 runs its own ECDSA check over its own keys; its notice is a separate row.
 
-### Questions
-
-- Who reads this validator? Its set is empty, so every check fails today, and its rating follows its readers (#6070).
-
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: re-read: only the directory validators' signatures install a set; the rating waits on a search for its readers.
+- 2026-12-31: question closed: no reader; back to fixed/ (#6053 step 2, #6858; skylenet’s reading on #6782, searched again here).

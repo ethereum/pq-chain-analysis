@@ -147,6 +147,19 @@ checks:
   says: Gravity needs three matches to replace its consul list
   for:
   - justification
+- id: reader
+  storage: "0x43874993ecbef0b78d474471cb012c65247f0b3a"
+  slot: "0x1"
+  is: "0x000000000000000000000000bc5a6045d012bcae3996d612f7c7ded48adec5a6"
+  says: "the one contract that stores this oracle’s address"
+  for: [notes]
+- id: reader-holds
+  call: "0x01e0e2e61f554ecaaec0cc933e739ad90f24a86d"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x43874993ecbef0b78d474471cb012c65247f0b3a"]
+  is: 1000000000000000000
+  says: "it holds 1 GTON"
+  for: [notes]
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -198,6 +211,7 @@ updateOracles (Nebula.sol, lines 236-248) hashes the new oracle list, reads the 
 
 ### Checks
 
+- Readers: one. The unverified contract 0x43874993 stores this oracle's address and has held 1 GTON since 2021 and nothing else; it was called once. No other storage or code holds the address (every storage change and all code created on mainnet from its creation to block 26,500,000, searched for its address). The 1 GTON is the team's own: it came from 0xced486e3, which received GTON's first mint and funded the account that built this oracle and its port. Nobody else loses if a consul's signature stops counting.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for a consul with code: updateOracles has none (lines 236-248).
 - Ruled out: sendValueToSubByte, sendValueToSubInt, sendValueToSubString and subscribe check only msg.sender against the oracle list (lines 250-293), with no signature, so an oracle with real code still calls them directly.
@@ -205,13 +219,10 @@ updateOracles (Nebula.sol, lines 236-248) hashes the new oracle list, reads the 
 - Ruled out: a gas amount fixed in the code: ecrecover is called with all gas (lines 223, 242).
 - Ruled out: unfixed: nothing of value is paid on a consul's signature here and updateOracles is public, so the consuls can send their own update and vouch for it.
 
-### Questions
-
-- Who reads this oracle? It has recorded no pulse, and its rating follows its readers (#6070).
-
 ### History
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: re-read: its consuls' quorum alone changes its oracles; the rating waits on a search for its readers.
+- 2026-12-31: question closed: its one reader holds nothing of value; back to fixed/ (#6858).
