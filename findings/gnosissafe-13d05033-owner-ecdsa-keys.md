@@ -348,6 +348,13 @@ checks:
   absent: true
   says: "it does not contain the older form, isValidSignature(bytes,bytes)"
   for: [action, notes]
+- id: compound-collateral
+  call: "0xa17581a9e3356d9a858b789d68b4d866e593ae94"
+  fn: "userCollateral(address,address)(uint128,uint128)"
+  args: ["0x13d0503352f34b751cacfbe27e694b58561f2983", "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"]
+  is: [2879149993706085686006, 0]
+  says: "the Safe has 2,879 wstETH as collateral in Compound's cWETHv3 market"
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
