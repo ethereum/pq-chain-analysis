@@ -272,6 +272,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three of five owners, proxy admin and upgrade read; pinned run matches 11.8M USDe across three contracts; whose reading not contradicted."
   claims: "5f7dee5beceb9b4ff4b8cdc16a597481b48213d06e898e41b3f79cedb72160dc"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the action changed, to (bytes,bytes); singleton 0x41675c09 (1.4.1) and contract-owner (Safe.sol:315, same singleton) back it; no guard or module, swap-run works; MEDIUM stands."
+  claims: "a9ed8a5e5d0c10224ff66e9bd094e9c31a5d901e6083799e4865a78fb1444d32"
 related: []
 ---
 
