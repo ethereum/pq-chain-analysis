@@ -211,7 +211,7 @@ updateOracles (Nebula.sol, lines 236-248) hashes the new oracle list, reads the 
 
 ### Checks
 
-- Readers: one. The unverified contract 0x43874993 stores this oracle's address and has held 1 GTON since 2021 and nothing else; it was called once. No other storage or code holds the address (every storage change and all code created on mainnet from its creation to block 26,500,000, searched for its address). Nobody else loses if a consul's signature stops counting.
+- Readers: one. The unverified contract 0x43874993 stores this oracle's address and has held 1 GTON since 2021 and nothing else; it was called once. No other storage or code holds the address (every storage change and all code created on mainnet from its creation to block 26,500,000, searched for its address). The 1 GTON is the team's own: it came from 0xced486e3, which received GTON's first mint and funded the account that built this oracle and its port. Nobody else loses if a consul's signature stops counting.
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for a consul with code: updateOracles has none (lines 236-248).
 - Ruled out: sendValueToSubByte, sendValueToSubInt, sendValueToSubString and subscribe check only msg.sender against the oracle list (lines 250-293), with no signature, so an oracle with real code still calls them directly.
