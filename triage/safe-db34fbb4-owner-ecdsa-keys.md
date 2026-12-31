@@ -2,7 +2,7 @@
 id: safe-db34fbb4-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can take the money of this 2-of-2 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Two forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -220,6 +220,25 @@ checks:
   is: [2452413210756772, 984702863255437, 981151566487191, 8316, 8016, 2071131877699124722]
   says: "Aave counts $24.5M of this Safe's deposits and $9.8M of its debt"
   for: [what, justification, notes]
+- id: holds-2
+  call: "0x0b925ed163218f6662a35e0f0371ac234f9e9371"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xdb34fbb4e7989c3f8957e9e9b346bf46ee0f0408"]
+  is: 5352617746502053650807
+  says: "the Safe holds 5,353 aEthwstETH"
+  for: [what, notes]
+- id: taken-2
+  call: "0xdb34fbb4e7989c3f8957e9e9b346bf46ee0f0408"
+  data: "0x6a7612020000000000000000000000000b925ed163218f6662a35e0f0371ac234f9e93710000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c0000000000000000000000000000000000000000000001222a7e490f32c5e177000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000082c6527b61f064a0672f509973c02ce9c5b9a371f6eea80df492ff4d3a212fd8c62551e1b50a1055a66ecec166eb90a25c89976119d8e2863d8662c64b862fa5b81c9d39176ff73e4e8a55d67aa827b39205db5a332d4ba190578164bf7ab67afccf7fb3088b01ed58fe254285ce6dc6ad684e802d11b77953c218f52fe64fdff1991c000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xdb34fbb4e7989c3f8957e9e9b346bf46ee0f0408":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 5,353 aEthwstETH to a stranger"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -233,12 +252,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, no module and no guard, the forged-owner run and the debt against the deposits, all re-read; whose: mixed, read from the recount on #6709: other accounts paid in and nothing shows whose that is, and nothing on the card or on chain contradicts it; MEDIUM: the owners can swap in post-quantum contract owners"
   claims: "1863c202b2de4e9316e0edf515c367aa6b51c7703f1fae16af37a8dd8da20b61"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: Safe 1.4.1 proxy, 2-of-2 plain ECDSA owners, no modules or guard, 9,282 aEthWETH and 5,353 aEthwstETH held, $9.8M Aave debt; test keys move them."
+  claims: "5980ace221c3347dc43d5bb116517ea320c328bc15057eab3dfb406308bb5aa6"
 related: []
 ---
 
 ## What happens
 
-This Safe runs any transaction that both its owners sign. Both are ECDSA keys. A quantum attacker who derives both can take what it holds, above all 9,282 aEthWETH, less the $9.8M it owes Aave.
+This Safe runs any transaction that both its owners sign. Both are ECDSA keys. A quantum attacker who derives both can take what it holds, above all 9,282 aEthWETH and 5,353 aEthwstETH, less the $9.8M it owes Aave.
 
 ## Evidence
 
@@ -256,21 +281,24 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xdb34fbb4e7989c3f8957e9e9b346bf46ee0f0408: verified, name GnosisSafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.00 ETH + 5 priced tokens = $0
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $24,524,132 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 9,282 aEthWETH ($14.2M), 5,353 aEthwstETH ($10.3M). It owes $9.8M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $24.5M of deposits against $9.8M of debt, so $14.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $61k and took out $3k. 0xa9ff08af left $6.6M, and it had sent ETH to an owner who then ran the Safe. Other accounts left $14.9M, the largest 0xbea9f7fd with $4.6M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here. It covers ETH and every token with a DefiLlama price or a vault's own rate. One owner paid in $54k, under 1% of what came in, and took out $2k. 0xa9ff08af left $5.4M. It had sent that owner 0.02 ETH, a small part of what the owner ran the Safe with. Other accounts left $13.9M. Nothing shows whose the rest is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: back to a candidate with whose empty (mixed before): the payer isn't tied to an owner by the census's ruling on #6753 (#6921).
 - 2026-12-31: #6656: confirmed by a second reader (not the finder): owners, threshold, modules and the forged-owner run re-read; whose read from the recount on #6709, nothing against it; MEDIUM stands.
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.

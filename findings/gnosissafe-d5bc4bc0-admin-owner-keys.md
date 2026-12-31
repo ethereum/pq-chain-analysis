@@ -2,7 +2,7 @@
 id: gnosissafe-d5bc4bc0-admin-owner-keys
 format: 2
 title: "Five forged keys can mint FBTC without limit after three days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys mint unlimited FBTC after three days; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -458,7 +458,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five of eight owners sign (seven plain ECDSA keys); the Safe owns FBTC and setBridge is owner-only; the guard runs the order after three days, and six accounts can cancel but the attacker reschedules."
+  claims: "8f4a13052632e7c070f4ba2bf100c724b15678232ce083fe379b6c8b4f89b76f"
 related: [fbtc-c96de260-minter-key]
 ---
 
@@ -499,3 +505,4 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 
 - 2026-12-31: found by reading who controls the contracts of the cards on main (#209).
 - 2026-12-31: the accounts that can cancel named, a check for the module and for the owner swap, and `whose` from mixed to users, after skylenet's reading (#6922).
+- 2026-12-31: read and confirmed for #6922.

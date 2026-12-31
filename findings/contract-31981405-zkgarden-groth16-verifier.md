@@ -2,7 +2,7 @@
 id: contract-31981405-zkgarden-groth16-verifier
 format: 2
 title: Shielded pool checks Groth16 proofs a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'A forged proof drains the pool. A pause only locks it, so the fix is an upgrade to a post-quantum verifier.'
 category: classical-exposure
@@ -40,6 +40,12 @@ checks:
   selector: '0x32504034b3622d1459e9d5d55d93c2439ac17ea1'
   fn: nullifiers(uint256,uint256)
   says: the implementation keeps nullifiers
+  for:
+  - what
+- id: rootsel
+  selector: '0x32504034b3622d1459e9d5d55d93c2439ac17ea1'
+  fn: merkleRoot()
+  says: the implementation keeps a Merkle root
   for:
   - what
 - id: dai
@@ -174,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: pool is upgradeable, admin owner is one EOA; I confirmed on node its upgrade(proxy,impl) passes from the owner and reverts from a stranger; a pause is no fix; verifier needs new code."
   claims: "edb7c068b9b1ee94b0a6814be713a6af83d2ed55808d913abdca37e9320c8e1a"
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run; BN254 pairing verifier; admin owner can pause or upgrade, nobody else; a pause only locks users, so MEDIUM; whose users from depositors' payments."
+  claims: "fe1b6292a109c141233b93213b68d54f8c33eed1de3d695fe449371b56d62400"
 related: []
 ---
 
@@ -204,3 +216,4 @@ PausableUpgradableProxy 0x31981405 delegates to unverified implementation 0x3250
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-26: LOW to MEDIUM: a pause closes the pool with users' funds inside, which AGENTS.md doesn't count as a fix.
 - 2026-12-31: corrected after a second reading (#7059): checks added for who can upgrade; whose set.
+- 2026-12-31: a check added for the Merkle root its front names (#7059).

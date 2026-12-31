@@ -2,7 +2,7 @@
 id: gnosissafe-e15e8dd9-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-7 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1705008
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -249,6 +249,33 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-1
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xe15e8dd950a217ced5d9ef7185aa3fccf87ce569"]
+  is: 800000020000000000000
+  says: "the Safe holds 800 ETH"
+  for: [what, notes]
+- id: taken-2
+  call: "0xe15e8dd950a217ced5d9ef7185aa3fccf87ce569"
+  data: "0x6a761202000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c00000000000000000000000000000000000000000000002b5e3b039bb565400000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c3283ae7c20bf3f1086b3f4256e1adf5dd0380c58c00bf474afe13be17f9463f3d14e807e80922a2322d5a185e1d0427d714cc5a06a5ac698d6ce0423cdff773da1b3208c6ab6af086f9987897f6832bbf810ef7a4482e0bc32c12d6805733774bd616935de662bb0996d9d08b2837c50ac56c31af8cbf995084eb96dcc834d83f2e1c08d32c8195f8dac5c445152f41cab1c26e5753ca05d9614428e8df2e1850ddb06f599ebd627abbc4ae86c63045fcd8d89fdda9389f47203ee2f90c9a1363c3271b0000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xe15e8dd950a217ced5d9ef7185aa3fccf87ce569":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x02070375f1c9c69daf9724b72d8e639d300cee89a64c8b7797e2fb1466b58980": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send 800 ETH to a stranger"
+  for: [what, notes]
+- id: holds-3
+  call: "0x3afdc9bca9213a35503b077a6072f3d0d5ab0840"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe15e8dd950a217ced5d9ef7185aa3fccf87ce569"]
+  is: 530308829587
+  says: "the Safe holds 530,309 cUSDTv3"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -262,12 +289,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-7 Safe, all seven owners plain ECDSA keys; three test keys send all 1,158,947 aEthUSDC, refused with real owners and with one key short; no modules, no guard; swapOwner is a Safe self-call, so the owners can swap in post-quantum signer contracts in place; mixed whose reading stated under Checks."
   claims: "54feb38603227ffac52a00cc8da17edac46af5c20fede5a3f58ba25939f478f7"
+- who: "skylenet:T-01a2cae1-61fd-7188-b1af-3e74b5fad06c, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the new 800 ETH and 530,309 cUSDTv3 holdings match the balance and test-run checks; whose mixed follows from the owners' payments and the other payers."
+  claims: "4b09f9721088dbc7a42b1fca5a7e953decfc717dd81c9bca749acac983b31bdd"
 related: []
 ---
 
 ## What happens
 
-This Safe runs any transaction that three of its seven owners sign. All seven owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 1,158,947 aEthUSDC.
+This Safe runs any transaction that three of its seven owners sign. All seven owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 800 ETH, 1,158,947 aEthUSDC and 530,309 cUSDTv3.
 
 ## Evidence
 
@@ -293,12 +326,18 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 800.00 ETH + 3 priced tokens = $1,705,008
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,158,625 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 800 ETH ($1.2M), 1,158,947 aEthUSDC ($1.2M), 530,309 cUSDTv3 ($0.5M), 9.98 WBTC ($0.5M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $40k and took out nothing. 0xfee81030 left $3.2M, and it had sent ETH to an owner who then ran the Safe. Other accounts left $2.5M, the largest 0x2faf487a with $1.2M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here. It covers ETH and every token with a DefiLlama price or a vault's own rate. One owner paid in $40k, under 1% of what came in, and took out nothing. 0xfee81030 paid in $11.8M but took out $14.2M, so it left nothing. The other accounts left $9.3M, the largest 0xdfd5293d, a service, with $3.6M. Nothing shows whose that is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: back to a candidate with whose empty (mixed before): the payer isn't tied to an owner by the census's ruling on #6753 (#6921).
