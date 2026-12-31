@@ -443,6 +443,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Path read end to end: immutable VERIFIER to gateway route 0x4388a21c and v6.1.0 Groth16, relayer role, both pauses and their Safes; forged run pays the 4.37 iLBTCv escrow; timelock Safe can migrate."
   claims: "a8da0fae63d16504c48d0fc5b4c8b6ebed9328028c00b23b8b3e2c679a5e466e"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Path read end to end: immutable VERIFIER to gateway route 0x4388a21c and v6.1.0 Groth16, relayer role, both pauses and their Safes; forged run pays the 4.37 iLBTCv escrow; timelock Safe can migrate."
+  claims: "7cf31a41d91dd0e60aa7d703d9bfa7cfb2fa69b11f189e10c5c4ecd0b79368fe"
 related: []
 ---
 
@@ -477,7 +483,7 @@ Rated MEDIUM (step 3), like the card of the Cosmos Hub's client on the same rout
 - What the escrow holds is a voucher for LBTC that our tool does not price, so `value.usd` is 0. At one LBTC each it would be about $0.2M. The client itself holds nothing.
 - Executed at block 26,699,383, the last before the transfer app's pause. Four things are set by hand: the verifier's gamma point, to seven times its delta point (a relation known only to whoever holds the setup's secret); the token's pause; the client's recorded state, because only its hash is on Ethereum and its content is public on the other chain; and a script at the relayer's address that sends the packet.
 - The client was created in block 25,344,062 and has not been updated since. A forged proof updates it.
-- Guards on the path, read at block 26,738,500: the client is not frozen and its trusting period is 14 days; the run passed though its one recorded state is from about six months before. The relayer role, the transfer app's pause and the token's pause are the others, each listed above. The gateway's owner 0xcafef00d can freeze the route, which closes the client and is no fix.
+- Guards on the path, read at block 26,738,500: the client is not frozen and its trusting period is 14 days; the run passed though its one state is about six months older. The relayer role, the transfer app's pause and the token's pause are the others, each listed above. The gateway's owner 0xcafef00d can freeze the route, which closes the client and is no fix.
 - Whose: the escrow holds iLBTCv that accounts sent to Ledger and get back when they send it home. The last such transfer came from 0x8d41bb08, an account without code that has sent 71 transactions, through the adapter 0x3b06df39: a user, so `users`.
 
 ### History
