@@ -2,7 +2,7 @@
 id: contract-60589964-owner-keys
 format: 2
 title: "Three forged owner keys control the admin of a multisig wallet"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Three forged keys upgrade the wallet it administers; its own owners are fixed, but it can hand that role to a new admin."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: 
 value:
   usd: 20000002
-  whose: users
+  whose:
   basis: escrow
 activity:
   txs_90d:
@@ -239,8 +239,13 @@ Its owners are immutable: replaceOwner from the wallet itself reverts with MS01.
 - Ruled out: ERC-1271 for co-owners in executeTxWithPermits: none (lines 1359 to 1365). An owner with code can confirm by calling directly (line 1002).
 - `value.usd` is what the wallet 0x26a59bae holds; this contract holds nothing.
 
+### Questions
+
+- Whose money does the wallet 0x26a59bae hold: its owners' own, or other people's? The card said `users` without a reading. The same four keys own the wallet. The rating does not depend on it.
+
 ### History
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726393.
 - 2026-12-28: #5973: filed as a candidate, from code created between blocks 26,720,600 and 26,726,393.
 - 2026-12-31: every fact read again at block 26,740,000. The wallet got 20 million USDT on 29 December. New checks show that the wallet's proxy acts on the admin's calls, and a run on a fork empties it.
+- 2026-12-31: `whose` left open and the card back to a candidate, like the wallet it administers (#6921).
