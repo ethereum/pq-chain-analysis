@@ -1,0 +1,9 @@
+adapter owner 0xcd425f44758a08baab3c4908f3e3de5776e45d7a delay 172800 ordering Safe 0x2aca7102 4 of 7 | adapter holds 302654.61 weETH
+1. order with three keys: GS020
+   order with four keys: True
+2. run at once: GS013
+   after two days, by the same keys: True
+fits in one message: True
+3. a message of the new sender, as the endpoint delivers it: True
+   adapter now holds 5.77983173028e-07 | test account got 302654.61 weETH
+END
