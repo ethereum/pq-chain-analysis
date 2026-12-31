@@ -2,7 +2,7 @@
 id: gnosissafe-13d05033-owner-ecdsa-keys
 format: 2
 title: "Three forged keys can take the money of this Safe owned by another Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys move what it holds; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -298,7 +298,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run clean: ECDSA owners, a test key set moves the funds, owners can swap in contract signers: class (a), MEDIUM."
+  claims: "864ffdd51cbb677fc00b8babc516f662d9c9cc4c505fa8acaeaaadc10f1b5f83"
 related: []
 ---
 
