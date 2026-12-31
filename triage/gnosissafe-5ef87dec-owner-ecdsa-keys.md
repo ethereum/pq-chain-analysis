@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 15331
-  whose: mixed
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -340,10 +340,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 6,004,296 aEthUSDC ($6.0M), 4,581,976 sGho ($4.7M), 685 kpkwstETH ($1.3M), 795 kpkWETH ($1.2M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $8.1M and took out $5k. Others left $5.8M: 0xe7146f53 $2.6M, 0x05a81127 $2.0M and 0x4d56c9cb $1.0M. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $8.1M and took out $5k. Outsiders paid in about $2k. The lending pools 0xe7146f53, 0x05a81127 and 0x4d56c9cb sent $5.6M, which is the Safe's own: it had their deposit shares and gave them back. So the money is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
-- 2026-12-31: `whose` set to mixed from a reading of who paid in (#6881).
+- 2026-12-31: `whose` set to operator from a reading of who paid in; what lending pools paid back isn't outside money (#6881).

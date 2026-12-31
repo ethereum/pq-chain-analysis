@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 199
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -266,9 +266,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $15,168,760 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $15.2M of deposits against $13.2M of debt, so $2.0M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $2.8M and took out $647k. Others left $10k: 0x541262a4 $10k. All that is about the $2.0M left after its Aave debt. So the money is read as the owners' own.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $2.8M and took out $647k. The position it holds, 11,992,821 aEthsUSDe, came from 0xaf9b98d2, an account that no check ties to an owner. The two then traded back and forth, and that account has taken out more than it paid in. So nothing shows whose the rest is.
+
+### Questions
+
+- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
-- 2026-12-31: `whose` set to operator from a reading of who paid in (#6881).
+- 2026-12-31: who paid in read; `whose` stays open (#6881).
