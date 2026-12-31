@@ -323,8 +323,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BridgeV2 runs any request one plain-key MPC key signs, and Portal pays it (bv2-sig, mpc-eoa, unsynth-pay); the 3-of-5 Safe of plain-key owners upgrades both (g-owners, g-owner-*, g-admin-owner)"
   claims: "f2e0e251ee22b022e285a4cae6ee8151c639034013e1ce371167093f60f8a296"
-related:
-- bridgev2-55239859-mpc-signer
+related: [bridgev2-55239859-mpc-signer, gnosissafe-5112eba9-admin-owner-keys]
 ---
 
 ## What happens

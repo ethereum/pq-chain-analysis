@@ -227,6 +227,25 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0xaa6e91c82942aeae040303bf96c15a6dbcb82ca0"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0c2553e4b9dfa9f83b1a6d3eab96c4baab42d430"]
+  is: 726201277148
+  says: "the Safe holds 726,201 aEthEURC"
+  for: [what, notes]
+- id: taken-2
+  call: "0x0c2553e4b9dfa9f83b1a6d3eab96c4baab42d430"
+  data: "0x6a761202000000000000000000000000aa6e91c82942aeae040303bf96c15a6dbcb82ca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000000000000000a914f81adc000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000082e21f74f30e0c9890c7d2e3098ac7e558668cf58e4d47d9004df374b045a438c45b8b86c8ff4caaaebd1f97cf93eb6edb1069c8eb8df9e82f973d4df999360b261c50380e3801d30da0b32e14120df1a64b9e43e275ef8d88d7927779cc5a0ad27d61210efc2fe6f6a95f6fff8e863739cdfecfefbdb25a7a9bbfdc750e3088e4b81b000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x0c2553e4b9dfa9f83b1a6d3eab96c4baab42d430":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 726,201 aEthEURC to a stranger"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -239,7 +258,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that two of its three owners sign. All three owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 1,142,774 aEthUSDC.
+This Safe runs any transaction that two of its three owners sign. All three owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 1,142,774 aEthUSDC and 726,201 aEthEURC.
 
 ## Evidence
 
@@ -265,7 +284,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,915,177 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,142,774 aEthUSDC ($1.1M), 726,201 aEthEURC ($0.8M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -275,3 +294,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.

@@ -200,7 +200,7 @@ reviews:
     the ProxyAdmin''s 3-of-5 Safe upgrade (with an Injective chain change) fixes it. Holds $4.45M priced plus 94,968,243
     unpriced INJ. The updateValset replay failing under EIP-8151 alone is a relayer gas-limit failure, its own row
     (sender-gas-limits|0xf955c57f…). Two refuters agree; Claude read the sheet.'
-related: []
+related: [gnosissafe-545a65a9-admin-owner-keys]
 ---
 
 ## What happens
