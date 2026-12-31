@@ -2,7 +2,7 @@
 id: safe-3f963b4c-owner-ecdsa-keys
 format: 2
 title: Safe multisig accepts ECDSA owner signatures that a quantum attacker could forge
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Owner ECDSA keys authorize everything; owners can swap EOAs for post-quantum signer contracts in
   place, so MEDIUM.
@@ -14,14 +14,14 @@ block: 26438999
 contract:
   address: '0x3f963b4c8e2473683c9d48189e27440f76307214'
   name: Safe
-  project: safe
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x41675c099f32341bf84bfc5382af534df5c7461a#code
   proxy_of: '0x41675c099f32341bf84bfc5382af534df5c7461a'
   copies: 1
 value:
   usd: 23403815
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d: 28
@@ -67,14 +67,59 @@ checks:
   says: Each recovered signer must be a current owner.
   for:
   - what
-- id: whose
-  call: '0x3f963b4c8e2473683c9d48189e27440f76307214'
-  fn: getThreshold()(uint256)
-  args: []
-  is: '2'
-  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
-  for:
-  - whose
+- id: threshold
+  call: "0x3f963b4c8e2473683c9d48189e27440f76307214"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "2 owner approvals are needed"
+  for: [what]
+- id: owners
+  call: "0x3f963b4c8e2473683c9d48189e27440f76307214"
+  fn: "getOwners()(address[])"
+  is: ["0xe2d605f9e12e3bef50c6b7ee83f390d9e0c179fa", "0xf48ad6b78e573a5a4182e8526ce3809439e2e23c", "0xcd7fc9147d413586080062a6bf9863fbc373d56b", "0xf53d00a30679864e73e4875c2563870e264a1fe7"]
+  says: "the Safe has 4 owners"
+  for: [what]
+- id: code-e2d605f9
+  code: "0xe2d605f9e12e3bef50c6b7ee83f390d9e0c179fa"
+  is: empty
+  says: "owner 0xe2d605f9 has no code: a plain ECDSA key"
+  for: [what]
+- id: code-f48ad6b7
+  code: "0xf48ad6b78e573a5a4182e8526ce3809439e2e23c"
+  is: empty
+  says: "owner 0xf48ad6b7 has no code: a plain ECDSA key"
+  for: [what]
+- id: code-cd7fc914
+  code: "0xcd7fc9147d413586080062a6bf9863fbc373d56b"
+  is: empty
+  says: "owner 0xcd7fc914 has no code: a plain ECDSA key"
+  for: [what]
+- id: code-f53d00a3
+  code: "0xf53d00a30679864e73e4875c2563870e264a1fe7"
+  is: empty
+  says: "owner 0xf53d00a3 has no code: a plain ECDSA key"
+  for: [what]
+- id: holds-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3f963b4c8e2473683c9d48189e27440f76307214"]
+  is: 13617827153655
+  says: "the wallet holds 13,617,827.15 USDC"
+  for: [what]
+- id: holds-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3f963b4c8e2473683c9d48189e27440f76307214"]
+  is: 6053274197893
+  says: "the wallet holds 6,053,274.20 USDT"
+  for: [what]
+- id: holds-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x3f963b4c8e2473683c9d48189e27440f76307214"]
+  is: 2073726156258000000000
+  says: "the wallet holds 2,073.73 ETH"
+  for: [what]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -107,7 +152,7 @@ related: []
 
 ## What happens
 
-This Safe executes transactions once threshold-many owners approve, and an EOA owner approves with an ECDSA signature checked by ecrecover. A quantum attacker who recovers threshold-many owner keys can sign transactions that move the Safe's holdings or change its owners.
+This Safe holds about 13.6M USDC, 6.1M USDT and 2,074 ETH, and runs any transaction that 2 of its 4 owners approve. All 4 are plain keys that approve with ECDSA signatures. A quantum attacker who recovers 2 of those keys can sign as those owners and take it all or change the owners.
 
 ## Evidence
 
@@ -124,9 +169,16 @@ execTransaction calls checkNSignatures, which walks threshold-many 65-byte slots
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. No owner, present or former, paid in. 0xc1d45436 paid $90.6M and 0x4e14e3a4 $75.6M of the $172.7M that came in. Neither had sent an owner of this Safe ETH, and nothing shows whose that is.
+- Ruled out: project: the card named safe, but the Safe team does not hold these keys, and nothing shows who runs this multisig, so no project is set.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front names the holdings. The front gives the owners and the threshold. The project, safe, is taken out.

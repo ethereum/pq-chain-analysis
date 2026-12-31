@@ -2,7 +2,7 @@
 id: safe-748aed55-owner-ecdsa-keys
 format: 2
 title: Safe multisig accepts ECDSA owner signatures that a quantum attacker could forge
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Owner ECDSA keys authorize everything; MEDIUM because owners can replace EOAs with post-quantum signer
   contracts.
@@ -14,14 +14,14 @@ block: 26438999
 contract:
   address: '0x748aed55d2a85d84e30558ed4798b0a47cb7dde6'
   name: Safe
-  project: safe
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x41675c099f32341bf84bfc5382af534df5c7461a#code
   proxy_of: '0x41675c099f32341bf84bfc5382af534df5c7461a'
   copies: 1
 value:
   usd: 21691082
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d: 5
@@ -67,14 +67,57 @@ checks:
   says: Each recovered signer must be a current owner.
   for:
   - what
-- id: whose
-  call: '0x748aed55d2a85d84e30558ed4798b0a47cb7dde6'
-  fn: getThreshold()(uint256)
-  args: []
-  is: '3'
-  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
-  for:
-  - whose
+- id: threshold
+  call: "0x748aed55d2a85d84e30558ed4798b0a47cb7dde6"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "3 owner approvals are needed"
+  for: [what]
+- id: owners
+  call: "0x748aed55d2a85d84e30558ed4798b0a47cb7dde6"
+  fn: "getOwners()(address[])"
+  is: ["0x541e228201276c95045bf4ef0e75084839df7b68", "0xfa03cfe0f70643f2a77e3c6d40b46d170e64b678", "0x968bd8add74981d707ceabed72248b5793f6d38d", "0xac18293ebdc70a8fd9d394887324db12785d330b", "0xf515556fb9b6e4a5b05c6a1df0a89961b0410594"]
+  says: "the Safe has 5 owners"
+  for: [what]
+- id: code-541e2282
+  code: "0x541e228201276c95045bf4ef0e75084839df7b68"
+  is: empty
+  says: "owner 0x541e2282 has no code: a plain ECDSA key"
+  for: [what]
+- id: code-fa03cfe0
+  code: "0xfa03cfe0f70643f2a77e3c6d40b46d170e64b678"
+  is: empty
+  says: "owner 0xfa03cfe0 has no code: a plain ECDSA key"
+  for: [what]
+- id: code-968bd8ad
+  code: "0x968bd8add74981d707ceabed72248b5793f6d38d"
+  is: empty
+  says: "owner 0x968bd8ad has no code: a plain ECDSA key"
+  for: [what]
+- id: code-ac18293e
+  code: "0xac18293ebdc70a8fd9d394887324db12785d330b"
+  is: empty
+  says: "owner 0xac18293e has no code: a plain ECDSA key"
+  for: [what]
+- id: code-f515556f
+  code: "0xf515556fb9b6e4a5b05c6a1df0a89961b0410594"
+  is: empty
+  says: "owner 0xf515556f has no code: a plain ECDSA key"
+  for: [what]
+- id: holds-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x748aed55d2a85d84e30558ed4798b0a47cb7dde6"]
+  is: 18000100022199
+  says: "the wallet holds 18,000,100.02 USDC"
+  for: [what]
+- id: holds-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x748aed55d2a85d84e30558ed4798b0a47cb7dde6"]
+  is: 2047890001002000000699
+  says: "the wallet holds 2,047.89 ETH"
+  for: [what]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -107,7 +150,7 @@ related: []
 
 ## What happens
 
-This Safe runs a transaction once threshold-many owners approve, and an EOA owner approves with an ECDSA signature checked by ecrecover. A quantum attacker who recovers threshold-many owner keys can move the Safe's holdings or change its owners.
+This Safe holds about 18.0M USDC and 2,048 ETH, and runs any transaction that 3 of its 5 owners approve. All 5 are plain keys that approve with ECDSA signatures. A quantum attacker who recovers 3 of those keys can sign as those owners and take it all or change the owners.
 
 ## Evidence
 
@@ -124,9 +167,16 @@ The proxy delegates to Safe 1.4.1 singleton 0x41675c09. execTransaction calls ch
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. No owner paid in. Five accounts with more than a million transactions each, as services that pay the public have, paid in 90%, and a smart account that one of them owns, 0x2744dfd9, paid the rest. One of the five, 0x267be1c1, sent an owner its first ETH, but a service's payment does not show whose the money is.
+- Ruled out: project: the card named safe, but the Safe team does not hold these keys, and nothing shows who runs this multisig, so no project is set.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front names the holdings. The front gives the owners and the threshold. The project, safe, is taken out.

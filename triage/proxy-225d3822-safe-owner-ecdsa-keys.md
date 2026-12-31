@@ -2,7 +2,7 @@
 id: proxy-225d3822-safe-owner-ecdsa-keys
 format: 2
 title: Three forged owner keys would let a quantum attacker empty this Safe
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: 'Fixable without a protocol change, but only if the owners act: 3 of 4 sign to swap each key for
   a post-quantum signer.'
@@ -21,7 +21,7 @@ contract:
   upgradeable: 'yes'
 value:
   usd: 44952513
-  whose: users
+  whose:
   basis: held
 activity: {}
 impact: funds-loss
@@ -60,7 +60,6 @@ checks:
   - evidence-2
   - justification
   - what
-  - whose
 - id: owners
   call: '0x225d3822de44e58ee935440e0c0b829c4232086e'
   fn: getOwners()(address[])
@@ -285,6 +284,20 @@ checks:
   for:
   - action
   - evidence-1
+- id: holds-susds
+  call: "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x225d3822de44e58ee935440e0c0b829c4232086e"]
+  is: 16147296468867482522862961
+  says: "the wallet holds 16,147,296.47 sUSDS"
+  for: [what]
+- id: holds-1inch
+  call: "0x111111111117dc0aa78b770fa6a738034120c302"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x225d3822de44e58ee935440e0c0b829c4232086e"]
+  is: 106796440066299789533016710
+  says: "the wallet holds 106,796,440.07 1INCH"
+  for: [what]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -337,7 +350,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transfer or call, including owner changes, once 3 of its 4 owners sign it. All four owners are ordinary ECDSA accounts, and three have sent transactions, so their public keys are public. A quantum computer that derives those three keys can sign for the Safe and take what it holds.
+This Safe holds about 9,564 ETH, 16.1M sUSDS and 107M 1INCH, and runs any call that 3 of its 4 owners sign. All four are plain ECDSA accounts, and three have sent transactions, so their public keys are known. A quantum computer that derives those three keys can sign for the Safe and take it all.
 
 ## Evidence
 
@@ -355,11 +368,14 @@ The 170-byte proxy delegates every call to the singleton in slot 0, Safe 1.4.1 (
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or approved-hash path that would shield these owners: it exists (v == 0, v == 1), but all four owners are accounts without code, so their ECDSA signatures still count.
-- Ruled out: a different code than the one described: slot 0 holds 0x41675c09…, which answers VERSION 1.4.1; the tool's empty proxy_of is because the Safe proxy keeps its singleton in slot 0, not an EIP-1967 slot.
 - Ruled out: a key that is unset or never exposed: three owners have nonces 211, 51 and 25, which meets the threshold of 3; the fourth (0x223c…) has nonce 0 and is not needed for the claim.
 - Ruled out: a module or guard that limits or bypasses owners: getModulesPaginated returns none and the guard slot is zero.
-- Ruled out: an EIP-8151 effect on this address: not this card's subject. The family's only replay (tx 0x09827fd9…) is on another Safe, sent by 0x033ac280…, so it is not cited here; any gas-limit notice for the singleton's family is a separate finding.
 - Ruled out: dependent 0xdf5fa1039af2ead0a591e806ae728b9cb9165b93 holds this address as a constant; it was not read, and the card makes no claim about it.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, not re-run here. No owner, present or former, paid in. Nine tenths of the $1.9 billion that came in came from contracts, mostly the Uniswap pools and 1inch routers it trades through. The accounts that paid the rest include exchanges', none is shown to be an owner's, and nothing shows whose the balance is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
@@ -367,3 +383,4 @@ The 170-byte proxy delegates every call to the singleton in slot 0, Safe 1.4.1 (
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-10: name is the singleton's verified name (Safe), #1173.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front names the holdings.

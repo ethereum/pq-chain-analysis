@@ -2,7 +2,7 @@
 id: safeproxy-9f1b8ef5-wallet-owner-keys
 format: 2
 title: "A Safe whose ECDSA owner keys a quantum computer could forge"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "3 of 5 owners move the funds, 4 of them ECDSA keys; the owners can swap them for post-quantum signers."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 424427
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -44,8 +44,8 @@ checks:
   call: "0x9f1b8ef5b87e96585640be814b9abd18bb34ec19"
   fn: "getThreshold()(uint256)"
   is: "3"
-  says: "a transaction needs 3 owner approval(s), and the Safe moves what it holds only with them, so its funds are the owners'"
-  for: [what, justification, whose]
+  says: "a transaction needs 3 owner approval(s)"
+  for: [what, justification]
 - id: signer-1
   bytecode: "0xd78e316fc2f4e98655fbfc7e5234389c38e68a3b"
   has: "000000000000000000000100c2b78104907f722dabac4c69f826a522b2754de4"
@@ -206,8 +206,14 @@ execTransaction runs once 3 owner approvals check out. An EOA owner's approval i
 - owner() and admin() at block 26,620,000: no answer
 - Sourcify/Blockscout/Routescan for 0x9f1b8ef5b87e96585640be814b9abd18bb34ec19: verified, name SafeProxy
 - value at block 26,620,000: 284.05 ETH + 0 priced tokens = $424,427
+- Whose money: read from Etherscan's full lists up to block 26,620,000, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. No owner, present or former, paid in. Eight accounts did, seven of them within 188 blocks from block 26,446,555. None had sent an owner ETH, and nothing shows whose that is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26620000.
 - 2026-12-15: judgment written for #2726; proposed MEDIUM.
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921).

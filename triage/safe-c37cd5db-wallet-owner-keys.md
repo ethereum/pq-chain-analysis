@@ -2,7 +2,7 @@
 id: safe-c37cd5db-wallet-owner-keys
 format: 2
 title: "Safe moves its funds on owner keys a quantum computer could forge"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Forging two of its three ECDSA owner keys takes the funds; MEDIUM as owners can swap in post-quantum signers."
 category: quantum-exposure
@@ -13,7 +13,7 @@ block: 26649000
 contract:
   address: "0xc37cd5dbd57f8e6ffb1b128f4a0b3eb39fc52000"
   name: "Safe"
-  project: safe
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0xc37cd5dbd57f8e6ffb1b128f4a0b3eb39fc52000#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1399737
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -95,19 +95,6 @@ checks:
   is: empty
   says: the owner is a key with no code
   for: [what, evidence-2]
-- id: team
-  source: "0x75cf11467937ce3f2f357ce24ffc3dbf8fd5c226"
-  file: "contracts/Safe4337Module.sol"
-  line: 22
-  has: "* @custom:security-contact bounty@safe.global"
-  says: the verified source names the Safe team's security contact at safe.global
-  for: [project]
-- id: whose
-  call: "0xc37cd5dbd57f8e6ffb1b128f4a0b3eb39fc52000"
-  fn: getThreshold()(uint256)
-  is: 2
-  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
-  for: [whose]
 - id: signed
   tx: "0xa19cebfb5546a80c8ceb5971e1208f22bc370680d855d95079b8c66897ab776b"
   to: "0x0000000071727De22E5E9d8BAf0edAc6f37da032"
@@ -118,6 +105,13 @@ checks:
   nonce: "0xed36b4b7a7eb7d4c1d990dae901bc9483963dea2"
   min: 1
   says: owner 0xed36b4b7 has sent transactions, so its public key is on chain
+  for: [what]
+- id: holds-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xc37cd5dbd57f8e6ffb1b128f4a0b3eb39fc52000"]
+  is: 1401292213316
+  says: "the wallet holds 1,401,292.21 USDT"
   for: [what]
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
@@ -136,7 +130,7 @@ related: []
 
 ## What happens
 
-This Safe, which also accepts ERC-4337 user operations through the Safe 4337 module, runs any transaction that two of its three owners sign. Every owner is an ECDSA key. A quantum attacker who recovers two of those keys signs as them and moves everything the Safe holds.
+This Safe holds about 1.4M USDT and runs any transaction that two of its three owners sign; it also accepts ERC-4337 user operations through the Safe 4337 module. Every owner is an ECDSA key. A quantum attacker who recovers two of those keys signs as them and takes everything.
 
 ## Evidence
 
@@ -159,8 +153,15 @@ Safe4337Module.validateUserOp hands the operation to the Safe's checkSignatures 
 - Sourcify/Blockscout/Routescan for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,649,000: 0.05 ETH + 1 priced token = $1,399,737
 - The nonce-2 user operation in tx 0xa19cebfb (block 26,274,028) is signed by owners 0x51c79723 and 0xed36b4b7; owner 0xed36b4b7 has sent transactions (nonce 6), so two of its three owner keys have public keys on chain.
+- Whose money: read from Etherscan's full lists up to block 26,649,000, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. No owner paid in. 0xe5759165 paid in 1,001,292 USDT and 0x4fb5d49a 400,100 USDT. Neither had sent an owner ETH, and nothing shows whose that is.
+- Ruled out: project: the card named safe, but the Safe team does not hold these keys, and nothing shows who runs this multisig, so no project is set.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26649000.
 - 2026-12-17: judgment written for discover task #3275 by casparschwa's agent.
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front names the holdings. The project, safe, is taken out.
