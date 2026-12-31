@@ -21,7 +21,7 @@ contract:
   copies: 1
 value:
   usd: 2634591
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d: 24
@@ -68,14 +68,71 @@ checks:
   - action
   - evidence-3
   - justification
-- id: whose
-  call: '0x5b92e431f93024ea3ec20b311d83ac6035bd50e1'
-  fn: getThreshold()(uint256)
-  args: []
-  is: '2'
-  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
-  for:
-  - whose
+- id: threshold
+  call: "0x5b92e431f93024ea3ec20b311d83ac6035bd50e1"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "2 owner approvals are needed"
+  for: [what]
+- id: owners
+  call: "0x5b92e431f93024ea3ec20b311d83ac6035bd50e1"
+  fn: "getOwners()(address[])"
+  is: ["0xac4348b9769810e5aa72b50ae4a45b1440b7ae66", "0x8003356716caa7107b772107f627fdfe1b905c45", "0xe5f481112b5e6cd2a59a3697369918e39d13a104"]
+  says: "the Safe has 3 owners"
+  for: [what]
+- id: code-ac4348b9
+  code: "0xac4348b9769810e5aa72b50ae4a45b1440b7ae66"
+  is: empty
+  says: "owner 0xac4348b9 has no code: a plain ECDSA key"
+  for: [what]
+- id: code-80033567
+  code: "0x8003356716caa7107b772107f627fdfe1b905c45"
+  is: empty
+  says: "owner 0x80033567 has no code: a plain ECDSA key"
+  for: [what]
+- id: code-e5f48111
+  code: "0xe5f481112b5e6cd2a59a3697369918e39d13a104"
+  is: empty
+  says: "owner 0xe5f48111 has no code: a plain ECDSA key"
+  for: [what]
+- id: holds-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5b92e431f93024ea3ec20b311d83ac6035bd50e1"]
+  is: 1987457604923
+  says: "the wallet holds 1,987,457.60 USDC"
+  for: [what]
+- id: holds-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x5b92e431f93024ea3ec20b311d83ac6035bd50e1"]
+  is: 305359837870900848213
+  says: "the wallet holds 305.36 ETH"
+  for: [what]
+- id: paid-1
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008da61a1996edad8e5709f9494542c5e0ab478557", "0x0000000000000000000000005b92e431f93024ea3ec20b311d83ac6035bd50e1"]
+  from: 25048676
+  to: 25048676
+  has: "0000000000000000000000000000000000000000000000000000000cf605c1e0"
+  says: "0x8da61a19, the account that funded an owner, paid in 55,667.18 USDC"
+  for: [whose, notes]
+- id: paid-2
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000011235534a66a33c366b84933d5202c841539d1c9", "0x0000000000000000000000005b92e431f93024ea3ec20b311d83ac6035bd50e1"]
+  from: 22670512
+  to: 22670512
+  has: "000000000000000000000000000000000000000000000000000007e9a068d800"
+  says: "0x11235534, no owner, paid in 8,700,000 USDT"
+  for: [whose, notes]
+- id: funded-1
+  tx: "0xac14b30927a1d0b581ff72c1268e07fca17a195d74e7af8723e956a0d54b0ac6"
+  to: "0xac4348b9769810e5aa72b50ae4a45b1440b7ae66"
+  ok: true
+  says: "0x8da61a19 had sent 0xac4348b9, an owner, 0.09198 ETH before that owner ran this Safe"
+  for: [whose, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -108,7 +165,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction once threshold-many owners approve, and an EOA owner approves with an ECDSA signature checked by ecrecover. A quantum attacker who recovers threshold-many owner keys can sign as those owners and move the Safe's funds.
+This Safe holds about 2.0M USDC and 305 ETH, and runs any transaction that 2 of its 3 owners approve. All three are plain keys that approve with ECDSA signatures. A quantum attacker who recovers two of those keys can sign as those owners and take everything.
 
 ## Evidence
 
@@ -125,9 +182,11 @@ The proxy delegates to the GnosisSafe 1.3.0 singleton. checkNSignatures splits e
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. 0x8da61a19 paid in $360k; it had sent owner 0xac4348b9 ETH before that owner ran the Safe. Former owner 0x4d3f2633 paid $65k. Safe 0x33b99ccb, which had the same three owners at its first payment, paid $6.7M; its own payers weren't read. The present owners took out more ($472k) than they paid in ($257k). Other accounts paid the rest of the $1.44 billion, the largest 0x11235534 with $1.32 billion; almost all of it has left, and nothing shows whose the rest is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-31: whose users to mixed, from the first reading of who paid in (#6921). The front names the holdings. The front gives the owners and the threshold.

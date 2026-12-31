@@ -21,7 +21,7 @@ contract:
   copies: 1
 value:
   usd: 1
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d: 0
@@ -67,14 +67,47 @@ checks:
   says: Each recovered signer must be an owner.
   for:
   - what
-- id: whose
-  call: '0xacce2d0b77bcb844a1b95c64696b071ab8c7ada3'
-  fn: getThreshold()(uint256)
-  args: []
-  is: '2'
-  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
-  for:
-  - whose
+- id: threshold
+  call: "0xacce2d0b77bcb844a1b95c64696b071ab8c7ada3"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "2 owner approvals are needed"
+  for: [what]
+- id: owners
+  call: "0xacce2d0b77bcb844a1b95c64696b071ab8c7ada3"
+  fn: "getOwners()(address[])"
+  is: ["0x5420d11f25899022a9ec4ea756ad11a8a2fb0e50", "0x3c9aad80b153f8028ebb85aa1641f94ff786caf2", "0x1e56e1cc029669d3e735c7b9f9ce584d64b169f8", "0x67ef83702452f3ffe07da0e26b12f909658df3b3"]
+  says: "the Safe has 4 owners"
+  for: [what]
+- id: code-5420d11f
+  code: "0x5420d11f25899022a9ec4ea756ad11a8a2fb0e50"
+  is: empty
+  says: "owner 0x5420d11f has no code: a plain ECDSA key"
+  for: [what]
+- id: code-3c9aad80
+  code: "0x3c9aad80b153f8028ebb85aa1641f94ff786caf2"
+  is: empty
+  says: "owner 0x3c9aad80 has no code: a plain ECDSA key"
+  for: [what]
+- id: code-1e56e1cc
+  code: "0x1e56e1cc029669d3e735c7b9f9ce584d64b169f8"
+  is: empty
+  says: "owner 0x1e56e1cc has no code: a plain ECDSA key"
+  for: [what]
+- id: code-67ef8370
+  code: "0x67ef83702452f3ffe07da0e26b12f909658df3b3"
+  is: empty
+  says: "owner 0x67ef8370 has no code: a plain ECDSA key"
+  for: [what]
+- id: paid-1
+  logs: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000003c9aad80b153f8028ebb85aa1641f94ff786caf2", "0x000000000000000000000000acce2d0b77bcb844a1b95c64696b071ab8c7ada3"]
+  from: 23340037
+  to: 23340037
+  has: "0000000000000000000000000000000000000000000a1f694ccf682d0c280000"
+  says: "0x3c9aad80, an owner, paid in 12,237,594 DAI"
+  for: [whose, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -107,7 +140,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction once threshold-many owners approve, and an EOA owner approves with an ECDSA signature checked by ecrecover. A quantum attacker who recovers threshold-many owner keys can move the Safe's assets or change its owners.
+This Safe runs any transaction that 2 of its 4 owners approve. All four are plain keys that approve with ECDSA signatures checked by ecrecover. A quantum attacker who recovers two of those keys can take what the Safe holds or change its owners.
 
 ## Evidence
 
@@ -125,9 +158,11 @@ The proxy delegates to the GnosisSafe 1.3.0 singleton. execTransaction calls che
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Contract owners validated by isValidSignature do not depend on ECDSA keys.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Owner 0x3c9aad80 paid in $80.1M and took out $17.0M. 0xaa158208 left $49.0M, and nothing shows whose that is. The rest of the $2.35 billion is mostly the Safe's own lending and staking, and almost nothing is left. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-31: whose users to mixed, from the first reading of who paid in (#6921). The front gives the owners and the threshold.

@@ -20,7 +20,7 @@ contract:
   copies: 1
 value:
   usd: 29717556
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d: 6
@@ -142,7 +142,6 @@ checks:
   - evidence-2
   - justification
   - what
-  - whose
 - id: nonce-safe
   call: '0x63b2c1985e1d061fe3ff050ef44c7174292d7334'
   fn: nonce()(uint256)
@@ -442,6 +441,33 @@ checks:
   line: 331
   for:
   - justification
+- id: paid-1
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000013026a1e49de86672f1312d9b98707f3d39ce26", "0x00000000000000000000000063b2c1985e1d061fe3ff050ef44c7174292d7334"]
+  from: 24398184
+  to: 24398184
+  has: "00000000000000000000000000000000000000000000000000000417d0d6e7fd"
+  says: "0x013026a1, an owner, paid in 4,500,334.5 USDC"
+  for: [whose, notes]
+- id: paid-2
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000013026a1e49de86672f1312d9b98707f3d39ce26", "0x00000000000000000000000063b2c1985e1d061fe3ff050ef44c7174292d7334"]
+  from: 24354729
+  to: 24354729
+  has: "000000000000000000000000000000000000000000000000000006c2b77ae983"
+  says: "0x013026a1, an owner, paid in 7,433,371.71 USDT"
+  for: [whose, notes]
+- id: paid-3
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000089b09cf07c36c472ef1a6a9d092481cb96ca62e", "0x00000000000000000000000063b2c1985e1d061fe3ff050ef44c7174292d7334"]
+  from: 26414010
+  to: 26414010
+  has: "00000000000000000000000000000000000000000000000000000174876e8000"
+  says: "0x089b09cf, no owner, paid in 1,600,000 USDT"
+  for: [whose, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -516,17 +542,16 @@ execTransaction (Safe.sol 172) calls checkNSignatures (274-333) for threshold-ma
 - Ruled out: ERC-1271 for these owners: asked only of owners that are contracts (line 315); both owners have no code and are recovered with ECDSA.
 - Ruled out: An owner upgrading its own account in place: the Safe still recovers its address from an ECDSA signature and never asks it; only swapOwner to a new address helps.
 - Ruled out: Final ERC-1271: 0x1626ba7e is absent from the 1.4.1 singleton, so a signer answering only it does not count; the action names isValidSignature(bytes,bytes).
-- Ruled out: Swapping the singleton alone: owners and delegates stay ECDSA keys.
 - Ruled out: A guard: the guard slot is empty.
 - Ruled out: Unused implementation: this is the proxy in use (slot 0 holds the 1.4.1 singleton, nonce 16, tx 0x90a8...19e1 succeeded in block 26,414,205).
 - Ruled out: LOW: swapOwner is a setting, but both owners must move to new post-quantum signer accounts (MEDIUM: owners migrating their accounts); value plays no part.
 - Ruled out: ETH and stETH allowances of 0xde48...7383 move nothing: the Safe holds 2 gwei of ETH and 1 wei of stETH.
-- Ruled out: Family replay 0x09827fd9...1328 fails under EIP-8151 alone but went to 0x9641d764...02e2 with signer 0x033ac...dcdd, neither this Safe nor its owners: for the main reviewer to place.
-- Ruled out: EIP-8151: an owner whose account takes real code loses only its ECDSA path here and keeps approveHash and sending the transaction itself; a separate notice, not folded in.
 - Ruled out: both owners having to change: every transaction needs two distinct owners, so one post-quantum owner already stops a forged transaction; the module's ECDSA delegates must go either way.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. The two owners paid in $34.1M and took out $2.9M. The USDT and USDC had reached them from services that pay the public, so it is their own. Two such services, 0x089b09cf and 0x040f8d27, also paid $2.6M directly into it, 9% of what it holds, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-31: whose users to mixed, from the first reading of who paid in (#6921).

@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 3464050
-  whose: users
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -102,12 +102,6 @@ checks:
   has: "* @custom:security-contact bounty@safe.global"
   says: the verified source names the Safe team's security contact at safe.global
   for: [project]
-- id: whose
-  call: "0x8ea2f2f5997d6fb0e089654c4240eaf217ebc117"
-  fn: getThreshold()(uint256)
-  is: 2
-  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
-  for: [whose]
 - id: signed
   tx: "0xcb280498cca5ba4716378ff869cb13f1d1dfadfd1e5f59a8d72bd9264b279a0b"
   to: "0x0000000071727De22E5E9d8BAf0edAc6f37da032"
@@ -119,6 +113,38 @@ checks:
   min: 1
   says: owner 0x1efb4136 has sent transactions, so its public key is on chain
   for: [what]
+- id: holds-wbtc
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x8ea2f2f5997d6fb0e089654c4240eaf217ebc117"]
+  is: 5016940932
+  says: "the wallet holds 50.17 WBTC"
+  for: [what]
+- id: holds-cbbtc
+  call: "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x8ea2f2f5997d6fb0e089654c4240eaf217ebc117"]
+  is: 2675945820
+  says: "the wallet holds 26.76 cbBTC"
+  for: [what]
+- id: paid-1
+  logs: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000001efb4136edef3bbad2abc7f1e354a6720e4ff365", "0x0000000000000000000000008ea2f2f5997d6fb0e089654c4240eaf217ebc117"]
+  from: 26637464
+  to: 26637464
+  has: "000000000000000000000000000000000000000000000000000000012b087184"
+  says: "0x1efb4136, an owner, paid in 50.17 WBTC"
+  for: [whose, notes]
+- id: paid-2
+  logs: "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000001efb4136edef3bbad2abc7f1e354a6720e4ff365", "0x0000000000000000000000008ea2f2f5997d6fb0e089654c4240eaf217ebc117"]
+  from: 26637473
+  to: 26637473
+  has: "000000000000000000000000000000000000000000000000000000009f7fb15c"
+  says: "0x1efb4136, an owner, paid in 26.76 cbBTC"
+  for: [whose, notes]
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99, Claude (Anthropic)"
   date: 2026-12-17
@@ -136,7 +162,7 @@ related: []
 
 ## What happens
 
-This Safe, which also accepts ERC-4337 user operations through the Safe 4337 module, runs any transaction that two of its three owners sign. Every owner is an ECDSA key. A quantum attacker who recovers two of those keys signs as them and moves everything the Safe holds.
+This Safe holds about 50.2 WBTC and 26.8 cbBTC, and runs any transaction that two of its three owners sign; it also accepts ERC-4337 user operations through the Safe 4337 module. Every owner is an ECDSA key. A quantum attacker who recovers two of those keys takes everything.
 
 ## Evidence
 
@@ -160,8 +186,10 @@ Safe4337Module.validateUserOp hands the operation to the Safe's checkSignatures 
 - value at block 26,649,000: 0.03 ETH + 2 priced tokens = $3,464,050
 - Its user operations at the block are signed by owner 0x4f897b45 (deployment tx 0xe62f1407, changeThreshold tx 0xcb280498); the shared owner 0x1efb4136 has sent transactions (nonce 38) and signed for Safe 0x693fd0d8, so two of its three owner keys have public keys on chain.
 - It shares owner 0x1efb4136 with Safe 0x693fd0d8; their other owners differ.
+- Whose money: read from Etherscan's full lists up to block 26,649,000, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Owner 0x1efb4136 paid in all of it. Most of that bitcoin had sat in the owner's own Aave position from August to December 2026, and none had reached the owner in the week before. So the money is read as the owners' own.
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26649000.
 - 2026-12-17: judgment written for discover task #3275 by casparschwa's agent.
+- 2026-12-31: whose users to operator, from the first reading of who paid in (#6921). The front names the holdings.

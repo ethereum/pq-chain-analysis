@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 19933
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -44,8 +44,8 @@ checks:
   call: "0x1313a1fe71cd60f9dba1fe412d1e6ccab6a3d953"
   fn: "getThreshold()(uint256)"
   is: "2"
-  says: "a transaction needs 2 owner approval(s), and the Safe moves what it holds only with them, so its funds are the owners'"
-  for: [what, justification, whose]
+  says: "a transaction needs 2 owner approval(s)"
+  for: [what, justification]
 - id: signer-1
   bytecode: "0x619167fa5fc2352e64a43998691ad36b453548fb"
   has: "0000000000000000000001000000000000000000000000000000000000000000"
@@ -149,6 +149,18 @@ checks:
   is: "empty"
   says: "owner 0x60583563 has no code: an ECDSA key"
   for: [what, justification]
+- id: paid-1
+  tx: "0xd367423b0486e96a9be973d36d78c3c97426ef80230c175b3f88e337e8e14902"
+  to: "0x1313a1fe71cd60f9dba1fe412d1e6ccab6a3d953"
+  ok: true
+  says: "0x132b37e8, an owner, paid in 13 ETH"
+  for: [whose, notes]
+- id: paid-2
+  tx: "0x97ff8bc097327aeb0dba42c2c4d0fc7c24e86ba3f97727b17e31a8a9ddc94aec"
+  to: "0x1313a1fe71cd60f9dba1fe412d1e6ccab6a3d953"
+  ok: true
+  says: "0x45300136, no owner, paid in 0.44 ETH"
+  for: [whose, notes]
 sources:
 - who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73"
   date: 2026-12-15
@@ -191,8 +203,10 @@ execTransaction runs once 2 owner approvals check out. An EOA owner's approval i
 - Sourcify/Blockscout/Routescan for 0x1313a1fe71cd60f9dba1fe412d1e6ccab6a3d953: verified, name GnosisSafeProxy
 - Sourcify/Blockscout/Routescan for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,620,000: 13.34 ETH + 0 priced tokens = $19,933
+- Whose money: read from Etherscan's full lists up to block 26,620,000, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Two owners paid in 13.1 ETH and took out 0.2. 0x45300136, a service that pays the public, paid in 0.44 ETH, 3% of what the Safe holds, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26620000.
 - 2026-12-15: judgment written for #2726; proposed MEDIUM.
+- 2026-12-31: whose users to mixed, from the first reading of who paid in (#6921).

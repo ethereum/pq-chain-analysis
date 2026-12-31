@@ -19,7 +19,7 @@ contract:
   copies: 1
 value:
   usd: 36009601
-  whose: users
+  whose: operator
   basis: held
 activity:
   txs_90d: 3
@@ -197,7 +197,6 @@ checks:
   - evidence-2
   - justification
   - what
-  - whose
 - id: owners
   call: '0xcde525bd723090284ee2f958c729d83cf117aff9'
   fn: getOwners()(address[])
@@ -437,6 +436,54 @@ checks:
   says: the family's third replay was sent to another Safe
   for:
   - notes
+- id: holds-xaut
+  call: "0x68749665ff8d2d112fa859aa293f07a622782f38"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xcde525bd723090284ee2f958c729d83cf117aff9"]
+  is: 6000005812
+  says: "the wallet holds 6,000.01 XAUt"
+  for: [what]
+- id: holds-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xcde525bd723090284ee2f958c729d83cf117aff9"]
+  is: 10000000253178
+  says: "the wallet holds 10,000,000.25 USDC"
+  for: [what]
+- id: holds-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xcde525bd723090284ee2f958c729d83cf117aff9"]
+  is: 1759000000000000000000
+  says: "the wallet holds 1,759.00 ETH"
+  for: [what]
+- id: paid-1
+  tx: "0x972644c824be714d8fb9152a21ab3bb40f9d48d07359b5cfc3a256fd59d300fe"
+  to: "0xcde525bd723090284ee2f958c729d83cf117aff9"
+  ok: true
+  says: "0x261fca35, an owner, paid in 13,298 ETH"
+  for: [whose, notes]
+- id: paid-2
+  logs: "0x68749665ff8d2d112fa859aa293f07a622782f38"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000651fac183d2ac9753bec39f7530adf1b873f0314", "0x000000000000000000000000cde525bd723090284ee2f958c729d83cf117aff9"]
+  from: 23588255
+  to: 23588255
+  has: "000000000000000000000000000000000000000000000000000000005ba311d3"
+  says: "0x651fac18, the account that funded an owner, paid in 1,537.41 XAUt"
+  for: [whose, notes]
+- id: funded-1
+  tx: "0xdb562b9f6a06f31cffdb2fb9772297e260d8382e83f99f7b38a71e0a2b77f84a"
+  to: "0xdf6bb6cfe86f0c320940eca1cc239e477bc9c777"
+  ok: true
+  says: "0x651fac18 had sent 0xdf6bb6cf, an owner, 2,100 ETH before that owner ran this Safe"
+  for: [whose, notes]
+- id: funded-2
+  tx: "0xdc8b2f425ec061db7b78dd46e61deef569af50b7872c63c32211b74dfa703aff"
+  to: "0xdf6bb6cfe86f0c320940eca1cc239e477bc9c777"
+  ok: true
+  says: "0x8196e064 had sent 0xdf6bb6cf, an owner, 3,000 ETH before that owner ran this Safe"
+  for: [whose, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -485,7 +532,7 @@ related: [gnosissafe-705199fe-owner-ecdsa-keys]
 
 ## What happens
 
-This Safe multisig runs any transaction that three of its six owners approve, and counts an owner's ECDSA signature as approval. Five owners are ECDSA keys that have sent transactions; recovering three with a quantum computer moves all it holds. Upgrading an owner's account in place does not help.
+This Safe holds about 6,000 XAUt (tokenized gold), 10M USDC and 1,759 ETH, and runs any transaction that 3 of its 6 owners approve. Five owners are ECDSA keys that have sent transactions; recovering three with a quantum computer takes it all. Upgrading an owner's account in place does not help.
 
 ## Evidence
 
@@ -506,11 +553,11 @@ execTransaction (line 145) increments the nonce and calls checkSignatures, which
 - Ruled out: the contract-signature and approved-hash paths as a defence: they let contract owners sign, but the submitter picks each slot's v byte, so a forged ECDSA signature still counts for an owner without code (lines 257-301).
 - Ruled out: a guard or module that could stop a forged transaction: the guard slot is empty and getModulesPaginated returns none.
 - Ruled out: a singleton swap as the fix: 1.3.0 has no changeMasterCopy; a delegatecall Safe transaction can rewrite slot 0, but the ECDSA owners stay.
-- Ruled out: an EIP-8151 replay of this Safe: the family's three replays are other Safes' transactions (to 0x40a2...130d, 0x237d...5f91, 0x61a2...3cb2), so no sender-gas-limit case is shown for this address.
-- Ruled out: whose money: its owners' threshold moves what it holds, so the funds are the owners' (check whose); no project, label or other check shows who the owners are.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Owners 0x261fca35 and 0xdf6bb6cf paid in $27.3M. 0x651fac18 and 0x8196e064 paid the other $63.3M; each had sent 0xdf6bb6cf ETH before that owner ran the Safe, and neither is a service that pays the public. The rest, mETH, came from staking 4,000 ETH of the Safe's own. No owner paid in money it had received from others in the week before. So the money is read as the owners' own.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-31: whose users to operator, from the first reading of who paid in (#6921). The front names the holdings.

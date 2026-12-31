@@ -21,7 +21,7 @@ contract:
   upgradeable: 'yes'
 value:
   usd: 41101863
-  whose: users
+  whose: mixed
   basis: held
 activity:
   txs_90d: 11
@@ -45,7 +45,6 @@ checks:
   - evidence-1
   - justification
   - what
-  - whose
 - id: owners
   call: '0x0cb1d4a24292bb89862f599ac5b10f42b6de07e4'
   fn: getOwners()(address[])
@@ -307,6 +306,35 @@ checks:
   says: a Safe transaction on 2026-11-12 succeeded
   for:
   - notes
+- id: holds-steth
+  call: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0cb1d4a24292bb89862f599ac5b10f42b6de07e4"]
+  is: 4949830867500635120174
+  says: "the wallet holds 4,949.83 stETH"
+  for: [what]
+- id: holds-susds
+  call: "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0cb1d4a24292bb89862f599ac5b10f42b6de07e4"]
+  is: 8999778083405202894905294
+  says: "the wallet holds 8,999,778.08 sUSDS"
+  for: [what]
+- id: paid-1
+  tx: "0x117dc24038e29f14999e2c4e69032caaa9bd75aaa6c4beb0b779bb9a744c6730"
+  ok: true
+  says: "0x330e726f, a wallet that had funded a former owner, paid in 6,239.11 ETH, inside this transaction"
+  for: [whose, notes]
+- id: paid-2
+  tx: "0x9c1596e9a9d59d04e2b9b071789a168091aead2705c411eea0be28bb41936ce5"
+  ok: true
+  says: "0x21346283, no owner, paid in 6,000 ETH, inside this transaction"
+  for: [whose, notes]
+- id: funded-1
+  tx: "0xd522430738797f7d957c7049175bc965f7ce452948883bbb4e287d124a4496d4"
+  ok: true
+  says: "0x330e726f had sent 0xb906dc99, a former owner, 0.5 ETH before that owner ran this Safe"
+  for: [whose, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -355,7 +383,7 @@ related: []
 
 ## What happens
 
-This Safe moves funds when 2 of its 4 owners approve; all four are plain ECDSA keys. Whoever derives two owner keys with a quantum computer can take all it holds. An owner that moves its own account to post-quantum keys stays forgeable: the Safe still accepts an ECDSA signature for that address.
+This Safe holds about 12,131 ETH, 4,950 stETH and 9.0M sUSDS, and moves them when 2 of its 4 owners approve. All four are plain ECDSA keys, so deriving two with a quantum computer takes it all. An owner that moves its own account to post-quantum keys stays forgeable here.
 
 ## Evidence
 
@@ -379,9 +407,11 @@ The proxy delegates every call to the singleton in slot 0 (Safe 1.1.1). execTran
 - Ruled out: other exits: the only enabled module, the Allowance Module, gives both its delegates an ETH allowance amount of 0.
 - Ruled out: an unused proxy: nonce is 208; a Safe transaction on 2026-11-12 succeeded with room to spare for the EIP's extra recovery cost.
 - Ruled out: a replay that fails under EIP-8151 alone (0xa6434e8b...): it was sent to a different Safe, not this address.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. 0x330e726f paid in 10,840 ETH ($19.6M); it had sent former owner 0xb906dc99 ETH before that owner ran the Safe. 0x21346283 paid 36,700 ETH ($66.2M), accounts that pay the public $28.0M and others $13.7M, and nothing shows whose that is. The 19,264 ETH that came from validators is ETH the Safe had staked itself. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-31: whose users to mixed, from the first reading of who paid in (#6921). The front names the holdings.
