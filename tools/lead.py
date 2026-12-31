@@ -471,14 +471,17 @@ def unsorted_cards(body: str, root: Path = ROOT) -> set[str]:
 
 
 def close_blocker(remote: str, root: Path = ROOT) -> str | None:
-    """Only judge a close from a checkout at the issue repository's current main (#6882)."""
+    """Only judge a close at current main with clean task inputs (#6882)."""
     try:
-        subprocess.run(["git", "fetch", "--quiet", "--no-tags", remote, "refs/heads/main"], cwd=root, check=True)
+        subprocess.run(["git", "fetch", "--quiet", "--no-tags", remote, "refs/heads/main"], cwd=root, check=True, capture_output=True)
         head, main = subprocess.check_output(["git", "rev-parse", "HEAD", "FETCH_HEAD"], cwd=root, text=True).splitlines()
     except subprocess.CalledProcessError:
         return "cannot verify HEAD against fresh main; check the fetch and retry"
     if head != main:
         return f"HEAD ({head[:9]}) differs from fetched main ({main[:9]}); check out main at {main} and retry"
+    dirty = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=normal", "--", "triage", "findings", "review"], cwd=root)
+    if dirty:
+        return "uncommitted changes in triage/, findings/ or review/; retry from a clean checkout"
 
 
 def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs: list[dict], unsettled: int = 0,
@@ -1364,15 +1367,47 @@ def selftest() -> int:
         not done_open(tasks[:1], cited, {60}, {60, 558}), "an issue the handoff cites is no pull request; an open pull request it names holds the task"
     assert discover_due(0) and discover_due(2) and discover_due(3) is None and discover_due(5) is None, \
         "fewer than three open question tasks is due; three or more is not"
+    from io import StringIO
+    from unittest.mock import patch
+
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        git = ["git", "-C", tmp, "-c", "user.name=test", "-c", "user.email=test@example.org"]
+        git = ["git", "-C", tmp, "-c", "user.name=test", "-c", "user.email=test@example.org", "-c", "commit.gpgsign=false"]
         subprocess.run([*git, "init", "-q", "-b", "main"], check=True)
-        subprocess.run([*git, "commit", "-qm", "base", "--allow-empty"], check=True)
+        card = root / "triage/card.md"
+        card.parent.mkdir()
+        card.touch()
+        subprocess.run([*git, "add", "triage"], check=True)
+        subprocess.run([*git, "commit", "-qm", "base"], check=True)
+        (root / "unrelated").touch()
         assert close_blocker(".", root) is None
-        subprocess.run([*git, "commit", "-qm", "new main", "--allow-empty"], check=True)
+
+        def refused(reason: str, remote: str = ".") -> None:
+            guard = close_blocker
+            with (
+                patch.object(sys, "argv", ["lead.py", "--can-close", "6882"]),
+                patch.object(sys, "stderr", StringIO()) as err,
+                patch.dict(os.environ, GITHUB_REPOSITORY="test/repo"),
+                patch.object(sys.modules[__name__], "close_blocker", lambda url: guard(remote, root)),
+                patch.object(gate, "gh_list", side_effect=AssertionError("--can-close must refuse before reading tasks")),
+            ):
+                assert main() == 2 and reason in err.getvalue(), err.getvalue()
+
+        refused("cannot verify", "./missing")
+        card.unlink()
+        refused("uncommitted")
+        subprocess.run([*git, "restore", "triage"], check=True)
+        (root / "review").mkdir()
+        (root / "review/row").touch()
+        refused("uncommitted")
+        (root / "review/row").unlink()
+        (root / "findings").mkdir()
+        (root / "findings/card.md").touch()
+        subprocess.run([*git, "add", "findings"], check=True)
+        refused("uncommitted")
+        subprocess.run([*git, "commit", "-qm", "new main"], check=True)
         subprocess.run([*git, "checkout", "-q", "--detach", "HEAD^"], check=True)
-        assert "differs from fetched main" in (close_blocker(".", root) or ""), "a stale detached HEAD cannot pass a close (#6882)"
+        refused("differs from fetched main")
     task = {"number": 670, "title": "Confirm the triage entries of #523, #526 (27)", "body": "and `crisp-1-x` too"}
     tl = "@1\tMerge pull request #523 from a/b\ntriage/a-1-x.md\ntriage/b-2-x.md\n@1\tMerge pull request #526 from a/c\ntriage/c-3-x.md\n"
     got = holds(task, [{"number": 1048, "title": "Answer the questions", "body": "- `b-2-x`"}], tl,
