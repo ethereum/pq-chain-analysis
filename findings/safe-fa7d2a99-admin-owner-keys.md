@@ -319,6 +319,32 @@ checks:
   is: 0
   says: "Polygon's Timelock has no wait"
   for: [notes]
+- id: timelock-order
+  call: "0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0xfa7d2a996ac6350f4b56c043112da0366a59b74c"]
+  is: true
+  says: "this Safe orders there"
+  for: [notes]
+- id: timelock-run
+  call: "0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0xfa7d2a996ac6350f4b56c043112da0366a59b74c"]
+  is: true
+  says: "and runs what it ordered"
+  for: [notes]
+- id: timelock-bridge-1
+  call: "0x40ec5b33f54e0e8a33a975908c5ba1c14e5bbbdf"
+  fn: "proxyOwner()(address)"
+  is: "0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef"
+  says: "the Timelock may replace the token bridge's code"
+  for: [notes]
+- id: timelock-bridge-2
+  call: "0x8484ef722627bf18ca5ae6bcf031c23e6e922b30"
+  fn: "proxyOwner()(address)"
+  is: "0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef"
+  says: "the Timelock may replace the ether bridge's code"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -372,3 +398,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2026-12-31: the Timelock's wait of zero checked (#6803).
+- 2026-12-31: the Timelock's roles and its hold on both bridges' code checked (#6815)

@@ -241,7 +241,7 @@ checks:
   data: "0x3400288b000000000000000000000000000000000000000000000000000000000000759e00000000000000000000000000000000000000000000000000000000000a77ac"
   from: "0xcd425f44758a08baab3c4908f3e3de5776e45d7a"
   is: "0x"
-  says: "the timelock can make an account of its choice the sender the adapter trusts on another chain"
+  says: "the timelock can make an account of its choice the sender the adapter trusts on Arbitrum"
   for: [evidence-3, notes]
 - id: third-new-limit
   call: "0xcd2eb13d6831d4602d80e5db9230a57596cdca63"
@@ -268,6 +268,20 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/19d7c33accbcffcc59466a41075c7b57840e59b4/multisig-power/fork/etherfi-owner.txt"
   says: "the run on a fork: four keys, two days, and one message releases everything; three keys are refused"
   for: [evidence-3, notes]
+- id: third-no-peer
+  call: "0xcd2eb13d6831d4602d80e5db9230a57596cdca63"
+  fn: "peers(uint32)(bytes32)"
+  args: [30110]
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "today the adapter trusts no sender on Arbitrum (LayerZero number 30110)"
+  for: [notes]
+- id: second-own-cancel
+  call: "0x9f26d4c958fd811a1f59b01b86be7dffc9d20761"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0xcdd57d11476c22d265722f68390b036f3da48c21"]
+  is: true
+  says: "the Safe whose keys are forged may cancel too"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -317,7 +331,7 @@ This LayerZero adapter holds 226,073 weETH. Its Optimism pathway requires four E
 
 An OFT adapter locks the token on send and transfers it out of its balance in lzReceive, which the endpoint calls once the receive library has committed the packet. ReceiveUln302 commits a packet only when every required DVN has verified it (ReceiveUlnBase). For eid 30111 (Optimism), the library 0xc02ab410 (default: false) requires 4 DVNs (0x06559ee3, 0x38027580, 0x589dedbd, 0xa59ba433), 0 optional, 45 confirmations. 4 of them have cards showing ECDSA signer quorums; forging enough of each one's signer keys verifies a packet that transfers the escrow to the attacker. The endpoint delegate 0xcd425f44 can set other DVNs (EndpointV2.setConfig), so the fix is a setting once post-quantum DVNs exist; it needs those DVNs' operators to ship them first: several parties, MEDIUM.
 
-The shortest route: the 4-of-7 Safe 0x2aca7102 orders the two-day timelock that owns the adapter. It names a sender of its own on another chain and lifts the inbound limit. One message of that sender then takes all the weETH. The Safe 0x055a8b2b can cancel.
+The shortest route: the 4-of-7 Safe 0x2aca7102 orders the two-day timelock that owns the adapter. It names a sender of its own on Arbitrum, where the adapter trusts none today, and lifts the inbound limit. One message of that sender then takes all the weETH. The Safe 0x055a8b2b can cancel.
 
 The second route replaces the adapter's code, so the inbound rate limit in that code doesn't hold against it. Two Safes can cancel during the ten days: 0xcdd57d11, whose keys are the forged ones, and the 4-of-6 Safe 0x055a8b2b.
 
@@ -338,3 +352,4 @@ The second route replaces the adapter's code, so the inbound rate limit in that 
 - 2026-12-09: checked the named pathway, DVNs, peer, pause and inbound capacity; other pathways are outside this claim.
 - 2026-12-30: a second route added (#209): the forged owners of Safe 0xcdd57d11 reach the same money. Rating unchanged: the owners can swap their keys.
 - 2026-12-31: the rate limit said to cover only the first route, and who can cancel the second; a shorter route added, four keys and two days (#209).
+- 2026-12-31: the chain of the shorter route named; who may cancel checked (#6815)

@@ -194,6 +194,12 @@ checks:
   is: 0
   says: "owner 4 has sent no transaction"
   for: [notes]
+- id: wallet-owners
+  call: "0x26a59bae9e1e29850a141c2ad4ee307de9370ccf"
+  fn: "getOwners()(address[])"
+  is: ["0x44c341ad187d48eafb7df892f9d4411827bb9527", "0xbaa249f781f3e23fe820d4667c56ad0f0a662f49", "0x2a1de8323bb11c2072fd34614efebadcc43b3188", "0xeef4d9ef8e7e861da622eeda8bb489a4cb656cb2"]
+  says: "the wallet has the same four owners"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-28
@@ -244,3 +250,4 @@ Its owners are immutable: replaceOwner from the wallet itself reverts with MS01.
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726393.
 - 2026-12-28: #5973: filed as a candidate, from code created between blocks 26,720,600 and 26,726,393.
 - 2026-12-31: every fact read again at block 26,740,000. The wallet got 20 million USDT on 29 December. New checks show that the wallet's proxy acts on the admin's calls, and a run on a fork empties it.
+- 2026-12-31: the wallet's owners checked (#6815)

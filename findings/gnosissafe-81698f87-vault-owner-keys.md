@@ -476,6 +476,12 @@ checks:
   is: 0
   says: "this key has sent 0 transactions"
   for: [notes]
+- id: owner-1-seen
+  tx: "0xe5510fff123c63715c38b218a62c8006fa9975d70e6ad89cc51120e1191f64b6"
+  to: "0x81698f87c6482bf1ce9bfcfc0f103c4a0adf0af0"
+  ok: true
+  says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -529,9 +535,10 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - The 19 contracts are those with the largest holdings among the proxies whose admin this Safe owns, found in an index of ownership events. Their vaults: stRATEGY, Lido Earn ETH, two vaults behind Lido Earn USD, and older ones.
 - What the vaults hold of each other's shares isn't counted.
 - Not looked at: what the vaults' own role holders can do.
-- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. Six of the eight owner keys have sent transactions of their own. The others show their public keys only in signatures for this Safe.
+- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. Six of the eight owner keys have sent transactions of their own. Owner 1 shows its public key in a signature for this Safe (check owner-1-seen). No signature of owner 8 was found, and five keys are enough.
 
 ### History
 
 - 2026-12-30: found by reading who owns the vaults of other systems (#209).
 - 2026-12-31: the upgrade admins of all 19 contracts checked (#6803).
+- 2026-12-31: owner 1's signature named, the sentence on owner 8 narrowed (#6815)

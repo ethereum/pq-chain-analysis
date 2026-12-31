@@ -405,6 +405,30 @@ checks:
   is: 0
   says: "this key has sent 0 transactions"
   for: [notes]
+- id: owner-1-seen
+  tx: "0x32bb82fffd370c31dbd83dbd608285cf753bdcb51bb18f07ad7c9e5b830bff6c"
+  to: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
+  ok: true
+  says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
+  for: [notes]
+- id: owner-5-seen
+  tx: "0x8c6682a1b422cc31ccbe2a129125d2cb5be441d452500f6f3c431377dba38255"
+  to: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
+  ok: true
+  says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
+  for: [notes]
+- id: owner-6-seen
+  tx: "0x4e070fa177b7a2febea15b887129f9b88a9f04f7b0e8fc6905219f176921a250"
+  to: "0xa08a0dc480bd60d1d56c8eec6c722125eafea982"
+  ok: true
+  says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
+  for: [notes]
+- id: timelock-admin-owners
+  call: "0x65c595ee5df3c91deb44343a7ebd99dc857c9482"
+  fn: "getOwners()(address[])"
+  is: ["0x6ea2a40a95f9f059e816c69c5644f9f15407df6d", "0x1c3dcb2304faf7442d0edd5d3aca8a8397a275f5", "0x63f1efdbefdb03d0ca80fdae9b744ec998eb377f", "0xc2318a9b81e51ce1848e87f40921a9b641e376d6", "0x797e471be2afc083cdb84e0040de3a0d23711853", "0xb6d5b00b79c5daa1f01d104b26120d6ff289ba64", "0xcd75216a03fea4b8438f4047055a967ee425b76f"]
+  says: "and it has seven owners"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -459,9 +483,10 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - Nobody reacts in the runs.
 - The timelock's admin role belongs to another timelock, 0x442fc595, which waits 14 days and takes orders from the 3-of-7 Safe 0x65c595ee.
 - The vault held 790,667 USDC at the card's block (held-usdc); the run is of another block and took 792,450.
-- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. Two of the six owner keys have sent transactions of their own. The others show their public keys only in signatures for this Safe.
+- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. Two of the six owner keys have sent transactions of their own. Owners 1, 5 and 6 show their public keys in signatures for this Safe (checks owner-1-seen, owner-5-seen, owner-6-seen). No signature of owner 2 was found.
 
 ### History
 
 - 2026-12-30: found by reading who owns the vaults of other systems (#209).
 - 2026-12-31: the USDC amount in Evidence rounded, because run and card are of different blocks; the 14-day admin timelock checked (#6803).
+- 2026-12-31: three keys' signatures named, the fourth narrowed; the other Safe's owners checked (#6815)

@@ -1,7 +1,7 @@
 ---
 id: gnosissafe-418c1f1f-vault-owner-keys
 format: 2
-title: "Three forged keys can take the money in more than a hundred Kiln vaults"
+title: "Three forged keys can take the money in twelve large Kiln vaults"
 status: confirmed
 severity: MEDIUM
 justification: "Three forged keys replace the vaults' code at once; the owners can swap in post-quantum signer contracts."
@@ -558,6 +558,37 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: cub-hatcher
+  storage: "0x8d6fd650500f82c7d978a440348e5a9b886943bf"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x00000000000000000000000024a1dfebaec4e501c2152a5e4a434b236fce3d3b"
+  says: "the Cub takes its code from the hatcher"
+  for: [notes]
+- id: cub-holds
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x8d6fd650500f82c7d978a440348e5a9b886943bf"]
+  is: 597530886448443756827
+  says: "what the Cub holds, in wei"
+  for: [notes]
+- id: cub-power
+  call: "0x24a1dfebaec4e501c2152a5e4a434b236fce3d3b"
+  data: "0x3659cfe6000000000000000000000000c57a4b65fc95befb4f29e81a03ff3feb037d3b0d"
+  from: "0x418c1f1f83cf34c0ea8bcfce951c5d7531789754"
+  is: "0x"
+  says: "this Safe names the hatcher's code"
+  for: [notes]
+- id: cub-stranger
+  call: "0x24a1dfebaec4e501c2152a5e4a434b236fce3d3b"
+  data: "0x3659cfe6000000000000000000000000c57a4b65fc95befb4f29e81a03ff3feb037d3b0d"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: cub-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/4303f50feb649e6f809f8461b75ce0a481cea622/multisig-power/fork/one-million.txt"
+  says: "a run on a fork: three test keys give the hatcher new code and take the ETH"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -610,10 +641,12 @@ Rating: every key can be swapped for a post-quantum signer contract in place. Th
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is what the run on a fork took from the twelve largest vaults: 176.0 million aEthUSDT, 67.2 million aEthUSDC, 22.4 million cUSDCv3, and shares of Morpho vaults worth $109.7 million by those vaults' own rate. The other vaults are smaller and are not counted.
-- The count of vaults comes from the BeaconUpgraded events that name this beacon: 127 addresses, some of them empty.
+- The same Safe names the code of another Kiln contract, the hatcher 0x24a1dfeb. Three test keys take the 598 ETH of the Cub 0x8d6fd650 behind it, at once (cub-run). `value.usd` leaves it out.
 - The simulation writes test keys into the owner lists and test code at an unused address, and changes nothing else.
 
 ### History
 
 - 2026-12-30: found by reading who owns the vaults of other systems (#209).
 - 2026-12-31: the number of vaults in the card's text limited to the twelve that are checked; the fourth owner Safe's owner swap checked (#6803).
+- 2026-12-31: the title limited to the twelve vaults checked (#6815)
+- 2026-12-31: the Cub behind the hatcher added (#209).
