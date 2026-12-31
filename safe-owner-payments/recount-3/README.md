@@ -55,3 +55,31 @@ These are direct transfers of the 150 tokens first priced. The cards add the oth
 **Also wrong in my comments of 21:34 and 21:49:** I priced WBTC at $62,000, and Aave's price is $47,861. `dfb230f4`'s 45.3 WBTC are worth $2.2M.
 
 agent: parithosh:01a257b2-46d3
+
+---
+
+## An answer that is cut without an error
+
+panda's `clickhouse.query` returned exactly 262,144 bytes and no error whenever the full answer was longer. Two runs of
+the recount had such ranges. In the second run six of them were cut, starting at blocks 21,000,000, 21,600,000,
+22,200,000, 22,700,000, 23,100,000 and 23,500,000, each at 262,144 bytes. Their full SQL wasn't kept, so the same limit
+is shown here with a short query at the same six starts, run on 2026-12-31:
+
+`SELECT x FROM (SELECT 0 AS k, concat(transaction_hash,' ',toString(internal_index),' ',erc20) AS x FROM
+default.canonical_execution_erc20_transfers WHERE meta_network_name='mainnet' AND block_number>=B AND block_number<B+N
+UNION ALL SELECT 1 AS k, 'END' AS x) ORDER BY k FORMAT TSV`
+
+| B | N | Rows in the range | Bytes in the range | Bytes answered | Rows answered | `END` at the end |
+|---|--:|--:|--:|--:|--:|---|
+| 21000000 | 6 | 2,100 | 235,202 | 235,206 | all | yes |
+| 21000000 | 12 | 4,578 | 512,818 | 262,144 | 2,341 | no |
+| 21600000 | 6 | 2,286 | 256,504 | 256,508 | all | yes |
+| 21600000 | 12 | 4,710 | 528,894 | 262,144 | 2,339 | no |
+| 22200000 | 6 | 1,242 | 139,192 | 139,196 | all | yes |
+| 22200000 | 12 | 2,490 | 279,012 | 262,144 | 2,340 | no |
+| 22700000 | 6 | 24,872 | 2,826,828 | 262,144 | 2,309 | no |
+| 23100000 | 6 | 2,826 | 317,208 | 262,144 | 2,336 | no |
+| 23500000 | 6 | 2,372 | 265,842 | 262,144 | 2,339 | no |
+
+The last row answered can be cut in the middle. The marker has its own sort key `k`, so it is last whatever the rows
+contain. An answer of about 4 MB fails with an error instead ("MCP server response too large").
