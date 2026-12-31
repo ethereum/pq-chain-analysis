@@ -2,7 +2,7 @@
 id: gnosissafe-4bd5db10-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -261,7 +261,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, the Allowance Module read as a side authority the Safe can disable, the forged-owner run and the debt against the deposits, all re-read; whose: mixed, read from the recount on #6709: the owners brought more than half, other accounts the rest, and nothing on the card or on chain contradicts it; MEDIUM: the owners can disable the module and swap in post-quantum contract owners"
+  claims: "1ed249d23cb8fc64b0ab6253c623e7e46ce56d50e501b657ce783413835ce615"
 related: []
 ---
 
@@ -304,3 +310,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: #6716: confirmed by a second reader (not the finder): owners, threshold, the module and the forged-owner run re-read; whose read from the recount on #6709, nothing against it; MEDIUM stands.
