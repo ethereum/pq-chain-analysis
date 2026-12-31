@@ -11,6 +11,8 @@ family	address	why
 0x05a2d89e10e0f5d09b388ac9aeab6452b0e8eb9d6d305bd40a979cafd6048c10	0x389aa94c15895dd55d0e0deaea213666043e87bc	check registry gives FAIL: 0xcfee3d8cbc7dfdea23608e73b48b1b83af8603a9 here, and the card's what rest on it
 0x05bb47e1577c83bd4ef6e795dca1a5c02b9911abf3bb672328f8b85dc316dc87	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x067aa5bad728e8146dafb676ce3c68d6cc49df1e515ca5f0b966e411823e54d4	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
+0x06ed3b3595659ed155eb01f38dccfdfe5b12a31afe3af3c490948f5b00e43f71	0xb161d8338ce2ce49f5539246dbaaa15a017c474c	check cnt gives FAIL: 4 here, and the card's what rest on it
+0x06ed3b3595659ed155eb01f38dccfdfe5b12a31afe3af3c490948f5b00e43f71	0xc70e783ce8b2c58ecfa22e44ebb4926f770e10dd	check cnt gives FAIL: 4 here, and the card's what rest on it
 0x075dc1cf1c222dc76b1c1a9b4ed23adf2530555bf50366d405e4cd1332e36dbf	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x07bff771110a92fa0c40ad89c5847f2bf946eb1443630d5d5076a40be7d1dae4	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
 0x0859d89095aef1445b4ed2ce27d381a5c771ee97273016669d0eaf16236b6c12	*	PQ-20: the delegate's one card stands for every account on it (the owner, 2026-12-23)
