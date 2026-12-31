@@ -1,0 +1,196 @@
+  owners with code []
+## 71a4d411 4 keys, guard 00000000
+   a stranger: {'err': {'code': 3, 'message': 'execution reverted: AccessControl: account 0x2222222222222222222222222222222222222222 is missing role 0x0000000000000000000000000000000000000000000000000000000000000000
+   one key short: GS020
+   the Safe gives the attacker the role: True
+   he withdraws: True
+       USDC took 19967710319221 of 19967710319221 left at the source 0
+## 5ae21c99 3 keys, guard 00000000
+   a stranger: {'err': {'code': 3, 'message': 'execution reverted: AccessControl: account 0x2222222222222222222222222222222222222222 is missing role 0x0000000000000000000000000000000000000000000000000000000000000000
+   one key short: GS020
+   the Safe gives the attacker the role: True
+    USDC for GM available 19967710319221
+       took 19967710319221 
+    USDC for USDon available 0
+    USDon available 30902785295754174208707131
+       took 30902785295754174208707131 
+    USDC for OUSG available 8499999996592
+       took 8499999996592 
+    PYUSD for OUSG available 0
+  owners with code []
+## eb1cafbc 3 keys, guard 00000000
+  owners of both 7 ['0x78eb634731be1957d370becbbd254f427af5d13b', '0x5fa3b054d91af2e1dc76124d7e774044697b942e', '0xd7345bcd09b1b22936c10c2a8dc3d67bbbfc509c', '0x185111c113d9b19ea4c424d3cd8628a1ee09be6a', '0x06c3992a6067bea8fb3af7f004edebc13656761f', '0x0c61c2a0ddd48c499e2732fe9d91ce56c195dbc3', '0x1f3e4c3dbf27056cd7881d8eb376b1d7815757a6']
+  the same three keys sign for both: True ['0x78eb634731be1957d370becbbd254f427af5d13b', '0x5fa3b054d91af2e1dc76124d7e774044697b942e', '0xd7345bcd09b1b22936c10c2a8dc3d67bbbfc509c']
+   subvault 0x90c983dc732e65db6177638f0125914787b8cb78 ETH 615.0114451918627
+   a stranger allows a call: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xee90c468', 'data': '0xee90c468'}}
+   two keys allow a call: GS020
+   three keys allow the calls: True
+   two keys make the vault pay: GS020
+   a stranger makes it pay: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x439cc0cd', 'data': '0x439cc0cd'}}
+       wstETH took 48216635547247915460 left 0 
+       WETH took 500000000000000000 left 0 
+   its ETH becomes WETH: True
+       ETH took 615011445191862702056 left 0 
+   subvault 0x893aa69fbaa1ee81b536f0fbe3a3453e86290080 ETH 0.0
+   three keys allow the calls: True
+       wstETH took 14783125720473175 left 0 
+       aEthwstETH took 8320993390834511283114 left 138429443331913209774533 
+       aEthLidowstETH took 7418287737859276396003 left 5777594737425 
+   subvault 0x181cb55f872450d16ae858d532b4e35e50eaa76d ETH 0.0
+   three keys allow the calls: True
+       USDC took 5404567675 left 0 
+       USDe took 41107957392391405871 left 0 
+       aEthwstETH took 3621485484186777988634 left 2746234860620709730382 
+       spwstETH took 2447527527329763987 left 1982954298741482640 
+   subvault 0x9938a09fea37ba681a1bd53d33ddde2debec1da0 ETH 0.009645664172232275
+   three keys allow the calls: True
+       USDe took 3849233727214077099744 left 0 
+       aEthUSDe took 71370742792774116557 left 2592269919501143603915 
+   subvault 0x3883d8cdcdda03784908cfa2f34ed2cf1604e4d7 ETH 0.0
+   three keys allow the calls: True
+       wstETH took 5390357 left 0 
+       spwstETH took 3020539488804078304824 left 50250202152278826919724 
+   subvault 0xcdfa7efe670869c6b6be4375654e0b206ef49c89 ETH 0.0
+   three keys allow the calls: True
+       wstETH took 1681142729 left 0 
+       WETH took 5398399171824784 left 0 
+       stETH took 67578771778554123732 left 1 
+       aEthwstETH nothing can leave
+       aEthrsETH took 4411314199546129576926 left 83944397102854588754772 
+   subvault 0x888d2a3e9b600f360a3386c9d2fedfa658e7fa29 ETH 0.024169129626359778
+   three keys allow the calls: True
+   its ETH becomes WETH: True
+       ETH took 24169129626359774 left 0 
+  TOTAL {'wstETH': 48231418674654921721, 'WETH': 505398399171824784, 'ETH': 615035614321489061830, 'aEthwstETH': 11942478875021289271748, 'aEthLidowstETH': 7418287737859276396003, 'USDC': 5404567675, 'USDe': 3890341684606468505615, 'spwstETH': 3022987016331408068811, 'aEthUSDe': 71370742792774116557, 'stETH': 67578771778554123732, 'aEthrsETH': 4411314199546129576926}
+  owners with code []
+## abe20d26 5 keys, guard 00000000
+  vault 0x277c6a642564a91ff78b008022d65683cee5ccc5
+   a stranger names himself: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xe2517d3f: 000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000
+   one key short: GS020
+   the Safe names the attacker: True
+   and lets him allow calls: True
+   subvault 0x90c983dc732e65db6177638f0125914787b8cb78 ETH 615.0114451918627
+   he allows the calls: True
+       wstETH took 48216635547247915460 left 0 
+       WETH took 500000000000000000 left 0 
+   its ETH becomes WETH: True
+       ETH took 615011445191862702056 left 0 
+   subvault 0x893aa69fbaa1ee81b536f0fbe3a3453e86290080 ETH 0.0
+   he allows the calls: True
+       wstETH took 14783125720473175 left 0 
+       aEthwstETH took 8320993390834511283114 left 138429443331913209774533 
+       aEthLidowstETH took 7418287791735347322496 left 1011079079049 
+   subvault 0x181cb55f872450d16ae858d532b4e35e50eaa76d ETH 0.0
+   he allows the calls: True
+       USDC took 5404567675 left 0 
+       USDe took 41107957392391405871 left 0 
+       aEthwstETH took 3621485484186777988634 left 2746234860620709730382 
+       spwstETH took 2447527527329763990 left 1982954298741482641 
+   subvault 0x9938a09fea37ba681a1bd53d33ddde2debec1da0 ETH 0.009645664172232275
+   he allows the calls: True
+       USDe took 3849233727214077099744 left 0 
+       aEthUSDe took 71370743146034049380 left 2592269930981135024042 
+   subvault 0x3883d8cdcdda03784908cfa2f34ed2cf1604e4d7 ETH 0.0
+   he allows the calls: True
+       wstETH took 5390357 left 0 
+       spwstETH took 3020539488804078307638 left 50250202152278826961348 
+   subvault 0xcdfa7efe670869c6b6be4375654e0b206ef49c89 ETH 0.0
+   he allows the calls: True
+       wstETH took 1681142729 left 0 
+       WETH took 5398399171824784 left 0 
+       stETH took 67578771778554123732 left 1 
+       aEthwstETH nothing can leave
+       aEthrsETH took 4411314199546129683702 left 83944397102854590328361 
+   subvault 0x888d2a3e9b600f360a3386c9d2fedfa658e7fa29 ETH 0.024169129626359778
+   he allows the calls: True
+   its ETH becomes WETH: True
+       ETH took 24169129626359774 left 0 
+  TOTAL {'wstETH': 48231418674654921721, 'WETH': 505398399171824784, 'ETH': 615035614321489061830, 'aEthwstETH': 11942478875021289271748, 'aEthLidowstETH': 7418287791735347322496, 'USDC': 5404567675, 'USDe': 3890341684606468505615, 'spwstETH': 3022987016331408071628, 'aEthUSDe': 71370743146034049380, 'stETH': 67578771778554123732, 'aEthrsETH': 4411314199546129683702}
+  owners with code []
+## 0dd73341 5 keys, guard 00000000
+  vault 0x0cc65147bf7f615a8dd9e78e2c53158f8e01754d
+   a stranger names himself: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xe2517d3f: 000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000
+   one key short: GS020
+   the Safe names the attacker: True
+   and lets him allow calls: True
+   subvault 0x31b7d5a2b1ce1871dd642f6aecc0ef68d126b95a ETH 0.012980806677736432
+   he allows the calls: True
+       USDC took 124995143898 left 0 
+       USDT took 15156037610 left 0 
+       USDe took 262269 left 0 
+       sUSDe took 284880805047609 left 0 
+   its ETH becomes WETH: True
+       ETH took 12980806677736431 left 0 
+   subvault 0x902fba36ca71b8ff947cb1a0fae9b3a4f586eb38 ETH 0.0
+   he allows the calls: True
+       USDT took 805063110 left 0 
+       aEthsUSDe took 7273186558601401564634329 left 70764723445409969250669450 
+   subvault 0x67c3b4e8a1bea52e2a5e3311cc1962379022257a ETH 0.0
+   he allows the calls: True
+       aEthUSDe took 3490210229221875715161737 left 3997494946942984987950992 
+  vault 0x6a37725ca7f4ce81c004c955f7280d5c704a249e
+   a stranger names himself: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xe2517d3f: 000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000
+   one key short: GS020
+   the Safe names the attacker: True
+   and lets him allow calls: True
+   subvault 0xc5901c2481ca9c26398a9da258b13717894bfebf ETH 389.9051026183696
+   he allows the calls: True
+       wstETH took 1367971763707507505439 left 0 
+       WETH took 4471142785019498202 left 0 
+       USDC took 460000000 left 0 
+   its ETH becomes WETH: True
+       ETH took 389905102618369613878 left 0 
+  vault 0x014e6da8f283c4af65b2aa0f201438680a004452
+   a stranger names himself: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xe2517d3f: 000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000
+   one key short: GS020
+   the Safe names the attacker: True
+   and lets him allow calls: True
+   subvault 0x77b9441d5cb89fca435190a9b6d108ad4b00ccfd ETH 0.0
+   he allows the calls: True
+       USDC took 10168603397 left 0 
+       USDT took 22126315495 left 0 
+   subvault 0xe3e0111e31fa3aeb7a528128f2dbae1c15397242 ETH 0.0
+   he allows the calls: True
+       USDe took 100000000000000000 left 0 
+  vault 0xdf0fb76df2c21f79798949a4e886cd22d1c085d7
+   a stranger names himself: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xe2517d3f: 000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000
+   one key short: GS020
+   the Safe names the attacker: True
+   and lets him allow calls: True
+   subvault 0xd6d3a0f4dd3d48bf3653c0549aac6b3516dd933b ETH 0.001
+   he allows the calls: True
+       USDC took 782687286 left 0 
+       sUSDe took 2089905083221448521923411 left 0 
+  TOTAL {'USDC': 136406434581, 'USDT': 38087416215, 'USDe': 100000000000262269, 'sUSDe': 2089905083506329326971020, 'ETH': 389918083425047350309, 'aEthsUSDe': 7273186558601401564634329, 'aEthUSDe': 3490210229221875715161737, 'wstETH': 1367971763707507505439, 'WETH': 4471142785019498202}
+  owners with code []
+## 529619a1 4 keys, guard 00000000
+   a stranger: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xee3675d4', 'data': '0xee3675d4'}}
+   one key short: {'err': {'code': 3, 'message': 'execution reverted: Signatures data too short', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000
+       USDT took 52324611894 left 0 
+       USDC took 424272397530 left 0 
+       WETH took 34820309735320984780 left 0 
+       wstETH took 1218163928405030552 left 0 
+       WBTC took 140108 left 0 
+       USDS took 270531467276513026610287 left 0 
+       syrupUSDC took 503 left 0 
+       syrupUSDT took 12262319 left 0 
+       USDG took 71609104 left 0 
+       EURC took 3679068834 left 0 
+       PYUSD took 1133686378228 left 0 
+       USDtb took 40704868546178303582024 left 0 
+       tBTC took 192095877230195468 left 0 
+       UNI took 3356118390546213850780 left 0 
+       AAVE took 1477945300013537 left 0 
+       SHIB took 113725000000000000000000 left 0 
+       CRV took 131 left 0 
+       GHO took 106134236711381200039001 left 0 
+       TUSD took 0 left 100000000000000 
+       XAUt took 336 left 0 
+       RLUSD took 1207560484799733901552893 left 0 
+       COMP took 300000000000000000 left 0 
+       1INCH took 22989525636445258892883 left 0 
+       WLFI took 6274377956732419640761222 left 0 
+       apxUSD took 6526817288384728307968 left 0 
+       USDf took 1440179282524725874518 left 0 
+  owners with code []
+## 693d82b2 3 keys, guard 00000000
