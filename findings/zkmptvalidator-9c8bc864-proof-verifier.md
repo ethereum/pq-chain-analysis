@@ -24,7 +24,7 @@ contract:
   admin: "0xe16d201ca134345601631d327a971a3741646b0d"
 value:
   usd: 0
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -170,3 +170,4 @@ validateMPT (ZKMptValidator.sol 26-35) decodes a Groth16 proof and four inputs, 
 
 - Which LayerZero applications still name this oracle, and what they hold: its last proof traced is from February 2024.
 - 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).
+- 2026-12-31: `whose` emptied: the contract holds nothing (#209).
