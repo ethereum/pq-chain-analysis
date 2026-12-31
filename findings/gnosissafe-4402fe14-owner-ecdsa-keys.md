@@ -299,6 +299,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the new 589,594 senRLUSDv2 holding matches the balance and test-run checks; whose operator follows from the owners' payments."
   claims: "8eaf85deeda15e06f458bee493b0c160d473b82497144ed23f81d6940dda08fd"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The 82.2 wstETH is real: 0x40326059 sent it in block 20,461,623 and got nothing back (only later transfer to it is the stEUR swap); $157.6k at the protocol rate vs the card's ~$153k. $165k holds."
+  claims: "4b20d4a1424e57756cd4e2bfc3c5bd589bf7bff806820502541a6c6b3bc85124"
 related: []
 ---
 
