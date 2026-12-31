@@ -337,7 +337,7 @@ related: [etherfioftadapterupgradeable-cd2eb13d-dvn-escrow]
 
 ## What happens
 
-This Safe runs the timelock that can replace the code of ether.fi's bridge, which holds the weETH behind weETH on other chains. It obeys six of its ten owners, nine of them ECDSA keys. A quantum attacker who derives six takes the weETH after ten days, unless another Safe cancels.
+This Safe runs the timelock that can replace the code of ether.fi's bridge, which holds the weETH behind weETH on other chains. It obeys six of its ten owners, nine of them ECDSA keys. A quantum attacker who derives six takes the weETH after ten days, unless a second Safe of such keys cancels.
 
 ## Evidence
 
@@ -358,10 +358,11 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
-- Who can stop it: the 4-of-6 Safe 0x055a8b2b may cancel an order in the ten days. Its owners sign with keys of the same kind, or a Safe that does, so an attacker can forge them too, but that gives him no way to block a cancel already sent.
+- Who can stop it: the 4-of-6 Safe 0x055a8b2b may cancel an order in the ten days, and so may this Safe. Four of its owners are plain ECDSA keys, which is enough, so the same attacker can forge them. The wait gives honest signers time to act; it doesn't end the forgery.
 - This Safe holds the canceller role as well.
 - The owner that is a Safe, 0xa195d4a5 (2 of 6), isn't used in the run. It is an owner of the cancelling Safe too.
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: the second canceller's keys named as forgeable too (the census, #209).
