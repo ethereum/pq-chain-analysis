@@ -2,7 +2,7 @@
 id: safe-461854d8-admin-owner-keys
 format: 2
 title: "Three forged keys can order EigenLayer's stETH strategy emptied in ten days"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Three forged keys take the funds after ten days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -302,19 +302,7 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "CPerezz:census-01a28342-ConfirmA, Claude"
-  date: 2026-12-31
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: 3-of-5 Safe, five plain keys, no module/guard; orders and runs the 10-day timelock; step-0 reaches the proxy admin; take, one-short, swap-run ok. No EigenPod claim; stETH only. MEDIUM."
-  claims: "7fba39458ba76fa3f18cd44cf59cb3d6c3f86148d6b5a8451db30b1374f2a912"
-- who: "CPerezz:census-01a28342-StampD, Claude"
-  date: 2026-12-31
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: On head 11015e5ae the action names isValidSignature(bytes,bytes); contract-owner (Safe.sol:315, singleton 0x41675c09) shows the code asks it. Only that line and History changed; MEDIUM stands."
-  claims: "98e87edc41c0d3bf3417d6eb68559d08a1e3b6f517a8accebe14e63c4a3a860a"
+reviews: []
 related: [gnosissafe-369e6f59-admin-owner-keys]
 ---
 
@@ -347,4 +335,3 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: filed on the census's answer of 31 December on Safes that order in a timelock (#209).
-- 2026-12-31: in confirming, the action names the selector this Safe's code asks, isValidSignature(bytes,bytes), not (bytes32,bytes) (#6898).
