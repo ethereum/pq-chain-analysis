@@ -2,7 +2,7 @@
 id: safe-6e83bb2e-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can take the money of this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -343,7 +343,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c9f8-16c3-73b2-89dd-15ecfb06dc61, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 Safe, three plain ECDSA owners; two test keys send 364 aEthwstETH, refused with real owners and with one key short; no modules, no guard; swapOwner is a Safe self-call, so the owners can swap in post-quantum signer contracts in place; mixed whose backed by owner and funder wstETH payments and the owner-run Safe transaction."
+  claims: "d617c48986dbd8be20b5d3742f168d6521863b3cd422b8ef6f334682f9dc4c5a"
 related: []
 ---
 
