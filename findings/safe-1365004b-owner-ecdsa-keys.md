@@ -2,7 +2,7 @@
 id: safe-1365004b-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can take the money of this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move what it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -201,6 +201,13 @@ checks:
   is: 3
   says: "that owner Safe acts on three of its owners"
   for: [what, action, notes]
+- id: module-wait
+  call: "0x287778f121f134c66212fb16c9b53ec991d32f5b"
+  fn: "entries(bytes4)(address,uint256,uint256,bool,bool,bool)"
+  args: ["0x0c1dc439"]
+  is: ["0x3727c31d4d4c5270290ffb20c4c358c84c0792c9", 604800, 0, false, false, true]
+  says: "a change of that executor in the registry waits 604,800 seconds, seven days"
+  for: [what, notes]
 - id: module-off
   call: "0x1365004ba353c7b171e4d4a163af32870018b175"
   data: "0xe009cfde00000000000000000000000000000000000000000000000000000000000000010000000000000000000000007407974ddbf539e552f1d051e44573090912cc3d"
@@ -278,7 +285,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two test owner keys send 10.41 aEthWBTC at the block and the real Safe refuses it; the module's executor waits seven days in the registry."
+  claims: "3415af99272cac5c2147795530f0b1c612b3555b1e65efb09e7c5cf3c7fd8616"
 related: []
 ---
 
@@ -313,10 +326,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,863,904 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $2.0M of deposits against $0.9M of debt, so $1.1M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $2.9M and took out nothing. No other account paid in. So the money is read as the owners' own.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. One owner, 0xd80946b3, paid in $2.9M; a swap in block 26,559,299 sent it $59,000 of that back, as aEthWBTC. No other account paid in more than dust. Private accounts had sent that owner $3.8M, the last of it 175 days before its first payment here. So the money is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` changed from mixed to operator: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: read and confirmed for #6709: a check for the module's seven-day wait; the money note says what went back to the owner.
