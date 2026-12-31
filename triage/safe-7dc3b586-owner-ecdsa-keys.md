@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 11189428
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -262,59 +262,6 @@ checks:
   is: 373151370421044407327
   says: "the Safe holds 373 rETH"
   for: [what, notes]
-- id: sale-paid
-  tx: "0x2e9af9721c27f3f15d5d056f761c7700b3674334856b10d43b1f225452a5d00a"
-  ok: true
-  says: "the multisig of Status's token sale, 0xa646e298, sent Safe 0x7be29fdd 4,500 ETH with this transaction"
-  for: [whose, notes]
-- id: sale-used
-  logs: "0xae78736cd615f374d3085123a210448e74fc6393"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x0000000000000000000000007be29fddb841584468fd5dc15bb7ab0b45a2bf4f"]
-  from: 17244193
-  to: 17244193
-  min: 1
-  has: "00000000000000000000000000000000000000000000010136a1a2487738c070"
-  says: "about 6,700 blocks later that Safe staked ETH and got 4,745 rETH for it"
-  for: [whose, notes]
-- id: sale-money-in
-  logs: "0xae78736cd615f374d3085123a210448e74fc6393"
-  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-  topics: ["0x0000000000000000000000007be29fddb841584468fd5dc15bb7ab0b45a2bf4f", "0x0000000000000000000000007dc3b586d4f3df925a707cd4ffa7c8f4c74c7498"]
-  from: 21092148
-  to: 21092148
-  min: 1
-  has: "0000000000000000000000000000000000000000000000d36b5f58ea17700000"
-  says: "some 18 months later it paid 3,900 rETH into this Safe"
-  for: [whose, notes]
-- id: payer-owners
-  call: "0x7be29fddb841584468fd5dc15bb7ab0b45a2bf4f"
-  fn: "getOwners()(address[])"
-  is: ["0x7e30e66da7c289d5242266825c726621988e12cb", "0x95cedc6cae970e28c400ca280ba7e19d40f13be9", "0x2f2c276f64e7542742331f735e07ba559fcb6cd3", "0x3ac6cb2ccfd8c8aae3ba31d7ed44c20d241b16a4", "0xfd33b35e5720fcf1be15c5b8fe6faa8adc508a06", "0x6f931388cd80d38c1d6dddfe6795c25bc544b40e", "0xc5509018919828d2d64175e2ef25ed1f303445f9"]
-  at: 21092148
-  says: "the paying Safe had seven owners then"
-  for: [whose, notes]
-- id: payer-need
-  call: "0x7be29fddb841584468fd5dc15bb7ab0b45a2bf4f"
-  fn: "getThreshold()(uint256)"
-  is: 3
-  at: 21092148
-  says: "and needed three"
-  for: [whose, notes]
-- id: owners-then
-  call: "0x7dc3b586d4f3df925a707cd4ffa7c8f4c74c7498"
-  fn: "getOwners()(address[])"
-  is: ["0x7e30e66da7c289d5242266825c726621988e12cb", "0x95cedc6cae970e28c400ca280ba7e19d40f13be9", "0x2f2c276f64e7542742331f735e07ba559fcb6cd3", "0x6f931388cd80d38c1d6dddfe6795c25bc544b40e", "0xfd33b35e5720fcf1be15c5b8fe6faa8adc508a06", "0x3ac6cb2ccfd8c8aae3ba31d7ed44c20d241b16a4"]
-  at: 21092148
-  says: "this Safe had six owners then, all of them among those seven"
-  for: [whose, notes]
-- id: need-then
-  call: "0x7dc3b586d4f3df925a707cd4ffa7c8f4c74c7498"
-  fn: "getThreshold()(uint256)"
-  is: 3
-  at: 21092148
-  says: "and needed three too"
-  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -355,10 +302,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 5,145,034 USDC ($5.1M), 4,209,846 RLUSD ($4.2M), 373 rETH ($0.7M), 414 ETH ($0.6M), 350,235 USDT ($0.3M), 190,378 USDS ($0.2M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, not re-run here beyond the checks. No owner paid in. Safe 0x7be29fdd paid in $48.6M. It had the same owners as this Safe, enough for both thresholds (payer-owners to need-then), so what it held as its own counts with the owners' (census rulings, #6877 and #6901). Part of that is ETH from Status's token sale (sale-paid). The Safe staked it, traded it and lent it to pools, then paid in from it over years (sale-used, sale-money-in). By another session's replay that is at least 8.5% of what this Safe holds. Most of the rest came from 0x625317c3 and 0xa7579b52, and nothing ties them to an owner. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. Other accounts left $80.4M, the largest 0x7391375e with $25.7M. Nothing shows whose that is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
-- 2026-12-31: `whose` from open to mixed: a Safe of the same owners paid in money it had used as its own (#6901).
