@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 156694
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -337,9 +337,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,970,680 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $3.0M of deposits against $2.1M of debt, so $0.9M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. Safe 0x5429d8c7 left $0.8M. It has the same five owners as this Safe and needs three, so it is the same operator, and its money is the proceeds of its own token sale (census ruling on #6877). Accounts with no tie to an owner paid in too, among them Safe 0xfbe874e5 with $0.25M. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. Safe 0x5429d8c7 left $0.8M. It has the same five owners as this Safe and needs three, so it is the same operator, and its money is the proceeds of its own token sale. Accounts with no tie to an owner paid in too, among them Safe 0xfbe874e5 with $0.25M. Whether sale proceeds of such a Safe count as the owners' own is asked on #6753.
+
+### Questions
+
+- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
-- 2026-12-31: `whose` set to mixed: a Safe with the same owners paid in from its own token sale (#6753).
+- 2026-12-31: who paid in read; `whose` stays open until the census answers (#6753).

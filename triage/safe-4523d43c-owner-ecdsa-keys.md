@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2104491
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -260,6 +260,43 @@ checks:
   is: 400004635478209677115
   says: "the Safe holds 400 aEthwstETH"
   for: [what, notes]
+- id: owners-then
+  call: "0x4523d43c75c7252a26dc5540985d0bc9670147c9"
+  fn: "getOwners()(address[])"
+  is: ["0x11c34d9c67162dd21273e8844c831f7b182026a6", "0xf009548a311be179c522ba6e6d4870effab99396", "0x55fcf10dcf5098496f156512498e5c27378a61e1", "0x6ab18af4c6b1b6ea7273d79d81f70814c1a72089"]
+  at: 19579772
+  says: "the four owners of this Safe when 0x67959227 paid in"
+  for: [notes, whose]
+- id: threshold-then
+  call: "0x4523d43c75c7252a26dc5540985d0bc9670147c9"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  at: 19579772
+  says: "it needed two of them"
+  for: [notes, whose]
+- id: payer-owners-then
+  call: "0x67959227cd09d25fa4e43baff0dca9e36e028cfc"
+  fn: "getOwners()(address[])"
+  is: ["0x11c34d9c67162dd21273e8844c831f7b182026a6", "0x159a3685cd7fb5a0ab98667bf147c723bd55108e", "0x6ab18af4c6b1b6ea7273d79d81f70814c1a72089", "0x55fcf10dcf5098496f156512498e5c27378a61e1"]
+  at: 19579772
+  says: "Safe 0x67959227 shared three of its four owners with this Safe then"
+  for: [notes, whose]
+- id: payer-threshold-then
+  call: "0x67959227cd09d25fa4e43baff0dca9e36e028cfc"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  at: 19579772
+  says: "and needed two as well"
+  for: [notes, whose]
+- id: payer-pays
+  logs: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000067959227cd09d25fa4e43baff0dca9e36e028cfc", "0x0000000000000000000000004523d43c75c7252a26dc5540985d0bc9670147c9"]
+  from: 19579772
+  to: 19579772
+  count: 1
+  says: "in that block 0x67959227 paid 1,887 stETH into this Safe"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -301,14 +338,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 2,493,733 aEthUSDC ($2.5M), 1,753,611 syrupUSDC ($2.1M), 400 aEthwstETH ($0.8M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. Others left $6.7M: 0x462e8514 $3.4M and Safe 0x67959227 $2.9M the most. The owners took out more than they paid in. 0x67959227 had sent owner 0x11c34d9c ETH before it last ran this Safe, but only 76 of the 178 ETH it had received by then. That is less than half, so it doesn't make the payer an owner (census ruling on #6753). Nothing shows whose the money is.
-
-### Questions
-
-- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. Others left $6.7M: 0x462e8514 $3.4M and Safe 0x67959227 $2.9M the most. When 0x67959227 paid in, it shared three owners with this Safe and both needed two, so it is the same operator (census ruling on #6877). Its own money is partly its owners', by its card, safe-67959227-owner-ecdsa-keys. Nothing shows whose the rest is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
-- 2026-12-31: who paid in read; `whose` stays open, because the payer sent the signer less than half of its ETH (#6753).
+- 2026-12-31: `whose` set to mixed: a Safe of the same operator paid in (#6753).

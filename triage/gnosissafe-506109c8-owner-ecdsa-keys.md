@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 716547
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -334,6 +334,43 @@ checks:
   is: 49841139
   says: "the Safe holds 0.50 WBTC"
   for: [notes]
+- id: owners-then
+  call: "0x506109c8c43b1838a466f37dc3f57019fa0537ca"
+  fn: "getOwners()(address[])"
+  is: ["0x653b98a11557f433289fc59ee52c764186c29d7f", "0x0b8d3abb07291a74845a75aca47eb9d6a3ef19cf"]
+  at: 23260556
+  says: "the two owners of this Safe when 0xcb4755ea paid in"
+  for: [notes, whose]
+- id: payer-owners-then
+  call: "0xcb4755ea7c0c05b6041c2a58f07bd922a37401fd"
+  fn: "getOwners()(address[])"
+  is: ["0x653b98a11557f433289fc59ee52c764186c29d7f", "0x0b8d3abb07291a74845a75aca47eb9d6a3ef19cf"]
+  at: 23260556
+  says: "Safe 0xcb4755ea had the same two owners then"
+  for: [notes, whose]
+- id: payer-threshold-then
+  call: "0xcb4755ea7c0c05b6041c2a58f07bd922a37401fd"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  at: 23260556
+  says: "and needed both"
+  for: [notes, whose]
+- id: threshold-then
+  call: "0x506109c8c43b1838a466f37dc3f57019fa0537ca"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  at: 23260556
+  says: "as this Safe did"
+  for: [notes, whose]
+- id: payer-pays
+  logs: "0xaa6e91c82942aeae040303bf96c15a6dbcb82ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000cb4755ea7c0c05b6041c2a58f07bd922a37401fd", "0x000000000000000000000000506109c8c43b1838a466f37dc3f57019fa0537ca"]
+  from: 23260556
+  to: 23260556
+  count: 1
+  says: "in that block 0xcb4755ea paid 187,747 aEthEURC into this Safe"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -375,14 +412,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 881,467 aEthEURC ($0.9M), 383,142 sUSDS ($0.4M), 146 ETH ($0.2M), 203,141 aEthUSDC ($0.2M), 35,708 EURC ($38k), 0.50 WBTC ($24k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. The largest payer, Safe 0xcb4755ea, left $0.38M; accounts with no tie to an owner left about as much. 0xcb4755ea had sent owner 0x0b8d3abb ETH before it first ran this Safe, but only 4.1 of the 90.8 ETH it had received by then. That is less than half, so it doesn't make the payer an owner (census ruling on #6753). Nothing shows whose the money is.
-
-### Questions
-
-- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. The largest payer, Safe 0xcb4755ea, left $0.38M; accounts with no tie to an owner left about as much. When 0xcb4755ea paid in, it had the same two owners as this Safe and both needed both, so it is the same operator (census ruling on #6877). Its own money came partly from 0x0b8d3abb, an owner of both. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: who paid in read; `whose` stays open, because the payer sent the signer less than half of its ETH (#6716).
+- 2026-12-31: `whose` set to mixed: a Safe of the same operator paid in (#6716).
