@@ -1,11 +1,10 @@
 ---
 id: gatewaywallet-77777777-operator-signer-keys
 format: 2
-title: One forged batch-signer key can move depositors' USDC in Circle's Gateway
+title: One forged key can take depositors' USDC in Circle's Gateway
 status: confirmed
 severity: MEDIUM
-justification: One forged key moves depositors' balances; the owner can upgrade the wallet to another signature
-  scheme.
+justification: "One forged owner key takes all at once; Circle can hand the role to a contract and upgrade the batch signature."
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -28,8 +27,7 @@ value:
 activity:
   txs_90d: 10918
 impact: funds-loss
-action: Upgrade submitBatch to check a post-quantum signature; replacing a batch signer with another ECDSA key does
-  not help.
+action: "Hand the owner role to a contract with a post-quantum check, and upgrade submitBatch to check such a signature."
 evidence_level: source
 checks:
 - id: burn-recover
@@ -229,12 +227,16 @@ checks:
   says: the owner is a key with no code
   for:
   - evidence-3
+  - what
+  - justification
 - id: owner-live
   nonce: '0x2a6a86466f181721ec8ff946967b56f1aa4758c5'
   min: 15
   says: the owner has sent transactions
   for:
   - evidence-3
+  - what
+  - justification
 - id: upgrade
   source: '0xf7a6d9d7df917c072ac8987a820c58aa27a0e798'
   file: src/GatewayCommon.sol
@@ -476,6 +478,31 @@ checks:
   for:
   - notes
   - project
+- id: owner-upgrades
+  call: "0x77777777dcc4d5a8b6e418fd04d8997ef11000ee"
+  data: "0x4f1ef286000000000000000000000000f7a6d9d7df917c072ac8987a820c58aa27a0e79800000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x2a6a86466f181721ec8ff946967b56f1aa4758c5"
+  is: "0x"
+  says: "the owner's upgrade call passes at the block (to the code already in use)"
+  for: [what, evidence-3, justification, notes]
+- id: other-upgrades
+  call: "0x77777777dcc4d5a8b6e418fd04d8997ef11000ee"
+  data: "0x4f1ef286000000000000000000000000f7a6d9d7df917c072ac8987a820c58aa27a0e79800000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts: true
+  says: "the same call from another account is refused"
+  for: [evidence-3, notes]
+- id: owner-takes
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2f8e5a79c39265c90d6d8e7d855f280357acbdba/one-key/output-gateway-omnibridge.txt"
+  says: "fork run at block 26,738,500: the owner's key swaps the code and takes all 58,222,560 USDC in one transaction"
+  for: [what, evidence-3, justification, notes]
+- id: owner-hands-over
+  call: "0x77777777dcc4d5a8b6e418fd04d8997ef11000ee"
+  data: "0xf2fde38b000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  from: "0x2a6a86466f181721ec8ff946967b56f1aa4758c5"
+  is: "0x"
+  says: "the owner can offer its role to a contract, which then has to accept it"
+  for: [justification, action, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -521,24 +548,30 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: circle: GatewayWallet.sol:2 reads \"Copyright 2025 Circle Internet Group, Inc.\"; all 50 checks and the header facts hold on the node"
   claims: "aadba2f5075894630772606647bd1db7505e87e7a9eed2fea31d74af986356ea"
+- who: "skylenet:T-01a2c9f8-16c3-73b2-89dd-15ecfb06dc61, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26,438,999: the owner is a code-less key that has sent transactions, its upgrade call passes while another account's reverts, the fork record shows that one key swapping the code and taking all 58,222,560 USDC in one transaction, and the batch signer and withdrawal-delay path still holds. MEDIUM by the quantum-exposure rubric: \"Fixable without a protocol change, but the fix is a contract upgrade, a governance vote, a new deployment that users move to, owners migrating their accounts, or several parties acting.\" The owner can upgrade the implementation to a post-quantum signature check, or hand the owner role to a contract with one, so a fix can be counted on."
+  claims: "5c0e68bb58c93a039b39d7fc6445f17265addad4a4a03788e13c13b4f3058345"
 related: []
 ---
 
 ## What happens
 
-Circle's Gateway wallet holds 56.8M USDC that depositors keep there. submitBatch moves balances between any depositors on one batch signer's ECDSA signature. Four batch signers are registered, and each has signed a batch on-chain, so its public key is known.
+Circle's Gateway wallet holds 56.8M USDC that depositors keep there. Its owner, one plain ECDSA key, can replace the code and take everything at once. Any one of four batch signers' keys also takes it, in about a week, by moving balances with one signature. All five keys are known.
 
 ## Evidence
 
 - [submitBatch](https://etherscan.io/address/0xf7a6d9d7df917c072ac8987a820c58aa27a0e798#code) needs only a registered batch signer's ECDSA signature, then credits and debits any depositor's balance.
 - Four batch signers are registered at the block, none with code; each signed a processed batch, the latest in [this transaction](https://etherscan.io/tx/0xe59f70bc75db9894ca62e7d70360894f19cbf6c97d86a402a7a2a807f02e1c4e).
-- A balance leaves by [withdraw](https://etherscan.io/address/0xf7a6d9d7df917c072ac8987a820c58aa27a0e798#code) 50,400 blocks after the withdrawal starts; the [owner](https://etherscan.io/address/0x2a6a86466f181721ec8ff946967b56f1aa4758c5) can upgrade the wallet.
+- The [owner](https://etherscan.io/address/0x2a6a86466f181721ec8ff946967b56f1aa4758c5) can replace the code; in a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/2f8e5a79c39265c90d6d8e7d855f280357acbdba/one-key/output-gateway-omnibridge.txt) that one key took all the USDC in one transaction. A batch signer's way out waits 50,400 blocks.
 
 ## Reviewer notes
 
 ### Mechanism
 
-submitBatch (Batches.sol 119-240) recovers the signer of the batch calldata with ECDSA and requires it to be a registered batch signer (165-167). It then applies the batch's deltas: a positive one credits a depositor's available balance (209), a negative one debits a depositor's balance, the withdrawing part included (219-220); the deltas must net to zero (198, 237). No depositor signs anything. A forged batch signer's signature can therefore credit an attacker's own balance and debit the others'. The attacker then calls initiateWithdrawal (Withdrawals.sol 76) and withdraw (104-113), which pays out 50,400 blocks later, about a week; both carry whenNotPaused, so the operator can stop the payout in that week if it notices. Four batch signers are registered (BatchSignerAdded four times, never removed; isBatchSigner true for each at the block); none has code or has sent a transaction, and each appears as the signer of a BatchProcessed event (nine batches, the latest at block 26,307,106), so all four signatures, and with them the public keys, are on-chain. The owner, a code-less account that has sent transactions, registers signers (92) and authorizes upgrades (GatewayCommon.sol 88).
+submitBatch (Batches.sol 119-240) recovers the signer of the batch calldata with ECDSA and requires it to be a registered batch signer (165-167). It then applies the batch's deltas: a positive one credits a depositor's available balance (209), a negative one debits a depositor's balance, the withdrawing part included (219-220); the deltas must net to zero (198, 237). No depositor signs anything. A forged batch signer's signature can therefore credit an attacker's own balance and debit the others'. The attacker then calls initiateWithdrawal (Withdrawals.sol 76) and withdraw (104-113), which pays out 50,400 blocks later, about a week; both carry whenNotPaused, so the operator can stop the payout in that week if it notices. Four batch signers are registered (BatchSignerAdded four times, never removed; isBatchSigner true for each at the block); none has code or has sent a transaction, and each appears as the signer of a BatchProcessed event (nine batches, the latest at block 26,307,106), so all four signatures, and with them the public keys, are on-chain. The owner, a code-less account that has sent transactions, registers signers (92) and authorizes upgrades (GatewayCommon.sol 88), with no wait: that one key takes all the USDC in one transaction, where a batch signer needs a week.
 
 ### Checks
 
@@ -550,10 +583,9 @@ submitBatch (Batches.sol 119-240) recovers the signer of the batch calldata with
 - Ruled out: rotation as a fix: addBatchSigner registers another address checked the same way.
 - Ruled out: an immediate exit: a batch only moves balances inside the wallet; taking USDC out needs the withdrawal delay, or a burn, which needs the burn signer's key as well.
 - Ruled out: unused or paused: paused() is false at the block, 10,918 transactions called the wallet in the 90 days before, and the latest batch is from block 26,307,106.
-- Ruled out: depositor intents tried with ECDSA before ERC-1271 (Burns.sol 326-349): another root issue, not filed here.
-- Ruled out: Written by the main reviewer from the author's checks and the event read the author asked for; the author's own verdict was a question.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: the front names the owner's key, which is faster than a batch signer's; run on a fork (#209).
