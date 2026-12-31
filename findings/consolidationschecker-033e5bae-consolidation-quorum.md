@@ -4,7 +4,7 @@ format: 2
 title: "Seven forged keys can send away the ETH staked in StakeWise vaults"
 status: confirmed
 severity: MEDIUM
-justification: "Six forged oracle keys and a vault manager's take the stake; a StakeWise vote can close the route for all vaults."
+justification: "Six forged oracle keys and one of the vault's own take the stake; a StakeWise vote can close the route."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin:
 value:
-  usd: 389607278
+  usd: 430772931
   whose: users
   basis: escrow
 activity:
@@ -276,7 +276,7 @@ checks:
   for: [what, evidence-3, notes]
 - id: stake-all
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/contracts.tsv"
-  says: "the list of withdrawal addresses, with the stake of each of the eighteen vaults"
+  says: "the list of withdrawal addresses, with the stake of each of the twenty vaults"
   for: [what, evidence-3, notes]
 - id: stake-run
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/stakewise-output.txt"
@@ -285,7 +285,7 @@ checks:
 - id: older-run
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/b3feaf51498477540c1042f6cea8ecb20e366155/validator-withdrawals/stakewise-older-output.txt"
   says: "two older vaults' admins install version 5, then with six oracle keys merge to a stranger; the third refuses every listed version"
-  for: [notes]
+  for: [what, justification, notes]
 - id: older-list
   call: '0x3a0008a588772446f6e656133c2d5029cc4fc20e'
   fn: vaultImpls(address)(bool)
@@ -344,7 +344,7 @@ related: []
 
 ## What happens
 
-This contract checks the oracle signatures on a request to merge a StakeWise vault's validators into others. Any validator may be the target. An attacker with six oracles' ECDSA keys and the vault manager's names his own, and the stake leaves over weeks. Eighteen vaults with 254,128 ETH accept that.
+This contract checks the oracle signatures on a request to merge a StakeWise vault's validators into others. Any validator may be the target. An attacker with six oracles' ECDSA keys and one key of the vault names his own, and the stake leaves over weeks. Twenty vaults with 280,979 ETH allow it.
 
 ## Evidence
 
@@ -358,14 +358,14 @@ This contract checks the oracle signatures on a request to merge a StakeWise vau
 
 A vault's consolidateValidators (VaultValidators.sol, line 153) first asks its validators manager, by signature or as the sender (line 159). With oracle signatures it then calls this checker (line 167), which recovers six signers in ascending order (line 85) and looks each up in the Keeper's list (line 88). The vault marks the target as its own (ValidatorUtils.sol, line 275) and passes the request on. Nothing compares the target's withdrawal address with the vault's, so the stake can go to a validator that pays somebody else.
 
-Rating: MEDIUM, because a vote of StakeWise's governance can end this route for all eighteen vaults at once. The Keeper's owner, the Safe that carries out votes, can add an oracle address that no key signs for and set the validators quorum to all twelve; no set of forged keys then meets it. Rewards keep their own quorum, and an exit through a vault's manager needs no oracle, so users can still get their funds. The cost: no vault can register new validators until the vote is undone. Each vault's admin has a second fix for its own vault: a manager that is a contract with a post-quantum check. An oracle is always an ECDSA key, so post-quantum oracles need new contracts.
+Rating: MEDIUM, because a vote of StakeWise's governance can end this route for all twenty vaults at once. The Keeper's owner, the Safe that carries out votes, can add an oracle address that no key signs for and set the validators quorum to all twelve; no set of forged keys then meets it. Rewards keep their own quorum, and an exit through a vault's manager needs no oracle, so users can still get their funds. The cost: no vault can register new validators until the vote is undone. Each vault's admin has a second fix for its own vault: a manager that is a contract with a post-quantum check. An oracle is always an ECDSA key, so post-quantum oracles need new contracts.
 
 ### Checks
 
 - The other seventeen vaults with 300 ETH or more: version 5, whose code names this checker. The run covers one. Of three older vaults, two (26,851 ETH) fall to seven keys too: in a run, one admin key installs version 5 from StakeWise's list, then the same merge passes. The third, `0x4fef9d74`, has no listed upgrade.
 - 1,358 accounts have got shares of the largest vault. The others weren't counted.
-- `value.usd` is the staked ETH of the eighteen vaults. The checker itself holds nothing. Another route, a forged rewards root, has its own cards.
-- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs two to four days more. An accepted request can't be taken back. A vault's admin can stop further requests by naming another manager.
+- `value.usd` is the staked ETH of the twenty vaults: the two older ones count because their admins need no vote. The checker itself holds nothing. Another route, a forged rewards root, has its own cards.
+- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs two to four days more. A vault's admin can stop further requests by naming another manager.
 - In the runs the manager's own call stands for its forged key; the oracles' signatures are by test keys the Keeper's owner added.
 - The Keeper's owner is a Safe whose only owner has been the dead address since block 26,700,000 at the latest. It acts through RealityModuleERC20, which carries out votes; how long one takes wasn't read.
 
@@ -373,5 +373,5 @@ Rating: MEDIUM, because a vote of StakeWise's governance can end this route for 
 
 - 2026-12-11: scaffolded at block 26604000; confirmed by parithosh:01a25f3a-cd7a, Zhipu (GLM).
 - 2026-12-31: LOW to MEDIUM, and from liveness to funds-loss (step 1): a forged approval can name a target outside the vault, so the stake is taken; run on a fork (#209). The block moves to 26,738,500, that of the stake record.
-- 2026-12-31: older vaults and holders added.
+- 2026-12-31: two older vaults counted.
 - 2026-12-31: MEDIUM kept, on StakeWise's governance and not on the vaults' admins: a vote can raise the quorum past any forged keys (the census's ruling, #209).
