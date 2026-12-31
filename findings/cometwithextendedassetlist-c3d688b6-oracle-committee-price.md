@@ -152,6 +152,49 @@ checks:
   is: "0xefed08b791423c7d7937507cf840e86a7ddc11c1"
   says: "the timelock acts for its admin, Compound's governor 0xefed08b7"
   for: [notes]
+- id: second-need
+  call: "0x8baccca3e83843555867b3865d7689d099406567"
+  fn: "getThreshold()(uint256)"
+  is: 5
+  says: "the Safe behind the second route needs 5 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0x6eab7c2e26333037754c5eb53230cc15f2fa6ff0"
+  fn: "owner()(address)"
+  is: "0x6d903f6003cca6255d85cca4d3b5e5146dc33925"
+  says: "the market's proxy admin obeys the second timelock"
+  for: [evidence-3, notes]
+- id: second-2
+  call: "0x6d903f6003cca6255d85cca4d3b5e5146dc33925"
+  fn: "admin()(address)"
+  is: "0xefed08b791423c7d7937507cf840e86a7ddc11c1"
+  says: "the second timelock obeys the first"
+  for: [evidence-3, notes]
+- id: second-3
+  call: "0xefed08b791423c7d7937507cf840e86a7ddc11c1"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x8baccca3e83843555867b3865d7689d099406567"]
+  is: true
+  says: "the Safe orders what the first timelock does"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0x6eab7c2e26333037754c5eb53230cc15f2fa6ff0"
+  from: "0x6d903f6003cca6255d85cca4d3b5e5146dc33925"
+  data: "0x99a88ec4000000000000000000000000c3d688b66703497daa19211eedff47f25384cdc30000000000000000000000000b07565a8ef48170e15918b251ebd95109b23255"
+  is: "0x"
+  says: "the second timelock can replace the market's code"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0x6eab7c2e26333037754c5eb53230cc15f2fa6ff0"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x99a88ec4000000000000000000000000c3d688b66703497daa19211eedff47f25384cdc30000000000000000000000000b07565a8ef48170e15918b251ebd95109b23255"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 sources:
 - who: "skylenet:T-01a26074-f93c-7500-b60e-dcbc2f01b310"
   date: 2026-12-10
@@ -170,7 +213,13 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: forged committee price on a collateral feed; the timelock (owns proxy admin, governor) or the Chainlink proxy owner switches feeds, none PQ yet. Feed-path checks pass; no refusals."
   claims: "951845fdfa2373affcf71c8fc737fa9ef5d30a5370990b8db609372d04c21992"
-related: []
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the second-route line, its seven `second-` checks, `related` and one History line differ from main. Safe 5-of-8, 1-day timelock, 2-day timelock, proxy admin re-ran ok. MEDIUM stands."
+  claims: "cd76310a1b05b5ef1d10625aa503b5c62e444e56b45127353c1f7c164e41f586"
+related: [safe-8baccca3-admin-owner-keys]
 ---
 
 ## What happens
@@ -181,6 +230,7 @@ Compound's USDC market lends USDC against collateral it values at Chainlink pric
 
 - [getPrice](https://etherscan.io/address/0x0b07565a8ef48170e15918b251ebd95109b23255#code) takes each feed's latest answer, and a borrow is allowed when collateral valued at those prices covers it.
 - WETH collateral reads the [ETH / USD aggregator](https://etherscan.io/address/0xad88fc1a810379ef4efbf2d97ede57e306178e5a#code), which accepts a report carrying f + 1 node signatures checked with ECDSA recovery.
+- A second route: five forged owner keys of [the Safe](https://etherscan.io/address/0x8baccca3e83843555867b3865d7689d099406567) that orders Compound's upgrades replace the market's code after three days.
 
 ## Reviewer notes
 
@@ -207,3 +257,4 @@ withdraw (line 930) reaches withdrawBase, which lets the base balance go negativ
 - 2026-12-10: judgment written for issue #1276; proposed MEDIUM.
 - 2026-12-10: confirmed MEDIUM for #1365.
 - 2026-12-29: #6541: moved to block 26,738,500. The proxy admin is now 0x6eab7c2e, still owned by the timelock 0x6d903f60, whose admin is now the governor 0xefed08b7. MEDIUM kept, back to candidate.
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x8baccca3 reach the same money. Rating unchanged: the owners can swap their keys.
