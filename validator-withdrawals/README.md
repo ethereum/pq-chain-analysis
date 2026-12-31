@@ -1,0 +1,22 @@
+# Contracts that are the withdrawal address of validators
+
+The withdrawal address of a validator can order it to exit (EIP-7002) or to merge into another validator (EIP-7251), without the validator's own key. Whoever forges the keys of a wallet that is such an address reaches the staked ETH.
+
+- `contracts.tsv`: all 617 addresses with code among the 5,444 withdrawal addresses with at least 300 ETH, with the validator count, the ETH, how many have 0x02 credentials, and the code's size and hash. Epoch 499,359, which is block 26,738,500. A size of 23 bytes is an account with an EIP-7702 delegation. The query is below.
+- `Exit.t.sol`, `Move.t.sol`, `output.txt`: seven multisig wallets of the study, each with one of its real validators. Test keys sign, the wallet calls the system contract with the fee, and the call the beacon chain makes at the end of a block returns the request with the wallet as its source. The target of the merge is a real 0x02 validator of another wallet. The beacon chain's part isn't run.
+
+## What the consensus spec says (consensus-specs fcc2faa, Electra)
+
+`process_consolidation_request` checks the source's withdrawal address and never the target's. The target needs 0x02 credentials and must be active and not exiting. The source must have 0x01 or 0x02 credentials, be active for at least 256 epochs, not be exiting, and have no pending partial withdrawal.
+
+`process_pending_consolidations` moves the source's effective balance to the target. What the source holds above that stays with it and goes to its own withdrawal address. The target's balance has no cap: once its effective balance is 2,048 ETH, everything above is paid out to the target's withdrawal address (`is_partially_withdrawable_validator`). So one target is enough. A slashed source is skipped.
+
+## How long it takes
+
+44.20M ETH is active, so the churn is 674 ETH an epoch: 256 for exits, 418 for merges. A block carries at most 2 merge requests or 16 exit requests.
+
+The exits already scheduled fill 674 ETH an epoch until about epoch 503,240, then about 256 until 503,781. I read that as a merge queue of about 17 days and an exit queue of about 20 days. The last request of the largest wallet (188,645 ETH not yet exiting) would then be done after about 20 days by merging (17.3 days of queue, 2.0 for its own ETH, 1.1 of fixed delay) and 24 days by exiting.
+
+## Query
+
+ClickHouse, `default`, mainnet: `canonical_beacon_validators` (balance and status at epoch 499359, without `withdrawal_done` and `pending_initialized`) joined by `index` to the latest row of `canonical_beacon_validators_withdrawal_credentials` whose credentials don't start with 0x00, summed by the last 40 characters of the credentials, 300 ETH and more.
