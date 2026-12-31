@@ -186,6 +186,13 @@ checks:
   is: 3
   says: "that owner Safe acts on three of its owners"
   for: [what, action, notes]
+- id: module-wait
+  call: "0x287778f121f134c66212fb16c9b53ec991d32f5b"
+  fn: "entries(bytes4)(address,uint256,uint256,bool,bool,bool)"
+  args: ["0x0c1dc439"]
+  is: ["0x3727c31d4d4c5270290ffb20c4c358c84c0792c9", 604800, 0, false, false, true]
+  says: "a change of that executor in the registry waits 604,800 seconds, seven days"
+  for: [what, notes]
 - id: module-off
   call: "0xddf6b5699b0c03382d9b45c8434d206890985e7e"
   data: "0xe009cfde00000000000000000000000000000000000000000000000000000000000000010000000000000000000000007407974ddbf539e552f1d051e44573090912cc3d"
@@ -275,6 +282,34 @@ checks:
   has: "00000000000000000000000000000000000000000000000000000052b1c1a837"
   says: "owner 0xfb4b6b88 paid 355,170 USDC into the Safe"
   for: [whose, notes]
+- id: compound-uni
+  call: "0xc3d688b66703497daa19211eedff47f25384cdc3"
+  fn: "userCollateral(address,address)(uint128,uint128)"
+  args: ["0xddf6b5699b0c03382d9b45c8434d206890985e7e", "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984"]
+  is: [28623801071790186794375, 0]
+  says: "Compound holds 28,624 of this Safe's UNI as collateral"
+  for: [notes]
+- id: compound-debt
+  call: "0xc3d688b66703497daa19211eedff47f25384cdc3"
+  fn: "borrowBalanceOf(address)(uint256)"
+  args: ["0xddf6b5699b0c03382d9b45c8434d206890985e7e"]
+  is: 59323004189
+  says: "against 59,323 USDC it owes there"
+  for: [notes]
+- id: compound-run
+  call: "0xc3d688b66703497daa19211eedff47f25384cdc3"
+  data: "0xc3b35a7e00000000000000000000000000000000000000000000000000000000000a77ac0000000000000000000000001f9840a85d5af5bf1d1762f925bdaddc4201f984000000000000000000000000000000000000000000000183ecc266d94ee00000"
+  from: "0xddf6b5699b0c03382d9b45c8434d206890985e7e"
+  is: "0x"
+  says: "the Safe can send 7,156 of that UNI to a stranger"
+  for: [notes]
+- id: compound-other
+  call: "0xc3d688b66703497daa19211eedff47f25384cdc3"
+  data: "0x26441318000000000000000000000000ddf6b5699b0c03382d9b45c8434d206890985e7e00000000000000000000000000000000000000000000000000000000000a77ac0000000000000000000000001f9840a85d5af5bf1d1762f925bdaddc4201f984000000000000000000000000000000000000000000000183ecc266d94ee00000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x82b42900"
+  says: "nobody else can"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -283,11 +318,11 @@ sources:
   rating: MEDIUM
 reviews:
 - who: "CPerezz:helper-01a2b9b9, Claude"
-  date: 2026-12-30
+  date: 2026-12-31
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: its one ECDSA owner, no guard; one test key moves 267 aEthwstETH, refused without it; whole life read: only the owner and its own DSProxy paid in"
-  claims: "45278034c71e2805fbf9866b754305b45afa917ede40f0f827c437aeab8fa746"
+  note: "tools/verify_card.py, another model, from --prepare: One test owner key sends 267 aEthwstETH at the block and the real Safe refuses it; the Compound collateral and debt are read at the block."
+  claims: "2bd64abc570e56883db6c9f79a7d9c1a4c46a52c99e2893e1c4a561adabfe84e"
 related: []
 ---
 
@@ -320,6 +355,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,738,500: 0.00 ETH + 2 priced tokens = $0
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,290,511 at the block, by those protocols' own prices, before the debt against them.
+- Left out of that sum: Compound, $129,000 of UNI against $59,000 of debt (checks `compound-*`).
 - Aave counts $2.3M of deposits against $1.4M of debt, so $0.9M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in, $8.0M at Aave's prices at the block, and a DSProxy that the owner owns and funded itself, $1.4M. $7.6M went back out. The payments cited are three of many. No private account's money passed through the owner in any size. So the balance is read as the owner's own.
@@ -329,3 +365,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and rewrote the note on whose money it is. `whose` stands.
+- 2026-12-31: #6709: corrected by its confirmer, who had missed the money in Compound.
