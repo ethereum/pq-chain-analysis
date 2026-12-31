@@ -15,7 +15,7 @@ contract:
   name: "BurnMintTokenPool"
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x99bb52aaf045f63f74d0a3fbe6cf3e7b23aed212#code
   proxy_of:
   copies: 1
@@ -75,8 +75,8 @@ checks:
   call: "0x99bb52aaf045f63f74d0a3fbe6cf3e7b23aed212"
   fn: "typeAndVersion()(string)"
   is: "BurnMintTokenPool 1.5.1"
-  says: "the pool's version"
-  for: [what, notes]
+  says: "the pool's version, which names it BurnMintTokenPool"
+  for: [what, notes, name]
 - id: may-mint
   call: "0xd9d920aa40f578ab794426f5c90f6c731d159def"
   fn: "hasRole(bytes32,address)(bool)"
@@ -159,9 +159,9 @@ Rating: every guard is shut, only the token's and CCIP's own administrations can
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,738,500: 0x44835bbba9d40deda9b64858095ecfb2693c9449
-- Routescan for 0x99bb52aaf045f63f74d0a3fbe6cf3e7b23aed212: verified, name BurnMintTokenPool
+- Sourcify and Etherscan for 0x99bb52aaf045f63f74d0a3fbe6cf3e7b23aed212: not verified; Routescan serves another address's source without saying so, a lead
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
-- The pool has no verified source on Sourcify, so no line of its own code is cited; its version answers 1.5.1.
+- No verified source, so no line of its own code is cited; its version answers 1.5.1, and the name is read from it.
 - Of the 13 v1.2 off-ramps, four name 0x80cc1041 for xSolvBTC and the other nine list no pool for it.
 
 ### Questions
