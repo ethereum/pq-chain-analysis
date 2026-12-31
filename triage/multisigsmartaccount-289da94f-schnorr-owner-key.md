@@ -150,12 +150,14 @@ Only the account itself can upgrade it or change its owners, so the owners do it
 - Same code as the card multisigsmartaccount-79357b34-schnorr-owner-key, with owner keys of its own.
 - The simulation gives a test key the owner role with an override and sends the operation through the EntryPoint; both contracts run their real code.
 - Not affected by EIP-8151: what ecrecover returns here is the nonce point of one signature.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, every transfer counted once, not re-run here. All of it, $36k, came from 0xcc4138615108c285b8a20d90ed71a448cdee01cb, an account without code. The owner's combined key has no account of its own that could pay in. Nothing ties that payer to the people who hold the key, and nothing shows whose the money is.
+
+### Questions
+
+- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26740000.
 - 2026-12-30: filed with its checks and runs (#209).
-
-### Questions
-
-- Whose money does this account hold, the owners' own or their customers'?
+- 2026-12-31: who paid in read; `whose` stays open (#6881).
