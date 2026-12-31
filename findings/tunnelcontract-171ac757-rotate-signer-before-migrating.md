@@ -2,7 +2,7 @@
 id: tunnelcontract-171ac757-rotate-signer-before-migrating
 format: 2
 title: 'WUSD bridge transfers stick if two of four executors take real code'
-status: candidate
+status: confirmed
 severity: HIGH
 justification: 'Users can''t make an executor vouch; if two of four move, mints stop until its hub''s owner and admin upgrade it.'
 category: migration-notice
@@ -409,6 +409,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-4 executor ECDSA path verified at the block (threshold, member set, all four EOAs code-less, no pending set); no ERC-1271 selector in the implementation; updateExecutors rotates with the current threshold"
   claims: "01ea03ceeaa184bb1fe5403be67c9710c35fe5e019df51692ed2dd289e6b7b42"
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: execs and thr settle 3 of 4; updateExecutors needs the current threshold, and upgradeTunnel plus the hub's new version is the HIGH fix."
+  claims: "334e7586f4308c02d2788465da7ec0b0bbab3cb3e555507bccca460aa3dcd5b9"
 related: []
 ---
 

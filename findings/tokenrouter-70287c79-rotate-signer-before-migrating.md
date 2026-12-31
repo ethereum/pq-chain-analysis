@@ -2,7 +2,7 @@
 id: tokenrouter-70287c79-rotate-signer-before-migrating
 format: 2
 title: "USDC sent to Wormhole's token router is stuck if seven guardians take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If seven guardians' accounts take real code, USDC on its way here is stuck unless the live owner upgrades the router."
 category: migration-notice
@@ -229,7 +229,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: redeemFill verifies through the immutable core, quorum(19) = 13, and a new guardian set needs the current set. The owner 0x420e8aa3 is a plain live account whose upgrade goes through."
+  claims: "fb2ef43f34b9fb8d38f7999a98ffabd53d2efd49256e0970e915e303ac4fd8a7"
 related:
 - tokenrouter-70287c79-guardian-signatures
 - implementation-98f3c9e6-rotate-signer-before-migrating

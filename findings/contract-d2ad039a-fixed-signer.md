@@ -2,7 +2,7 @@
 id: contract-d2ad039a-fixed-signer
 format: 2
 title: "Hyperlane transfers are stuck if two of three fixed validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If two of three validators take real code, users' transfers are stuck unless each route's live owner switches modules."
 category: migration-notice
@@ -172,6 +172,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: vt reads 3 fixed validators with threshold 2; the route needs this module, and only the route owner can switch it."
+  claims: "e4b45569195feeb9353d4e5670dd06901facc33940e35d9f2788b77a2fa17f17"
 ---
 
 ## What happens

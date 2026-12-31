@@ -2,7 +2,7 @@
 id: contract-0f23d32c-fixed-signer
 format: 2
 title: "A bridge vault's tokens are stuck if this module's one validator takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "If its one validator takes real code, tokens in the vault relying on it are stuck: only that key can change the module."
 category: migration-notice
@@ -198,6 +198,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: vt is one validator with threshold 1, fixed in the clone. rotate reverts without that validator's signature, and the vault has no other module setter."
+  claims: "cf92d581fb2f1c8eb5233c8819098f0010e09641e158d2b996f2dcd2afa703af"
 ---
 
 ## What happens

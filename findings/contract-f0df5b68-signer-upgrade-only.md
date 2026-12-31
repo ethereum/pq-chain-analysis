@@ -2,7 +2,7 @@
 id: contract-f0df5b68-signer-upgrade-only
 format: 2
 title: "A third Sui bridge's ETH locks if enough committee members take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "Users can't make a member vouch; if enough move, deposited ETH locks unless the members sign an upgrade first."
 category: migration-notice
@@ -483,7 +483,13 @@ sources:
   date: 2026-12-29
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The 17 stakes sum to 9,703. The four largest reach 3,936, at least the transfer threshold 3,334, and the six largest reach 5,582, at least the upgrade threshold 5,001."
+  claims: "25ca4fe797e4005f1fd8caa9711cf320fb05ff6773b885db8ad641dd857d96cb"
 related: []
 ---
 
