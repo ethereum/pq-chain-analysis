@@ -1,0 +1,6 @@
+proxy admin 0xeb803eb3f501998126bf37bb823646ed3d59d072 owner 0x798576400f7d662961ba15c6b3f3d813447a26a6 | timelock 0x0cd4c0f2 delay 0 holds the role 1
+1. order with two keys: GS020
+   order with three keys: True
+2. run it at once: True | seconds since the start 13
+   pays True before {'WETH': 0.0} ETH 7072.38 left {} 0
+END

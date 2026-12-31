@@ -37,7 +37,7 @@ State at block 26,740,000. Every "power that ran" is an `eth_call` at that block
 | 31 | [`2bb6304c`](https://etherscan.io/address/0x2bb6304c9b7c96c41be6286cd586538caec104a5) | 2 of 2 (6 keys) | ETH vault `19449f0f`, owner unknown | 16 | upgrade | none | none |
 | 32 | [`3c46c05c`](https://etherscan.io/address/0x3c46c05c2eba8edd0b0f0c8b1d2fbf9fc53ea01e) | 5 of 7 | An OP-stack portal, `9168765e` | 13 | upgrade | none | none |
 | 33 | [`4a496227`](https://etherscan.io/address/0x4a4962275df8c60a80d3a25faec5aa7de116a746) | 4 of 11 | An OP-stack token bridge, `4082c964` | 12 | upgrade | none | none |
-| 34 | [`cca54b09`](https://etherscan.io/address/0xcca54b0916cee2186b47e9709bedcb7041a8f761) | 3 of 5 | Scroll: messenger | 11 | upgrade | 72 h | does not say it |
+| 34 | [`cca54b09`](https://etherscan.io/address/0xcca54b0916cee2186b47e9709bedcb7041a8f761) | 3 of 5 | Scroll: messenger | 11 | upgrade | none | does not say it |
 | 35 | [`08ae0946`](https://etherscan.io/address/0x08ae09467ff962af105c23775b9bc8eaa175d27f) | 3 of 6 | Moolah lending market (Lista) | 10 | upgrade | 24 h | none |
 
 Values are prices of the holder scan of 30 December; Hastra PRIME and USD3 were read by a second session. "Keys" in brackets is the smallest number of plain keys when some owners are Safes themselves.
@@ -65,6 +65,7 @@ Where a timelock stands, execution before the wait was refused. With one owner k
 - Derive's Safe has a guard, `0xe5e3114d`, which lets it act only in a block that one listed builder has marked. The registry it asks lets calls with a gas price of 0 pass, and the runs in `no-wait.txt` and `ten-largest.txt` used 0, so they didn't meet it. `derive.py` and `derive.txt` use a real gas price: the six keys are refused in an unmarked block, pass in a marked one, and remove the guard themselves after seven days.
 - Derive's Safe has a second owner, a timelock. The 3-of-5 Safe `0x169a99b9` orders there, and each of its five owners may execute. `derive-timelock.txt`: three keys place the order in a marked block, wait a day, and empty the vault in another marked block. Two keys are refused.
 - EigenLayer's Safe `369e6f59` has a timelock as second owner too. The 3-of-5 Safe `0x461854d8` both orders and runs there. `eigen-timelock.txt`: three keys empty the stETH strategy after ten days; two are refused.
+- Scroll's Safe `cca54b09` controls two timelocks. `with-wait.txt` used the one with a three-day wait. The other, `0x0cd4c0f2`, has no wait and already holds the role that upgrades the messenger. `scroll-no-wait.txt`: three keys order and run at once, and all 7,072 ETH leaves.
 - The first Ethena attempts in `with-wait.txt` failed on the guard; `ethena.txt` replaces them. The World run in `no-wait.txt` missed WLD; `with-wait.txt` has the full one. The first USD3 run there upgraded and took nothing; `usd3.txt` replaces it.
 - USDT0's second adapter and Ethena's adapter: the run delivers the message of the new peer from the LayerZero endpoint's address, which stands for a true message from the attacker's own contract on another chain.
 - Lighter: `startPreparation` was refused before the three weeks, and the upgrade went through after them. The security council `0x92b12c9d` (4 of 7, all plain keys, none shared with the Safe) can end the wait: with its four keys too, the escrow was emptied without waiting (`cut.py`, `lighter-cut.txt`).
