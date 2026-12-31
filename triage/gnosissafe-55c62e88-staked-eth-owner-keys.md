@@ -246,9 +246,9 @@ checks:
   says: "the list of these wallets with how each was tested"
   for: [evidence-3, notes]
 - id: paid-in
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/19826af2d9dfab21547854874f970950b5f9ab26/validator-withdrawals/deposits.tsv"
-  says: "who sent the stake's deposits: 449 ETH from three accounts"
-  for: [whose, notes]
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
+  says: "who paid the stake's deposits: 449 ETH from three accounts"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -284,13 +284,14 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 651.83 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - The Safe holds nothing of value itself at the block.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake in: 0x64e75f3b 384 ETH, 0x63278813 64 ETH, 0x53f6ec33 1 ETH, by the deposit contract's logs. None of them is an owner.
+- Who paid the stake's deposits: 0x64e75f3b, not an owner, 384 ETH; 0x23be839a, not an owner, 64 ETH; the Safe itself 1 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### Questions
 
-- Whose money is it: the owners' own, or that of whoever sent the deposits? The rating doesn't depend on it.
+- Whose money is it: the owners' own, or that of whoever paid the stake in? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
+- 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them (#7049).
