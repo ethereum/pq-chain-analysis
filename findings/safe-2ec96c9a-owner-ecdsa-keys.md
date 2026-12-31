@@ -2,7 +2,7 @@
 id: safe-2ec96c9a-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-8 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -259,13 +259,33 @@ checks:
   is: 495684570132
   says: "the Safe holds 495,685 USCC"
   for: [what, notes]
+- id: ustb-transfer
+  call: "0x43415eb6ff9db7e26a15b704e7a3edce97d31c4e"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x2ec96c9af82ddd650c0776cb0da93beaa7ce2a10"
+  reverts: true
+  says: "USTB refuses a transfer from the Safe to an account the issuer does not allow"
+  for: [what]
+- id: uscc-transfer
+  call: "0x14d60e7fdc0d71d8611742720e4c50e7a974020c"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x2ec96c9af82ddd650c0776cb0da93beaa7ce2a10"
+  reverts: true
+  says: "USCC refuses a transfer from the Safe to an account the issuer does not allow"
+  for: [what]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-e7c1-7475-b41c-3c6a5ea25a39, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the 3-of-8 Safe has eight plain ECDSA owners, no module or guard, and runs Safe 1.4.1 whose code holds the legacy selector 0x20c13b0b and not 0x1626ba7e, so the action's isValidSignature(bytes,bytes) fits; the run takes all 3,249,996 UNI. It also holds 695,174 USTB and 495,685 USCC, and both tokens refuse transfers from the Safe to an account the issuer does not allow. Whose mixed: owners paid in $456k of about $27M; owners can swap in place."
+  claims: "f97d64f5308ba90631adfb844938e5c21349319ac67adc106491e32a25990302"
 related: []
 ---
 
