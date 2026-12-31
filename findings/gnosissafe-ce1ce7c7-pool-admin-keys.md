@@ -2,7 +2,7 @@
 id: gnosissafe-ce1ce7c7-pool-admin-keys
 format: 2
 title: "Three forged keys can lend the cash of Maple's Syrup pools to a thief"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the pools' cash at once; the owners can swap to post-quantum signers."
 category: quantum-exposure
@@ -359,7 +359,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-5 plain-key Safe, no module or guard, is Maple's operational admin (setPoolDelegate runs at once, strangers refused); taken run and swap-run ok; MEDIUM fits; $229M rests on the run."
+  claims: "4d633b1a4014e6279843bfde9958156c04709b76e354fdc17ab09519151275be"
 related: []
 ---
 

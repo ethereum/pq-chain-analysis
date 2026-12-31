@@ -2,7 +2,7 @@
 id: gnosissafe-81698f87-vault-owner-keys
 format: 2
 title: "Five forged keys can take the money in Mellow's vaults"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys replace the vaults' code at once; the owners can swap to post-quantum signers."
 category: quantum-exposure
@@ -352,7 +352,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 5-of-8 plain-key Safe, no module or guard, owns the proxy admins directly; upgrade runs at once, refused with real owners or one short; swap-run ok; MEDIUM fits."
+  claims: "2cd75b1a71e336b575caa166643bc25174ee3bfc8b2e26498ba5eb3112c2c7a6"
 related: []
 ---
 

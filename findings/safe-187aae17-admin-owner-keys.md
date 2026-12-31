@@ -2,7 +2,7 @@
 id: safe-187aae17-admin-owner-keys
 format: 2
 title: "Five forged keys can empty Aave V4's four hubs by replacing their code"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys take what the hubs hold at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -383,7 +383,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 5-of-8 Safe, eight plain keys, no module/guard; owns all four hubs' proxy admins directly (no wait, upgrade ran), stranger refused; five keys replace the code and drain; swap-run ok. MEDIUM."
+  claims: "2ab6166462d0ad5d406e9fd1a0021d45090a87edc08d8e9894481837504584b6"
 related: []
 ---
 

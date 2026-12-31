@@ -2,7 +2,7 @@
 id: gnosissafe-7bb41c30-admin-owner-keys
 format: 2
 title: "Eleven forged keys can empty Base's bridge by replacing its code"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Eleven forged keys take the bridge's funds at once; the Safes behind it can swap to post-quantum owners."
 category: quantum-exposure
@@ -478,7 +478,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-2 over a 3-of-6 and an 8-of-11 Safe, 17 plain keys, no module/guard anywhere; owns the proxy admin directly (no wait, upgrade ran), stranger refused; one-short refused. MEDIUM."
+  claims: "cdb0255175f485ebc4a269b0583e2246e853c4ce1b6a55daa59c5ca33e723095"
 related: []
 ---
 

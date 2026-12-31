@@ -2,7 +2,7 @@
 id: gnosissafe-418c1f1f-vault-owner-keys
 format: 2
 title: "Three forged keys can take the money in more than a hundred Kiln vaults"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys replace the vaults' code at once; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -496,7 +496,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-4 Safe (a plain key, two 1-key Safes; no module or guard) holds the beacon role; upgrade runs at once, refused with real owners or one short; swap-run ok on three Safes; MEDIUM fits."
+  claims: "e87ee16413f75658d0345f1570ead2723ace705889bd22395b2e6e1af7b3e716"
 related: []
 ---
 

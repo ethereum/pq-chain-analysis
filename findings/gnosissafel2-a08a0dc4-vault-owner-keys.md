@@ -2,7 +2,7 @@
 id: gnosissafel2-a08a0dc4-vault-owner-keys
 format: 2
 title: "Three forged keys can take what Nest's LiquidStone vault holds"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take what the vault holds after two days; the owners can swap to post-quantum signers."
 category: quantum-exposure
@@ -365,7 +365,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: 3-of-6 plain-key Safe, no module, no guard; it orders, runs and cancels in the 48h timelock that owns the vault's roles; a second 2-of-3 Safe also cancels (plain keys, nonce 0)."
+  claims: "b9824cc204b2b5bb294e349144c29fd2a3ac7e09ceda611b0c157e4b3cac0e6a"
 related: []
 ---
 
