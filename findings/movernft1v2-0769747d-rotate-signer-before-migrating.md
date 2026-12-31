@@ -2,7 +2,7 @@
 id: movernft1v2-0769747d-rotate-signer-before-migrating
 format: 2
 title: Claims need a signature that recovers to a stored signer
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The claim signature must recover to the stored signer key.
 category: migration-notice
@@ -145,6 +145,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: claimNFTToAddress (MoverNFT1v2.sol:2379-2390) requires recoverSigner (ecrecover only) == _custodian; every sentence is backed by a check that read it."
   claims: "83015893a05fa73fe0a141d5ab5dacacb98ad23c49096f2f726723f4b4b6d315"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the claim recovery against the stored signer, the signer set only at initialization, the signer's account and the claim count, all re-read; a claim mints a free NFT the signer chooses to give and no money waits on it; INFORMATIONAL stands"
+  claims: "8c5fb0571a0f6a0b7e69ade6584a993eb37739ea6cf9331747c4f1d2d93bf430"
 related: []
 ---
 
@@ -175,3 +181,4 @@ claim: claimNFTToAddress. ecdsa: it requires the recovered signer to equal the s
 - 2026-12-28: re-read for #6132: the signer is set once, at initialization, and users submit its claim signatures; only an upgrade replaces it. Moved from `fixed/` to `triage/`.
 - 2026-12-28: the action is filled: only an upgrade replaces the signer, and the proxy admin's owner can send one (the census on #6181).
 - 2026-12-29: the question is closed: a claim is an NFT the signer chooses to give, and no money waits on it (#6034).
+- 2026-12-31: #6858: confirmed by a second reader (not the finder): the signer check, how the signer is replaced and what a claim or header is worth re-read; INFORMATIONAL stands.

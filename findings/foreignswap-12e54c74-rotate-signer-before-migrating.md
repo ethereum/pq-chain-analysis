@@ -2,7 +2,7 @@
 id: foreignswap-12e54c74-rotate-signer-before-migrating
 format: 2
 title: "Claims need a signature from one key, but have paid nothing since 2021"
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "A claim fails if the key's account takes real code, but its payout fell to zero after 350 days, in 2021."
 category: migration-notice
@@ -183,6 +183,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: check() (ForeignSwap.sol:153-160) is ECDSA-only against signerAddress, claimFromForeign requires it (187-190); signer has no code; cap read 9.2e26 of 1e28"
   claims: "8b0d5a666ddb0685c73af3804b4a062f7f9757e0da126cea706fe74c0dc95a88"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the ECDSA check against the stored signer in claimFromForeign, the signer and its account, and the cap, all re-read; a claim's value falls to zero 350 days after the start and has been zero since 2021, so nobody loses a claim; INFORMATIONAL stands"
+  claims: "2f7ba6e8d87a369c46c318b1fc9dad0ef930c1010bb7d3c8b375f238a3076478"
 related: []
 ---
 
@@ -212,3 +218,4 @@ ecdsa and claim show claimFromForeign requires check(), which compares the recov
 - 2026-12-15: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: re-read for #6132: the signer is set once, at initialization, and users submit its claim signatures; only an upgrade replaces it. Moved from `fixed/` to `triage/`.
 - 2026-12-29: the question is answered: a claim pays its sender nothing once 350 days have passed since 13 November 2020, so nobody loses one (#6034).
+- 2026-12-31: #6858: confirmed by a second reader (not the finder): the signer check, how the signer is replaced and what a claim or header is worth re-read; INFORMATIONAL stands.
