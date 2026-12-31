@@ -266,6 +266,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Key-exposure claim now backed: 32 checks ok; I recovered 2e83, 7383, 7525 from tx 0x68f510f9's Safe hash myself, so three keys are exposed and two suffice. PQ-12, MEDIUM and the fix hold."
   claims: "1a53e178a7db700ba1b47ac20fec5284525f82e2a0485cf71ddff6ed4a887280"
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks and header facts re-read; whose operator follows from the token contract paying its operational wallet; 2-of-5 ECDSA owners, owners can swap keys: MEDIUM."
+  claims: "bc60c9d9485a9d74e25929105807977e6f1edfb0f15b7fe78979f4e34af6935f"
 related: []
 ---
 

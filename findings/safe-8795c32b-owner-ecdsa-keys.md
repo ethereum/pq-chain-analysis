@@ -245,6 +245,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Fixes landed: vault-name, allocate, twin-owners and twin-threshold checks ok; the unbacked 'no signature check' sentence is dropped; PQ-12 and MEDIUM hold; forge runs ok, no relay fault"
   claims: "5249e3af9108192e14ed49080ddf529ab88730529dc5a7d1ac0283223153a950"
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks and header facts re-read; whose mixed follows from the twin Safe's payment and the services' share; 2-of-3 ECDSA owners, owners can swap keys: MEDIUM."
+  claims: "7437f6199ff41fa463af6c52b30a0d64a9d47522e0a147738ae3e705cdcac3e5"
 related:
 - safe-aefb371f-owner-ecdsa-keys
 ---
