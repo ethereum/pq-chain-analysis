@@ -263,7 +263,7 @@ The wallet is also the withdrawal address of its validators. The system contract
 - `value.usd` is the stake that can be ordered out, 672.34 ETH at $1,539.49. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the wallet holds itself isn't in `value.usd`: $15,643, in ETH and tokens the tool prices. The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at block 26,738,500 exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- One of the three signers, 0xde5dcd51, also signs for 1 other wallets of this kind that are withdrawal addresses, 11,245 ETH with this one. With that key, each of them needs one more.
+- One of the three signers, 0xde5dcd51, also signs for one other wallet of this kind that is a withdrawal address, 11,245 ETH with this one. With that key, each of the two needs one more.
 - Every other check of that card was asked here at block 26,740,000 and gave the card's result: those on the card's address of this address, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Given to the script for this address and asked through the card's checks that name them: its three signers, from the factory's WalletCreated event.
