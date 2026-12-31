@@ -312,6 +312,14 @@ checks:
   is: 187133335682205728946431
   says: "the Safe holds 187,133 OUSG"
   for: [what, notes]
+- id: issuer-refuses
+  call: "0x1b19c19393e2d034d8ff31ff34c81252fcbbee92"
+  fn: "transfer(address,uint256)(bool)"
+  args: ["0x9999999999999999999999999999999999999999", 1000000000000000000]
+  from: "0x56e60979d5934a05d22606b0455d52f59f20a6a0"
+  reverts_with: "must be KYC'd to receive tokens"
+  says: "OUSG refuses to move from the Safe to an account its issuer hasn't registered"
+  for: [what, notes]
 - id: holds-2
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   fn: "getEthBalance(address)(uint256)"
@@ -378,7 +386,6 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x56e60979d5934a05d22606b0455d52f59f20a6a0: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
@@ -402,3 +409,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
 - 2026-12-31: `project` emptied (#6921).
+- 2026-12-31: a check shows that OUSG refuses an account its issuer hasn't registered (#6964).
