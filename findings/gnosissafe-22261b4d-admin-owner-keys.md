@@ -2,7 +2,7 @@
 id: gnosissafe-22261b4d-admin-owner-keys
 format: 2
 title: "Five forged keys can empty a Treehouse ETH strategy after five days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys take the weETH after five days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -389,7 +389,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five of seven owners, timelock wait and executor power read; pinned run matches 14,999 weETH and 877 wstETH; whose reading not contradicted."
+  claims: "48a87fa2bfa0a4e2b48aad38c4b67fd8f9d63ddd214fc6e06e0761d182a93428"
 related: []
 ---
 
