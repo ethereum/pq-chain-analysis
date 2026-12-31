@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this USDC at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "0ee12354c690125fe6c367e41db69daeb45baa36585cd9d807a24c465bc78bd3"
+- who: "skylenet:T-01a2c9ed-fa75-704e-8596-e21d083c76b3, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the ECDSA order path, the 5-of-9 Safe behind the one-day timelock that can add a custodian, and the fork run where five keys move the USDC out."
+  claims: "6bdb656cda4fd78d045ceebb27b4f73709cfb4302ded69210c8412329f8bfa20"
 related: [gnosissafe-3b0aaf6e-admin-owner-keys]
 ---
 
