@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2104491
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -234,6 +234,27 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: owner-funded
+  tx: "0x43c3fb7564fda35bb4c01ef47de9f1963f12f8d378087193e9da46dbe0859200"
+  to: "0x67959227cd09d25fa4e43baff0dca9e36e028cfc"
+  ok: true
+  says: "Safe 0x67959227 sent owner 0x11c34d9c 70 ETH in block 17,838,832"
+  for: [notes, whose]
+- id: owner-ran
+  tx: "0x6718b4eddb4e5d6a3644f144b5bc725ebd30fd2292ef70c96136b333da8df80b"
+  to: "0x4523d43c75c7252a26dc5540985d0bc9670147c9"
+  ok: true
+  says: "that owner ran this Safe again in block 19,620,336"
+  for: [notes, whose]
+- id: payer-pays
+  logs: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000067959227cd09d25fa4e43baff0dca9e36e028cfc", "0x0000000000000000000000004523d43c75c7252a26dc5540985d0bc9670147c9"]
+  from: 19579772
+  to: 19579772
+  has: "000000000000000000000000000000000000000000000066515f49a5f6ed3173"
+  says: "0x67959227 paid 1,887 stETH into this Safe"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -275,11 +296,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,261,929 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. Others left $6.7M: 0x462e8514 $3.4M and Safe 0x67959227 $2.9M the most. The owners took out more than they paid in. 0x67959227 had sent owner 0x11c34d9c 70 ETH, and the owner later ran this Safe. A payer that funded a signer who then ran the Safe counts as an owner (census ruling on #6709). Nothing shows whose the rest is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: `whose` set to mixed: a payer funded a signer who then ran the Safe (#6753).

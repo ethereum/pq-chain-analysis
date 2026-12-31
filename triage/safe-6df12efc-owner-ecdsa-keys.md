@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1092508
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -225,6 +225,32 @@ checks:
   is: [307419485305334, 276475423631644, 6350502849263, 9300, 9200, 1034088735911926083]
   says: "Spark counts $3.1M of this Safe's deposits and $2.8M of its debt"
   for: [what, justification, notes]
+- id: signer-funded
+  tx: "0x86202d80b95ef89229090d9fb63ef780660113b2019db43076407ae11107469b"
+  to: "0xd09f16830172e6073e8e5ee5053f35010f1c7d7a"
+  ok: true
+  says: "Safe 0xd09f1683 sent signer 0xad8073a3 2 ETH, the first of eight such payments"
+  for: [notes, whose]
+- id: signer-funded-again
+  tx: "0xc1eff427d5b53acb1b5f4eec55b878bd73e710d18645f6eadd8ccee59c333732"
+  to: "0xd09f16830172e6073e8e5ee5053f35010f1c7d7a"
+  ok: true
+  says: "the last of them, 16 ETH in all"
+  for: [notes, whose]
+- id: signer-runs
+  nonce: "0xad8073a3dcdc2b14493983586499aba7f7a26380"
+  min: 470
+  says: "that signer has sent 470 transactions or more"
+  for: [notes, whose]
+- id: payer-pays
+  logs: "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000d09f16830172e6073e8e5ee5053f35010f1c7d7a", "0x0000000000000000000000006df12efc08304fd9b0b727d0ab7b07c8a5ddac72"]
+  from: 23136727
+  to: 23136727
+  has: "0000000000000000000000000000000000000000000423068976ec45e4e21c4e"
+  says: "0xd09f1683 paid 5,001,107 USDS into this Safe, its largest payment"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -266,14 +292,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,074,195 at the block, by those protocols' own prices, before the debt against them.
 - Spark counts $3.1M of deposits against $2.8M of debt, so $0.3M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. Other accounts left $22.0M, the largest 0xd09f1683 with $13.0M, and nothing shows whose that is. No owner, and no account shown to have funded one, is among the payers.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. Others left $22.0M, the largest Safe 0xd09f1683 with $13.0M. That Safe also sent signer 0xad8073a3 16 ETH, nearly all it ever got, and the signer then ran this Safe 470 times. A payer that funded a signer who ran the Safe counts as an owner (census ruling on #6709). Nothing shows whose the other $9.0M is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` changed from mixed to open: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: `whose` set to mixed: a payer funded a signer who then ran the Safe (#6753).
