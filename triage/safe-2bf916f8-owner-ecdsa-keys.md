@@ -379,9 +379,9 @@ The Safe can also order the stake merged into a validator of the attacker's (EIP
 
 ### Checks
 
-- Header facts: this address alone, at block 26,738,500. `value.usd` is the stake the run orders out, 188,644.56 ETH at $1,533.11 (census ruling on #209, 2026-12-31). The Safe itself holds 31,668.61 ETH.
+- Header facts: this address alone, at block 26,738,500. `value.usd` is the stake the run orders out, 188,644.56 ETH at $1,533.11 (census ruling on #209, 2026-12-31). The Safe itself holds 31,668.61 ETH. The validators were read at epoch 499,359, state root 0x2f2fad061f610da6cc20d0c6aa7e5dea3ae8419b6f9cab85fae02665b1e79a22.
 - Ruled out: a dead setter: tx 0x18dd460e… called swapOwner on this Safe and replaced one owner, so the path is live.
-- Ruled out: AllowanceModule 0xcfbfac74… is enabled with 15 delegates; it moves funds under owner-set allowances through its own signature check, a separate path not folded into this card.
+- Ruled out: AllowanceModule 0xcfbfac74… is enabled with 15 delegates; it moves funds under allowances the owners set, by its own signature check, a separate path.
 - Whose money: read from Etherscan's full lists up to block 26,738,500 and from 32 of the 74 transactions that made its validators, not re-run here. No owner's own money is shown.
 
 ### Questions
@@ -392,6 +392,6 @@ The Safe can also order the stake merged into a validator of the attacker's (EIP
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
-- 2026-12-13: whose: users (task #2283).
 - 2026-12-31: the validators' stake added, and every state read again at block 26,738,500; the card had 27,027 ETH at block 26,438,999 (#6709).
 - 2026-12-31: `whose` left open and the card back to a candidate, by the census's ruling on #6709: the stake passed through an owner (#6921).
+- 2026-12-31: epoch and state root of the validator reading named (#6964).

@@ -225,6 +225,53 @@ checks:
   is: [307419485305334, 276475423631644, 6350502849263, 9300, 9200, 1034088735911926083]
   says: "Spark counts $3.1M of this Safe's deposits and $2.8M of its debt"
   for: [what, justification, notes]
+- id: holds-2
+  call: "0xbd216513d74c8cf14cf4747e6aaa6420ff64ee9e"
+  fn: "ownerOf(uint256)(address)"
+  args: [475628]
+  is: "0x6df12efc08304fd9b0b727d0ab7b07c8a5ddac72"
+  says: "the Safe owns Uniswap position 475628, its largest"
+  for: [what, notes]
+- id: taken-2
+  call: "0x6df12efc08304fd9b0b727d0ab7b07c8a5ddac72"
+  data: "0x6a761202000000000000000000000000bd216513d74c8cf14cf4747e6aaa6420ff64ee9e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000000000000000000000000000000000000000006423b872dd0000000000000000000000006df12efc08304fd9b0b727d0ab7b07c8a5ddac72000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c00000000000000000000000000000000000000000000000000000000000741ec000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000082b597539f7aad93fb8e12be169e0520dc9148b3832fdb7a78dba580e327209ad85b1e3fc873104b47056ba1caf88390d10e8f1aa6c7a595c1c9b1a87363bc05da1c948e568ba01d54b884b43bc8352a3b6f088be1c8744a13526c52b9f7b0a496a1205879e2910d3e959b62d40fe9af4f6e539c01717cd97495d29f5a3dc88a3afc1b000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x6df12efc08304fd9b0b727d0ab7b07c8a5ddac72":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send its Uniswap position 475628 to a stranger"
+  for: [what, notes]
+- id: holds-3-owner4
+  call: "0xce01c90de7fd1bcfa39e237fe6d8d9f569e8a6a3"
+  fn: "ownerUrns(address,uint256)(address)"
+  args: ["0x6df12efc08304fd9b0b727d0ab7b07c8a5ddac72", 4]
+  is: "0x4ff64f3c4cf0fdb6ea1df0a5789c7f29932d98de"
+  says: "this is the Safe's account in Sky's staking contract"
+  for: [what, notes]
+- id: holds-3-4
+  call: "0x35d1b3f3d7966a1dfe207aa4514c12a259a0492b"
+  fn: "urns(bytes32,address)(uint256,uint256)"
+  args: ["0x4c534556322d534b592d41000000000000000000000000000000000000000000", "0x4ff64f3c4cf0fdb6ea1df0a5789c7f29932d98de"]
+  is: [5817448423919892353854029, 0]
+  says: "it holds 5,817,448 SKY"
+  for: [what, notes]
+- id: holds-3-owner5
+  call: "0xce01c90de7fd1bcfa39e237fe6d8d9f569e8a6a3"
+  fn: "ownerUrns(address,uint256)(address)"
+  args: ["0x6df12efc08304fd9b0b727d0ab7b07c8a5ddac72", 5]
+  is: "0x2977fa20c54c969aaded111cf6836a2eeb66a886"
+  says: "this is the Safe's account in Sky's staking contract"
+  for: [what, notes]
+- id: holds-3-5
+  call: "0x35d1b3f3d7966a1dfe207aa4514c12a259a0492b"
+  fn: "urns(bytes32,address)(uint256,uint256)"
+  args: ["0x4c534556322d534b592d41000000000000000000000000000000000000000000", "0x2977fa20c54c969aaded111cf6836a2eeb66a886"]
+  is: [10233588000000000000000000, 0]
+  says: "it holds 10,233,588 SKY"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -237,7 +284,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that two of its three owners sign. All three owners are ECDSA keys. A quantum attacker who derives two of them can take what it holds, above all 1,600 spwstETH, less the $2.8M it owes Spark.
+This Safe runs any transaction that two of its three owners sign. All three owners are ECDSA keys. A quantum attacker who derives two of them can take what it holds, above all 1,600 spwstETH, Uniswap positions worth $2.4M and 16,051,036 SKY staked with Sky, less the $2.8M it owes Spark.
 
 ## Evidence
 
@@ -263,7 +310,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.03 ETH + 10 priced tokens = $1,092,508
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,074,195 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,600 spwstETH ($3.1M), Uniswap positions worth $2.4M ($2.4M), 16,051,036 SKY staked with Sky ($0.7M), 6,887 AAVE ($0.6M), 62,213 UNI ($0.3M), 15,963,180 SPK ($0.2M). It owes $2.8M to Spark. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Spark counts $3.1M of deposits against $2.8M of debt, so $0.3M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. Other accounts left $22.0M, the largest 0xd09f1683 with $13.0M, and nothing shows whose that is. No owner, and no account shown to have funded one, is among the payers.
@@ -277,3 +324,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` changed from mixed to open: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.

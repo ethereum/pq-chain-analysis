@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -68,6 +68,17 @@ checks:
   has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
   for: [action, justification, notes]
+- id: sig-bytes
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: "isValidSignature(bytes,bytes)"
+  says: "the Safe code calls a contract owner through the bytes,bytes signature selector"
+  for: [action, notes]
+- id: sig-bytes32-absent
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: "isValidSignature(bytes32,bytes)"
+  absent: true
+  says: "the Safe code has no bytes32,bytes signature selector"
+  for: [action, notes]
 - id: swap
   source: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
   file: "contracts/base/OwnerManager.sol"
@@ -291,6 +302,50 @@ checks:
   has: "NativeLPToken"
   says: "the vault's source names its deposit token NativeLPToken"
   for: [project]
+- id: pausers
+  call: "0x9b9dc7c56e18cfda57d402ca7ded491b1544dc56"
+  fn: "getEmergencyPausers()(address[])"
+  is: ["0x011c99220db1b61d535e4615710cacf158f9911f", "0x347568b9d9343dd4ca8e54afe0b00b5151938f92", "0x9af62da7696d6f8ca701ddb1fc7734beedfbcdbc", "0x773b744c20e5e8a70793e3f51732159e512e28c1"]
+  says: "four plain accounts may pause the control contract; the first is an owner of this Safe"
+  for: [what, notes]
+- id: pauser-1
+  code: "0x011c99220db1b61d535e4615710cacf158f9911f"
+  is: "empty"
+  says: "this pauser has no code: a plain ECDSA key"
+  for: [notes]
+- id: pauser-2
+  code: "0x347568b9d9343dd4ca8e54afe0b00b5151938f92"
+  is: "empty"
+  says: "this pauser has no code: a plain ECDSA key"
+  for: [notes]
+- id: pauser-3
+  code: "0x9af62da7696d6f8ca701ddb1fc7734beedfbcdbc"
+  is: "empty"
+  says: "this pauser has no code: a plain ECDSA key"
+  for: [notes]
+- id: pauser-4
+  code: "0x773b744c20e5e8a70793e3f51732159e512e28c1"
+  is: "empty"
+  says: "this pauser has no code: a plain ECDSA key"
+  for: [notes]
+- id: pause
+  call: "0x9b9dc7c56e18cfda57d402ca7ded491b1544dc56"
+  data: "0x51858e27"
+  from: "0x347568b9d9343dd4ca8e54afe0b00b5151938f92"
+  is: "0x"
+  says: "one of them alone can pause"
+  for: [what, notes]
+- id: pause-stranger
+  call: "0x9b9dc7c56e18cfda57d402ca7ded491b1544dc56"
+  data: "0x51858e27"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "a stranger can't"
+  for: [notes]
+- id: pause-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/36484b16a160ed3dadb0bc628c243d4fd9fa9e93/multisig-power/fork/native-pause.txt"
+  says: "on a fork, a pause stops the allowance for at least 30 days, and only the pauser can lift it"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -303,7 +358,7 @@ related: [creditvault-e3d41d19-rfq-signer]
 
 ## What happens
 
-This Safe runs the control contract of Native's credit vault, which holds 999 WETH, 1.4 million USDT and 21 WBTC and other tokens of lenders. It obeys three of its five ECDSA keys. A quantum attacker who derives three lets his own account take the tokens after one day.
+This Safe runs the control contract of Native's credit vault, which holds 999 WETH, 1.4 million USDT, 21 WBTC and more of lenders. It obeys three of its five ECDSA keys. A quantum attacker who derives three lets his own account take the tokens after one day, unless one of four accounts pauses first.
 
 ## Evidence
 
@@ -323,9 +378,11 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Who can stop it: not established. The control contract's source isn't published; it also has pausers, and what they can stop wasn't tested.
+- Who can stop it: any one of four accounts, by pausing within the day. After that the allowance doesn't run, tried up to 30 days later. The Safe can't lift the pause; only the pauser who set it can. They are plain ECDSA keys, so an attacker can forge them too, but a pause set by the real owner stands.
+- A pause doesn't stop every order: on the fork the Safe could still name a new signer, epoch updater and credit pool for the vault. What a thief could do with those wasn't tested. Read from a fork, because the control contract's source isn't published.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
 
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
+- 2026-12-31: who can stop it, tested on a fork (#6869).

@@ -227,7 +227,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The owner Safe (3 of 5, owners listed) installs new code (`upgrade`, onlyOwner) and can move the tokens out (`ownerexit` runs); changeSigners alone is no fix. MEDIUM fits; `whose: users` backed."
   claims: "2361ae20aeb60dbc70d2ad2ce640366a20c95618f3e2b23fc8f92465429b38f9"
-related: [dexvaultv1-ec0377a6-rotate-signer-before-migrating]
+related: [dexvaultv1-ec0377a6-rotate-signer-before-migrating, safe-d2f73c7a-admin-owner-keys]
 ---
 
 ## What happens

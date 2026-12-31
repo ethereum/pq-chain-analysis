@@ -13,14 +13,13 @@ block: 26438999
 contract:
   address: '0x69d1bbd881817795811e3e2973716ddc98bfe9b2'
   name: Safe
-  project: safe
   code: verified
   code_url: https://etherscan.io/address/0x41675c099f32341bf84bfc5382af534df5c7461a#code
   proxy_of: '0x41675c099f32341bf84bfc5382af534df5c7461a'
   copies: 1
 value:
   usd: 0
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d: 0
@@ -68,14 +67,63 @@ checks:
   - action
   - evidence-3
   - justification
-- id: whose
+- id: threshold
   call: '0x69d1bbd881817795811e3e2973716ddc98bfe9b2'
   fn: getThreshold()(uint256)
   args: []
   is: '1'
-  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
+  says: the Safe runs a transaction on one owner approval
   for:
-  - whose
+  - what
+  - notes
+- id: singleton
+  storage: "0x69d1bbd881817795811e3e2973716ddc98bfe9b2"
+  slot: "0x0"
+  is: "0x00000000000000000000000041675c099f32341bf84bfc5382af534df5c7461a"
+  says: "the proxy's singleton, read from slot 0, is 0x41675c09, Safe 1.4.1 and not its L2 build"
+  for: [notes, proxy_of]
+- id: version
+  call: "0x69d1bbd881817795811e3e2973716ddc98bfe9b2"
+  fn: "VERSION()(string)"
+  is: "1.4.1"
+  says: "the Safe answers version 1.4.1"
+  for: [notes]
+- id: owners
+  call: "0x69d1bbd881817795811e3e2973716ddc98bfe9b2"
+  fn: "getOwners()(address[])"
+  is: ["0x66e2a637cc99dd0bfe1922a77cf747de727836b0", "0x947fd96e803d6ab91f9621547cedc5f7c2840688"]
+  says: "its two owners"
+  for: [what, notes]
+- id: owner-1-key
+  code: "0x66e2a637cc99dd0bfe1922a77cf747de727836b0"
+  is: empty
+  says: "this owner has no code: it signs with an ECDSA key"
+  for: [what, notes]
+- id: owner-2-key
+  code: "0x947fd96e803d6ab91f9621547cedc5f7c2840688"
+  is: empty
+  says: "this owner has no code: it signs with an ECDSA key"
+  for: [what, notes]
+- id: no-guard
+  storage: "0x69d1bbd881817795811e3e2973716ddc98bfe9b2"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the transaction guard slot is empty"
+  for: [notes]
+- id: modules
+  call: "0x69d1bbd881817795811e3e2973716ddc98bfe9b2"
+  fn: "getModulesPaginated(address,uint256)(address[],address)"
+  args: ["0x0000000000000000000000000000000000000001", "10"]
+  is: [["0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"], "0x0000000000000000000000000000000000000001"]
+  says: "one module is enabled: Safe's allowance module 0xcfbfac74"
+  for: [notes]
+- id: module-delegates
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getDelegates(address,uint48,uint8)(address[],uint48)"
+  args: ["0x69d1bbd881817795811e3e2973716ddc98bfe9b2", "0", "20"]
+  is: [["0x66e2a637cc99dd0bfe1922a77cf747de727836b0"], 0]
+  says: "its only delegate for this Safe is the owner 0x66e2a637, so it adds no key beyond the owners"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -103,6 +151,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "648f8c6da12fc0f851b7c39ae76b5fd2964e4420daa6149997111ac97f5c5930"
+- who: "skylenet:T-01a2c045-47c7-7583-9904-0aa30d3e30e9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check passes at the block: singleton 0x41675c09 (Safe 1.4.1) from slot 0, two owners with no code and one approval needed, empty guard slot, and the allowance module's only delegate is an owner; contract owners are checked by ERC-1271, so owners can swap in post-quantum signers: MEDIUM."
+  claims: "29b17e90a00b721c2f1787e074bb71ab5d3cde0cf00466a0b6a727bf92a8b1ed"
 related: []
 ---
 
@@ -126,9 +180,13 @@ Safe.checkNSignatures (Safe.sol lines 286-333) walks threshold-many signature sl
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: No guard is set on any tracked Safe.
+- Read at block 26,438,999: the singleton in slot 0 is 0x41675c09 (Safe 1.4.1, not the L2 build); two owners, all plain keys, one of them needed; the guard slot is empty. One module is enabled, Safe's allowance module 0xcfbfac74; its only delegate here is an owner, so it adds no key.
+- `whose` is empty: the Safe holds nothing at the block, and no reading of who paid in backs a value. The positions scan of #6709 finds no protocol position either.
+- `contract.project` is empty: the team that has to act is the key holders, and no check names them.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-31: project: safe removed and the unbacked whose emptied (#6921's ruling, #6978); singleton, owners, guard and modules checked.

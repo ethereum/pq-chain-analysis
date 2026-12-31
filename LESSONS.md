@@ -6,6 +6,23 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-31: a search for a caller by its whole selector (#6948)
+
+- Tried: finding which contract reads a module's grant, by a search for the getter's selector in every contract's code.
+  The card `contract-6d367e9d-signed-shortcut-lost` had been left with "only the team can say".
+- Scope: every contract up to block 26,738,500, for the getters `0x96100054` and `0xe9afae00`.
+- Yield: 0 from the search, and wrong. The module's own handler calls the first getter. Its code holds the selector as
+  `63 25840015 60e2 1b`: `0x25840015` shifted left two bits.
+- Retry of: 2026-12-11, "looking for ERC-1271 by its four bytes alone" (the same compiler habit).
+- Killed by: the compiler drops a selector's trailing zero bits when it writes it for a call. `tools/verify.py` knows
+  the shifted form of `0x1626ba7e` only (#1650).
+- Worth retrying: yes, with both forms. For a call to any even selector, halve the selector until it is odd, count the
+  halvings `n`, and search that value with its shift too: `0x96100054` is `0x25840015` with `60e2 1b` (`e0` plus `n`).
+  A value that gets shorter takes a shorter push: `0xe9afae00` is `62 74d7d7 60e9 1b`. A function that a contract offers
+  is compared as the whole selector, so a search for offered functions needs no second form. Before you write "nobody
+  calls it", look for a verified contract of the same team: two of Soda Labs' named the reader in their source.
+- Evidence: #6948 (issuecomment-8254484386), `0xae0dfd3f09ba4088a2507f2b36c86c6a33320652`.
+
 ## 2026-12-31: a wallet's balance is not what its keys reach (#6709)
 
 - Tried: comparing what 466 multisig cards count or name with everything the wallets hold or can order out.

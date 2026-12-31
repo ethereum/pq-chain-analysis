@@ -272,7 +272,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card describes the current implementation 0xec62213d (impl-slot): payouts sit behind _isAuthorized (lines 122-128, 270-275), four plain keys listed, owner Safe 2-of-3; MEDIUM holds."
   claims: "314e278d1e33edbc68cfb4672cf45cd60fe6ce7998c63fe703a5b5c4502165b7"
-related: []
+related: [gnosissafe-520cf70a-admin-owner-keys]
 ---
 ## What happens
 
