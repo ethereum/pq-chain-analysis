@@ -479,9 +479,14 @@ def close_blocker(remote: str, root: Path = ROOT) -> str | None:
         return "cannot verify HEAD against fresh main; check the fetch and retry"
     if head != main:
         return f"HEAD ({head[:9]}) differs from fetched main ({main[:9]}); check out main at {main} and retry"
-    dirty = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=normal", "--", "triage", "findings", "review"], cwd=root)
+    inputs = ("triage", "findings", "review")
+    dirty = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=normal", "--", *inputs], cwd=root)
     if dirty:
         return "uncommitted changes in triage/, findings/ or review/; retry from a clean checkout"
+    # A clean status can hide skip-worktree (sparse) or assume-unchanged entries. Only H is an ordinary tracked file.
+    listed = subprocess.check_output(["git", "ls-files", "-v", "--", *inputs], cwd=root)
+    if any(not (root / folder).is_dir() for folder in inputs) or any(not line.startswith(b"H ") for line in listed.splitlines()):
+        return "missing or hidden files in triage/, findings/ or review/; retry from a full checkout"
 
 
 def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs: list[dict], unsettled: int = 0,
@@ -1377,37 +1382,49 @@ def selftest() -> int:
         card = root / "triage/card.md"
         card.parent.mkdir()
         card.touch()
-        subprocess.run([*git, "add", "triage"], check=True)
+        for folder in ("findings", "review"):
+            (root / folder).mkdir()
+            (root / folder / "tracked").touch()
+        subprocess.run([*git, "add", "."], check=True)
         subprocess.run([*git, "commit", "-qm", "base"], check=True)
         (root / "unrelated").touch()
-        assert close_blocker(".", root) is None
 
-        def refused(reason: str, remote: str = ".") -> None:
+        def check_close(status: int, reason: str, remote: str = ".") -> None:
             guard = close_blocker
+            task = {"number": 6882, "title": "Confirm entries", "body": "triage/card.md"}
             with (
                 patch.object(sys, "argv", ["lead.py", "--can-close", "6882"]),
                 patch.object(sys, "stderr", StringIO()) as err,
+                patch.object(sys, "stdout", StringIO()) as out,
                 patch.dict(os.environ, GITHUB_REPOSITORY="test/repo"),
+                patch.object(sys.modules[__name__], "ROOT", root),
                 patch.object(sys.modules[__name__], "close_blocker", lambda url: guard(remote, root)),
-                patch.object(gate, "gh_list", side_effect=AssertionError("--can-close must refuse before reading tasks")),
+                patch.object(gate, "gh_list", side_effect=[[task], []]),
             ):
-                assert main() == 2 and reason in err.getvalue(), err.getvalue()
+                result = main()
+                assert result == status and reason in (err if status == 2 else out).getvalue(), (result, err.getvalue(), out.getvalue())
 
-        refused("cannot verify", "./missing")
+        check_close(1, "triage/card.md")
+        subprocess.run([*git, "sparse-checkout", "set", "--cone", "findings", "review"], check=True)
+        assert not card.parent.exists()
+        check_close(2, "full checkout")
+        subprocess.run([*git, "sparse-checkout", "disable"], check=True)
+        subprocess.run([*git, "update-index", "--assume-unchanged", "review/tracked"], check=True)
+        check_close(2, "full checkout")
+        subprocess.run([*git, "update-index", "--no-assume-unchanged", "review/tracked"], check=True)
+        check_close(2, "cannot verify", "./missing")
         card.unlink()
-        refused("uncommitted")
+        check_close(2, "uncommitted")
         subprocess.run([*git, "restore", "triage"], check=True)
-        (root / "review").mkdir()
         (root / "review/row").touch()
-        refused("uncommitted")
+        check_close(2, "uncommitted")
         (root / "review/row").unlink()
-        (root / "findings").mkdir()
         (root / "findings/card.md").touch()
         subprocess.run([*git, "add", "findings"], check=True)
-        refused("uncommitted")
+        check_close(2, "uncommitted")
         subprocess.run([*git, "commit", "-qm", "new main"], check=True)
         subprocess.run([*git, "checkout", "-q", "--detach", "HEAD^"], check=True)
-        refused("differs from fetched main")
+        check_close(2, "differs from fetched main")
     task = {"number": 670, "title": "Confirm the triage entries of #523, #526 (27)", "body": "and `crisp-1-x` too"}
     tl = "@1\tMerge pull request #523 from a/b\ntriage/a-1-x.md\ntriage/b-2-x.md\n@1\tMerge pull request #526 from a/c\ntriage/c-3-x.md\n"
     got = holds(task, [{"number": 1048, "title": "Answer the questions", "body": "- `b-2-x`"}], tl,
