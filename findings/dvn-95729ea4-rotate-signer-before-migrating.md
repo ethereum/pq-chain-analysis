@@ -1,8 +1,8 @@
 ---
-id: dvn-92ef4381-rotate-signer-before-migrating
+id: dvn-95729ea4-rotate-signer-before-migrating
 format: 2
 title: LayerZero DVN signers must be rotated before their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "If its signers take real code, no application's messages stop: none needs this verifier."
 category: migration-notice
@@ -11,10 +11,10 @@ study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
 contract:
-  address: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
+  address: '0x95729ea44326f8add8a9b1d987279dbdc1dd3dff'
   name: DVN
   code: verified
-  code_url: https://etherscan.io/address/0x92ef4381a03372985985e70fb15e9f081e2e8d14#code
+  code_url: https://etherscan.io/address/0x95729ea44326f8add8a9b1d987279dbdc1dd3dff#code
   copies: 1
   upgradeable: 'no'
 value:
@@ -27,7 +27,7 @@ action: Replace a signer key through execute with setSigner before that signer's
 evidence_level: source
 checks:
 - id: ecdsa
-  source: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
+  source: '0x95729ea44326f8add8a9b1d987279dbdc1dd3dff'
   file: contracts/uln/dvn/MultiSig.sol
   line: 91
   has: (address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);
@@ -37,7 +37,7 @@ checks:
   - justification
   - what
 - id: committee
-  source: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
+  source: '0x95729ea44326f8add8a9b1d987279dbdc1dd3dff'
   file: contracts/uln/dvn/MultiSig.sol
   line: 95
   has: if (!signers[currentSigner]) return (false, Errors.SignerNotInCommittee);
@@ -45,7 +45,7 @@ checks:
   for:
   - what
 - id: len
-  source: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
+  source: '0x95729ea44326f8add8a9b1d987279dbdc1dd3dff'
   file: contracts/uln/dvn/MultiSig.sol
   line: 82
   has: if (_signatures.length != uint256(quorum) * 65) {
@@ -53,7 +53,7 @@ checks:
   for:
   - what
 - id: exec
-  source: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
+  source: '0x95729ea44326f8add8a9b1d987279dbdc1dd3dff'
   file: contracts/uln/dvn/DVN.sol
   lines:
   - 171
@@ -66,7 +66,7 @@ checks:
   - justification
   - what
 - id: rotate
-  source: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
+  source: '0x95729ea44326f8add8a9b1d987279dbdc1dd3dff'
   file: contracts/uln/dvn/DVN.sol
   line: 99
   has: function setSigner(address _signer, bool _active) external onlySelf {
@@ -77,7 +77,7 @@ checks:
   - justification
   - what
 - id: qca
-  source: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
+  source: '0x95729ea44326f8add8a9b1d987279dbdc1dd3dff'
   file: contracts/uln/dvn/DVN.sol
   lines:
   - 132
@@ -89,7 +89,7 @@ checks:
   - justification
   - what
 - id: quorum
-  call: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
+  call: '0x95729ea44326f8add8a9b1d987279dbdc1dd3dff'
   fn: quorum()(uint64)
   is: '1'
   says: quorum 1
@@ -97,7 +97,7 @@ checks:
   - justification
   - what
 - id: size
-  call: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
+  call: '0x95729ea44326f8add8a9b1d987279dbdc1dd3dff'
   fn: signerSize()(uint64)
   is: '1'
   says: 1 signers
@@ -105,7 +105,7 @@ checks:
   - justification
   - what
 - id: paused
-  call: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
+  call: '0x95729ea44326f8add8a9b1d987279dbdc1dd3dff'
   fn: paused()(bool)
   is: 'false'
   says: not paused
@@ -115,7 +115,7 @@ checks:
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
+  - '0x95729ea44326f8add8a9b1d987279dbdc1dd3dff'
   is: '0'
   says: the DVN holds no ETH
   for:
@@ -135,7 +135,7 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: r-92ef4381, the row's refuter
+- who: r-95729ea4, the row's refuter
   date: 2026-12-02
   by: ai-assisted
   verdict: confirmed
@@ -151,6 +151,12 @@ reviews:
     working); a quorum can swap a signer first. Replace a signer key through execute with setSigner before that
     signer''s account takes real code. INFORMATIONAL PQ-17 (candidate), re-rated from the old unrated entry. Refuter
     agreed.'
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the signer recovery with ECDSA and the stored signer set, quorum and signer count, setSigner only through a signed execute, quorumChangeAdmin, no ETH held, all re-read; the applications that name it read from the published reader list; INFORMATIONAL: nobody's money waits on it, and only its own signers' quorum changes its signers"
+  claims: "5bc61656a783e1816c0f84aded912a0d4e017f6386191e62238596762a593ee9"
 related: []
 ---
 
@@ -160,7 +166,7 @@ This LayerZero verifier attests messages only with ECDSA signatures from its one
 
 ## Evidence
 
-- [verifySignatures and execute](https://etherscan.io/address/0x92ef4381a03372985985e70fb15e9f081e2e8d14#code) recover each signature with ECDSA; setSigner runs only through execute.
+- [verifySignatures and execute](https://etherscan.io/address/0x95729ea44326f8add8a9b1d987279dbdc1dd3dff#code) recover each signature with ECDSA; setSigner runs only through execute.
 
 ## Reviewer notes
 
@@ -181,3 +187,4 @@ execute (admin role) hashes each call and checks verifySignatures: exactly quoru
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: stays INFORMATIONAL: rated by the applications that name it (#6053).
+- 2026-12-30: #6782: confirmed by a second reader (not the finder): the signer check, the onlySelf rotation through execute and the applications that name it re-read; INFORMATIONAL stands.

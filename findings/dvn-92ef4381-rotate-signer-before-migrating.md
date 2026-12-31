@@ -1,8 +1,8 @@
 ---
-id: dvn-864b42dd-rotate-signer-before-migrating
+id: dvn-92ef4381-rotate-signer-before-migrating
 format: 2
 title: LayerZero DVN signers must be rotated before their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "If its signers take real code, no application's messages stop: none needs this verifier."
 category: migration-notice
@@ -11,10 +11,10 @@ study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
 contract:
-  address: '0x864b42dddc43a610e7506c163048c087f0b406ef'
+  address: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
   name: DVN
   code: verified
-  code_url: https://etherscan.io/address/0x864b42dddc43a610e7506c163048c087f0b406ef#code
+  code_url: https://etherscan.io/address/0x92ef4381a03372985985e70fb15e9f081e2e8d14#code
   copies: 1
   upgradeable: 'no'
 value:
@@ -27,9 +27,9 @@ action: Replace a signer key through execute with setSigner before that signer's
 evidence_level: source
 checks:
 - id: ecdsa
-  source: '0x864b42dddc43a610e7506c163048c087f0b406ef'
+  source: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
   file: contracts/uln/dvn/MultiSig.sol
-  line: 104
+  line: 91
   has: (address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);
   says: each signature is recovered with ECDSA
   for:
@@ -37,27 +37,27 @@ checks:
   - justification
   - what
 - id: committee
-  source: '0x864b42dddc43a610e7506c163048c087f0b406ef'
+  source: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
   file: contracts/uln/dvn/MultiSig.sol
-  line: 108
-  has: if (!isSigner(currentSigner)) return (false, Errors.SignerNotInCommittee);
+  line: 95
+  has: if (!signers[currentSigner]) return (false, Errors.SignerNotInCommittee);
   says: each recovered address must be in the stored signer set
   for:
   - what
 - id: len
-  source: '0x864b42dddc43a610e7506c163048c087f0b406ef'
+  source: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
   file: contracts/uln/dvn/MultiSig.sol
-  line: 94
+  line: 82
   has: if (_signatures.length != uint256(quorum) * 65) {
   says: exactly quorum signatures are required
   for:
   - what
 - id: exec
-  source: '0x864b42dddc43a610e7506c163048c087f0b406ef'
+  source: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
   file: contracts/uln/dvn/DVN.sol
   lines:
-  - 176
-  - 193
+  - 171
+  - 188
   has: function execute(ExecuteParam[] calldata _params) external onlyRole(ADMIN_ROLE) {
   says: execute runs a call only with a valid quorum of signatures, sent by an admin
   for:
@@ -66,9 +66,9 @@ checks:
   - justification
   - what
 - id: rotate
-  source: '0x864b42dddc43a610e7506c163048c087f0b406ef'
+  source: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
   file: contracts/uln/dvn/DVN.sol
-  line: 104
+  line: 99
   has: function setSigner(address _signer, bool _active) external onlySelf {
   says: setSigner is callable only by the DVN itself, through execute
   for:
@@ -77,11 +77,11 @@ checks:
   - justification
   - what
 - id: qca
-  source: '0x864b42dddc43a610e7506c163048c087f0b406ef'
+  source: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
   file: contracts/uln/dvn/DVN.sol
   lines:
-  - 137
-  - 159
+  - 132
+  - 154
   has: function quorumChangeAdmin(ExecuteParam calldata _param) external {
   says: a quorum of signers can grant the admin role with no admin
   for:
@@ -89,7 +89,7 @@ checks:
   - justification
   - what
 - id: quorum
-  call: '0x864b42dddc43a610e7506c163048c087f0b406ef'
+  call: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
   fn: quorum()(uint64)
   is: '1'
   says: quorum 1
@@ -97,15 +97,15 @@ checks:
   - justification
   - what
 - id: size
-  call: '0x864b42dddc43a610e7506c163048c087f0b406ef'
-  fn: signerSize()(uint256)
+  call: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
+  fn: signerSize()(uint64)
   is: '1'
   says: 1 signers
   for:
   - justification
   - what
 - id: paused
-  call: '0x864b42dddc43a610e7506c163048c087f0b406ef'
+  call: '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
   fn: paused()(bool)
   is: 'false'
   says: not paused
@@ -115,28 +115,11 @@ checks:
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0x864b42dddc43a610e7506c163048c087f0b406ef'
+  - '0x92ef4381a03372985985e70fb15e9f081e2e8d14'
   is: '0'
   says: the DVN holds no ETH
   for:
   - notes
-- id: is0
-  call: '0x864b42dddc43a610e7506c163048c087f0b406ef'
-  fn: isSigner(address)(bool)
-  args:
-  - '0x1f38850bb295bbb1eb2f6886dc6e1770a4d3d3dc'
-  is: 'true'
-  says: 0x1f38...d3dc is a signer
-  for:
-  - justification
-  - what
-- id: code0
-  code: '0x1f38850bb295bbb1eb2f6886dc6e1770a4d3d3dc'
-  is: empty
-  says: signer 0x1f38...d3dc has no code
-  for:
-  - justification
-  - what
 - id: readers
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/0386225466d49a06df836a839c42765f79e6575a/dvn-readers/README.md"
   says: "the search for the applications that name this verifier, and what it found"
@@ -152,7 +135,7 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: r-864b42dd, the row's refuter
+- who: r-92ef4381, the row's refuter
   date: 2026-12-02
   by: ai-assisted
   verdict: confirmed
@@ -168,6 +151,12 @@ reviews:
     working); a quorum can swap a signer first. Replace a signer key through execute with setSigner before that
     signer''s account takes real code. INFORMATIONAL PQ-17 (candidate), re-rated from the old unrated entry. Refuter
     agreed.'
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the signer recovery with ECDSA and the stored signer set, quorum and signer count, setSigner only through a signed execute, quorumChangeAdmin, no ETH held, all re-read; the applications that name it read from the published reader list; INFORMATIONAL: nobody's money waits on it, and only its own signers' quorum changes its signers"
+  claims: "127a34b8c9d49dd4fa495d394399192a5d9eb31f11acf304eb73b1383f5d7561"
 related: []
 ---
 
@@ -177,13 +166,13 @@ This LayerZero verifier attests messages only with ECDSA signatures from its one
 
 ## Evidence
 
-- [verifySignatures and execute](https://etherscan.io/address/0x864b42dddc43a610e7506c163048c087f0b406ef#code) recover each signature with ECDSA; setSigner runs only through execute.
+- [verifySignatures and execute](https://etherscan.io/address/0x92ef4381a03372985985e70fb15e9f081e2e8d14#code) recover each signature with ECDSA; setSigner runs only through execute.
 
 ## Reviewer notes
 
 ### Mechanism
 
-execute (admin role) hashes each call and checks verifySignatures: exactly quorum (1) 65-byte signatures, each recovered with ECDSA.tryRecover, ascending, and in the signer set (1 signers at the block). setSigner and setQuorum are onlySelf, so a key change needs a signed execute. quorumChangeAdmin grants the admin role on quorum signatures alone, so the signers do not depend on a live admin. Once 1 signer(s) have real code no quorum can sign, rotation included, and only a new deployment helps. The DVN is not paused and holds no ETH; the money at stake sits in the OApps that require it. Signers at the block: 0x1f38...d3dc, none with code.
+execute (admin role) hashes each call and checks verifySignatures: exactly quorum (1) 65-byte signatures, each recovered with ECDSA.tryRecover, ascending, and in the signer set (1 signers at the block). setSigner and setQuorum are onlySelf, so a key change needs a signed execute. quorumChangeAdmin grants the admin role on quorum signatures alone, so the signers do not depend on a live admin. Once 1 signer(s) have real code no quorum can sign, rotation included, and only a new deployment helps. The DVN is not paused and holds no ETH; the money at stake sits in the OApps that require it.
 
 ### Checks
 
@@ -198,3 +187,4 @@ execute (admin role) hashes each call and checks verifySignatures: exactly quoru
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: stays INFORMATIONAL: rated by the applications that name it (#6053).
+- 2026-12-30: #6782: confirmed by a second reader (not the finder): the signer check, the onlySelf rotation through execute and the applications that name it re-read; INFORMATIONAL stands.
