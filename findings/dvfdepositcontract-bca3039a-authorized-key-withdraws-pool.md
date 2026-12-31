@@ -321,4 +321,4 @@ Users deposit with depositWithId or depositNativeWithId. withdrawV2 (270-275), t
 - 2026-12-12: #2094: second reader: reviewer rejected 'ECDSA keys' as unproven (owner-members lists addresses, no check reads their code); added owner1-code, owner2-code, owner3-code (`code: empty` for each of the Safe's three owners, confirmed at the block) backing evidence-3, justification and notes.
 - 2026-12-26: value recounted with the prices of #5500.
 - 2026-12-29: #6492: the proxy was upgraded at block 26,650,910 to 0xec62213d; re-read at block 26,737,400: four authorized keys, a pause that only the owner lifts, vault payouts. Rating MEDIUM kept; the claims changed, so it needs a new check.
-- 2026-12-31: in confirming, What happens says the payouts run only while the escrow is not paused (it isn't at the block), in place of "with no other gate"; payout-pause added (#6506).
+- 2026-12-31: on confirming, "with no other gate" became "while it isn't paused", with payout-pause (#6506).
