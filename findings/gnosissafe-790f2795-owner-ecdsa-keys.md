@@ -274,6 +274,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-4 Safe, four plain-key owners; three test keys send all 2,693,992 spUSDC, refused with real owners and one key short; no module or guard; mixed whose reading stated."
   claims: "30bd887b81449db6f29ac3ee64f1108c7c1cf2e49c4d031a0736beebbd0901e2"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: 3-of-4 plain ECDSA owners, no modules or guard, 2,693,992 spUSDC, 2,355,129 DAI and 1,513,394 aEthUSDC held; test keys move them."
+  claims: "04afd66c72b26042d30fbc655cf1027a5605efd2227dab6038cfb1cad818c6b7"
 related: []
 ---
 

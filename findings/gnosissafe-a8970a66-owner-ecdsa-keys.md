@@ -357,6 +357,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26,738,500: four forged owner keys meet the 4-of-10 threshold, the owners can swap in signer contracts, and whose is operator from the corrected whole-life reading."
   claims: "41df64a54cea65367064ad7bc8bbfd63e29ac456c11a66357581fd11d63d2adb"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: 4-of-10 plain ECDSA owners, no modules or guard, 760,295 senPYUSDmain, 1,489,650 RLUSD/USDC-gauge and 1,403,705 spUSDC held; test keys move them."
+  claims: "5d580896c7bc03a726973ea038163449d8161ad8feb9e7853c2d1a32fc3623e3"
 related: []
 ---
 

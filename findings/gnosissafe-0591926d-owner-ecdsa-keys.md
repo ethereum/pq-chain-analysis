@@ -271,6 +271,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, no module and no guard, the forged-owner run and the debt against the deposits, all re-read; whose: mixed, read from the recount on #6709: other accounts paid in and nothing shows whose that is, and nothing on the card or on chain contradicts it; MEDIUM: the owners can swap in post-quantum contract owners"
   claims: "19089e0a382a7116a0dec326c3d3cfb59ad9c8ed4a7b3992c9c757f3849916f4"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: 2-of-4 plain ECDSA owners, no modules or guard, 28,942,239 aEthsUSDe and 35,755,362 SKY+ held, $29.0M Aave debt; test keys move both."
+  claims: "57bcae7ece23160369f002a4280a0546e6779d3813124bb0f0ce289dd0aa9c37"
 related: []
 ---
 

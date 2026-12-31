@@ -310,6 +310,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-5 Safe with five ECDSA owners; three test keys move 10.03 aEthcbBTC, refused with real owners and one key short; no module or guard; mixed whose backed by owner and non-owner transfers."
   claims: "0b44e4520846a610872789d0f18f01955ef6cd3f18dd6d08cd64e7497541fc56"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: Safe 1.4.1 proxy, 3-of-5 plain ECDSA owners, no modules or guard, 20.05 aEthcbBTC and 477 aEthwstETH held, $1.1M Aave debt; test keys move them."
+  claims: "17de8c8f736a5a99576da55232a2a2523d216b68331729066342d1775d717744"
 related: []
 ---
 
