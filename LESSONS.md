@@ -23,10 +23,16 @@ and disclosure").
   because a page can end inside a block. If a page brought nothing newer than its first block, go one block on.
   - Test a finished list with one more call from the block after its last row: it must be empty.
   - Where a claim needs every row, compare with a number the contract keeps (its total, its count of ids) or with XATU.
+  - XATU has the opposite trap. `canonical_execution_logs`, `canonical_execution_traces`,
+    `canonical_execution_transaction` and `canonical_execution_erc20_transfers` hold some rows twice or more, and a plain
+    sum counts them again: deposits to 42 of 133 validator wallets came out up to twice too high (#7039). Count with
+    `uniqExact(transaction_hash, log_index)`, or group by that key before you sum. For traces the second key is
+    `trace_address`, for transfers `internal_index`.
   - The key allows three calls a second, for all sessions that share it. A script that gives up on a refused call must
     say so, or its list is short again.
 - Evidence: the scripts, the rows of each list and the rereads, in `etherscan-row-cap/README.md` (branch
-  `material/one-time-signer-runs`); #209 (2026-12-31).
+  `material/one-time-signer-runs`); #209 (2026-12-31). For XATU's repeated rows: `validator-withdrawals/README.md` on
+  the same branch.
 
 ## 2026-12-31: a search for a caller by its whole selector (#6948)
 
