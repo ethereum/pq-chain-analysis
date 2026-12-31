@@ -252,6 +252,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two test owner keys send half the aEthWBTC at the block and the real Safe refuses it; the payer of 99% first funded an owner, 510 blocks before that owner ran the Safe."
   claims: "d2e667cfe949b75d915bd28e36b9e072828534156e050adff09a21ad38418a54"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: aEthWBTC 58.79 ($2.82M) and aEthcbBTC 53.02 ($2.54M) match the node at BTC $47,919; Aave debt $2.92M and collateral $5.38M agree; the run moves 26.51 aEthcbBTC; checks hold."
+  claims: "b841c92698e3f313bc0213d1dd1da071725b158e8c0500b8a069cb50a3317a4c"
 related: []
 ---
 

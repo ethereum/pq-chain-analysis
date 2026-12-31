@@ -346,6 +346,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three test owner keys send all 27,661,115 USDY at the block; the real Safe refuses it, and the four allowances of the module are read at the block."
   claims: "534b1d9cb33ccce6bd4715ce90d6318cbe8e0c81c405536054d5c5eb0756ca3a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: USDY $32.0M (oracle 1.1585), 157 WBTC $7.53M, 6,857,622 aEthUSDT $6.86M, stETH $4.64M, ETH $2.93M match the node; Aave debt is 0; the run moves all 157 WBTC; checks hold."
+  claims: "4182d04471bc0b6019892feb5b03b7752f31cb4de580e3e37d53c8fc0efbb5fc"
 related: []
 ---
 

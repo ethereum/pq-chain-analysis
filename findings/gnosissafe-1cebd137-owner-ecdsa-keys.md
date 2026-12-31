@@ -321,6 +321,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two test owner keys send 10% of the aEthcbBTC at the block and the real owners' Safe refuses the same call; the one module can only claim Aave rewards to the Safe."
   claims: "b71fdea57f80217270e490bc501ad9975fcb9cda6715373480d6401815a0ee56"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New holding 2,259 aEthWETH ($3.46M at ETH $1533.11) and 302 aEthcbBTC ($14.48M at BTC $47,919) match the node; Aave debt $13.49M; Aave collateral $17.92M is these two; checks hold."
+  claims: "5581fa81776681c1a6bed4ea18ec541c9a9391718bc8550ef34e83ed5634e7b3"
 related: []
 ---
 

@@ -268,6 +268,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-4 Safe: two plain keys, a 7702-delegated key, a Safe owner; no module/guard; two test keys take all sGho, real owners refused; swap-run ok. MEDIUM; `operator` uncontradicted."
   claims: "170bf974ffd5ae909e59539f8376e0a3e28b54be081451e21a0e3ecb0e1ed8c7"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: sGho $11.85M (rate 1.0276), 10,058,532 aEthUSDtb $10.06M, 3,570,865 aEthEURC $3.79M (EUR/USD 1.0627) match the node; no Aave/Spark debt; the run moves all aEthUSDtb; checks hold."
+  claims: "d934b9921074b6a89ba6f89c43c6d05fab08ab1bd2cd68688eb636557774763a"
 related: []
 ---
 
