@@ -2,7 +2,7 @@
 id: contract-c9dcd74c-signer-quorum
 format: 2
 title: Two forged signer keys empty a deposit vault until its governance upgrades it
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two of three forged keys pay out whatever the vault then holds; its governance can upgrade it to a safer check."
 category: quantum-exposure
@@ -149,7 +149,13 @@ sources:
   by: ai-assisted
   verdict: reported
   pattern: PQ-5
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Holds nothing (all tokens 0; no transfers, no approvals, no limits set for the usual tokens). Forged listing plus payment works in the run; governance upgrade is a real fix. MEDIUM, $0 right."
+  claims: "5ad8ee88d55bab235faeb33566ae24d4e51421b5014eb27252451ecb4650afd4"
 related:
 - contract-c9dcd74c-signer-upgrade-only
 ---
