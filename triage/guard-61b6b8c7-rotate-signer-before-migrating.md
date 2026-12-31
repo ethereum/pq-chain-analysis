@@ -1,10 +1,10 @@
 ---
 id: guard-61b6b8c7-rotate-signer-before-migrating
 format: 2
-title: Guard's guard must be swapped before its account takes real code
+title: "Guard's claims must wait three days once its guard's account takes real code"
 status: candidate
-severity: CRITICAL
-justification: Claims pay out only on guards' signatures, and only guards' signatures swap a guard.
+severity: INFORMATIONAL
+justification: "Only a guard's signature pays a claim early; after three days anyone can pay it out without one."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
@@ -22,7 +22,7 @@ value:
   basis: held
 activity:
   txs_90d: 0
-impact: funds-locked
+impact: liveness
 unfixed: third-party
 action: Swap the guard with swapGuard before its account takes real code.
 evidence_level: source
@@ -177,6 +177,48 @@ checks:
   says: no isValidSignature selector in the runtime code
   for:
   - notes
+- id: claim-wait
+  call: "0x61b6b8c7c00aa7f060a2bedee6b11927cc9c3ef1"
+  fn: "maxUnclaimableTime()(uint256)"
+  is: 259200
+  says: "three days after a deposit nobody needs a guard any more"
+  for: [what, justification, evidence-3, notes]
+- id: pending-1
+  call: "0x61b6b8c7c00aa7f060a2bedee6b11927cc9c3ef1"
+  data: "0x3b76d35100000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000063b53eef0000000000000000000000009469d013805bffb7d3debe5e7839237e535ec483000000000000000000000000c7912465c55be41bd09325b393f4fbea73f26d4700000000000000000000000000000000000000000000009aa52a4fbf64d600000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  is: "0x"
+  says: "any account can pay out the open deposit of 2,852.7 RING to its recorded recipient, with no signature"
+  for: [what, justification, evidence-3, notes]
+- id: deposit-1
+  tx: "0x1af684d5723b75506c0e334835657cf82bd8e03b4cc17d4cce8e84ae3f97f8b9"
+  ok: true
+  says: "the deposit of 2,852.7 RING"
+  for: [notes]
+- id: pending-2
+  call: "0x61b6b8c7c00aa7f060a2bedee6b11927cc9c3ef1"
+  data: "0x3b76d351000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000063701afb0000000000000000000000009469d013805bffb7d3debe5e7839237e535ec4830000000000000000000000004a8ee216a0ee4245b3250a5b8a4d100141ba50f9000000000000000000000000000000000000000000000006c6b935b8bbd400000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  is: "0x"
+  says: "any account can pay out the open deposit of 125 RING to its recorded recipient, with no signature"
+  for: [what, justification, evidence-3, notes]
+- id: deposit-2
+  tx: "0x61e5acd53e668123c63bad5e9e9b0e2a4b8199dce07d5dab0c0eea44a2fbb9ec"
+  ok: true
+  says: "the deposit of 125 RING"
+  for: [notes]
+- id: pending-3
+  call: "0x61b6b8c7c00aa7f060a2bedee6b11927cc9c3ef1"
+  data: "0x3b76d351000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000634258c70000000000000000000000009f284e1337a815fe77d2ff4ae46544645b20c5ff00000000000000000000000088a39b052d477cfde47600a7c9950a441ce61cb4000000000000000000000000000000000000000000000000002386f26fc100000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  is: "0x"
+  says: "any account can pay out the open deposit of 0.01 KTON to its recorded recipient, with no signature"
+  for: [what, justification, evidence-3, notes]
+- id: deposit-3
+  tx: "0xf864d5c1f29aef1bcba699a39865569bdef5c58c2caa8599308276bb2ff6fc65"
+  ok: true
+  says: "the deposit of 0.01 KTON"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -210,12 +252,13 @@ related: []
 
 ## What happens
 
-Claims need ECDSA signatures from guards; the threshold reads 1 and a guard account holds no real code and has sent transactions. A guard whose account takes real code stops recovering; swapGuard replaces a guard. The contract reads not paused.
+A deposit here is paid out on the signature of one guard. If the guard's account takes real code, its signature stops counting, and only a guard's signature can replace it. No deposit is lost: three days after a deposit, anyone can have it paid to its recipient without a signature.
 
 ## Evidence
 
 - [checkNSignatures](https://etherscan.io/address/0x61b6b8c7c00aa7f060a2bedee6b11927cc9c3ef1#code) recovers each signature with ECDSA and requires the recovered address to be a guard.
 - [swapGuard](https://etherscan.io/address/0x61b6b8c7c00aa7f060a2bedee6b11927cc9c3ef1#code) replaces a guard once the guards' signatures verify.
+- [claimByTimeout](https://etherscan.io/address/0x61b6b8c7c00aa7f060a2bedee6b11927cc9c3ef1#code) pays a deposit without a signature after three days. All three open deposits, 2,977.7 RING and 0.01 KTON, could be paid that way at the block.
 
 ## Reviewer notes
 
@@ -226,11 +269,10 @@ claim (claim-hdr) calls verifyGuardSignaturesWithoutNonce (claim-verify), which 
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
+- Of 122 deposits recorded up to the block, 119 were claimed; the three open ones are pending-1 to pending-3.
+- Who could still stop claimByTimeout: the operator 0x88a39b05, by pausing or by a longer wait. It can do either today, so the guard's account changes nothing there, and `claim` with a guard's signature works while paused.
+- Rating, by "Categories of a protocol change": the card is a migration notice, which is INFORMATIONAL unless someone other than the holder "would lose funds or have them locked for good". Nobody does here. The LOW row ("the same act stays open to the affected party by another path") is for what breaks with nobody acting, or for a signature that a party already holds.
 - Ruled out: An ERC-1271 selector in the runtime code: isValidSignature(bytes32,bytes) is absent (no-1271).
-
-### Questions
-
-- Whether any deposit is pending to be claimed: the deposit record is a mapping the checks cannot list.
 
 ### History
 
@@ -239,3 +281,4 @@ claim (claim-hdr) calls verifyGuardSignaturesWithoutNonce (claim-verify), which 
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: re-read: INFORMATIONAL to CRITICAL: depositors' claims need the guards, and only the guards' signatures replace a guard.
 - 2026-12-28: pay path read under the lead's rule on #6053 (8156445080): users send claim with the signatures themselves, so it stays out of fixed/.
+- 2026-12-31: CRITICAL to INFORMATIONAL (#6858): claimByTimeout pays every open deposit without a guard (skylenet found it on #6782; re-run here).

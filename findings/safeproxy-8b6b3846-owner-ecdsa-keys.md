@@ -232,6 +232,20 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: uniswap
+  call: "0xc36442b4a4522e871399cd717abdd847ab11fe88"
+  fn: "ownerOf(uint256)(address)"
+  args: [1185895]
+  is: "0x8b6b3846d44e40d6733c582800c715ee1c93a571"
+  says: "the Safe holds the Uniswap position 1185895"
+  for: [notes]
+- id: uniswap-run
+  call: "0xc36442b4a4522e871399cd717abdd847ab11fe88"
+  data: "0x23b872dd0000000000000000000000008b6b3846d44e40d6733c582800c715ee1c93a57100000000000000000000000000000000000000000000000000000000000a77ac0000000000000000000000000000000000000000000000000000000000121867"
+  from: "0x8b6b3846d44e40d6733c582800c715ee1c93a571"
+  is: "0x"
+  says: "and can send it to a stranger"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -240,11 +254,11 @@ sources:
   rating: MEDIUM
 reviews:
 - who: "CPerezz:helper-01a2b9b9, Claude"
-  date: 2026-12-30
+  date: 2026-12-31
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Two test owner keys send all 4,515,931 aEthUSDC at the block; the real Safe refuses it, one key fewer fails, and no module or guard is set."
-  claims: "c228222619a478777c4c9af8a9bb6889ab6b4cfe1bb5904962886f445df9d01d"
+  note: "tools/verify_card.py, another model, from --prepare: Two test owner keys send all 4,515,931 aEthUSDC at the block; the real Safe refuses it, and the Safe can also send its Uniswap position away."
+  claims: "87023e8c6b25ff00742862a7bf131b9a1df28ee4f54645ad06048a5dcd841a20"
 related: []
 ---
 
@@ -276,6 +290,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,738,500: 1.60 ETH + 1 priced token = $57,756
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $5,774,311 at the block, by those protocols' own prices.
+- Left out of that sum: a Uniswap WBTC/USDT position worth about $0.3M, all in WBTC at the block, that 0xef1f360d sent (check `uniswap`).
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read for #6709 from Etherscan's full lists of the Safe's transfers up to block 26,738,500, by full address and with every payment counted, not re-run here. It covers ETH, the tokens Aave's oracle prices and their Aave deposits, at that block's prices. The owners' accounts paid in $3.8M and took out nothing. One other account, 0xef1f360d, paid in $2.0M; it funded no owner, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
@@ -284,3 +299,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-30: read and confirmed for #6709; the amounts under Checks recounted.
+- 2026-12-31: #6709: corrected by its confirmer, who had missed the Uniswap position.
