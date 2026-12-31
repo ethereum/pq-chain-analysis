@@ -1,0 +1,4 @@
+NO 0x3262f13a39efaca789ae58390441c9ed76bc658a 189189 ETH | 5 of 9 | keys 5 | one short False | exit False  | merge True  
+OK 0xba1951df0c0a52af23857c5ab48b4c43a57e7ed1 100385 ETH | 3 of 5 | keys 3 | one short False | exit True  | merge True  
+OK 0x52016a661a6cd35d88d30297e8840998ac3db756 69054 ETH | 2 of 2 | keys 4 | one short False | exit True  | merge True  
+OK 0x4297cc867b85b63297c34af4268ced9cafc66f5a 64011 ETH | 3 of 5 | keys 3 | one short False | exit True  | merge True  

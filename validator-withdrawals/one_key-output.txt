@@ -1,0 +1,11 @@
+owners need 2 | nonce 43 | the timelock waits 28 days | code of the one key: 0x
+   the one key alone, no approval by the timelock: refused GS025
+   a stranger orders the approvals: refused {'err': {'code': 3, 'message': 'execution reverted: AccessControl: account 0x2222222222222
+   the one key orders the approvals in the timelock: passed
+   run at once: refused {'err': {'code': 3, 'message': 'execution reverted: TimelockController: operation is not r
+   run after 28 days: passed
+   the one key makes the Safe order the exit: passed
+     request logged under the Safe: True
+   the one key makes the Safe order the merge: passed
+     request logged under the Safe: True
+END

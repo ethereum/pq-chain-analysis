@@ -32,3 +32,7 @@ ClickHouse, `default`, mainnet: `canonical_beacon_validators` (balance and statu
 The owners' approvals are set by a state override, `approvedHashes` for a Safe and `confirmations` for an old MultiSigWallet. With one approval fewer a Safe reverts, and an old MultiSigWallet returns an empty answer. `ask(safe, address, block, 'exit' or 'merge', key, owners, how many approve)` returns the `data` and the `override` for a `call` check.
 
 `safes_call.py` ran both requests for every Safe in the list that has no card, with `SysH.sol` as the helper.
+
+## Safes and old multisigs without a card
+
+`wallets.tsv`: the 133 Safes and old multisigs with 300 ETH or more in validators that had no card on 2026-12-31, except twelve that another session files. For each: what it needs, and how it was tested. Exactly the threshold of approvals orders an exit and a merge, and one fewer is refused, each with one of the wallet's real validators and at block 26,738,500 or later. Two exceptions: `0x3262f13a` orders only the merge, and `0x4e4f73f5` needs one key and 28 days. The approvals are written into the wallet's storage or sent from the owners' addresses, which stands for forged signatures.
