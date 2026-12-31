@@ -361,6 +361,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw needs an operator and two fixed ECDSA signers in an immutable validator; the validator set path is dead (power 0). Fix is a timelocked upgrade by a 4-of-7 Safe: MEDIUM."
   claims: "588d885aac0269d98d3ea36c660a17365c111891cb217592ea2bec5e0b7d03c5"
+- who: "skylenet:T-01a2c9ed-fa75-704e-8596-e21d083c76b3, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the two fixed ECDSA signers and operator, the 4-of-7 Safe with ADMIN_ROLE that can register a validator at once, and the fork run where four keys empty the vault."
+  claims: "ec1d4e1e67d40cf7a355db2fee8a610cc5a582dd1066d6118bcce874666c8635"
 related: [gnosissafe-1fe3fe2d-admin-owner-keys]
 ---
 
