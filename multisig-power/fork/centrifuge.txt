@@ -1,0 +1,27 @@
+## 97117300 5 keys, guard 00000000
+   a stranger: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xbd783711', 'data': '0xbd783711'}}
+   one key short: GS020
+   the Safe orders full rights for the attacker: True
+   run at once: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x09a1fc65', 'data': '0x09a1fc65'}}
+   anyone runs it after 172800 s: True
+      he gets the rights on 0x5a0f93d0: True
+      JAAA minted 0 supply 334127525681316 {'err': {'code': 3, 'message': 'execution reverted: custom error 0xf90e674a', 'data': '0xf90e674a'}}
+      he gets the rights on 0xaaa0008c: True
+      deJAAA minted 0 supply 18520114772683053291365673 {'err': {'code': 3, 'message': 'execution reverted: custom error 0xf90e674a', 'data': '0xf90e674a'}}
+      he gets the rights on 0xcccccccc: True
+      CFG minted 100000000000000000000000000 supply 808311170119845050324597273 
+      no transfer rules on JAAA: True
+      holder 0x491edfb0b8b608044e227225c715981a30f3a44e 124807013.485611 taken
+      holder 0x5d2c428e04f3a10b963f5c8f216071ddcdbdd03b 105030596.876797 taken
+      holder 0xb0ec6c4482ac1ef77be239c0ac833cf37a27c876 74184302.924703 taken
+      holder 0x798712d8fea603e007a43f4705af98dc6b76258a 17264849.083681 taken
+      holder 0xf26efa5b4a207f63fdd8bb881ca789ded2ab4836 4860312.028809 taken
+      holder 0xd7e43ad1ee56cfb2d3b71741f099fd0e977a99ea 3277279.788904 taken
+      holder 0xba555fef68c54d94ed19b564b1791e088d79b5cf 1547239.8827 taken
+      holder 0x65251e0918cbecf3663af33c4d0508661ebd80a9 1416293.322086 taken
+      JAAA taken 332387887.393291
+      he gets the rights on 0x9c33bfc1: True
+      he allows himself as a payee: True
+      and withdraws: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x670f0045: 000000000000000000000000dac17f958d2ee523a2206206994597c13d831ec700000000000000000000000000000000000000000000000000000000000
+      USDT taken 0.0 left 3483697.26
+END

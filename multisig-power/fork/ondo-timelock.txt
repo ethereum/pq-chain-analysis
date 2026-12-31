@@ -1,0 +1,34 @@
+## 71a4d411 4 keys, guard 00000000
+  owners in both Safes 6 keys used ['0x60f030d621a4ab27dff024a8e43eb36e2d95fb02', '0x59702bb067eeae05ac2c1b8c6f30dffd1cc29893', '0x189d409b807ac1949fe82c143270992fe9457607', '0x020679ff2bc53758bebad1bbe0ab0cf7c1bed241'] the executor Safe signs with ['0x60f030d621a4ab27dff024a8e43eb36e2d95fb02']
+  wait 7200
+   new code for the token beacon: a stranger orders it: {'err': {'code': 3, 'message': 'execution reverted: AccessControl: account 0x2222222222222222222222222222222222222222 is missing role 0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1
+      one key short: GS020
+      the Safe orders it: True
+      run at once: GS013
+      a stranger runs it after the wait: {'err': {'code': 3, 'message': 'execution reverted: AccessControl: account 0x2222222222222222222222222222222222222222 is missing role 0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63
+      the second Safe runs it after the wait: True
+      the beacon names 3333333333333333333333333333333333333301 test code 0x3333333333333333333333333333333333333301
+   the right to mint USDon: a stranger orders it: {'err': {'code': 3, 'message': 'execution reverted: AccessControl: account 0x2222222222222222222222222222222222222222 is missing role 0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1
+      one key short: GS020
+      the Safe orders it: True
+      run at once: GS013
+      a stranger runs it after the wait: {'err': {'code': 3, 'message': 'execution reverted: AccessControl: account 0x2222222222222222222222222222222222222222 is missing role 0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63
+      the second Safe runs it after the wait: True
+      minted 1000000000.0 
+   the right to mint IVVon: a stranger orders it: {'err': {'code': 3, 'message': 'execution reverted: AccessControl: account 0x2222222222222222222222222222222222222222 is missing role 0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1
+      one key short: GS020
+      the Safe orders it: True
+      run at once: GS013
+      a stranger runs it after the wait: {'err': {'code': 3, 'message': 'execution reverted: AccessControl: account 0x2222222222222222222222222222222222222222 is missing role 0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63
+      the second Safe runs it after the wait: True
+      minted 1000000000.0 
+  owners with code []
+## cd35671d 5 keys, guard 00000000
+   a stranger: {'err': {'code': 3, 'message': 'execution reverted: AccessControl: account 0x2222222222222222222222222222222222222222 is missing role 0x0000000000000000000000000000000000000000000000000000000000000000
+   one key short: GS020
+   the Safe lets the attacker propose, at once: True
+   and execute: True
+   he orders new code for the tokens: True
+   run at once: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x5ead8eb5: 5565b2d12680958c682d8e6490f9746c6481d57f91d67df86b620935b690785b00000000000000000000000000000000000000000000000000000000000
+   and runs it after 7200 s: True
+      the beacon names 3333333333333333333333333333333333333301
