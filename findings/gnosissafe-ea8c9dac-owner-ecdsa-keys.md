@@ -300,10 +300,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,615,460 senRLUSDv2 ($1.6M), 248,277 senPYUSDmain ($0.5M), 313,730 steakEURCV ($0.3M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $5.3M and took out $4.2M. 0x617c34a9 left $963k and 0x82b7ab2e left $27k, and each had sent ETH to an owner who then ran the Safe. Other accounts left $66k, the largest 0xf05ae39b with $66k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $5.3M and took out $4.2M. 0x617c34a9, whose ETH was most of the ETH an owner ran the Safe with, left $963k. Other accounts left $93k, the largest 0xf05ae39b with $66k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: `whose` kept: 0x82b7ab2e left out of the owners' side, because less than half of the ETH a signer ran the Safe with was theirs (#6921).

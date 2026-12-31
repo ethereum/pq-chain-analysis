@@ -322,7 +322,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 338 spcbBTC ($16.2M), 2,754 spwstETH ($5.3M), 834,847 USDC ($0.8M), 85.37 WETH ($0.1M). It owes $6.7M to Spark. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Spark counts $21.5M of deposits against $6.7M of debt, so $14.8M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $9.5M and took out $1.4M. 0xf077da54 left $1.0M, and it was an owner before. 0xbf94eed1 left $2.6M, and it had sent ETH to an owner who then ran the Safe. Other accounts left $122.7M, the largest 0x011d1941 with $60.1M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $9.5M and took out $1.4M. 0xf077da54 left $1.0M, and it was an owner before. Other accounts left $125.3M, the largest 0x011d1941 with $60.1M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
@@ -331,3 +331,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: #6656: confirmed again after the recount by a second reader (not the finder): owners and threshold, no module and no guard, every fact and check re-read at the block; whose read under the census's ruling of 17:10 on #6709, with nothing on the card or on chain against it; MEDIUM stands.
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2026-12-31: `whose` kept: 0xbf94eed1 left out of the owners' side (#6921).
