@@ -228,6 +228,32 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-1
+  call: "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb2e01fc61e1b732331bece60e80db58fc3b537d1"]
+  is: 1585949419410873843535179
+  says: "the Safe holds 1,585,949 sUSDS"
+  for: [what, notes]
+- id: taken-2
+  call: "0xb2e01fc61e1b732331bece60e80db58fc3b537d1"
+  data: "0x6a761202000000000000000000000000a3931d71877c0e7a3148cb7eb4463524fec27fbd0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000014fd67d843a0a98b54d4b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000082b62de59b8be457486a042cb4c4387cb1bbe4822cb8579585f5139ee50a5b5b673217058cce14236048304210e8beff784ff48943cd871c6f2805bb68c4c8b0101c6bb8e30766aea58ac659c0bba2a3f072d8278155c6981a7e452de2258bf5f4fa71a440fb66998f79a8cd5d8f3d09da40bc117a2f3b79c861b8eef0a41cfc27f31b000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xb2e01fc61e1b732331bece60e80db58fc3b537d1":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 1,585,949 sUSDS to a stranger"
+  for: [what, notes]
+- id: holds-3
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb2e01fc61e1b732331bece60e80db58fc3b537d1"]
+  is: 397918530719
+  says: "the Safe holds 397,919 USDC"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -240,7 +266,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that two of its five owners sign. All five owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 1,063,278 aEthUSDC.
+This Safe runs any transaction that two of its five owners sign. All five owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 1,585,949 sUSDS, 1,063,278 aEthUSDC and 397,919 USDC.
 
 ## Evidence
 
@@ -266,7 +292,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.00 ETH + 4 priced tokens = $2,490,780
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,062,982 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,585,949 sUSDS ($1.8M), 1,063,278 aEthUSDC ($1.1M), 397,919 USDC ($0.4M), 178 rETH ($0.3M), 45,000 ENS ($0.1M), 2,320,384 FOLD ($51k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -276,3 +302,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.
