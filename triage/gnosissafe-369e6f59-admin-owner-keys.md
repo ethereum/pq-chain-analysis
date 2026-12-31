@@ -569,6 +569,10 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [notes]
+- id: holders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/55a8f3807cafa4bb99d19f97b7ba474cac0644c4/pool-money/README.md"
+  says: "the 563 pods have 563 different owners, and 33,451 accounts paid stETH into the strategy"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -603,6 +607,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the stakers'. The 563 pods have 563 different owners, and 33,451 accounts paid stETH into the strategy.
 - How fast it goes, by the consensus spec, since a fork can't run the beacon chain: one upgrade reaches every pod, but each validator's exit or merge is a request of its own, at the system contracts' rates and in the beacon chain's queues, about 20 days for exits and 17 for merges at that block. This stake needs 13 to 35 days more. An accepted request can't be taken back. If the owners put the old code back, that saves what wasn't requested yet and the ETH still arriving in pods, not stake already merged away.
 - The count takes all 563 pods with a validator, although the run uses one: each names the beacon in its storage at the block, and no function of a pod changes that. The pods hold 5,661 ETH more themselves, which isn't counted.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
@@ -616,3 +621,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2026-12-31: the 3-of-5 Safe 0x461854d8, which orders the timelock, has a card of its own; its owners alone can close that way (#209).
 - 2026-12-31: all EigenPods added: 2,030,417 ETH in validators (#209)
+- 2026-12-31: whose stake it is, read from the pool's own books and its holders (#7003).

@@ -68,6 +68,17 @@ checks:
   has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
   for: [action, justification, notes]
+- id: erc1271-bytes
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: "isValidSignature(bytes,bytes)"
+  says: "the Safe code holds the isValidSignature(bytes,bytes) selector"
+  for: [action]
+- id: erc1271-bytes32
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: "isValidSignature(bytes32,bytes)"
+  absent: true
+  says: "the Safe code holds no isValidSignature(bytes32,bytes) selector"
+  for: [action]
 - id: swap
   source: "0x41675c099f32341bf84bfc5382af534df5c7461a"
   file: "contracts/base/OwnerManager.sol"
@@ -278,6 +289,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Four of six owners, timelock admin power and zero wait read; pinned run matches 4,297 ETH and 2.2M USDT; whose reading not contradicted."
   claims: "c53655037bb8e9bb9e240b49003e45610d2c73a9d16b7d9aa6d23b1bf63a5c0b"
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four of six owners, timelock admin power and zero wait read; pinned run matches 4,297 ETH and 2.2M USDT; Safe code asks only isValidSignature(bytes,bytes); whose not contradicted."
+  claims: "450d607450a2c08aa01cdb1ebd3bbc1eed9f56976a070876b8ae46a43fc9e970"
 - who: "CPerezz:census-01a28342-StampD, Claude"
   date: 2026-12-31
   by: ai-assisted

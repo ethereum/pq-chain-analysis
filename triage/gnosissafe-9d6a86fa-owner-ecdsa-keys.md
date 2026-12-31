@@ -300,6 +300,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, by our price list: LINK worth $10,307,821, USDC worth $28,983, ETH worth $22.
 - The simulation writes test keys into the owner list and changes nothing else.
+- The run moves all the LINK; USDC and ETH stay.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $5k and took out nothing. Other accounts left $301.5M, the largest 0x7a28b8cf with $191.4M. Money that reached an owner from another plain account in the week before it paid in counts as passing through. Nothing shows whose that is.
 
 ### Questions

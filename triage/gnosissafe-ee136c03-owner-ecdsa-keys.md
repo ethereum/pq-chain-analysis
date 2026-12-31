@@ -497,6 +497,28 @@ checks:
   min: 10000
   says: "0x3cc936b7 is no owner and has sent more than 10,000 transactions"
   for: [notes]
+- id: tenth-safe
+  call: "0x12c5e4eeeaa20e25847b5453d23246983c512db7"
+  fn: "getOwners()(address[])"
+  is: ["0xc9180ff81675b86a73a02e61233e6145658f4488", "0x7fd82ad94cf5d9d947beb7ce3328300aa34acb3c", "0x84fd60540cab330011812cb5e342a6db45095fa1", "0x859003b39a165bb775b04657826c397ad84fe208", "0xec224d0dc9d80c1f6d5a486efe2667f040834130", "0x42c979dbbd691fda334807fd4c3ffe67ea3df9aa", "0x27619cacedcd18a08a1cdcb206a6f14196210fce"]
+  at: 26738500
+  says: "a tenth Safe, 0x12c5e4ee, has the same seven owners"
+  for: [notes]
+- id: tenth-safe-need
+  call: "0x12c5e4eeeaa20e25847b5453d23246983c512db7"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  at: 26738500
+  says: "and needs four of them"
+  for: [notes]
+- id: tenth-safe-empty
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x12c5e4eeeaa20e25847b5453d23246983c512db7"]
+  is: 0
+  at: 26738500
+  says: "it holds no USDT"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -549,7 +571,7 @@ related: [safe-d67f25ef-safe-owner-keys, safe-f95334a8-owner-ecdsa-keys, safe-f0
 
 ## What happens
 
-This Safe obeys four of its seven owners, all plain ECDSA keys. Four are already public. Four forged keys take all it holds, above all 80,001,050 MX, 85,000,420 USDT and 14,964 ETH. The same four also open eight more Safes; the nine hold about $1.36 billion, and the MX comes on top.
+This Safe obeys four of its seven owners, all plain ECDSA keys. Four are already public. Four forged keys take all it holds, above all 80,001,050 MX, 85,000,420 USDT and 14,964 ETH. The same four also open eight more Safes with money; the nine hold 1.26 billion USDT together.
 
 ## Evidence
 
@@ -567,10 +589,9 @@ The proxy runs the Safe 1.3.0 singleton (slot 0). execTransaction (GnosisSafe.so
 
 - The isValidSignature branch serves only owners that are contracts, and none is.
 - No module is enabled and the guard slot is empty.
-- Ruled out: the three owners with nonce 0 (0x859003b3, 0xec224d0d, 0x42c979db): their keys may be unexposed today, but the 4 others already meet the threshold.
 - project: Safe wrote the code and doesn't hold these keys; who runs this Safe isn't shown.
-- Shared keys: the same seven owners, four signatures each, run eight more Safes. By our price list at block 26,738,500: 0xd67f25ef $85.3M, 0xf95334a8 $65.3M, 0xf016e1d4 $204.5M, 0x1f737079 $249.8M, 0x76bf215a $249.8M, 0xc411ab12 $199.8M, 0xe4e3eca6 $103.0M, 0x469afe80 $101.5M. With this one's $104.8M, $1,363.7M in all.
-- MX was worth about $112.9M at DefiLlama's price; it trades thinly, and `value.usd` leaves it out.
+- Shared keys: the same seven owners, four signatures each, run eight more Safes. By our price list at block 26,738,500: 0xd67f25ef $85.3M, 0xf95334a8 $65.3M, 0xf016e1d4 $204.5M, 0x1f737079 $249.8M, 0x76bf215a $249.8M, 0xc411ab12 $199.8M, 0xe4e3eca6 $103.0M, 0x469afe80 $101.5M. With this one's $104.8M, $1,363.7M in all, 1,262.8M of it USDT. A tenth, 0x12c5e4ee, has the same owners and was empty.
+- MX was worth about $112.9M at DefiLlama's price, which no check re-runs; it trades thinly, and `value.usd` leaves it out.
 - Whose money: 0x3cc936b7, no owner, paid in all of it: 1,585.0M USDT (200M went back, the rest of what left to sister Safes), the MX and the ETH. 94,207 accounts paid that account, so the money may be other people's; how much is, isn't shown (#6921, issuecomment-8251508845). Read from Etherscan's full lists up to block 26,738,500, not re-run here beyond the checks.
 
 ### Questions
@@ -581,6 +602,7 @@ The proxy runs the Safe 1.3.0 singleton (slot 0). execTransaction (GnosisSafe.so
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
-- 2026-12-13: whose: users (task #2283).
+- 2026-12-13: whose: users (task #2283); superseded, as are the reviews that say so.
 - 2026-12-31: eight more Safes with the same owners named; one forgery takes all nine (#6610).
 - 2026-12-31: its largest holding, the MX, named. `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
+- 2026-12-31: the group's total given in USDT, which the checks show, and a tenth Safe named (#6959).
