@@ -117,11 +117,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pinned checks establish USDT escrow and the DVN configuration; MultiSig/DVN, ReceiveUln302 and OFTAdapter source connect forged quorums to token release and permit delegate reconfiguration."
   claims: "9eb89e15c8f6efaa9291c8ecef74adabc55eec4fb9a2653221debf21b5854443"
-related:
-- dvn-38027580-dvn-ecdsa-signers
-- dvn-589dedbd-ecdsa-signer-quorum
-- dvn-3a4636e9-dvn-ecdsa-signers
-- dvn-58249a2e-dvn-ecdsa-signers
+related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-3a4636e9-dvn-ecdsa-signers, dvn-58249a2e-dvn-ecdsa-signers, safe-8893335c-admin-owner-keys]
 ---
 
 ## What happens

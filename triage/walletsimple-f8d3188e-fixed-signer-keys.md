@@ -193,6 +193,7 @@ The same code family as 0x63b69ff1dd735dcc4556257e63604a7087aef640 (the same cod
 
 ### Checks
 
+- Not in `value.usd`: [tokens](https://github.com/ethereum/pq-chain-analysis/blob/5563483dc3629b82399e66ae6904f6d845c1cea3/safe-positions/wallet-tokens.tsv) that the tool doesn't price, about $2,720,336 by DefiLlama: ONDO $969,791, MAVIA $519,945, QNT $347,730, LM $230,853, ZETA $145,451 and 6 more. The same two keys can send them. That price says nothing about how much can be sold.
 - Every other check of that card was asked here at block 26,740,000 and gave the card's result: those on the card's address of this address, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Given to the script for this address and asked through the card's checks that name them: its three signers, from the factory's WalletCreated event.
@@ -201,3 +202,4 @@ The same code family as 0x63b69ff1dd735dcc4556257e63604a7087aef640 (the same cod
 ### History
 
 - 2026-12-30: Written by script from the reviewed card of the same code (walletsimple-63b69ff1-fixed-signer-keys), by tools/copies.py; no reader has read this address.
+- 2026-12-31: the tokens that `value.usd` leaves out added to the notes (#6854).

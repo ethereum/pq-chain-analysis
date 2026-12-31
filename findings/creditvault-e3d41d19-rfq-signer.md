@@ -115,7 +115,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the contract holds this USDC at the block, the funds it pays out to its users, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "1f7ad0b5060acdf930fa6ddf5b43932ebebbaba67da0695be7e7e6c5f9a2678a"
-related: []
+related: [gnosissafe-83fc28e6-admin-owner-keys]
 ---
 
 ## What happens
