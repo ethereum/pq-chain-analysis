@@ -12,9 +12,9 @@ and disclosure").
   what the wallet paid back was counted in about 280 listed tokens.
 - Scope: the 193 wallets whose card says `operator` or `mixed`, read a second time from Etherscan's full lists up to
   block 26,738,500, in every token with a DefiLlama price.
-- Yield: one wallet credited a relayer with $2.2M that an account on Starknet had sent. Six more had paid their owners'
-  side back at least what it put in, or all but under 1% of it. Five of those had done it partly in tokens the list
-  lacked, such as $5.0M in BUSD. All seven, and one card that rested on them, went back to an open question.
+- Yield: one wallet credited a relayer with $2.2M that an account on Starknet had sent. Five more had paid their owners'
+  side back at least what it put in, four of them partly in tokens the list lacked, such as $5.0M in BUSD. All six, and
+  one card that rested on them, went back to an open question.
 - Retry of: no
 - Killed by: both shortcuts hide the answer without an error. The sender of a mint is often a relayer, and a token
   outside the list looks as if nothing had left.
@@ -24,6 +24,10 @@ and disclosure").
   - For any other mint, ask whether the sender gave something up in that transaction: ETH, a token, or a deposit.
   - Count what a wallet paid back in every token it ever sent that account. An owner who returns the wallet's own money
     has paid in nothing.
+  - Compare the sum of the rows with the node's balance, for ETH and each large token. Two faults showed up only there.
+    Rows read twice across a page break were counted twice, because each row carries `confirmations`, which changes
+    between calls: leave that field out when you compare rows. And ETH that a validator pays out has no row at all, so
+    an owner's own stake coming back was missed.
 - Evidence: #6921 (issuecomment-8266395855), #6716 (issuecomment-8264394919); `safe-owner-payments/paid-back/` on branch
   `material/one-time-signer-runs`.
 
