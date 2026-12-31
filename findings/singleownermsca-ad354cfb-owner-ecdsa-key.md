@@ -50,6 +50,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Accept as candidate: MEDIUM holds (plain-key owner; hand-over to a contract owner runs, stranger refused). Account is on Binance's proof-of-reserves list (ref); users vs treasury is not shown."
   claims: "8c661a8d87ee9759b7cd4d010874080fa0895e89c6e2b3923a65cc6582d3fc77"
+- who: "skylenet:T-01a2caaa-7b99-7105-8783-3714cd41a767, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: one plain-key owner, a test owner key passes validateUserOp and takes all 1,400,000,001 USDC, the owner can name a contract owner, and three Binance payments match."
+  claims: "daab1ee3debd1f40bfa6e858060da99b6349220fc4267f53fe3b70c5990b4413"
 related: []
 checks:
 - id: binance-list
@@ -199,6 +205,15 @@ checks:
   says: another account cannot
   for:
   - notes
+- id: paid-in-all
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000f977814e90da44bfa03b6295a0616a897441acec", "0x000000000000000000000000ad354cfbaa4a8572dd6df021514a3931a8329ef5"]
+  from: 21835899
+  to: 21835922
+  count: 3
+  says: "between these blocks 0xf977814e paid USDC into this account exactly this often"
+  for: [whose, notes]
 ---
 
 ## What happens
@@ -237,3 +252,4 @@ The entry point calls validateUserOp, which passes the operation's hash, the own
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26740000.
 - 2026-12-30: judgment, checks and runs written (#6612), as the reviewed card of this wallet code.
 - 2026-12-30: whose money read from every payment over the account's life (#6642): Binance's users'.
+- 2026-12-31: the number of payments from the listed wallet checked by the event log.

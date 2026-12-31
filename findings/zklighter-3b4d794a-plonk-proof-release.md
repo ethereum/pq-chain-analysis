@@ -238,6 +238,35 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt"
   says: "the run on a fork: the forged owner keys take what the contract holds"
   for: [evidence-3, notes]
+- id: second-cut-rule
+  source: "0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67"
+  file: "contracts/UpgradeableMaster.sol"
+  line: 90
+  has: "require(msg.sender == securityCouncilAddress, \"p3\");"
+  says: "the security council can end the notice period"
+  for: [evidence-3, notes]
+- id: second-council
+  call: "0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67"
+  fn: "securityCouncilAddress()(address)"
+  is: "0x92b12c9d85bf7bd2ef5d2f53f4cd4ce0be432045"
+  says: "this Safe is the security council"
+  for: [evidence-3, notes]
+- id: second-council-need
+  call: "0x92b12c9d85bf7bd2ef5d2f53f4cd4ce0be432045"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "it needs four signatures"
+  for: [evidence-3, notes]
+- id: second-council-owners
+  call: "0x92b12c9d85bf7bd2ef5d2f53f4cd4ce0be432045"
+  fn: "getOwners()(address[])"
+  is: ["0xd80037fade5d25b9c8b23e5c43bb0577c165dcf9", "0xb08564c7fc68c3ab1cd81300c8ad150e04411f85", "0xec589ee2df6dd2e7e0873f229d18e024b97d0fa6", "0x57ccc925f54ac946c3423808929fe77265c9045d", "0x0bf05aa3b821eaa341fad0a674081a02d3db169d", "0x8b0190046d7b366642d4ff091c100d84ec4ab6f6", "0x6e889ad7803f9bd2537710250d046675e9ea2d79"]
+  says: "its seven owners; none of them owns the other Safe"
+  for: [evidence-3, notes]
+- id: second-run-2
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/lighter-cut.txt"
+  says: "a second run: with four keys of the council too, it leaves without a wait"
+  for: [evidence-3, notes]
 sources:
 - who: "skylenet:T-01a27d94-5486-7730-b069-e2b069b5ca4b"
   date: 2026-12-16
@@ -274,6 +303,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds. Only the new Evidence line, its second-* checks, related and History changed vs main; threshold, master, 3-week notice, start-upgrade and stranger-refused pass; second-run is a ref."
   claims: "65fcf91a998687daaf6baebd5cd4414034675bc48e1c36ffe57a4bc03ec82780"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New checks pass: cutUpgradeNoticePeriod is council-only (UpgradeableMaster.sol:90), council 0x92b12c9d is 4-of-7 plain-key owners, run shows a cut and an upgrade with no wait; MEDIUM stands."
+  claims: "6feefaa9826624125ef02e17a9262c9ef2c578e9ceeb095d078a348b99399063"
 related:
 - safe-97a90ec9-admin-owner-keys
 - zklighterverifier-ac3ce44b-plonk-bn254-verifier
@@ -288,13 +323,15 @@ This contract holds the collateral of Lighter's exchange. A validator posts each
 
 - The [implementation](https://etherscan.io/address/0xabe5f0ea56cb91a7f6e18fe6905520c7935c250a#code) accepts a batch on its verifier's answer, credits its withdrawals and pays them out.
 - The batch [verifier](https://sourcify.dev/#/lookup/0x62fefe16b5853e9b0faad58788473fa9eed46b03) is a gnark PLONK verifier over BLS12-381.
-- It also holds 136.0 million [LIT](https://etherscan.io/token/0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2?a=0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7), which has no approved price. A second route: three forged owner keys of [the Safe](https://etherscan.io/address/0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2) behind upgrades replace the code after three weeks.
+- It also holds 136.0 million [LIT](https://etherscan.io/token/0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2?a=0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7), which has no approved price. A second route: three forged owner keys of [the Safe](https://etherscan.io/address/0x97a90ec950b6bcd9b190b566525b2bb92a2c03a2) behind upgrades replace the code after three weeks, or at once with four council keys.
 
 ## Reviewer notes
 
 ### Mechanism
 
 Proxy 0x3b4d794a runs ZkLighter 0xabe5f0ea. An active validator commits a batch, then verifyBatch checks its commitment with the verifier in slot 4 (proxy 0xac3ce44b, implementation 0x62fefe16: gnark PLONK over BLS12-381, pairing precompile 0x0f). executeBatches credits the batch's withdraw logs to pending balances, which withdrawPendingBalance pays out. With a forged proof a batch can credit any account; the active validator 0x750bdb90, a key, verified a batch at the block. The forced exit (performDesert, after a priority request expires) checks a proof with the desert verifier 0x8f9e35d7, also PLONK over BLS12-381, so no exit avoids the pairing. Fix: an upgrade of the proxy and verifiers through gatekeeper 0x94da8a99, whose master is a 3-signature Safe, with a three-week notice the council can cut; a new proof system comes first: MEDIUM.
+
+The three-week notice of the second route is no firm limit: the security council 0x92b12c9d, a 4-of-7 Safe, can end it. Only the escrow's own Safe can cancel an upgrade.
 
 ### Checks
 
@@ -316,3 +353,4 @@ Proxy 0x3b4d794a runs ZkLighter 0xabe5f0ea. An active validator commits a batch,
 - 2026-12-26: unpriced tokens named for #5394; value unchanged.
 - 2026-12-27: re-pinned at block 26,724,000 for #5830. The batch verifier proxy moved from 0xc3c3fcb8 to 0x4a38a874 (block 26,695,613) and to 0x62fefe16 (block 26,722,618), both gnark PLONK over BLS12-381; a batch verified on it at block 26,723,969. Value $539,932,089 (was $517,420,689); MEDIUM unchanged.
 - 2026-12-30: a second route added (#209): the forged owners of Safe 0x97a90ec9 reach the same money. Rating unchanged: the owners can swap their keys.
+- 2026-12-31: who can end the three-week notice (#209).

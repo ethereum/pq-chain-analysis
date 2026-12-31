@@ -344,6 +344,38 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt"
   says: "the run on a fork: the forged owner keys take what the contract holds"
   for: [evidence-3, notes]
+- id: second-cut-rule
+  source: "0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67"
+  file: "contracts/UpgradeableMaster.sol"
+  line: 90
+  has: "require(msg.sender == securityCouncilAddress, \"p3\");"
+  says: "the security council can end the notice period"
+  for: [evidence-3, notes]
+- id: second-council
+  call: "0x94da8a995d0d82ef0fe7e509c6d76c22603b6f67"
+  fn: "securityCouncilAddress()(address)"
+  is: "0x92b12c9d85bf7bd2ef5d2f53f4cd4ce0be432045"
+  at: 26740000
+  says: "this Safe is the security council"
+  for: [evidence-3, notes]
+- id: second-council-need
+  call: "0x92b12c9d85bf7bd2ef5d2f53f4cd4ce0be432045"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  at: 26740000
+  says: "it needs four signatures"
+  for: [evidence-3, notes]
+- id: second-council-owners
+  call: "0x92b12c9d85bf7bd2ef5d2f53f4cd4ce0be432045"
+  fn: "getOwners()(address[])"
+  is: ["0xd80037fade5d25b9c8b23e5c43bb0577c165dcf9", "0xb08564c7fc68c3ab1cd81300c8ad150e04411f85", "0xec589ee2df6dd2e7e0873f229d18e024b97d0fa6", "0x57ccc925f54ac946c3423808929fe77265c9045d", "0x0bf05aa3b821eaa341fad0a674081a02d3db169d", "0x8b0190046d7b366642d4ff091c100d84ec4ab6f6", "0x6e889ad7803f9bd2537710250d046675e9ea2d79"]
+  at: 26740000
+  says: "its seven owners; none of them owns the other Safe"
+  for: [evidence-3, notes]
+- id: second-run-2
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/lighter-cut.txt"
+  says: "a second run: with four keys of the council too, it leaves without a wait"
+  for: [evidence-3, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -392,6 +424,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the blob-hash read and point-evaluation call with its revert in the implementation's verified source, the batch commit, the escrow's upgrade contract obeying the 3-of-5 Safe, the three-week notice, the Safe starting an upgrade while another sender reverts, all re-read; the forged-owner fork run read from its record; MEDIUM: the owners can swap their keys, and exits can be frozen through the blob check"
   claims: "8c7650f5a04f33e5657f35b3f50f85943966ffbf8427c15bf9c01514fdbd34bb"
+- who: "skylenet:T-01a2caaa-7b99-7105-8783-3714cd41a767, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: the blob-hash read and point-evaluation precompile, the 3-of-5 Safe with a three-week notice, and a 4-of-7 council of plain keys that can cut the notice to zero."
+  claims: "dcef47048e5ee5f91dd6c5a017bee83fd25cb16e0fac12d6a748e4800cb77d7f"
 related: [safe-97a90ec9-admin-owner-keys]
 ---
 
@@ -403,13 +441,13 @@ This rollup commits each batch with a blob and checks a KZG opening of that blob
 
 - [A batch commit](https://etherscan.io/tx/0x1d740559e636cab7a8031986d80326284ae4e8b43f432cef7871601446310893) is sent by an active validator, an account with no code.
 - The [implementation's verified source](https://etherscan.io/address/0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f#code) reads the blob's hash and calls the point-evaluation precompile, and reverts when the opening fails.
-- The [contract](https://etherscan.io/address/0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7) holds 11,247 ETH plus tokens; upgrades go through a gatekeeper run by a 3-of-5 Safe. Three forged keys of its owners replace the code after three weeks.
+- The [contract](https://etherscan.io/address/0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7) holds 11,247 ETH plus tokens; upgrades go through a gatekeeper run by a 3-of-5 Safe. Three forged keys of its owners replace the code after three weeks, or at once with four council keys.
 
 ## Reviewer notes
 
 ### Mechanism
 
-Proxy 0x3b4d794a (verified zkSync-style Proxy) delegates to 0x9b4a5f3c (ZkLighter.sol, verified on Etherscan). commitBatch (0xe415f0f4) first calls Governance 0xa464da0b isActiveValidator(msg.sender) (0x40550a1c, empty for a validator, reverts 0xe4e4145d otherwise). Its trailing bytes field holds 160-byte chunks, one per blob; for each the code requires BLOBHASH(i) != 0 (ZkLighter.sol lines 815-818), builds versioned hash || chunk and calls the point-evaluation precompile through _pointEvaluationPrecompile (lines 762-776), reverting when the precompile fails or the BLS modulus check mismatches. The real commit at block 26,438,995 is a type-3 tx with one blob. A KZG trapdoor lets the committer open the blob to the expected value at the challenge point while publishing other data. The withholding validator still knows the real data, so it proves the transition honestly via verifyBatch and executes it with executeBatches; no forged proof is needed. Nothing is minted, but the published blob no longer lets users rebuild state for performDesert exits. Upgrades: Proxy.upgradeTarget requires master UpgradeGatekeeper 0x94da8a99, whose master is Safe 0x97a90ec9 (3 of 5), with a 1,814,400 s notice a council (0x92b12c9d) can cut.
+Proxy 0x3b4d794a (verified zkSync-style Proxy) delegates to 0x9b4a5f3c (ZkLighter.sol, verified on Etherscan). commitBatch (0xe415f0f4) first calls Governance 0xa464da0b isActiveValidator(msg.sender) (0x40550a1c, empty for a validator, reverts 0xe4e4145d otherwise). Its trailing bytes field holds 160-byte chunks, one per blob; for each the code requires BLOBHASH(i) != 0 (ZkLighter.sol lines 815-818), builds versioned hash || chunk and calls the point-evaluation precompile through _pointEvaluationPrecompile (lines 762-776), reverting when the precompile fails or the BLS modulus check mismatches. The real commit at block 26,438,995 is a type-3 tx with one blob. A KZG trapdoor lets the committer open the blob to the expected value at the challenge point while publishing other data. The withholding validator still knows the real data, so it proves the transition honestly via verifyBatch and executes it with executeBatches; no forged proof is needed. Nothing is minted, but the published blob no longer lets users rebuild state for performDesert exits. Upgrades: Proxy.upgradeTarget requires master UpgradeGatekeeper 0x94da8a99, whose master is Safe 0x97a90ec9 (3 of 5), with a 1,814,400 s notice a council (0x92b12c9d, 4 of 7) can cut.
 
 ### Checks
 
@@ -418,8 +456,8 @@ Proxy 0x3b4d794a (verified zkSync-style Proxy) delegates to 0x9b4a5f3c (ZkLighte
 - Ruled out: an EIP-8151 gas/ecrecover issue: the 0x0a call forwards all gas; this card is about the KZG setup only.
 - Ruled out: desert mode already active: desertMode() is false at the block.
 - Ruled out: a forged opening alone moving funds: stateRoot equals lastVerifiedStateRoot; state changes only via verifyBatch's own PLONK check, which the withholding validator need not break.
-- Ruled out: the batch-proof verifier (slot 4, BN254 pairing): its own card (first/lighter-plonk-verifier).
-- Ruled out: value: the tool reads $488.0M held; Not folded in: validators' own ECDSA keys.
+- Ruled out: the batch-proof verifier: zklighter-3b4d794a-plonk-proof-release.
+- Ruled out: value: the tool reads $488.0M held. Not folded in: validators' own ECDSA keys.
 - Ruled out: commitBatch allows zero chunks (calldata-only path): even so any validator could still choose blobs, so the rating holds.
 
 ### Questions
@@ -430,6 +468,7 @@ Proxy 0x3b4d794a (verified zkSync-style Proxy) delegates to 0x9b4a5f3c (ZkLighte
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
-- 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-11-20: rewritten from re-run checks.
 - 2026-12-13: the implementation's code re-read as verified source (Routescan); bytecode and selector checks replaced with source checks.
-- 2026-12-30: a second route added (#209): the forged owners of Safe 0x97a90ec9 reach the same money. Rating unchanged: the owners can swap their keys.
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x97a90ec9 reach the same money. Rating unchanged.
+- 2026-12-31: who can end the three-week notice (#209).
