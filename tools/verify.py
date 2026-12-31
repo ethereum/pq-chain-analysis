@@ -55,6 +55,7 @@ import build  # noqa: E402
 import new_finding as nf  # noqa: E402
 
 OK, FAIL, SKIP = "ok", "FAIL", "skip"
+DEPOSITS_FROM = "2027-01-01"  # value.usd counts deposits (tools/tokens.json) on cards last reviewed from this date; older confirmed cards keep the number without them (#6905)
 LOG_WINDOW = 10_000  # blocks per eth_getLogs request of a `logs` check (the node refuses more)
 REPLAYS_DEFAULT = Path(__file__).resolve().parents[1] / "studies/eip-8151-impact/results/replays.tsv"
 DOSSIERS = Path(__file__).resolve().parents[1] / "review/data/dossiers.jsonl.gz"
@@ -535,8 +536,12 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
         elif f["value_usd"] is None:
             out.append(("value.usd", SKIP, "the price feed did not answer at the block"))
         else:
-            close = abs(usd - f["value_usd"]) <= max(5, 0.01 * max(usd, f["value_usd"]))
-            out.append(("value.usd", OK if close else FAIL, f"file ${usd:,}, tool ${f['value_usd']:,}"))
+            close = lambda tool: abs(usd - tool) <= max(5, 0.01 * max(usd, tool))  # noqa: E731
+            bare = f["value_usd"] - f.get("deposits_usd", 0)
+            old = head.get("status") in ("confirmed", "reproduced") and max(
+                [str(r.get("date")) for r in head.get("reviews") or []] or ["9999"]) < DEPOSITS_FROM
+            out.append(("value.usd", OK if close(f["value_usd"]) or old and close(bare) else FAIL,
+                        f"file ${usd:,}, tool ${f['value_usd']:,}" + (f" (${bare:,} without deposits)" if bare != f["value_usd"] else "")))
     return out
 
 
@@ -695,6 +700,7 @@ def selftest() -> int:
     wrong += selftest_routescan()
     wrong += selftest_challenge()
     wrong += selftest_twin()
+    wrong += selftest_deposits()
     if key is not None:
         os.environ["ETHERSCAN_API_KEY"] = key
     print("\n".join(wrong) if wrong else "verify selftest passed")
@@ -912,6 +918,27 @@ def selftest_verification() -> list[str]:
                 wrong.append(f"selftest: custom implementation {implementation} through {shell}: {got}")
     finally:
         nf.http_get, nf.read_facts, time.sleep = old
+    return wrong
+
+
+def selftest_deposits() -> list[str]:
+    """`--value` on a holder of $10,000 and a further $5,000 on deposit: a confirmed card last reviewed before DEPOSITS_FROM may
+    keep the number without deposits, any other card may not, and a wrong number fails on every card."""
+    old, nf.read_facts, wrong = nf.read_facts, lambda *a, **k: ({"code_bytes": 1, "proxy_of": None, "upgradeable": "no", "admin": "none",
+                                                                 "value_usd": 15000, "deposits_usd": 5000}, []), []
+    before, since = "2026-12-20", DEPOSITS_FROM
+    try:
+        for status, dates, usd, expected in (
+                ("confirmed", [before], 10000, OK), ("confirmed", [before], 15000, OK), ("confirmed", [before], 5000, FAIL),
+                ("reproduced", [before], 10000, OK), ("confirmed", [before, since], 10000, FAIL), ("confirmed", [since], 15000, OK),
+                ("confirmed", [], 10000, FAIL), ("candidate", [before], 10000, FAIL), ("candidate", [], 15000, OK)):
+            head = {"status": status, "block": 1, "contract": {"address": "0x" + "a1" * 20}, "reviews": [{"date": d} for d in dates],
+                    "value": {"usd": usd, "basis": "held"}}
+            got = [s for w, s, _ in check_facts(head, {"value": True, "names": False, "valuers": {1: nf.Value("0x1", 0)}}) if w == "value.usd"]
+            if got != [expected]:
+                wrong.append(f"selftest: a {status} card of ${usd:,}, reviewed {dates}: {got}, expected {expected}")
+    finally:
+        nf.read_facts = old
     return wrong
 
 
