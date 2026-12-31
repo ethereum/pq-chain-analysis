@@ -267,6 +267,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-4 Safe, four plain ECDSA owners; two test keys send all 1,431,610 gtusdcp, refused with real owners and with one key short; no modules, no guard; swapOwner is a Safe self-call, so the owners can swap in post-quantum signer contracts in place; mixed whose reading stated under Checks."
   claims: "678b19173c1fd2ab8c1e8c08ba56cec604c5352d73e4b4d21d84c1eb3983e675"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 30 checks re-run ok: 2-of-4 plain-key Safe, 18 validators (576.14 ETH) with credentials to the Safe, exit run, 1,431,610 gtusdcp and no module or guard backed."
+  claims: "bf3cb8a84fa4a66240049bf7b4f8810e40384ca2fb69d5d3606d657956d43617"
 related: []
 ---
 
