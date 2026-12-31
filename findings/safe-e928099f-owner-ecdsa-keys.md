@@ -2,7 +2,7 @@
 id: safe-e928099f-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-2 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -219,7 +219,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check and header fact re-reads; two ECDSA owners, no module or guard; owners can swap in contract signers, so MEDIUM; whose operator per the owners' own payments."
+  claims: "070904e892eb1c6b1491b29cb65be1458eac4937c896c814393a8d7a1e06bf33"
 related: []
 ---
 
@@ -253,6 +259,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $20,301,800 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
+- Lender and pool positions, read at block 26,738,500 by read-only calls (#6709): no supply or debt on the 14 Aave v4 Spokes of its four hubs, Aave v2 or v3, Spark, Compound v3 USDC or WETH, Liquity v1 or Maker, and no Liquity v2, Fluid or Uniswap v3 or v4 position NFT. Its own 18 transactions name it in events of the Steakhouse ETH vault, Euler's vault connector and three Euler vaults, two Aave tokens and Merkl's distributor: it holds no Steakhouse or Euler shares and has no Euler loan.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $66.8M and took out $44.0M. No other account paid in. So the money is read as the owners' own.
 
 ### History
