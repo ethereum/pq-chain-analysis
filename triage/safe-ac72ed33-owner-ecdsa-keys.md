@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 25263167
-  whose: mixed
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so its owners have to approve them
   for: [action, justification]
 - id: threshold
   call: "0xac72ed3390cfb7bf0f101262648a6afc2bef99c1"
@@ -230,6 +230,84 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: paid-by-owner-1
+  logs: "0xac72ed3390cfb7bf0f101262648a6afc2bef99c1"
+  topic: "0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d"
+  topics: ["0x000000000000000000000000168ae36b4386cea14475faa41498a0ea63c67dd7"]
+  from: 23444849
+  to: 23444849
+  min: 1
+  has: "0000000000000000000000000000000000000000000000a2a15d09519be00000"
+  says: "owner 0x168ae36b paid 3,000 ETH into the Safe"
+  for: [whose, notes]
+- id: paid-by-owner-2
+  logs: "0xac72ed3390cfb7bf0f101262648a6afc2bef99c1"
+  topic: "0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d"
+  topics: ["0x000000000000000000000000168ae36b4386cea14475faa41498a0ea63c67dd7"]
+  from: 23444910
+  to: 23444910
+  min: 1
+  has: "0000000000000000000000000000000000000000000001d88192f797dbc40000"
+  says: "owner 0x168ae36b paid 8,716 ETH into the Safe"
+  for: [whose, notes]
+- id: paid-by-safe
+  logs: "0xac72ed3390cfb7bf0f101262648a6afc2bef99c1"
+  topic: "0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d"
+  topics: ["0x000000000000000000000000db28b7788973920f4ad6caf04f79571a758cce82"]
+  from: 23522241
+  to: 23522241
+  min: 1
+  has: "0000000000000000000000000000000000000000000000e3aeb5737240a00000"
+  says: "the Safe 0xdb28b778 paid 4,200 ETH into this one"
+  for: [whose, notes]
+- id: payer-owners-then
+  call: "0xdb28b7788973920f4ad6caf04f79571a758cce82"
+  fn: "getOwners()(address[])"
+  is: ["0x1cb416b7e8352878fd23ab3d40147fb58af98104", "0x97d0ce5cab584dd42ba61952a0ff9740454c3a6c", "0x76c3618dee0cac520ee41e67e3e0055abd943e38", "0x168ae36b4386cea14475faa41498a0ea63c67dd7", "0xd28c567f1b52119b32a3af6066c36149c2f86d12"]
+  at: 23522241
+  says: "the paying Safe 0xdb28b778 had these five owners when that payment was made"
+  for: [whose, notes]
+- id: payer-threshold-then
+  call: "0xdb28b7788973920f4ad6caf04f79571a758cce82"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  at: 23522241
+  says: "the paying Safe 0xdb28b778 needed three of them then"
+  for: [whose, notes]
+- id: own-owners-then
+  call: "0xac72ed3390cfb7bf0f101262648a6afc2bef99c1"
+  fn: "getOwners()(address[])"
+  is: ["0x1cb416b7e8352878fd23ab3d40147fb58af98104", "0x97d0ce5cab584dd42ba61952a0ff9740454c3a6c", "0x76c3618dee0cac520ee41e67e3e0055abd943e38", "0x168ae36b4386cea14475faa41498a0ea63c67dd7", "0xd28c567f1b52119b32a3af6066c36149c2f86d12"]
+  at: 23522241
+  says: "this Safe had these five owners when that payment was made"
+  for: [whose, notes]
+- id: own-threshold-then
+  call: "0xac72ed3390cfb7bf0f101262648a6afc2bef99c1"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  at: 23522241
+  says: "this Safe needed three of them then"
+  for: [whose, notes]
+- id: payer-paid-by-owner-1
+  logs: "0xdb28b7788973920f4ad6caf04f79571a758cce82"
+  topic: "0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d"
+  topics: ["0x000000000000000000000000d28c567f1b52119b32a3af6066c36149c2f86d12"]
+  from: 23437933
+  to: 23437933
+  min: 1
+  has: "0000000000000000000000000000000000000000000000a2a15d09519be00000"
+  says: "owner 0xd28c567f paid 3,000 ETH into the paying Safe before that"
+  for: [whose, notes]
+- id: payer-paid-by-owner-2
+  logs: "0xdb28b7788973920f4ad6caf04f79571a758cce82"
+  topic: "0x3d0ce9bfc3ed7d6862dbb28b2dea94561fe714a1b4d019aa8af39730d1ad7c3d"
+  topics: ["0x000000000000000000000000d28c567f1b52119b32a3af6066c36149c2f86d12"]
+  from: 23438007
+  to: 23438007
+  min: 1
+  has: "0000000000000000000000000000000000000000000001c4da99344e75280000"
+  says: "owner 0xd28c567f paid 8,354 ETH into the paying Safe before that"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -270,8 +348,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, by our price list: stETH worth $25,263,166.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $18.0M and took out nothing. Other accounts left $6.6M, the largest 0xdb28b778 with $6.6M. So part is the owners' own and part isn't shown to be.
+- Whose money: owner 0x168ae36b paid in $18.0M. The Safe 0xdb28b778 paid in $6.6M; at that block it had the same five owners and the same threshold of three (checks `payer-owners-then`, `payer-threshold-then`), so it is the owners' own account. All its money but about $9 came from owner 0xd28c567f. The owners took out nothing and nobody else paid in. Amounts are from Etherscan's full lists up to block 26,738,500, for ETH and the tokens of our price list. So the money is read as the owners' own.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2026-12-31: `whose` changed from mixed to operator: the one other payer is a Safe with the same owners and threshold, by the census's ruling on #6709.
