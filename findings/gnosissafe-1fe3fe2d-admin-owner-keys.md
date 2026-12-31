@@ -2,7 +2,7 @@
 id: gnosissafe-1fe3fe2d-admin-owner-keys
 format: 2
 title: "Four forged keys can empty Aster's vault without its one-day wait"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take the vault's funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -280,13 +280,38 @@ checks:
   has: 'keccak256(bytes("Aster"))'
   says: "the vault's withdrawal code names its signature domain Aster"
   for: [project]
+- id: vault-timelock
+  call: "0x604dd02d620633ae427888d41bfd15e38483736e"
+  fn: "TIMELOCK_ADDRESS()(address)"
+  is: "0x20f4e8cbf7c0062464e1496164b6847112ec41bf"
+  says: "the vault's upgrade timelock is 0x20f4e8cb"
+  for: [what, notes]
+- id: vault-wait
+  call: "0x20f4e8cbf7c0062464e1496164b6847112ec41bf"
+  fn: "getMinDelay()(uint256)"
+  is: 86400
+  says: "an order in that timelock waits one day"
+  for: [what, notes]
+- id: upgrade-wait
+  source: "0x2cc878ac49c3bf8b0f2b053af7845ba6590eec4f"
+  file: contracts/AstherusVault.sol
+  line: 148
+  has: "function _authorizeUpgrade(address newImplementation) internal onlyTimeLock override {}"
+  says: "only the timelock can authorise an upgrade; the other roles act without a wait"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four of seven owners, vault roles and one-day upgrade timelock read; pinned run matches 134M USDT, 14.2M USDC, 159 WBTC, 2,609 ETH; whose reading not contradicted."
+  claims: "461331a033eceb21ddbf6991ff5537c6e73af0bf733b22e6043a1812f20ef9bc"
 related: [astherusvault-604dd02d-validator-quorum-withdrawal]
 ---
 

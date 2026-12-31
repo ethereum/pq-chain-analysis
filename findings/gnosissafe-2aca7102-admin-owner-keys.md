@@ -2,7 +2,7 @@
 id: gnosissafe-2aca7102-admin-owner-keys
 format: 2
 title: "Four forged keys can empty ether.fi's weETH bridge after two days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take the weETH after two days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -338,7 +338,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four of seven owners, two-day timelock and second-Safe cancel read; pinned run matches 302,655 weETH; whose reading not contradicted."
+  claims: "723500c126b59f61966ba91ffcd68ce33e2658bc5448d853564bed269a934a32"
 related: [etherfioftadapterupgradeable-cd2eb13d-dvn-escrow]
 ---
 

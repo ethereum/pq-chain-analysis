@@ -2,7 +2,7 @@
 id: gnosissafe-05bc11f6-owner-ecdsa-keys
 format: 2
 title: "Four forged owner keys can empty this 4-of-8 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -277,20 +277,26 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also take 2,169,929 USDC out of Aave v4"
   for: [what, notes]
-- id: holds-note-2
-  call: "0x4da27a545c0c5b758a6ba100e3a049001de870f5"
-  fn: "balanceOf(address)(uint256)"
-  args: ["0x05bc11f64c6515bb384b05bfd3e0d0424fa65aa4"]
-  is: 681437830778553160981
-  says: "the Safe holds 681 stkAAVE"
-  for: [notes]
+- id: holds-3
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  fn: "getUserSuppliedAssets(uint256,address)(uint256)"
+  args: [8, "0x05bc11f64c6515bb384b05bfd3e0d0424fa65aa4"]
+  is: 1899727599758
+  says: "the Safe has 1,899,728 USDT in Aave v4"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-e7c1-7475-b41c-3c6a5ea25a39, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the 4-of-8 Safe has eight plain ECDSA owners, no module or guard, and runs Safe 1.3.0 (singleton 0xd9db270c): its code holds legacy selector 0x20c13b0b and not 0x1626ba7e, so the action's isValidSignature(bytes,bytes) fits. The run sends all 14,469 stETH to a stranger; the Safe also has 2,169,929 USDC and 1,899,728 USDT in Aave v4 (both position checks pass), and a simulation takes the USDC out of Aave v4 with test keys. Whose mixed: owners paid in $31.7M and took out $9.1M, others left $181M; owners can swap in place."
+  claims: "f76d269350be3ea9a32ea21254074d6fb5b92cf38761912c9f121910d7bbd433"
 related: []
 ---
 
@@ -324,10 +330,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 14,469 stETH ($22.1M), 2,169,929 USDC in Aave v4 ($2.2M), 1,899,728 USDT in Aave v4 ($1.9M), 681 stkAAVE ($62k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $31.7M and took out $9.1M. Other accounts left $183.6M, the largest 0x75e89d59 with $130.9M. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $31.7M and took out $9.1M. 0xbc43dbb1 left $2.3M and 0x36e4467c left $264k, and each had sent ETH to an owner who then ran the Safe. Other accounts left $181.0M, the largest 0x75e89d59 with $130.9M. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
-- 2026-12-31: `whose` kept: 0xbc43dbb1 and 0x36e4467c left out of the owners' side, because less than half of the ETH a signer ran the Safe with was theirs (#6921).

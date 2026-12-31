@@ -500,6 +500,29 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1f086af18e2bfbc7ad5b67e269f771f4aa1f7faa/multisig-power/fork/one-million.txt"
   says: "the run on a fork: three keys, and what leaves; one key fewer is refused"
   for: [what, evidence-3, justification, notes]
+- id: supplier-owners
+  call: "0xbe62ca06ba4b03055b4d859ea6fc38fbef28019e"
+  fn: "getOwners()(address[])"
+  is: ["0x8945e06794d593701bfdb7b2c2a37ba68ba68375", "0x3bcee43c063a6757b79a67f657846ed6bd21b02d", "0x5a18e7cdb504c271b2afe59189ae5ef44c6d3013", "0x74492399c1f17e7df163475933ed594c11a5257e", "0x7ae58e9f97686253b00e68112b0309c06f3d6e3d"]
+  at: 25894879
+  says: "Safe 0xbe62ca06 shares four of this Safe's five owners at its largest supply"
+  for: [notes]
+- id: supplier-threshold
+  call: "0xbe62ca06ba4b03055b4d859ea6fc38fbef28019e"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  at: 25894879
+  says: "and needs three of them, as this Safe does"
+  for: [notes]
+- id: supply
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000be62ca06ba4b03055b4d859ea6fc38fbef28019e", "0x00000000000000000000000006fd4eb2f2def33c1820444981b81c96f45df0fb"]
+  from: 25894879
+  to: 25894879
+  count: 1
+  says: "0xbe62ca06 supplied 701,592 USDT to the contract, its largest of 253 supplies"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -532,9 +555,15 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- The contract's source isn't published. Whose tokens it holds isn't established.
+- The contract's source isn't published.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, not re-run here beyond the checks. 12,206 of the contract's 12,681 transactions are swaps, which leave no deposit. Of what came in otherwise, Safe 0xbe62ca06 supplied 98%. It shares four owners with this Safe, enough to sign for both, so it counts as the same operator (census ruling on #6877). Its own money doesn't pass, though: $60.6M came from 0x3b98b9e9, 0x1dfc6bec and 0x0003b5aa, two busy accounts and a contract that no check ties to an owner.
 - The Safe's one module, 0x46ddc1f9, is a Zodiac roles module that the Safe itself owns. What its roles allow isn't read here.
+
+### Questions
+
+- Do the owners run 0x3b98b9e9, 0x1dfc6bec and 0x0003b5aa? If so, the money is their own.
 
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
+- 2026-12-31: who supplies the contract read; `whose` stays open (#6877).
