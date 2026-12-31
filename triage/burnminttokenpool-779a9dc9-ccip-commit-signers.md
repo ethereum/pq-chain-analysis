@@ -15,7 +15,7 @@ contract:
   name: "BurnMintTokenPool"
   project:
   label:
-  code: verified
+  code: bytecode
   code_url: https://etherscan.io/address/0x779a9dc99636053de16f7c357376935cef4afff7#code
   proxy_of:
   copies: 1
@@ -281,7 +281,8 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() at block 26,738,500: 0x44835bbba9d40deda9b64858095ecfb2693c9449
-- Routescan for 0x779a9dc99636053de16f7c357376935cef4afff7: verified, name BurnMintTokenPool
+- Sourcify and Etherscan (a Similar Match only) for 0x779a9dc99636053de16f7c357376935cef4afff7: not verified; Etherscan shows only a Similar Match of 0x0be60d79fd5108bbe800ab529ed9f0270117b4b0, a lead
+- No verified source: the pool's behaviour rests on the reads and simulations above.
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - Inbound limits by source chain: 0.025 xSolvBTC at once from three chains, 0.25 from three, 2.5 from two, and 250,000,000 from Solana.
 - Who sets the limits: the owner, a timelock with three hours' delay, and the Safe 0x0c2bc4d2698820e12e6ebe863e7b9e2650cd5b7d, which acts on 3 signatures.
