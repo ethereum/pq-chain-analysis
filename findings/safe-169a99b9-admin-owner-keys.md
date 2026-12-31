@@ -381,6 +381,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-5 Safe, five plain keys, orders the 1-day timelock; owners run/cancel alone (checked); step-0 reaches the vault admin; builder guard stated, checked in part; take, swap-run ok. MEDIUM."
   claims: "d7e8caafb04c9004016dd80bf2d953f95513d3957369c548c389f7da3b2882cb"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: On head 11015e5ae the action names isValidSignature(bytes,bytes); contract-owner (Safe.sol:315, singleton 0x41675c09) shows the code asks it. Only that line and History changed; MEDIUM stands."
+  claims: "f30c263281d2a81ffe7077c29909735ba322a3fb8ff297789103cf7bff28b72d"
 related: [spotvault-2e7df4fa-sp1-proof-release]
 ---
 
