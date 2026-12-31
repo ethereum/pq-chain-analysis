@@ -2,7 +2,7 @@
 id: dvn-02041731-rotate-signer-before-migrating
 format: 2
 title: LayerZero DVN signers must be replaced before their accounts move to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "If its signers take real code, no application's messages stop: none needs this verifier."
 category: migration-notice
@@ -14,8 +14,8 @@ contract:
   address: '0x02041731cb8cbae90838bb8632c359fc0c2b0775'
   name: DVN
   project:
-  code: bytecode
-  code_url: https://etherscan.io/address/0x02041731cb8cbae90838bb8632c359fc0c2b0775#code
+  code: verified
+  code_url: https://routescan.io/address/0x02041731cb8cbae90838bb8632c359fc0c2b0775#code
   copies: 1
   upgradeable: 'no'
 value:
@@ -183,6 +183,12 @@ reviews:
     to real code, it stops verifying and can no longer change its signers, which needs the same signatures. An EIP-7702
     delegation keeps working. Replace a signer through a signed setSigner instruction in execute before that signer''s
     account moves to INFORMATIONAL PQ-17 (confirmed), re-rated from the old unrated entry. Refuter agreed.'
+- who: "skylenet:T-01a2cae1-61fd-7188-b1af-3e74b5fad06c, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL migration notice holds: the DVN verifies only with ECDSA signer quorums, signer rotation needs the same quorum, and the readers find no application names it; only the signer's own move to code stops it, and rotating first avoids that."
+  claims: "2c75d922ad3aa71816f98197e9879aa963362b907e8253d64382c26ab41c2896"
 related: []
 ---
 
@@ -192,8 +198,8 @@ This LayerZero verifier attests messages only with ECDSA signatures from its one
 
 ## Evidence
 
-- [verifySignatures](https://etherscan.io/address/0x02041731cb8cbae90838bb8632c359fc0c2b0775#code) recovers each signature with ECDSA and requires one address from the stored set.
-- [setSigner](https://etherscan.io/address/0x02041731cb8cbae90838bb8632c359fc0c2b0775#code) runs only when the DVN calls itself, through execute with the quorum's signatures.
+- [verifySignatures](https://routescan.io/address/0x02041731cb8cbae90838bb8632c359fc0c2b0775#code) recovers each signature with ECDSA and requires one address from the stored set.
+- [setSigner](https://routescan.io/address/0x02041731cb8cbae90838bb8632c359fc0c2b0775#code) runs only when the DVN calls itself, through execute with the quorum's signatures.
 
 ## Reviewer notes
 
@@ -204,7 +210,7 @@ MultiSig.verifySignatures (line 93) requires quorum*65 bytes (line 94), recovers
 ### Checks
 
 - Readers (check `readers`): at block 26,726,400, no application names it. Nobody's money waits on it: INFORMATIONAL (the census on #6053).
-- Header facts: this address alone, at block 26,438,999. Etherscan shows the source only as a Similar Match, so `code` is bytecode.
+- Header facts: this address alone, at block 26,438,999. Routescan has its verified source; Etherscan shows only a Similar Match.
 - Ruled out: an ERC-1271 path for signers with code: verifySignatures only calls tryRecover.
 - Ruled out: an upgrade path: the DVN is not a proxy.
 - Ruled out: a signer change without signatures: setSigner is onlySelf and only execute or quorumChangeAdmin, both checking quorum signatures, reach it.
@@ -216,3 +222,4 @@ MultiSig.verifySignatures (line 93) requires quorum*65 bytes (line 94), recovers
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: stays INFORMATIONAL: rated by the applications that name it (#6053).
 - 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.
+- 2026-12-31: read and confirmed for #6856; source verified on Routescan.
