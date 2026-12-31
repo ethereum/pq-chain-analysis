@@ -994,7 +994,7 @@ the key has on the beacon chain. In this pattern anyone, or any user who stakes,
 key is all an attacker has to recover. Five examples, each run on a fork with a test key in the place of the next listed
 key: Frax's minter `0xbafa44ef`, Everstake's pool `0xd523794c`, Kiln's factories `0xc63d9f00` and `0x2d5e65ff`, and
 Kiln's older contract `0xdc71affc`
-(https://github.com/ethereum/pq-chain-analysis/blob/6f831973390f9359d788af5e803650464a0c299e/validator-withdrawals/pools.md).
+(https://github.com/ethereum/pq-chain-analysis/blob/2e4f980d5fdd11c7b0402f5ca2f45be82d5a587c/validator-withdrawals/pools.md).
 
 A card names the listed keys in line at the block, the free ETH, and what would open a route that is shut: an empty line
 that the operator refills, or a stop that the admin lifts. The fix is an upgrade or a new deployment that deposits a small
