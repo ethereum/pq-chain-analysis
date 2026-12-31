@@ -2,7 +2,7 @@
 id: authgemjoin7-217e42ce-governor-key
 format: 2
 title: "One forged governance key takes the USDT behind USDD"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key takes all the USDT at once, with no wait; it can hand its role to a contract with another check."
 category: quantum-exposure
@@ -107,7 +107,13 @@ sources:
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-e7c1-7475-b41c-3c6a5ea25a39, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the plain key owns the zero-delay governance proxy, and its simulated rely/slip/exit takes all 52,914,314 USDT; the key can setOwner on the proxy."
+  claims: "66b235abb94f13990e540a004b68d5fbb63bd7bf1170c73997b3ff99536d04b7"
 related: []
 ---
 

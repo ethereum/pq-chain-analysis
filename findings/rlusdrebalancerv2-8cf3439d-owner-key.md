@@ -2,7 +2,7 @@
 id: rlusdrebalancerv2-8cf3439d-owner-key
 format: 2
 title: "One forged owner key empties Ripple's RLUSD swap reserve"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key takes the reserve at once; the owner can hand its role to a contract with another check."
 category: quantum-exposure
@@ -123,7 +123,13 @@ sources:
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-e7c1-7475-b41c-3c6a5ea25a39, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the plain owner is also a supply manager, and its simulated withdrawReserve takes all 11,000,125 USDC and 1,999,875 RLUSD; it can transfer ownership and remove itself."
+  claims: "5c9e72b5ef3d470bccb981a72b16a9745b45d95626252c7efa666381c398c7f8"
 related: []
 ---
 
