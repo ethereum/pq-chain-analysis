@@ -430,6 +430,22 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [notes]
+- id: users-in
+  logs: "0xf0bb20865277abd641a307ece5ee04e79073416c"
+  topic: "0xea00f88768a86184a6e515238a549c171769fe7460a011d6fd0bcd48ca078ea4"
+  from: 26718501
+  to: 26738500
+  count: 9
+  says: "in the three days before the block there were 9 deposits into the vault 0xf0bb2086"
+  for: [whose, notes]
+- id: users-out
+  logs: "0xf0bb20865277abd641a307ece5ee04e79073416c"
+  topic: "0xe0c82280a1164680e0cf43be7db4c4c9f985423623ad7a544fb76c772bdc6043"
+  from: 26718501
+  to: 26738500
+  count: 13
+  says: "in the three days before the block there were 13 withdrawals from the vault 0xf0bb2086"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -443,6 +459,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 4-of-6 Safe, six plain live keys, no module/guard; it owns the role lists and the 24h timelock (orders, runs, cancels); hand-over refused with real owners and one key short; swap-run works. MEDIUM."
   claims: "faefa398ed280473de9ab1f8bcaf6e57a04d077f1ac0f621e676f97a0aab2b55"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main is two logs checks and one 'whose' line; 9 Enter and 13 Exit events at Liquid ETH are real; line matches; selector backed by sel checks on d9db270c; MEDIUM holds."
+  claims: "a364f6d55a86e3e852e99934f0a3152411f751d59b24be1d5ff0d06a3b69cf92"
 related: []
 ---
 
@@ -466,6 +488,7 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 
 ### Checks
 
+- Whose money: the vaults' depositors'. They pay tokens in for shares and hand shares in for tokens.
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
