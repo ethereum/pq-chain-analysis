@@ -2,7 +2,7 @@
 id: safe-8795c32b-owner-ecdsa-keys
 format: 2
 title: "Two of three forged owner keys control the XAUSD stablecoin vault"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Two forged owner keys hand out every role of the vault; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 95
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -219,6 +219,20 @@ checks:
   is: 2
   says: "and needs two of them"
   for: [notes]
+- id: paid-1
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000aefb371fd1709c7f72ec8ad6efa1a580bbd2ab44", "0x0000000000000000000000008795c32b32664f96a5e87e5b5e199f847c2373be"]
+  from: 25811350
+  to: 25811350
+  has: "0000000000000000000000000000000000000000000000000000000b230b6151"
+  says: "0xaefb371f, a Safe with the same three owners, paid in 47,832.59 USDT"
+  for: [notes]
+- id: funded-1
+  tx: "0xfce24d951ae8229c543dfe9284e36be40de82c457a6c177cdc12c22afd3478e6"
+  ok: true
+  says: "0xaefb371f had sent 0xd373f360, an owner, 0.015 ETH before that owner ran this Safe"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-28
@@ -231,6 +245,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Fixes landed: vault-name, allocate, twin-owners and twin-threshold checks ok; the unbacked 'no signature check' sentence is dropped; PQ-12 and MEDIUM hold; forge runs ok, no relay fault"
   claims: "5249e3af9108192e14ed49080ddf529ab88730529dc5a7d1ac0283223153a950"
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks and header facts re-read; whose mixed follows from the twin Safe's payment and the services' share; 2-of-3 ECDSA owners, owners can swap keys: MEDIUM."
+  claims: "7437f6199ff41fa463af6c52b30a0d64a9d47522e0a147738ae3e705cdcac3e5"
 related:
 - safe-aefb371f-owner-ecdsa-keys
 ---
@@ -263,6 +283,11 @@ Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each k
 - Sourcify for 0x8795c32b32664f96a5e87e5b5e199f847c2373be: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,726,000: 0.06 ETH + 0 priced tokens = $95
+- Whose money: read from Etherscan's full lists up to block 26,726,000, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Safe 0xaefb371f left $47k. It has the same three owners and threshold, but nothing shows whose its own money is. It had sent owner 0xd373f360 ETH, about an eighth of what that owner ran this Safe with. Two services that pay the public, 0x9642b23e and 0x0d070796, paid in $31k, and nothing shows whose that is. Nearly all of it went on to the vault.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
@@ -270,3 +295,4 @@ Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each k
 - 2026-12-28: judgment and checks written; found through cards whose fix rests on this multisig (#5908).
 - 2026-12-28: which owners' public keys are known restated from the transactions they sent or signed.
 - 2026-12-28: checks added for the vault's name, the strategy role and the other Safe's owners (#5998).
+- 2026-12-31: back to a candidate with whose empty (operator before): the first reading of who paid in shows no answer (#6921).
