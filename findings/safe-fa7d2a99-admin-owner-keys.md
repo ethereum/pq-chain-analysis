@@ -313,6 +313,12 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/owner-keys.json"
   says: "for each owner key, a transaction in which its signature shows the public key"
   for: [what, justification, notes]
+- id: timelock-wait
+  call: "0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef"
+  fn: "getMinDelay()(uint256)"
+  is: 0
+  says: "Polygon's Timelock has no wait"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -326,6 +332,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 5-of-9 Safe, 7 plain keys and 2 Safes, no module/guard; sole admin of both bridges, role grant runs, stranger and Timelock refused; five test keys pay the bridges out; swap-run ok. MEDIUM."
   claims: "8b191edf598e0150f935189b14911dbcddfea4c61461d16a7a0401269e49fb7d"
+- who: "skylenet:T-01a2caaa-7b99-7105-8783-3714cd41a767, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: the 5-of-9 Safe is sole admin of both bridges, can grant the payout role, five test keys take 83,329 ETH and 937.5M USDC, and the Timelock's delay is 0."
+  claims: "3561c9d31fac9c054681df39a0c308ca775832ffc71c2d47648aa7dd96372d0f"
 related: [etherpredicateproxy-8484ef72-checkpoint-validator-keys, erc20predicateproxy-40ec5b33-checkpoint-validator-keys]
 ---
 
@@ -359,3 +371,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: the Timelock's wait of zero checked (#6803).
