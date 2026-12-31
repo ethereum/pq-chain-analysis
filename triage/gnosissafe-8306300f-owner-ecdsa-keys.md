@@ -1,10 +1,10 @@
 ---
 id: gnosissafe-8306300f-owner-ecdsa-keys
 format: 2
-title: "Four forged owner keys can empty this 4-of-7 Safe"
+title: "Four forged owner keys take this Safe's tokens and its validators' stake"
 status: candidate
 severity: MEDIUM
-justification: "Four forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
+justification: "Four forged owner keys take what it holds and its validators' stake; its owners can swap in post-quantum signers."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -23,9 +23,9 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 27119
+  usd: 65657517
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -202,7 +202,7 @@ checks:
   args: ["0x8306300ffd616049fd7e4b0354a64da835c1a81c"]
   is: 2207321452976850350293
   says: "the Safe holds 2,207 frxETH"
-  for: [what, evidence-3]
+  for: [what, notes]
 - id: taken
   call: "0x8306300ffd616049fd7e4b0354a64da835c1a81c"
   data: "0x6a7612020000000000000000000000005e8422345238f34275888049021821e8e08caa1f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000077a8bd1e97984430d5000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000104f0a8bfb382dea0f5eb452f19556e90e0f3e414f27371b5c2a605a5b933a0fc8d07630bb6bd09cd1d95cb32debdec2fa90b76b3c22a8a415824c2b227ae56d7c51c133bb00476bf06bca98ed7926d8f5639f933e7df2bdc9e99acfd9351bc1723d21b43ec76e1e54945d8a8f23f0bbb440e827e91d48f4f8603f1be608fa22b5e031c812adb28109c922bde81378a4484d509a7fe59a3c630cc16fec0eb7390f788984da8b102caa97a03417cddeade73e53c0afb67a8ea333be605797d7cae757e521b1306d2a59ca507af468f0f55ed82be611f0def67202dcf867d31da0c5183146166a72fde1ce1a2318148cf3e138ffed0d9fca001bb048474f000dbf3158ba9721c00000000000000000000000000000000000000000000000000000000"
@@ -216,14 +216,14 @@ checks:
         "0x3dcd3d8d235c2798021d4b970a213f5ca99bb58d6f6db310de2f6515454131c7": "0x0000000000000000000000000000000000000000000000000000000000000001"
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with four test keys set as owners, their signatures send all of the frxETH to a stranger"
-  for: [what, evidence-3, justification]
+  for: [what, justification, notes]
 - id: refused
   call: "0x8306300ffd616049fd7e4b0354a64da835c1a81c"
   data: "0x6a7612020000000000000000000000005e8422345238f34275888049021821e8e08caa1f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000077a8bd1e97984430d5000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000104f0a8bfb382dea0f5eb452f19556e90e0f3e414f27371b5c2a605a5b933a0fc8d07630bb6bd09cd1d95cb32debdec2fa90b76b3c22a8a415824c2b227ae56d7c51c133bb00476bf06bca98ed7926d8f5639f933e7df2bdc9e99acfd9351bc1723d21b43ec76e1e54945d8a8f23f0bbb440e827e91d48f4f8603f1be608fa22b5e031c812adb28109c922bde81378a4484d509a7fe59a3c630cc16fec0eb7390f788984da8b102caa97a03417cddeade73e53c0afb67a8ea333be605797d7cae757e521b1306d2a59ca507af468f0f55ed82be611f0def67202dcf867d31da0c5183146166a72fde1ce1a2318148cf3e138ffed0d9fca001bb048474f000dbf3158ba9721c00000000000000000000000000000000000000000000000000000000"
   from: "0x9999999999999999999999999999999999999999"
   reverts: true
   says: "with the real owners the same call is refused"
-  for: [evidence-3, notes]
+  for: [notes]
 - id: one-short
   call: "0x8306300ffd616049fd7e4b0354a64da835c1a81c"
   data: "0x6a7612020000000000000000000000005e8422345238f34275888049021821e8e08caa1f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000077a8bd1e97984430d5000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000104f0a8bfb382dea0f5eb452f19556e90e0f3e414f27371b5c2a605a5b933a0fc8d07630bb6bd09cd1d95cb32debdec2fa90b76b3c22a8a415824c2b227ae56d7c51c133bb00476bf06bca98ed7926d8f5639f933e7df2bdc9e99acfd9351bc1723d21b43ec76e1e54945d8a8f23f0bbb440e827e91d48f4f8603f1be608fa22b5e031c812adb28109c922bde81378a4484d509a7fe59a3c630cc16fec0eb7390f788984da8b102caa97a03417cddeade73e53c0afb67a8ea333be605797d7cae757e521b1306d2a59ca507af468f0f55ed82be611f0def67202dcf867d31da0c5183146166a72fde1ce1a2318148cf3e138ffed0d9fca001bb048474f000dbf3158ba9721c00000000000000000000000000000000000000000000000000000000"
@@ -236,7 +236,7 @@ checks:
         "0x02070375f1c9c69daf9724b72d8e639d300cee89a64c8b7797e2fb1466b58980": "0x0000000000000000000000000000000000000000000000000000000000000001"
   reverts: true
   says: "with one test key fewer among the owners it is refused too"
-  for: [evidence-3, notes]
+  for: [notes]
 - id: swap-run
   call: "0x8306300ffd616049fd7e4b0354a64da835c1a81c"
   data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000381e2495e683868f693aa5b1414f712f21d34b40000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -251,6 +251,32 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: validators
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/validators/8306300f.tsv"
+  says: "the Safe's 1,338 active validators at the block, with 42,826 ETH; the credentials name this Safe"
+  for: [what, evidence-3, justification, notes]
+- id: beacon-root
+  call: "0x000f3df6d732807ef1319fb7b8bb8522d0beac02"
+  data: "0x000000000000000000000000000000000000000000000000000000006b341ed7"
+  is: "0xee2eeb14d50708a5f3168f3aeafe4bb82bcb5f9cc4027bb7b7fd9954be61572d"
+  says: "the chain names the same beacon block as the validators' record"
+  for: [notes]
+- id: exits-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/exits-all.txt"
+  says: "four test keys order all 1,338 validators to exit, then send away the ETH and the stake; with one key fewer it is refused"
+  for: [what, evidence-3, justification, notes]
+- id: exits-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/All.t.sol"
+  says: "the test behind that output"
+  for: [notes]
+- id: merge-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/output.txt"
+  says: "four test keys order one of its validators merged into another wallet's validator, and the request goes out"
+  for: [notes]
+- id: exit-queue
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/README.md"
+  says: "how long exits and merges wait, by the consensus spec and the exits scheduled at the block"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -263,13 +289,13 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that four of its seven owners sign. All seven owners are ECDSA keys. A quantum attacker who derives four of them can take all it holds, above all 2,207 frxETH.
+This Safe obeys four of its seven owners, all ECDSA keys. A quantum attacker who derives four of them takes the 2,207 frxETH it holds. It can also order the Safe's validators to exit, and their 42,826 ETH then arrives in the Safe three to five weeks later.
 
 ## Evidence
 
 - [checkNSignatures](https://etherscan.io/address/0xd9db270c1b5e3bd161e8c8503c55ceabee709552#code) recovers each owner's signature with ECDSA and then asks only whether that address is an owner.
 - [This Safe](https://etherscan.io/address/0x8306300ffd616049fd7e4b0354a64da835c1a81c#readProxyContract) needs four of its seven owners, none with code.
-- In a simulation, four test keys in the owners' places make the Safe send all its [frxETH](https://etherscan.io/address/0x5e8422345238f34275888049021821e8e08caa1f?a=0x8306300ffd616049fd7e4b0354a64da835c1a81c) to a stranger; with its real owners it refuses the same call.
+- The [active validators](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/validators/8306300f.tsv) pay out to this Safe. On a fork, four test keys in the owners' places order [all 1,338](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/exits-all.txt) to exit; with one key fewer it's refused.
 
 ## Reviewer notes
 
@@ -279,8 +305,13 @@ execTransaction hashes the call with the Safe's nonce, has checkNSignatures coun
 
 Rating: the owners can fix it in place by swapping each key for a contract that checks a post-quantum signature. MEDIUM.
 
+The Safe is also the withdrawal address of 1,409 validators. A withdrawal address can order an exit without the validator's key (EIP-7002). The exits already scheduled fill about 20 days, this Safe's own take 0.7 more at 256 ETH an epoch, then come a fixed delay of 1.1 days and up to about six days until the sweep pays it out. The wait is no defence: nothing in the spec undoes an accepted exit, and the attacker holds the Safe when the ETH arrives.
+
+The Safe can also order the stake merged into a validator of the attacker's (EIP-7251), and then it never passes through the Safe. An order for one of its validators ran on a fork. What the beacon chain does with either order follows from its spec and wasn't run.
+
 ### Checks
 
+- `value.usd` is the stake the run orders out, 42,826.24 ETH at $1,533.11 (census ruling on #209, 2026-12-31). The Safe itself holds 17.69 ETH.
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
@@ -299,3 +330,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the validators' stake added (#6709).
