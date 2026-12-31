@@ -246,8 +246,8 @@ checks:
   says: "the list of these wallets with how each was tested"
   for: [evidence-3, notes]
 - id: paid-in
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
-  says: "who paid the stake's deposits: 449 ETH from three accounts"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/35c828ae9590ce2bebdd42aff6dba209c3083d3d/validator-withdrawals/paid.tsv"
+  says: "who paid the stake's deposits: 449 ETH from two accounts"
   for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -284,7 +284,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 651.83 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - The Safe holds nothing of value itself at the block.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: 0x64e75f3b, not an owner, 384 ETH; 0x23be839a, not an owner, 64 ETH; the Safe itself 1 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
+- Who paid the stake's deposits: 0x64e75f3b, not an owner, 384 ETH; the Safe itself 65 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Part of it went through P2P's contract 0x23be839a, which staked it a little later.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### Questions
