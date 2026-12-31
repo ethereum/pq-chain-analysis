@@ -1,0 +1,24 @@
+## ETH vault 0x19449f0f by 0x482baa3f keys 6
+   one key short: GS020
+   all keys: True
+   before 10305.038757311413 ETH, left 0.0 test account got 10305.038757311413
+## Compound market 0x207158a2 by 0x4f05f11c keys 3
+   one key short: GS020
+   0xa0b86991 approved True taken True before 4388143468330 left 0
+   0xc02aaa39 approved True taken True before 2343002167798017946065 left 0
+   0x7f39c581 approved True taken True before 18428042238224733965131 left 0
+   0xcbb7c000 approved True taken True before 5198876481 left 0
+   0x2260fac5 approved True taken True before 18501885880 left 0
+## custody factory 0xa69d9c4a by 0xc2a61fe7 keys 3
+   one key short: GS020
+   new code for the multisig, all keys: True
+   the new code withdraws from two vaults: True
+   before [13967068338552, 444466910, 28652651000000000000, 14296063441976, 6716533969] left [0, 0, 0, 0, 0] test account got [28263131780528, 444466910, 6716533969]
+## Chainlink operator pool 0xa1d76a7c by 0x7e10a625 keys 5 delay 172800
+   wait for this call 2678400 seconds
+   order, one key short: GS020
+   order, all keys: True
+   run at once: GS013
+   run after the wait: True
+   the new slasher pays itself: True
+   before 1711169.08721889 LINK, left 4700.00161 test account got 1706469.08560889

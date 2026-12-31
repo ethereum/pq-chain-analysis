@@ -42,7 +42,19 @@ State at block 26,740,000. Every "power that ran" is an `eth_call` at that block
 
 Values are prices of the holder scan of 30 December; Hastra PRIME and USD3 were read by a second session. "Keys" in brackets is the smallest number of plain keys when some owners are Safes themselves.
 
-Left out, no power to take funds found: Morpho Blue's owner (sets fees), ether.fi's role-holder `2aca7102`, Chainlink staking `7e10a625`, StakeWise `fd8100aa` (only registered versions), Compound's governor role `4f05f11c`, a Symbiotic vault's `5721ce64` and `9c729226` (a new version needs the vault owner too), one unverified group `c2a61fe7` and the second owner of `19449f0f` (`482baa3f`), both without source, a post-quantum vault `7d37fff7`, and Linea's `b8f5524d` (it can only schedule).
+**Five groups I had left out do have the power**, found when every target was read again for all its controllers and not only for who can replace its code (`fork/second-doors.txt`, `fork/etherfi-owner.txt`):
+
+| Safe | Keys | Reaches | $M | Power | Wait |
+|---|---|---|--:|---|---|
+| `2aca7102` | 4 of 7 | ether.fi: weETH bridge | 518 | names the trusted sender | 48 h |
+| `4f05f11c` | 3 of 4 | Compound: wstETH market `207158a2` | 40 | approves an account to move its tokens | none |
+| `c2a61fe7` | 3 of 4 | two custody vaults, owner unknown | 28 | replaces the code of the multisig that owns them | none |
+| `482baa3f` | 2 of 2 (6 keys) | ETH vault `19449f0f` | 16 | sends its ETH | none |
+| `7e10a625` | 5 of 9 | Chainlink: operator staking pool | 13 | names a slasher that pays itself | 31 days |
+
+Left out, no power to take funds found: Morpho Blue's owner (sets fees), StakeWise `fd8100aa` (only registered versions), a Symbiotic vault's `5721ce64` and `9c729226` (a new version needs the vault owner, which is unset), a post-quantum vault `7d37fff7`, and Linea's `b8f5524d` (it can only schedule).
+
+Below $10 million (`below.py`, `low.json`): 103 more multisigs reach only contracts under that amount, 118 of them holding $343M. Whether each can take the funds isn't tested yet.
 
 ## Three runs from keys to emptied contracts (`fork/`)
 
