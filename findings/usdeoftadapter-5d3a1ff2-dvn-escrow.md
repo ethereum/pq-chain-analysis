@@ -102,6 +102,49 @@ checks:
 - {"id": "peer", "call": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34", "fn": "peers(uint32)(bytes32)", "args": [30168], "is": "0x3aad2be6167477f2fc6864f5623e3791aa2f25cbcb5207a202ff3c383bdc379f", "says": "The sampled inbound pathway has a configured peer.", "for": ["what", "notes"]}
 - {"id": "receive-source", "source": "0xc02ab410f0734efa3f14628780e6e695156024c2", "file": "contracts/uln/ReceiveUlnBase.sol", "line": 110, "has": "uint8 threshold = _config.optionalDVNThreshold;", "says": "Verification requires every required DVN and the configured optional threshold.", "for": ["what", "evidence-2", "notes"]}
 - {"id": "delegate-source", "source": "0x1a44076050125825900e736c501f859c50fe728c", "file": "contracts/EndpointV2.sol", "line": 356, "has": "if (msg.sender != _oapp && msg.sender != delegates[_oapp]) revert Errors.LZ_Unauthorized();", "says": "The OApp or its delegate can authorize configuration changes.", "for": ["action", "justification", "notes"]}
+- id: second-need
+  call: "0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862"
+  fn: "getThreshold()(uint256)"
+  is: 5
+  says: "the Safe behind the second route needs 5 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+  fn: "owner()(address)"
+  is: "0xe8dc0fab349ea169283c48ccfd09d797e6db7c94"
+  says: "the timelock owns this contract"
+  for: [evidence-3, notes]
+- id: second-2
+  call: "0xe8dc0fab349ea169283c48ccfd09d797e6db7c94"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862"]
+  is: true
+  says: "the Safe orders what the timelock does"
+  for: [evidence-3, notes]
+- id: second-3
+  call: "0xe8dc0fab349ea169283c48ccfd09d797e6db7c94"
+  fn: "getMinDelay()(uint256)"
+  is: 86400
+  says: "an order waits a day, in seconds"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+  from: "0xe8dc0fab349ea169283c48ccfd09d797e6db7c94"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000759e00000000000000000000000000000000000000000000000000000000000a77ac"
+  is: "0x"
+  says: "the timelock can make another account the sender the adapter trusts"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000759e00000000000000000000000000000000000000000000000000000000000a77ac"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ethena.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -126,7 +169,14 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ULN for Solana (eid 30168) needs 2 required + 2-of-3 optional ECDSA DVNs with quorums 2,1 and 2,1,1; lowest set is 5 keys; adapter holds 1,792,946,946 USDe (read ok)."
   claims: "11bf1b5ac4cb6cb420f6e24ed22e064f70bc413ecb261ed95fc0c6ab11185220"
+- who: "skylenet:T-01a2c9ed-fa75-704e-8596-e21d083c76b3, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the USDe escrow and ECDSA DVNs, and the 5-of-9 Safe behind the one-day timelock that can set a peer and empty the adapter in the fork run."
+  claims: "ffa2b9044cad75e724e969784ecea76bb34c3270b1e27e72aed28b4f40b0d74c"
 related:
+- gnosissafe-3b0aaf6e-admin-owner-keys
 - dvn-589dedbd-ecdsa-signer-quorum
 - dvn-38027580-dvn-ecdsa-signers
 - dvn-394fe818-dvn-ecdsa-signers
@@ -142,6 +192,7 @@ This LayerZero adapter holds 1,792,946,946 USDe and releases them on a verified 
 
 - The [adapter](https://etherscan.io/address/0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34#readContract) is an OFT adapter for USDe and holds 1,792,946,946 of it.
 - Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) needs 2 required DVNs plus 2 of 3 optional DVNs for messages from Solana.
+- A second route: forged owner keys of the [Safe](https://etherscan.io/address/0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862) behind the adapter's timelock make it trust a false sender, after a day or more.
 
 ## Reviewer notes
 
@@ -165,3 +216,4 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - 2026-12-09: judgment written for issue #377; proposed MEDIUM.
 - 2026-12-09: checked the named inbound pathway, its peer and every configured DVN's source and quorum, including 0x8bd47cbd; other pathways are outside this claim.
 - 2026-12-26: all five verifiers named as ECDSA (quorums 2, 1, 2, 1, 1); a fork run with six test keys paid out the whole balance, and one verifier fewer was refused on the USDe adapter.
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x3b0aaf6e reach the same money. Rating unchanged: the owners can swap their keys.
