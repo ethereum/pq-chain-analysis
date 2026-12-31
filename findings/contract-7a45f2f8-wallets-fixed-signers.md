@@ -258,6 +258,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owner in slot 0 set once (initialize reverts, no transferOwnership); ECDSA owner check, 1271 owner refused; whitelisted-bundler EntryPoint refuses the owner's handleOps, so unfixed no-vouch holds."
   claims: "c6aeacc7d7aef923ba0c927a95c992431225b2d9c0d57c1e179bd3c6babda617"
+- who: "skylenet:T-01a2cad3-e7c1-7475-b41c-3c6a5ea25a39, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show one fixed ECDSA owner (initialize and 0xa22d0907 revert, no transferOwnership), ERC-1271 owner refused, and only whitelisted bundlers can send handleOps, so the owner cannot vouch first: unfixed no-vouch fits. INFORMATIONAL fits: only an owner's migration to code breaks its own signing, while operator 0xb878526f (plain key) owns the entry point and the factory that owns the beacon and can set a controller; the wallet holds 100 JPY Coin that users pay in and pass on."
+  claims: "ff465ab6bdbfb9528eed1e44c3765b5c83ffce76723f02c5a8567d67e68f231a"
 related: []
 ---
 
