@@ -210,6 +210,13 @@ checks:
   says: the same two keys send all 29,841.25 ETH to an attacker
   for:
   - notes
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two test signer keys make the wallet approve any USDC it holds, one key is refused, and the same two keys send all 29,841.25 ETH to an attacker."
+  claims: "ae16cb971aae2eaca427fe4704269550c423062e0590198199776ec8997a9645"
 ---
 
 ## What happens
