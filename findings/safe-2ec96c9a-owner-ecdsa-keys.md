@@ -2,7 +2,7 @@
 id: safe-2ec96c9a-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-8 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -251,7 +251,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cae1-61fd-7188-b1af-3e74b5fad06c, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at the block: the Safe's threshold of owner ECDSA keys is checked by ecrecover with only an owner-membership test, no module or guard is set, the holdings match, and swapOwner lets the owners put a contract signer in place. The whole-life reading in ### Checks supports whose: mixed."
+  claims: "4eae3ebad78f6d0094c02895701af1d73c1fd728ddee5f098930de95a521e00b"
 related: []
 ---
 
