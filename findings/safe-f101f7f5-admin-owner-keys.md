@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -278,6 +278,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Four of six owners, timelock admin power and zero wait read; pinned run matches 4,297 ETH and 2.2M USDT; whose reading not contradicted."
   claims: "c53655037bb8e9bb9e240b49003e45610d2c73a9d16b7d9aa6d23b1bf63a5c0b"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the action changed, to (bytes,bytes); singleton 0x41675c09 (1.4.1) and contract-owner (Safe.sol:315, same singleton) back it; no guard or module, swap-run works; MEDIUM stands."
+  claims: "62ef2e772ac4df9b9564f00aadbb04355ab3bbff1481658f7384b5f1188335a5"
 related: []
 ---
 

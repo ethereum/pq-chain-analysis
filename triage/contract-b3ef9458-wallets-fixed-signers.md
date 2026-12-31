@@ -145,6 +145,74 @@ checks:
   says: the wallet's second key slot (its passkey mode) is empty at the block
   for:
   - what
+- id: once-passkey
+  call: "0xb3ef9458892d8798d9c378bf6bfb42789e691f68"
+  data: "0xa22d090700000000000000000000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "Initializable: contract is already initialized"
+  says: "the second setup function, which also writes the owner, cannot run again"
+  for: [notes]
+- id: factory-owner
+  call: "0x23e016e0e5e949f91a78356508ef4fa3beb63d08"
+  fn: "owner()(address)"
+  is: "0xb878526f6d1174be9e75d1f617ae9271e4f42285"
+  says: "0xb878526f owns the factory that owns the beacon"
+  for: [notes]
+- id: beacon-owner
+  call: "0x45449d1bbf696b7189a3734c094cb975c088d899"
+  fn: "owner()(address)"
+  is: "0x23e016e0e5e949f91a78356508ef4fa3beb63d08"
+  says: "the factory owns the beacon that names the code of every copy"
+  for: [notes]
+- id: factory-admin
+  call: "0x23e016e0e5e949f91a78356508ef4fa3beb63d08"
+  fn: "getAdmin()(address)"
+  from: "0xb878526f6d1174be9e75d1f617ae9271e4f42285"
+  is: "0xb878526f6d1174be9e75d1f617ae9271e4f42285"
+  says: "0xb878526f is also the administrator who can replace the factory's code"
+  for: [notes]
+- id: entry-owner
+  call: "0xb027acdb15e85c877aa1b562ec1234d5fc6cc886"
+  fn: "owner()(address)"
+  is: "0xb878526f6d1174be9e75d1f617ae9271e4f42285"
+  says: "0xb878526f owns the entry point, whose list says which bundlers may send"
+  for: [notes]
+- id: operator-key
+  code: "0xb878526f6d1174be9e75d1f617ae9271e4f42285"
+  is: empty
+  says: "0xb878526f has no code: it is a plain key"
+  for: [notes]
+- id: operator-live
+  nonce: "0xb878526f6d1174be9e75d1f617ae9271e4f42285"
+  min: 18
+  says: "0xb878526f has sent 18 transactions"
+  for: [notes]
+- id: no-controller
+  call: "0x23e016e0e5e949f91a78356508ef4fa3beb63d08"
+  data: "0x10a5b552"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "no controller is set: the factory, which the wallet asks for its controller, answers zero"
+  for: [notes]
+- id: set-controller
+  call: "0x23e016e0e5e949f91a78356508ef4fa3beb63d08"
+  data: "0x7a8fa6bb00000000000000000000000000000000000000000000000000000000000077ac"
+  from: "0xb878526f6d1174be9e75d1f617ae9271e4f42285"
+  is: "0x"
+  says: "0xb878526f can set a controller, which may then move money without the wallet owner's signature"
+  for: [notes]
+- id: set-controller-other
+  call: "0x23e016e0e5e949f91a78356508ef4fa3beb63d08"
+  data: "0x7a8fa6bb00000000000000000000000000000000000000000000000000000000000077ac"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "another account cannot"
+  for: [notes]
+- id: token-held
+  call: "0xe7c3d8c9a439fede00d2600032d5db0be71c3c29"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb3ef9458892d8798d9c378bf6bfb42789e691f68"]
+  is: 0
+  says: "the wallet holds none of the token its users pay in"
+  for: [notes]
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -177,7 +245,11 @@ The same code family as 0x7a45f2f87167fb7ec15a42b9e31fec802d76efa5 (the same cod
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Left out here: check ops and what rests on it (notes), because it gives FAIL: 1.
 - Left out with those parts: check eth.
+- Who runs it: one plain key, 0xb878526f. It owns the entry point with its list of bundlers, and the factory, which owns the beacon and names the controller. At the block no controller is set. In a fork run the key set one, and that controller sent 1 ETH out of the wallet without the wallet owner's signature. So the operator can move the money or replace the code if an owner's account stops signing.
+- Whose money: accounts pay in JPY Coin (0xe7c3d8c9), a yen stablecoin, and the wallets pass it on to 0x2f95c102. The wallet holds none at the block.
+- Two functions write the owner, initialize and 0xa22d0907. Both are setup functions that run once.
 
 ### History
 
 - 2026-12-28: Written by script from the reviewed card of the same code (contract-7a45f2f8-wallets-fixed-signers), by tools/copies.py; no reader has read this address.
+- 2026-12-30: who runs the entry point, the factory and the beacon, the controller, and whose money passes through are read (#6620).

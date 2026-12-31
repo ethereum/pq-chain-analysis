@@ -208,6 +208,27 @@ checks:
   is: [119669711996673, 11155387627519, 85777079089786, 8500, 8100, 9118397190093410804]
   says: "Aave counts $1.2M of this Safe's deposits and $0.1M of its debt"
   for: [what, justification, notes]
+- id: holds-1
+  call: "0xdb591ea2e5db886da872654d58f6cc584b68e7cc"
+  fn: "accountState(address)(uint128,uint128,uint256)"
+  args: ["0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"]
+  is: [3201972255539721476487, 9278403399398395878203595, 1001078050960619935819675075]
+  says: "the Safe has 3,202 gOHM in Olympus's Cooler"
+  for: [what, notes]
+- id: holds-2
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"]
+  is: 6262284624983
+  says: "the Safe holds 6,262,285 USDC"
+  for: [what, notes]
+- id: debt-cooler
+  call: "0xdb591ea2e5db886da872654d58f6cc584b68e7cc"
+  fn: "accountDebt(address)(uint128)"
+  args: ["0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"]
+  is: 9345041037172436334033549
+  says: "the Safe owes Olympus 9,345,041 USDS"
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -220,7 +241,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that one of its two owners signs. All two owners are ECDSA keys. A quantum attacker who derives one of them can take what it holds, above all 25.00 aEthWBTC, less the $0.1M it owes Aave.
+This Safe runs any transaction that one of its two owners signs. All two owners are ECDSA keys. A quantum attacker who derives one of them can take what it holds, above all 3,202 gOHM in Olympus's Cooler and 6,262,285 USDC, less the $9.3M it owes Olympus and $0.1M it owes Aave.
 
 ## Evidence
 
@@ -246,7 +267,8 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 11.48 ETH + 4 priced tokens = $6,530,541
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,196,697 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,202 gOHM in Olympus's Cooler ($11.5M), 6,262,285 USDC ($6.3M), 25.00 aEthWBTC ($1.2M), 5.21 WBTC ($0.2M). It owes $9.3M to Olympus and $0.1M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- The gOHM backs the debt: in the runs none of it could leave before some of the debt is repaid.
 - Aave counts $1.2M of deposits against $0.1M of debt, so $1.1M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $4.4M and took out nothing. Other accounts left $274k, the largest 0x837fe4e4 with $137k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
@@ -255,3 +277,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.

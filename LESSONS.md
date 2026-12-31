@@ -6,6 +6,32 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-31: a wallet's balance is not what its keys reach (#6709)
+
+- Tried: comparing what 466 multisig cards count or name with everything the wallets hold or can order out.
+- Scope: every Safe card of one session and nine older wallets, at block 26,738,500. Read: the balance of every token a
+  wallet ever received, its positions in the main lending, staking and pool contracts, and the validators that pay out
+  to it.
+- Yield: 177 wallets with more than $100,000 that the card neither counted nor named, $2.99 billion together. Twelve
+  are the withdrawal address of validators with 624,137 ETH. Ten owed money that the front did not mention.
+- Retry of: no
+- Killed by: -
+- Worth retrying: yes, for every contract that can make a call of its choice, before its card is written:
+  - Look the address up as a withdrawal address of validators. It can order them to exit (EIP-7002) or to merge into a
+    stranger's validator (EIP-7251) without their keys.
+  - Read every token it ever received by plain transfer, not only those a list of events or the value tool names. A
+    first pass that skipped tokens already known from other wallets missed 42 balances.
+  - Read positions that issue no token: collateral in Compound v3 and Morpho, Aave v4, Sky's staking, Liquity,
+    Olympus's Cooler, Uniswap's position tokens. Read the debt with them.
+  - Name the largest holding by value, not by what the generator could price. Try to send it: some tokens move only to
+    accounts their issuer has approved.
+  - Count the keys through the owners. When an owner is a Safe and one of its keys is also a direct owner, one key
+    counts twice.
+- Evidence: [`safe-positions/`](https://github.com/ethereum/pq-chain-analysis/tree/f442821f1be332c96bfabb3585d823409812c53f/safe-positions)
+  and [`validator-withdrawals/`](https://github.com/ethereum/pq-chain-analysis/tree/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals)
+  (branch `material/one-time-signer-runs`); the counts on #6709 (2026-12-31, issuecomment-8248969889 and
+  issuecomment-8248071415).
+
 ## 2026-12-31: an index answer that is cut without an error (#6709)
 
 - Tried: reading every transfer of 246 Safes from XATU through panda's `clickhouse.query`.
