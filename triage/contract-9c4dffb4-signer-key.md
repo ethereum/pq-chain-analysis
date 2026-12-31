@@ -24,7 +24,7 @@ contract:
   admin: "0xe0fa48f41d284ad6d86c05586a3a89f84b8f1309"
 value:
   usd: 5304
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -165,6 +165,56 @@ checks:
   min: 1120
   says: "key 0xd83a7697 has sent transactions, so its public key is known"
   for: [justification, notes]
+- id: funded-8e09
+  tx: "0x53dff9a24dec4f2aacf517062b76afbaa305b546d987faeca3b7bf95fa2c3967"
+  to: "0x8e097e5e0493de033270a01b324caf31f464dc67"
+  ok: true
+  says: "0x6edc317f gave the key 0x8e097e5e its first ETH"
+  for: [whose, notes]
+- id: funded-d83a
+  tx: "0xbd3b2fed0adeec098ff1861c1e47ac50173d7a3ca965088ea52c10c3fda786c2"
+  to: "0xd83a76978d4efb10526d9d30aff30eb2474e84a2"
+  ok: true
+  says: "0x6edc317f gave the key 0xd83a7697 its first ETH"
+  for: [whose, notes]
+- id: funded-18f8
+  tx: "0xbec3ac458986ba930cc0eff0fbbb28df1f88952c9752c0648a9a6a44d0793a0a"
+  to: "0x18f8940a3272351ae4ef39e4d3bc69c11f97ba4b"
+  ok: true
+  says: "0x6edc317f gave the key 0x18f8940a its first ETH"
+  for: [whose, notes]
+- id: first-money
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000006edc317f3208b10c46f4ff97faa04dd632487408", "0x0000000000000000000000009c4dffb4f7e8217a8ac0555d67e125f8769284ba"]
+  from: 20640009
+  to: 20640009
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000000000002faf080"
+  says: "0x6edc317f paid the contract's first 50 USDC"
+  for: [whose, notes]
+- id: team-paid
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000f63392356a985ead50b767a3e97a253ff870e91a", "0x0000000000000000000000009c4dffb4f7e8217a8ac0555d67e125f8769284ba"]
+  from: 20718886
+  to: 20718886
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000104c533c00"
+  says: "the Safe 0xf6339235 paid in 70,000 USDC"
+  for: [whose, notes]
+- id: team-owners
+  call: "0xf63392356a985ead50b767a3e97a253ff870e91a"
+  fn: "getOwners()(address[])"
+  is: ["0xd6970196ff8cef3cdd61256c1841a085eecd3ae8", "0xd8a6a3ca1739423de5f634dfaa8ba224eaf16d0e", "0xc2cce431123b3afd5b7f5183fab5f544e30cacd4", "0x223c0ef36fee905a40175d92704b1d3624218ee7"]
+  says: "the owners of that Safe; three of them also own the admin Safe"
+  for: [whose, notes]
+- id: admin-owner-list
+  call: "0x9f8102b1bb05785bad2874f2c7b1aaea4c6d976a"
+  fn: "getOwners()(address[])"
+  is: ["0xc2cce431123b3afd5b7f5183fab5f544e30cacd4", "0x8822b82da9f9f02b99055d62226d59e4faaf4a3c", "0xd6970196ff8cef3cdd61256c1841a085eecd3ae8", "0x223c0ef36fee905a40175d92704b1d3624218ee7"]
+  says: "the admin Safe's owners"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -202,11 +252,9 @@ The three keys can also move the money by direct calls, so an attacker holding o
 - Sourcify and Etherscan for 0xce790c86eb95179084906361140e004117882ac4: not verified
 - value at block 26,732,540: 0.47 ETH + 10 priced tokens = $5,304
 - The implementation is not the one contract-33b41fe1 runs: the two have the same length and differ in 118 bytes, the three fixed keys among them. The same Safe can upgrade both.
-
-### Questions
-
-- Whose money is it? The first large payments, 5,050 USDC, came from the plain key 0x6edc317f, which is neither an owner of the Safe nor one of the three fixed keys.
+- Whose money: the operator's. The contract trades for its own account, filling other people's orders. Its starting money came from 0x6edc317f (5,050 USDC), which gave all three keys their first ETH before they ran it, and from the Safe 0xf6339235 (70,000 USDC), whose owners include three of the admin Safe's four (checks funded-8e09 to admin-owner-list). The rest of what came in is trade proceeds and orders paid for in advance, read from Etherscan's full lists up to block 26,738,500 and not re-run here. It never served as a deposit account: nobody has a balance in it.
 
 ### History
 
 - 2026-12-30: filed for #6536, where the queue's helper found it while reading contract-33b41fe1.
+- 2026-12-31: `whose` settled as `operator` from who funded the keys and who paid in (#6783).
