@@ -2,7 +2,7 @@
 id: gnosissafe-a8970a66-owner-ecdsa-keys
 format: 2
 title: "Four forged owner keys can empty this 4-of-10 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -322,7 +322,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c8e7-026d-729e-9161-e7b375f65507, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26,738,500: four forged owner keys meet the 4-of-10 threshold, the owners can swap in signer contracts, and whose is operator from the corrected whole-life reading."
+  claims: "41df64a54cea65367064ad7bc8bbfd63e29ac456c11a66357581fd11d63d2adb"
 related: []
 ---
 
