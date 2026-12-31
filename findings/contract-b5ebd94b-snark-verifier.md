@@ -2,7 +2,7 @@
 id: contract-b5ebd94b-snark-verifier
 format: 2
 title: A pool's Groth16 withdraw verifier trusts a setup a quantum computer could break
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: 'Forged proofs take the pool''s tokens. A withdraw maximum of 0 locks users out too, so the fix is an upgrade.'
 category: classical-exposure
@@ -237,6 +237,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: verifier is a constant in the pool implementation; ProxyAdmin owner is a live 2-of-3 Safe that can upgrade, but a post-quantum verifier must be built first; max=0 only closes the pool."
   claims: "0c7cd9122ed7980c5ab36b8b868c582ed329c1fb5a52a3d684995908c12fd6b1"
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run; BN254 withdraw verifier fixed in pool code; max 0 only locks, upgrade by 2-of-3 Safe: MEDIUM; whose users from depositors' payments in and out."
+  claims: "46bb1d0bf994783e6b66f65640d358cd2c6a3cd99a0e3aa217b28ae613efee49"
 related: []
 ---
 
