@@ -240,6 +240,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds at the block: the Safe's threshold of owner ECDSA keys is checked by ecrecover with only an owner-membership test, no module or guard is set, the holdings match, and swapOwner lets the owners put a contract signer in place. The whole-life reading in ### Checks supports whose: operator."
   claims: "90c0e98a2f9d8ddba601f3bb31e1c83ab8bfa07e716f718da9117dae71a60567"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose mixed follows: 7,000 ETH ($10.73M) is 0x5e6d4795's; 0xa27411e7's cbETH/rETH ($3.6M) is not tied: its 47 and 300 ETH to owner 77693ff0 were spent before the runs."
+  claims: "b62b13eaa88f17fea0fdeab61332fcac2921b94009741b69161578b48a3dde7c"
 related: []
 ---
 
