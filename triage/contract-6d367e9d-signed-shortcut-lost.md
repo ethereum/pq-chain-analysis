@@ -4,7 +4,7 @@ format: 2
 title: A contract records a grant signed by an account's own key
 status: candidate
 severity: INFORMATIONAL
-justification: The signed path stops for an account with real code; the same grant stays open by a direct call.
+justification: The account's own signature grants its sender for one transaction; the account can also grant by a direct call.
 category: migration-notice
 pattern: PQ-19
 study:
@@ -45,7 +45,7 @@ checks:
   override: {"0x00000000000000000000000000000000c1841f01": {code: "0x365f5f375f5f365f5f736d367e9d7e160a38dd593d1d41eb3c9d4f8930a65af115605d57639610005460e01b5f526004356004523060245260205f60445f736d367e9d7e160a38dd593d1d41eb3c9d4f8930a65afa15605d5760205ff35b5f5ffd"}}
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: a stub sender makes the signed call, then the read 0x96100054 on the account and itself says true
-  for: [what, evidence-1]
+  for: [what, evidence-1, justification]
 - id: signed-grant-transient
   call: "0x00000000000000000000000000000000c1841f01"
   data: "0x6b195f6d0000000000000000000000000773ef7a800bbbabfc50a913c06e9c0175751fd6000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041f77a67515a5a7d5e9b22d3735de60ef3b187515cfccfd55b1bece3d0d8db86f97b66a87acd62e338c09b495a9cc1ae25ed16bc86761bba19a65388f75e3729de1c00000000000000000000000000000000000000000000000000000000000000"
@@ -53,7 +53,7 @@ checks:
   override: {"0x00000000000000000000000000000000c1841f01": {code: "0x365f5f375f5f365f5f736d367e9d7e160a38dd593d1d41eb3c9d4f8930a65af115605d5763e9afae0060e01b5f526004356004523060245260205f60445f736d367e9d7e160a38dd593d1d41eb3c9d4f8930a65afa15605d5760205ff35b5f5ffd"}}
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: the same run through the read 0xe9afae00 also says true, so the grant is the transient one
-  for: [what]
+  for: [what, justification]
 - id: no-grant-unsigned
   call: "0x00000000000000000000000000000000c1841f01"
   data: "0x6b195f6d0000000000000000000000000773ef7a800bbbabfc50a913c06e9c0175751fd6000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000041f77a67515a5a7d5e9b22d3735de60ef3b187515cfccfd55b1bece3d0d8db86f97b66a87acd62e338c09b495a9cc1ae25ed16bc86761bba19a65388f75e3729de1c00000000000000000000000000000000000000000000000000000000000000"
@@ -91,7 +91,7 @@ checks:
   override: {"0x00000000000000000000000000000000c1841f01": {code: "0x7f83f27aa40000000000000000000000000773ef7a800bbbabfc50a913c06e9c016000527f75751fd6000000000000000000000000000000000000000000000000000000006020527f713fb300000000000000000000000000000000000000000000000000000000006040525f5f60445f5f736d367e9d7e160a38dd593d1d41eb3c9d4f8930a65af11560ec57639610005460e01b5f527300000000000000000000000000000000c1841f01600452730773ef7a800bbbabfc50a913c06e9c0175751fd660245260205f60445f736d367e9d7e160a38dd593d1d41eb3c9d4f8930a65afa1560ec5760205ff35b5f5ffd"}}
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: the stub sender, as the account, calls 0x83f27aa4 and the read 0x96100054 then says true for its grantee
-  for: [what, evidence-1, action]
+  for: [what, evidence-1, action, justification]
 - id: direct-grant-stored
   call: "0x00000000000000000000000000000000c1841f01"
   data: "0x00000000"
@@ -105,6 +105,18 @@ checks:
   to: "0x6d367e9d7e160a38dd593d1d41eb3c9d4f8930a6"
   ok: true
   says: an account (0x77969475) granted 0x19f84d30 directly with 0x83f27aa4, no signature, and the transaction succeeded
+  for: [notes]
+- id: grantee-no-getter
+  bytecode: "0x19f84d30ec071a75cf10b1c3fb26fe8b2104b79a"
+  has: "6396100054"
+  absent: true
+  says: the one grantee seen on chain does not push the selector of the read 0x96100054
+  for: [notes]
+- id: grantee-no-transient-getter
+  bytecode: "0x19f84d30ec071a75cf10b1c3fb26fe8b2104b79a"
+  has: "63e9afae00"
+  absent: true
+  says: nor that of the read 0xe9afae00
   for: [notes]
 sources:
 - who: "skylenet:T-01a25b90-97ea-7272-b943-a895a55a9cab"
@@ -142,11 +154,12 @@ Direct twin: 0x83f27aa4, read as (grantee, expiry): called by the account itself
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-10: read the owner, the sibling compare and the recovery path at the block; the permitTransient flow's expected address is the narrowed read. parithosh:01a25b36-9d47 (Zhipu (GLM)).
-- 2026-12-11: second reading (#1386): runtime read from the node at the block and matched; compare target and guard traced in the disassembly; question narrowed.
-- 2026-12-11: rebased on #1563's reading; this reading keeps the signed nonce bump reading; the expected address is the account in the call.
+- 2026-12-11: second reading (#1386): runtime matched; compare target and guard traced; question narrowed.
+- 2026-12-11: rebased on #1563's reading.
 - 2026-12-11: #1841: 0x6b195f6d is not only a counter bump: it also sets a same-transaction grant for (account, sender); the direct twin is 0x83f27aa4, not the permit setters. Traced on a local fork; checks added.
 - 2026-12-13: #1974 (parithosh:01a257b2-46d3): read the module's callers in the study's traces: the direct grant was used once (direct-used), the signed entry and the grant getters never; the question is now one only the team can answer.
+- 2026-12-31: #6948: justification rewritten to the grant checks; the one grantee read for the two getters.
 
 ### Questions
 
-- Which contract consumes the grant (0x96100054 / 0xe9afae00), and does it treat a stored grant like the signed same-transaction one? No call to either getter or to 0x6b195f6d appears in the study's traces; the module's callers (0x5a86e469, 0x44cd75ac) use only 0x0a6c9a21, 0x41f1a17a, 0xa540bd66. Only the team can say what reads the grant.
+- Which contract consumes the grant (0x96100054 / 0xe9afae00), and does it treat a stored grant like the signed same-transaction one? No call to either getter or to 0x6b195f6d appears in the study's traces; the module's callers (0x5a86e469, 0x44cd75ac) use only 0x0a6c9a21, 0x41f1a17a, 0xa540bd66. The one grantee seen on chain, 0x19f84d30, calls neither itself. Only the team can say what reads the grant.
