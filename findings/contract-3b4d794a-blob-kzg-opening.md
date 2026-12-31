@@ -376,6 +376,20 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/lighter-cut.txt"
   says: "a second run: with four keys of the council too, it leaves without a wait"
   for: [evidence-3, notes]
+- id: holds-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7"]
+  is: "462981236225150"
+  says: "the proxy holds 462,981,236 USDC"
+  for: [evidence-3, notes]
+- id: holds-lit
+  call: "0x232ce3bd40fcd6f80f3d55a522d03f25df784ee2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7"]
+  is: "137165757798994620000000000"
+  says: "the proxy holds 137.2 million LIT"
+  for: [evidence-3, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -441,7 +455,7 @@ This rollup commits each batch with a blob and checks a KZG opening of that blob
 
 - [A batch commit](https://etherscan.io/tx/0x1d740559e636cab7a8031986d80326284ae4e8b43f432cef7871601446310893) is sent by an active validator, an account with no code.
 - The [implementation's verified source](https://etherscan.io/address/0x9b4a5f3cf3bc80494fb02dd2eb5f20f86b27ec4f#code) reads the blob's hash and calls the point-evaluation precompile, and reverts when the opening fails.
-- The [contract](https://etherscan.io/address/0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7) holds 11,247 ETH plus tokens; upgrades go through a gatekeeper run by a 3-of-5 Safe. Three forged keys of its owners replace the code after three weeks, or at once with four council keys.
+- The [contract](https://etherscan.io/address/0x3b4d794a66304f130a4db8f2551b0070dfcf5ca7) holds 463.0 million USDC, 137.2 million LIT and 11,247 ETH. A 3-of-5 Safe runs its upgrades: three forged keys replace the code after three weeks, or at once with four council keys.
 
 ## Reviewer notes
 
@@ -452,13 +466,12 @@ Proxy 0x3b4d794a (verified zkSync-style Proxy) delegates to 0x9b4a5f3c (ZkLighte
 ### Checks
 
 - Ruled out: unused implementation: the proxy is in use; committedBatchesCount is 270,644 and a batch was committed at block 26,438,995.
-- Ruled out: the code being elsewhere: the point-evaluation call is in the implementation's verified source.
 - Ruled out: an EIP-8151 gas/ecrecover issue: the 0x0a call forwards all gas; this card is about the KZG setup only.
 - Ruled out: desert mode already active: desertMode() is false at the block.
 - Ruled out: a forged opening alone moving funds: stateRoot equals lastVerifiedStateRoot; state changes only via verifyBatch's own PLONK check, which the withholding validator need not break.
 - Ruled out: the batch-proof verifier: zklighter-3b4d794a-plonk-proof-release.
-- Ruled out: value: the tool reads $488.0M held. Not folded in: validators' own ECDSA keys.
 - Ruled out: commitBatch allows zero chunks (calldata-only path): even so any validator could still choose blobs, so the rating holds.
+- `value.usd` leaves out the LIT, which our tool does not price: 136.0 million were worth about $299M at block 26,738,500. The price is DefiLlama's at block 26,738,500, which no check re-runs.
 
 ### Questions
 
@@ -468,7 +481,7 @@ Proxy 0x3b4d794a (verified zkSync-style Proxy) delegates to 0x9b4a5f3c (ZkLighte
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
-- 2026-11-20: rewritten from re-run checks.
 - 2026-12-13: the implementation's code re-read as verified source (Routescan); bytecode and selector checks replaced with source checks.
 - 2026-12-30: a second route added (#209): the forged owners of Safe 0x97a90ec9 reach the same money. Rating unchanged.
 - 2026-12-31: who can end the three-week notice (#209).
+- 2026-12-31: the USDC and the LIT it holds named (#209).
