@@ -260,6 +260,37 @@ checks:
   for:
   - notes
   - justification
+- id: council-need
+  call: "0xf06e95ef589d9c38af242a8aaee8375f14023f85"
+  fn: "getThreshold()(uint256)"
+  is: 9
+  says: "Arbitrum’s Security Council needs nine of its owners"
+  for: [evidence-1, notes]
+- id: council-role
+  call: "0x3fffbadaf827559da092217e474760e2b2c3cedd"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0xf06e95ef589d9c38af242a8aaee8375f14023f85"]
+  is: true
+  says: "it may give the upgrade executor any order"
+  for: [evidence-1, notes]
+- id: council-order
+  call: "0x8315177ab297ba92a06054ce80a67ed4dbd7ed3a"
+  data: "0xcee3d728000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x3fffbadaf827559da092217e474760e2b2c3cedd"
+  is: "0x"
+  says: "the executor can put any contract on the bridge’s list of outboxes, which makes the bridge say what that contract wants"
+  for: [evidence-1, notes]
+- id: council-stranger
+  call: "0x8315177ab297ba92a06054ce80a67ed4dbd7ed3a"
+  data: "0xcee3d728000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: council-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f6fac3138a0a6d5eca49d4b2c87da9bb74a50452/multisig-power/fork/arbitrum-bridges.txt"
+  says: "the run on a fork: nine forged keys take the money at once; one fewer is refused"
+  for: [evidence-1, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -278,7 +309,14 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: The Graph's own Safe (4 of 7, live, no guard) governs the escrow; its execTransaction revokes the gateway and approves a new spender, ending forgery and mint; funds stay recoverable."
   claims: "525b23b88ce5ea58fcdb8516895225db8333aa341a85cf5fcbda233e62d6b732"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main is the new council checks, the Evidence 1 sentence, the related Safe and a History line; council-need 9, role, order, stranger hold; MEDIUM stands; the action names no selector."
+  claims: "1cb07cec2e634e553dbe6e2218cc3cdc80dcbc66c40408eb4dd6e5e3fdbd4b64"
 related:
+- gnosissafe-f06e95ef-admin-owner-keys
 - onestepproverhostio-a07cd154-fault-proof-blob-opening
 ---
 
@@ -288,7 +326,7 @@ This escrow holds 2.29 billion GRT, the deposits of The Graph's users on Arbitru
 
 ## Evidence
 
-- Arbitrum One's [last dispute step](https://etherscan.io/address/0xa07cd154340cc74ecf156ffb9fb378ee29ca71cf#code) accepts a word of blob data once a KZG proof passes.
+- Arbitrum One's [last dispute step](https://etherscan.io/address/0xa07cd154340cc74ecf156ffb9fb378ee29ca71cf#code) accepts a word of blob data once a KZG proof passes. Nine forged keys of its [Security Council](https://etherscan.io/address/0xf06e95ef589d9c38af242a8aaee8375f14023f85) need no dispute: they pay the money out at once.
 - In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/ed6415ecd00cd83fff28dc0e0096bcb6a1b3a454/own-switch/README.md), one forged withdrawal made the [gateway](https://etherscan.io/address/0xd41ca6a1d034d178c196dfa916f22f7d1a1b8222#code) pay out the [escrow's](https://etherscan.io/address/0x36aff7001294dae4c2ed4fdefc478a00de77f090) whole balance.
 - The Graph's [Safe](https://etherscan.io/address/0x48301fe520f72994d32ead72e2b6a8447873cf50) (4 of 7) decides who may spend the escrow. Once it approved a new contract instead, the same withdrawal was refused.
 
@@ -316,3 +354,4 @@ Arbitrum One's disputes end in a one-step proof. A step that reads blob data acc
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000, for #5394.
 - 2026-12-27: second reading (#5786): MEDIUM stands; fixer checks added.
+- 2026-12-31: a second route: the forged owners of Safe 0xf06e95ef reach the same money without a dispute (#209). Rating unchanged: the owners can swap their keys.

@@ -1,10 +1,10 @@
 ---
 id: gnosissafe-61fa1ec0-owner-ecdsa-keys
 format: 2
-title: "Three forged owner keys can empty this 3-of-5 Safe"
+title: "Three forged owner keys can take the money of this 3-of-5 Safe"
 status: candidate
 severity: MEDIUM
-justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
+justification: "Three forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -245,6 +245,33 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0x5ee5bf7ae06d1be5997a1a72006fe6c607ec6de8"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x61fa1ec0a0ce383ae6d60f2dc6257881cf5e7a61"]
+  is: 840903560
+  says: "the Safe holds 8.41 aEthWBTC"
+  for: [what, notes]
+- id: taken-2
+  call: "0x61fa1ec0a0ce383ae6d60f2dc6257881cf5e7a61"
+  data: "0x6a7612020000000000000000000000005ee5bf7ae06d1be5997a1a72006fe6c607ec6de80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c00000000000000000000000000000000000000000000000000000000321f2b880000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c334c0a616f2e7bef7257b51abfb428980130c3967e72708381ce8b252a290d4510a3301ba60882be5f7caa08a20aadecdcca98143df7005aa24548fda293e91221cf26c6dfb0c8444f67a1f47063861cb6932820f135b09ba652a72d4a53dc7167144767d5ce0d5739beb5d6457190713362948186ea0d70892d5dee2a8ce9419461b4cbf7a49e1b38e55e01191b489ff8c2281f6aa1d93089521c78698870231b0850c805a3d2893210ced9a979ecae945b96fcc839676effe19ae06a66ea0217f001c0000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x61fa1ec0a0ce383ae6d60f2dc6257881cf5e7a61":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x02070375f1c9c69daf9724b72d8e639d300cee89a64c8b7797e2fb1466b58980": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 8.41 aEthWBTC to a stranger"
+  for: [what, notes]
+- id: debt-aave3
+  call: "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2"
+  fn: "getUserAccountData(address)(uint256,uint256,uint256,uint256,uint256,uint256)"
+  args: ["0x61fa1ec0a0ce383ae6d60f2dc6257881cf5e7a61"]
+  is: [183199646136387, 36028133540329, 112363579830144, 8421, 8100, 4282491214075873284]
+  says: "Aave counts $1.8M of this Safe's deposits and $0.4M of its debt"
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -257,7 +284,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that three of its five owners sign. All five owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 932 aEthWETH.
+This Safe runs any transaction that three of its five owners sign. All five owners are ECDSA keys. A quantum attacker who derives three of them can take what it holds, above all 932 aEthWETH and 8.41 aEthWBTC, less the $0.4M it owes Aave.
 
 ## Evidence
 
@@ -283,8 +310,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x34cfac646f301356faa8b21e94227e3583fe3f5f: verified, name GnosisSafe
 - value at block 26,738,500: 0.97 ETH + 10 priced tokens = $6,787
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,831,997 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 932 aEthWETH ($1.4M), 8.41 aEthWBTC ($0.4M). It owes $0.4M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. Other accounts left $10.3M, the largest 0xac2b003a with $9.2M. Nothing shows whose that is.
 
 ### Questions
 
@@ -293,3 +321,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
