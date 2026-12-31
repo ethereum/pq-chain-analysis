@@ -266,6 +266,20 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/owner-keys.json"
   says: "for each owner key, a transaction in which its signature shows the public key"
   for: [what, justification, notes]
+- id: role-step-1
+  call: "0xd19d4b5d358258f05d7b411e21a1460d11b0876f"
+  data: "0x2f2ff15d76ef52a5344b10ed112c1d48c7c06f51e919518ea6fb005f9b25b359b955e3be000000000000000000000000892bb7eed71efb060ab90140e7825d8127991dd3"
+  from: "0x892bb7eed71efb060ab90140e7825d8127991dd3"
+  is: "0x"
+  says: "the Safe can give itself the role that names the yield manager"
+  for: [what, evidence-2, notes]
+- id: role-step-2
+  call: "0xd19d4b5d358258f05d7b411e21a1460d11b0876f"
+  data: "0x2f2ff15d220bd22ef7c53d75fe3eac0a09e90815a0c5ba4f9e8da8b039542cd3db347258000000000000000000000000892bb7eed71efb060ab90140e7825d8127991dd3"
+  from: "0x892bb7eed71efb060ab90140e7825d8127991dd3"
+  is: "0x"
+  says: "the Safe can give itself the role that sends it ETH"
+  for: [what, evidence-2, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -290,7 +304,7 @@ This Safe is the admin of Linea's rollup contract, which holds the ETH users mov
 
 ### Mechanism
 
-The Safe gives itself the roles that name a yield manager and send it ETH, names a contract of the attacker's, and sends the whole balance there. No false proof is needed. It could also name a proof verifier of its own.
+The Safe gives itself SET_YIELD_MANAGER_ROLE, which names a yield manager, and YIELD_PROVIDER_STAKING_ROLE, which sends it ETH. It names a contract of the attacker's and sends the whole balance there. No false proof is needed. It could also name a proof verifier of its own.
 
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
@@ -305,3 +319,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: the two roles that the run uses are named and checked (#209).

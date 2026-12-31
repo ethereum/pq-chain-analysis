@@ -1035,7 +1035,7 @@ def fresh_dossier(run: dict | None, eth: int, balances: list[int] | None):
 
 def dossier_skips_valuing_an_implementation():
     from . import dossier as D
-    tokens = len(D.nf.TOKENS["tokens"])
+    tokens = sum(len(D.nf.TOKENS[kind]) for kind in ("tokens", "deposits", "vaults"))
     for run in ({"proxies_here": 1, "run_by_proxy": 0}, {"proxies_here": 0, "run_by_proxy": 1}):
         with fresh_dossier(run, eth=0, balances=[0] * tokens) as (d, valuer, seen):
             assert valuer is None, f"an implementation ({run}) with no ETH and no priced token was valued token by token"
@@ -1045,7 +1045,7 @@ def dossier_skips_valuing_an_implementation():
 
 def dossier_skips_valuing_an_empty_address():
     from . import dossier as D
-    tokens = len(D.nf.TOKENS["tokens"])
+    tokens = sum(len(D.nf.TOKENS[kind]) for kind in ("tokens", "deposits", "vaults"))
     with fresh_dossier(None, eth=0, balances=[0] * tokens) as (d, valuer, seen):
         assert valuer is None, "an address with no ETH and no priced token was valued token by token"
         assert d.get("valuation", {}).get("valued") is False and "multicall" in d["valuation"].get("why", ""), d.get("valuation")
@@ -1055,7 +1055,7 @@ def dossier_skips_valuing_an_empty_address():
 
 def dossier_values_what_holds_something():
     from . import dossier as D
-    tokens = len(D.nf.TOKENS["tokens"])
+    tokens = sum(len(D.nf.TOKENS[kind]) for kind in ("tokens", "deposits", "vaults"))
     for run in ({"proxies_here": 0, "run_by_proxy": 0}, {"proxies_here": 1, "run_by_proxy": 0}, {"proxies_here": 0, "run_by_proxy": 1}):
         for eth, balances, what in ((0, [0] * (tokens - 1) + [5], "the last token"), (0, [5] + [0] * (tokens - 1), "the first token"),
                                     (1, [0] * tokens, "1 wei of ETH"), (0, None, "a multicall that reverts")):
