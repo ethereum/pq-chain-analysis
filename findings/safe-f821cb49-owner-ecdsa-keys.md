@@ -236,6 +236,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run clean: ECDSA owners, a test key set moves the funds, owners can swap in contract signers: class (a), MEDIUM."
   claims: "8157d68c053be08d1f23c5260048a19dd7c1adf14619fa0f30f2a450f1927044"
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run clean: ECDSA owners, a test key set moves the funds, owners can swap in contract signers: class (a), MEDIUM."
+  claims: "5f8d16a6c7faf2efa4fd33bede506d50a2c7aa682dc49161a7332a152cbe0780"
 related: []
 ---
 
@@ -269,9 +275,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $8,806,783 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of 31 priced tokens and of ETH into or out of the Safe, each counted once at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. The owners' accounts paid in $4.0M and took out $0k. Other accounts left $8.5M, the largest 0x0ae0c614 with $4.1M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of ETH and of about 280 priced tokens into or out of the Safe, matched by full address and counted once by transaction hash and log index at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. The owners' accounts paid in $4.0M and took out nothing. Other accounts left $17.0M, the largest 0xe0af41de with $5.2M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
+- 2026-12-31: `whose` figures counted again by full address and with about 280 tokens (#6709); `mixed` holds.
