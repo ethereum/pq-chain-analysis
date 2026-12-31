@@ -2,7 +2,7 @@
 id: gnosissafe-b8981d01-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-6 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 12011449
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -323,7 +323,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 8,302,858 USDT ($8.3M), 5,524,597 aEthUSDC ($5.5M), 44.04 WBTC ($2.1M), 1,050 stETH ($1.6M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $5.4M and took out $1.2M. Other accounts left $28.0M, the largest 0xbe091276 with $11.8M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners' accounts paid in $5.4M and took out $6.2M, $5.0M of it in BUSD. So the owners' side has nothing left. Other accounts left $28.0M, the largest 0xbe091276 with $11.8M, and nothing shows whose that is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
@@ -332,3 +336,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: read and confirmed for #6709.
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: `whose` left open and the card back to a candidate: the first count had missed tokens the Safe paid back (BUSD), and the owners' side has nothing left (#6921).

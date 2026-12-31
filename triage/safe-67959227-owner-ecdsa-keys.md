@@ -2,7 +2,7 @@
 id: safe-67959227-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-4 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 5978890
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -307,7 +307,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,403 aEthLidowstETH ($2.7M), 1,291 wstETH ($2.5M), 1,538 stETH ($2.4M), 705 aEthwstETH ($1.4M), 742 aEthWETH ($1.1M), 1,123,098 USDC ($1.1M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of ETH and of about 280 priced tokens into or out of the Safe, matched by full address and counted once by transaction hash and log index at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. The owners' accounts paid in $10.4M and took out $8.4M. Other accounts left $4.5M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners' accounts paid in $10.4M and took out $12.1M, $3.7M of it in OETH. So the owners' side has nothing left. Other accounts left $4.5M, and nothing shows whose that is. The rest of what the Safe holds is what the pooled money earned.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
@@ -315,3 +319,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` figures counted again by full address and with about 280 tokens (#6709); `mixed` holds.
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: `whose` left open and the card back to a candidate: the first count had missed tokens the Safe paid back (OETH), and the owners' side has nothing left (#6921).

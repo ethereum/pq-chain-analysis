@@ -2,7 +2,7 @@
 id: gnosissafe-e15e8dd9-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-7 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1705008
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -328,7 +328,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 800 ETH ($1.2M), 1,158,947 aEthUSDC ($1.2M), 530,309 cUSDTv3 ($0.5M), 9.98 WBTC ($0.5M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $40k and took out nothing. 0xfee81030 left $3.2M, and it had sent ETH to an owner who then ran the Safe. Other accounts left $2.5M, the largest 0x2faf487a with $1.2M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners' accounts paid in $40k and took out nothing. 0xfee81030, who had sent ETH to an owner who then ran the Safe, paid in $12.7M, counting what it supplied for the Safe, and took out $14.2M. So the owners' side has nothing left. Other accounts left $2.5M, the largest 0x2faf487a with $1.2M, and nothing shows whose that is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
@@ -336,3 +340,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: `whose` left open and the card back to a candidate: the first count had missed tokens the Safe paid back (PAXG, cUSDC and aUSDT), and the owners' side has nothing left (#6921).
