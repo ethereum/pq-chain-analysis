@@ -490,6 +490,74 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: vault-4
+  storage: "0x96b22eb7178d116797e57197e586b70fedae8fdd"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x00000000000000000000000015f7f910e5a8c86e609fd11c58f7342d86d3a25c"
+  says: "another of the twelve vaults the run emptied takes its code from this beacon"
+  for: [what, evidence-2, notes]
+- id: vault-5
+  storage: "0x334f5d28a71432f8fc21c7b2b6f5dbbcd8b32a7b"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x00000000000000000000000015f7f910e5a8c86e609fd11c58f7342d86d3a25c"
+  says: "another of the twelve vaults the run emptied takes its code from this beacon"
+  for: [what, evidence-2, notes]
+- id: vault-6
+  storage: "0x2df453aa9ac59dc05030979ca67af4bbff424333"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x00000000000000000000000015f7f910e5a8c86e609fd11c58f7342d86d3a25c"
+  says: "another of the twelve vaults the run emptied takes its code from this beacon"
+  for: [what, evidence-2, notes]
+- id: vault-7
+  storage: "0x323114536974d7f5bf9bf1b1d0f2a650c7e21a90"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x00000000000000000000000015f7f910e5a8c86e609fd11c58f7342d86d3a25c"
+  says: "another of the twelve vaults the run emptied takes its code from this beacon"
+  for: [what, evidence-2, notes]
+- id: vault-8
+  storage: "0xe7bf38c635426caacfa95966c4c6064e7637fe0a"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x00000000000000000000000015f7f910e5a8c86e609fd11c58f7342d86d3a25c"
+  says: "another of the twelve vaults the run emptied takes its code from this beacon"
+  for: [what, evidence-2, notes]
+- id: vault-9
+  storage: "0x13a5a916356242879b9509fd12bf8e4760a3f438"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x00000000000000000000000015f7f910e5a8c86e609fd11c58f7342d86d3a25c"
+  says: "another of the twelve vaults the run emptied takes its code from this beacon"
+  for: [what, evidence-2, notes]
+- id: vault-10
+  storage: "0x75e4ce661a49b6bfb2d5b1a8231e32ab47f8b706"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x00000000000000000000000015f7f910e5a8c86e609fd11c58f7342d86d3a25c"
+  says: "another of the twelve vaults the run emptied takes its code from this beacon"
+  for: [what, evidence-2, notes]
+- id: vault-11
+  storage: "0x9c4e4c15d0532204186ef757b246253a65b4562d"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x00000000000000000000000015f7f910e5a8c86e609fd11c58f7342d86d3a25c"
+  says: "another of the twelve vaults the run emptied takes its code from this beacon"
+  for: [what, evidence-2, notes]
+- id: vault-12
+  storage: "0xc81ab5de4871a447f1003b90c7ff8c961702eeb2"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x00000000000000000000000015f7f910e5a8c86e609fd11c58f7342d86d3a25c"
+  says: "another of the twelve vaults the run emptied takes its code from this beacon"
+  for: [what, evidence-2, notes]
+- id: swap-run-4
+  call: "0xc1caf43fb9ac723fef07ea94a1c423880cdf5301"
+  data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000e787a981b3b9d667c3be3fa4c5c4b45b358260df000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  from: "0xc1caf43fb9ac723fef07ea94a1c423880cdf5301"
+  is: "0x"
+  says: "owner Safe 0xc1caf43f, on its owners' approval, can put a contract in a key's place"
+  for: [justification, action, notes]
+- id: swap-stranger-4
+  call: "0xc1caf43fb9ac723fef07ea94a1c423880cdf5301"
+  data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000e787a981b3b9d667c3be3fa4c5c4b45b358260df000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -508,7 +576,7 @@ related: []
 
 ## What happens
 
-This Safe can replace the code of more than a hundred Kiln vaults, in which users earn interest on USDT and USDC. It obeys three of its four owners, and three ECDSA keys are enough for that. A quantum attacker who derives them installs code of their own and takes about $375 million.
+This Safe can replace the code of Kiln vaults, twelve large ones among them, in which users earn interest on USDT and USDC. It obeys three of its four owners, and three ECDSA keys are enough for that. A quantum attacker who derives them installs code of their own and takes about $375 million.
 
 ## Evidence
 
@@ -542,3 +610,4 @@ Rating: every key can be swapped for a post-quantum signer contract in place. Th
 ### History
 
 - 2026-12-30: found by reading who owns the vaults of other systems (#209).
+- 2026-12-31: the number of vaults in the card's text limited to the twelve that are checked; the fourth owner Safe's owner swap checked (#6803).

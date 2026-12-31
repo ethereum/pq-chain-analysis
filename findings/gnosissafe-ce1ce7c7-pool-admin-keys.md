@@ -353,6 +353,16 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [notes]
+- id: owner-1-live
+  nonce: "0x48d5db41f6fb04d2ff5fd28a07fa9e4578db3e65"
+  is: 0
+  says: "this key has sent 0 transactions: its public key shows only in signatures it gave"
+  for: [notes]
+- id: owner-5-live
+  nonce: "0x83bf7dfe279902aa28f9d31114c58faa40b5d365"
+  is: 0
+  says: "this key has sent 0 transactions: its public key shows only in signatures it gave"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -399,8 +409,9 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - `value.usd` is what the run took, each token at $1. The three pools count $1.21 billion. The rest is lent out, or sits with strategies that had almost nothing to pay out at the block. As loans are repaid, that cash could be taken too; the run doesn't try.
 - No wait: every step ran in the same block. The upgrade path through Maple's governor waits three days and isn't used.
 - The pool delegates in office are plain keys. Alone, a forged delegate can lend only to a borrower Maple already accepts.
-- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. The owners' keys have sent transactions of their own.
+- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. Three of the five owner keys have sent transactions of their own. The others show their public keys only in signatures for this Safe.
 
 ### History
 
 - 2026-12-30: found by reading who owns the vaults of other systems (#209).
+- 2026-12-31: the transaction counts of the two other owners checked (#6803).

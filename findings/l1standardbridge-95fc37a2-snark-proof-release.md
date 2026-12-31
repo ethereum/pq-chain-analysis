@@ -467,12 +467,11 @@ This bridge pays out tokens on messages from Mantle, proven against states an or
 
 finalizeBridgeERC20 (L1StandardBridge line 692) accepts only Mantle's messenger 0x676a795f relaying for the L2 bridge, and pays the recipient (line 710). The messenger acts on withdrawals the portal 0xc54cb229 finalizes, proven against roots in the oracle 0x31d543e7, which stores a root when SP1's gateway accepts a proof; the open route goes to the BN254 Plonk verifier 0xc3c6ddda. Limits: only an approved proposer may send a state, and the one checked, 0xbc6ff929, is an account without code, so an attacker needs its ECDSA key too. A state and a proven withdrawal each wait 12 hours; meanwhile the challenger 0x2f44bd2a can delete the state and, as the portal's guardian, pause withdrawals. Optimistic mode is off. No amount is capped. Two overridden calls show the payout, each reading the recipient's balances before and after: with a withdrawal recorded in the portal as proven 12 hours earlier against a stored state, the portal pays all its ETH and MNT, and its messages make the bridge pay its mETH, XAUt, USDC and USDT to an address they name. Mantle's Safe 0x4e59e778 (six signatures) owns the oracle and can name another verifier with updateVerifier, but no route read on SP1's two gateways avoids the curve: the one open route of 12 on its Plonk gateway goes to this BN254 Plonk verifier, the one of 5 on its Groth16 gateway to a BN254 Groth16 verifier. The oracle's optimistic mode, which the owner can switch on, needs no proof and rests on the proposer's ECDSA key alone. So the team must first get a post-quantum proof system, prover and verifier. The switch then ends the forgery and leaves the funds where they are: a fix by the contract's own administration (the owner's R1/R2, 2026-12-25), which needs a new deployment: MEDIUM. The same Safe owns the proxy admin 0xca35f833, which can upgrade the bridge.
 
+The 12 hours belong to the proof route. The second route, the owners of Safe 0x4e59e778, has no wait, and nobody else can stop it.
+
 ### Checks
 
-- EIP-1967 implementation slot at block 26,700,000: 0xb4133552ba49dfb60da6eb5ca0102d0f94ce071f
 - EIP-1967 admin slot at block 26,700,000: 0xca35f8338054739d138884685e08b39ee2217794
-- Sourcify for 0x95fc37a27a2f68e3a647cdc081f0a89bb47c3012: verified, name L1ChugSplashProxy
-- Sourcify for 0xb4133552ba49dfb60da6eb5ca0102d0f94ce071f: verified, name L1StandardBridge
 - value at block 26,700,000: 0.00 ETH + 12 priced tokens = $88,009,246
 - Simulated at blocks 26,699,906 and 26,700,000 with a verifier that accepts any proof in place of the real one, since no real proof can be forged. Unmodified, the false state is refused.
 
@@ -483,3 +482,4 @@ finalizeBridgeERC20 (L1StandardBridge line 692) accepts only Mantle's messenger 
 - 2026-12-25: confirmed (#5347): guards re-read, payouts re-run with balances before and after, MEDIUM kept.
 - 2026-12-27: #5776: checks of who acts on the fix added (#5805's step).
 - 2026-12-30: a second route added (#209): the forged owners of Safe 0x4e59e778 reach the same money. Rating unchanged: the owners can swap their keys.
+- 2026-12-31: the 12-hour wait said to cover the proof route only (#209).

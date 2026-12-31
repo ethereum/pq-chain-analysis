@@ -199,6 +199,15 @@ checks:
   says: another account cannot
   for:
   - notes
+- id: paid-in-all
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000f977814e90da44bfa03b6295a0616a897441acec", "0x000000000000000000000000ad354cfbaa4a8572dd6df021514a3931a8329ef5"]
+  from: 21835899
+  to: 21835922
+  count: 3
+  says: "between these blocks 0xf977814e paid USDC into this account exactly this often"
+  for: [whose, notes]
 ---
 
 ## What happens
@@ -237,3 +246,4 @@ The entry point calls validateUserOp, which passes the operation's hash, the own
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26740000.
 - 2026-12-30: judgment, checks and runs written (#6612), as the reviewed card of this wallet code.
 - 2026-12-30: whose money read from every payment over the account's life (#6642): Binance's users'.
+- 2026-12-31: the number of payments from the listed wallet checked by the event log.

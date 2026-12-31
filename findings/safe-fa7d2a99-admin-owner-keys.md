@@ -313,6 +313,12 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/owner-keys.json"
   says: "for each owner key, a transaction in which its signature shows the public key"
   for: [what, justification, notes]
+- id: timelock-wait
+  call: "0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef"
+  fn: "getMinDelay()(uint256)"
+  is: 0
+  says: "Polygon's Timelock has no wait"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -359,3 +365,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: the Timelock's wait of zero checked (#6803).
