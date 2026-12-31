@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 15474910
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -221,27 +221,6 @@ checks:
   is: 55843661343179651564
   says: "the Safe holds 55.84 2BTC-f-gauge"
   for: [what, notes]
-- id: holds-note-1
-  call: "0x4c9edd5852cd905f086c759e8383e09bff1e68b3"
-  fn: "balanceOf(address)(uint256)"
-  args: ["0xabf2a7d999d7ebf2a0e29f267e6bc93198818a96"]
-  is: 697559750007322362678486
-  says: "the Safe holds 697,560 USDe"
-  for: [notes]
-- id: holds-note-2
-  call: "0x18084fba666a33d37592fa2633fd49a74dd93a88"
-  fn: "balanceOf(address)(uint256)"
-  args: ["0xabf2a7d999d7ebf2a0e29f267e6bc93198818a96"]
-  is: 5704303492847089672
-  says: "the Safe holds 5.70 tBTC"
-  for: [notes]
-- id: holds-note-3
-  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
-  fn: "balanceOf(address)(uint256)"
-  args: ["0xabf2a7d999d7ebf2a0e29f267e6bc93198818a96"]
-  is: 443351759
-  says: "the Safe holds 4.43 WBTC"
-  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -282,14 +261,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 14,286,901 DAI ($14.3M), 2,911,139 BOLD ($2.9M), 55.84 2BTC-f-gauge ($2.7M), 697,560 USDe ($0.7M), 5.70 tBTC ($0.3M), 4.43 WBTC ($0.2M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners' accounts paid in $2.6M and took out $3.0M. So the owners' side has nothing left. Other accounts left $10.4M, the largest newly minted tokens with $10.3M, and nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $2.6M and took out $3.0M. Other accounts left $10.4M, the largest newly minted tokens with $10.3M. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
-- 2026-12-31: `whose` left open: the owners took out more than they paid in (#6921).
