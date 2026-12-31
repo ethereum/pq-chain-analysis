@@ -1,7 +1,7 @@
 # Who paid into 17 wallets whose signers nobody can change
 
 Read on 2026-12-29 for #6497, up to block 26,732,540, from Etherscan's lists of transactions, internal transfers and transfers of USDT,
-USDC, WETH, WBTC and DAI (`payers.py`), and from each payer's own first transactions, code and owners (`links.py`). Etherscan's list stops at 10,000 transfers; only `0x14a63554` has more.
+USDC, WETH, WBTC and DAI (`payers.py`), and from each payer's own first transactions, code and owners (`links.py`). Etherscan gives at most 1,000 rows a call, so `payers.py` cut the lists of `0x14a63554` (17,084 token transfers and 1,119 transactions); they were read again in full on 2026-12-31. The lists of the other sixteen are complete.
 Xatu's transfer table gave the counts for it and for the payment hub. No signer of any of the 17 ever paid into its wallet from its own account.
 
 ## The money came from an account tied to a signer
@@ -28,7 +28,7 @@ Xatu's transfer table gave the counts for it and for the payment hub. No signer 
 | Wallet | What the transfers show |
 |---|---|
 | `0xf2c50016` | The payment business described below |
-| `0x14a63554` | USDC from 4,425 accounts in 15,965 payments (Xatu), and ETH from 91 accounts; six accounts were paid in USDC. Several of the largest payers got their gas from the wallet's deployer, `0xbd690d11`, as collecting addresses do. In the first 10,000 transfers only one account stands on both sides |
+| `0x14a63554` | USDC from 4,425 accounts in 15,965 payments (Xatu), and ETH from 102 accounts; nine accounts were paid in tokens and three in ETH. Several of the largest payers got their gas from the wallet's deployer, `0xbd690d11`, as collecting addresses do. In the full lists two accounts stand on both sides |
 | `0x3e408dfe` | 9,851,978 of 9,852,076 USDT in 714 payments from `0xd8fcb19e`, whose last 300 transfers have 203 payers; seven accounts were paid. No account on both sides |
 | `0x8668ae23` | ETH from 77 accounts, 15 paid, three on both sides |
 | `0xe2d86d99` | ETH from `0x416299aa`, an account that has sent 1.4 million transactions, and from the BitGo wallet `0x3a5cc868` |
