@@ -2,7 +2,7 @@
 id: gnosissafe-5b92e431-owner-ecdsa-keys
 format: 2
 title: This Safe accepts owner ECDSA signatures that a quantum attacker could forge
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Owners approve with ECDSA; owners can swap EOAs for post-quantum signer contracts, which the Safe
   accepts.
@@ -21,7 +21,7 @@ contract:
   copies: 1
 value:
   usd: 2634591
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d: 24
@@ -117,7 +117,7 @@ checks:
   to: 25048676
   has: "0000000000000000000000000000000000000000000000000000000cf605c1e0"
   says: "0x8da61a19, the account that funded an owner, paid in 55,667.18 USDC"
-  for: [whose, notes]
+  for: [notes]
 - id: paid-2
   logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -126,13 +126,13 @@ checks:
   to: 22670512
   has: "000000000000000000000000000000000000000000000000000007e9a068d800"
   says: "0x11235534, no owner, paid in 8,700,000 USDT"
-  for: [whose, notes]
+  for: [notes]
 - id: funded-1
   tx: "0xac14b30927a1d0b581ff72c1268e07fca17a195d74e7af8723e956a0d54b0ac6"
   to: "0xac4348b9769810e5aa72b50ae4a45b1440b7ae66"
   ok: true
-  says: "0x8da61a19 had sent 0xac4348b9, an owner, 0.09198 ETH before that owner ran this Safe"
-  for: [whose, notes]
+  says: "0x8da61a19 had sent 0xac4348b9, an owner, 0.09198 ETH three blocks before that owner ran this Safe"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -188,12 +188,16 @@ The proxy delegates to the GnosisSafe 1.3.0 singleton. checkNSignatures splits e
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. 0x8da61a19 paid in $360k; it had sent owner 0xac4348b9 ETH before that owner ran the Safe. Former owner 0x4d3f2633 paid $65k. Safe 0x33b99ccb, which had the same three owners at its first payment, paid $6.7M; its own payers weren't read. The present owners took out more ($472k) than they paid in ($257k). Other accounts paid the rest of the $1.44 billion, the largest 0x11235534 with $1.32 billion; almost all of it has left, and nothing shows whose the rest is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. 0x8da61a19 paid in $360k; it had sent owner 0xac4348b9 the ETH that owner then ran the Safe with. Former owner 0x4d3f2633 paid $65k. The present owners took out more ($472k) than they paid in ($257k). Together that is under 0.1% of the $1.44 billion that came in. Safe 0x33b99ccb, which had the same three owners at its first payment, paid $6.7M, under 1%; its own payers weren't read. Other accounts paid the rest, the largest 0x11235534 with $1.32 billion; almost all of it has left, and nothing shows whose the rest is.
 - Ruled out: project: the card named safe, but the Safe team does not hold these keys, and nothing shows who runs this multisig, so no project is set.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
-- 2026-12-31: whose users to mixed, from the first reading of who paid in (#6921). The front names the holdings. The front gives the owners and the threshold. The project, safe, is taken out.
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front names the holdings. The front gives the owners and the threshold. The project, safe, is taken out.

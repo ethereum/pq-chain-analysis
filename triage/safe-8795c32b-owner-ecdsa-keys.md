@@ -2,7 +2,7 @@
 id: safe-8795c32b-owner-ecdsa-keys
 format: 2
 title: "Two of three forged owner keys control the XAUSD stablecoin vault"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Two forged owner keys hand out every role of the vault; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 95
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -226,13 +226,13 @@ checks:
   from: 25811350
   to: 25811350
   has: "0000000000000000000000000000000000000000000000000000000b230b6151"
-  says: "0xaefb371f, the Safe that funded an owner, paid in 47,832.59 USDT"
-  for: [whose, notes]
+  says: "0xaefb371f, a Safe with the same three owners, paid in 47,832.59 USDT"
+  for: [notes]
 - id: funded-1
   tx: "0xfce24d951ae8229c543dfe9284e36be40de82c457a6c177cdc12c22afd3478e6"
   ok: true
   says: "0xaefb371f had sent 0xd373f360, an owner, 0.015 ETH before that owner ran this Safe"
-  for: [whose, notes]
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-28
@@ -283,7 +283,11 @@ Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each k
 - Sourcify for 0x8795c32b32664f96a5e87e5b5e199f847c2373be: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,726,000: 0.06 ETH + 0 priced tokens = $95
-- Whose money: read from Etherscan's full lists up to block 26,726,000, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Safe 0xaefb371f left $47k; it had sent owner 0xd373f360 ETH before that owner ran this Safe. Two services that pay the public, 0x9642b23e and 0x0d070796, paid in $31k, and nothing shows whose that is. Nearly all of it went on to the vault. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,726,000, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Safe 0xaefb371f left $47k. It has the same three owners and threshold, but nothing shows whose its own money is. It had sent owner 0xd373f360 ETH, about an eighth of what that owner ran this Safe with. Two services that pay the public, 0x9642b23e and 0x0d070796, paid in $31k, and nothing shows whose that is. Nearly all of it went on to the vault.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
@@ -291,4 +295,4 @@ Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each k
 - 2026-12-28: judgment and checks written; found through cards whose fix rests on this multisig (#5908).
 - 2026-12-28: which owners' public keys are known restated from the transactions they sent or signed.
 - 2026-12-28: checks added for the vault's name, the strategy role and the other Safe's owners (#5998).
-- 2026-12-31: whose operator to mixed, from the first reading of who paid in (#6921).
+- 2026-12-31: back to a candidate with whose empty (operator before): the first reading of who paid in shows no answer (#6921).

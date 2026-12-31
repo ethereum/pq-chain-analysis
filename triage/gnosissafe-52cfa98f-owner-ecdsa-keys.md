@@ -2,7 +2,7 @@
 id: gnosissafe-52cfa98f-owner-ecdsa-keys
 format: 2
 title: Two forged owner keys would let a quantum attacker empty this Safe
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Two forged owner keys move all its funds; the fix needs the owners to swap in post-quantum signers.
 category: quantum-exposure
@@ -19,7 +19,7 @@ contract:
   copies: 1
 value:
   usd: 30426339
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d: 57
@@ -485,7 +485,7 @@ checks:
   to: 20642420
   has: "0000000000000000000000000000000000000000000000000000012eae09c800"
   says: "0x0975a62f, a former owner, paid in 1,300,000 USDT"
-  for: [whose, notes]
+  for: [notes]
 - id: paid-2
   logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
   topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -494,7 +494,7 @@ checks:
   to: 22067665
   has: "000000000000000000000000000000000000000000000000000005f05569d890"
   says: "0x4e14e3a4, no owner, paid in 6,529,783.29 USDT"
-  for: [whose, notes]
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -565,16 +565,18 @@ Safe 1.3.0 proxy: slot 0 holds singleton 0xd9db...9552, VERSION() is 1.3.0. exec
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path that protects owners: v=0 asks owners that are contracts (line 285), but all five owners have empty code; an owner that moves to real code at the same address is still recovered at line 299.
 - Ruled out: a guard that limits transactions: the guard slot is zero at the block.
-- Ruled out: beside this card, a possible sender-gas-limits row under EIP-8151: transactions 0xbcdcc5db..., 0x4c02db37... and 0x976fb68d... left 2,024 to 2,293 gas unused; not replayed.
 - Ruled out: the delegate Safe 0xdf4b...17df is its own wallet with four ECDSA owners and is rated on its own; here it only adds a capped second way out.
-- Whose money: read from Etherscan's full lists up to block 26,438,999, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Former owner 0x0975a62f paid in $3.9M of its own, beside $2.4M that 0x4e14e3a4 had sent it four days before. 0x423cef59, which had funded a former owner, paid $2.0M. Others paid the rest of the $460.8M, the largest 0x4e14e3a4 with $264.8M, and most has left again. Nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Former owner 0x0975a62f paid in $3.9M of its own, beside $2.4M that 0x4e14e3a4 had sent it four days before. That is under 1% of the $460.8M that came in. 0x423cef59 paid $2.0M; it had given a former owner only a sixth of the ETH that owner ran the Safe with. Others paid the rest, the largest 0x4e14e3a4 with $264.8M, and most has left again. Nothing shows whose that is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
-- 2026-12-31: whose users to mixed, from the first reading of who paid in (#6921). The front names the holdings.
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front names the holdings.

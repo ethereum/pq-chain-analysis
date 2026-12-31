@@ -19,7 +19,7 @@ contract:
   copies: 1
 value:
   usd: 36009601
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d: 3
@@ -470,14 +470,14 @@ checks:
   from: 23588255
   to: 23588255
   has: "000000000000000000000000000000000000000000000000000000005ba311d3"
-  says: "0x651fac18, the account that funded an owner, paid in 1,537.41 XAUt"
+  says: "0x651fac18, which isn't shown to be an owner's, paid in 1,537.41 XAUt"
   for: [whose, notes]
 - id: funded-1
   tx: "0xdb562b9f6a06f31cffdb2fb9772297e260d8382e83f99f7b38a71e0a2b77f84a"
   to: "0xdf6bb6cfe86f0c320940eca1cc239e477bc9c777"
   ok: true
-  says: "0x651fac18 had sent 0xdf6bb6cf, an owner, 2,100 ETH before that owner ran this Safe"
-  for: [whose, notes]
+  says: "0x651fac18 had sent 0xdf6bb6cf, an owner, 2,100 ETH, years before that owner ran this Safe"
+  for: [notes]
 - id: funded-2
   tx: "0xdc8b2f425ec061db7b78dd46e61deef569af50b7872c63c32211b74dfa703aff"
   to: "0xdf6bb6cfe86f0c320940eca1cc239e477bc9c777"
@@ -555,15 +555,14 @@ execTransaction (line 145) increments the nonce and calls checkSignatures, which
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: an unused address: a proxy set up as a 3-of-6 Safe with nonce 30; called three times in 90 days, the last an execTransaction at block 26,302,122 that succeeded.
 - Ruled out: the contract-signature and approved-hash paths as a defence: they let contract owners sign, but the submitter picks each slot's v byte, so a forged ECDSA signature still counts for an owner without code (lines 257-301).
 - Ruled out: a guard or module that could stop a forged transaction: the guard slot is empty and getModulesPaginated returns none.
 - Ruled out: a singleton swap as the fix: 1.3.0 has no changeMasterCopy; a delegatecall Safe transaction can rewrite slot 0, but the ECDSA owners stay.
-- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Owners 0x261fca35 and 0xdf6bb6cf paid in $27.3M. 0x651fac18 and 0x8196e064 paid the other $63.3M; each had sent 0xdf6bb6cf ETH before that owner ran the Safe, and neither is a service that pays the public. The rest, mETH, came from staking 4,000 ETH of the Safe's own. No owner paid in money it had received from others in the week before. So the money is read as the owners' own.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Owners 0x261fca35 and 0xdf6bb6cf paid in $27.3M. 0x8196e064 paid $20.7M, and most of the ETH 0xdf6bb6cf ran the Safe with had come from it. 0x651fac18 paid $42.6M, the 6,000 XAUt among it. It had sent both owners ETH too, but only about an eighth of what 0xdf6bb6cf ran the Safe with, so nothing shows whose that is. The rest, mETH, came from staking 4,000 ETH of the Safe's own. No owner paid in money it had received from others in the week before. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
-- 2026-12-31: whose users to operator, from the first reading of who paid in (#6921). The front names the holdings.
+- 2026-12-31: whose users to mixed, from the first reading of who paid in (#6921) and the census's ruling on funded signers (#6753). The front names the holdings.
