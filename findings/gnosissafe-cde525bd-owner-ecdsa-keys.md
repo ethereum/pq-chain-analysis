@@ -483,7 +483,7 @@ checks:
   to: "0xdf6bb6cfe86f0c320940eca1cc239e477bc9c777"
   ok: true
   says: "0x8196e064 had sent 0xdf6bb6cf, an owner, 3,000 ETH before that owner ran this Safe"
-  for: [whose, notes]
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -558,7 +558,7 @@ execTransaction (line 145) increments the nonce and calls checkSignatures, which
 - Ruled out: the contract-signature and approved-hash paths as a defence: they let contract owners sign, but the submitter picks each slot's v byte, so a forged ECDSA signature still counts for an owner without code (lines 257-301).
 - Ruled out: a guard or module that could stop a forged transaction: the guard slot is empty and getModulesPaginated returns none.
 - Ruled out: a singleton swap as the fix: 1.3.0 has no changeMasterCopy; a delegatecall Safe transaction can rewrite slot 0, but the ECDSA owners stay.
-- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Owners 0x261fca35 and 0xdf6bb6cf paid in $27.3M. 0x8196e064 paid $20.7M, and most of the ETH 0xdf6bb6cf ran the Safe with had come from it. 0x651fac18 paid $42.6M, the 6,000 XAUt among it. It had sent both owners ETH too, but only about an eighth of what 0xdf6bb6cf ran the Safe with, so nothing shows whose that is. The rest, mETH, came from staking 4,000 ETH of the Safe's own. No owner paid in money it had received from others in the week before. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Owners 0x261fca35 and 0xdf6bb6cf paid in $27.3M. 0x651fac18 paid $42.6M, the 6,000 XAUt among it, and 0x8196e064 $20.7M. Both had sent the owners ETH too, but nothing shows that the owners ran the Safe with it, or whose that money is. The rest, mETH, came from staking 4,000 ETH of the Safe's own. No owner paid in money it had received from others in the week before. So part is the owners' own and part isn't shown to be.
 
 ### History
 
