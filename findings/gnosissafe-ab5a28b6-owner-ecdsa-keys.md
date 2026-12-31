@@ -257,6 +257,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: One test owner key sends part of the aEthWETH at the block and the real Safe refuses it; the small Aave v4 position is read at the block."
   claims: "50fa302037fdf67fffcc0a20bed6dddc3e27d56b2c8bed27fd4d3cb92c3f190f"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose mixed follows: the owner's 4,358 ETH paid in after 5883abb4's 4,187 ETH (that money, block 21,889,683) isn't tied to it; its first 3,873 ETH and 2,715 repaid ETH are its own."
+  claims: "b6406495e32707534029514e063d7944b9861e008ce0d93203a190efcec4d069"
 related: []
 ---
 
