@@ -309,6 +309,13 @@ checks:
   is: 235585597899471576024
   says: "the Safe holds 236 PAXG"
   for: [what, notes]
+- id: holds-note-1
+  call: "0xfedc5f4a6c38211c1338aa411018dfaf26612c08"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x8d3b0d586b0bc51d94dabc5ac47973444d727413"]
+  is: 843412773129740756299
+  says: "the Safe holds 843 SPYon"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30

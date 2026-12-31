@@ -308,6 +308,27 @@ checks:
   count: 1
   says: "0xd09f1683 paid 5,001,107 USDS into this Safe, its largest payment"
   for: [notes, whose]
+- id: holds-also-aave
+  call: "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6df12efc08304fd9b0b727d0ab7b07c8a5ddac72"]
+  is: 6887207001572674048648
+  says: "the Safe holds 6,887 AAVE"
+  for: [notes]
+- id: holds-also-uni
+  call: "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6df12efc08304fd9b0b727d0ab7b07c8a5ddac72"]
+  is: 62213238644982772485918
+  says: "the Safe holds 62,213 UNI"
+  for: [notes]
+- id: holds-also-spk
+  call: "0xc20059e0317de91738d13af027dfc4a50781b066"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6df12efc08304fd9b0b727d0ab7b07c8a5ddac72"]
+  is: 15963180197010802444915496
+  says: "the Safe holds 15,963,180 SPK"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30

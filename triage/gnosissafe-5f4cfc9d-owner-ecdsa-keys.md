@@ -291,6 +291,13 @@ checks:
   count: 1
   says: "0x37305b1c, no owner, paid in 4,417,019 USDC, its largest payment"
   for: [notes, whose]
+- id: holds-note-1
+  call: "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5f4cfc9da95909d976b502de496bc3bacdfcb0a0"]
+  is: 293377327
+  says: "the Safe holds 2.93 cbBTC"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30

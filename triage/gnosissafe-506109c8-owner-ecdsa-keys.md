@@ -313,6 +313,27 @@ checks:
   is: 146000000000000000000
   says: "the Safe holds 146 ETH"
   for: [what, notes]
+- id: holds-note-1
+  call: "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x506109c8c43b1838a466f37dc3f57019fa0537ca"]
+  is: 203141023829
+  says: "the Safe holds 203,141 aEthUSDC"
+  for: [notes]
+- id: holds-note-2
+  call: "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x506109c8c43b1838a466f37dc3f57019fa0537ca"]
+  is: 35708213158
+  says: "the Safe holds 35,708 EURC"
+  for: [notes]
+- id: holds-note-3
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x506109c8c43b1838a466f37dc3f57019fa0537ca"]
+  is: 49841139
+  says: "the Safe holds 0.50 WBTC"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
