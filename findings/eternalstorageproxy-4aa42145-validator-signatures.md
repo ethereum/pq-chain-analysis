@@ -428,6 +428,12 @@ reviews:
     what a constant makes optional is Hashi''s approval of payouts. The reader corrected evidence 1 and the mechanism
     note with the refuter''s two checks. The author''s lead (a real transaction that reverts under EIP-8151 on its
     own gas) is its own row, sender-gas-limits at this address.'
+- who: "skylenet:T-01a2c9ed-fa75-704e-8596-e21d083c76b3, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks and source back every claim: 4-of-7 ECDSA validators, the 8-of-15 Safe owning the bridge and validator contract, and the fork run where eight keys empty the bridge."
+  claims: "9c2e512778f21b31325c94c23483dd618c779981da5c354646c67b57aa2f8b7f"
 related: [gnosissafe-42f38ec5-admin-owner-keys]
 ---
 
