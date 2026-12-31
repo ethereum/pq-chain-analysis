@@ -197,7 +197,7 @@ checks:
   line: 253
   has: 'address signer = ecrecover(h, uint8(rawVs[i]) + 27, rs[i], ss[i]);'
   says: "the v1.2 commit store recovers each commit signature with ECDSA"
-  for: [what, evidence-3, justification]
+  for: [what, evidence-3, justification, action]
 - id: quorum
   source: "0x87c55d48df6ef7b08153ab079e76bfecbb793d75"
   file: "src/v0.8/ccip/ocr/OCR2Base.sol"
