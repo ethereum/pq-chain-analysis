@@ -62,6 +62,20 @@ The StakeWise run covers one vault, `0xac0f906e`. The manager's call is sent fro
 
 The 42 versions come from the registry's `VaultImplAdded` logs. The run merges the last validator each vault registered; whether that one is still active wasn't read.
 
+### A validator key somebody else registered first
+
+`keeper_deposit.py`, output in `keeper-deposit-output.txt`, fork of block 26,740,000. Six oracle signatures also approve a new validator. The vault then deposits its unstaked ETH to that validator's key, with its own withdrawal address in the deposit. The beacon chain keeps the withdrawal address of the first valid deposit for a key and ignores later ones. So an attacker first deposits 1 ETH on his own key with his own address, then has the vault stake on it.
+
+| Vault | Keys | Who sends the call | Result |
+|---|---|---|---|
+| `0x4c09bc47`, version 5 | 7: six oracles and the vault's manager, a plain account | the manager, or anyone with its signature (the run has the manager send) | 54.6 ETH, all it could stake |
+| `0xac0f906e`, version 5 | 7, the same | the same | 2,048 ETH, after 4,000 ETH were put on the vault as if validators had sent them back |
+| `0x4fef9d74` (MetaMask's), version 1 | 8: six oracles and two of the four owners of its keys manager `0x9e83c6bf` | anyone, once the keys manager has listed the key | 32 ETH a call; three calls made |
+
+- Refused: five oracles; six oracles without the manager; an approval signed before the attacker's deposit. The last is the check of the deposit root. It guards honest oracles, but forged ones sign the root that includes the attacker's deposit.
+- The beacon chain's part was run with the consensus spec's own code (v1.7.5, Fulu, the fork live at that block), fed with the deposit contract's logs in their order. All three keys keep the attacker's withdrawal address. With an address of the older kind (`0x01`), what exceeds 32 ETH is paid to him without an exit. The state in that run holds 64 made-up validators, so it shows the rule and not the waiting time.
+- Unstaked ETH that the vaults can deposit at that block: 39,418, of which 39,326 in MetaMask's vault (`stakewise-unstaked.txt`, 21 vaults). A version 5 vault's manager can also order its validators to exit, so its staked ETH can come back and go the same way.
+
 ## Lido: no route for forged keys found
 
 `0xb9d79348…`, 9,610,457 ETH. Read from the verified source of the implementation `0xfb4521bd…` and of the gateway `0x17be9793…`.

@@ -1,0 +1,29 @@
+oracles needed to approve a validator: 6 of 11 ; six test keys made oracles, in place of six forged ones
+vault 0x4c09bc47db288f998b33cd63bcc1b6ddcce13f33 version 5 manager 0x0f0ebcf2a16d926770835220b583c1d8c934b298 a plain account can stake 54.63523268861394 ETH
+   the attacker puts 1 ETH on a new validator key, with his own withdrawal address
+   the vault stakes on it, approved before the attacker's deposit: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xdf0d12d5', 'data': '0xdf0d12d5'}}
+   the vault stakes on it, five oracles and the manager: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xe246dc63', 'data': '0xe246dc63'}}
+   the vault stakes on it, six oracles, not the manager: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x4ca88867', 'data': '0x4ca88867'}}
+   the vault stakes on it, six oracles and the manager: True
+   left to stake 6.13940905e-10 ETH
+4,000 ETH put on the next vault, as if its validators had sent it back
+vault 0xac0f906e433d58fa868f936e8a43230473652885 version 5 manager 0xacdc961c6ddee379b0771d19f08dd9e5d949d7db a plain account can stake 3981.198402600037 ETH
+   the attacker puts 1 ETH on a new validator key, with his own withdrawal address
+   the vault stakes on it, approved before the attacker's deposit: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xdf0d12d5', 'data': '0xdf0d12d5'}}
+   the vault stakes on it, five oracles and the manager: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xe246dc63', 'data': '0xe246dc63'}}
+   the vault stakes on it, six oracles, not the manager: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x4ca88867', 'data': '0x4ca88867'}}
+   the vault stakes on it, six oracles and the manager: True
+   left to stake 1933.1984026000364 ETH
+vault 0x4fef9d741011476750a243ac70b9789a63dd47df version 1, keys manager 0x9e83c6bf5540f4296d8532e79636993e9eaed338 a Safe, 2 of 4, can stake 39325.9312993455 ETH
+   six oracles, before the keys manager lists the key: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x09bde339', 'data': '0x09bde339'}}
+   one owner fewer sets the list: GS020
+   the keys manager lists it: True
+   five oracles: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xe246dc63', 'data': '0xe246dc63'}}
+   six oracles, sent by a stranger, deposit 1 : True left to stake 39293.9312993455
+   six oracles, sent by a stranger, deposit 2 : True left to stake 39261.9312993455
+   six oracles, sent by a stranger, deposit 3 : True left to stake 39229.9312993455
+consensus spec, fork fulu : 8 deposits queued
+   key funded by vault 0x4c09bc47db288f998b33cd63bcc1b6ddcce13f33 : withdrawal address 0x00000000000000000000000000000000000a77ac (the attacker) balance 55.635232688 ETH; paid out without an exit once active: True 23.635232688
+   key funded by vault 0xac0f906e433d58fa868f936e8a43230473652885 : withdrawal address 0x00000000000000000000000000000000000a77ac (the attacker) balance 2049.0 ETH; paid out without an exit once active: True 2017.0
+   key funded by vault 0x4fef9d741011476750a243ac70b9789a63dd47df : withdrawal address 0x00000000000000000000000000000000000a77ac (the attacker) balance 97.0 ETH; paid out without an exit once active: True 65.0
+END
