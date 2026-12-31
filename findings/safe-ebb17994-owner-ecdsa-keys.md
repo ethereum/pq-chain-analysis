@@ -2,7 +2,7 @@
 id: safe-ebb17994-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-2 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -182,6 +182,13 @@ checks:
   is: 3
   says: "that owner Safe acts on three of its owners"
   for: [what, action, notes]
+- id: module-wait
+  call: "0x287778f121f134c66212fb16c9b53ec991d32f5b"
+  fn: "entries(bytes4)(address,uint256,uint256,bool,bool,bool)"
+  args: ["0x0c1dc439"]
+  is: ["0x3727c31d4d4c5270290ffb20c4c358c84c0792c9", 604800, 0, false, false, true]
+  says: "a change of that executor in the registry waits 604,800 seconds, seven days"
+  for: [what, notes]
 - id: module-off
   call: "0xebb17994ca5a36227e98fc8ef96d4094f7d5bcba"
   data: "0xe009cfde00000000000000000000000000000000000000000000000000000000000000010000000000000000000000007407974ddbf539e552f1d051e44573090912cc3d"
@@ -241,13 +248,25 @@ checks:
   is: [314925394298130, 141873280515955, 106917780979567, 8200, 7900, 1820207599241530104]
   says: "Aave counts $3.1M of this Safe's deposits and $1.4M of its debt"
   for: [what, justification, notes]
+- id: smart-account
+  call: "0x644e17fd072f8c4e5745e387fff9c154efd9c47d"
+  fn: "owner()(address)"
+  is: "0xeb5ff183356d834598752580ba73266ebfe4250f"
+  says: "the paying smart account 0x644e17fd belongs to an owner of this Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One test owner key sends 410 aEthwstETH at the block and the real Safe refuses it; the paying smart account belongs to one of the two owners."
+  claims: "5401a10e3043b8175b9d46a965e840e483f982304911c89132b18972d2843965"
 related: []
 ---
 
@@ -289,3 +308,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` changed from mixed to operator: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: read and confirmed for #6709: checks for the module's wait and the owner's smart account.

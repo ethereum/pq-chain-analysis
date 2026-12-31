@@ -186,6 +186,13 @@ checks:
   is: 3
   says: "that owner Safe acts on three of its owners"
   for: [what, action, notes]
+- id: module-wait
+  call: "0x287778f121f134c66212fb16c9b53ec991d32f5b"
+  fn: "entries(bytes4)(address,uint256,uint256,bool,bool,bool)"
+  args: ["0x0c1dc439"]
+  is: ["0x3727c31d4d4c5270290ffb20c4c358c84c0792c9", 604800, 0, false, false, true]
+  says: "a change of that executor in the registry waits 604,800 seconds, seven days"
+  for: [what, notes]
 - id: module-off
   call: "0xcfd73d7867da130b20da492c583031782d63b449"
   data: "0xe009cfde00000000000000000000000000000000000000000000000000000000000000010000000000000000000000007407974ddbf539e552f1d051e44573090912cc3d"
@@ -265,6 +272,27 @@ checks:
   has: "000000000000000000000000000000000000000000000000000000003b910efc"
   says: "owner 0xe63c8ede paid 9.99 WBTC into the Safe"
   for: [whose, notes]
+- id: liquity
+  call: "0x7bcb64b2c9206a5b699ed43363f6f98d4776cf5a"
+  fn: "getLatestTroveData(uint256)(uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256)"
+  args: [53898335257674642038879777684994907488342585108814553156341734472716538489144]
+  is: [8186993259874581035512, 7500000000000000000, 0, 0, 790375086634399546, 8185864152607960464781, 7000000000000001, 57301049068255731439331152607960464781, 338732179986171185, 1797621707]
+  says: "a Liquity loan of this Safe: 8,187 BOLD owed (first value) against 7.50 ETH (second)"
+  for: [notes]
+- id: liquity-run
+  call: "0x1a0fc0b843afd9140267d25d4e575cb37a838013"
+  data: "0x23b872dd000000000000000000000000cfd73d7867da130b20da492c583031782d63b44900000000000000000000000000000000000000000000000000000000000a77ac7729606e7eec69557d90d96ea192c5eed114d0cc700962a3d97be7f471322938"
+  from: "0xcfd73d7867da130b20da492c583031782d63b449"
+  is: "0x"
+  says: "the Safe can hand that loan and its collateral to a stranger"
+  for: [notes]
+- id: liquity-other
+  call: "0x1a0fc0b843afd9140267d25d4e575cb37a838013"
+  data: "0x23b872dd000000000000000000000000cfd73d7867da130b20da492c583031782d63b44900000000000000000000000000000000000000000000000000000000000a77ac7729606e7eec69557d90d96ea192c5eed114d0cc700962a3d97be7f471322938"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "ERC721: caller is not token owner or approved"
+  says: "nobody else can"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -273,11 +301,11 @@ sources:
   rating: MEDIUM
 reviews:
 - who: "CPerezz:helper-01a2b9b9, Claude"
-  date: 2026-12-30
+  date: 2026-12-31
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: its one ECDSA owner, no guard; one test key moves 3.15 aEthWBTC, refused without it; whole life read: only the owner paid in"
-  claims: "2831f56a632783399872cb6827d4c611c8e4fd8ee741b0b6d3acb0807d581b78"
+  note: "tools/verify_card.py, another model, from --prepare: One test owner key sends part of the aEthWBTC at the block and the real Safe refuses it; the small Liquity loan is read at the block."
+  claims: "601901296df842b86712768867ec8cd83cac9b76caaec9d87161d75ede76e65e"
 related: []
 ---
 
@@ -310,6 +338,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,738,500: 0.00 ETH + 2 priced tokens = $288
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,507,510 at the block, by those protocols' own prices, before the debt against them.
+- Left out: a Liquity loan, 7.5 ETH against 8,187 BOLD.
 - Aave counts $1.5M of deposits against $1.0M of debt, so $0.5M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in: $17.4M at Aave's prices at the block, and as much went back out, so what is left is what that money gained. The 19.99 WBTC cited was swapped from tBTC out of the Safe's own Aave deposit. The one private account whose money passed through the owner, 0x5af24112, had sent it ETH before it ran the Safe. So the balance is read as the owner's own.
@@ -319,3 +348,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and rewrote the note on whose money it is. `whose` stands.
+- 2026-12-31: #6709: the Liquity loan added.
