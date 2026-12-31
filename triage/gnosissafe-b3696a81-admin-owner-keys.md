@@ -2,7 +2,7 @@
 id: gnosissafe-b3696a81-admin-owner-keys
 format: 2
 title: "Six forged keys can empty Kelp's deposit pool after ten days"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Six forged keys take the pool's stETH after ten days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -298,13 +298,7 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
-  date: 2026-12-31
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Six of ten owners, timelock owner and ten-day wait read; pinned run matches 61,165 stETH and 306 ETH; whose reading not contradicted."
-  claims: "ae877110a40986f23056ee871ba0a4ffd6ce3c22b74e7c40af287d29f1c13020"
+reviews: []
 related: []
 ---
 
