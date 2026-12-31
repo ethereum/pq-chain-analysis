@@ -334,7 +334,6 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xdb6e9e7390e9acc34619e56efa48ade01cff6f12: verified, name GnosisSafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
@@ -343,7 +342,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,358,575 yUSD ($1.4M), 1,032,096 USDS ($1.0M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $1.0M and took out $2.5M. Others left far more, 0x12227dfe the most with $29.4M. 0xe6c41b82, the key in the roles module, moves the Safe's own money and paid in under $1k. The owners have taken out more than they paid in, so nothing is shown to be theirs.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $1.0M and took out $2.5M. Others left far more, 0x12227dfe the most with $29.4M. 0xe6c41b82, the key in the roles module, moves the Safe's own money and paid in under $1k. The owners' net is negative: they took out $1.5M more than they paid in. So the rest isn't shown to be theirs.
 
 ### Questions
 
@@ -358,3 +357,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
 - 2026-12-31: `project` emptied: Safe wrote the code and doesn't hold these keys (#6921).
+- 2026-12-31: the notes say that the owners' net is negative (#6964).

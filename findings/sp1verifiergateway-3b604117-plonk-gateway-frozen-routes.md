@@ -324,9 +324,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: routes(0x5a093a2f) is open to BN254 verifier 0xc3c6ddda; stubbed, a proof passes the gateway; four pools' owners can switch verifiers (updateVerifier, setVerifier, Safes): MEDIUM."
   claims: "d67214c97e97d0f0455c461b22b43abfc9acf38e0909476a4af958e182477cbb"
-related:
-- availbridgev1-054fd961-snark-proof-release
-- optimismportal2-ad92fa18-snark-proof-release
+related: [availbridgev1-054fd961-snark-proof-release, optimismportal2-ad92fa18-snark-proof-release, gnosissafe-cafef00d-admin-owner-keys]
 ---
 
 ## What happens

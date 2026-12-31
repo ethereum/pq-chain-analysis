@@ -1,7 +1,7 @@
 ---
 id: gnosissafe-7b2c1cbb-admin-owner-keys
 format: 2
-title: "Three forged keys can empty a treasury that holds 2,017 ETH"
+title: "Three forged keys can empty the treasury of Eclipse's bridge"
 status: candidate
 severity: MEDIUM
 justification: "Three forged keys take the funds at once; the owners can swap to post-quantum signers in place."
@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0x7b2c1cbb33c53c3c6a695e36096ad2cfce1c0efc"
   name: "GnosisSafe"
-  project: 
+  project: eclipse
   label:
   code: verified
   code_url: https://etherscan.io/address/0x7b2c1cbb33c53c3c6a695e36096ad2cfce1c0efc#code
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 3104633
-  whose:
+  whose: users
   basis: escrow
 activity:
   txs_90d:
@@ -262,6 +262,24 @@ checks:
   ok: true
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
+- id: project
+  source: "0x504392f02ee64d6b51ad3bcf7999e69ebe28b30a"
+  file: "src/v3/CanonicalBridgeV3.sol"
+  line: 13
+  has: "A bridge contract for depositing and withdrawing ether to and from the Eclipse rollup."
+  says: "the bridge's verified source names Eclipse"
+  for: [project, what]
+- id: bridge-pays
+  call: "0xd7e4b67e735733ac98a88f13d087d8aac670e644"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfe482b7b16acc2ea6eda181934b481a09d50ed8e3579b43c531bc57b84336c53", "0x504392f02ee64d6b51ad3bcf7999e69ebe28b30a"]
+  is: true
+  says: "that bridge pays the ETH in and out"
+  for: [what, whose, notes]
+- id: payouts
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/dbd005c6aeb13da06400e4b8c172eec807456598/pool-money/README.md"
+  says: "921 payouts to 424 accounts among its last movements of ETH"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -274,7 +292,7 @@ related: [gnosissafe-47203424-admin-owner-keys]
 
 ## What happens
 
-This Safe can replace the code of a bridge treasury, which holds 2,017 ETH. It obeys three of its five owners, four of them ECDSA keys. A quantum attacker who derives three installs code of his own and takes all of it at once. Nobody else can stop it.
+This Safe can replace the code of the treasury of Eclipse's bridge, which holds 2,017 ETH. It obeys three of its five owners, four of them ECDSA keys. A quantum attacker who derives three installs code of his own and takes all of it at once. Nobody else can stop it.
 
 ## Evidence
 
@@ -292,6 +310,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: people who move ETH to and from the Eclipse rollup. The bridge keeps it here, and 921 of its last 1,000 movements paid 424 accounts.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Another Safe, 0x47203424 (2 of 4), reaches the same ETH by giving out a role. It has a card of its own.
@@ -300,3 +319,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
+- 2026-12-31: Eclipse named, and whose ETH it is (#6869).

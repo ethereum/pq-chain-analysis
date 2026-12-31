@@ -105,8 +105,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: submitWithdrawal recovers operator ECDSA signatures and sums weights to the minimum, pays or locks the asset, and the bridge manager can upgrade; no other card covers this issue."
   claims: "9168597db01d0d8082388001eab9612dc587a3672896338adb0b12b5b57a7459"
-related:
-- mainchaingatewayv3-64192819-rotate-signer-before-migrating
+related: [mainchaingatewayv3-64192819-rotate-signer-before-migrating, gnosissafe-51f6696a-admin-owner-keys]
 ---
 
 ## What happens
@@ -142,3 +141,4 @@ submitWithdrawal(receipt, signatures) checks the receipt's chain and id, refuses
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: checked at block 26,598,000 and moved to findings.
+- 2026-12-31: linked to the card of Ronin's Safe 0x51f6696a, whose forged owner keys can take this money too (#6848).

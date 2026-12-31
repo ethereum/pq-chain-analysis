@@ -267,6 +267,22 @@ checks:
   ok: true
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
+- id: river-shares
+  call: "0x8c1bed5b9a0928467c9b1341da1d7bd5e10b6549"
+  fn: "totalSupply()(uint256)"
+  is: 214432258655061851018640
+  says: "LsETH outstanding: 214,432"
+  for: [whose, notes]
+- id: river-eth
+  call: "0x8c1bed5b9a0928467c9b1341da1d7bd5e10b6549"
+  fn: "totalUnderlyingSupply()(uint256)"
+  is: 241376451110462995099020
+  says: "the pool counts 241,376 ETH for them"
+  for: [whose, notes]
+- id: holders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/55a8f3807cafa4bb99d19f97b7ba474cac0644c4/pool-money/README.md"
+  says: "678 accounts hold LsETH, the largest 29% of it"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -297,6 +313,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the holders of LsETH. The pool counts 241,376 ETH for 214,432 LsETH, which 678 accounts hold, the largest 29%.
 - `value.usd` is the staked ETH of the 7,540 validators at block 26,738,500, at the tool's ETH price. The run asks for one of them; the new code works for all.
 - How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at block 26,738,500 exits had a queue of about 20 days and merges one of about 17. This stake needs two to four days more. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
@@ -307,3 +324,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
+- 2026-12-31: whose stake it is, read from the pool's own books and its holders (#7003).
