@@ -259,6 +259,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, the forged-owner runs and the swap runs, all re-read; whose: mixed, read under the census's ruling of 17:10 on #6709 from the Safe's whole life: the payers it names include accounts that meet no limb, and nothing on the card or on chain contradicts it; MEDIUM: the owners can swap in post-quantum contract owners"
   claims: "8ce5e7d845ab6700a5645a6cd7ac2afe7d7be3ca24e61bd12bd85840a5318314"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, the forged-owner runs and the swap runs, all re-read; whose: mixed, with the figures of the recount on #6709 that main now carries: the payers it names include accounts that meet no limb, and nothing on the card or on chain contradicts it; MEDIUM: the owners can swap in post-quantum contract owners"
+  claims: "d209ce726deab9ea34f4d1bc2433cd897e747ea2111adabb15c5b75811e1ab44"
 related: []
 ---
 

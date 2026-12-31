@@ -297,6 +297,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, every module or guard read as a side authority the Safe can disable, the forged-owner runs and the swap runs, all re-read; whose read under the census's ruling of 17:10 on #6709 from the Safe's whole life, matching a count of its transfers by counterpart, and nothing on the card or on chain contradicts it; MEDIUM: the owners can swap in post-quantum contract owners and disable the modules"
   claims: "0ca67c60ef59961c2f78b5e05aeabdc8d1e2065cae6a5322c06d04bc99f4170a"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, every module or guard read as a side authority the Safe can disable, the forged-owner runs and the swap runs, all re-read; whose: mixed, with the figures of the recount on #6709 that main now carries, and nothing on the card or on chain contradicts it; MEDIUM: the owners can swap in post-quantum contract owners and disable the modules"
+  claims: "2a2b05b4d643e8ef370ab7ea18db0274ddc3202701ab498fcf762749664ce755"
 related: []
 ---
 
