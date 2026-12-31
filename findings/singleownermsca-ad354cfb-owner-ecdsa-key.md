@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes: the one owner is a plain ECDSA key, a forged key moves the funds, and the owner can name a contract owner in one call, so MEDIUM holds."
   claims: "c7f01c4e1df92a11a121d44ffcd7418df9e9bc3011cedc235cb259659ae5e6b1"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Accept as candidate: MEDIUM holds (plain-key owner; hand-over to a contract owner runs, stranger refused). Account is on Binance's proof-of-reserves list (ref); users vs treasury is not shown."
+  claims: "8c661a8d87ee9759b7cd4d010874080fa0895e89c6e2b3923a65cc6582d3fc77"
 related: []
 checks:
 - id: binance-list
