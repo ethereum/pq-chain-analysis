@@ -2,7 +2,7 @@
 id: gnosissafe-8ee3fc0b-admin-owner-keys
 format: 2
 title: "Four forged keys can send away the ETH staked for LsETH"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys replace the code at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -289,7 +289,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-read; pinned runs and validator list match; 4 of 7 ECDSA keys upgrade the payout contract at once; whose users: LsETH holders. MEDIUM, owners can swap keys."
+  claims: "11d5f5bf71164729d2e9c9487a73a91702a513f7946d44de47482bc10c60911e"
 related: []
 ---
 
