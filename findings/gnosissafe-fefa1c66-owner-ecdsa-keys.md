@@ -2,7 +2,7 @@
 id: gnosissafe-fefa1c66-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can take the money of this 2-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -252,7 +252,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c8e7-1289-74e3-bb66-55157c0c84dd, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-4 Safe with four plain ECDSA owners, no module or guard; simulation sends 7.82 aEthcbBTC with two test keys, one-short and real owners refuse."
+  claims: "12810647e3cdf439b3f6f6ac81aec4a0f6856be38271c4fb73a8c2491955f9c3"
 related: []
 ---
 
