@@ -240,6 +240,13 @@ checks:
   - evidence-3
   - justification
   - what
+reviews:
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 14 checks re-run ok: sendMultiSig needs two of three fixed plain signers, two test keys run the call and one key reverts, and the code hash equals the verified twin's."
+  claims: "2a4170384d4935d2d2c1e75120614b03ddeebb41ec921aa2dfe323c88d87386c"
 ---
 
 ## What happens
