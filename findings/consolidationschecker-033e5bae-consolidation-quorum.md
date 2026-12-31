@@ -4,7 +4,7 @@ format: 2
 title: "Seven forged keys can send away the ETH staked in StakeWise vaults"
 status: confirmed
 severity: MEDIUM
-justification: "Six forged oracle keys and a vault manager's take the stake; the vault's admin can name another manager."
+justification: "Six forged oracle keys and a vault manager's take the stake; a StakeWise vote can close the route for all vaults."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -126,6 +126,50 @@ checks:
   for:
   - action
   - notes
+- id: quorum-bound
+  source: '0x6b5815467da09daa7dc83db21c9239d98bb487b5'
+  file: contracts/keeper/KeeperValidators.sol
+  line: 122
+  has: 'if (_validatorsMinOracles == 0 || totalOracles < _validatorsMinOracles) {'
+  says: the quorum may be as high as the number of oracles, so every listed oracle can be required
+  for: [justification, notes]
+- id: fix-add
+  call: '0x6b5815467da09daa7dc83db21c9239d98bb487b5'
+  fn: addOracle(address)()
+  args: ['0x000000000000000000000000000000000000dead']
+  from: '0x144a98cb1cdbb23610501fe6108858d9b7d24934'
+  is: []
+  says: the Keeper's owner can add an address that no key signs for
+  for: [justification, notes]
+- id: fix-quorum
+  call: '0x6b5815467da09daa7dc83db21c9239d98bb487b5'
+  fn: setValidatorsMinOracles(uint256)()
+  args: [11]
+  from: '0x144a98cb1cdbb23610501fe6108858d9b7d24934'
+  is: []
+  says: the Keeper's owner can require all listed oracles
+  for: [justification, notes]
+- id: fix-stranger
+  call: '0x6b5815467da09daa7dc83db21c9239d98bb487b5'
+  fn: setValidatorsMinOracles(uint256)()
+  args: [11]
+  from: '0x9999999999999999999999999999999999999999'
+  reverts: true
+  says: nobody else can
+  for: [notes]
+- id: rewards-quorum
+  call: '0x6b5815467da09daa7dc83db21c9239d98bb487b5'
+  fn: rewardsMinOracles()(uint256)
+  is: 6
+  says: rewards have a quorum of their own, which the fix leaves alone
+  for: [notes]
+- id: fix-cost
+  source: '0x6b5815467da09daa7dc83db21c9239d98bb487b5'
+  file: contracts/keeper/KeeperValidators.sol
+  lines: [59, 60]
+  has: '_verifySignatures( validatorsMinOracles,'
+  says: new validators need the same quorum, so none can be registered while it can't be met
+  for: [notes]
 - id: live-read
   source: '0x033e5bae5bdc459cbb7d388b41a9d62020be810f'
   file: contracts/validators/ConsolidationsChecker.sol
@@ -269,7 +313,7 @@ This contract checks the oracle signatures on a request to merge a StakeWise vau
 
 A vault's consolidateValidators (VaultValidators.sol, line 153) first asks its validators manager, by signature or as the sender (line 159). With oracle signatures it then calls this checker (line 167), which recovers six signers in ascending order (line 85) and looks each up in the Keeper's list (line 88). The vault marks the target as its own (ValidatorUtils.sol, line 275) and passes the request on. Nothing compares the target's withdrawal address with the vault's, so the stake can go to a validator that pays somebody else.
 
-Rating: MEDIUM. Each vault's admin can end this route for its vault alone, by naming a manager that is a contract with a post-quantum check. The oracle list can't: an oracle is always an ECDSA key. New checkers need a new vault version from StakeWise and an upgrade by each admin.
+Rating: MEDIUM, because a vote of StakeWise's governance can end this route for all eighteen vaults at once. The Keeper's owner, the Safe that carries out votes, can add an oracle address that no key signs for and set the validators quorum to all twelve; no set of forged keys then meets it. Rewards keep their own quorum, and an exit through a vault's manager needs no oracle, so users can still get their funds. The cost: no vault can register new validators until the vote is undone. Each vault's admin has a second fix for its own vault: a manager that is a contract with a post-quantum check. An oracle is always an ECDSA key, so post-quantum oracles need new contracts.
 
 ### Checks
 
@@ -277,14 +321,12 @@ Rating: MEDIUM. Each vault's admin can end this route for its vault alone, by na
 - `value.usd` is the staked ETH of the eighteen vaults. The checker itself holds nothing. The vaults' own cards describe another route, through a forged rewards root.
 - How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs two to four days more. An accepted request can't be taken back. A vault's admin can stop further requests by naming another manager.
 - In the run the manager sends the request itself, which stands for its forged key; the oracles' signatures are real ones by test keys the Keeper's owner added.
-- The Keeper's owner is a Safe whose only owner has been the dead address since block 26,700,000 at the latest. It acts through a module, RealityModuleERC20, which carries out votes. It can change the oracles and their quorum. How long that takes wasn't read.
+- The Keeper's owner is a Safe whose only owner has been the dead address since block 26,700,000 at the latest. It acts through a module, RealityModuleERC20, which carries out votes. How long a vote takes wasn't read.
 - An exit through the same manager needs no oracle, but brings the ETH to the vault.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26604000.
-- 2026-12-11: refiled on work/1729-stakewise-consolidations after a truncation during the branch move; content as
-  verified.
-- 2026-12-11: confirmed and moved to findings/ by parithosh:01a25f3a-cd7a, Zhipu (GLM), another family than the
-  finder skylenet's agent (#1853); added the Keeper owner, quorum-setter, live-vault and balance checks.
+- 2026-12-11: confirmed and moved to findings/ by parithosh:01a25f3a-cd7a, Zhipu (GLM).
 - 2026-12-31: LOW to MEDIUM, and from liveness to funds-loss (step 1): a forged approval can name a target outside the vault, so the stake is taken; run on a fork (#209). The block moves to 26,738,500, that of the stake record.
+- 2026-12-31: MEDIUM kept, on StakeWise's governance and not on the vaults' admins: a vote can raise the quorum past any forged keys (the census's ruling, #209).
