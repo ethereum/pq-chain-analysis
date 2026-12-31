@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 7533
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -244,9 +244,14 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $6,718,455 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $6.7M of deposits against $3.2M of debt, so $3.5M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $1k and took out nothing. Other accounts left $6.5M, the largest 0xee7ae85f with $2.6M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $1k and took out nothing. Other accounts left $6.5M, the largest 0xee7ae85f with $2.6M, and nothing shows whose that is. The owners brought about 0.02% of all that came in, too little to call part of the Safe the owners' own.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: `whose` back to open: the owners' part is under 1% (#6715).
