@@ -5,9 +5,9 @@ The rule is the census's of 2026-12-31: ETH that an outsider sends an owner and 
 
 | Wallet | Who paid the stake | Where that ETH came from | Shown |
 |---|---|---|---|
-| `0x79002bfb` | owner `0x3ee4361b`, 960 ETH (2024) | 9,285 ETH it had since 2017 | the owner's own |
-| `0x4e4f73f5` | owner `0x5f48f5a1`, 416 ETH; the wallet, 43 ETH | the owner traded on exchange contracts from 2022 on; 131 ETH in the wallet came from it | the owner's own |
-| `0xbfb74a55` | the wallet, 1,504 ETH, 384 of it staked again after an exit | 765 ETH from two owners that had it since 2017 and 2020; 320 ETH from `0xf671284d`, not an owner | both |
+| `0x79002bfb` | owner `0x3ee4361b`, 960 ETH (February 2024) | 9,015 of its 9,298 ETH came from `0x3971d17b` in April 2017. In between it staked 640 ETH elsewhere (2021) and sold 4,000 ETH on 1inch (June 2022) | the owner's own |
+| `0x4e4f73f5` | owner `0x5f48f5a1`, 416 ETH; the wallet, 43 ETH | no outside account sent the owner more than half; its ETH came from its own trades on exchange contracts and NFT markets from June 2022 on. 131 ETH in the wallet came from it | the owner's own |
+| `0xbfb74a55` | the wallet, 1,504 ETH, 384 of it staked again after an exit | 765 ETH from two owners in May 2024. `0x6f2cbc73` had got 2,048 ETH from three accounts between December 2017 and February 2021 and spent about 1,500 elsewhere; `0xe1f6b72f` had got 340 in December 2017 and spent 116. 320 ETH came from `0xf671284d`, not an owner | both |
 | `0x4297cc86` | `0x9b900ed2`, 64,000 ETH; `0xd7a51ef6`, 64 ETH | `0xd7a51ef6` paid `0x9b900ed2` all of it; it was paid by exchanges' accounts in the same weeks. Neither is an owner | open |
 | `0xfc6e18e2` | the wallet, 40,064 ETH | 40,000 ETH from `0x159a796a` in the same hours, not an owner | open |
 | `0x9e701692` | the wallet, 21,856 ETH | 18,963 ETH from `0x6b0fff62` and 2,917 from `0xd99c4a5f`, not owners | open |
@@ -21,8 +21,8 @@ The rule is the census's of 2026-12-31: ETH that an outsider sends an owner and 
 | `0x8304a510`, `0x6db8b5eb`, `0x998fecab` | one owner each, 576 ETH | `0x6b38de84` sent 1,730 ETH to `0x807759b5`, which staked 576 and sent 576 to each of the other two, in the same weeks | open |
 | `0x8318f571` | owner `0xff3cc721`, 320 ETH; the wallet, 201 ETH | 118 ETH from the wallet and 152 from Coinbase's account `0xa9d1e08c`, just before; it also had 999 ETH in 2020 | open |
 | `0x1038411e` | the wallet, 460 ETH | 451 ETH from Coinbase's account `0xa9d1e08c`, just before | open |
-| `0xa76145bd` | owner `0x1dd01835`, 3,168 ETH (from December 2022) | about 13,000 ETH it got from September 2020 on, the last 800 in 2022, months before it staked | the owner's own |
-| `0xdd3b1aa2` | the wallet, 5,248 ETH | 2,599 ETH from owner `0xdaeb3c7d` and 601 from owner `0x95d99e49`, which had it from the first; the first had held 3,510 ETH since October 2022, ten months before the first deposit. The rest is stake that came back: 100 payments of 32 ETH and some interest in one block, from `0x56a080fb` | the owners' own |
+| `0xa76145bd` | owner `0x1dd01835`, 3,168 ETH (December 2022 to July 2023) | 10,853 of its 13,745 ETH came from `0x7ee8ab2a`, from September 2020 to August 2021. In between it sold ETH on 1inch, 0x and Uniswap | the owner's own |
+| `0xdd3b1aa2` | the wallet, 5,248 ETH | 2,599 ETH from owner `0xdaeb3c7d` and 601 from owner `0x95d99e49`, which had it from the first. The first got 4,017 ETH from `0xbdcee871`, not an owner, 3,510 of it ten months before the first deposit, sent 515 back and used none itself. The rest is stake that came back: 100 payments of 32 ETH and some interest in one block, from `0x56a080fb` | open |
 | `0x3fd8462e` | owner `0x338ad53f`, 2,816 ETH; the wallet, 288 ETH | the owner had gathered ETH since 2020, but 1,780 ETH came back to it from the wallet just before. The wallet had 3,305 ETH from that owner, 268 from another, and 2,353 ETH from four accounts that aren't owners | both |
 | `0xc5c158c0` | owner `0x72a61050`, 6,400 ETH | all of it from the wallet, which was paid 6,352 ETH by `0x8bcbccfc`, not an owner, just before | open |
 | `0xf60cc2e0` | owner `0x6c999bac`, 1,376 ETH | all of it from the wallet, which was paid 1,344 ETH by `0x23bec86e`, not an owner, just before | open |
