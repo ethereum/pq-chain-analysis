@@ -161,6 +161,74 @@ checks:
   says: the wallet's second key slot (its passkey mode) is empty at the block
   for:
   - what
+- id: once-passkey
+  call: "0x7a45f2f87167fb7ec15a42b9e31fec802d76efa5"
+  data: "0xa22d090700000000000000000000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "Initializable: contract is already initialized"
+  says: "the second setup function, which also writes the owner, cannot run again"
+  for: [notes]
+- id: factory-owner
+  call: "0x23e016e0e5e949f91a78356508ef4fa3beb63d08"
+  fn: "owner()(address)"
+  is: "0xb878526f6d1174be9e75d1f617ae9271e4f42285"
+  says: "0xb878526f owns the factory that owns the beacon"
+  for: [notes]
+- id: beacon-owner
+  call: "0x45449d1bbf696b7189a3734c094cb975c088d899"
+  fn: "owner()(address)"
+  is: "0x23e016e0e5e949f91a78356508ef4fa3beb63d08"
+  says: "the factory owns the beacon that names the code of every copy"
+  for: [notes]
+- id: factory-admin
+  call: "0x23e016e0e5e949f91a78356508ef4fa3beb63d08"
+  fn: "getAdmin()(address)"
+  from: "0xb878526f6d1174be9e75d1f617ae9271e4f42285"
+  is: "0xb878526f6d1174be9e75d1f617ae9271e4f42285"
+  says: "0xb878526f is also the administrator who can replace the factory's code"
+  for: [notes]
+- id: entry-owner
+  call: "0xb027acdb15e85c877aa1b562ec1234d5fc6cc886"
+  fn: "owner()(address)"
+  is: "0xb878526f6d1174be9e75d1f617ae9271e4f42285"
+  says: "0xb878526f owns the entry point, whose list says which bundlers may send"
+  for: [notes]
+- id: operator-key
+  code: "0xb878526f6d1174be9e75d1f617ae9271e4f42285"
+  is: empty
+  says: "0xb878526f has no code: it is a plain key"
+  for: [notes]
+- id: operator-live
+  nonce: "0xb878526f6d1174be9e75d1f617ae9271e4f42285"
+  min: 18
+  says: "0xb878526f has sent 18 transactions"
+  for: [notes]
+- id: no-controller
+  call: "0x23e016e0e5e949f91a78356508ef4fa3beb63d08"
+  data: "0x10a5b552"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "no controller is set: the factory, which the wallet asks for its controller, answers zero"
+  for: [notes]
+- id: set-controller
+  call: "0x23e016e0e5e949f91a78356508ef4fa3beb63d08"
+  data: "0x7a8fa6bb00000000000000000000000000000000000000000000000000000000000077ac"
+  from: "0xb878526f6d1174be9e75d1f617ae9271e4f42285"
+  is: "0x"
+  says: "0xb878526f can set a controller, which may then move money without the wallet owner's signature"
+  for: [notes]
+- id: set-controller-other
+  call: "0x23e016e0e5e949f91a78356508ef4fa3beb63d08"
+  data: "0x7a8fa6bb00000000000000000000000000000000000000000000000000000000000077ac"
+  from: "0x1111111111111111111111111111111111111111"
+  reverts: true
+  says: "another account cannot"
+  for: [notes]
+- id: token-held
+  call: "0xe7c3d8c9a439fede00d2600032d5db0be71c3c29"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x7a45f2f87167fb7ec15a42b9e31fec802d76efa5"]
+  is: 100000000000000000000
+  says: "what the wallet holds of the token its users pay in"
+  for: [notes]
 sources:
 - study: ecrecover-caller-census
   who: census-01a28342
@@ -190,6 +258,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owner in slot 0 set once (initialize reverts, no transferOwnership); ECDSA owner check, 1271 owner refused; whitelisted-bundler EntryPoint refuses the owner's handleOps, so unfixed no-vouch holds."
   claims: "c6aeacc7d7aef923ba0c927a95c992431225b2d9c0d57c1e179bd3c6babda617"
+- who: "skylenet:T-01a2cad3-e7c1-7475-b41c-3c6a5ea25a39, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show one fixed ECDSA owner (initialize and 0xa22d0907 revert, no transferOwnership), ERC-1271 owner refused, and only whitelisted bundlers can send handleOps, so the owner cannot vouch first: unfixed no-vouch fits. INFORMATIONAL fits: only an owner's migration to code breaks its own signing, while operator 0xb878526f (plain key) owns the entry point and the factory that owns the beacon and can set a controller; the wallet holds 100 JPY Coin that users pay in and pass on."
+  claims: "ff465ab6bdbfb9528eed1e44c3765b5c83ffce76723f02c5a8567d67e68f231a"
 related: []
 ---
 
@@ -215,15 +289,14 @@ The account is a beacon proxy; its logic (unverified, read from bytecode) is val
 - Ruled out: key-state: owner is an account with no code (nonce 22), slot 0 holds it, initialize reverts.
 - Ruled out: gas: ecrecover gets all remaining gas (GAS before STATICCALL), so no fixed-gas fault.
 - Ruled out: direct-path: execute is closed to the owner (EntryPoint or controller only); handleOps is closed to non-whitelisted callers.
-- Ruled out: setter: no transferOwnership selector; the beacon (0x45449d1bbf696b7189a3734c094cb975c088d899) is owned by contract 0x23e016e0e5e949f91a78356508ef4fa3beb63d08, so its operator can replace the wallet code for all copies; not shown here who it is.
+- Ruled out: setter: no transferOwnership selector; the beacon (0x45449d1bbf696b7189a3734c094cb975c088d899) is owned by contract 0x23e016e0e5e949f91a78356508ef4fa3beb63d08.
 - Ruled out: value-whose: wallet holds 0 ETH; the two token addresses its main-owner function approves have no code on mainnet; no other tokens were checked.
-
-### Questions
-
-- The wallet code is not verified: the owner comparison and the absence of an owner setter beyond transferOwnership are read from bytecode and simulations; a verified source would settle whether any other function replaces the owner.
-- Who runs the whitelist of bundlers and the beacon's owner contract (0x23e016e0e5e949f91a78356508ef4fa3beb63d08) is not established.
+- Who runs it: one plain key, 0xb878526f. It owns the entry point with its list of bundlers, and the factory, which owns the beacon and names the controller. At the block no controller is set. In a fork run the key set one, and that controller sent 1 ETH out of the wallet without the wallet owner's signature. So the operator can move the money or replace the code if an owner's account stops signing.
+- Whose money: accounts pay in JPY Coin (0xe7c3d8c9), a yen stablecoin, and the wallets pass it on to 0x2f95c102. The wallet holds 100.00 of it at the block.
+- Two functions write the owner, initialize and 0xa22d0907. Both are setup functions that run once.
 
 ### History
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-26: reviewed again and rewritten from checks that were re-run.
+- 2026-12-30: who runs the entry point, the factory and the beacon, the controller, and whose money passes through are read (#6620).

@@ -490,18 +490,35 @@ def close_blocker(remote: str, root: Path = ROOT) -> str | None:
 
 
 def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs: list[dict], unsettled: int = 0,
-          unsorted: set[str] = frozenset()) -> list[str]:
+          unsorted: set[str] = frozenset(), generated: set[str] = frozenset()) -> list[str]:
     """What TASK (an open issue: number, title, body) still holds, so that closing it would leave work with nobody: each
-    `triage/` entry in PRESENT that its pull requests added (those it names by number, in title or body) or that its body
-    names, and that no issue of OTHERS names the same way; and, for a lane, each pull request of OPEN_PRS naming the lane
+    `triage/` entry in PRESENT that its pull requests added (except generated copies) or that its title or body names
+    directly, and that no issue of OTHERS names; and, for a lane, each pull request of OPEN_PRS naming the lane
     or the task, and its UNSETTLED rows (lane_states); and each card of UNSORTED (unsorted_cards: the `findings/` cards
     its body lists, still there with no `unfixed`) that no issue of OTHERS names, when TASK is a sorting batch (its title
     starts "Sort"). LOG as for untasked_entries. Five closes by hand left entries or a
     batch with nobody on 2026-12-09/10 (#669, #671, #675, #946, #670; lane #875 before #1041); lane #997 looked clear with
     todo rows left."""
-    mine = {int(x) for x in re.findall(r"#(\d+)", f"{task['title']}\n{task.get('body') or ''}")} - {task["number"]}
+    text = f"{task['title']}\n{task.get('body') or ''}"
+    mine = {int(x) for x in re.findall(r"#(\d+)", text)} - {task["number"]}
     titled = {int(x) for i in others for x in re.findall(r"#(\d+)", i["title"])}
     bodies = "\n".join(i.get("body") or "" for i in others)
+    ids = {Path(p).stem: p for p in present}
+
+    def named(words: str) -> set[str]:
+        # Exact ids win. A shorter reference needs the name and eight address digits, and only one match (#6335).
+        found = set()
+        for word in set(re.findall(r"[\w-]+", words)):
+            if word in ids:
+                found.add(ids[word])
+            elif re.match(r".+-[0-9a-f]{8}", word):
+                matches = [p for stem, p in ids.items() if stem.startswith(word)]
+                if len(matches) == 1:
+                    found.add(matches[0])
+        return found
+
+    direct = named(text)
+    covered = named(bodies + "\n" + "\n".join(i["title"] for i in others))
     added, pr = {}, None
     for line in log.splitlines():
         if line.startswith("@"):
@@ -509,9 +526,12 @@ def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs:
             pr = int(m.group(1)) if m else None
         elif line.strip():
             added.setdefault(line.strip(), pr)
-    out = [f"`{p}` (#{added.get(p)}) is still in triage/ and no other open task names it"
-           for p in sorted(present) if (added.get(p) in mine or Path(p).stem in (task.get("body") or ""))
-           and added.get(p) not in titled and Path(p).stem not in bodies]
+    by_pr = {p for p in present - generated if added.get(p) in mine}
+    out = []
+    for p in sorted((by_pr | direct) - covered):
+        if added.get(p) not in titled:
+            source = f" (#{added[p]})" if added.get(p) else ""
+            out.append(f"`{p}`{source} is still in triage/ and no other open task names it")
     out += [f"`{p}` is still in findings/ with no `unfixed` and no other open task names it" for p in sorted(unsorted)
             if re.match(r"Sort\b", task["title"]) and p in (task.get("body") or "") and Path(p).stem not in bodies]
     # A sorting batch is recognised only by its title, which starts "Sort" (a naming convention: no label marks one, #3628);
@@ -1379,7 +1399,7 @@ def selftest() -> int:
         root = Path(tmp)
         git = ["git", "-C", tmp, "-c", "user.name=test", "-c", "user.email=test@example.org", "-c", "commit.gpgsign=false"]
         subprocess.run([*git, "init", "-q", "-b", "main"], check=True)
-        card = root / "triage/card.md"
+        card = root / "triage/flatpricesale-v-4-0-d29576c3-signer-upgrade-only.md"
         card.parent.mkdir()
         card.touch()
         for folder in ("findings", "review"):
@@ -1391,7 +1411,7 @@ def selftest() -> int:
 
         def check_close(status: int, reason: str, remote: str = ".") -> None:
             guard = close_blocker
-            task = {"number": 6882, "title": "Confirm entries", "body": "triage/card.md"}
+            task = {"number": 6882, "title": "Confirm flatpricesale-v-4-0-d29576c3 (one entry)", "body": None}
             with (
                 patch.object(sys, "argv", ["lead.py", "--can-close", "6882"]),
                 patch.object(sys, "stderr", StringIO()) as err,
@@ -1404,7 +1424,7 @@ def selftest() -> int:
                 result = main()
                 assert result == status and reason in (err if status == 2 else out).getvalue(), (result, err.getvalue(), out.getvalue())
 
-        check_close(1, "triage/card.md")
+        check_close(1, card.name)  # #6335 named the card by its prefix in the title alone
         subprocess.run([*git, "sparse-checkout", "set", "--cone", "findings", "review"], check=True)
         assert not card.parent.exists()
         check_close(2, "full checkout")
@@ -1430,8 +1450,17 @@ def selftest() -> int:
     got = holds(task, [{"number": 1048, "title": "Answer the questions", "body": "- `b-2-x`"}], tl,
                 {"triage/a-1-x.md", "triage/b-2-x.md", "triage/crisp-1-x.md"}, [])
     assert got == ["`triage/a-1-x.md` (#523) is still in triage/ and no other open task names it",
-                   "`triage/crisp-1-x.md` (#None) is still in triage/ and no other open task names it"], \
+                   "`triage/crisp-1-x.md` is still in triage/ and no other open task names it"], \
         f"a confirm task holds its pull requests' entries left in triage and the entries its body names, unless another open task names them: {got}"
+    pair = {"triage/sale-deadbeef-sign.md", "triage/sale-deadbeef-sign-more.md"}
+    direct = {"number": 6335, "title": "Confirm `sale-deadbeef-sign`", "body": "and triage/sale-deadbeef-sign-m"}
+    handoff = {"title": "Take sale-deadbeef-sign-m", "body": "sale-deadbeef"}
+    assert len(holds(direct, [], "", pair, [])) == 2
+    left = holds(direct, [handoff], "", pair, [])
+    assert len(left) == 1 and "sale-deadbeef-sign.md" in left[0], "only an unambiguous handoff releases a card"
+    assert not holds({**direct, "title": "sale-deadbee", "body": "other-sale-deadbeef-sign"}, [], "", {"triage/sale-deadbeef-sign.md"}, [])
+    assert not holds(task, [], tl, {"triage/a-1-x.md"}, [], generated={"triage/a-1-x.md"}), "a PR alone does not hold a copy"
+    assert len(holds(direct, [], "", pair, [], generated=pair)) == 2, "a task can name a copy directly"
     lane = {"number": 875, "title": "Lane reader-32: 100 rows of review/", "body": ""}
     assert holds(lane, [], "", set(), [{"number": 1041, "title": "review: reader-32, 11 added rows"}]) == ["#1041 is open and files this lane"], \
         "a lane holds while a batch naming it is open (#875 closed before #1041)"
@@ -1541,13 +1570,13 @@ def main() -> int:
             return 2
         log = subprocess.run(["git", "-C", str(ROOT), "log", "--first-parent", "-m", "--diff-filter=A", "--name-only", "--format=@%ct\t%s",
                               "--", "triage"], capture_output=True, text=True, check=True).stdout
-        present = {f"triage/{p.name}" for p in (ROOT / "triage").glob("*.md")
-                   if "Written by script from the reviewed card" not in p.read_text(encoding="utf-8")}
+        present = {f"triage/{p.name}" for p in (ROOT / "triage").glob("*.md")}
+        generated = {p for p in present if "Written by script from the reviewed card" in (ROOT / p).read_text(encoding="utf-8")}
         open_prs = gate.gh_list(f"repos/{repo}/pulls", "{number, title}", "state=open", "per_page=100")
         lane = re.match(r"Lane (reader-\d+)\b", task["title"])
         states = lane_states()[0].get(lane.group(1), collections.Counter()) if lane else collections.Counter()
         left = holds(task, [i for i in issues if i["number"] != task["number"]], log, present, open_prs,
-                     sum(states.values()) - states["settled"], unsorted_cards(task.get("body") or ""))
+                     sum(states.values()) - states["settled"], unsorted_cards(task.get("body") or ""), generated)
         print("\n".join(f"- {x}" for x in left) or f"#{task['number']} holds nothing more: close it (its \"Done when\" on main is yours to check)")
         return 1 if left else 0
     if args.sample:
