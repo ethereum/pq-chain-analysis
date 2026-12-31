@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 61334958
-  whose: operator
+  whose:
   basis: escrow
 activity:
   txs_90d:
@@ -216,9 +216,13 @@ checks:
   says: "the wallet holds 66.7 ETH"
   for: [what, notes]
 - id: paid-in
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/19826af2d9dfab21547854874f970950b5f9ab26/validator-withdrawals/deposits.tsv"
-  says: "who sent the stake's deposits: 40,064 ETH from two accounts"
-  for: [whose, notes]
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
+  says: "who paid the stake's deposits: 40,064 ETH from one account"
+  for: [notes]
+- id: paid-from
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/who-paid.md"
+  says: "where the payers had that ETH from"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -254,9 +258,14 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 40,006.77 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the wallet holds itself isn't in `value.usd`: $102,212 at the block (66.7 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Whose money: the owners' own, by who paid it in. Two owners sent every deposit that names this wallet, of 40,064 ETH up to the block (the deposit contract's logs). Read for the stake, not for what the wallet holds.
+- Who paid the stake's deposits: the wallet itself 40,064 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Where it came from: 40,000 ETH came into the wallet from `0x159a796a`, which isn't an owner, in the hours before.
 - The simulation writes the owners' confirmations into the wallet's storage and pays 1 wei with each order. A test account that takes an owner's place sends the order; its own approval doesn't count.
+
+### Questions
+
+- Whose money is it: the owners' own, or that of the accounts the ETH came from? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
+- 2026-12-31: `whose` was operator, because an owner sent the deposits. The ETH came from elsewhere, so it is open (#7049).
