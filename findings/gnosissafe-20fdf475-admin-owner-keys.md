@@ -2,7 +2,7 @@
 id: gnosissafe-20fdf475-admin-owner-keys
 format: 2
 title: "Four forged keys can empty Swell's withdrawal queue and take its stake"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take the funds after seven days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -344,7 +344,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 52 checks re-run ok: 4-of-7 Safe of plain keys is admin of a 7-day timelock that can replace the code of Swell's queue (789 ETH, taken in the run) and of the staking contract with 327 validators; nobody else can. whose users: 8,847 swETH stand for 10,073 ETH by the token's own rate. MEDIUM by the owners' key swap."
+  claims: "04abdd259e84ab8b03f1c1274949ab6f7bb701ebb5ce9e3bab622b083b3759b8"
 related: []
 ---
 
@@ -384,3 +390,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: Swell's staking contract behind the same timelock added: 10,466 ETH in validators (#209)
 - 2026-12-31: whose stake it is, read from the pool's own books and its holders (#7003).
+- 2026-12-31: confirmed by a second reader (not the finder): every fact and check re-read at the block (#6877).
