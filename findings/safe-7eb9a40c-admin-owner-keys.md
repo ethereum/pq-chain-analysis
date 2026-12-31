@@ -248,6 +248,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three of four owners, seven-day wait and settings power read; pinned run matches 8.9M USDC, 1,557 WETH and 521,558 UNI; whose reading not contradicted."
   claims: "1f3305c23745ab5b3af6ef841b567bf2365c752561eda30654f9e4e90747de0d"
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Action now asks isValidSignature(bytes,bytes); the Safe's singleton 0x41675c09 from slot 0 holds selector 0x20c13b0b and not 0x1626ba7e at block 26,740,000. All checks re-run ok; MEDIUM stands."
+  claims: "6239d4b0453a16926fb73b61eaa46cbdee46f95d4bb202afb5a90b915e357c53"
 related: []
 ---
 

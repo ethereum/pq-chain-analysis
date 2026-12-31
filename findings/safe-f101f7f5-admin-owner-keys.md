@@ -278,6 +278,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Four of six owners, timelock admin power and zero wait read; pinned run matches 4,297 ETH and 2.2M USDT; whose reading not contradicted."
   claims: "c53655037bb8e9bb9e240b49003e45610d2c73a9d16b7d9aa6d23b1bf63a5c0b"
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Action now asks isValidSignature(bytes,bytes); the Safe's singleton 0x41675c09 from slot 0 holds selector 0x20c13b0b and not 0x1626ba7e at block 26,740,000. All checks re-run ok; MEDIUM stands."
+  claims: "62ef2e772ac4df9b9564f00aadbb04355ab3bbff1481658f7384b5f1188335a5"
 related: []
 ---
 
