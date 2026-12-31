@@ -2,7 +2,7 @@
 id: contract-cd815022-pmm-vault-signer
 format: 2
 title: PMM vault approves orders for a forgeable operator key; owner Safe can unflag it
-status: candidate
+status: confirmed
 severity: LOW
 justification: The 2-of-5 owner Safe can unflag the operator with one setting; the operator cannot do it itself.
 category: quantum-exposure
@@ -177,6 +177,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Node checks back every claim: ERC-1271 with OZ ECDSA in the implementation, key 0x199eda52 still an operator with no code, setOperator owner-only, owner a 2-of-5 Safe that can unflag it"
   claims: "648c87133833ef994d21711af4c1c26eb3ec6e4e6614185d92fee47eecbde132"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-run: with a test key flagged as operator its signature gets the ERC-1271 answer and another key's doesn't; the 2-of-5 owner Safe can unflag the operator."
+  claims: "93f8509dce49443de2bc0b7dbfa75672bd83b2faf43de62dc7bf588942c34353"
 related: []
 ---
 
@@ -206,3 +212,4 @@ The address is an EIP-1967 proxy; its implementation 0x2e9f95c5 is unverified. I
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-09: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).
