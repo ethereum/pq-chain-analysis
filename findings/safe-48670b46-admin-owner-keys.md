@@ -284,6 +284,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three of five ECDSA owners sign; the Safe is admin of M^0's hub portal, whose _authorizeUpgrade asks only for the admin role, so the run takes all 156,248,031.23 M at once."
   claims: "933a44144ed288edc8efe9e1f28d9263436a55df777fb28817dd4b099a815e20"
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of five ECDSA owners sign; the Safe is admin of M^0's hub portal, whose _authorizeUpgrade asks only for the admin role, so the run takes all 156,248,031.23 M at once."
+  claims: "cd0345e26496d140a5a4b50fa8bace753d136496e16f9c3a22dd4279f125bf88"
 related: [wormholebridgeadapter-acffec28-guardian-signatures, hubportal-83ae82bd-guardian-signatures]
 ---
 
