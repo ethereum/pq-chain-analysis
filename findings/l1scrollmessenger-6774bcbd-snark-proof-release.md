@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: relayMessageWithProof needs a finalized batch's withdraw root (lines 188-191); ScrollChain writes it after verifyBundleProof (686), v10 routes to Halo2 0x0d2a59fd with a 0x08 call"
   claims: "d8eb0a62ba34171edd113200404f03f7cb7065e0dcf72ece78f2baa51e084731"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds. Only the new line, second-* checks, related and History changed vs main; 3-of-4 Safe proposes via a 3-day timelock that administers ScrollOwner; second-power ok, stranger refused."
+  claims: "787aa336ffd5ae3127a65fefde1de267801278b946a9115dca28522adeb9020e"
 related:
 - safe-cca54b09-admin-owner-keys
 - openvmhalo2verifier-0d2a59fd-plonk-verifier-bn254
