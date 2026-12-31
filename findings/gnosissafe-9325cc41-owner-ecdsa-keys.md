@@ -2,7 +2,7 @@
 id: gnosissafe-9325cc41-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -265,7 +265,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 Safe, three plain keys, one Roles module with one plain-key member (module-off ok), no guard; take, one-short, swap-run ok. No Aave debt (I read). `mixed` uncontradicted. MEDIUM."
+  claims: "cd85da94d8c9f2003d09531db2fe1f492e4c362d1377838cf9fcab90a145091d"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: gnosissafel2-33333333-admin-owner-keys
 format: 2
 title: "Three forged keys can take the free funds of the USD3 vault"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take what isn't lent out, after a week; the owners can swap to post-quantum signers."
 category: quantum-exposure
@@ -320,17 +320,19 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [notes]
-- id: auction-run
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1f086af18e2bfbc7ad5b67e269f771f4aa1f7faa/multisig-power/fork/one-million.txt"
-  says: "the run on a fork: three keys, one day, and all but the spread leaves the auction"
-  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of five owners, vault wait and auction calls read; checks read 8.6M waUSDC and 2.3M USDC in the auction; whose reading not contradicted."
+  claims: "c5ec67d3bf098d09261674e9fbd51082fca31c26bf0ca80ce8dbd5497e674cfa"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: safe-8119ec16-admin-owner-keys
 format: 2
 title: "Three forged keys can empty three of Pendle's USDe contracts"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -265,7 +265,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of five owners, proxy admin and upgrade read; pinned run matches 11.8M USDe across three contracts; whose reading not contradicted."
+  claims: "5f7dee5beceb9b4ff4b8cdc16a597481b48213d06e898e41b3f79cedb72160dc"
 related: []
 ---
 
