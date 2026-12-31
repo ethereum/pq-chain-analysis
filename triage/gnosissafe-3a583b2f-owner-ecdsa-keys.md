@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 5163030
-  whose: mixed
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -366,7 +366,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,356,426 USDC ($3.4M), 2,928,233 steakUSDC ($3.1M), 1,113 ETH ($1.7M), 397,542 EKUBO ($0.4M), 32,796 ENS ($90k), 33.95 wstETH ($65k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $396k and took out nothing. 0xae09159c left $2.2M, and it was an owner before. Other accounts left $9.0M, the largest 0xae2d4617 with $6.0M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Who paid in, over its whole life, from Etherscan's lists, not re-run here: 0xae2d4617 $6.0M, an account that has sent 1.9 million transactions and names no owner. $3.4M of USDC came through Circle's cross-chain transfer, and the messages name one sender on Starknet, 0x057278d8…a182. 0xae09159c only relayed the largest of them. Owner 0x5bc0d5cb paid in 395,806 USDC and 178,542 EKUBO after the Safe had sent him 6,675,800 STRK and 220,602 EKUBO, worth more. So nothing shows that any of it is the owners' own.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
@@ -374,3 +378,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: `whose` left open again: a cross-chain mint had been counted for the account that relayed it, and the owner had returned the Safe's own money (#6716).
