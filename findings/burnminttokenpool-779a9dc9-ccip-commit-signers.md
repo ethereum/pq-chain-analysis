@@ -2,7 +2,7 @@
 id: burnminttokenpool-779a9dc9-ccip-commit-signers
 format: 2
 title: "Forged CCIP signatures mint xSolvBTC on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged CCIP signatures mint xSolvBTC; the pool's owner can change its router, once a safe one exists."
 category: quantum-exposure
@@ -252,7 +252,13 @@ sources:
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the 1.6 off-ramp takes roots on 6 of 16 ECDSA signers; the Solana lane is on, with 10,460 messages so far; a simulated one mints 1,000 and a stranger's is refused; the timelock can set another router."
+  claims: "24d69c9ee7d5bbdbc157e8fc1e4f31d73a86a2fc8c358b2fe0816d0d7f30b237"
 related:
 - offramp-26d3681d-commit-signer-quorum
 ---
@@ -293,3 +299,4 @@ Rated MEDIUM: the owner runs the pool and can point it at another router, so the
 
 - 2026-12-31: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-31: xSolvBTC row of #6611's queue: the pool CCIP's registry names; judgment and checks written.
+- 2026-12-31: confirmed by a second reader, outside its finder's sessions (#7097).
