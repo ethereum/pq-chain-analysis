@@ -350,6 +350,62 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [notes]
+- id: own-1
+  call: "0x9d65ff81a3c488d585bbfb0bfe3c7707c7917f54"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb35096b074fdb9bbac63e3adae0bbde512b2e6b6"]
+  is: 468107363339820798709010
+  says: "the Safe itself holds 468,107 SSV"
+  for: [what, notes]
+- id: own-1-moves
+  call: "0x9d65ff81a3c488d585bbfb0bfe3c7707c7917f54"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000632026a8e2764ac20d12"
+  from: "0xb35096b074fdb9bbac63e3adae0bbde512b2e6b6"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the Safe send all of it to a stranger"
+  for: [what, notes]
+- id: own-2
+  call: "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb35096b074fdb9bbac63e3adae0bbde512b2e6b6"]
+  is: 407919071698
+  says: "the Safe itself holds 407,919 aEthUSDC"
+  for: [what, notes]
+- id: own-2-moves
+  call: "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000005ef9df11d2"
+  from: "0xb35096b074fdb9bbac63e3adae0bbde512b2e6b6"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the Safe send all of it to a stranger"
+  for: [what, notes]
+- id: own-3
+  call: "0xbeef088055857739c12cd3765f20b7679def0f51"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb35096b074fdb9bbac63e3adae0bbde512b2e6b6"]
+  is: 198077327189727779480199
+  says: "the Safe itself holds 198,077 steakUSDC"
+  for: [notes]
+- id: own-3-moves
+  call: "0xbeef088055857739c12cd3765f20b7679def0f51"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000029f1cb1dc4667347e287"
+  from: "0xb35096b074fdb9bbac63e3adae0bbde512b2e6b6"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the Safe send all of it to a stranger"
+  for: [notes]
+- id: own-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xb35096b074fdb9bbac63e3adae0bbde512b2e6b6"]
+  is: 143525425025114842977
+  says: "and 143.53 ETH"
+  for: [what, notes]
+- id: own-position
+  call: "0xc36442b4a4522e871399cd717abdd847ab11fe88"
+  fn: "ownerOf(uint256)(address)"
+  args: [154342]
+  is: "0xb35096b074fdb9bbac63e3adae0bbde512b2e6b6"
+  says: "it owns Uniswap v3 position 154342, in SSV and WETH"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -362,7 +418,7 @@ related: [ssvnetworkssvstakingupgrade-dd9bc35a-rsa-encrypted-secret]
 
 ## What happens
 
-This Safe owns SSV Network, whose contract holds 5.37 million SSV and 433 ETH that validators' owners and stakers put in. It obeys five of its nine ECDSA keys. A quantum attacker who derives them replaces the contract's code and takes everything at once.
+This Safe owns SSV Network, whose contract holds 5.37 million SSV and 433 ETH of its users. It obeys five of its nine ECDSA keys. A quantum attacker who derives them replaces the contract's code and takes it all, and also empties the Safe, above all 468,107 SSV, 407,919 aEthUSDC and 144 ETH.
 
 ## Evidence
 
@@ -388,6 +444,7 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 143.53 ETH + 3 priced tokens = $231,501
 - `value.usd` is the 432.59 ETH. The tool has no price for SSV, so its 5.37 million aren't counted.
+- The Safe's own money isn't in `value.usd`. At DefiLlama's or the chain's prices it is $1.9M: 468,107 SSV ($0.8M), 407,919 aEthUSDC ($0.4M), 143.53 ETH ($0.2M), 198,077 steakUSDC ($0.2M), a Uniswap v3 position in SSV and WETH ($0.2M) and small amounts.
 - The validators' stake is not in this contract. ssvnetworkssvstakingupgrade-dd9bc35a covers the keys that reach it.
 - No wait: it's one transaction, and nobody can cancel.
 - Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. All plain owner keys have sent transactions of their own, which shows their public keys.
@@ -395,3 +452,4 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 ### History
 
 - 2026-12-31: found by reading who controls the contracts of the cards on main (#209).
+- 2026-12-31: the front also names what the Safe holds itself, after skylenet's reading (#6922).
