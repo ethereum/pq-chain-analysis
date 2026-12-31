@@ -337,6 +337,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the Safe's eight owners and threshold of seven, seven plain keys and a 3-of-7 Safe, no guard and no module, the upgrade executor's role for this Safe, the rollup's owner and chain, the bridge's outbox list and the Safe placing an outbox while another sender reverts, the forged-key run and the one-short refusal, all re-read; nothing on the path waits, and the other 6-of-8 route through a seven-day timelock cancels nothing; the amount behind the pinned fork-run record; whose: users, from the inbox's depositors; the action names isValidSignature(bytes,bytes), the form the Safe's code asks; MEDIUM: the owners can swap in post-quantum contract owners"
   claims: "ff27bd8ea033514f255f467c5a1db2fcd3785ce9d5174e34ab369824994f4e6f"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Safe's eight owners and threshold of seven, seven plain keys and a 3-of-7 Safe, no guard and no module, the upgrade executor's role for this Safe, the rollup's owner and chain, the bridge's outbox list and the Safe placing an outbox while another sender reverts, the forged-key run and the one-short refusal, all re-read; nothing on the path waits, and the other 6-of-8 route through a seven-day timelock cancels nothing; the amount behind the pinned fork-run record; whose: users, from the inbox's depositors; the action names isValidSignature(bytes,bytes), the form the Safe's code asks; MEDIUM: the owners can swap in post-quantum contract owners"
+  claims: "fd92fc33583f074dddb21a79c784f5801d4e32e6ec175b39783dba08db287f63"
 related: [bridge-df875533-fault-proof-blob-opening, l1erc20gateway-85001cc4-fault-proof-blob-opening]
 ---
 

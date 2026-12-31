@@ -418,6 +418,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: the Safe's twelve owners and threshold of nine, each a plain key, no guard, the upgrade executor's role for this Safe and its one module, the rollups' owner, the bridge's outbox list and the Safe placing an outbox while another sender reverts, the forged-key run and the one-short refusal, all re-read; nothing on the path waits, so nobody can cancel, and this Safe is the Council's own emergency route; the amount behind the pinned fork-run record; whose: users, from the deposits; the action names isValidSignature(bytes,bytes), the form the Safe's code asks; MEDIUM: the owners can swap in post-quantum contract owners"
   claims: "3c3563226aaabae83d3a6f5fe588b1511b67319b33dde152842a9e4b9fd9c93c"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Safe's twelve owners and threshold of nine, each a plain key, no guard, the upgrade executor's role for this Safe and its one module, the rollups' owner, the bridge's outbox list and the Safe placing an outbox while another sender reverts, the forged-key run and the one-short refusal, all re-read; nothing on the path waits, so nobody can cancel, and this Safe is the Council's own emergency route; the amount behind the pinned fork-run record; whose: users, from the deposits; the action names isValidSignature(bytes,bytes), the form the Safe's code asks; MEDIUM: the owners can swap in post-quantum contract owners"
+  claims: "f1ccc939b9145b3a26600ae2ce89426f43e39d9189a82355e55ff4479fad438f"
 related: [onestepproverhostio-a07cd154-fault-proof-blob-opening, l1escrow-a10c7ce4-fault-proof-blob-opening, l1erc20tokengateway-0f25c1dc-fault-proof-blob-opening, bridgeescrow-36aff700-fault-proof-blob-opening, l1forceonlyreversecustomgateway-bbce8aa7-fault-proof-blob-opening]
 ---
 
