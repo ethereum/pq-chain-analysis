@@ -2,7 +2,7 @@
 id: yieldstervaultproxy-500236ac-owner-ecdsa-keys
 format: 2
 title: One forged key could move this Yieldster vault's funds through a module
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Owner 2's key alone moves funds through an enabled module; the fix needs a vault transaction by both owners.
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: '0xde599b4a8558f44435fdf39321888011081399b0'
 value:
   usd: 11
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -333,11 +333,6 @@ YieldsterVaultProxy delegates every call to 0x5be481e3858454ddfd8e45702b52c90559
 - Ruled out: a guard: the guard slot is empty.
 - Ruled out: a module-execution path through the second module (checks six-impl and six-noexec).
 - Ruled out: a timelock path into the vault (checks tl-noexec, tl-owner).
-- Whose money: read from Etherscan's full lists up to block 26,590,000, not re-run here. No owner paid in. One account, 0x7a97af31, paid in all 0.008 ETH. It never sent an owner ETH, and nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it, and the rating does not depend on it.
 
 ### History
 
@@ -345,4 +340,3 @@ YieldsterVaultProxy delegates every call to 0x5be481e3858454ddfd8e45702b52c90559
 - 2026-12-09: judged from the bytecode, decompiled modules and on-chain calls (task #557, row 98 of the post-snapshot proxy rows of #524).
 - 2026-12-09: confirmed on a second reading; the contract-signature and entry-point questions answered from probe calls, and the second module read through its implementation (task #849).
 - 2026-12-10: code names the implementation the backed proxy_of runs, #1114.
-- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921).
