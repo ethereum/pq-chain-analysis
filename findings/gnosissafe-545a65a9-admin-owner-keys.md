@@ -2,7 +2,7 @@
 id: gnosissafe-545a65a9-admin-owner-keys
 format: 2
 title: "Three forged keys can empty Injective's Ethereum bridge by replacing its code"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: name
@@ -75,6 +75,17 @@ checks:
   has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"Invalid contract signature provided\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
   for: [action, justification, notes]
+- id: sig-bytes
+  selector: "0x34cfac646f301356faa8b21e94227e3583fe3f5f"
+  fn: "isValidSignature(bytes,bytes)"
+  says: "the Safe code calls a contract owner through the bytes,bytes signature selector"
+  for: [action, notes]
+- id: sig-bytes32-absent
+  selector: "0x34cfac646f301356faa8b21e94227e3583fe3f5f"
+  fn: "isValidSignature(bytes32,bytes)"
+  absent: true
+  says: "the Safe code has no bytes32,bytes signature selector"
+  for: [action, notes]
 - id: swap
   source: "0x34cfac646f301356faa8b21e94227e3583fe3f5f"
   file: "GnosisSafe.sol"
@@ -247,7 +258,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of five ECDSA owners sign; the Safe owns the proxy admin of Injective's Peggy bridge and its upgrade passes from the Safe, not a stranger; the run takes 3.63M USDT, 207,364 USDe and 91.9 WETH."
+  claims: "13ebea5bdad1705f9b5086066d9f839457b77a90ce5ea5ba46da47474c2b37ad"
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of five ECDSA owners sign; the Safe owns the proxy admin of Injective's Peggy bridge and its upgrade passes from the Safe, not a stranger; the run takes 3.63M USDT, 207,364 USDe and 91.9 WETH."
+  claims: "68b16b45998e29fad46afa4fa364746d6474b66c906c5c2f3018db45701d08c6"
 related: [peggy-f955c57f-validator-signatures]
 ---
 
@@ -274,8 +297,9 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - The bridge is the contract Peggy. INJ and other tokens without a price on chain aren't counted.
-- Each key-seen check names a transaction whose signatures show an owner's public key.
 
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
+
+- 2026-12-31: read and confirmed for #6869.

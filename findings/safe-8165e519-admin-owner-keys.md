@@ -2,7 +2,7 @@
 id: safe-8165e519-admin-owner-keys
 format: 2
 title: "Three forged keys can empty DollarStore's reserves after two weeks"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds after fourteen days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -75,6 +75,17 @@ checks:
   has: "if (ISignatureValidator(owner).isValidSignature(dataHash, contractSignature) != EIP1271_MAGIC_VALUE) revertWithError(\"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes32,bytes)"
   for: [action, justification, notes]
+- id: sig-bytes32
+  selector: "0xff51a5898e281db6dfc7855790607438df2ca44b"
+  fn: "isValidSignature(bytes32,bytes)"
+  says: "the Safe code calls a contract owner through the bytes32,bytes signature selector"
+  for: [action, notes]
+- id: sig-bytes-absent
+  selector: "0xff51a5898e281db6dfc7855790607438df2ca44b"
+  fn: "isValidSignature(bytes,bytes)"
+  absent: true
+  says: "the Safe code has no bytes,bytes signature selector"
+  for: [action, notes]
 - id: swap
   source: "0xff51a5898e281db6dfc7855790607438df2ca44b"
   file: "contracts/base/OwnerManager.sol"
@@ -207,6 +218,32 @@ checks:
   is: 2
   says: "it is a Safe that needs this many signatures"
   for: [notes]
+- id: other-owners
+  call: "0x51d01bef8cbd894857b8b17d7a5e4252fe63833c"
+  fn: "getOwners()(address[])"
+  is: ["0xc4586cdbe75ba83ae0a56bb44502e38050be15f7", "0x6a087bfa0665102f25b93236c5b739941506d025", "0x5eb4327422f5708c817908fbe09862577acb8f8e", "0x7308acec808be716d1cb4a87f34bf27818b9219f"]
+  says: "the cancelling Safe has four owners"
+  for: [notes]
+- id: other-owner-1
+  code: "0xc4586cdbe75ba83ae0a56bb44502e38050be15f7"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [notes]
+- id: other-owner-2
+  code: "0x6a087bfa0665102f25b93236c5b739941506d025"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [notes]
+- id: other-owner-3
+  code: "0x5eb4327422f5708c817908fbe09862577acb8f8e"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [notes]
+- id: other-owner-4
+  code: "0x7308acec808be716d1cb4a87f34bf27818b9219f"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [notes]
 - id: held-0-0
   call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   fn: "balanceOf(address)(uint256)"
@@ -293,7 +330,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of four ECDSA owners sign; the Safe orders and cancels in the 14-day timelock and can upgrade the exchange; the 2-of-4 Safe 0x51d01bef is the only other canceller; the run takes 2.54M USDC and 1.56M USDS."
+  claims: "49077f3f14e57685421189b6348620f2b6d8341bf0d6b575a832f18abac05b7a"
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of four ECDSA owners sign; the Safe orders and cancels in the 14-day timelock and can upgrade the exchange; the 2-of-4 Safe 0x51d01bef is the only other canceller; the run takes 2.54M USDC and 1.56M USDS."
+  claims: "c79b5ac6917ba8afdf636a908df959ba143b6ff4d396bfa76ec42f1851ac3967"
 related: []
 ---
 
@@ -326,3 +375,5 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
+
+- 2026-12-31: read and confirmed for #6869.

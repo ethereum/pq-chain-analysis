@@ -2,7 +2,7 @@
 id: partiallydelayedmultisig-ba2906b1-admin-owner-keys
 format: 2
 title: "Two forged keys can empty a SoloMargin lending market after three days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take the WETH and DAI after three days; the owners can be replaced by post-quantum accounts."
 category: quantum-exposure
@@ -120,8 +120,15 @@ checks:
   call: "0xba2906b18b069b40c6d2cafd392e76ad479b1b53"
   fn: "secondsTimeLocked()(uint32)"
   is: 259200
-  says: "an order waits three days after the last confirmation, in seconds"
+  says: "the delay is three days after the last confirmation, in seconds"
   for: [what, evidence-1, justification, notes]
+- id: instant-close
+  call: "0xba2906b18b069b40c6d2cafd392e76ad479b1b53"
+  fn: "instantData(address,bytes4)(bool)"
+  args: ["0x1e0447b19bb6ecfdae1e4ae1694b0c3659614e4e", "0xef6957d0"]
+  is: true
+  says: "the wallet lets a market reopening skip the wait"
+  for: [evidence-1, notes]
 - id: new-price
   call: "0x1e0447b19bb6ecfdae1e4ae1694b0c3659614e4e"
   data: "0xe8e72f750000000000000000000000000000000000000000000000000000000000000002000000000000000000000000333333333333333333333333333333333333330a"
@@ -202,7 +209,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of three ECDSA owners sign; the wallet owns SoloMargin and can set its price source after three days, while a market reopening skips the wait; the run takes 1,598 WETH and 1.53M DAI."
+  claims: "6fe0ccd79a725749c8d9be66e4f34bc3aee24e23a138ab402900cca80e7ba66a"
 related: []
 ---
 
@@ -212,7 +225,7 @@ This wallet owns the SoloMargin lending market, which holds 1,598 WETH and 1.5 m
 
 ## Evidence
 
-- [This wallet](https://etherscan.io/address/0xba2906b18b069b40c6d2cafd392e76ad479b1b53) needs two of its three owners, all ECDSA keys. An order waits three days.
+- [This wallet](https://etherscan.io/address/0xba2906b18b069b40c6d2cafd392e76ad479b1b53) needs two of its three owners, all ECDSA keys. An order waits three days; reopening a market does not.
 - It owns [the lending market](https://etherscan.io/address/0x1e0447b19bb6ecfdae1e4ae1694b0c3659614e4e) and can name the source of any price in it.
 - In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1f086af18e2bfbc7ad5b67e269f771f4aa1f7faa/multisig-power/fork/one-million.txt), two forged keys take all 1,598 WETH and 1.5 million DAI. One key alone is refused.
 
@@ -229,9 +242,12 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run sends the owners' transactions from their own accounts, which stands for forged transactions.
 - Who can stop it: an owner can take back a confirmation, but the attacker has the keys and can confirm again.
+- The wallet's delay skips one order: `ownerSetIsClosing` on the market runs at once (check instant-close). The price source change waits the three days.
 - paid-0 gives the wallet one USDC to supply; the attacker would bring his own.
 - The market's 830,089 USDC isn't counted: the run left it. A false price for another token would take it too.
 
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
+
+- 2026-12-31: read and confirmed for #6869.

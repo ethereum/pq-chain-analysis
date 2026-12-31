@@ -2,7 +2,7 @@
 id: safe-92e0e0b1-admin-owner-keys
 format: 2
 title: "Six forged keys can empty MegaETH's portal by replacing its code"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -68,6 +68,17 @@ checks:
   has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
   for: [action, justification, notes]
+- id: sig-bytes
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: "isValidSignature(bytes,bytes)"
+  says: "the Safe code calls a contract owner through the bytes,bytes signature selector"
+  for: [action, notes]
+- id: sig-bytes32-absent
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: "isValidSignature(bytes32,bytes)"
+  absent: true
+  says: "the Safe code has no bytes32,bytes signature selector"
+  for: [action, notes]
 - id: swap
   source: "0x41675c099f32341bf84bfc5382af534df5c7461a"
   file: "contracts/base/OwnerManager.sol"
@@ -97,7 +108,13 @@ checks:
 - id: owner-1
   code: "0x63ecafd27e0b86b37903c8aa64bed47244ad909a"
   is: contract
-  says: "this owner is a timelock"
+  says: "this owner is a Safe"
+  for: [what, evidence-1, notes]
+- id: owner-1-safe
+  call: "0x63ecafd27e0b86b37903c8aa64bed47244ad909a"
+  fn: "getThreshold()(uint256)"
+  is: 1
+  says: "it is a Safe with a one-key threshold"
   for: [what, evidence-1, notes]
 - id: owner-2
   code: "0x0d173c5d6d6018075f63f4977ae7561f7f9a40ef"
@@ -304,7 +321,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Six of ten owners sign, nine ECDSA keys and one timelock; the Safe owns the portal's proxy admin and its upgrade passes from the Safe, not a stranger; the run takes all 1,746.92 ETH; no guard, module or wait."
+  claims: "133cad871de9451b4f251215389fdc5402c95aa2b274b9e89e491949dd2b0b07"
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Six of ten owners sign, nine ECDSA keys and one Safe; the Safe owns the portal's proxy admin and its upgrade passes from the Safe, not a stranger; the run takes all 1,746.92 ETH; no guard, module or wait."
+  claims: "5c79986e8db12971231073bd556f71847f8cee936fc98026260f1afd6a0206fe"
 related: [optimismportal2-7f82f57f-kailua-blob-opening]
 ---
 
@@ -335,3 +364,5 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
+
+- 2026-12-31: read and confirmed for #6869.
