@@ -164,7 +164,7 @@ execTransaction calls checkNSignatures, which walks threshold-many 65-byte signa
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: No guard set on the tracked Safes (kev's census).
-- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Owner 0x66e2a637 paid in $48.6M and took out $43.9M; former owner 0x351806b5 paid $3.0M. What they left is under 1% of what all outside accounts left. Most of the $5.1 billion that came in is the Safe's own lending and swaps; much of the rest came from exchanges and from Safes with other owners, and nothing shows whose that is.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Owner 0x66e2a637 paid in $48.6M and took out $43.9M; former owner 0x351806b5 paid $3.0M. What they left is under 1% of what all outside accounts left. Most of the $5.1 billion that came in is the Safe's own lending and swaps. Much of the rest came from exchanges, and about $640M from ten Safes that its owners also control. The seven largest of those got their own money from exchanges, lending pools and swaps. So nothing shows whose that is.
 - Ruled out: project: the card named safe, but the Safe team does not hold these keys, and nothing shows who runs this multisig, so no project is set.
 
 ### Questions

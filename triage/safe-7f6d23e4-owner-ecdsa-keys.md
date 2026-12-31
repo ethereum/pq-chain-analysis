@@ -327,6 +327,22 @@ checks:
   has: "0000000000000000000000000000000000000000000002d5d22414123092c968"
   says: "0xe84a0618 paid 13,389 stETH into the Safe"
   for: [notes]
+- id: shared-owners
+  call: "0x4093f559f38c4c87c280d64c85396f649c0d9987"
+  fn: "getOwners()(address[])"
+  at: 24698210
+  is: ["0x5add41117904443b0244fec3bcf806bb57b6e942", "0x482cbaa0a853fcbae3086ab166f7f7f248cafcf0", "0x12d430e5496da14a84336e4e0567fdd3f72763ec", "0x43739f914ec7ea77e93c98e95ebbf6ae38491a9f", "0x24c681f1aff075c653be1a84064cc6609da981fa", "0xb559709b485515a3185858bb6884c40df7cfe7d7", "0xcfc403ae995d11ac2a2112cded1241802582e12c", "0xd12b02a7888183ce3863fe9e1f7e08b3e9e2679b"]
+  says: "five of this Safe's seven owners were among the eight of Safe 0x4093f559 when it paid in"
+  for: [notes]
+- id: paid-by-shared
+  logs: "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000004093f559f38c4c87c280d64c85396f649c0d9987", "0x0000000000000000000000007f6d23e436099ec78a73c430b16782b0d68585bd"]
+  from: 24698210
+  to: 24698210
+  has: "00000000000000000000000000000000000000000000039da52240e62ec9874c"
+  says: "that Safe paid in 17,075 weETH, the larger of its two payments"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -374,7 +390,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $44,480,689 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $44.5M of deposits against $23.8M of debt, so $20.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: 0xebede4b0 paid in 13,000 ETH, 1,000,000 USDT and 1,000,000 USDC (checks paid-by-funder), and 0xe84a0618 paid in 13,389 stETH (check paid-by-other). Neither is an owner. 0xebede4b0 had sent owner 0x6193a02b 1 ETH, but that went into a Uniswap position (check funding-spent) before the owner ran the Safe, on ETH it already had. So nothing shows whose the money is.
+- Whose money: no owner paid in. Safe 0x4093f559, which five of these owners also control, paid in $36M (check paid-by-shared) but took out $49M, so it left nothing. 0xebede4b0 paid in 13,000 ETH, 1,000,000 USDT and 1,000,000 USDC, and 0xe84a0618 13,389 stETH. 0xebede4b0 had sent owner 0x6193a02b 1 ETH, but that went into a Uniswap position (check funding-spent) before the owner ran the Safe. So nothing shows whose the rest is.
 
 ### Questions
 
