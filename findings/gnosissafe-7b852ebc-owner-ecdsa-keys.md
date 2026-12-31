@@ -186,6 +186,13 @@ checks:
   is: 3
   says: "that owner Safe acts on three of its owners"
   for: [what, action, notes]
+- id: module-wait
+  call: "0x287778f121f134c66212fb16c9b53ec991d32f5b"
+  fn: "entries(bytes4)(address,uint256,uint256,bool,bool,bool)"
+  args: ["0x0c1dc439"]
+  is: ["0x3727c31d4d4c5270290ffb20c4c358c84c0792c9", 604800, 0, false, false, true]
+  says: "a change of that executor in the registry waits 604,800 seconds, seven days"
+  for: [what, notes]
 - id: module-off
   call: "0x7b852ebc448b3638f971bac2c463db6578634f11"
   data: "0xe009cfde00000000000000000000000000000000000000000000000000000000000000010000000000000000000000007407974ddbf539e552f1d051e44573090912cc3d"
@@ -255,6 +262,83 @@ checks:
   has: "0000000000000000000000000000000000000000000000d8d726b7177a800000"
   says: "owner 0xe5ebcde1 paid 4,000 wstETH into the Safe"
   for: [whose, notes]
+- id: liquity-1
+  call: "0xb47ef60132deabc89580fd40e49c062d93070046"
+  fn: "getLatestTroveData(uint256)(uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256)"
+  args: [85259298613410416080878928982128471555030013261347443149626169144743178926407]
+  is: [198479594233430536825705, 302420414687533102585, 0, 0, 7163661506678859342, 198472430571923857966363, 5000000010000000, 992362154844343595551053579663630000000, 0, 1746746459]
+  says: "a Liquity loan of this Safe: 198,480 BOLD owed (first value) against 302.42 wstETH (second)"
+  for: [what, notes]
+- id: liquity-run-1
+  call: "0xf7cf4efcdaacab0c3f21931501133501fff51781"
+  data: "0x23b872dd0000000000000000000000007b852ebc448b3638f971bac2c463db6578634f1100000000000000000000000000000000000000000000000000000000000a77acbc7f0d8c339a636e1518495bd23a16750c3fbdc9684618ebd4541c32a575f947"
+  from: "0x7b852ebc448b3638f971bac2c463db6578634f11"
+  is: "0x"
+  says: "the Safe can hand that loan and its collateral to a stranger"
+  for: [what, notes]
+- id: liquity-2
+  call: "0xb2b2abeb5c357a234363ff5d180912d319e3e19e"
+  fn: "getLatestTroveData(uint256)(uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256)"
+  args: [75612223830594747844811694143670180236762873742227582769905911215507573448955]
+  is: [3544456471817673334327982, 5082886271639403926266, 0, 0, 667776587832553630512, 3543713597627984198621372, 26676348032038724, 94533337256192142910374880125447318009328, 75097601856582076098, 1798355111]
+  says: "a Liquity loan of this Safe: 3,544,456 BOLD owed (first value) against 5,082.89 rETH (second)"
+  for: [what, notes]
+- id: liquity-run-2
+  call: "0x7ae430e25b67f19b431e1d1dc048a5bcf24c0873"
+  data: "0x23b872dd0000000000000000000000007b852ebc448b3638f971bac2c463db6578634f1100000000000000000000000000000000000000000000000000000000000a77aca72b0088fef74588d2c94cdada50a86f8ca458463a850f70ca841216dfe220fb"
+  from: "0x7b852ebc448b3638f971bac2c463db6578634f11"
+  is: "0x"
+  says: "the Safe can hand that loan and its collateral to a stranger"
+  for: [what, notes]
+- id: liquity-3
+  call: "0xa2895d6a3bf110561dfe4b71ca539d84e1928b22"
+  fn: "getLatestTroveData(uint256)(uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256)"
+  args: [75612223830594747844811694143670180236762873742227582769905911215507573448955]
+  is: [4099028362935224054940301, 6187984283080768283886, 0, 0, 97704220010921803562, 4098888785478065595226909, 7000000000000001, 28692221498346463265477148478065595226909, 41873237147537909830, 1797619247]
+  says: "a Liquity loan of this Safe: 4,099,028 BOLD owed (first value) against 6,187.98 wstETH (second)"
+  for: [what, notes]
+- id: liquity-run-3
+  call: "0x857aecebf75f1012dc18e15020c97096aea31b04"
+  data: "0x23b872dd0000000000000000000000007b852ebc448b3638f971bac2c463db6578634f1100000000000000000000000000000000000000000000000000000000000a77aca72b0088fef74588d2c94cdada50a86f8ca458463a850f70ca841216dfe220fb"
+  from: "0x7b852ebc448b3638f971bac2c463db6578634f11"
+  is: "0x"
+  says: "the Safe can hand that loan and its collateral to a stranger"
+  for: [what, notes]
+- id: liquity-other
+  call: "0x857aecebf75f1012dc18e15020c97096aea31b04"
+  data: "0x23b872dd0000000000000000000000007b852ebc448b3638f971bac2c463db6578634f1100000000000000000000000000000000000000000000000000000000000a77aca72b0088fef74588d2c94cdada50a86f8ca458463a850f70ca841216dfe220fb"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "ERC721: caller is not token owner or approved"
+  says: "nobody else can"
+  for: [notes]
+- id: compound-wsteth
+  call: "0x3afdc9bca9213a35503b077a6072f3d0d5ab0840"
+  fn: "userCollateral(address,address)(uint128,uint128)"
+  args: ["0x7b852ebc448b3638f971bac2c463db6578634f11", "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"]
+  is: [1650374775993733827647, 0]
+  says: "Compound holds 1,650 of this Safe's wstETH as collateral"
+  for: [notes]
+- id: compound-debt
+  call: "0x3afdc9bca9213a35503b077a6072f3d0d5ab0840"
+  fn: "borrowBalanceOf(address)(uint256)"
+  args: ["0x7b852ebc448b3638f971bac2c463db6578634f11"]
+  is: 943183010271
+  says: "against 943,183 USDT it owes there"
+  for: [notes]
+- id: compound-run
+  call: "0x3afdc9bca9213a35503b077a6072f3d0d5ab0840"
+  data: "0xc3b35a7e00000000000000000000000000000000000000000000000000000000000a77ac0000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca000000000000000000000000000000000000000000000002cbbc6855a5db00000"
+  from: "0x7b852ebc448b3638f971bac2c463db6578634f11"
+  is: "0x"
+  says: "the Safe can send 825 of that wstETH to a stranger"
+  for: [notes]
+- id: compound-other
+  call: "0x3afdc9bca9213a35503b077a6072f3d0d5ab0840"
+  data: "0x264413180000000000000000000000007b852ebc448b3638f971bac2c463db6578634f1100000000000000000000000000000000000000000000000000000000000a77ac0000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca000000000000000000000000000000000000000000000002cbbc6855a5db00000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x82b42900"
+  says: "nobody else can"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -263,17 +347,17 @@ sources:
   rating: MEDIUM
 reviews:
 - who: "CPerezz:helper-01a2b9b9, Claude"
-  date: 2026-12-30
+  date: 2026-12-31
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: its one ECDSA owner, no guard; one test key moves 1,014 aEthweETH, refused without it; whole life read: only the owner paid in"
-  claims: "a1800a4eab58a9aa13e7d9204b4cc03ea0f969d0676518b5c8dff90289bfcd43"
+  note: "tools/verify_card.py, another model, from --prepare: One test owner key sends 1,014 aEthweETH at the block; the Safe can hand over its three Liquity loans, 21.7M of collateral, and nobody else can."
+  claims: "74c347f039f563b5d3f27ec2ab6a23a9307042d8ef721aa7aee148b764158ed3"
 related: []
 ---
 
 ## What happens
 
-This Safe obeys its one owner, an ECDSA key. A quantum attacker who derives that key can take what it holds, above all 2,028 aEthweETH, less the $0.7M it owes Aave. DeFi Saver's automation module is a second way in: three forged keys of its owner Safe, then seven days.
+This Safe obeys its one owner, an ECDSA key. A quantum attacker who derives that key can take what it holds, above all 6,490 wstETH and 5,083 rETH behind Liquity loans of 7.8M BOLD. DeFi Saver's automation module is a second way in: three forged keys of its owner Safe, then seven days.
 
 ## Evidence
 
@@ -300,6 +384,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,738,500: 0.00 ETH + 1 priced token = $8,302
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,457,944 at the block, by those protocols' own prices, before the debt against them.
+- Left out of that sum: three Liquity loans, $21.7M of collateral against $7.8M of debt, and Compound, $3.2M against $0.9M (checks `liquity-*`, `compound-*`).
 - Aave counts $3.5M of deposits against $0.7M of debt, so $2.8M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in: $159M at Aave's prices at the block, of which $133M went back out. The payment cited is one of many. Private accounts' money that passed through the owner came from accounts that had sent it ETH before it ran the Safe, all but 0.2%. So the balance is read as the owner's own.
@@ -309,3 +394,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and rewrote the note on whose money it is. `whose` stands.
+- 2026-12-31: #6709: corrected by its confirmer: it had missed the money in Liquity and Compound, the larger part of what the Safe holds. The rating stands.

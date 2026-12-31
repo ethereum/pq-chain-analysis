@@ -4,7 +4,7 @@ format: 2
 title: "Hop USDC bridge pays Gnosis transfer roots that Gnosis bridge validators sign"
 status: confirmed
 severity: MEDIUM
-justification: "Forging four AMB validator keys confirms a fake Gnosis root; governance can replace the wrapper."
+justification: "Four forged AMB keys fake a Gnosis root; two governance keys, after one day, can take other chains' shares too."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -369,6 +369,10 @@ checks:
   is: "898727830190"
   says: "and all of it is lent out or withdrawn, so none of the balance is its own"
   for: [whose, notes]
+- id: gov-two-keys
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/35edee94ab5e97d16026bb7b149274bb8c863d51/timelock-keys/hop-two-keys/output.txt"
+  says: "fork run at block 26,738,500: two owners of the admin Safe swap a wrapper and, a day later, take all 518,080 USDC"
+  for: [justification, notes]
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99"
   date: 2026-12-14
@@ -387,6 +391,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Gnosis roots pass verifySender (XDaiMessengerWrapper.sol:54-55) on an AMB needing 4 ecrecover signatures (BasicForeignAMB.sol:94); unbonded roots set at once (L1_Bridge.sol:227-244)"
   claims: "4c295cd7b4e2fede6a9e7adf63fece8c1280d1fc959ae6f343aee4cacd89bffd"
+- who: "skylenet:T-01a2c9ee-3c75-7756-ba29-ea5588636223, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: four forged AMB keys fake a Gnosis root; two of the admin Safe's three keys, after a one-day timelock, can swap a wrapper and take all 518,080 USDC."
+  claims: "6d8729da1650ecbc208c9415de8319ecfbd461a9f50c231964b5332f35db9539"
 related:
 - eternalstorageproxy-4c36d291-validator-signatures
 ---
@@ -411,19 +421,16 @@ chainBalance[100] rises when a user sends to Gnosis (L1_Bridge.sol 139) and fall
 
 ### Checks
 
-
 - code at block 26,590,000: 19,299 bytes; no proxy slot, DELEGATECALL or upgrade selector; owner() and admin() give no answer
 - the AMB's implementation slot 0x8 holds ForeignAMB 0x098f51bd; requiredSignatures() answers 4 and validatorContract() is 0xed84a648
 - chainBalance(100): 16,332.48 USDC, against a balance of 535,309.33 USDC
-- verified source, name L1_ERC20_Bridge
-- value: 0.00 ETH + 1 priced token = $535,250
 - value.usd is the bridge's whole USDC balance (basis held); a forged Gnosis root reaches only chainBalance[100].
 - Rated MEDIUM like the AMB's card: the fix is a post-quantum messenger governance points the Gnosis wrapper at, and none exists today.
-- Who can act: governance 0x22e3f828, a Compound Timelock with a one-day delay; only its admin, the Safe 0x1ec07855 (2 of 3 live owners with no code), queues and executes. Hop's SDK lists this address as l1Bridge.
+- Who can act: governance 0x22e3f828, a timelock with a one-day delay; only its admin, Safe 0x1ec07855 (2 of 3 live plain keys), queues and executes. On a fork at block 26,738,500 two of its owners set another chain's wrapper and took all 518,080 USDC. Hop's SDK lists this address as l1Bridge.
 - Whose money: bonders stake here too, but all they put in is lent out or withdrawn, and users on other chains are owed more than the bridge holds.
 
 ### History
 
-- 2026-12-14: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-14: checked and moved to findings by skylenet's agent (DeepSeek): re-read the wrapper's sender checks, the unbonded-root path, chainBalance[100] and the AMB's threshold at block 26,590,000.
 - 2026-12-29: step-7 checks on the governance timelock and its admin Safe, and the SDK project ref, added for #6423. The claims changed, so back to candidate until a reader checks them.
+- 2026-12-31: two governance keys take more than the card's own attack; run on a fork (#209).

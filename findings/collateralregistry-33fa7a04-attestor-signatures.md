@@ -191,6 +191,28 @@ checks:
   has: '__EIP712_init("SlabssCollateralRegistry", "1");'
   says: the verified source names the system Slabss
   for: [project]
+- id: tl-order
+  call: "0x916b63010e58ede9cbfcd078c46012bbdcef2376"
+  data: "0x01d5062a000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000002a3000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x10483923daf059f7e9fd1412e850e253e5d5d591"
+  is: "0x"
+  at: 26738500
+  says: "0x10483923 can schedule a call in the timelock"
+  for: [notes]
+- id: tl-run
+  call: "0x916b63010e58ede9cbfcd078c46012bbdcef2376"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x10483923daf059f7e9fd1412e850e253e5d5d591"]
+  is: true
+  at: 26738500
+  says: "the same account may run it once the wait is over"
+  for: [notes]
+- id: tl-key
+  code: "0x10483923daf059f7e9fd1412e850e253e5d5d591"
+  is: empty
+  at: 26738500
+  says: "that account is a plain key"
+  for: [notes]
 sources:
 - who: "skylenet:T-01a264d9-1e30-73d0-84a1-31f282f0f959"
   date: 2026-12-11
@@ -209,6 +231,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every signed path reads as the card says in verified source: an ECDSA quorum over the pinned set guards each statement; nothing is armed and nothing is held at the block."
   claims: "9d9345887b86a28abfa26c0d94bdbc87222c1850bc4997dc894a7ac1e201bc92"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One plain key with proposer and executor roles (tl-order, tl-run, tl-key) starts an upgrade through the timelock; the notes name it; text unchanged and true; MEDIUM stands; diff is the added lines."
+  claims: "ef2c2e8822ecf7162424dd0712e8944bb940028eb87590751a9ec80cb1a06caf"
 related: []
 ---
 
@@ -232,14 +260,15 @@ The registry verifies every committee statement the same way: the statement hash
 
 The ERC-721 escrow path takes no attestor signatures: the manager escrows and disposes the NFT itself, so forged committee keys move nothing held here. The registry holds no priced tokens at the block.
 
-Who sets the committee: `setAttestors` (lines 211-212) is `onlyOwner` and works only while `attestorVersion` is 0, so the first arming is one call from the owner, an account without code. Later rotations: the owner schedules a set (`scheduleAttestors`, two-day delay) and both the old and the pending quorum must sign to activate it (`activateAttestors`); an episode keeps its pinned set until a dual-quorum `handoverCustody`. The fix is not a setting: the verification is ECDSA in code, so it is a UUPS upgrade through the `upgradeAuthority` 0x916b6301 (CreditUpgradeTimelock, a TimelockController).
+Who sets the committee: `setAttestors` (lines 211-212) is `onlyOwner` and works only while `attestorVersion` is 0, so the first arming is one call from the owner, an account without code. Later rotations: the owner schedules a set (`scheduleAttestors`, two-day delay) and both the old and the pending quorum must sign to activate it (`activateAttestors`); an episode keeps its pinned set until a dual-quorum `handoverCustody`. The fix is not a setting: the verification is ECDSA in code, so it is a UUPS upgrade through the `upgradeAuthority` 0x916b6301 (CreditUpgradeTimelock). One key, 0x10483923, orders an upgrade there and runs it two days later (block 26,738,500).
 
 ### Checks
 
-Read the verified source of the implementation 0xec0ad2d3 and of the LoanManager implementation 0x8250aa0b (both Sourcify exact matches). State reads at block 26,590,000: manager, attestorVersion, threshold, activeEncumbrances, upgradeAuthority on the proxy; the vault and its asset; the owner's code. Ruled out: no other signature scheme on the committee path (no ERC-1271, no pairing); a recovered signer must be a member of the pinned set, so a later rotation does not free old episodes; evidence digests are consumed once and carry deadlines.
+Read the verified source of the implementations 0xec0ad2d3 and 0x8250aa0b. State read at block 26,590,000. Ruled out: no other signature scheme on the committee path (no ERC-1271, no pairing); a recovered signer must be a member of the pinned set, so a later rotation does not free old episodes; evidence digests are consumed once and carry deadlines.
 
 ### History
 
 - 2026-12-11: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-11: read and filed from issue #1968, from reader-83's refuter lead on #1889.
 - 2026-12-12: confirmed by the second reader (path, guards, holdings sweep).
+- 2026-12-31: who can start the timelock, with checks (#209).
