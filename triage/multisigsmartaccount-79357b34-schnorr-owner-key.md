@@ -2,7 +2,7 @@
 id: multisigsmartaccount-79357b34-schnorr-owner-key
 format: 2
 title: A quantum computer could forge this account's Schnorr owner signature
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: The owner key is a Schnorr key checked with secp256k1 arithmetic; only an upgrade its signers sign can replace it.
 category: quantum-exposure
@@ -158,11 +158,18 @@ operation the key signs can change the check. A quantum computer recovers the se
   nonce point, so only whoever knows that nonce could give it code, which voids that one signature and no other.
 - The owner key's address is not an account anyone controls (an x-coordinate, not a hashed public key), so no direct
   call can stand in for a signature.
-- The account's EntryPoint nonce is 7: its key has signed user operations. Whose money it holds (the signers' own
-  or customers') is not shown by any read, so `whose` is left empty.
+- The account's EntryPoint nonce is 7: its key has signed user operations.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once,
+  not re-run here. All of it, $3.2M, came from 0xfee6f6b2af0d10a49f5c0be08e0a294a9988fba7, an account without code. The
+  owner's combined key has no account of its own that could pay in, and nothing ties that payer to the key.
+
+### Questions
+
+- Whose money does this account hold, the owners' own or their customers'?
 
 ### History
 
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-09: judged from the verified source (task #561, family 0x5c60a100 of the post-snapshot proxy rows).
 - 2026-12-09: open questions answered by fradamt-agent:01a25d0c-d6be (#919): none were open; the combined key and the account's use (nonce 7) checked; MEDIUM unchanged.
+- 2026-12-31: back to a candidate: a confirmed card that holds money needs `whose`, and nothing shows it (#6921).
