@@ -61,6 +61,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1052,13 +1053,23 @@ def waiting(repo: str, n: int, statuses: list[dict]) -> str:
 
 def dependencies(main: str, tree: str) -> set[str]:
     """Disjoint paths alone could let one PR supply another's missing card, code or queue row, or hide a duplicate.
-    Reserve both sides of moves, including the old and new keys used by build.cross_check. Share no queue writes."""
+    Reserve both sides of moves, including the old and new keys used by build.cross_check and queue()."""
     keys = set()
     changes = iter(git("diff", "--no-renames", "--name-status", "-z", main, tree).split("\0"))
     for change, path in zip(changes, changes):
         keys.add(path)
-        if path.startswith("review/") or path == SET_ASIDE:
-            keys.add("queue")
+        if ADDED_ROWS.match(path) or STATE_FILE.match(path):
+            # A lane file can hold thousands of unrelated rows. Reserve only changed lines, including deletions.
+            before = Counter() if change == "A" else Counter(git("show", f"{main}:{path}").splitlines())
+            after = Counter() if change == "D" else Counter(git("show", f"{tree}:{path}").splitlines())
+            for line in (before - after) | (after - before):
+                if not line.strip():
+                    continue
+                if ADDED_ROWS.match(path):
+                    keys.add(json.loads(line)["address"].lower())
+                elif (key := line.split("\t", 1)[0]) != "key":
+                    keys.add(key.rsplit("|", 1)[1].lower())
+            continue
         if not path.startswith(("triage/", "findings/", "fixed/")):
             continue
         keys.add(Path(path).stem)
@@ -1148,7 +1159,10 @@ def merge(n: int, head: str) -> int:
     if len(group) < 2:
         return merge_one(repo, n, head, allowed, statuses, verify, run_url())
     print("Checking together:", ", ".join(f"#{number}" for number, *_ in group), flush=True)
-    problems = check_tree(group[-1][3])
+    try:
+        problems = check_tree(group[-1][3])
+    except Exception as e:  # an export failure or timeout is no verdict on any member
+        problems = [f"{type(e).__name__}: {e}"]
     if problems:
         print("Combined checks failed; checking one at a time:", *problems, sep="\n", flush=True)
     result = 0
@@ -1952,8 +1966,24 @@ def selftest() -> int:
         (tmp / "w" / "c").write_text("c")
         sh("add", "c")
         sh("commit", "-q", "-m", "c")
-        # Two real branches off the same main. Stand in for GitHub and the expensive checks, not git merge-tree.
-        overlap = sh("commit-tree", sh("rev-parse", f"{pr_head}^{{tree}}"), "-p", base, "-m", "also adds b")
+        # Real cards on branches off the same main. Stand in for GitHub and the expensive checks, not git merge-tree.
+        examples = ROOT / "templates/examples/findings"
+        cards = {7: "etherdelta-8d12a197-order-signature", 8: "contract-6880f6fd-fixed-gas-recovery",
+                 9: "bridge-5427fefa-rotate-signer-before-migrating"}
+        paths = {num: f"findings/{cid}.md" for num, cid in cards.items()}
+        def snapshot(files, parent=None):
+            sh("read-tree", "--empty")
+            for path, text in files.items():
+                dest = tmp / "w" / path
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_text(text, encoding="utf-8")
+                sh("add", path)
+            return sh("commit-tree", sh("write-tree"), *(["-p", parent] if parent else []), "-m", "fixture")
+        start = snapshot({})
+        branches = {num: snapshot({path: (examples / Path(path).name).read_text(encoding="utf-8")}, start)
+                    for num, path in paths.items()}
+        overlap = snapshot({paths[7]: example}, start)
+        twin = snapshot({"triage/another-id.md": named_example.replace(cards[7], "another-id")}, start)
         real = {k: globals()[k] for k in ("ROOT", "gh", "gh_list", "fetch", "check_tree")}
         env_before = {k: os.environ.get(k) for k in ("GITHUB_RUN_ID", "GITHUB_REPOSITORY", "GITHUB_SERVER_URL", "COMMENT")}
         os.environ.update(GITHUB_RUN_ID="1", GITHUB_REPOSITORY="o/r", GITHUB_SERVER_URL="https://github.com", COMMENT="")
@@ -1961,28 +1991,31 @@ def selftest() -> int:
         (tmp / "w" / ".github/swarm-workers").write_text("alice\n")
         def fake_list(path, *args):
             if path.endswith("/pulls"):
-                return [{"number": 8, "head": heads[8]}]
+                return [{"number": num, "head": sha} for num, sha in heads.items() if num != 7]
             if path.endswith("/statuses"):
-                num = 7 if heads[7] in path else 8
+                num = next(num for num, sha in heads.items() if sha in path)
                 marker = 7 if case == "shared head" else num
                 if num == 8 and case == "new run" and builds:
                     return [dict(st(r2 + "0", 20), description="checking"), st(r2, 10)]
-                return [dict(st(r1 if num == 7 else r2, 10), login="github-actions[bot]", state="pending",
+                return [dict(st(f"https://github.com/o/r/actions/runs/{num - 6}", 10), login="github-actions[bot]", state="pending",
                              description=f"{WAITING} (#{marker} into main)")]
             return []
         def fake_gh(*a, body=None):
-            if a[:2] == ("api", "repos/o/r/actions/runs/2/jobs"):
+            if a[0] == "api" and a[1].endswith("/jobs"):
                 return json.dumps({"jobs": [{"name": "gate", "conclusion": "success"}, {"name": "merge", "status": "pending"}]})
             if a[0] == "api" and a[1].startswith("repos/o/r/pulls/"):
                 num = int(a[1].split("/")[-1])
                 labels = [{"name": "no-merge"}] if num == 8 and case == "late label" and builds else []
-                return json.dumps({"state": "open", "head": {"sha": heads[num]}, "base": {"ref": "main"},
-                                   "user": {"login": "alice"}, "draft": False, "labels": labels})
+                sha = branches[9] if num == 8 and case == "pushed" and builds else heads[num]
+                return json.dumps({"state": "open", "head": {"sha": sha}, "base": {"ref": "main"},
+                                   "user": {"login": "alice"}, "draft": num == 8 and case == "draft", "labels": labels})
             if a[:2] == ("api", "repos/o/r/branches/main"):
                 return tip["sha"] if "--jq" in a else json.dumps({"commit": tip})
             if a[:2] == ("pr", "merge"):
                 num = int(a[2])
                 assert a[-2:] == ("--match-head-commit", heads[num])
+                if case == "refused" and num == 8:
+                    raise GhError("Pull request is not mergeable")
                 landed.append(num)
                 tree = sh("merge-tree", "--write-tree", tip["sha"], heads[num])
                 commit = sh("commit-tree", tree, "-p", tip["sha"], "-p", heads[num], "-m", "merged")
@@ -1992,24 +2025,51 @@ def selftest() -> int:
                 refused.append(a[3])
             return ""
         def fake_build(tree):
-            names = sh("ls-tree", "--name-only", tree).splitlines()
-            builds.append("".join(names))
-            return ["tools/build.py on main with this merged in: c failed"] if case == "bad build" and "c" in names else []
+            names = sh("ls-tree", "-r", "--name-only", tree).splitlines()
+            builds.append([num for num, path in paths.items() if path in names])
+            if len(builds) == 1:
+                if case == "timeout":
+                    raise subprocess.TimeoutExpired("build.py", 1200)
+                if case == "main moved":
+                    tip["sha"] = branches[9]
+            return ["tools/build.py on main with this merged in: card failed"] if case == "bad build" and paths[8] in names else []
         globals().update(ROOT=tmp / "w", gh=fake_gh, gh_list=fake_list, check_tree=fake_build,
                          fetch=lambda ref, head="": tip["sha"] if ref == "main" else heads[int(ref.split("/")[1])])
         try:
-            for case, checks, want in [("pass", ["abc"], [7, 8]), ("bad build", ["abc", "ab", "abc"], [7]),
-                                       ("shared head", ["ab"], [7]), ("late label", ["abc"], [7]),
-                                       ("overlap", ["ab"], [7]), ("new run", ["abc"], [7]),
-                                       ("unexpected tree", ["abc"], [7]), ("missing history", ["ab"], [7])]:
-                heads = {7: pr_head, 8: overlap if case == "overlap" else sh("rev-parse", "HEAD")}
-                if case == "missing history":
-                    heads[8] = "f" * 40  # fetch reports the expected head, but git merge-tree cannot read it
-                tip, builds, landed, refused = {"sha": base}, [], [], []
-                if (merge(7, heads[7]) or builds != checks or landed != want or
-                        refused != (["repos/o/r/issues/8/comments"] if case == "bad build" else [])):
+            # Removing a card and adding it under another id must share its address, even with no common paths.
+            addr = address(named_example)
+            if dependencies(branches[7], start) & dependencies(start, twin) != {addr}:
+                wrong.append("a deleted card and a new id for the same contract share no address key")
+            unchanged = address((examples / Path(paths[8]).name).read_text(encoding="utf-8"))
+            for path in ("review/added.jsonl", "review/added/reader-1.jsonl", "review/state/reader-1.tsv"):
+                def rows_for(addresses):
+                    if path.endswith(".jsonl"):
+                        return "".join(json.dumps({"key": f"issue|{a}", "address": a}) + "\n" for a in addresses)
+                    return "key\twave\tord\tstate\twho\toutcome\tsettled_at\treason\n" + "".join(
+                        f"issue|{a}\t1\t1\tclaimed\treader-1\t\t\t\n" for a in addresses)
+                full = snapshot({path: rows_for([unchanged, addr.upper()])})
+                reduced = snapshot({path: rows_for([unchanged])})
+                for a, b in ((full, reduced), (reduced, full)):
+                    keys = dependencies(a, b)
+                    if keys & dependencies(start, branches[7]) != {addr} or unchanged in keys:
+                        wrong.append(f"{path} did not reserve just the changed row's address: {keys}")
+            for case, checks, want in [
+                ("pass", [[7, 8]], [7, 8]), ("bad build", [[7, 8], [7], [7, 8]], [7]),
+                ("timeout", [[7, 8], [7], [7, 8]], [7, 8]), ("main moved", [[7, 8], [7, 9]], [7]),
+                ("refused", [[7, 8, 9]], [7]), ("shared head", [[7]], [7]), ("draft", [[7]], [7]),
+                ("late label", [[7, 8]], [7]), ("pushed", [[7, 8]], [7]), ("new run", [[7, 8]], [7]),
+                ("overlap", [[7]], [7]), ("same address", [[7]], [7]), ("missing history", [[7]], [7]),
+                ("unexpected tree", [[7, 8]], [7]),
+            ]:
+                heads = {7: branches[7], 8: {"overlap": overlap, "same address": twin, "missing history": "f" * 40}.get(case, branches[8])}
+                if case == "refused":
+                    heads[9] = branches[9]  # the third merge must not run after the second was refused
+                tip, builds, landed, refused = {"sha": start}, [], [], []
+                if (merge(7, heads[7]) != int(case == "refused") or builds != checks or landed != want or
+                        refused != (["repos/o/r/issues/8/comments"] if case in ("bad build", "refused") else [])):
                     wrong.append(f"batch {case}: built {builds}, merged {landed}, refused {refused}")
         finally:
+            sh("read-tree", "HEAD")
             globals().update(real)
             for k, v in env_before.items():
                 os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
