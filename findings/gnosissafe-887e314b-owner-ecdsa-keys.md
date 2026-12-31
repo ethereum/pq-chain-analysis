@@ -212,6 +212,28 @@ checks:
   is: [193180255090471, 70157921197842, 0, 7842, 489, 2159377911096424669]
   says: "Aave counts $1.9M of this Safe's deposits and $0.7M of its debt"
   for: [what, justification, notes]
+- id: paid-by-owner
+  logs: "0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000002d966e07ec3e401dea06c21331f109917af8df90", "0x000000000000000000000000887e314bc54fd8e3fdebbbce302daeddfb418c2b"]
+  from: 22270983
+  to: 22270983
+  min: 1
+  has: "00000000000000000000000000000000000000000000001165fdfb508ae3e171"
+  says: "owner 0x2d966e07 paid 321 aEthWETH into the Safe"
+  for: [whose, notes]
+- id: came-from-outside
+  tx: "0x0b2533c82fd94f04197ea08b17fba3815e88b3f4632350893d7bc852a1dfe825"
+  to: "0x2d966e07ec3e401dea06c21331f109917af8df90"
+  ok: true
+  says: "0x3bedf712 paid owner 0x2d966e07 57.07 ETH"
+  for: [whose, notes]
+- id: passed-on
+  tx: "0x711e02053745076fe394baad32a31c33901455ace00d2c03a9269d0a4134daeb"
+  to: "0x887e314bc54fd8e3fdebbbce302daeddfb418c2b"
+  ok: true
+  says: "18 blocks later the owner paid 57 ETH into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -259,7 +281,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,931,802 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $1.9M of deposits against $0.7M of debt, so $1.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $1.6M and took out $658k. $145k of what they paid in had come to an owner within a week before from 0x3bedf712, which gave no owner most of its ETH apart from that money, so nothing shows whose that part is. No other account paid in. So part is the owners' own and part isn't shown to be.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $1.6M and took out $658k. $145k of what they paid in had come to an owner within a week before from 0x3bedf712, which gave no owner most of its ETH apart from that money, so nothing shows whose that part is (checks came-from-outside, passed-on). No other account paid in. So part is the owners' own (check paid-by-owner) and part isn't shown to be.
 
 ### History
 

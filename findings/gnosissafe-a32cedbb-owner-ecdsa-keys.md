@@ -230,6 +230,32 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also send all 11.50 aEthWBTC to a stranger"
   for: [what, notes]
+- id: paid-by-owner
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008bd1dccb2d1991090e8b5eec9471c828d94f37e4", "0x000000000000000000000000a32cedbb23255321497c543471121068327dc1cb"]
+  from: 25254344
+  to: 25254344
+  min: 1
+  has: "000000000000000000000000000000000000000000000012db0837748acf7b70"
+  says: "owner 0x8bd1dccb paid 348 wstETH into the Safe"
+  for: [whose, notes]
+- id: came-from-outside
+  tx: "0xee1ae8977096f33138e6b34e9d2f634780a03160abec37fc094f1aeaffd41287"
+  to: "0x8bd1dccb2d1991090e8b5eec9471c828d94f37e4"
+  ok: true
+  says: "0x1b4f74d3 paid owner 0x8bd1dccb 260 ETH"
+  for: [whose, notes]
+- id: passed-on
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008bd1dccb2d1991090e8b5eec9471c828d94f37e4", "0x000000000000000000000000a32cedbb23255321497c543471121068327dc1cb"]
+  from: 21702467
+  to: 21702467
+  min: 1
+  has: "00000000000000000000000000000000000000000000000bd722f5749f87f95b"
+  says: "147 blocks later the owner paid 218 wstETH into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -283,7 +309,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,865 aEthwstETH ($3.6M), 11.50 aEthWBTC ($0.6M). It owes $1.9M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $4.1M of deposits against $1.9M of debt, so $2.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $4.5M and took out $2.1M. $1.6M of what they paid in had come to an owner within a week before from 0x1b4f74d3 and 0xf85c64ef, which gave no owner most of its ETH apart from that money, so nothing shows whose that part is. No other account paid in. So part is the owners' own and part isn't shown to be.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $4.5M and took out $2.1M. $1.6M of what they paid in had come to an owner within a week before from 0x1b4f74d3 and 0xf85c64ef, which gave no owner most of its ETH apart from that money, so nothing shows whose that part is (checks came-from-outside, passed-on). No other account paid in. So part is the owners' own (check paid-by-owner) and part isn't shown to be.
 
 ### History
 

@@ -237,6 +237,28 @@ checks:
   is: "0x000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000cca852bc40e560adc3b1cc58ca5b55638ce826c9000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000"
   says: "that debt is in WETH: the reserve's first word names it"
   for: [notes]
+- id: paid-by-owner
+  logs: "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000c98b5ef1ab3587e2c53013c822252578b9a056e2", "0x0000000000000000000000007231eaeea108e3ea05c993cbee21f23ddd7a44bf"]
+  from: 26095702
+  to: 26095702
+  min: 1
+  has: "00000000000000000000000000000000000000000000000f498941e664280000"
+  says: "owner 0xc98b5ef1 paid 282 weETH into the Safe"
+  for: [whose, notes]
+- id: came-from-outside
+  tx: "0x76747d7e77bfe3c586e5d2724c346fa81d29657cb212b73ee4804409335311b6"
+  to: "0xc98b5ef1ab3587e2c53013c822252578b9a056e2"
+  ok: true
+  says: "0x20811867 paid owner 0xc98b5ef1 345 ETH"
+  for: [whose, notes]
+- id: passed-on
+  tx: "0x4b854d8a49cd60f9378c47f2b61ea1c691071134015e5d9e0c0d27c5351282e2"
+  to: "0x7231eaeea108e3ea05c993cbee21f23ddd7a44bf"
+  ok: true
+  says: "78 blocks later the owner paid 200 ETH into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -281,7 +303,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The weETH backs the debt: in the runs none of it could leave before some of the debt is repaid.
 - Aave counts $2.1M of deposits against $2.0M of debt, so $0.1M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. The amount in it is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts, with their own smart accounts, paid in $9.5M and took out $6.4M. $1.1M of what they paid in had come to an owner within a week before from 0x20811867, which gave no owner most of its ETH apart from that money, so nothing shows whose that part is. Other accounts left $1k. So part is the owners' own and part isn't shown to be.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts, with their own smart accounts, paid in $9.5M and took out $6.4M. $1.1M of what they paid in had come to an owner within a week before from 0x20811867, which gave no owner most of its ETH apart from that money, so nothing shows whose that part is (checks came-from-outside, passed-on). Other accounts left $1k. So part is the owners' own (check paid-by-owner) and part isn't shown to be.
 
 ### History
 

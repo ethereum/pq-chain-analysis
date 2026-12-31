@@ -323,6 +323,38 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also send 158 aEthWETH to a stranger"
   for: [what, notes]
+- id: came-from-outside
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000240cda79512c58f40a8e466186ae39bb5519d2ff", "0x000000000000000000000000e77805e51f8c7dd32fa86a7adc9d3312ac27840f"]
+  from: 25852754
+  to: 25852754
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000174867a624"
+  says: "0x240cda79 paid owner 0xe77805e5 99,999 USDT"
+  for: [whose, notes]
+- id: passed-on
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000e77805e51f8c7dd32fa86a7adc9d3312ac27840f", "0x000000000000000000000000b12be28a24e11700bac8e9ab2117fafe3622eef3"]
+  from: 25852797
+  to: 25852797
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000000174867ab38"
+  says: "43 blocks later the owner paid 99,999 USDT into the Safe"
+  for: [whose, notes]
+- id: came-from-outside-2
+  tx: "0x994f8a4c62e2a0738715477d14357cf257ca75f8a155d9713c53ceb18ed46cdb"
+  to: "0xe77805e51f8c7dd32fa86a7adc9d3312ac27840f"
+  ok: true
+  says: "0x4a0027ee paid owner 0xe77805e5 47.24 ETH"
+  for: [whose, notes]
+- id: passed-on-2
+  tx: "0x34f8241e4e22d8467a535e56eb57e00be6472ae6f3ed31181f5bdc7569b7c361"
+  to: "0xb12be28a24e11700bac8e9ab2117fafe3622eef3"
+  ok: true
+  says: "10 blocks later the owner paid 47.24 ETH into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -373,7 +405,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 50.20 aEthWBTC ($2.4M), 315 aEthWETH ($0.5M). It owes $2.1M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $2.9M of deposits against $2.1M of debt, so $0.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. The amount in it is what passed, not the most that can leave.
-- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions. Only the owner paid in: $6.7M at Aave's prices at the block, of which $4.3M went back out. $2.3M of it had come to the owner within a week before from 0x240cda79, 0x4a0027ee and two smaller payers, none of which gave it most of its ETH apart from that money, so nothing shows whose that part is. $0.5M came from two services (checks service-1, service-2): in the weeks before that block, 0xa4b9569b paid 142 accounts and 0xbed09508 paid 380. So part is the owner's own and part isn't shown to be.
+- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions. Only the owner paid in: $6.7M at Aave's prices at the block, of which $4.3M went back out. $2.3M of it had come to the owner within a week before from 0x240cda79, 0x4a0027ee and two smaller payers, none of which gave it most of its ETH apart from that money, so nothing shows whose that part is (checks came-from-outside, passed-on). $0.5M came from two services (checks service-1, service-2): in the weeks before that block, 0xa4b9569b paid 142 accounts and 0xbed09508 paid 380. So part is the owner's own and part isn't shown to be.
 
 ### History
 
