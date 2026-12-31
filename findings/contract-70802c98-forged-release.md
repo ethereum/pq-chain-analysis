@@ -2,7 +2,7 @@
 id: contract-70802c98-forged-release
 format: 2
 title: Two forged keys empty a Solana bridge, and nobody can replace either key
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Two forged keys take all the bridge holds, and both are fixed in the code, so nobody can move to a safer check."
 category: quantum-exposure
@@ -107,7 +107,13 @@ sources:
   date: 2026-12-27
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bc74-5667-7266-a3e9-738722da0418, DeepSeek"
+  date: 2026-12-28
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both keys are bytecode constants with no setter, and the forged run pays a stranger the bridge's whole balance of its coin while the real keys refuse it."
+  claims: "e437b335d8f616d48a5eba06d1218cec00f1e088c11d1f29ccdd7c40ef523491"
 related:
 - contract-70802c98-fixed-signer
 ---
@@ -144,3 +150,4 @@ Unverified code, 6,682 bytes, read from the bytecode. release (0xd1ea4c3f) recov
 ### History
 
 - 2026-12-27: filed for #5740, beside contract-70802c98-fixed-signer, which covers only what happens when a signer migrates.
+- 2026-12-28: confirmed for #5918.
