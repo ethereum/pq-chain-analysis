@@ -339,6 +339,24 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/lighter-cut.txt"
   says: "a second run: with four keys of the council too, it leaves without a wait"
   for: [what, evidence-3, notes]
+- id: users-in
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: [null, "0x0000000000000000000000003b4d794a66304f130a4db8f2551b0070dfcf5ca7"]
+  from: 26732801
+  to: 26740000
+  count: 800
+  says: "in the day before the block there were 800 payments of USDC into the escrow"
+  for: [whose, notes]
+- id: users-out
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000003b4d794a66304f130a4db8f2551b0070dfcf5ca7"]
+  from: 26732801
+  to: 26740000
+  count: 177
+  says: "in the day before the block there were 177 payments of USDC out of the escrow"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -352,6 +370,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-5 Safe is the escrow's upgrade master: starts the 3-week upgrade, can cancel it; the 4-of-7 council only cuts the wait to 0; stranger refused; take, one-short, swap-run ok. MEDIUM."
   claims: "ba6854237c1e99416eb1d4d35d32b4eea7b6c1ec2feea9736c9fd5652432db97"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff is two logs checks and one line; both pass: in the day, 800 USDC payments into the escrow from 34 senders and 177 out to 132 recipients, so the traders' line fits; values, rating, whose same."
+  claims: "5314c8c980f65ae8796aaab1b6525ac271fbd3afbf0243c63d36af8abcfb8d94"
 related: [zklighter-3b4d794a-plonk-proof-release, contract-3b4d794a-blob-kzg-opening]
 ---
 
@@ -377,6 +401,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the traders'. They deposit to trade and withdraw to their own accounts.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).

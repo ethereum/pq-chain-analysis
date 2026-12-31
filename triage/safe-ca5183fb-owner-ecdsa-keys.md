@@ -1,10 +1,10 @@
 ---
 id: safe-ca5183fb-owner-ecdsa-keys
 format: 2
-title: "Three forged keys can empty this 3-of-6 Safe, partly owned by Safes"
+title: "Three forged keys can take the money of this 3-of-6 Safe, partly owned by Safes"
 status: candidate
 severity: MEDIUM
-justification: "Three forged keys move all it holds; the owners can swap in post-quantum signer contracts."
+justification: "Three forged keys move what it holds; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -286,6 +286,33 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-1-owner1
+  call: "0xce01c90de7fd1bcfa39e237fe6d8d9f569e8a6a3"
+  fn: "ownerUrns(address,uint256)(address)"
+  args: ["0xca5183fb9997046fbd9ba8113139bf5a5af122a0", 1]
+  is: "0x3d25235b7c414cb67bf09561a33fd6ce62c11dcf"
+  says: "this is the Safe's account in Sky's staking contract"
+  for: [what, notes]
+- id: holds-1-1
+  call: "0x35d1b3f3d7966a1dfe207aa4514c12a259a0492b"
+  fn: "urns(bytes32,address)(uint256,uint256)"
+  args: ["0x4c534556322d534b592d41000000000000000000000000000000000000000000", "0x3d25235b7c414cb67bf09561a33fd6ce62c11dcf"]
+  is: [2714074035016521766762592656, 33703387109530258896174304]
+  says: "it holds 2,714,074,035 SKY and carries a debt"
+  for: [what, notes]
+- id: taken-2
+  call: "0xca5183fb9997046fbd9ba8113139bf5a5af122a0"
+  data: "0x6a761202000000000000000000000000ce01c90de7fd1bcfa39e237fe6d8d9f569e8a6a30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000084bf0700fe000000000000000000000000ca5183fb9997046fbd9ba8113139bf5a5af122a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c0000000000000000000000000000000000000000023141e2102a1ddd2b778e640000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c3b590796ac71182c5ece84db2d63042ecde698994df9b614e9589572fa67492d7783aa8d050330814ce542dbeef6471b48af4e141cb937712f0366798dfe393de1b6e5f61561688076f7e178a07e60926c510a85a3fd3faf3b493425aef847e63f77b47eb5111051f65dade24fa37237f109b32b4d3c55656632b5312363826d3e31ceafe2325ffe74625c5766c6e6c6d432041593043cb602e05eb031ef53e39018c7f40f691076870d858117e4172b3f5c6a90d9f3e9194eb58fd7ab3a29d893db01c0000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xca5183fb9997046fbd9ba8113139bf5a5af122a0":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x02070375f1c9c69daf9724b72d8e639d300cee89a64c8b7797e2fb1466b58980": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also take 678,518,509 SKY out of its stake"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -298,7 +325,7 @@ related: []
 
 ## What happens
 
-This Safe obeys three of its six owners. Five are plain keys and one is a Safe run by keys. All sign with ECDSA. A quantum attacker who derives three of them, chosen well, can take all it holds, above all 33,682,881 USDC.
+This Safe obeys three of its six owners. Five are plain keys and one is a Safe run by keys. All sign with ECDSA. A quantum attacker who derives three of them, chosen well, can take what it holds, above all 2,714,074,035 SKY staked with Sky and 33,682,881 USDC, less the $41.4M it owes Sky.
 
 ## Evidence
 
@@ -326,7 +353,7 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.53 ETH + 6 priced tokens = $52,923,997
 - No module and no guard at the block on this Safe, so no other key set moves the money.
-- What it holds, by our price list: USDC worth $33,674,156, sUSDS worth $18,941,812, SKY worth $300,771, USDS worth $6,358, ETH worth $820.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 2,714,074,035 SKY staked with Sky ($118.0M), 33,682,881 USDC ($33.7M), 16,893,018 sUSDS ($18.9M), 6,916,334 SKY ($0.3M), 1,467 stkAAVE ($0.1M). It owes $41.4M to Sky. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner lists and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $900k and took out nothing. Other accounts left $168.9M, the largest newly minted tokens with $50.1M. Nothing shows whose that is.
 
@@ -337,3 +364,4 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
