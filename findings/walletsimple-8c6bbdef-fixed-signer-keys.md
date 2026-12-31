@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Accepted as a candidate. The card's claims hold at block 26,740,000: the wallet runs WalletSimple at 0xe5dcdc13..., takes the sender as one signer and recovers a second with ecrecover, requires the two to differ, and its three signers (0x322da1f9, 0x87bf6815, 0x0c3b2812) are plain accounts set once by init, which reverts when called again. In simulation, two test signer keys run a USDC approve through the wallet, and one key is refused; two test keys also make the wallet order a validator's exit and merge through the system contracts, and one key is refused. It is the withdrawal address of 21 validators holding 41,731.48 ETH, and the beacon block root the validator record names matches. The open question is whose money the wallet holds and whose stake it is: over its whole life 42,014 of 42,067 ETH came from 0x1157a207, a plain account that at least 926 accounts paid, and the wallet then staked 40,992 ETH, which does not show whose money it is. Status stays candidate with whose open; CRITICAL by #6482 while whose is open."
+  claims: "5123667196f8b02638b7b16238158fa8e8a0ccc95484def3914dc7f2b9dff11c"
 related:
 - walletsimple-a6c3a9ab-fixed-signer-keys
 checks:
