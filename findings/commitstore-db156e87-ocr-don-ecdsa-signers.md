@@ -223,6 +223,79 @@ checks:
   is: false
   says: "the WETH pool does not take this chain"
   for: [what, notes]
+- id: tl-proposers
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMemberCount(bytes32)(uint256)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1"]
+  is: 2
+  says: "two contracts may propose in the timelock"
+  for: [notes]
+- id: tl-proposer-1
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", 0]
+  is: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  says: "the first, a contract of many signers"
+  for: [notes]
+- id: tl-proposer-2
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", 1]
+  is: "0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e"
+  says: "the second, of the same kind"
+  for: [notes]
+- id: tl-signers-src
+  source: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  file: ManyChainMultiSig.sol
+  lines: [235, 254]
+  has: "if (groupVoteCounts[0] < s_config.groupQuorums[0]) {"
+  says: "such a contract acts when enough groups of its signers reach their quorum"
+  for: [notes]
+- id: tl-quorum-1
+  logs: "0xe53289f32c8e690b7173aa33affe9b6b0cb0012f"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 25802911
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+  says: "the first proposer's last configuration: two of its three groups must sign, each with two signatures"
+  for: [notes]
+- id: tl-quorum-2
+  logs: "0xd9757aa52907798d1af2fda7a6c0cc733e5acf7e"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 26551997
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000"
+  says: "the second proposer's last configuration sets the same quorums"
+  for: [notes]
+- id: tl-executor
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", 0]
+  is: "0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb"
+  says: "the one executor is a forwarder"
+  for: [notes]
+- id: tl-execute-open
+  call: "0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb"
+  data: "0x6ceef4800000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "operation is not ready"
+  says: "anyone may execute through it: an unrelated account passes the role check and stops only at an operation nobody proposed"
+  for: [notes]
+- id: tl-bypasser
+  call: "0x44835bbba9d40deda9b64858095ecfb2693c9449"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0xa1b2b8005de234c4b8ce8cd0be058239056e0d54f6097825b5117101469d5a8d", 0]
+  is: "0x117ec8ad107976e1dbcc21717ff78407bc36aadc"
+  says: "one more such contract may act without the delay"
+  for: [notes]
+- id: tl-quorum-3
+  logs: "0x117ec8ad107976e1dbcc21717ff78407bc36aadc"
+  topic: "0x0a4974ad206b9c736f9ab2feac1c9b1d043fe4ef377c70ae45659f2ef089f03e"
+  from: 26552002
+  count: 1
+  has: "000000000000000000000000000000000000000000000000000000000000000300000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000001"
+  says: "in its last configuration three of its groups must approve"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3"
   date: 2026-12-26
@@ -266,9 +339,11 @@ The owner, timelock 0x44835bbb (three-hour delay), can set new signers and trans
 - eth_getCode at block 26,700,000: 13,298 bytes
 - owner() at block 26,700,000: 0x44835bbba9d40deda9b64858095ecfb2693c9449
 - Sourcify for 0xdb156e875ef17dde70c90a1529023fff376e627c: verified, name CommitStore
+- Who acts for the owner: two many-signer contracts propose, each with four signatures, two from each of two groups, and anyone runs the call three hours later. A third contract skips the wait with three of its groups (tl-).
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment written by script for #5421, in the form of the nine existing commit store cards.
 - 2026-12-26: #5581: checks added for the pools and the newer off-ramps.
+- 2026-12-31: who can start the timelock, with checks (#209).

@@ -304,6 +304,28 @@ checks:
   at: 26700000
   says: "417,547,794 AI exist on Ethereum"
   for: [notes]
+- id: tl-order
+  call: "0x8488dd29cfada0048214e87f1dcd4805e151b3f1"
+  data: "0x01d5062a000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000093a800000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x732008c70ad45894182df3ac7eb3a3dc6cb7bcc0"
+  is: "0x"
+  at: 26738500
+  says: "0x732008c7 can schedule a call in the timelock"
+  for: [evidence-3, notes]
+- id: tl-run
+  call: "0x8488dd29cfada0048214e87f1dcd4805e151b3f1"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x0000000000000000000000000000000000000000"]
+  is: true
+  at: 26738500
+  says: "anyone may run a scheduled call once the wait is over"
+  for: [evidence-3, notes]
+- id: tl-key
+  code: "0x732008c70ad45894182df3ac7eb3a3dc6cb7bcc0"
+  is: empty
+  at: 26738500
+  says: "that account is a plain key"
+  for: [evidence-3, notes]
 sources:
 - who: parithosh:01a257b2-46d3, Claude
   date: 2026-12-26
@@ -331,7 +353,7 @@ This LayerZero application mints AI on messages from other chains. A message fro
 
 - In a simulation, five test keys make [the application](https://etherscan.io/address/0x44a39b6b0f544f7f1b0624d312eccd995433a3e4) mint 417,547,794 AI through LayerZero's real steps; with one key missing, nothing.
 - Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) accepts a message from Base once four fixed verifiers approve it.
-- One [account](https://etherscan.io/address/0x8488dd29cfada0048214e87f1dcd4805e151b3f1), a timelock that waits seven days, can set other verifiers.
+- One [account](https://etherscan.io/address/0x8488dd29cfada0048214e87f1dcd4805e151b3f1), a timelock that one key can use after seven days, can set other verifiers.
 
 ## Reviewer notes
 
@@ -352,8 +374,10 @@ The attacker's signatures pass each verifier's quorum check. quorumChangeAdmin m
 - The amount is the largest of a few sizes that passed, a lower bound; the limit was not read.
 - Rated MEDIUM: the setting alone only swaps one ECDSA verifier for another, so a post-quantum verifier has to be deployed first (the lead, #209, 2026-12-26). The application's own account sets the verifiers. None checks post-quantum signatures today. LayerZero and the verifiers' operators are outside parties.
 - Other routes, settings read but not simulated: endpoints 30412.
+- Who can use the timelock 0x8488dd29, at block 26,738,500: one key, 0x732008c7 orders any call, and seven days later anyone runs the call.
 
 ### History
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-26: judgment and checks written; the forged message run through the full route.
+- 2026-12-31: who can start the timelock, with checks (#209).

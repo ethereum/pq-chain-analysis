@@ -4,7 +4,7 @@ format: 2
 title: "Hop DAI bridge pays Gnosis transfer roots that Gnosis bridge validators sign"
 status: confirmed
 severity: MEDIUM
-justification: "Forging four AMB validator keys confirms a fake Gnosis root; governance can replace the wrapper."
+justification: "Four forged AMB keys fake a Gnosis root; two governance keys, after one day, can take other chains' shares too."
 category: quantum-exposure
 pattern: PQ-5
 study:
@@ -418,6 +418,10 @@ checks:
   is: "44303318247832370457789299"
   says: "and all of it is lent out or withdrawn, so none of the balance is its own"
   for: [whose, notes]
+- id: gov-two-keys
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/35edee94ab5e97d16026bb7b149274bb8c863d51/timelock-keys/hop-two-keys/output.txt"
+  says: "fork run at block 26,738,500: two owners of the admin Safe swap a wrapper and, a day later, take all 290,576 DAI"
+  for: [justification, notes]
 sources:
 - who: "casparschwa:T-01a26d95-1c32-75d0-b6c0-99ee58636d99"
   date: 2026-12-14
@@ -460,19 +464,17 @@ chainBalance[100] rises when a user sends to Gnosis (L1_Bridge.sol 139) and fall
 
 ### Checks
 
-
-- code at block 26,590,000: 19,373 bytes; no proxy slot, DELEGATECALL or upgrade selector; owner() and admin() give no answer
+- no proxy slot, DELEGATECALL or upgrade selector; owner() and admin() give no answer
 - the AMB's implementation slot 0x8 holds ForeignAMB 0x098f51bd; requiredSignatures() answers 4 and validatorContract() is 0xed84a648
 - chainBalance(100): 79,016.97 DAI, against a balance of 293,358.67 DAI
-- verified source, name L1_ERC20_Bridge
 - value: 0.10 ETH + 1 priced token = $293,332
 - value.usd is the bridge's whole DAI balance (basis held); a forged Gnosis root reaches only chainBalance[100].
 - Rated MEDIUM like the AMB's card: the fix is a post-quantum messenger governance points the Gnosis wrapper at, and none exists today.
-- Who can act: governance 0x22e3f828, a Compound Timelock with a one-day delay; only its admin, the Safe 0x1ec07855 (2 of 3 live owners with no code), queues and executes. Hop's SDK lists this address as l1Bridge.
+- Who can act: governance 0x22e3f828, a timelock with a one-day delay; only its admin, Safe 0x1ec07855 (2 of 3 live plain keys), queues and executes. On a fork at block 26,738,500 two of its owners set another chain's wrapper and took all 290,576 DAI. Hop's SDK lists this address as l1Bridge.
 - Whose money: bonders stake here too, but all they put in is lent out or withdrawn, and users on other chains are owed more than the bridge holds.
 
 ### History
 
-- 2026-12-14: scaffolded by tools/new_finding.py at block 26590000.
 - 2026-12-14: checked and moved to findings by skylenet's agent (DeepSeek): re-read the wrapper's sender checks, the unbonded-root path, chainBalance[100] and the AMB's threshold at block 26,590,000.
 - 2026-12-29: step-7 checks on the governance timelock and its admin Safe, and the SDK project ref, added for #6423. The claims changed, so back to candidate until a reader checks them.
+- 2026-12-31: two governance keys take more than the card's own attack; run on a fork (#209).
