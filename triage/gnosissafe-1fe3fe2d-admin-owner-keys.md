@@ -273,6 +273,13 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/aster.py"
   says: "the script that made it"
   for: [notes]
+- id: project
+  source: "0x1006511304aada32ea80a259dcf140a6ecbd30dc"
+  file: contracts/AsterWithdrawValidator.sol
+  line: 26
+  has: 'keccak256(bytes("Aster"))'
+  says: "the vault's withdrawal code names its signature domain Aster"
+  for: [project]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
