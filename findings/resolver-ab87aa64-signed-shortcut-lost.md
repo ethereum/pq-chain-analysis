@@ -153,6 +153,7 @@ checks:
         '0xc9de427f1ea2df672adf99c9aaf108f155495e0fcfc3d54b38dfe270d8e9df17': '0x00000000000000000000000000000000000000000000000000000000000003e8'
   says: 'simulated: the signer sends the same signed withdrawal itself and is refused'
   for:
+  - what
   - evidence-3
   - justification
   - what
@@ -193,6 +194,7 @@ checks:
         '0xc9de427f1ea2df672adf99c9aaf108f155495e0fcfc3d54b38dfe270d8e9df17': '0x00000000000000000000000000000000000000000000000000000000000003e8'
   says: 'simulated: the signer sends the same signed transfer itself and is refused'
   for:
+  - what
   - evidence-3
   - justification
   - what
@@ -292,7 +294,6 @@ checks:
   is: '0xd5bf22930749b22b601df600104293a597060505'
   says: the staker who receives commissions is 0xd5bf..., not the moderator 0xfa4b
   for:
-  - what
   - justification
 - id: fees
   call: '0xab87aa641c0fddb24907f6d5e2e02b8dbd844dd2'
@@ -300,7 +301,6 @@ checks:
   is: '0xbf23004c2ff9fc22da30cb79d76a39ed7a430c23'
   says: the commission list the signed paths ask
   for:
-  - what
   - justification
 
 - id: fee-t
@@ -311,7 +311,6 @@ checks:
   is: 0
   says: calcTransfer charges 0 at the block
   for:
-  - what
   - justification
 
 - id: fee-w-paypal
@@ -323,7 +322,6 @@ checks:
   is: 0
   says: calcWithdraw charges 0 on PayPal at the block
   for:
-  - what
   - justification
 
 - id: fee-w-usd
@@ -335,7 +333,6 @@ checks:
   is: 0
   says: calcWithdraw charges 0 on Payeer_USD_USD at the block
   for:
-  - what
   - justification
 
 - id: fee-w-eur
@@ -347,7 +344,6 @@ checks:
   is: 0
   says: calcWithdraw charges 0 on Payeer_EUR_EUR at the block
   for:
-  - what
   - justification
 
 - id: fee-log-w
@@ -423,7 +419,7 @@ related: []
 
 ## What happens
 
-EvaUSD is open. Moderators submit holders' signed transfers and withdrawals, and the token debits the recovered address. The plain transferOnBehalf and withdrawOnBehalf pay 0 commission at the block, so no-vouch stays for them; the WithFee variants pay staker. Direct transfers and burns still work.
+EvaUSD is open. Moderators submit holders' signed transfers and withdrawals, and the token debits the recovered address. If a holder's account takes real code, those calls fail. A moderator sends them, so the holder's account can't vouch. Direct transfers and burns still work.
 
 ## Evidence
 
@@ -453,3 +449,4 @@ The address asks a router for its code and runs it by delegatecall. In that unve
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-23: #4936: re-judged under the owner's sender ruling: the sender is a set party that earns nothing; stays no-vouch.
 - 2026-12-24: lead ruling on #4967: the plain transferOnBehalf and withdrawOnBehalf pay 0 commission via the commission list; the WithFee variants pay staker; stays no-vouch for the plain paths.
+- 2026-12-31: What happens says in plain words why a holder's account can't vouch; the commissions stay in the notes (#209).
