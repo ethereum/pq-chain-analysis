@@ -194,3 +194,12 @@
        USDf took 1440179282524725874518 left 0 
   owners with code []
 ## 693d82b2 3 keys, guard 00000000
+  owners with code []
+## 693d82b2 3 keys, guard 00000000
+   a stranger: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x82b42900', 'data': '0x82b42900'}}
+   one key short: GS020
+       0xe521a0dc WETH took 986426288531350391039 left 0 
+   a stranger: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x82b42900', 'data': '0x82b42900'}}
+   one key short: GS020
+       0x416aab0e WBTC took 2413050302 left 0 
+END
