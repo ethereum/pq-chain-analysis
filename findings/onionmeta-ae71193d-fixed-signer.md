@@ -2,7 +2,7 @@
 id: onionmeta-ae71193d-fixed-signer
 format: 2
 title: 'OnionMeta: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, buyers lose the sale or auction mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -151,6 +151,21 @@ checks:
   is: "0x0000000000000000000000006a389354957955bef004222b3dbf4fab40ace650"
   says: "the stored signer is 0x6a38...e650"
   for: [what, justification, notes, evidence-3]
+- id: owner-code
+  code: '0x698600e210080ee44b68dbf230ea22cbdf458211'
+  is: empty
+  says: 'the owner has no code'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-nonce
+  nonce: '0x698600e210080ee44b68dbf230ea22cbdf458211'
+  min: 1
+  says: 'the owner is an account that sends transactions'
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -165,6 +180,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(_isSaleActive, \"Sale must be active to mint OnionMetas\");') that fails at the block ( fn: '_isSaleActive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function flipSaleActive() public onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "f03ec432fafa4fdbab0fbca787e3318cff6356dfa99d3437ed4a47c35338b961"
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: OnionMeta_gasSafer.sol:39 sets signer, slot 0x15 holds it; sale and auction mints recover it (line 157); both off, owner (nonce 81) can flip; signer has no code; no 1271 path"
+  claims: "38150e30883723248e22f5301e83d1502c192eba297bd45ed5b9dd67a43db5c8"
 related: []
 ---
 

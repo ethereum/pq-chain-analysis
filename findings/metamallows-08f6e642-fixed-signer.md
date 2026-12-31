@@ -2,7 +2,7 @@
 id: metamallows-08f6e642-fixed-signer
 format: 2
 title: 'Metamallows: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, presale buyers lose the presale mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -131,6 +131,21 @@ checks:
   is: "0x000000000000000000000000efb45a786c8a9fe6d53dde0e3a4db6af54c73da7"
   says: "the stored signer is 0xefb4...3da7"
   for: [what, justification, notes, evidence-3]
+- id: owner-code
+  code: '0x941942e6ac3799944d67b86306401f4e8c863f81'
+  is: empty
+  says: 'the owner has no code'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-nonce
+  nonce: '0x941942e6ac3799944d67b86306401f4e8c863f81'
+  min: 1
+  says: 'the owner is an account that sends transactions'
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -145,6 +160,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(saleState == State.PRESALE, \"PRESALE unavailable\");') that fails at the block ( fn: 'saleState()(uint8)'  is: 0 ); the owner, an account without code, can reopen it ('function setSale(uint8 _saleState) external onlyOwner(){'). Every claim is backed by a check that passed on the node."
   claims: "50ff15b45d3bf4ac4b4fde4b92820e744745c73b789711eeac15770132810054"
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Metamallows.sol:30 sets signer, slot 0x10 holds it; presaleMint recovers it (line 67); saleState 0, owner (nonce 98) can setSale; signer has no code; no setter or 1271 path"
+  claims: "e8bea63502ba818aa096cc8f227b3c66b83a2d3146ba940d7a3d4c27e3096238"
 related: []
 ---
 

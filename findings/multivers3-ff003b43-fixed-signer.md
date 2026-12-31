@@ -2,7 +2,7 @@
 id: multivers3-ff003b43-fixed-signer
 format: 2
 title: 'multivers3: its signer cannot be replaced and must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the free mint and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -129,6 +129,21 @@ checks:
   has: "73e68be8d5788646a3c9fd61fec32c2df27e23fe46"
   says: "the code pushes the constant signer 0xe68b...fe46"
   for: [what, justification, notes, evidence-3]
+- id: owner-code
+  code: '0x3ff9b70d82f9c44786cda1490be155f3cff9ce3e'
+  is: empty
+  says: 'the owner has no code'
+  for:
+  - what
+  - evidence-2
+  - notes
+- id: owner-nonce
+  nonce: '0x3ff9b70d82f9c44786cda1490be155f3cff9ce3e'
+  min: 1
+  says: 'the owner is an account that sends transactions'
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -143,6 +158,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The signed entry needs a guard ('require(isFreeMintActive, \"Free mint is not active\");') that fails at the block ( fn: 'isFreeMintActive()(bool)'  is: false ); the owner, an account without code, can reopen it ('function toggleFreeMintStatus() external onlyOwner {'). Every claim is backed by a check that passed on the node."
   claims: "c1b5917ff5a131e88e8081f5c49e48786e2f3d43356ee4f8d4b0398d17528dde"
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: multivers3.sol:1535 fixes the signer; freeMint recovers it (line 1639); free mint off, owner (nonce 181) can toggle; signer has no code; no 1271 path"
+  claims: "fc9c2a32c3ab477a98e5bdae6bff740453c8cafb295270a7880b4ccd56721cfc"
 related: []
 ---
 
