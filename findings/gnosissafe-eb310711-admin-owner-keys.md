@@ -2,7 +2,7 @@
 id: gnosissafe-eb310711-admin-owner-keys
 format: 2
 title: "Four forged keys can empty Synthetix's OP Mainnet escrow at once"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take all the escrow holds at once; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -301,7 +301,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four of seven ECDSA owners sign; the Safe owns Synthetix's OP Mainnet escrow and approveBridge is owner-only, so forged owners let themselves spend all 32,902,935.71 SNX ($3.65M)."
+  claims: "fa53de322c1fe4bab3b29969563e0f968d1e614640efa5417ec5146039393a26"
 related: [synthetixbridgeescrow-5fd79d46-fault-proof-blob-opening]
 ---
 
@@ -339,3 +345,5 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 ### History
 
 - 2026-12-31: found by reading who controls the contracts of the cards on main (#209).
+
+- 2026-12-31: read and confirmed for #6922.

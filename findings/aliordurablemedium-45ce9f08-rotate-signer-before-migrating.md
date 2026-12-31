@@ -2,7 +2,7 @@
 id: aliordurablemedium-45ce9f08-rotate-signer-before-migrating
 format: 2
 title: Stored owner key must be rotated before its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Works until the owner moves to real code; a signed transferOwnership call can replace the owner first.
 category: migration-notice
@@ -178,6 +178,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySignature (AliorDurableMedium.sol:114-116) requires ECDSA recovery == owner; owner has no code, nonce 0; transferOwnership (210-214) is signed by owner and has no ifNotRetired guard."
   claims: "6d6117065375084271ba92b12cdef71453c1a56927365cada6c65788516c43c4"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: verifySignature (AliorDurableMedium.sol:114-116) accepts only the stored owner; addDocument, cancelDocument, retire and transferOwnership all pass it; upgradedVersion() is zero, so they still run."
+  claims: "a5bd1ef410d0a0b30061f318549fed135755e40adbb3b52254380b7f099fdb6f"
 related: []
 ---
 

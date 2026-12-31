@@ -495,7 +495,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: the 5-of-8 plain-key Safe owns all 19 upgrade admins and the stRATEGY vault's admin, and the run shows five test keys take about $76M at once with no wait."
   claims: "09c5b0e5faae48d4a38c162f22df672dee8e301e40de2c97436f6de84416fec0"
-related: []
+related: [safe-eb1cafbc-admin-owner-keys, safe-abe20d26-admin-owner-keys, safe-0dd73341-admin-owner-keys]
 ---
 
 ## What happens

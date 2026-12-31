@@ -2,7 +2,7 @@
 id: gnosissafe-77a0545d-admin-owner-keys
 format: 2
 title: "Two forged keys can mint pumpBTC without limit"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys mint unlimited pumpBTC at once; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -278,7 +278,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of three owners sign (one is a 2-of-5 Safe holding both plain keys); the Safe owns pumpBTC and setMinter is owner-only, so the run doubles supply with 469.68 new pumpBTC."
+  claims: "0487ac8c603c14e22d5af0488909651c96216b45b67f66c014030bff0ce7e999"
 related: [pumptoken-f469fbd2-minter-key]
 ---
 
@@ -317,3 +323,5 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 ### History
 
 - 2026-12-31: found by reading who controls the contracts of the cards on main (#209).
+
+- 2026-12-31: read and confirmed for #6922.
