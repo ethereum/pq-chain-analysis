@@ -2,7 +2,7 @@
 id: safe-fa7d2a99-admin-owner-keys
 format: 2
 title: "Five forged keys can empty Polygon's token and ether bridges"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys take both bridges' funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -319,7 +319,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 5-of-9 Safe, 7 plain keys and 2 Safes, no module/guard; sole admin of both bridges, role grant runs, stranger and Timelock refused; five test keys pay the bridges out; swap-run ok. MEDIUM."
+  claims: "8b191edf598e0150f935189b14911dbcddfea4c61461d16a7a0401269e49fb7d"
 related: [etherpredicateproxy-8484ef72-checkpoint-validator-keys, erc20predicateproxy-40ec5b33-checkpoint-validator-keys]
 ---
 

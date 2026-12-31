@@ -2,7 +2,7 @@
 id: gnosissafe-f56d6601-vault-owner-keys
 format: 2
 title: "Three forged keys can take the money in two Mix vaults at once"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take most deposits at once; the owners can swap to post-quantum signers."
 category: quantum-exposure
@@ -363,7 +363,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: 3-of-7 plain-key Safe, no module, no guard (read); it owns both Mix vaults, timelocks 0 (read); taken-over passes, real owners and one short refused; swap-run on an unguarded Safe."
+  claims: "2ab495fffd48e63a4e2c33a739537714e9ddcd15287371af625b40a420649672"
 related: []
 ---
 
