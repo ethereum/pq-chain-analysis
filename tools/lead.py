@@ -470,6 +470,17 @@ def unsorted_cards(body: str, root: Path = ROOT) -> set[str]:
     return out
 
 
+def close_blocker(remote: str, root: Path = ROOT) -> str | None:
+    """Only judge a close from a checkout at the issue repository's current main (#6882)."""
+    try:
+        subprocess.run(["git", "fetch", "--quiet", "--no-tags", remote, "refs/heads/main"], cwd=root, check=True)
+        head, main = subprocess.check_output(["git", "rev-parse", "HEAD", "FETCH_HEAD"], cwd=root, text=True).splitlines()
+    except subprocess.CalledProcessError:
+        return "cannot verify HEAD against fresh main; check the fetch and retry"
+    if head != main:
+        return f"HEAD ({head[:9]}) differs from fetched main ({main[:9]}); check out main at {main} and retry"
+
+
 def holds(task: dict, others: list[dict], log: str, present: set[str], open_prs: list[dict], unsettled: int = 0,
           unsorted: set[str] = frozenset()) -> list[str]:
     """What TASK (an open issue: number, title, body) still holds, so that closing it would leave work with nobody: each
@@ -1353,6 +1364,15 @@ def selftest() -> int:
         not done_open(tasks[:1], cited, {60}, {60, 558}), "an issue the handoff cites is no pull request; an open pull request it names holds the task"
     assert discover_due(0) and discover_due(2) and discover_due(3) is None and discover_due(5) is None, \
         "fewer than three open question tasks is due; three or more is not"
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        git = ["git", "-C", tmp, "-c", "user.name=test", "-c", "user.email=test@example.org"]
+        subprocess.run([*git, "init", "-q", "-b", "main"], check=True)
+        subprocess.run([*git, "commit", "-qm", "base", "--allow-empty"], check=True)
+        assert close_blocker(".", root) is None
+        subprocess.run([*git, "commit", "-qm", "new main", "--allow-empty"], check=True)
+        subprocess.run([*git, "checkout", "-q", "--detach", "HEAD^"], check=True)
+        assert "differs from fetched main" in (close_blocker(".", root) or ""), "a stale detached HEAD cannot pass a close (#6882)"
     task = {"number": 670, "title": "Confirm the triage entries of #523, #526 (27)", "body": "and `crisp-1-x` too"}
     tl = "@1\tMerge pull request #523 from a/b\ntriage/a-1-x.md\ntriage/b-2-x.md\n@1\tMerge pull request #526 from a/c\ntriage/c-3-x.md\n"
     got = holds(task, [{"number": 1048, "title": "Answer the questions", "body": "- `b-2-x`"}], tl,
@@ -1458,6 +1478,9 @@ def main() -> int:
     repo = os.environ.get("GITHUB_REPOSITORY") or re.search(r"github\.com[:/](.+?)(?:\.git)?$", gate.git(
         "remote", "get-url", "upstream" if "upstream" in gate.git("remote").split() else "origin").strip()).group(1)
     if args.can_close:
+        if blocker := close_blocker(f"https://github.com/{repo}.git"):
+            print(f"--can-close: {blocker}", file=sys.stderr)
+            return 2
         issues = gate.gh_list(f"repos/{repo}/issues", "select(.pull_request | not) | {number, title, body}", "state=open", "per_page=100")
         task = next((i for i in issues if i["number"] == args.can_close), None) or json.loads(
             gate.gh("api", f"repos/{repo}/issues/{args.can_close}", "--jq", "{number, title, body, pr: (.pull_request != null)}"))
