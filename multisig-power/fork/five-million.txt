@@ -1,0 +1,155 @@
+## 8119ec16 3 keys, guard 00000000
+  proxy admin 0xa28c08f165116587d4f3e708743b4dee155c5e64 owner 0x8119ec16f0573b7dac7c0cb94eb504fb32456ee1
+   new code, one key short: GS020
+   new code, all keys: True
+   the new code pays out: True
+     0x1593d2b6 before {'USDe': 6913004.955} left {} | got {'USDe': 6913004.955}
+  proxy admin 0xa28c08f165116587d4f3e708743b4dee155c5e64 owner 0x8119ec16f0573b7dac7c0cb94eb504fb32456ee1
+   new code, one key short: GS020
+   new code, all keys: True
+   the new code pays out: True
+     0x31853542 before {'USDe': 3657039.701} left {} | got {'USDe': 10570044.656}
+  proxy admin 0xa28c08f165116587d4f3e708743b4dee155c5e64 owner 0x8119ec16f0573b7dac7c0cb94eb504fb32456ee1
+   new code, one key short: GS020
+   new code, all keys: True
+   the new code pays out: True
+     0xc994861c before {'USDe': 1196021.394} left {} | got {'USDe': 11766066.049}
+## f101f7f5 4 keys, guard 00000000
+   make itself a proposer, one key short: GS020
+   make itself a proposer: True
+   order in the timelock: True
+   run it at once: True
+   the new code pays out: True
+     0xdc71366e before {'ETH': 4296.897} left {} | got {'ETH': 4296.897}
+   order in the timelock: True
+   run it at once: True
+   the new code pays out: True
+     0x44c28f61 before {'USDT': 2185783.853, 'WBTC': 0.141} left {} | got {'USDT': 2185783.853, 'WBTC': 0.141}
+## d2c37fc6 4 keys, guard 00000000
+  proxy admin 0xde2bcd3f0297d29c25e83228e5a33c0b43b51ec8 owner 0xd2c37fc6fd89563187f3679304975655e448d192
+   new code, one key short: GS020
+   new code, all keys: True
+   the new code pays out: True
+     0xba5e35e2 before {'USDC': 2228546.777, 'USDT': 24624.538, 'ETH': 4354.923} left {} | got {'USDC': 2228546.777, 'USDT': 24624.538, 'ETH': 4354.923}
+## afe32eb8 3 keys, guard 00000000
+   new code, one key short: GS020
+   new code, all keys: True
+   the new code pays out: True
+     0x684404f2 before {'USDC': 3808530.0, 'USDT': 2485500.0, 'WETH': 953.0, 'WBTC': 6.35, 'wstETH': 131.0, 'UNI': 32000.0} left {} | got {'USDC': 3808530.0, 'USDT': 2485500.0, 'WETH': 953.0, 'WBTC': 6.35, 'wstETH': 131.0, 'UNI': 32000.0}
+## 5ae21c99 3 keys, guard 00000000
+   a new withdrawer, one key short: GS020
+   a new withdrawer, all keys: True
+   it withdraws: True
+     0x9f205e1a before {'USDC': 8499999.997} left {} | got {'USDC': 8499999.997}
+## c22d2161 2 keys, guard 00000000
+   a new trusted sender, one key short: GS020
+   a new trusted sender, all keys: True
+   its message releases USDC: True
+   its message releases WETH: True
+   its message releases USDT: True
+     0x1f8e735f before {'USDC': 7507617.171, 'WETH': 10.923, 'USDT': 3779.638} left {'USDC': 205305, 'USDT': 2930} | got {'USDC': 7507616.966, 'WETH': 10.923, 'USDT': 3779.635}
+## fa9fb502 5 keys, guard 00000000
+   new code, one key short: GS020
+   new code, all keys: True
+   the new code pays out: True
+     0x00000000 before {'ETH': 4743.295} left {} | got {'ETH': 4743.295}
+## 9545fdbd 3 keys, guard 00000000
+   new code, one key short: GS020
+   new code, all keys: True
+   the new code pays out: True
+     0x69be413d before {'LINK': 230000.002, 'SHIB': 317000000000.0, 'PAXG': 180.0, 'USDS': 249178.669, 'ETH': 0.001} left {} | got {'LINK': 230000.002, 'SHIB': 317000000000.0, 'PAXG': 180.0, 'USDS': 249178.669, 'ETH': 0.001}
+## bf1752de 6 keys, guard 00000000
+   new code, one key short: GS020
+   new code, all keys: True
+   the new code pays out: True
+     0x3980c9ed before {'USDC': 3886106.961, 'USDT': 1315845.451, 'DAI': 195694.194, 'WBTC': 0.481, 'AAVE': 12.939, 'ETH': 412.223} left {} | got {'USDC': 3886106.961, 'USDT': 1315845.451, 'DAI': 195694.194, 'WBTC': 0.481, 'AAVE': 12.939, 'ETH': 412.223}
+## 15c363bf 3 keys, guard 00000000
+   new code, one key short: GS020
+   new code, all keys: True
+   the new code pays out: True
+     0x175ce620 before {'PAXG': 600.0, 'AAVE': 15465.473, 'ETH': 0.001} left {} | got {'PAXG': 600.0, 'AAVE': 15465.473, 'ETH': 0.001}
+## 1fe04bc1 5 keys, guard 00000000
+   new code, one key short: GS020
+   new code, all keys: True
+   the new code pays out: True
+     0xdf1ac1ac before {'stETH': 3444.385} left {} | got {'stETH': 3444.385}
+## b5247353 3 keys, guard 00000000
+   an adapter of its own, one key short: GS020
+   an adapter of its own, all keys: True
+   run the adapter: True
+     0xc186fa91 before {'WBTC': 46.07, 'WETH': 1157.61, 'USDT': 1010358.256, 'USDC': 172313.699, 'DAI': 44330.547, 'ETH': 8.02} left {'ETH': 8019672128789204526} | got {'WBTC': 46.07, 'WETH': 1157.61, 'USDT': 1010358.256, 'USDC': 172313.699, 'DAI': 44330.547, 'ETH': 0.0}
+## 2c753c40 3 keys, guard 00000000
+   new code, one key short: GS020
+   new code, all keys: True
+   the new code pays out: True
+     0x2677c4c8 before {'LINK': 259000.002, 'PAXG': 465.453, 'SHIB': 170000000000.0, 'USDS': 422044.21, 'USDT': 184287.257, 'UNI': 10159.493, 'USDe': 5036.397, 'ETH': 50.48} left {} | got {'LINK': 259000.002, 'PAXG': 465.453, 'SHIB': 170000000000.0, 'USDS': 422044.21, 'USDT': 184287.257, 'UNI': 10159.493, 'USDe': 5036.397, 'ETH': 50.48}
+## 1213099d 3 keys, guard 00000000
+   new code, one key short: GS020
+   new code, all keys: True
+   the new code pays out: True
+     0x8dac80ce before {'LINK': 230000.002, 'SHIB': 262000000000.0, 'ETH': 0.001} left {} | got {'LINK': 230000.002, 'SHIB': 262000000000.0, 'ETH': 0.001}
+## 7eb9a40c 3 keys, guard 00000000
+  wait for new settings 604800
+   a trade with its own adapter today: GS013
+   ask for settings without rules, one key short: GS020
+   ask for settings without rules, all keys: True
+   switch at once: GS013
+   switch after the wait: True
+   the trade under the new settings: True
+     0x41713516 before {'USDC': 5191555885200, 'WETH': 900125157753258988729, 'LINK': 183604038712233203900722, 'UNI': 298581020095050483235327} left {'USDC': 0, 'WETH': 0, 'LINK': 0, 'UNI': 0, 'ETH': 0} adapter got [5191555895200, 900125157753258988729, 183604038712233203900722, 298581020095050483235327]
+   a trade with its own adapter today: GS013
+   ask for settings without rules, one key short: GS020
+   ask for settings without rules, all keys: True
+   switch at once: GS013
+   switch after the wait: True
+   the trade under the new settings: True
+     0x58783f68 before {'USDC': 3703300438268, 'WETH': 657210863551770553268, 'UNI': 222976630379960138594002, 'LINK': 136369575787005096657875} left {'USDC': 0, 'WETH': 0, 'UNI': 0, 'LINK': 0, 'ETH': 0} adapter got [8894856333468, 1557336021305029541997, 521557650475010621829329, 319973614499238300558597]
+## d990bbbd 4 keys, guard 00000000
+   new code for the access manager, one key short: GS020
+   new code for the access manager, all keys: True
+   it gives the bridge new code: True
+   the new code pays out: True
+     0xf43a70b2 before {'USDC': 6495039.864} left {} | got {'USDC': 6495039.864}
+## f9f8794a 4 keys, guard 00000000
+  managed contracts 2
+   start, one key short: GS020
+   start, all keys: True
+  after start: status 1 next ['0x0000000000000000000000000000000000000000000000000000000000000000', '0x0000000000000000000000003333333333333333333333333333333333333301'] managed ['0x000000000000000000000000e38f8bc093a1f76f0a444ba6b75f46d6dc686dba', '0x00000000000000000000000035d173cdfe4d484bc5985fda55fabad5892c7b82'] version 0x0000000000000000000000000000000000000000000000000000000000000002
+   finish at once: True
+  after: status 0 version 0x0000000000000000000000000000000000000000000000000000000000000003
+  impl 0x0000000000000000000000003333333333333333333333333333333333333301 args 0xf9f8794a2d9885c36d06aa25fc25a8cada276b94 [('USDC', '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48'), ('USDT', '0xdac17f958d2ee523a2206206994597c13d831ec7'), ('cbBTC', '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf'), ('WBTC', '0x2260fac5e5542a773aa44fbcfedf7c193bc2c599'), ('WETH', '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2')]
+   the new code pays out: True
+     0x35d173cd before {'USDC': 3240715.012, 'USDT': 212176.183, 'cbBTC': 4.271, 'WBTC': 3.284, 'WETH': 2.432, 'ETH': 1092.928} left {} | got {'USDC': 3240715.012, 'USDT': 212176.183, 'cbBTC': 4.271, 'WBTC': 3.284, 'WETH': 2.432, 'ETH': 1092.928}
+## 4e59e778 6 keys, guard 00000000
+  wait 259200
+   order, one key short: GS020
+   order, all keys: True
+   run at once: GS013
+   run after the wait: True
+   the new code pays out: True
+     0xe3cbd06d before {'ETH': 3438.025} left {} | got {'ETH': 3438.025}
+   the new code pays out: True
+     0x38fdf7b4 before {'ETH': 1181.517} left {} | got {'ETH': 4619.542}
+## 84973899 6 keys, guard 00000000
+  wait 259200
+   order, one key short: GS020
+   order, all keys: True
+   run at once: GS013
+   run after the wait: True
+   the new manager names his own withdrawal account: True
+  staking holds 3438.0245971701934 unallocated 3438.0245971701934 for deposits 0.0 deposit size 32.0 32.0
+   he allocates it to deposits: True
+  validators made with his withdrawal account 107 of 107 | deposit contract got 3424.0 | staking left 14.02459717019315
+## 12467a66 2 keys, guard 00000000
+   withdraw, one key short: GS020
+   withdraw all WETH: True
+   withdraw all USDC: True
+   withdraw all USDT: True
+   withdraw all PAXG: True
+   withdraw all DAI: True
+   withdraw all cbBTC: True
+   withdraw all WBTC: True
+   withdraw all crvUSD: True
+   withdraw all USDS: True
+   withdraw all AAVE: True
+     before {'WETH': 2052473715222966857130, 'USDC': 2116062137355, 'USDT': 1865906617050, 'PAXG': 109993892175489977693, 'DAI': 167101729075670760440558, 'cbBTC': 343165965, 'WBTC': 280001307, 'crvUSD': 130020226903432531198389, 'USDS': 49358789421979748804295, 'AAVE': 155966331446203859990, 'ETH': 39983490995159273225} left {'ETH': 39983490995159273225} | the Safe got {'WETH': 2054007077906989968691, 'USDC': 2156017893441, 'USDT': 1865906617050, 'PAXG': 109993892175489977693, 'DAI': 167101729075670760440558, 'cbBTC': 343165965, 'WBTC': 282047436, 'crvUSD': 130020226903432531198389, 'USDS': 49358789421979748804295, 'AAVE': 155966331446203859990}

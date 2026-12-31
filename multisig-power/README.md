@@ -126,3 +126,9 @@ No proxy among the 187 points at code that is gone, except the five Parity walle
 ## Multisig wallets of $10M or more without a card (`uncarded-wallets.tsv`, `uncarded-wallets.json`, `w103.py`)
 
 136 multisig wallets held $10M or more at block 26,740,000. 103 of them, with $5,657M, are the address of no card in `findings/`, `triage/` or `fixed/` on main of 31 December. None is in `results/`, in a lane of `review/`, or in the file names of an open pull request. All libraries have code. 95 are Safes. Eight are older wallets whose owners confirm by their own transactions; the four with verified source have no `ecrecover`.
+
+## The 25 multisigs that reach only contracts below $10M, $5M or more each (`fork/five-million.txt`)
+
+Twenty can take what they reach, one short of the threshold refused each time. Four have no such power alone: Rain's `eb0566b1` (it can only allow a function that the 4-of-7 Safe `6454cf01` then calls), Morph's `b822319a` (it orders in a timelock that only `f101f7f5` may run), a Symbiotic vault's `9f46cf0a`, and Juicebox's `af28bcb4` (it sets a fee of at most the code's cap and lists new terminals). `8b884f80` and `81698f87` have cards. `4e59e778`, already carded for Mantle, also reaches Mantle's staking contracts.
+
+The KuCoin team's four keys open four more vaults: the owners of `9545fdbd`, `15c363bf`, `2c753c40` and `1213099d` are the owners of KuCoin's five Safes. KuCoin's list of 30 November doesn't name these vaults.
