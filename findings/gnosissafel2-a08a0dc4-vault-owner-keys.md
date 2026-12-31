@@ -448,7 +448,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: the 3-of-6 plain-key Safe orders and runs in the 48-hour timelock, the 14-day admin timelock takes orders from the 3-of-7 Safe, and the run shows 33.9M OALS2T and about $0.8M USDC leaving."
   claims: "7d5a999b26931ca7a8275fd8463807691272d8202e9e686db33cf735cf954e3e"
-related: []
+related: [safe-65c595ee-admin-owner-keys]
 ---
 
 ## What happens
@@ -481,7 +481,7 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - `value.usd` counts only the USDC and USDT the runs took from five vaults. OALS2T has no price on chain; the vault counts 30.7 million shares against it, so it stands for about $30 million if a share is worth a dollar. Its issuer may be able to block transfers; that was not looked for.
 - The second run is through another timelock, 0x8faacdc6, with the same wait; only this Safe can cancel there. It takes 7.4 million nPRIME, shares of another Nest vault, 0.1 million nAPRIME and $111,710.
 - Nobody reacts in the runs.
-- The timelock's admin role belongs to another timelock, 0x442fc595, which waits 14 days and takes orders from the 3-of-7 Safe 0x65c595ee.
+- The timelock's admin role belongs to another timelock, 0x442fc595, which waits 14 days and takes orders from the 3-of-7 Safe 0x65c595ee. Three forged keys of that Safe take the same vault's USDC after sixteen days; it has a card of its own.
 - The vault held 790,667 USDC at the card's block (held-usdc); the run is of another block and took 792,450.
 - Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. Two of the six owner keys have sent transactions of their own. Owners 1, 5 and 6 show their public keys in signatures for this Safe (checks owner-1-seen, owner-5-seen, owner-6-seen). No signature of owner 2 was found.
 
