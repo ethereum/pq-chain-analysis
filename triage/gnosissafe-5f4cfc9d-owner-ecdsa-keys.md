@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 866276
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -292,9 +292,14 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $13,009,144 at the block, by those protocols' own prices, before the debt against them.
 - Spark counts $13.0M of deposits against $3.4M of debt, so $9.6M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of 31 priced tokens and of ETH into or out of the Safe, each counted once at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. 0xf4dfcd61 left $16.9M, and it first gave ETH to an account that then ran the Safe. No other account paid in. So the money is read as the owners' own.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in nothing and took out $307k. 0xf4dfcd61 left $4.3M, and it had sent ETH to an owner who then ran the Safe. Other accounts left $8k, the largest 0xac140648 with $8k, and nothing shows whose that is. All that is less than half of what the Safe holds, $10.5M, and where the rest came from isn't shown.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
+- 2026-12-31: `whose` changed from operator to open: payers read again by full address, equal payments each counted (#6709).

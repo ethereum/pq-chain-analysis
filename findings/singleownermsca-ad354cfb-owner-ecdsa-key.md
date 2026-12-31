@@ -18,13 +18,13 @@ contract:
   code: verified
   code_url: https://etherscan.io/address/0xad354cfbaa4a8572dd6df021514a3931a8329ef5#code
   proxy_of: '0xef3d10df6e8eeaa925da46ea12a6f17ab7f43b70'
-  copies: 1
-  family: null
+  copies: 8019
+  family: '0x22bcbefe2dacbb6289d731af9eabb98fdfb6480f4c59c9b2f45f574f008ef68f'
   upgradeable: 'yes'
   admin: null
 value:
   usd: 1399637331
-  whose: null
+  whose: users
   basis: held
 activity:
   txs_90d: null
@@ -44,8 +44,28 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check passes: the one owner is a plain ECDSA key, a forged key moves the funds, and the owner can name a contract owner in one call, so MEDIUM holds."
   claims: "c7f01c4e1df92a11a121d44ffcd7418df9e9bc3011cedc235cb259659ae5e6b1"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Accept as candidate: MEDIUM holds (plain-key owner; hand-over to a contract owner runs, stranger refused). Account is on Binance's proof-of-reserves list (ref); users vs treasury is not shown."
+  claims: "8c661a8d87ee9759b7cd4d010874080fa0895e89c6e2b3923a65cc6582d3fc77"
 related: []
 checks:
+- id: binance-list
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/2221289299ec700443092dd188fb247789fc65d8/money-owners/binance-reserves-20261201.txt"
+  says: "Binance's own proof of reserves of 1 December lists this account with its 1,400,000,001 USDC"
+  for: [whose, notes]
+- id: paid-in-1
+  tx: "0xac1c784406c6673b697643f47591a707ba4bd7bde9a5955df911b6e3c6f31000"
+  ok: true
+  says: "0xf977814e, on the same list, pays in 699,999,990 USDC"
+  for: [whose, notes]
+- id: paid-in-2
+  tx: "0xddfd4539aa862b85d39b859a1087f5271de24fa0d9e44451c048fe32ef680eaf"
+  ok: true
+  says: "and 700,000,000 USDC six blocks later"
+  for: [whose, notes]
 - id: check
   source: '0xef3d10df6e8eeaa925da46ea12a6f17ab7f43b70'
   file: src/msca/6900/v0.7/account/semi/SingleOwnerMSCA.sol
@@ -209,13 +229,11 @@ The entry point calls validateUserOp, which passes the operation's hash, the own
 - The simulation puts a test key in the owner's place with an override; the account runs its real code. The whole path through the entry point's handleOps wasn't run.
 - Rated MEDIUM: the owner has to move to a post-quantum signer first, then changes one setting (owners migrating their accounts).
 - The code is Circle's; the card names no team, since nothing on chain says who runs this account.
+- Whose money: Binance's users'. Over its whole life it got 1,400,000,000 USDC in three payments from Binance's listed wallet 0xf977814e, 2 USDC from one other account and three dust payments. Binance lists it in its proof of reserves, which it says covers user assets and leaves its own holdings out. Transfers counted once per transaction and log.
 - Ruled out: a second signer or a guardian. None shows in the account's installed plugins.
 
 ### History
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26740000.
 - 2026-12-30: judgment, checks and runs written (#6612), as the reviewed card of this wallet code.
-
-### Questions
-
-- Whose money does this account hold?
+- 2026-12-30: whose money read from every payment over the account's life (#6642): Binance's users'.
