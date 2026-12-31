@@ -44,7 +44,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Five relay-refused runs re-ran on a fork and match: seven trades take $568,492, the eighth is refused by its own error; the owner Safe (2 of 3) withdraws all, a stranger is refused. MEDIUM fits."
   claims: "aa28f6ae5f67e3f9495bd7db0185a538e83459b4d625481d7adb0dc439a9ac8d"
-related: []
+related: [gnosissafe-12467a66-admin-owner-keys]
 checks:
 - id: signer
   call: '0x43f3c2464359f30025fa0374a0f080a7e24aafa8'

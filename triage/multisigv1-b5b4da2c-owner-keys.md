@@ -24,7 +24,7 @@ contract:
   admin: "0x52acc44323b11edc1877ce10e08b087e41845f77"
 value:
   usd: 20000003
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -151,7 +151,7 @@ checks:
   to: "0xb203e1170a30e68dc5b20aac08aa42619842c79e"
   ok: true
   says: "the transfer that brought the 20 million"
-  for: [evidence-3, whose, notes]
+  for: [evidence-3, notes]
 - id: paid-out
   tx: "0x646d703f9620af4e1c5d5a03ea09a993d464264a1fc8945e3481c54b24f73519"
   to: "0xb5b4da2c8715517bce350209985d6de2c078048b"
@@ -204,13 +204,18 @@ This 3-of-4 multisig wallet has four owners, plain key accounts with no code: on
 
 executeTxWithPermits (MultiSigV1.sol 1323 to 1372, implementation 0x471756ad) requires the sender to be an owner and rs.length + 1 == required (3). It recovers each co-owner with ecrecover, then calls the destination with value (line 1382). Owners can also confirm by msg.sender. The owners can fix it in place: the wallet can call replaceOwner on itself, and the admin 0x52acc443, whose own owners are fixed, can call changeAdmin.
 
-The money came from the wallet 0xb203e117, whose card says it is users' money; both have 0x44c341ad as an owner. The one payment the wallet has made published the signatures of two more owners, so the three keys an attacker needs are known.
+The money came from the wallet 0xb203e117; both have 0x44c341ad as an owner. The one payment the wallet has made published the signatures of two more owners, so the three keys an attacker needs are known.
 
 ### Checks
 
 - Read at block 26,740,000: the owners, the threshold, the admin slot and both simulated calls.
 - Ruled out: an ERC-1271 or code-size path for co-owners in executeTxWithPermits: none (lines 1359 to 1365).
 
+### Questions
+
+- Whose money is it? This wallet got it from 0xb203e117, a wallet that no owner paid into and that looks like the pool of an exchange or a custodian (#6921). The rating doesn't depend on the answer.
+
 ### History
 
 - 2026-12-31: filed as a candidate, at block 26,740,000.
+- 2026-12-31: `whose` emptied, because nothing shows whose money 0xb203e117 holds (#6921).

@@ -306,6 +306,33 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x13134b8d770907ecb263cb88a67f9af833007afc"]
+  is: 15724343142
+  says: "the Safe holds 157 WBTC"
+  for: [what, notes]
+- id: taken-2
+  call: "0x13134b8d770907ecb263cb88a67f9af833007afc"
+  data: "0x6a7612020000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c5990000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c00000000000000000000000000000000000000000000000000000003a93e6f660000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c3a7f95704955e6d1b4110cee917d4a915cad3ff72262e90a0f1652bdf643ad2c237b4b9ec718076bcac9c9909d243fb432464638603c30521ef7e93d694d95ef51c22aa39721767814a868809a7b3d19f73b72b67fdedc5363063ddfe15f5a5482f03183d0df81156013a6056c84c2679ba2259857a861c27ece8daeecd254c97091cd65521dcfe84e3c5d909dc182c26dc5068d64158a9bac44369d1051816722e8e17611771c0e8e66cb6fec952c6e7204afe73da1b4f1b1085c0679d8d04d994de1c0000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x13134b8d770907ecb263cb88a67f9af833007afc":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x02070375f1c9c69daf9724b72d8e639d300cee89a64c8b7797e2fb1466b58980": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 157 WBTC to a stranger"
+  for: [what, notes]
+- id: holds-3
+  call: "0x23878914efe38d27c4d67ab83ed1b93a74d4086a"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x13134b8d770907ecb263cb88a67f9af833007afc"]
+  is: 6857622204489
+  says: "the Safe holds 6,857,622 aEthUSDT"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -319,12 +346,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three test owner keys send all 27,661,115 USDY at the block; the real Safe refuses it, and the four allowances of the module are read at the block."
   claims: "534b1d9cb33ccce6bd4715ce90d6318cbe8e0c81c405536054d5c5eb0756ca3a"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: USDY $32.0M (oracle 1.1585), 157 WBTC $7.53M, 6,857,622 aEthUSDT $6.86M, stETH $4.64M, ETH $2.93M match the node; Aave debt is 0; the run moves all 157 WBTC; checks hold."
+  claims: "4182d04471bc0b6019892feb5b03b7752f31cb4de580e3e37d53c8fc0efbb5fc"
 related: []
 ---
 
 ## What happens
 
-This Safe obeys three of its six owners, all ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 27,661,115 USDY. Its Allowance Module also lets three of the owners each send 100,000 USDC or USDT a week, on one signature.
+This Safe obeys three of its six owners, all ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 27,661,115 USDY, 157 WBTC and 6,857,622 aEthUSDT. Its Allowance Module also lets three of the owners each send 100,000 USDC or USDT a week, on one signature.
 
 ## Evidence
 
@@ -350,7 +383,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xff51a5898e281db6dfc7855790607438df2ca44b: verified, name Safe
 - value at block 26,738,500: 1,909.37 ETH + 7 priced tokens = $16,439,417
 - The Allowance Module obeys three of the owners, each alone; one of them may send both tokens. It keeps obeying those keys when the owners change, so it has to be disabled too. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $37,831,282 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 27,661,115 USDY ($32.0M), 157 WBTC ($7.5M), 6,857,622 aEthUSDT ($6.9M), 3,027 stETH ($4.6M), 1,909 ETH ($2.9M), 972,252 USDC ($1.0M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read for #6709 from Etherscan's full lists of the Safe's transfers up to block 26,738,500, by full address and with every payment counted, not re-run here. It covers ETH, the tokens Aave's oracle prices and their Aave deposits, at that block's prices. The owners' accounts paid in $6.0M and took out $0.4M; in tokens that oracle doesn't price, they paid in 32,661,115 USDY and took out 14,340,227 USDY and 416 stETH. Other accounts left $109.0M, the largest 0x20ccdedb with $32.3M, and none of the large ones funded an owner. So part is the owners' own and part isn't shown to be.
 
@@ -359,3 +392,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-30: read and confirmed for #6709; the amounts under Checks recounted.
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.
