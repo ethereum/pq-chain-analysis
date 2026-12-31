@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -416,3 +416,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: filed on the census's answer of 31 December on Safes that order in a timelock (#209).
+- 2026-12-31: in confirming, the action names the selector this Safe's code asks, isValidSignature(bytes,bytes), not (bytes32,bytes) (#6898).
