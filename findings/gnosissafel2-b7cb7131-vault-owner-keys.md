@@ -342,6 +342,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 4-of-6 Safe, six plain live keys, no module/guard; it runs the 48h timelock that owns the vault's roles (orders, runs, cancels); refused with real owners and one key short; swap-run works. MEDIUM."
   claims: "8013002c697d352b024ce3afc958fb25b91298d124eae98ef5c437a753f2d373"
+- who: "skylenet:T-01a2cad3-e7c1-7475-b41c-3c6a5ea25a39, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the Safe needs 4 of 6 ECDSA owners, has no module or guard, and runs the 48-hour timelock that owns the vault's role list (orders, runs, cancels); the run takes about $28.2M. Slot 0 names singleton 0xfb1bffc9, whose code holds the legacy selector 0x20c13b0b and not 0x1626ba7e, so the action's isValidSignature(bytes,bytes) fits; owners can swap in place."
+  claims: "ad44a59fc7f6674f836cf6f2f91fcd4a93aadf4cb74345225180b4ae49a18bcb"
 related: []
 ---
 
