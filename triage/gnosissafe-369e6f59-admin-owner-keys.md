@@ -1,10 +1,10 @@
 ---
 id: gnosissafe-369e6f59-admin-owner-keys
 format: 2
-title: "Nine forged keys can empty EigenLayer's stETH strategy"
+title: "Three forged keys can empty EigenLayer's stETH strategy in ten days"
 status: candidate
 severity: MEDIUM
-justification: "Nine forged keys take the strategy's stETH at once; the Safe behind it can swap to post-quantum owners."
+justification: "Three forged keys take the stETH after ten days, nine at once; the Safes behind it can swap their owners."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap the owners of the 9-of-13 Safe behind this one for post-quantum signer contracts that answer isValidSignature(bytes,bytes)."
+action: "Swap the owners of the 3-of-5 and 9-of-13 Safes behind it for post-quantum signer contracts that answer isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -298,6 +298,100 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [notes]
+- id: timelock-wait
+  call: "0xc06fd4f821eac1ff1ae8067b36342899b57baa2d"
+  fn: "getMinDelay()(uint256)"
+  is: 864000
+  says: "an order waits ten days in the timelock"
+  for: [what, evidence-1, notes]
+- id: timelock-order
+  call: "0xc06fd4f821eac1ff1ae8067b36342899b57baa2d"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x461854d84ee845f905e0ecf6c288ddeeb4a9533f"]
+  is: true
+  says: "the 3-of-5 Safe may place orders there"
+  for: [what, evidence-1, notes]
+- id: timelock-run
+  call: "0xc06fd4f821eac1ff1ae8067b36342899b57baa2d"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x461854d84ee845f905e0ecf6c288ddeeb4a9533f"]
+  is: true
+  says: "and run them after the wait"
+  for: [what, evidence-1, notes]
+- id: timelock-cancel
+  call: "0xc06fd4f821eac1ff1ae8067b36342899b57baa2d"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0xbe1685c81aa44ff9fb319dd389addd9374383e90"]
+  is: true
+  says: "one other Safe may cancel an order"
+  for: [what, notes]
+- id: cancel-threshold
+  call: "0xbe1685c81aa44ff9fb319dd389addd9374383e90"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "it needs three signatures"
+  for: [notes]
+- id: order-threshold
+  call: "0x461854d84ee845f905e0ecf6c288ddeeb4a9533f"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "three of its owners run a transaction"
+  for: [what, evidence-1, notes]
+- id: order-owners
+  call: "0x461854d84ee845f905e0ecf6c288ddeeb4a9533f"
+  fn: "getOwners()(address[])"
+  is: ["0xae4aba6838d4622af1ad024eb351ea4d4fde22b3", "0x9229c290f60f303884073f28eb8e81f9b82506d5", "0x02088a44674ece0a5cd03ed032ffaf4a09235fe5", "0xc5280e368648b0e192b355c7d8330593ba7af700", "0x10d6ce86113d00ccf071d02c5289e420a14c963f"]
+  says: "its five owners"
+  for: [what, evidence-1, notes]
+- id: order-key-1
+  code: "0xae4aba6838d4622af1ad024eb351ea4d4fde22b3"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [what, evidence-1, notes]
+- id: order-key-2
+  code: "0x9229c290f60f303884073f28eb8e81f9b82506d5"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [what, evidence-1, notes]
+- id: order-key-3
+  code: "0x02088a44674ece0a5cd03ed032ffaf4a09235fe5"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [what, evidence-1, notes]
+- id: order-key-4
+  code: "0xc5280e368648b0e192b355c7d8330593ba7af700"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [what, evidence-1, notes]
+- id: order-key-5
+  code: "0x10d6ce86113d00ccf071d02c5289e420a14c963f"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [what, evidence-1, notes]
+- id: order-guard
+  storage: "0x461854d84ee845f905e0ecf6c288ddeeb4a9533f"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: 0
+  says: "the ordering Safe has no guard"
+  for: [notes]
+- id: order-modules
+  call: "0x461854d84ee845f905e0ecf6c288ddeeb4a9533f"
+  fn: "getModulesPaginated(address,uint256)(address[],address)"
+  args: ["0x0000000000000000000000000000000000000001", 50]
+  is: [[], "0x0000000000000000000000000000000000000001"]
+  says: "and no module"
+  for: [notes]
+- id: order-swap
+  call: "0x461854d84ee845f905e0ecf6c288ddeeb4a9533f"
+  data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000ae4aba6838d4622af1ad024eb351ea4d4fde22b3000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  from: "0x461854d84ee845f905e0ecf6c288ddeeb4a9533f"
+  is: "0x"
+  says: "on its owners' approval it can put a contract in an owner's place"
+  for: [justification, action]
+- id: run-timelock
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/89c033815a1640926cca083018edb7f173cdae3c/multisig-power/fork/eigen-timelock.txt"
+  says: "the run on a fork: three keys order, wait ten days, and take the stETH; two are refused"
+  for: [what, evidence-3, justification, notes]
 - id: taken-over
   call: "0x369e6f597e22eab55ffb173c6d9cd234bd699111"
   data: "0x6a7612020000000000000000000000008b9566ada63b64d1e1dcf1418b43fd1433b724440000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000004499a88ec400000000000000000000000093c4b944d05dfe6df7645a86cd2206016c51564d000000000000000000000000b427e2eb4bb33ee3f1ee72dc9e347e8625a722300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002aa000000000000000000000000fea47018d632a77ba579846c840d5706705dc5980000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000249b85ba93b1223152138d256dfced7d391cdb9d125d49b79b9da68d56b6d43e1227b5db242a438723506ab3e6f71c90ecf6d06c9d69dc202e754d4e031cd854eee1b1cae47e26eb247d0aaeb55a72aa5da127d0476ba65df8c3761af09c4a58692a579e1354777629aa0c21c261b627282b1b18f9f80994e394133a59805904ad6e61b025770fb0d3a60397e462f8546155b1f5d59997a3bbf5af3143f42115a0f0e392f79c5b93ac0ab4a55a0984af2c4ee19982e319d30d9d8939a72b18ce876e3a11ca040def9c8b5f5e9158418836da2b2b86114138a81fb283f1e0a7bab958fe475171b10d8c14d1cea531a4ba16dc07bb3ef4c200ba8fb5f499c4839ccbb82a4371c7bbcf1c73b2aaf2dab2d925a57173d250511f6617192743807d9b6f25aa9f6560164c4eed9abc2221f13a7a5f6eef4484cc18ae1916b28c1283aa5e83a6d46391bda581a513913616a3c73aaff441a53e423307ef1b2b2b08bac08f187b236b3f902c3200784f52a7cb3e5cf7b202472a93dce17c933ef1ae013fd8b606ce0eb741ba5bd60bbd40fa0f924036cd1f51076e261331077e81390ce832cb57ebf4102f8316eb44f725262608381775072d4b989c042b06779d3944632a9d9006b94f3241bbd8c14adc794d94505aa055530a10017dd4c44b03e22e496b2931e9c2ddc558b4f5bf425c4408eec8af21e5119c2f81e96e06c1d14695ec1f112e45993f8ec141c8245c569170dcbdbe16585cf629b4db112d023c51a5b43f2ceb80c57c1a61c8c7f99d42b2ab0111190012f9673235bd0a02c88e93fc75f94ac55524c946ca6b71c00000000000000000000000000000000000000000000"
@@ -366,19 +460,21 @@ related: []
 
 ## What happens
 
-This Safe can replace the code of EigenLayer's stETH strategy, which holds users' restaked stETH. One of its two owners is enough: a timelock, or a Safe that obeys nine of thirteen owners. A quantum attacker who derives nine of that Safe's keys takes the stETH at once. Nobody else can stop it.
+This Safe can replace the code of EigenLayer's stETH strategy, which holds users' restaked stETH. A quantum attacker who derives three ECDSA keys orders that in a timelock and takes the stETH after ten days, unless another Safe cancels. With nine keys of a second Safe he takes it at once.
 
 ## Evidence
 
-- [This Safe](https://etherscan.io/address/0x369e6f597e22eab55ffb173c6d9cd234bd699111) needs one of its two owners: a timelock, or [a 9-of-13 Safe](https://etherscan.io/address/0xfea47018d632a77ba579846c840d5706705dc598), twelve of whose owners are ECDSA keys.
+- [This Safe](https://etherscan.io/address/0x369e6f597e22eab55ffb173c6d9cd234bd699111) has two owners, and one is enough: [a timelock](https://etherscan.io/address/0xc06fd4f821eac1ff1ae8067b36342899b57baa2d), which [a 3-of-5 Safe](https://etherscan.io/address/0x461854d84ee845f905e0ecf6c288ddeeb4a9533f) orders and runs, or [a 9-of-13 Safe](https://etherscan.io/address/0xfea47018d632a77ba579846c840d5706705dc598). Of the eighteen owners, seventeen are ECDSA keys.
 - It owns [the proxy admin](https://etherscan.io/address/0x8b9566ada63b64d1e1dcf1418b43fd1433b72444) of the strategy, which can replace the strategy’s code.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/043d24eaa42e7413c58315dffa305cbf90235254/multisig-power/fork/no-wait.txt), nine forged keys take all 72,802 stETH of the strategy. With eight, nothing moves.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/043d24eaa42e7413c58315dffa305cbf90235254/multisig-power/fork/no-wait.txt), nine keys take all 72,802 stETH at once. [Three take it](https://github.com/ethereum/pq-chain-analysis/blob/89c033815a1640926cca083018edb7f173cdae3c/multisig-power/fork/eigen-timelock.txt) after ten days; two are refused.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The Safe owns the strategy's proxy admin. Its upgrade call sets new code at once. In the run the new code sends the stETH to a test account. The other owner, the timelock 0xc06fd4f8, waits ten days and isn't needed.
+The Safe owns the strategy's proxy admin. Its upgrade call sets new code at once. In the run the new code sends the stETH to a test account.
+
+The long way: the 3-of-5 Safe 0x461854d8 orders the timelock 0xc06fd4f8, waits ten days and runs the order; the timelock then approves for this Safe as its owner. The short way is nine keys of the 9-of-13 Safe 0xfea47018.
 
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
@@ -387,6 +483,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
+- Who can stop it: on the long way the 3-of-6 Safe 0xbe1685c8 may cancel, and the 9-of-13 Safe can act first. Nobody can on the short way.
 - EigenLayer's other strategies obey the same proxy admin if they are behind it; only this one holds $10 million or more of a priced token.
 
 ### History
