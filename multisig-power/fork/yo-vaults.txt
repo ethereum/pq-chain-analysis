@@ -1,0 +1,38 @@
+## 67b6f699 4 keys, guard 00000000
+   open the vault to anyone, one key short: GS020
+   open the vault to anyone, all keys: True
+   and transfers of stETH, one key short: GS020
+   and transfers of stETH, all keys: True
+   anyone moves stETH: True
+      before 559901782848023177942 left 1 attacker has 559901782848023177940
+   and transfers of WETH, one key short: GS020
+   and transfers of WETH, all keys: True
+   anyone moves WETH: True
+      before 9703880030612895378 left 0 attacker has 9703880030612895378
+   and transfers of UNI, one key short: GS020
+   and transfers of UNI, all keys: True
+   anyone moves UNI: True
+      before 33533694241856976744 left 0 attacker has 33533694241856976744
+   and transfers of CRV, one key short: GS020
+   and transfers of CRV, all keys: True
+   anyone moves CRV: True
+      before 315137569326665508567 left 0 attacker has 315137569326665508567
+     0x3a43aec5 before {'stETH': 559.902, 'WETH': 9.704, 'ETH': 0.1} left {'ETH': 100000000000000000} | got {'stETH': 559.902, 'WETH': 9.704, 'ETH': -0.0}
+   open the vault to anyone, one key short: GS020
+   open the vault to anyone, all keys: True
+   and transfers of USDC, one key short: GS020
+   and transfers of USDC, all keys: True
+   anyone moves USDC: True
+      before 992731336619 left 0 attacker has 992731336619
+   and transfers of roxFX shares, one key short: GS020
+   and transfers of roxFX shares, all keys: True
+   anyone moves roxFX shares: True
+      before 2668683015704004933187570 left 0 attacker has 2668683015704004933187570
+     0x5dd8bfa6 before {'USDC': 992731.337} left {} | got {'USDC': 992731.337}
+   the attacker redeems 1/1 of the shares: {'err': {'code': 3, 'message': 'execution reverted: insufficient liquidity', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000
+      USDC received 0.0
+   the attacker redeems 1/2 of the shares: {'err': {'code': 3, 'message': 'execution reverted: insufficient liquidity', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000
+      USDC received 0.0
+   the attacker redeems 1/4 of the shares: True
+      USDC received 674598.36611
+END
