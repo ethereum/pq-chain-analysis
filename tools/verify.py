@@ -55,6 +55,7 @@ import build  # noqa: E402
 import new_finding as nf  # noqa: E402
 
 OK, FAIL, SKIP = "ok", "FAIL", "skip"
+DEPOSITS_FROM = "2027-01-01"  # a check of a card's claims from this date on wants value.usd with deposits (#6905)
 LOG_WINDOW = 10_000  # blocks per eth_getLogs request of a `logs` check (the node refuses more)
 REPLAYS_DEFAULT = Path(__file__).resolve().parents[1] / "studies/eip-8151-impact/results/replays.tsv"
 DOSSIERS = Path(__file__).resolve().parents[1] / "review/data/dossiers.jsonl.gz"
@@ -470,7 +471,17 @@ def amount_rows(head: dict, body: str, ctx: dict) -> list[tuple[str, str, str]]:
     return out
 
 
-def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
+def before_deposits(head: dict, text: str) -> bool:
+    """Whether a confirmed card may keep a value.usd without deposits: its claims, as they are now, were checked before
+    DEPOSITS_FROM, or none of its reviews records a check (a card confirmed before stamps existed)."""
+    import verify_card  # imports this module
+    stamps = [r for r in head.get("reviews") or [] if r.get("claims")]
+    now = verify_card.recorded(text) | verify_card.recorded(text, False) if stamps else set()
+    return head.get("status") in ("confirmed", "reproduced") and (
+        not stamps or any(str(r["claims"]) in now and str(r.get("date")) < DEPOSITS_FROM for r in stamps))
+
+
+def check_facts(head: dict, ctx: dict, text: str = "") -> list[tuple[str, str, str]]:
     c, block = head.get("contract") or {}, head.get("block")
     valuer = None
     if ctx.get("value"):
@@ -535,8 +546,10 @@ def check_facts(head: dict, ctx: dict) -> list[tuple[str, str, str]]:
         elif f["value_usd"] is None:
             out.append(("value.usd", SKIP, "the price feed did not answer at the block"))
         else:
-            close = abs(usd - f["value_usd"]) <= max(5, 0.01 * max(usd, f["value_usd"]))
-            out.append(("value.usd", OK if close else FAIL, f"file ${usd:,}, tool ${f['value_usd']:,}"))
+            close = lambda tool: abs(usd - tool) <= max(5, 0.01 * max(usd, tool))  # noqa: E731
+            bare = f["bare_usd"]
+            out.append(("value.usd", OK if close(f["value_usd"]) or close(bare) and before_deposits(head, text) else FAIL,
+                        f"file ${usd:,}, tool ${f['value_usd']:,}" + (f" (${bare:,} without deposits)" if bare != f["value_usd"] else "")))
     return out
 
 
@@ -548,7 +561,7 @@ def verify_file(path: Path, ctx: dict) -> list[tuple[str, str, str]]:
         return [("format", FAIL, "not a format 2 finding")]
     if not isinstance(head.get("block"), int) or not isinstance((head.get("contract") or {}).get("address"), str):
         return [("header", FAIL, "needs block and contract.address")]
-    out = [] if ctx.get("no_facts") or ctx.get("no_node") else check_facts(head, ctx)
+    out = [] if ctx.get("no_facts") or ctx.get("no_node") else check_facts(head, ctx, path.read_text())
     for c in head.get("checks") or []:
         if (ctx.get("no_node") and build.check_shape(c) is None  # a malformed check fails without a node too (run_check)
                 and next(k for k in build.CHECK_KINDS if k in c) not in ("source", "ref")):
@@ -695,6 +708,7 @@ def selftest() -> int:
     wrong += selftest_routescan()
     wrong += selftest_challenge()
     wrong += selftest_twin()
+    wrong += selftest_deposits()
     if key is not None:
         os.environ["ETHERSCAN_API_KEY"] = key
     print("\n".join(wrong) if wrong else "verify selftest passed")
@@ -912,6 +926,47 @@ def selftest_verification() -> list[str]:
                 wrong.append(f"selftest: custom implementation {implementation} through {shell}: {got}")
     finally:
         nf.http_get, nf.read_facts, time.sleep = old
+    return wrong
+
+
+def selftest_deposits() -> list[str]:
+    """`--value` on a holder of $10,000 and a further $5,000 on deposit. A confirmed card may keep the number without
+    deposits when its claims were checked before DEPOSITS_FROM or it has no stamp; a later note takes nothing away. A
+    card whose claims changed and were checked again may not, nor may a candidate. A wrong number fails on every card."""
+    import verify_card
+    old, wrong = nf.read_facts, []
+    nf.read_facts = lambda *a, **k: ({"code_bytes": 1, "proxy_of": None, "upgradeable": "no", "admin": "none",
+                                      "value_usd": 15001, "deposits_usd": 5000, "bare_usd": 10000}, [])  # rounded apart
+
+    def card(status: str, usd: int, title: str, reviews: str = "") -> str:
+        return (f"---\nstatus: {status}\ntitle: {title}\nblock: 1\ncontract:\n  address: '0x{'a1' * 20}'\nvalue:\n  usd: {usd}\n"
+                f"  basis: held\nreviews:{reviews or ' []'}\n---\n\n## What happens\n\na\n")
+
+    def stamp(date: str, *of: str) -> str:
+        return f"\n- verdict: confirmed\n  date: {date}" + "".join(f"\n  claims: {verify_card.claims(c)}" for c in of)
+
+    before, since = "2026-12-20", DEPOSITS_FROM
+    try:
+        for what, status, usd, reviews, expected in (
+                ("stamped before", "confirmed", 10000, lambda c: stamp(before, c), OK),
+                ("stamped before, deposits counted", "confirmed", 15001, lambda c: stamp(before, c), OK),
+                ("stamped before, the tolerance's edge", "confirmed", 10100, lambda c: stamp(before, c), OK),
+                ("stamped before, a wrong number", "confirmed", 5000, lambda c: stamp(before, c), FAIL),
+                ("reproduced, stamped before", "reproduced", 10000, lambda c: stamp(before, c), OK),
+                ("no reviews", "confirmed", 10000, lambda c: "", OK),
+                ("a review without a stamp", "confirmed", 10000, lambda c: stamp(before), OK),
+                ("stamped before, a later note", "confirmed", 10000, lambda c: stamp(before, c) + stamp(since), OK),
+                ("claims changed, stamped again", "confirmed", 10000, lambda c: stamp(before, card("confirmed", 10000, "was")) + stamp(since, c), FAIL),
+                ("claims changed, not stamped", "confirmed", 10000, lambda c: stamp(before, card("confirmed", 10000, "was")), FAIL),
+                ("stamped since, deposits counted", "confirmed", 15001, lambda c: stamp(since, c), OK),
+                ("a candidate", "candidate", 10000, lambda c: "", FAIL),
+                ("a candidate, deposits counted", "candidate", 15001, lambda c: "", OK)):
+            text = card(status, usd, "now", reviews(card(status, usd, "now")))
+            rows = check_facts(verify_card.split(text)[0], {"value": True, "names": False, "valuers": {1: nf.Value("0x1", 0)}}, text)
+            if (got := [s for w, s, _ in rows if w == "value.usd"]) != [expected]:
+                wrong.append(f"selftest: value.usd ${usd:,}, {what}: {got}, expected {expected}")
+    finally:
+        nf.read_facts = old
     return wrong
 
 

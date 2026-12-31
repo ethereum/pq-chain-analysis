@@ -256,7 +256,7 @@ sources:
   verdict: reported
   rating: MEDIUM
 reviews: []
-related: [cometwithextendedassetlist-207158a2-allow-by-sig]
+related: [safe-76a07f14-admin-owner-keys, cometwithextendedassetlist-207158a2-allow-by-sig]
 ---
 
 ## What happens
