@@ -256,7 +256,7 @@ sources:
   verdict: reported
   rating: MEDIUM
 reviews: []
-related: [cometwithextendedassetlist-207158a2-allow-by-sig, safe-76a07f14-admin-owner-keys]
+related: [cometwithextendedassetlist-207158a2-allow-by-sig]
 ---
 
 ## What happens
@@ -275,7 +275,7 @@ This Safe is the governor of a Compound market that holds USDC and pledged ETH a
 
 The forged owners call approveThis on the market once for each token, with an account of their own. That account then moves the balances with transferFrom. approveThis asks only for the governor; it has no wait and no limit.
 
-The market's code obeys another Safe, 0x76a07f14 (4 of 7), which has a card of its own. Four of its seven owners are this Safe's four owners.
+The market's code obeys another Safe, 0x76a07f14 (4 of 7). Four of its seven owners are this Safe's four owners.
 
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
