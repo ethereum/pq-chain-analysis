@@ -2,7 +2,7 @@
 id: gnosissafe-2195cb27-owner-ecdsa-keys
 format: 2
 title: Safe multisig lets a quantum attacker holding owner ECDSA keys move its funds
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: 'Owners approve with ECDSA; Safe accepts contract owners, so owners can swap in post-quantum signers:
   MEDIUM.'
@@ -21,7 +21,7 @@ contract:
   copies: 1
 value:
   usd: 10203
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d: 0
@@ -77,14 +77,33 @@ checks:
   says: Each recovered signer must be an owner.
   for:
   - what
-- id: whose
-  call: '0x2195cb272e3302dd234867bc85ca67b8560e3cdd'
-  fn: getThreshold()(uint256)
-  args: []
-  is: '2'
-  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
-  for:
-  - whose
+- id: threshold
+  call: "0x2195cb272e3302dd234867bc85ca67b8560e3cdd"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "2 owner approvals are needed"
+  for: [what]
+- id: owners
+  call: "0x2195cb272e3302dd234867bc85ca67b8560e3cdd"
+  fn: "getOwners()(address[])"
+  is: ["0x4e999d6741d118b688db3e1744fed3079cf951af", "0xaddfe0273926fb862816a9e451312999aa6fb4ef", "0xeca4765e66aa1d95a768871d12d3f7552c6a1021"]
+  says: "the Safe has 3 owners"
+  for: [what]
+- id: code-4e999d67
+  code: "0x4e999d6741d118b688db3e1744fed3079cf951af"
+  is: empty
+  says: "owner 0x4e999d67 has no code: a plain ECDSA key"
+  for: [what]
+- id: code-addfe027
+  code: "0xaddfe0273926fb862816a9e451312999aa6fb4ef"
+  is: empty
+  says: "owner 0xaddfe027 has no code: a plain ECDSA key"
+  for: [what]
+- id: code-eca4765e
+  code: "0xeca4765e66aa1d95a768871d12d3f7552c6a1021"
+  is: empty
+  says: "owner 0xeca4765e has no code: a plain ECDSA key"
+  for: [what]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -117,7 +136,7 @@ related: []
 
 ## What happens
 
-This Safe 1.3.0 proxy runs a transaction once threshold-many owners approve, and an EOA owner approves with an ECDSA signature checked by ecrecover. A quantum attacker who recovers threshold-many owner keys can sign transfers of everything the Safe holds.
+This Safe runs any transaction that 2 of its 3 owners approve. All 3 are plain keys that approve with ECDSA signatures. A quantum attacker who recovers 2 of those keys can sign as those owners and take what the Safe holds or change the owners.
 
 ## Evidence
 
@@ -134,9 +153,15 @@ execTransaction calls checkNSignatures, which walks threshold-many 65-byte slots
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Owner list, threshold and modules of this Safe were not read in the checks shown.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. No owner paid in. 0x5754284f paid in 475 million USDT of the $546.6M that came in, and all but $10,203 has left. Nothing shows whose that is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front gives the owners and the threshold.

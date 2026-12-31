@@ -2,7 +2,7 @@
 id: multisigv1-26a59bae-owner-keys
 format: 2
 title: "A quantum attacker with three owner keys controls this multisig wallet"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Three forged owner keys move whatever it holds; the owners can replace themselves and hand over the proxy admin."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0x60589964b3aaa034541ce314a70b2c94b9df220b"
 value:
   usd: 20000002
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -151,7 +151,7 @@ checks:
   to: "0xb203e1170a30e68dc5b20aac08aa42619842c79e"
   ok: true
   says: "the transfer that brought the 20 million"
-  for: [evidence-3, whose, notes]
+  for: [evidence-3, notes]
 - id: paid-out
   tx: "0x03b74f2182094d4c61fb7ac92ab03963943778fb8544873190de8621469fb5d5"
   to: "0x26a59bae9e1e29850a141c2ad4ee307de9370ccf"
@@ -215,15 +215,21 @@ This 3-of-4 multisig wallet has four owners, plain key accounts with no code: on
 
 executeTxWithPermits (MultiSigV1.sol 1323 to 1372, implementation 0x471756ad) requires the sender to be an owner and rs.length + 1 == required (3). It recovers each co-owner with ecrecover, then calls the destination with value (line 1382). Owners can also confirm by msg.sender. The owners can fix it in place: the wallet can call replaceOwner on itself, and the admin 0x60589964, whose own owners are fixed, can call changeAdmin.
 
-The money came from the wallet 0xb203e117, whose card says it is users' money; both have 0x44c341ad as an owner. The one payment the wallet has made published the signatures of two more owners, so the three keys an attacker needs are known.
+The money came from the wallet 0xb203e117; both have 0x44c341ad as an owner. The one payment the wallet has made published the signatures of two more owners, so the three keys an attacker needs are known.
 
 ### Checks
 
 - Read at block 26,740,000: the owners, the threshold, the admin slot and both simulated calls.
 - Ruled out: an ERC-1271 or code-size path for co-owners in executeTxWithPermits: none (lines 1359 to 1365).
+- Whose money: All of it came from the wallet 0xb203e117. No owner had paid into that wallet up to block 26,438,999, and what it holds looks like an exchange's or a custodian's pool, so nothing shows whose the 20 million USDT is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-28: scaffolded by tools/new_finding.py at block 26726393.
 - 2026-12-28: #5973: filed as a candidate, from code created between blocks 26,720,600 and 26,726,393.
 - 2026-12-31: every fact read again at block 26,740,000. The wallet got 20 million USDT on 29 December. New checks show that the wallet's proxy acts on the admin's calls, and a run on a fork empties it.
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921).

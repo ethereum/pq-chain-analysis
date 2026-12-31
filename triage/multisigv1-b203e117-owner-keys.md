@@ -2,7 +2,7 @@
 id: multisigv1-b203e117-owner-keys
 format: 2
 title: A quantum attacker with three owner keys controls this multisig wallet
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Three forged owner keys take the funds; the fix needs the owners to replace their keys and the proxy
   admin.
@@ -22,7 +22,7 @@ contract:
   admin: '0xca30217205742ecdc440b736aa65e0d28bd823c2'
 value:
   usd: 150187301
-  whose: users
+  whose:
   basis: held
 activity: {}
 impact: funds-loss
@@ -126,7 +126,6 @@ checks:
   says: the approved call is made with the wallet's value to any destination
   for:
   - what
-  - whose
 - id: direct
   source: '0x471756ad2124b04dc1c5c364ee6a9e29f8c3f67a'
   file: MultiSigV1.sol
@@ -225,6 +224,20 @@ checks:
   says: a real transaction to the wallet succeeded
   for:
   - evidence-3
+- id: holds-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xb203e1170a30e68dc5b20aac08aa42619842c79e"]
+  is: 37006848423628714285714
+  says: "the wallet holds 37,006.85 ETH"
+  for: [what]
+- id: holds-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb203e1170a30e68dc5b20aac08aa42619842c79e"]
+  is: 83488985045208
+  says: "the wallet holds 83,488,985.05 USDT"
+  for: [what]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -265,7 +278,7 @@ related: []
 
 ## What happens
 
-This 3-of-4 multisig wallet has four owners, plain key accounts with no code: one owner sends a transfer with two other owners' ECDSA signatures. A quantum attacker who recovers three keys can move all its funds, or upgrade it through its admin, a multisig of the same keys.
+This 3-of-4 multisig wallet holds about 37,007 ETH and 83.5M USDT. Its four owners are plain key accounts: one sends a transfer with two others' ECDSA signatures. A quantum attacker who recovers three keys can take it all, or upgrade the wallet through its admin, a multisig of the same keys.
 
 ## Evidence
 
@@ -284,13 +297,17 @@ executeTxWithPermits (MultiSigV1.sol 1323-1372, implementation 0x4717..) require
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 or code-size path for co-owners: executeTxWithPermits has none (lines 1359-1365); owners with code can only act by msg.sender through confirmTransaction (lines 1002-1011).
 - Ruled out: unused address: the wallet is in use (transactionCount 150; tx 0x450849.. from owner 0x44c3.. to this proxy succeeds; scan.window shows recoveries of owners 0x7394.. and 0xedf1..).
-- Ruled out: the family replay 0xcc6d0fe5.. is another wallet on the same implementation (its signer 0x8cff.. is not an owner here); not cited. It passes under EIP-8151 alone, so nothing here breaks with nobody migrating.
 - Ruled out: an owner that moves to post-quantum code at its own address stays forgeable here (ecrecover still returns it without EIP-8151), so the action says new accounts, not migrating in place.
 - Ruled out: owner 0x967a.. has nonce 0; whether its public key is exposed was not checked. The other three (sender 0x44c3.. with nonce 153, and the two recovered co-signers) already meet the threshold of 3.
-- Ruled out: copies: the dossier lists none; the wallet is rated as one wallet.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, not re-run here. No owner paid in. 73 other accounts did, the largest 0x02a05cb5 with $224.9M. Nearly everything that left, $1.55 billion, went to 0xbad9e204, which pays 363 accounts, 21 of them payers of this wallet. That looks like an exchange's or a custodian's pool, and nothing shows whose the balance is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front names the holdings.

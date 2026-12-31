@@ -2,7 +2,7 @@
 id: gnosissafe-4fb31291-owner-ecdsa-keys
 format: 2
 title: Safe multisig accepts ECDSA owner signatures a quantum attacker could forge
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: EOA owners approve via ECDSA; owners can swap them for post-quantum signer contracts, which the Safe
   already accepts.
@@ -21,7 +21,7 @@ contract:
   copies: 1
 value:
   usd: 460688
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d: 1212
@@ -67,14 +67,55 @@ checks:
   says: Each recovered signer must be a distinct, current owner.
   for:
   - what
-- id: whose
-  call: '0x4fb312915b779b1339388e14b6d079741ca83128'
-  fn: getThreshold()(uint256)
-  args: []
-  is: '3'
-  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
-  for:
-  - whose
+- id: threshold
+  call: "0x4fb312915b779b1339388e14b6d079741ca83128"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "3 owner approvals are needed"
+  for: [what]
+- id: owners
+  call: "0x4fb312915b779b1339388e14b6d079741ca83128"
+  fn: "getOwners()(address[])"
+  is: ["0x02177e3cf0592c6fdde8a6e1e429db3cda4bf7ca", "0x53ce11837e3e4830baa205e43e2aac68ff7764b0", "0x18709e89bd403f470088abdacebe86cc60dda12e", "0x406ea8f3c6464171f3deccf6ba99748d9487cd52", "0xd0388ddedf55c5a0f962ca9405fb088d5303614a", "0x1452cc00d05498d937de975591709855f4c5627c"]
+  says: "the Safe has 6 owners"
+  for: [what]
+- id: code-02177e3c
+  code: "0x02177e3cf0592c6fdde8a6e1e429db3cda4bf7ca"
+  is: empty
+  says: "owner 0x02177e3c has no code: a plain ECDSA key"
+  for: [what]
+- id: code-53ce1183
+  code: "0x53ce11837e3e4830baa205e43e2aac68ff7764b0"
+  is: empty
+  says: "owner 0x53ce1183 has no code: a plain ECDSA key"
+  for: [what]
+- id: code-18709e89
+  code: "0x18709e89bd403f470088abdacebe86cc60dda12e"
+  is: empty
+  says: "owner 0x18709e89 has no code: a plain ECDSA key"
+  for: [what]
+- id: code-406ea8f3
+  code: "0x406ea8f3c6464171f3deccf6ba99748d9487cd52"
+  is: empty
+  says: "owner 0x406ea8f3 has no code: a plain ECDSA key"
+  for: [what]
+- id: code-d0388dde
+  code: "0xd0388ddedf55c5a0f962ca9405fb088d5303614a"
+  is: empty
+  says: "owner 0xd0388dde has no code: a plain ECDSA key"
+  for: [what]
+- id: code-1452cc00
+  code: "0x1452cc00d05498d937de975591709855f4c5627c"
+  is: empty
+  says: "owner 0x1452cc00 has no code: a plain ECDSA key"
+  for: [what]
+- id: holds-wlfi
+  call: "0xda5e1988097297dcdc1f90d4dfe7909e847cbef6"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x4fb312915b779b1339388e14b6d079741ca83128"]
+  is: 10000000000000000000000000
+  says: "the wallet holds 10,000,000.00 WLFI"
+  for: [what]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -107,7 +148,7 @@ related: []
 
 ## What happens
 
-This Safe executes transactions once threshold-many owners approve, and an EOA owner approves with an ECDSA signature checked by ecrecover. A quantum attacker who recovers threshold-many owner keys can sign any transaction and move the Safe's holdings.
+This Safe holds about 10.0M WLFI, and runs any transaction that 3 of its 6 owners approve. All 6 are plain keys that approve with ECDSA signatures. A quantum attacker who recovers 3 of those keys can sign as those owners and take it all or change the owners.
 
 ## Evidence
 
@@ -124,9 +165,15 @@ The proxy delegates to the GnosisSafe 1.3.0 singleton. execTransaction calls che
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Owner 0x18709e89 paid in $2.66 billion and took out $2.44 billion. 0xa03400e0, a service with a million transactions, paid in $13.5 billion and took out $14.5 billion.
+
+### Questions
+
+- Whose money is it? Owner 0x18709e89 left $222M more than it took out, but that account collects from hundreds of others: 768 payers in a sample of its payments. So its money is not shown to be its own. The rating does not depend on the answer, because the owners can change the signers.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front names the holdings. The front gives the owners and the threshold.
