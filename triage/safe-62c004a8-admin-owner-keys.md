@@ -1,10 +1,10 @@
 ---
 id: safe-62c004a8-admin-owner-keys
 format: 2
-title: "Six forged keys can empty Derive's spot vault, at the latest in a week"
+title: "Three forged keys can empty Derive's spot vault after a day"
 status: candidate
 severity: MEDIUM
-justification: "Six forged keys take the funds within a week; the Safe behind it can swap to post-quantum owners."
+justification: "Three forged keys take the funds after a day; the Safes behind it can swap to post-quantum owners."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap the owners of the 6-of-8 Safe behind this one for post-quantum signer contracts that answer isValidSignature(bytes32,bytes)."
+action: "Swap the owners of the 3-of-5 and 6-of-8 Safes behind it for post-quantum signer contracts that answer isValidSignature(bytes32,bytes)."
 evidence_level: executed
 checks:
 - id: name
@@ -360,6 +360,118 @@ checks:
   has: "if (msg.sender != address(safe) && msg.sender != recoverer) revert RGM_Unauthorized();"
   says: "this Safe and that one can call the removal off"
   for: [notes]
+- id: timelock-wait
+  call: "0x12d612647e8bcacec9148e477cade67bd07abc78"
+  fn: "getMinDelay()(uint256)"
+  is: 86400
+  says: "an order waits one day in the timelock"
+  for: [what, evidence-1, notes]
+- id: timelock-order
+  call: "0x12d612647e8bcacec9148e477cade67bd07abc78"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x169a99b9958386a5d91e732ed08b344946a92391"]
+  is: true
+  says: "the 3-of-5 Safe may place orders there"
+  for: [what, evidence-1, notes]
+- id: order-threshold
+  call: "0x169a99b9958386a5d91e732ed08b344946a92391"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "three of its owners run a transaction"
+  for: [what, evidence-1, notes]
+- id: order-owners
+  call: "0x169a99b9958386a5d91e732ed08b344946a92391"
+  fn: "getOwners()(address[])"
+  is: ["0x6074595197e5637c1b50fde0e6244ff43634289b", "0x7e1fbf7631ecba68d08bc75534c0c56bb5600ad6", "0x1034487e0b3442ab302b8368713773abeeef2e44", "0x192b678f988738e7f5e2641b3ef0cde603566705", "0x87327f19d857ae3530169acea0edd4ab1064229e"]
+  says: "its five owners, who also own the 6-of-8 Safe"
+  for: [what, evidence-1, notes]
+- id: timelock-run-1
+  call: "0x12d612647e8bcacec9148e477cade67bd07abc78"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x6074595197e5637c1b50fde0e6244ff43634289b"]
+  is: true
+  says: "this owner may run an order after the wait"
+  for: [what, evidence-1, notes]
+- id: timelock-run-2
+  call: "0x12d612647e8bcacec9148e477cade67bd07abc78"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x7e1fbf7631ecba68d08bc75534c0c56bb5600ad6"]
+  is: true
+  says: "this owner may run an order after the wait"
+  for: [what, evidence-1, notes]
+- id: timelock-run-3
+  call: "0x12d612647e8bcacec9148e477cade67bd07abc78"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x1034487e0b3442ab302b8368713773abeeef2e44"]
+  is: true
+  says: "this owner may run an order after the wait"
+  for: [what, evidence-1, notes]
+- id: timelock-run-4
+  call: "0x12d612647e8bcacec9148e477cade67bd07abc78"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x192b678f988738e7f5e2641b3ef0cde603566705"]
+  is: true
+  says: "this owner may run an order after the wait"
+  for: [what, evidence-1, notes]
+- id: timelock-run-5
+  call: "0x12d612647e8bcacec9148e477cade67bd07abc78"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x87327f19d857ae3530169acea0edd4ab1064229e"]
+  is: true
+  says: "this owner may run an order after the wait"
+  for: [what, evidence-1, notes]
+- id: timelock-cancel-1
+  call: "0x12d612647e8bcacec9148e477cade67bd07abc78"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0x6074595197e5637c1b50fde0e6244ff43634289b"]
+  is: true
+  says: "and may cancel it alone during the wait"
+  for: [notes]
+- id: timelock-cancel-2
+  call: "0x12d612647e8bcacec9148e477cade67bd07abc78"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0x7e1fbf7631ecba68d08bc75534c0c56bb5600ad6"]
+  is: true
+  says: "and may cancel it alone during the wait"
+  for: [notes]
+- id: timelock-cancel-3
+  call: "0x12d612647e8bcacec9148e477cade67bd07abc78"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0x1034487e0b3442ab302b8368713773abeeef2e44"]
+  is: true
+  says: "and may cancel it alone during the wait"
+  for: [notes]
+- id: timelock-cancel-4
+  call: "0x12d612647e8bcacec9148e477cade67bd07abc78"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0x192b678f988738e7f5e2641b3ef0cde603566705"]
+  is: true
+  says: "and may cancel it alone during the wait"
+  for: [notes]
+- id: timelock-cancel-5
+  call: "0x12d612647e8bcacec9148e477cade67bd07abc78"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0x87327f19d857ae3530169acea0edd4ab1064229e"]
+  is: true
+  says: "and may cancel it alone during the wait"
+  for: [notes]
+- id: order-guard
+  storage: "0x169a99b9958386a5d91e732ed08b344946a92391"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: "0xe5e3114df218f912f0f03f9b2fad4db8ba7cc1f0"
+  says: "the ordering Safe has the same guard"
+  for: [what, evidence-1, notes]
+- id: order-swap
+  call: "0x169a99b9958386a5d91e732ed08b344946a92391"
+  data: "0xe318b52b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000006074595197e5637c1b50fde0e6244ff43634289b000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  from: "0x169a99b9958386a5d91e732ed08b344946a92391"
+  is: "0x"
+  says: "on its owners' approval it can put a contract in an owner's place"
+  for: [justification, action]
+- id: run-timelock
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c30e19dab47320f06e36fd8f39f982666c597344/multisig-power/fork/derive-timelock.txt"
+  says: "the run on a fork: three keys order, wait a day, and empty the vault; two are refused"
+  for: [what, evidence-3, justification, notes]
 - id: taken-over
   call: "0x62c004a89edbd7becbdf54e14779b7e7f5b390f7"
   data: "0x6a7612020000000000000000000000004ecbfabf336a757fe82898e0e1083a6cbb042c3d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000849623609d0000000000000000000000002e7df4faf35a1599979c7e764444e112d936ec420000000000000000000000005d6d9d01a79625d5175d68a4b7eb1ff390438245000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001e70000000000000000000000005f8d40613d49179376a200cc808d322f4331453a0000000000000000000000000000000000000000000000000000000000000041000000000000000000000000000000000000000000000000000000000000000186bea50891465cd570ec59ea0728838a628658b57ec7fb774fa6a9f43a63b9e55639070f24e5048123baa7d48d04689fe22a7097d596aea9502ad7665e2220c0e11bf9379f1a71feeb5f55e68d2eef20eec8862ffcf33baf6b50314f6504edc34bbc385d8db153a0b382009b902efe43c9a7ab0c347491340fc6e9b29a9245dce3611c7a6a4ad29de61a228b1aaa14ec1bd0ae8d479901260463d62aec0bf832c4447b555c8ad878d720469f49cc513c014a2ccd6ee5a0f23d374f45f05b0659ffa2e31bff592d88b33b51a8ed08255f52ee3f2e593d3cd818bbffc77914874f9af7c8942a170987e5329abde12973b5fc8584bffacd5dbc840a2ed8f8e147717917b2321bfbab16f32718b7526689ab85505590688263e46e2da9d908c17bf31d6215344b2a64814cda76a03b47602a659462c3e498ede299fe31789c021ebcd5c07598141bba9b5d0c97001ee9530cb42ab0e530e48aad1096913d73cc87d8ab9e759cc07834095819afbbef36d8dc76f6df4004edb1f7db140b11fe554bbf856282824b401c00000000000000000000000000000000000000000000000000"
@@ -422,13 +534,13 @@ related: [spotvault-2e7df4fa-sp1-proof-release]
 
 ## What happens
 
-This Safe can replace the code of Derive's spot vault, which holds traders' tokens. An owner Safe that obeys six of eight ECDSA keys is enough. A quantum attacker with those six takes everything at once in a block that one listed builder marks, or after seven days without that builder.
+This Safe can replace the code of Derive's spot vault, which holds traders' tokens. A quantum attacker who derives three ECDSA keys orders that in a timelock and takes everything a day later. One listed builder can block him by leaving him out; with six keys he removes that hurdle in a week.
 
 ## Evidence
 
-- [This Safe](https://etherscan.io/address/0x62c004a89edbd7becbdf54e14779b7e7f5b390f7) needs one of its two owners: a timelock, or [a 6-of-8 Safe](https://etherscan.io/address/0x5f8d40613d49179376a200cc808d322f4331453a) whose owners are all ECDSA keys.
-- It owns [the proxy admin](https://etherscan.io/address/0x4ecbfabf336a757fe82898e0e1083a6cbb042c3d) of the vault. [Its guard](https://etherscan.io/address/0xe5e3114df218f912f0f03f9b2fad4db8ba7cc1f0) wants a marked block; the 6-of-8 Safe can remove the guard after seven days.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/043d24eaa42e7413c58315dffa305cbf90235254/multisig-power/fork/derive.txt), six forged keys take every priced token of [the vault](https://etherscan.io/address/0x2e7df4faf35a1599979c7e764444e112d936ec42) both ways, 31 million USDC among it. With five, nothing moves.
+- [This Safe](https://etherscan.io/address/0x62c004a89edbd7becbdf54e14779b7e7f5b390f7) has two owners, and one is enough: [a timelock](https://etherscan.io/address/0x12d612647e8bcacec9148e477cade67bd07abc78), which [a 3-of-5 Safe](https://etherscan.io/address/0x169a99b9958386a5d91e732ed08b344946a92391) orders and its owners run after a day, or [a 6-of-8 Safe](https://etherscan.io/address/0x5f8d40613d49179376a200cc808d322f4331453a). All their owners are ECDSA keys.
+- It owns [the proxy admin](https://etherscan.io/address/0x4ecbfabf336a757fe82898e0e1083a6cbb042c3d) of the vault. [Its guard](https://etherscan.io/address/0xe5e3114df218f912f0f03f9b2fad4db8ba7cc1f0) wants a block marked by the builder; the 6-of-8 Safe can remove the guard after seven days.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/043d24eaa42e7413c58315dffa305cbf90235254/multisig-power/fork/derive.txt), six keys take all the vault's priced tokens, 31 million USDC among them. [Three do the same](https://github.com/ethereum/pq-chain-analysis/blob/c30e19dab47320f06e36fd8f39f982666c597344/multisig-power/fork/derive-timelock.txt) after a day; two are refused.
 
 ## Reviewer notes
 
@@ -436,7 +548,9 @@ This Safe can replace the code of Derive's spot vault, which holds traders' toke
 
 The Safe owns the vault's proxy admin and can set new code, which then sends every token away.
 
-The guard 0xe5e3114d lets the Safe act only in a block that a listed builder has marked in a registry, about one in eight. That builder could leave the transaction out. The same six keys then call queue on the module 0x466ba332, wait seven days, and anyone removes the guard.
+The short way: the 3-of-5 Safe 0x169a99b9 orders the timelock 0x12d61264, waits a day, and one of the same five owners runs the order; the timelock then approves for this Safe as its owner. The other way is six keys of the 6-of-8 Safe 0x5f8d4061, which act at once.
+
+The guard 0xe5e3114d lets this Safe and the 3-of-5 Safe act only in a block that a listed builder has marked in a registry, about one in eight. That builder could leave the transaction out. Six keys then call queue on the module 0x466ba332, wait seven days, and anyone removes the guard.
 
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
@@ -445,8 +559,8 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
-- Who can stop it: the listed builder on the fast way; on the slow way whoever holds six of the same eight keys, by calling the removal off. The 6-of-8 Safe itself has no guard, so its owners can swap keys freely.
-- The other owner, the timelock 0x12d61264, waits a day and isn't needed.
+- Who can stop it: the listed builder; during the day in the timelock, each of the five owners of the 3-of-5 Safe alone; during the seven days, six of the eight keys. The 6-of-8 Safe has no guard, so its owners can swap keys freely.
+- After such a swap an order in the timelock has to give the new owners the right to run orders.
 - The checks here are plain calls without a gas price, which the registry lets pass. The run uses a real gas price: refused in an unmarked block, accepted in a marked one and after the guard's removal.
 
 ### History

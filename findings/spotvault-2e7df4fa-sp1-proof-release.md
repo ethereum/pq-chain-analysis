@@ -259,7 +259,7 @@ checks:
   call: "0x62c004a89edbd7becbdf54e14779b7e7f5b390f7"
   fn: "getThreshold()(uint256)"
   is: 1
-  says: "the Safe behind the second route needs 1 of its owners"
+  says: "one of the two owners of the Safe behind the second route is enough"
   for: [evidence-3, notes]
 - id: second-1
   call: "0x4ecbfabf336a757fe82898e0e1083a6cbb042c3d"
@@ -290,6 +290,159 @@ checks:
 - id: second-run
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/043d24eaa42e7413c58315dffa305cbf90235254/multisig-power/fork/derive.txt"
   says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
+- id: second-owners
+  call: "0x62c004a89edbd7becbdf54e14779b7e7f5b390f7"
+  fn: "getOwners()(address[])"
+  is: ["0x12d612647e8bcacec9148e477cade67bd07abc78", "0x5f8d40613d49179376a200cc808d322f4331453a"]
+  says: "its two owners"
+  for: [evidence-3, notes]
+- id: second-timelock-wait
+  call: "0x12d612647e8bcacec9148e477cade67bd07abc78"
+  fn: "getMinDelay()(uint256)"
+  is: 86400
+  says: "an order waits one day in the timelock"
+  for: [evidence-3, notes]
+- id: second-timelock-order
+  call: "0x12d612647e8bcacec9148e477cade67bd07abc78"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x169a99b9958386a5d91e732ed08b344946a92391"]
+  is: true
+  says: "the 3-of-5 Safe may place orders there"
+  for: [evidence-3, notes]
+- id: second-order-threshold
+  call: "0x169a99b9958386a5d91e732ed08b344946a92391"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "three of its owners run a transaction"
+  for: [evidence-3, notes]
+- id: second-order-owners
+  call: "0x169a99b9958386a5d91e732ed08b344946a92391"
+  fn: "getOwners()(address[])"
+  is: ["0x6074595197e5637c1b50fde0e6244ff43634289b", "0x7e1fbf7631ecba68d08bc75534c0c56bb5600ad6", "0x1034487e0b3442ab302b8368713773abeeef2e44", "0x192b678f988738e7f5e2641b3ef0cde603566705", "0x87327f19d857ae3530169acea0edd4ab1064229e"]
+  says: "its five owners, who also own the 6-of-8 Safe"
+  for: [evidence-3, notes]
+- id: second-timelock-run-1
+  call: "0x12d612647e8bcacec9148e477cade67bd07abc78"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x6074595197e5637c1b50fde0e6244ff43634289b"]
+  is: true
+  says: "this owner may run an order after the wait"
+  for: [evidence-3, notes]
+- id: second-timelock-run-2
+  call: "0x12d612647e8bcacec9148e477cade67bd07abc78"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x7e1fbf7631ecba68d08bc75534c0c56bb5600ad6"]
+  is: true
+  says: "this owner may run an order after the wait"
+  for: [evidence-3, notes]
+- id: second-timelock-run-3
+  call: "0x12d612647e8bcacec9148e477cade67bd07abc78"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x1034487e0b3442ab302b8368713773abeeef2e44"]
+  is: true
+  says: "this owner may run an order after the wait"
+  for: [evidence-3, notes]
+- id: second-order-guard
+  storage: "0x169a99b9958386a5d91e732ed08b344946a92391"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: "0xe5e3114df218f912f0f03f9b2fad4db8ba7cc1f0"
+  says: "the ordering Safe has the same guard"
+  for: [evidence-3, notes]
+- id: second-part-1-threshold
+  call: "0x5f8d40613d49179376a200cc808d322f4331453a"
+  fn: "getThreshold()(uint256)"
+  is: 6
+  says: "six of its owners run a transaction"
+  for: [evidence-3, notes]
+- id: second-part-1-owners
+  call: "0x5f8d40613d49179376a200cc808d322f4331453a"
+  fn: "getOwners()(address[])"
+  is: ["0x6074595197e5637c1b50fde0e6244ff43634289b", "0x7e1fbf7631ecba68d08bc75534c0c56bb5600ad6", "0x1034487e0b3442ab302b8368713773abeeef2e44", "0x192b678f988738e7f5e2641b3ef0cde603566705", "0x87327f19d857ae3530169acea0edd4ab1064229e", "0x5759c0b7e9dd894c1c4516558ee739746cf43f4f", "0x5b216a8fdf0dc78807730a17edc0374603e3666e", "0x8c9ab48884c20f5760f5ab57cfe0a02b7b43e9c6"]
+  says: "its eight owners"
+  for: [evidence-3, notes]
+- id: second-guard
+  storage: "0x62c004a89edbd7becbdf54e14779b7e7f5b390f7"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: "0x000000000000000000000000e5e3114df218f912f0f03f9b2fad4db8ba7cc1f0"
+  says: "a transaction guard is set"
+  for: [evidence-3, notes]
+- id: second-guard-rule
+  source: "0xe5e3114df218f912f0f03f9b2fad4db8ba7cc1f0"
+  file: "src/CredibleSafeGuard.sol"
+  line: 232
+  has: "revert NonCredibleBlock();"
+  says: "the guard refuses a transaction in a block that is not marked"
+  for: [evidence-3, notes]
+- id: second-guard-asks
+  call: "0xe5e3114df218f912f0f03f9b2fad4db8ba7cc1f0"
+  fn: "credibleRegistry()(address)"
+  is: "0xbac71fe7a8c78f49eeb2d33b250988224796af70"
+  says: "the guard asks this registry whether a block is marked"
+  for: [evidence-3, notes]
+- id: second-mark-rule
+  source: "0xbac71fe7a8c78f49eeb2d33b250988224796af70"
+  file: "src/CredibleRegistry.sol"
+  line: 206
+  has: "onlyRole(CREDIBLE_BUILDER_ROLE)"
+  says: "only a listed builder can mark a block"
+  for: [evidence-3, notes]
+- id: second-module-who
+  call: "0x466ba3323793c1244563fb81383f92b056d46e75"
+  fn: "recoverer()(address)"
+  is: "0x5f8d40613d49179376a200cc808d322f4331453a"
+  says: "the 6-of-8 Safe alone can start the removal of the guard"
+  for: [evidence-3, notes]
+- id: second-module-queue
+  call: "0x466ba3323793c1244563fb81383f92b056d46e75"
+  data: "0xe10d29ee"
+  from: "0x5f8d40613d49179376a200cc808d322f4331453a"
+  is: "0x"
+  says: "it can start it at any time"
+  for: [evidence-3, notes]
+- id: second-run-timelock
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c30e19dab47320f06e36fd8f39f982666c597344/multisig-power/fork/derive-timelock.txt"
+  says: "the run on a fork: three keys order, wait a day, and empty the vault; two are refused"
+  for: [evidence-3, notes]
+- id: second-part-1-owner-1
+  code: "0x6074595197e5637c1b50fde0e6244ff43634289b"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [evidence-3, notes]
+- id: second-part-1-owner-2
+  code: "0x7e1fbf7631ecba68d08bc75534c0c56bb5600ad6"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [evidence-3, notes]
+- id: second-part-1-owner-3
+  code: "0x1034487e0b3442ab302b8368713773abeeef2e44"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [evidence-3, notes]
+- id: second-part-1-owner-4
+  code: "0x192b678f988738e7f5e2641b3ef0cde603566705"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [evidence-3, notes]
+- id: second-part-1-owner-5
+  code: "0x87327f19d857ae3530169acea0edd4ab1064229e"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [evidence-3, notes]
+- id: second-part-1-owner-6
+  code: "0x5759c0b7e9dd894c1c4516558ee739746cf43f4f"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [evidence-3, notes]
+- id: second-part-1-owner-7
+  code: "0x5b216a8fdf0dc78807730a17edc0374603e3666e"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [evidence-3, notes]
+- id: second-part-1-owner-8
+  code: "0x8c9ab48884c20f5760f5ab57cfe0a02b7b43e9c6"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
   for: [evidence-3, notes]
 sources:
 - who: "skylenet:T-01a27d94-5486-7730-b069-e2b069b5ca4b"
@@ -328,7 +481,7 @@ This vault holds the collateral of Derive's exchange. Withdrawals leave it only 
 
 - The [outbox](https://etherscan.io/address/0xda213f6af45a7d6dc728bab03fa4a1d81ff2b418#code) pays each proven withdrawal from the [vault](https://etherscan.io/address/0x5d6d9d01a79625d5175d68a4b7eb1ff390438245#code), which lets it spend without limit.
 - The [VerifiableApp](https://etherscan.io/address/0x3d35ca539242a2b5f7a08340f8b96006edeb91cb#code) checks each batch with SP1's [Plonk verifier](https://etherscan.io/address/0xc3c6dddac8829b233dc6536ec024775a57b0af2a#code), built on BN254.
-- It also holds 103.9 million [DRV](https://etherscan.io/token/0xb1d1eae60eea9525032a6dcb4c1ce336a1de71be?a=0x2e7df4faf35a1599979c7e764444e112d936ec42), 373,011 kHYPE and 215,032 HYPE, which have no approved price. A second route: six forged keys behind [the upgrade Safe](https://etherscan.io/address/0x62c004a89edbd7becbdf54e14779b7e7f5b390f7) replace the code within a week.
+- It also holds 103.9 million [DRV](https://etherscan.io/token/0xb1d1eae60eea9525032a6dcb4c1ce336a1de71be?a=0x2e7df4faf35a1599979c7e764444e112d936ec42), 373,011 kHYPE and 215,032 HYPE, which have no approved price. A second route: three forged keys behind [the upgrade Safe](https://etherscan.io/address/0x62c004a89edbd7becbdf54e14779b7e7f5b390f7) replace the code [after a day](https://github.com/ethereum/pq-chain-analysis/blob/c30e19dab47320f06e36fd8f39f982666c597344/multisig-power/fork/derive-timelock.txt).
 
 ## Reviewer notes
 
@@ -336,12 +489,12 @@ This vault holds the collateral of Derive's exchange. Withdrawals leave it only 
 
 VerifiableApp 0xd330145c submitBatch checks the batch's SP1 proof through gateway 0x3b604117; the live batches use selector 0x5a093a2f, routed unfrozen to the v6.1.0 Plonk verifier 0xc3c6ddda (BN254). It then calls WithdrawalOutbox 0x7c743d79 executeWithdrawals, which pays each withdrawal from the asset's vault by transferFrom; this vault is the USDC asset's vault and approves the outbox without limit. A false proof can name any recipient and amount. Second checks: only the batch submitter 0x000000c8, a key, submits while set (anyone after an L1 action waits 28 days); a global limit of $2 million refilling about $1 million an hour, with the rest queued and paid later; a pauser, the guardian or the owner can pause payouts, and only the owner unpauses. Fix: the owner Safe 0x62c004a8 can call setVerifier, but no post-quantum verifier for this program exists, so the fix is a new proof system and prover first: MEDIUM. VerifiableApp's own comments (lines 104-106) say forging a Celestia header takes a third of the anchor's validator set; this card claims nothing about what the program checks, which is another issue.
 
+The second route: one of two owners is enough for Safe 0x62c004a8. One is a timelock with a one-day wait, ordered by the 3-of-5 Safe 0x169a99b9; each of its five owners may run the order. The other is the 6-of-8 Safe 0x5f8d4061. A guard lets the Safe act only in a block a listed builder has marked; six keys remove the guard after seven days.
+
 ### Checks
 
-- eth_getCode at block 26,641,000: 1,814 bytes
 - EIP-1967 implementation slot at block 26,641,000: 0x5d6d9d01a79625d5175d68a4b7eb1ff390438245
 - EIP-1967 admin slot at block 26,641,000: 0x4ecbfabf336a757fe82898e0e1083a6cbb042c3d
-- Sourcify/Blockscout/Routescan for 0x2e7df4faf35a1599979c7e764444e112d936ec42: verified, name TransparentUpgradeableProxy
 - Sourcify/Blockscout/Routescan for 0x5d6d9d01a79625d5175d68a4b7eb1ff390438245: verified, name SpotVault
 - value at block 26,641,000: 0.00 ETH + 11 priced tokens = $101,020,426
 - The batch transaction's calldata was decoded with cast against the submitBatch ABI; its proof bytes start with 0x5a093a2f and its one withdrawal names the USDC asset label 0x57b03e14.
@@ -354,4 +507,4 @@ VerifiableApp 0xd330145c submitBatch checks the batch's SP1 proof through gatewa
 - 2026-12-16: judgment written for #3056; proposed MEDIUM, as the lead ruled for verifier setters in #2599.
 - 2026-12-16: confirmed by casparschwa's agent (#3077). MEDIUM stands: the owner Safe can switch the verifier, but a post-quantum proof system must come first.
 - 2026-12-26: unpriced tokens named for #5394; value unchanged.
-- 2026-12-30: a second route added (#209): the forged owners of Safe 0x62c004a8 reach the same money. Rating unchanged: the owners can swap their keys.
+- 2026-12-31: a second route added (#209): forged owners behind Safe 0x62c004a8 reach the same money. Rating unchanged: they can swap their keys.
