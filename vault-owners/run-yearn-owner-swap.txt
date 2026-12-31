@@ -1,0 +1,13 @@
+How Yearn's Safe 0xfeb4acf3df3cdea7399794d0869ef76a6efaff52 can change an owner. Fork at block 26,738,500, forge test YearnOwnerSwap.t.sol.
+One owner's approval stands in for six: the test sets the threshold to 1 and sends each step through execTransaction, so the guard 0xe1c90a1f screens it.
+
+  threshold on chain: 6
+  swapOwner through execTransaction: refused by the guard, 0x3baaf0c2 (BORG_CORE_MethodNotAuthorized)
+  setGuard through execTransaction: refused by the guard, 0x3baaf0c2
+  ejectImplant.swapOwner called by the Safe itself: refused (only the executor 0xe8bd6ee2 holds the role)
+  propose, sent by the Safe while the executor's oracle is 0xf00c0de0: refused
+  transferExpiredOracle(Safe, 14 days), sent by the Safe: ok (the oracle has been silent for more than its 14 days)
+  propose(ejectImplant.swapOwner(old, new)), sent by the Safe: ok
+  execute at once: refused
+  execute after 259,200 seconds, sent by the Safe: ok
+  the new address is an owner, the old one no longer is
