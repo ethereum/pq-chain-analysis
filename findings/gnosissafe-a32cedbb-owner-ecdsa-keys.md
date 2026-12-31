@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -283,7 +283,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,865 aEthwstETH ($3.6M), 11.50 aEthWBTC ($0.6M). It owes $1.9M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $4.1M of deposits against $1.9M of debt, so $2.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $4.5M and took out $2.1M. No other account paid in. So the money is read as the owners' own.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $4.5M and took out $2.1M. $1.6M of what they paid in had come to an owner within a week before from 0x1b4f74d3 and 0xf85c64ef, which gave no owner most of its ETH apart from that money, so nothing shows whose that part is. No other account paid in. So part is the owners' own and part isn't shown to be.
 
 ### History
 
@@ -291,3 +291,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2026-12-31: `whose` from operator to mixed: part of what an owner paid in was others' money passing through (#6921).

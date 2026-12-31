@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -365,7 +365,6 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
 - Sourcify and Etherscan (a Similar Match only) for 0xb12be28a24e11700bac8e9ab2117fafe3622eef3: not verified; Etherscan shows only a Similar Match of 0xdab5dc22350f9a6aff03cf3d9341aad0ba42d2a6, a lead
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
@@ -373,8 +372,8 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 50.20 aEthWBTC ($2.4M), 315 aEthWETH ($0.5M). It owes $2.1M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $2.9M of deposits against $2.1M of debt, so $0.7M there is the Safe's own.
-- The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in: $6.7M at Aave's prices at the block, of which $4.3M went back out. Up to $3.3M of it had come to the owner from private accounts that had sent it ETH before it ran the Safe, and $0.5M from two services (checks service-1, service-2): up to that block, 0xa4b9569b paid 142 accounts in 364 transfers since block 26,720,484, and 0xbed09508 paid 380 in 753 since block 26,681,602. So the balance is read as the owner's own.
+- The simulation writes test keys into the owner list and changes nothing else. The amount in it is what passed, not the most that can leave.
+- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions. Only the owner paid in: $6.7M at Aave's prices at the block, of which $4.3M went back out. $2.3M of it had come to the owner within a week before from 0x240cda79, 0x4a0027ee and two smaller payers, none of which gave it most of its ETH apart from that money, so nothing shows whose that part is. $0.5M came from two services (checks service-1, service-2): in the weeks before that block, 0xa4b9569b paid 142 accounts and 0xbed09508 paid 380. So part is the owner's own and part isn't shown to be.
 
 ### History
 
@@ -382,3 +381,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and rewrote the note on whose money it is. `whose` stands.
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2026-12-31: `whose` from operator to mixed: part of what an owner paid in was others' money passing through (#6921).

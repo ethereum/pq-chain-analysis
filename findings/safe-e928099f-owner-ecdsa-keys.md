@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2800191
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -260,9 +260,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $20,301,800 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Lender and pool positions, read at block 26,738,500 by read-only calls (#6709): no supply or debt on the 14 Aave v4 Spokes of its four hubs, Aave v2 or v3, Spark, Compound v3 USDC or WETH, Liquity v1 or Maker, and no Liquity v2, Fluid or Uniswap v3 or v4 position NFT. Its own 18 transactions name it in events of the Steakhouse ETH vault, Euler's vault connector and three Euler vaults, two Aave tokens and Merkl's distributor: it holds no Steakhouse or Euler shares and has no Euler loan.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $66.8M and took out $44.0M. No other account paid in. So the money is read as the owners' own.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $66.8M and took out $44.0M. $11.0M of what they paid in had come to an owner within a week before from 0x48b53733, which gave no owner most of its ETH apart from that money, so nothing shows whose that part is. No other account paid in. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` changed from open to operator: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: `whose` from operator to mixed: part of what an owner paid in was others' money passing through (#6921).
