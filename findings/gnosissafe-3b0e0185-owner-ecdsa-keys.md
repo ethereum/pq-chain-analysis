@@ -2,7 +2,7 @@
 id: gnosissafe-3b0e0185-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-1 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owner can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -218,7 +218,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c8e7-1289-74e3-bb66-55157c0c84dd, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1-of-1 Safe whose single owner is a plain ECDSA key, no module or guard; simulation sends 31.66 aEthwstETH with one test key and refuses with the real owner."
+  claims: "1ad47941967006dc76d3b9e7fcb20f73e32d399945a88bc2db4e41c4458f504d"
 related: []
 ---
 

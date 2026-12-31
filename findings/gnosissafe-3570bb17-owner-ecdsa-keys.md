@@ -2,7 +2,7 @@
 id: gnosissafe-3570bb17-owner-ecdsa-keys
 format: 2
 title: "Four forged owner keys can empty this 4-of-7 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -257,7 +257,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c8e7-1289-74e3-bb66-55157c0c84dd, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4-of-7 Safe with seven plain ECDSA owners, no module or guard; simulation sends all 1,459,942 aEthUSDT with four test keys and refuses with the real owners."
+  claims: "db3ddf64e5c907583c8151d15fc53a8496a05197c8390a0c70f7f805a1151246"
 related: []
 ---
 
