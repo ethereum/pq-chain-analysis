@@ -267,6 +267,13 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
   says: "who paid the stake's deposits: 8,732 ETH from four accounts"
   for: [notes]
+- id: holds-2
+  call: "0x4da27a545c0c5b758a6ba100e3a049001de870f5"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x252152a38b9a8d16f08b78574664f7d3f32e3de1"]
+  is: 347454436021203695785
+  says: "the Safe holds 347 stkAAVE"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -301,7 +308,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - `value.usd` is the stake that can be ordered out, 19,323.19 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $42,108 at the block (27.5 ETH). The same keys take it at once.
-- It also holds 347 stkAAVE ($31,756), at DefiLlama's prices. The tool doesn't price these, so they aren't in the sum above, but the front counts them. That price says nothing about how much can be sold. The same keys send them away.
+- It also holds 347 stkAAVE ($31,756), at DefiLlama's prices. The tool doesn't price these, so they aren't in the sum above, but the front counts them: $73,864 in all. That price says nothing about how much can be sold. The same keys send them away.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - Who paid the stake's deposits: owner 0x2d5dd8b1 5,152 ETH; the Safe itself 1,895 ETH; owner 0x86d76996 1,504 ETH; one more account 181 ETH (all owners). That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
@@ -314,3 +321,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them; their total was 8,860 ETH, because the source repeats rows (#7049).
+- 2026-12-31: the front's amount added up in the notes, with a check for each part (#209).
