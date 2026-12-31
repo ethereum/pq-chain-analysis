@@ -309,6 +309,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: The Graph's own Safe (4 of 7, live, no guard) governs the escrow; its execTransaction revokes the gateway and approves a new spender, ending forgery and mint; funds stay recoverable."
   claims: "525b23b88ce5ea58fcdb8516895225db8333aa341a85cf5fcbda233e62d6b732"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main is the new council checks, the Evidence 1 sentence, the related Safe and a History line; council-need 9, role, order, stranger hold; MEDIUM stands; the action names no selector."
+  claims: "1cb07cec2e634e553dbe6e2218cc3cdc80dcbc66c40408eb4dd6e5e3fdbd4b64"
 related:
 - gnosissafe-f06e95ef-admin-owner-keys
 - onestepproverhostio-a07cd154-fault-proof-blob-opening

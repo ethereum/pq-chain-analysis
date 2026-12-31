@@ -312,6 +312,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the Agent is reached only through Dual Governance (Normal, no emergency mode, Voting the proposer, 3+1 day delays); proxy not ossified; justification and action now rest on those reads."
   claims: "24f6c06c199e6e019fc585eceb5e0c8f474d3b2d778390a3456d638d3f53cea0"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main is the new council checks, the Evidence 1 sentence, the related Safe and a History line; council-need 9, role, order, stranger hold; MEDIUM stands; the action names no selector."
+  claims: "51d51c1e0caf614b211f23464eab5bbf7cb7ff11ff57a090c5db33d0b97deaf9"
 related:
 - gnosissafe-f06e95ef-admin-owner-keys
 - onestepproverhostio-a07cd154-fault-proof-blob-opening
