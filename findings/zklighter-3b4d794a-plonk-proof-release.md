@@ -303,6 +303,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds. Only the new Evidence line, its second-* checks, related and History changed vs main; threshold, master, 3-week notice, start-upgrade and stranger-refused pass; second-run is a ref."
   claims: "65fcf91a998687daaf6baebd5cd4414034675bc48e1c36ffe57a4bc03ec82780"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New checks pass: cutUpgradeNoticePeriod is council-only (UpgradeableMaster.sol:90), council 0x92b12c9d is 4-of-7 plain-key owners, run shows a cut and an upgrade with no wait; MEDIUM stands."
+  claims: "6feefaa9826624125ef02e17a9262c9ef2c578e9ceeb095d078a348b99399063"
 related:
 - safe-97a90ec9-admin-owner-keys
 - zklighterverifier-ac3ce44b-plonk-bn254-verifier

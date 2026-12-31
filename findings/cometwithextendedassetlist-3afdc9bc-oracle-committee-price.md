@@ -222,6 +222,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only the second-route line, its seven `second-` checks, `related` and one History line differ from main. Safe 5-of-8, 1-day timelock, 2-day timelock, proxy admin re-ran ok. MEDIUM stands."
   claims: "4443a13001be1dfea70f4d3e511b9a0d3812c8c54ea26fba9ba97623c25ae208"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main: five `second-` checks (waits 86,400 and 172,800 s, canceller Safe, its threshold 5, 11 owners), one notes sentence, one History line; they match what I read. MEDIUM stands."
+  claims: "fc032edd62eeebcd32c0f0840441577183bf0028d0c93c09cd0a877a6b295529"
 related: [safe-8baccca3-admin-owner-keys]
 ---
 
