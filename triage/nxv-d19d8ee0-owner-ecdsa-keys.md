@@ -1,15 +1,15 @@
 ---
 id: nxv-d19d8ee0-owner-ecdsa-keys
 format: 2
-title: "A quantum attacker with three owner keys empties this NXV wallet"
+title: "Three forged owner keys take this wallet's ETH and its validators' stake"
 status: candidate
 severity: MEDIUM
-justification: "Three forged keys take everything; the owners can vote new code into the wallet that checks other signatures."
+justification: "Three forged keys take its ETH and its validators' stake; the owners can vote in code that checks other signatures."
 category: quantum-exposure
 pattern: PQ-12
 study:
 as_of: 2026-12-29
-block: 26732540
+block: 26738500
 contract:
   address: "0xd19d8ee0a736bf643f53e3dc5489ac94e947a482"
   name: "NXV"
@@ -23,9 +23,9 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 798498
+  usd: 88020123
   whose:
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -124,9 +124,9 @@ checks:
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   fn: getEthBalance(address)(uint256)
   args: ["0xd19d8ee0a736bf643f53e3dc5489ac94e947a482"]
-  is: 507341928357162081222
-  says: "the wallet's ETH, 18 decimals"
-  for: [evidence-2]
+  is: 517181758535420194909
+  says: "the wallet holds 517 ETH"
+  for: [what, notes]
 - id: taken
   call: "0x00000000000000000000000000000000000a77ac"
   data: "0x00000000"
@@ -139,7 +139,7 @@ checks:
         "0x8a68744dcb6cc9f2244db5acdf7c8e4a785835636604c3261da83571534fbc37": "0x0000000000000000000000000000000000000000000000000000000000000001"
         "0xc6d76f22f03a54637baacdb57dc0ab4afd8a921d9d699ba34f97669c9769548c": "0x0000000000000000000000000000000000000000000000000000000000000001"
   is: "0x00000000000000000000000000000000000000000000001b80c89bd3fe535bc6"
-  says: "with three test keys listed as signers, their signatures send the wallet's whole ETH to the attacker"
+  says: "with three test keys listed as signers, their signatures send 507.34 of the wallet's ETH to the attacker"
   for: [what, evidence-2, justification]
 - id: one-short
   call: "0x00000000000000000000000000000000000a77ac"
@@ -183,6 +183,32 @@ checks:
   ok: true
   says: "the wallet carried out a transaction its owners signed in block 25,880,943, so they are live"
   for: [action, justification, notes]
+- id: validators
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/validators/d19d8ee0.tsv"
+  says: "the wallet's 1,794 active validators at the block, with 57,413 ETH; the credentials name this wallet"
+  for: [what, evidence-3, justification, notes]
+- id: beacon-root
+  call: "0x000f3df6d732807ef1319fb7b8bb8522d0beac02"
+  data: "0x000000000000000000000000000000000000000000000000000000006b341ed7"
+  is: "0xee2eeb14d50708a5f3168f3aeafe4bb82bcb5f9cc4027bb7b7fd9954be61572d"
+  says: "the chain names the same beacon block as the validators' record"
+  for: [notes]
+- id: exits-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/exits-all.txt"
+  says: "three test keys order all 1,794 validators to exit, then send away the ETH and the stake; with one key fewer it is refused"
+  for: [what, evidence-3, justification, notes]
+- id: exits-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/All.t.sol"
+  says: "the test behind that output"
+  for: [notes]
+- id: merge-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/output.txt"
+  says: "three test keys order one of its validators merged into another wallet's validator, and the request goes out"
+  for: [notes]
+- id: exit-queue
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/README.md"
+  says: "how long exits and merges wait, by the consensus spec and the exits scheduled at the block"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -194,13 +220,13 @@ related: [nxv-d19d8ee0-rotate-signer-before-migrating]
 
 ## What happens
 
-This wallet runs a transaction when three of its 7 owners sign it with ECDSA; there is no other way to approve one. A quantum attacker who recovers three keys takes everything it holds. The owners can replace the wallet's code by the same vote.
+This wallet obeys three of its seven owners, all ECDSA keys. A quantum attacker who derives three takes the 517 ETH it holds. It can also order the wallet's validators to exit, and their 57,413 ETH arrives three to five weeks later. The owners can replace the wallet's code by the same vote.
 
 ## Evidence
 
 - [checkNSignatures](https://etherscan.io/address/0x1ddd5c586317d321aa99185011d2bc8d92209297#code) recovers every signature with ecrecover and requires three stored owners.
-- In a simulation, three test keys send all 507.34 ETH of [the wallet](https://etherscan.io/address/0xd19d8ee0a736bf643f53e3dc5489ac94e947a482) to the attacker; with one signature fewer it fails.
-- [Executor](https://etherscan.io/address/0x1ddd5c586317d321aa99185011d2bc8d92209297#code) lets a signed transaction run other code inside the wallet; in a simulation one such vote replaces the wallet's code.
+- In a simulation, three test keys send 507.34 ETH of [the wallet](https://etherscan.io/address/0xd19d8ee0a736bf643f53e3dc5489ac94e947a482) to the attacker; with one signature fewer it fails.
+- The [active validators](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/validators/d19d8ee0.tsv) pay out to this wallet. On a fork, three test keys in the owners' places order [all 1,794](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/exits-all.txt) to exit; with one key fewer it's refused.
 
 ## Reviewer notes
 
@@ -210,8 +236,13 @@ execTransaction (NXV.sol 105) is open to any caller. It checks the signatures ov
 
 The fix is in place: a signed transaction may be a delegatecall (Executor.sol 28), and that can write slot 0, which names the code the proxy runs. In the simulation the wallet then answers from the new code. The owners vote it, a contract upgrade by several parties: MEDIUM.
 
+The wallet is also the withdrawal address of 1,794 validators. A withdrawal address can order an exit without the validator's key (EIP-7002). The exits already scheduled fill about 20 days, this wallet's own take 1.0 more at 256 ETH an epoch, then come a fixed delay of 1.1 days and up to about six days until the sweep pays it out. The wait is no defence: nothing in the spec undoes an accepted exit, and the attacker holds the wallet when the ETH arrives.
+
+The wallet can also order the stake merged into a validator of the attacker's (EIP-7251), and then it never passes through the wallet. An order for one of its validators ran on a fork. What the beacon chain does with either order follows from its spec and wasn't run.
+
 ### Checks
 
+- `value.usd` is the stake the run orders out, 57,412.63 ETH at $1,533.11 (census ruling on #209, 2026-12-31). The wallet itself holds 517.18 ETH.
 - eth_getCode at block 26,732,540: 169 bytes
 - Safe proxy: slot 0 at block 26,732,540 holds the singleton 0x1ddd5c586317d321aa99185011d2bc8d92209297
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
@@ -230,3 +261,4 @@ Whose money is it: the owners' own, or deposits of other people? The rating does
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26732540.
 - 2026-12-29: judgment and checks written for #209: this contract had only a migration notice.
 - 2026-12-29: a check for the party that makes the fix.
+- 2026-12-31: the validators' stake added, and every state read again at block 26,738,500 (#6709).

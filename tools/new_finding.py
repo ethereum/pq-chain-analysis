@@ -32,6 +32,7 @@ import find  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 TOKENS = json.loads((ROOT / "tools" / "tokens.json").read_text())
+MULTICALL = "0xca11bde05977b3631167028862be2a173976ca11"  # Multicall3
 STABLE = {"USDT", "USDC", "DAI", "USDS", "USDe", "PYUSD", "FDUSD", "USD1", "USDtb", "crvUSD", "GHO", "FRAX", "LUSD", "TUSD", "USDP", "RLUSD", "USD0"}
 MAX_FEED_AGE = 2 * 86400
 PEGGED = {"M": "0x866a2bf4e572cbcf37d5071a7a58503bfb36be1b"}  # symbol -> address: the only tokens a `peg` may price, each approved by the owner by name (M: 2026-12-25)
@@ -682,7 +683,10 @@ class Value:
 
     def usd(self, address: str) -> tuple[float | None, float, int, dict]:
         """(total usd or None, eth held, number of priced tokens held, symbol -> usd of the part of the total priced by
-        peg, not by a feed)."""
+        peg, not by a feed). The total includes what the address has on deposit: an Aave or Spark token at 1:1 of its
+        underlying, less the debt the address owes that lender and never below zero, and a vault share at the vault's
+        convertToAssets. `self.deposits` is that part, in usd, and `self.bare` the rest."""
+        self.deposits = self.bare = 0
         eth_usd = self.feed_price("ETH / USD")
         eth = int(rpc("eth_getBalance", [address, self.at]), 16) / 1e18
         if eth_usd is None:
@@ -696,7 +700,35 @@ class Value:
                 held += 1
                 if t["peg"]:
                     pegged[symbol] = bal / 10 ** t["decimals"] * t["usd"]
+        lent: dict[str, float] = {}  # lender -> usd of the address's deposits there
+        shares = TOKENS["deposits"] + TOKENS["vaults"]
+        for spec, bal in zip(shares, balances([d["address"] for d in shares], address, self.at)):
+            under = self.priced().get(spec["of"]) if bal else None
+            lender = spec.get("market")
+            of = call(spec["address"], sel("UNDERLYING_ASSET_ADDRESS()" if lender else "asset()"), self.at) if under else None
+            if not of or "0x" + of[12:32].hex() != under["address"].lower():
+                continue
+            if lender:
+                lent[lender] = lent.get(lender, 0) + bal / 10 ** under["decimals"] * under["usd"]
+            else:
+                worth = call(spec["address"], sel("convertToAssets(uint256)") + f"{bal:064x}", self.at)
+                if not worth:
+                    continue
+                self.deposits += int.from_bytes(worth[:32], "big") / 10 ** under["decimals"] * under["usd"]
+            held += 1
+        self.deposits += sum(max(0, usd - self.debt(lender, address, eth_usd)) for lender, usd in lent.items())
+        self.bare = total
+        total += self.deposits
         return total, eth, held, pegged
+
+    def debt(self, lender: str, address: str, eth_usd: float) -> float:
+        """What ADDRESS owes LENDER in usd, from the lender's own account data at the block."""
+        pool = TOKENS["lenders"][lender]
+        raw = call(pool["address"], sel("getUserAccountData(address)") + "0" * 24 + address[2:], self.at)
+        if not raw:
+            raise RuntimeError(f"{lender} did not answer for the debt of {address}")
+        owed = int.from_bytes(raw[32:64], "big")
+        return owed / 1e18 * eth_usd if pool["unit"] == "ETH" else owed / 1e8
 
     def supply_usd(self, address: str) -> float | None:
         """A priced token's whole supply in USD at the block: the upper bound a forged permit can reach. An Aave
@@ -708,6 +740,23 @@ class Value:
             t = next((t for t in self.priced().values() if u and t["address"].lower() == u), None)
         raw = call(address, sel("totalSupply()"), self.at) if t else None
         return int.from_bytes(raw[:32], "big") / 10 ** t["decimals"] * t["usd"] if raw else None
+
+
+def balances(tokens: list[str], holder: str, at: str) -> list[int]:
+    """HOLDER's balance of each of TOKENS, in one Multicall3 aggregate3 call; 0 for a token that does not answer."""
+    word = lambda n: n.to_bytes(32, "big")  # noqa: E731
+    data = bytes.fromhex(sel("balanceOf(address)") + "0" * 24 + holder[2:]) + bytes(28)
+    items = b"".join(word(int(t, 16)) + word(1) + word(96) + word(36) + data for t in tokens)  # 192 bytes each
+    heads = b"".join(word(32 * len(tokens) + 192 * i) for i in range(len(tokens)))
+    raw = call(MULTICALL, "82ad56cb" + (word(32) + word(len(tokens)) + heads + items).hex(), at)
+    if raw is None:
+        raise RuntimeError(f"Multicall3 did not answer for the deposits of {holder}")
+    at_ = lambda o: int.from_bytes(raw[o:o + 32], "big")  # noqa: E731
+    out = []
+    for i in range(len(tokens)):
+        item = 64 + at_(64 + 32 * i)  # (success, bytes)
+        out.append(at_(item + 96) if at_(item) and at_(item + 64) == 32 else 0)
+    return out
 
 
 def _text(raw: bytes) -> str:
@@ -854,8 +903,10 @@ def read_facts(address: str, block_no: int, names: bool = True, valuer: Value | 
     if valuer is not None:
         usd, f["eth"], f["tokens_held"], pegged = valuer.usd(address)
         f["value_usd"] = None if usd is None else round(usd)
+        f["deposits_usd"], f["bare_usd"] = round(valuer.deposits), round(valuer.bare)
         log.append(f"value: ETH/USD feed unavailable; {f['eth']:,.2f} ETH held" if usd is None
                    else f"value at block {block_no:,}: {f['eth']:,.2f} ETH + {f['tokens_held']} priced token{'s' if f['tokens_held'] != 1 else ''} = ${round(usd):,}"
+                   + (f", of it ${f['deposits_usd']:,} on deposit, net of debt" if f["deposits_usd"] else "")
                    + "".join(f"; the {s} part, ${round(v):,}, is priced by peg, not by a feed" for s, v in pegged.items()))
     return f, log
 
@@ -915,11 +966,70 @@ def selftest_second_sources() -> list[str]:
     return wrong
 
 
+def selftest_deposits() -> list[str]:
+    """What is on deposit, on a stand-in node: an aToken 1:1, a vault share at convertToAssets, a debt taken off its own
+    lender's deposits only and never below zero, and a deposit token that names another underlying left out."""
+    global call, rpc
+    usdc, holder = "0x" + "c1" * 20, "0x" + "aa" * 20
+    lend = {d["symbol"]: d["address"].lower() for d in TOKENS["deposits"]}
+    vault = next(v for v in TOKENS["vaults"] if v["of"] == "USDC")["address"].lower()
+    pools = {pool["address"].lower(): lender for lender, pool in TOKENS["lenders"].items()}
+    word = lambda n: n.to_bytes(32, "big")  # noqa: E731
+    held, owed, under = {}, {}, {}
+
+    def fake_call(to: str, data: str, at: str) -> bytes | None:
+        to, name = to.lower(), data[:8]
+        if to == MULTICALL:
+            shares = [d["address"].lower() for d in TOKENS["deposits"] + TOKENS["vaults"]]
+            items = b"".join(word(1) + word(64) + word(32) + word(held.get(a, 0)) for a in shares)
+            return word(32) + word(len(shares)) + b"".join(word(32 * len(shares) + 128 * i) for i in range(len(shares))) + items
+        if name == sel("getUserAccountData(address)"):
+            return word(0) + word(owed.get(pools[to], 0)) + word(0) * 4
+        if name in (sel("UNDERLYING_ASSET_ADDRESS()"), sel("asset()")):
+            return word(int(under.get(to, usdc), 16))
+        if name == sel("convertToAssets(uint256)"):
+            return word(int(data[8:], 16) * 3 // 2 // 10**12)  # an 18-decimal share worth 1.5 USDC
+        return word(held.get(to, 0)) if name == sel("balanceOf(address)") else None
+
+    def value(balances_: dict, debts: dict = {}, other: dict = {}) -> tuple[int, int]:
+        held.clear(), owed.clear(), under.clear()
+        held.update(balances_), owed.update(debts), under.update(other)
+        v = Value("latest", 0)
+        v.feed_cache["ETH / USD"] = 2000.0
+        v.tokens = {"USDC": {"address": usdc, "decimals": 6, "usd": 1.0, "peg": False}}
+        return round(v.usd(holder)[0]), round(v.deposits)
+
+    aave, spark, two = lend["aEthUSDC"], lend["spUSDC"], lend["aUSDC"]
+    cases = [  # what, (balances, debts, other underlyings), (total, of it on deposit); the holder has 100 USDC throughout
+        ("no deposit", ({},), (100, 0)),
+        ("an aToken 1:1", ({aave: 50 * 10**6},), (150, 50)),
+        ("a vault share at convertToAssets", ({vault: 40 * 10**18},), (160, 60)),
+        ("a debt taken off", ({aave: 50 * 10**6}, {"Aave v3": 20 * 10**8}), (130, 30)),
+        ("a debt above the deposit stops at zero", ({aave: 50 * 10**6}, {"Aave v3": 70 * 10**8}), (100, 0)),
+        ("a debt to one lender leaves another's deposit", ({aave: 50 * 10**6, spark: 30 * 10**6}, {"Aave v3": 70 * 10**8}), (130, 30)),
+        ("a debt leaves a vault share alone", ({aave: 50 * 10**6, vault: 40 * 10**18}, {"Aave v3": 70 * 10**8}), (160, 60)),
+        ("Aave v2 states a debt in ETH", ({two: 5000 * 10**6}, {"Aave v2": 10**18}), (3100, 3000)),
+        ("a deposit token of another underlying", ({aave: 50 * 10**6}, {}, {aave: "0x" + "ee" * 20}), (100, 0)),
+        ("a vault of another asset", ({vault: 40 * 10**18}, {}, {vault: "0x" + "ee" * 20}), (100, 0)),
+    ]
+    old, wrong = (call, rpc), []
+    call, rpc = fake_call, lambda method, params: "0x0"
+    try:
+        for what, args, expected in cases:
+            args = ({usdc: 100 * 10**6, **args[0]}, *args[1:])
+            if (got := value(*args)) != expected:
+                wrong.append(f"deposits, {what}: got {got}, expected {expected}")
+    finally:
+        call, rpc = old
+    return wrong
+
+
 def selftest() -> int:
     """Each expected value below was read independently of this tool (the literals from EIP-1967 and EIP-1822; the
     implementation and admin with `cast storage`; the names on Etherscan). Block 26,438,999."""
     block, bad = 26438999, []
     bad += selftest_second_sources()
+    bad += selftest_deposits()
 
     def want(what, got, expected):
         if got != expected:
@@ -936,6 +1046,8 @@ def selftest() -> int:
     want("a peg for a token the owner approved", Value("latest", 0).price_of("M", {"address": m, "peg": 1}, {}), 1.0)
     want("a peg for a token the owner did not approve", Value("latest", 0).price_of("USDX", {"address": m, "peg": 1}, {}), None)
     want("a peg for an approved symbol at another address", Value("latest", 0).price_of("M", {"address": "0x" + "de" * 20, "peg": 1}, {}), None)
+    # aEthweETH of the vault 0xf0bb2086 at the block, read with cast; the second address holds no deposit
+    want("balances of deposit tokens", balances(["0xbdfa7b7893081b35fb54027489e2bc7a38275129", m], "0xf0bb20865277abd641a307ece5ee04e79073416c", hex(block)), [401798588774157447916971, 0])
     for what, files, expected in HOOK_FIXTURES:
         want(what, uups_hook_locked(files)[0], expected)
     for name, address, expected in SELFTEST:
