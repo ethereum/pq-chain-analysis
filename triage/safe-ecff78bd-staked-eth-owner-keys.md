@@ -256,7 +256,7 @@ checks:
   says: "who paid the stake's deposits: 1,100 ETH from one account"
   for: [notes]
 - id: paid-from
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e7ec9d4799848a3c5b81e45ad4dd51841beccffd/validator-withdrawals/who-paid.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f99fd94fc43c3b96f7ece48513d7844dbbae118/validator-withdrawals/who-paid.md"
   says: "where the payers had that ETH from"
   for: [notes]
 sources:
