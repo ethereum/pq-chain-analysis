@@ -2,7 +2,7 @@
 id: gnosissafe-c730fed6-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-1 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owner can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -290,7 +290,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, no module and no guard, the forged-owner run and the swap runs, all re-read; whose: operator, read under the census's ruling of 17:10 on #6709: the owner's payments came from accounts that also gave the owner ETH before it ran the Safe (limb 2), private accounts and not an exchange's, and nothing on the card or on chain contradicts it; MEDIUM: the owners can swap in post-quantum contract owners"
+  claims: "ce3b6c72b99ad648bcf90156636771b200389cabb854fc7fb343d0daa781295a"
 related: []
 ---
 
@@ -332,3 +338,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).
+- 2026-12-30: #6683: confirmed by a second reader (not the finder): every fact and check re-read at the block at the new text; whose read under the census's ruling of 17:10 on #6709, with nothing on the card or on chain against it; MEDIUM stands.
