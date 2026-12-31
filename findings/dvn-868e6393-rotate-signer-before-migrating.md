@@ -2,7 +2,7 @@
 id: dvn-868e6393-rotate-signer-before-migrating
 format: 2
 title: LayerZero DVN signers must be rotated before their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "If one signer takes real code, two applications' messages stop, and no tokens wait on them."
 category: migration-notice
@@ -206,6 +206,12 @@ reviews:
     keeps working); a quorum can swap a signer first. Replace a signer key through execute with setSigner before
     that signer''s account takes real code. INFORMATIONAL PQ-17 (candidate), re-rated from the old unrated entry.
     Refuter agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran. Quorum 2 of 2 plain signers, recovered with ECDSA only (MultiSig.sol 94-108); setSigner and setQuorum run only through the signers' own execute. Of the two applications that need it, one's _lzReceive is empty (lines 475-482) and the other only records block hashes; no storage or code on mainnet to block 26,500,000 holds that one's address, so nobody's money waits. The PQ-5 card is another issue. A Similar Match only, so code: bytecode is right."
+  claims: "282decc761ff8d3e7ea21b1747841906e1c5ab6a8206323f4c5fdf241f1bbd15"
 related: []
 ---
 
@@ -225,14 +231,10 @@ execute (admin role) hashes each call and checks verifySignatures: exactly quoru
 
 ### Checks
 
-- Readers (check `readers`): at block 26,726,400, two applications need this verifier on an open route. Fiat24CryptoDeposit2 0xd08b421a sends deposits out and does nothing with a message it receives (lines 475-482). 0x9fbc0378 records block hashes from chain 30184; its code is unverified and it holds no token functions. No tokens wait on either: INFORMATIONAL (the census on #6053).
+- Readers (check `readers`): at block 26,726,400, two applications need this verifier on an open route. Fiat24CryptoDeposit2 0xd08b421a sends deposits out and does nothing with a message it receives (lines 475-482). 0x9fbc0378 records block hashes from chain 30184; its code is unverified and it holds no token functions. No tokens wait on either: INFORMATIONAL (the census on #6053). No contract's storage or code holds the address of 0x9fbc0378 (all changes and creations to block 26,500,000), so none is set to rely on the hashes it records.
 - Header facts: this address alone, at block 26,438,999. Etherscan shows the source only as a Similar Match, so `code` is bytecode.
 - Ruled out: An ERC-1271 path for a signer with code: verifySignatures only recovers with ECDSA.
 - Ruled out: Funds locked here: the DVN holds no ETH at the block.
-
-### Questions
-
-- Does a contract rely on the block hashes that 0x9fbc0378 records? One call has asked it for one, in block 25,867,104.
 
 ### History
 
@@ -240,3 +242,4 @@ execute (admin role) hashes each call and checks verifySignatures: exactly quoru
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: stays INFORMATIONAL: rated by the applications that name it (#6053).
+- 2026-12-31: question closed: no contract is set to read 0x9fbc0378 (#6858; skylenet’s trace reading on #6782).

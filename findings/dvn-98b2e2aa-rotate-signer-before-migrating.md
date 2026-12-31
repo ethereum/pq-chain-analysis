@@ -2,7 +2,7 @@
 id: dvn-98b2e2aa-rotate-signer-before-migrating
 format: 2
 title: LayerZero DVN signers must be rotated before their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "If its signers take real code, only LayerZero's own message-counting test contracts stop receiving."
 category: migration-notice
@@ -177,6 +177,12 @@ reviews:
     working); a quorum can swap a signer first. Replace a signer key through execute with setSigner before that
     signer''s account takes real code. INFORMATIONAL PQ-17 (candidate), re-rated from the old unrated entry. Refuter
     agreed.'
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check re-ran. One plain signer, recovered with ECDSA only; the signer set changes only through the signers' own execute. The one application that needs it is a message-counting test contract of 0x39f86ece, so nobody's money waits. The PQ-5 card is another issue. Etherscan shows only a Similar Match of 0x5d93bb67, so code: bytecode is right."
+  claims: "cd7256c2048a0ee29a5dfc7969a9e812ba5c3432d973ad37d06e0f4a3602c74a"
 related: []
 ---
 
