@@ -235,6 +235,37 @@ checks:
   says: the same finTransfer reverts if the key's account holds real code (the separate migration notice)
   for:
   - notes
+- id: second-need
+  call: "0x2468603819bf09ed3fb6f3efeff24b1955f3cde1"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "the Safe behind the second route needs 3 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0xe00c629afaccb0510995a2b95560e446a24c85b9"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x2468603819bf09ed3fb6f3efeff24b1955f3cde1"]
+  is: true
+  says: "the Safe holds the admin role of the escrow"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0xe00c629afaccb0510995a2b95560e446a24c85b9"
+  from: "0x2468603819bf09ed3fb6f3efeff24b1955f3cde1"
+  data: "0x4f1ef28600000000000000000000000053785920165fbdf33b3f56885dbc8d12854ac41400000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x"
+  says: "the Safe can replace the escrow's code at once"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0xe00c629afaccb0510995a2b95560e446a24c85b9"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x4f1ef28600000000000000000000000053785920165fbdf33b3f56885dbc8d12854ac41400000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/043d24eaa42e7413c58315dffa305cbf90235254/multisig-power/fork/no-wait.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -267,7 +298,7 @@ reviews:
     the reader changed nothing. The project stays empty: names in the code point to NEAR''s MPC network but nothing
     checkable names the team. The author''s lead, a rotate-before-migrating notice for the same key, gets its own
     row.'
-related: []
+related: [gnosissafe-24686038-admin-owner-keys]
 ---
 
 ## What happens
@@ -278,7 +309,7 @@ OmniBridge pays out the ETH and tokens it holds, and mints bridged tokens, on tr
 
 - [finTransfer](https://etherscan.io/address/0x53785920165fbdf33b3f56885dbc8d12854ac414#code) sends ETH, mints or transfers tokens once `ECDSA.recover` equals the stored `nearBridgeDerivedAddress`.
 - The stored key signed this [transfer](https://etherscan.io/tx/0xae81f997a37ebcfd8a83df1e9d427504d6d995b2152999417ccf659849c63749), so its public key is known.
-- A 3-of-5 [Safe](https://etherscan.io/address/0x2468603819bf09ed3fb6f3efeff24b1955f3cde1) holds the admin role, which can upgrade the contract; the key setter swaps one ECDSA key for another.
+- A 3-of-5 [Safe](https://etherscan.io/address/0x2468603819bf09ed3fb6f3efeff24b1955f3cde1) holds the admin role, which can upgrade the contract; the key setter swaps one ECDSA key for another. Three forged keys of that Safe's owners replace the code at once too.
 
 ## Reviewer notes
 
@@ -303,3 +334,4 @@ The proxy (EIP-1967 slot) delegates to OmniBridge 0x5378...c414. finTransfer (li
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x24686038 reach the same money. Rating unchanged: the owners can swap their keys.

@@ -255,6 +255,42 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000035f6a790f68529c6c00000000000000000000000000000000000000000000000000000000000b316b"
   says: "Uniswap v4's 1.5% ETH pool would pay 62.2 ETH for all of that DRV"
   for: [notes]
+- id: second-need
+  call: "0x62c004a89edbd7becbdf54e14779b7e7f5b390f7"
+  fn: "getThreshold()(uint256)"
+  is: 1
+  says: "the Safe behind the second route needs 1 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0x4ecbfabf336a757fe82898e0e1083a6cbb042c3d"
+  fn: "owner()(address)"
+  is: "0x62c004a89edbd7becbdf54e14779b7e7f5b390f7"
+  says: "the proxy admin obeys the Safe"
+  for: [evidence-3, notes]
+- id: second-2
+  call: "0x466ba3323793c1244563fb81383f92b056d46e75"
+  fn: "DELAY()(uint256)"
+  is: 604800
+  says: "removing the Safe's guard waits seven days, in seconds"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0x4ecbfabf336a757fe82898e0e1083a6cbb042c3d"
+  from: "0x62c004a89edbd7becbdf54e14779b7e7f5b390f7"
+  data: "0x9623609d0000000000000000000000002e7df4faf35a1599979c7e764444e112d936ec420000000000000000000000005d6d9d01a79625d5175d68a4b7eb1ff39043824500000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  is: "0x"
+  says: "the Safe can replace the vault's code"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0x4ecbfabf336a757fe82898e0e1083a6cbb042c3d"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x9623609d0000000000000000000000002e7df4faf35a1599979c7e764444e112d936ec420000000000000000000000005d6d9d01a79625d5175d68a4b7eb1ff39043824500000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/043d24eaa42e7413c58315dffa305cbf90235254/multisig-power/fork/derive.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 sources:
 - who: "skylenet:T-01a27d94-5486-7730-b069-e2b069b5ca4b"
   date: 2026-12-16
@@ -280,6 +316,7 @@ reviews:
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The v4 quoter pays 62.2 ETH for all the vault's DRV, the amount its balance check reads. Rest unchanged since my last reading."
   claims: "f92d94a2a69b316faed0fdff77775a55796051da2d316d5a9ee8ad3a0c422dc3"
 related:
+- safe-62c004a8-admin-owner-keys
 - sp1verifier-c3c6ddda-sp1-verifier
 ---
 
@@ -291,7 +328,7 @@ This vault holds the collateral of Derive's exchange. Withdrawals leave it only 
 
 - The [outbox](https://etherscan.io/address/0xda213f6af45a7d6dc728bab03fa4a1d81ff2b418#code) pays each proven withdrawal from the [vault](https://etherscan.io/address/0x5d6d9d01a79625d5175d68a4b7eb1ff390438245#code), which lets it spend without limit.
 - The [VerifiableApp](https://etherscan.io/address/0x3d35ca539242a2b5f7a08340f8b96006edeb91cb#code) checks each batch with SP1's [Plonk verifier](https://etherscan.io/address/0xc3c6dddac8829b233dc6536ec024775a57b0af2a#code), built on BN254.
-- It also holds 103.9 million [DRV](https://etherscan.io/token/0xb1d1eae60eea9525032a6dcb4c1ce336a1de71be?a=0x2e7df4faf35a1599979c7e764444e112d936ec42), 373,011 kHYPE and 215,032 HYPE, which have no approved price.
+- It also holds 103.9 million [DRV](https://etherscan.io/token/0xb1d1eae60eea9525032a6dcb4c1ce336a1de71be?a=0x2e7df4faf35a1599979c7e764444e112d936ec42), 373,011 kHYPE and 215,032 HYPE, which have no approved price. A second route: six forged keys behind [the upgrade Safe](https://etherscan.io/address/0x62c004a89edbd7becbdf54e14779b7e7f5b390f7) replace the code within a week.
 
 ## Reviewer notes
 
@@ -317,3 +354,4 @@ VerifiableApp 0xd330145c submitBatch checks the batch's SP1 proof through gatewa
 - 2026-12-16: judgment written for #3056; proposed MEDIUM, as the lead ruled for verifier setters in #2599.
 - 2026-12-16: confirmed by casparschwa's agent (#3077). MEDIUM stands: the owner Safe can switch the verifier, but a post-quantum proof system must come first.
 - 2026-12-26: unpriced tokens named for #5394; value unchanged.
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x62c004a8 reach the same money. Rating unchanged: the owners can swap their keys.

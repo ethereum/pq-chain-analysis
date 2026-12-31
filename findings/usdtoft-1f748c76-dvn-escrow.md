@@ -93,6 +93,36 @@ checks:
 - {"id": "peer", "call": "0x1f748c76de468e9d11bd340fa9d5cbadf315dfb0", "fn": "peers(uint32)(bytes32)", "args": [30420], "is": "0x0000000000000000000000003a08f76772e200653bb55c2a92998daca62e0e97", "says": "The sampled inbound pathway has a configured peer.", "for": ["what", "notes"]}
 - {"id": "receive-source", "source": "0xc02ab410f0734efa3f14628780e6e695156024c2", "file": "contracts/uln/ReceiveUlnBase.sol", "line": 110, "has": "uint8 threshold = _config.optionalDVNThreshold;", "says": "Verification requires every required DVN and the configured optional threshold.", "for": ["what", "evidence-2", "notes"]}
 - {"id": "delegate-source", "source": "0x1a44076050125825900e736c501f859c50fe728c", "file": "contracts/EndpointV2.sol", "line": 356, "has": "if (msg.sender != _oapp && msg.sender != delegates[_oapp]) revert Errors.LZ_Unauthorized();", "says": "The OApp or its delegate can authorize configuration changes.", "for": ["action", "justification", "notes"]}
+- id: second-need
+  call: "0xa4e99d8dbf3accc7adb7b6d090181f5ae0460a18"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "the Safe behind the second route needs 3 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0x1f748c76de468e9d11bd340fa9d5cbadf315dfb0"
+  fn: "owner()(address)"
+  is: "0xa4e99d8dbf3accc7adb7b6d090181f5ae0460a18"
+  says: "the bridge obeys the Safe"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0x1f748c76de468e9d11bd340fa9d5cbadf315dfb0"
+  from: "0xa4e99d8dbf3accc7adb7b6d090181f5ae0460a18"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000759e00000000000000000000000000000000000000000000000000000000000a77ac"
+  is: "0x"
+  says: "the Safe can name another trusted sender at once"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0x1f748c76de468e9d11bd340fa9d5cbadf315dfb0"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x3400288b000000000000000000000000000000000000000000000000000000000000759e00000000000000000000000000000000000000000000000000000000000a77ac"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/043d24eaa42e7413c58315dffa305cbf90235254/multisig-power/fork/no-wait.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-5f1e"
   date: 2026-12-09
@@ -106,6 +136,7 @@ reviews:
   note: "tools/verify_card.py, another model, from --prepare: Pinned reads identify both required ECDSA DVNs; quorumChangeAdmin and execute can authenticate forged packets that UsdtOFT._receiveOFT pays, and the delegate can replace the DVNs."
   claims: "6c6076b1b7e061f1378035546c62cbcf6f042b80b32055dc0844bac5b55e25d9"
 related:
+- safel2-a4e99d8d-admin-owner-keys
 - dvn-3b0531eb-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
 ---
@@ -118,6 +149,7 @@ This LayerZero adapter holds 25,756,241 USDT on Ethereum and releases them when 
 
 - The [adapter](https://etherscan.io/address/0x1f748c76de468e9d11bd340fa9d5cbadf315dfb0#readContract) is an OFT adapter for USDT and holds 25,756,241 of it.
 - Its [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#readContract) requires 2 DVNs for messages from endpoint 30420.
+- A second route: three forged owner keys of [the Safe](https://etherscan.io/address/0xa4e99d8dbf3accc7adb7b6d090181f5ae0460a18) that owns the bridge name a false sender, at once.
 
 ## Reviewer notes
 
@@ -140,3 +172,4 @@ An OFT adapter locks the token on send and transfers it out of its balance in lz
 - 2026-12-09: scaffolded by tools/new_finding.py at block 26588000.
 - 2026-12-09: judgment written for issue #377; proposed MEDIUM.
 - 2026-12-09: checked the named inbound pathway, its peer and every configured DVN's source and quorum; other pathways are outside this claim.
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0xa4e99d8d reach the same money. Rating unchanged: the owners can swap their keys.
