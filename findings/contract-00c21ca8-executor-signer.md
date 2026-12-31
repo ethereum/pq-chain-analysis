@@ -2,7 +2,7 @@
 id: contract-00c21ca8-executor-signer
 format: 2
 title: gamma.satoris.eth arbitrage executor runs trades on ECDSA-signed instructions
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged trade takes only what the executor holds between trades, and it held nothing at the block.
 category: quantum-exposure
@@ -195,7 +195,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-run: a real trade passes as sent, and fails with one digit of its signature changed or from a stranger; the executor holds nothing, and its owner lets it take no USDC or WETH."
+  claims: "7f23d048202a3b764657b52b03f8d8a0a459ddd375ecff91c9f5af0510e1de74"
 related: []
 ---
 

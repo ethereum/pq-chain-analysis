@@ -2,7 +2,7 @@
 id: contract-63242a4e-quote-signer
 format: 2
 title: KyberSwap executor trusts an ECDSA signer key a quantum attacker could recover
-status: candidate
+status: confirmed
 severity: LOW
 justification: A forged key takes only what swaps leave behind, and the admin can take the signer role from both accounts.
 category: quantum-exposure
@@ -174,7 +174,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-run: a real swap passes, and is refused with its route changed or both signers' role gone; the admin can revoke both; the executor holds one unit of a few tokens."
+  claims: "da5f3f3cc7361469ae4672909a7869fa43ef481446dea378e49cce0710b795ab"
 related: []
 ---
 
