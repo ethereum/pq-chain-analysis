@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: mixed
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -286,9 +286,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,993,267 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $2.0M of deposits against $1.1M of debt, so $0.9M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of ETH and of the large dollar, staked-ETH and Bitcoin tokens into or out of the Safe. The owner's account 0x26a7f343 paid in 1.59 WBTC and 21,919 USDT, about $0.12M, and took out about $3,000. At the block the Safe has $2.0M in Aave against a debt of $1.1M. The rest came from other accounts and protocols, and nothing shows whose it is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts, with their own smart accounts, paid in $2.1M and took out $3k. No other account paid in. So the money is read as the owners' own.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
+- 2026-12-31: `whose` changed from mixed to operator: payers read again by full address, equal payments each counted (#6709).

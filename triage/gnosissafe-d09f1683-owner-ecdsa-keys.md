@@ -287,9 +287,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $21,503,751 at the block, by those protocols' own prices, before the debt against them.
 - Spark counts $21.5M of deposits against $6.7M of debt, so $14.8M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of 31 priced tokens and of ETH into or out of the Safe, each counted once at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. The owners' accounts paid in $9.5M and took out $1.4M. 0x011d1941 left $58.9M, and it first gave ETH to an account that then ran the Safe. Other accounts left $84.0M, the largest 0x6df12efc with $18.6M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $9.5M and took out $1.4M. 0xf077da54 left $1.0M, and it was an owner before. 0xbf94eed1 left $2.6M, and it had sent ETH to an owner who then ran the Safe. Other accounts left $122.7M, the largest 0x011d1941 with $60.1M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
+- 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
