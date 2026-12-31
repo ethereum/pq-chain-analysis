@@ -516,6 +516,28 @@ checks:
   min: 10000
   says: "0x3cc936b7 is no owner and has sent more than 10,000 transactions"
   for: [notes]
+- id: tenth-safe
+  call: "0x12c5e4eeeaa20e25847b5453d23246983c512db7"
+  fn: "getOwners()(address[])"
+  is: ["0xc9180ff81675b86a73a02e61233e6145658f4488", "0x7fd82ad94cf5d9d947beb7ce3328300aa34acb3c", "0x84fd60540cab330011812cb5e342a6db45095fa1", "0x859003b39a165bb775b04657826c397ad84fe208", "0xec224d0dc9d80c1f6d5a486efe2667f040834130", "0x42c979dbbd691fda334807fd4c3ffe67ea3df9aa", "0x27619cacedcd18a08a1cdcb206a6f14196210fce"]
+  at: 26738500
+  says: "a tenth Safe, 0x12c5e4ee, has the same seven owners"
+  for: [notes]
+- id: tenth-safe-need
+  call: "0x12c5e4eeeaa20e25847b5453d23246983c512db7"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  at: 26738500
+  says: "and needs four of them"
+  for: [notes]
+- id: tenth-safe-empty
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x12c5e4eeeaa20e25847b5453d23246983c512db7"]
+  is: 0
+  at: 26738500
+  says: "it holds no USDT"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -562,7 +584,7 @@ related: [gnosissafe-ee136c03-owner-ecdsa-keys, safe-f95334a8-owner-ecdsa-keys, 
 
 ## What happens
 
-This Safe runs any transaction that four of its seven owners sign with ECDSA. All seven are plain keys, and four are known from their transactions. Four forged keys move all it holds. The same four also open eight more Safes; together the nine hold about $1.36 billion.
+This Safe runs any transaction that four of its seven owners sign with ECDSA. All seven are plain keys, and four are known from their transactions. Four forged keys move all it holds. The same four also open eight more Safes with money; the nine hold 1.26 billion USDT together.
 
 ## Evidence
 
@@ -574,14 +596,14 @@ This Safe runs any transaction that four of its seven owners sign with ECDSA. Al
 
 ### Mechanism
 
-SafeProxy delegates to the Safe 1.4.1 singleton in slot 0. execTransaction (Safe.sol line 172) calls checkSignatures, which requires threshold-many (4) signatures in checkNSignatures (lines 274-334). Per signature: v = 0 asks the owner contract through isValidSignature(bytes,bytes) and expects 0x20c13b0b (line 315); v = 1 accepts an approved hash or the caller itself (line 321); otherwise ecrecover (lines 325, 329). Line 331 requires the result to be a stored owner. Whoever submits chooses v, so an ECDSA signature for an owner address is accepted whatever code that address holds: an owner that upgrades its own account in place stays forgeable. All 7 owners have empty code; 4 of them (nonces 54, 55, 19, 5) have sent transactions, so their public keys are known; the other 3 have nonce 0 and their keys become public once they sign a Safe transaction. Fix inside the wallet: swapOwner (OwnerManager.sol lines 99-112, authorized = call from the Safe itself) to contract signers that answer the legacy interface; the final ERC-1271 selector 0x1626ba7e is absent from the singleton. Rated MEDIUM: fixable without a protocol change, by several parties (4 of 7 owners) acting. No module and no guard is set. Safe 1.4.1 has no changeMasterCopy; a delegatecall transaction approved by 4 owners could still rewrite slot 0, so upgradeable is left as the tool read it.
+SafeProxy delegates to the Safe 1.4.1 singleton in slot 0. execTransaction (Safe.sol line 172) calls checkSignatures, which requires threshold-many (4) signatures in checkNSignatures (lines 274-334). Per signature: v = 0 asks the owner contract through isValidSignature(bytes,bytes) and expects 0x20c13b0b (line 315); v = 1 accepts an approved hash or the caller itself (line 321); otherwise ecrecover (lines 325, 329). Line 331 requires the result to be a stored owner. Whoever submits chooses v, so an ECDSA signature for an owner address is accepted whatever code that address holds: an owner that upgrades its own account in place stays forgeable. All 7 owners have empty code; 4 of them (nonces 54, 55, 19, 5) have sent transactions, so their public keys are known. Fix inside the wallet: swapOwner (OwnerManager.sol lines 99-112, authorized = call from the Safe itself) to contract signers that answer the legacy interface; the final ERC-1271 selector 0x1626ba7e is absent from the singleton. Rated MEDIUM: fixable without a protocol change, by several parties (4 of 7 owners) acting. A delegatecall that four owners approve could rewrite slot 0, so upgradeable is left as the tool read it.
 
 ### Checks
 
-- Ruled out: a module that moves funds without owner signatures: getModulesPaginated returns none; the guard slot is 0.
+- No module is enabled and the guard slot is empty.
 - Ruled out: final ERC-1271 for contract owners: selector 0x1626ba7e is absent from the singleton; 1.4.1 asks the legacy isValidSignature(bytes,bytes) like 1.3.0.
-- Shared keys: the same seven owners, four signatures each, run eight more Safes. By our price list at block 26,738,500: 0xee136c03 $104.8M, 0xf95334a8 $65.3M, 0xf016e1d4 $204.5M, 0x1f737079 $249.8M, 0x76bf215a $249.8M, 0xc411ab12 $199.8M, 0xe4e3eca6 $103.0M, 0x469afe80 $101.5M. With this one's $85.3M, $1,363.7M in all.
-- Whose money: no owner paid in. The sister Safe 0xee136c03 paid 200M USDT, 0x3cc936b7 150M USDT (it got 200M back), the sister Safe 0xe4e3eca6 10,000 ETH. What 0xee136c03 holds came from 0x3cc936b7 too. 94,207 accounts paid that account, so the money may be other people's; how much is, isn't shown (#6921, issuecomment-8251508845). Read from Etherscan's full lists up to block 26,738,500, not re-run here beyond the checks.
+- Shared keys: the same seven owners, four signatures each, run eight more Safes. By our price list at block 26,738,500: 0xee136c03 $104.8M, 0xf95334a8 $65.3M, 0xf016e1d4 $204.5M, 0x1f737079 $249.8M, 0x76bf215a $249.8M, 0xc411ab12 $199.8M, 0xe4e3eca6 $103.0M, 0x469afe80 $101.5M. With this one's $85.3M, $1,363.7M in all, 1,262.8M of it USDT. A tenth, 0x12c5e4ee, has the same owners and was empty.
+- Whose money: no owner paid in. The sister Safe 0xee136c03 paid 200M USDT, 0x3cc936b7 150M USDT (it got 200M back, and 0xb0e0cda7 got 80M), the sister Safe 0xe4e3eca6 10,000 ETH. What 0xee136c03 holds came from 0x3cc936b7 too. 94,207 accounts paid that account, so the money may be other people's; how much is, isn't shown (#6921, issuecomment-8251508845). Read from Etherscan's full lists up to block 26,738,500, not re-run here beyond the checks.
 
 ### Questions
 
@@ -591,6 +613,7 @@ SafeProxy delegates to the Safe 1.4.1 singleton in slot 0. execTransaction (Safe
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
-- 2026-12-13: whose: users (task #2283).
+- 2026-12-13: whose: users (task #2283); superseded, as are the reviews that say so.
 - 2026-12-31: eight more Safes with the same owners named; one forgery takes all nine (#6610).
 - 2026-12-31: `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
+- 2026-12-31: the group's total given in USDT, which the checks show, and a tenth Safe named (#6959).

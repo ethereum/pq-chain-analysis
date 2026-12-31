@@ -310,6 +310,34 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/pools-output.txt"
   says: "on a fork, four keys give the contract new code after seven days, which asks for an exit and a merge; one key fewer is refused"
   for: [what, evidence-3, justification, notes]
+- id: swell-shares
+  call: "0xf951e335afb289353dc249e82926178eac7ded78"
+  fn: "totalSupply()(uint256)"
+  is: 8847444759025926207975
+  says: "swETH outstanding: 8,847"
+  for: [whose, notes]
+- id: swell-rate
+  call: "0xf951e335afb289353dc249e82926178eac7ded78"
+  fn: "swETHToETHRate()(uint256)"
+  is: 1138499806213269085
+  says: "one swETH stands for 1.1385 ETH, so all stand for 10,073 ETH"
+  for: [whose, notes]
+- id: swell-link
+  call: "0x625087d72c762254a72cb22cc2eca40da6b95eac"
+  fn: "DepositManager()(address)"
+  is: "0xb3d9cf8e163bbc840195a97e81f8a34e295b8f39"
+  says: "Swell's access contract names the staking contract as its deposit manager"
+  for: [whose, notes]
+- id: swell-token
+  call: "0x625087d72c762254a72cb22cc2eca40da6b95eac"
+  fn: "swETH()(address)"
+  is: "0xf951e335afb289353dc249e82926178eac7ded78"
+  says: "and swETH as its token"
+  for: [whose, notes]
+- id: holders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/55a8f3807cafa4bb99d19f97b7ba474cac0644c4/pool-money/README.md"
+  says: "9,948 accounts hold swETH"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -342,6 +370,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the holders of swETH. 9,948 accounts hold 8,847 swETH, which stand for 10,073 ETH by the token's own rate.
 - How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more, after the seven days. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
 - The staked ETH is counted for all validators, although the run asks for one: the new code works for each.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
@@ -354,3 +383,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: Swell's staking contract behind the same timelock added: 10,466 ETH in validators (#209)
+- 2026-12-31: whose stake it is, read from the pool's own books and its holders (#7003).

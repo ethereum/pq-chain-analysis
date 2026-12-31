@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so one owner approves them
   for: [action, justification]
 - id: threshold
   call: "0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"
@@ -208,6 +208,24 @@ checks:
   is: [312126022939616, 160856884614857, 91965193966231, 8466, 8100, 1642790208082665340]
   says: "Aave counts $3.1M of this Safe's deposits and $1.6M of its debt"
   for: [what, justification, notes]
+- id: holds-2
+  call: "0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"]
+  is: 686569998125186520451
+  says: "the Safe holds 687 aEthWETH"
+  for: [what, notes]
+- id: taken-2
+  call: "0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"
+  data: "0x6a7612020000000000000000000000004d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c00000000000000000000000000000000000000000000002538129fb0ec599583000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041da2fdea5256b3acdd030ed23be2edc030ce18f51f7cca2a58574eaef2018692230c356f3034a4b1c33b73a5483a620f18e69029dfdda8ff7e62729952389d2821b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 687 aEthWETH to a stranger"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -221,12 +239,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: 1-of-2 plain-key owners, no module or guard, taken with one test key and refused with the real owners, swap-run works; owners paid in $1.0M so mixed holds; Aave debt $1.6M matches."
   claims: "b638196d47f3200739c01bdea9b290ea99f268c0ab05d611b9e3ec32bd81dc2a"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New holds-2 and taken-2 (687 aEthWETH) pass; debt-aave $1.6M matches the text; aEthWBTC $2.1M and aEthWETH $1.1M are the largest; the 'one owner approves' fix is right (threshold 1); MEDIUM."
+  claims: "6ce902fee1f2a2e0d08f46980d6eaf50a64d3e6df9b39382d3529abe90a0a2e9"
 related: []
 ---
 
 ## What happens
 
-This Safe runs any transaction that one of its two owners signs. All two owners are ECDSA keys. A quantum attacker who derives one of them can take what it holds, above all 43.21 aEthWBTC, less the $1.6M it owes Aave.
+This Safe runs any transaction that one of its two owners signs. Both are ECDSA keys. A quantum attacker who derives one of them can take what it holds, above all 43.21 aEthWBTC and 687 aEthWETH, less the $1.6M it owes Aave.
 
 ## Evidence
 
@@ -252,7 +276,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.56 ETH + 1 priced token = $881
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,121,261 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 43.21 aEthWBTC ($2.1M), 687 aEthWETH ($1.1M). It owes $1.6M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $3.1M of deposits against $1.6M of debt, so $1.5M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $1.0M and took out nothing. Other accounts left $2.1M, the largest tokens supplied for it by 0x460583ba with $718k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
@@ -261,3 +285,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.

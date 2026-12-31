@@ -311,7 +311,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 563,204,496 ACX ($22.5M), 1,367,004 USDC ($1.4M), 5,434,520 UMA ($1.1M), 618 WETH ($0.9M), 342 ETH ($0.5M), 5.00 WBTC ($0.2M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $8.0M and took out $10.3M. Others left $115.7M: 0xdf53d436 $28.0M, 0xcd531ae9 $17.5M and 0xb5247353 $17.4M the most. The owners have taken out more than they paid in, so nothing is shown to be theirs.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $8.0M and took out $10.3M. Others left $115.7M: 0xdf53d436 $28.0M, 0xcd531ae9 $17.5M and 0xb5247353 $17.4M the most. The owners' net is negative: they took out $2.3M more than they paid in. So the rest isn't shown to be theirs.
 
 ### Questions
 
@@ -326,3 +326,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
 - 2026-12-31: `project` emptied: Safe wrote the code and doesn't hold these keys (#6921).
+- 2026-12-31: the notes say that the owners' net is negative (#6964).

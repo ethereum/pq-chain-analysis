@@ -2,7 +2,7 @@
 id: safe-adf9e6c8-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-2 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so one owner approves them
   for: [action, justification]
 - id: threshold
   call: "0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"
@@ -235,13 +235,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,738,500. The Safe runs the 1.4.1 code, which recovers each signature with ecrecover and only asks whether the address is an owner. One approval is enough, both owners are plain keys, and one of them has sent 63 transactions, so its public key is on chain. No module or guard acts without them. With a test key in an owner's place the Safe sends aEthWBTC to a stranger; with its real owners it refuses the same call. The Safe can put a contract in an owner's place, and this code asks it through isValidSignature(bytes,bytes), the form the action names. The gOHM, the USDC and both debts are as stated: Olympus's own accountPosition gives 3,201.97 gOHM against 9,345,041 USDS, and a call from the Safe moves all 6,262,285 USDC."
+  claims: "c2a82fbfbd0199feea7db58edef04aea53f14f8c9630b13abcd5341bcabd5347"
 related: []
 ---
 
 ## What happens
 
-This Safe runs any transaction that one of its two owners signs. All two owners are ECDSA keys. A quantum attacker who derives one of them can take what it holds, above all 3,202 gOHM in Olympus's Cooler and 6,262,285 USDC, less the $9.3M it owes Olympus and $0.1M it owes Aave.
+This Safe runs any transaction that one of its two owners signs. Both are ECDSA keys. A quantum attacker who derives one of them can take what it holds, above all 3,202 gOHM in Olympus's Cooler and 6,262,285 USDC, less the $9.3M it owes Olympus and $0.1M it owes Aave.
 
 ## Evidence
 

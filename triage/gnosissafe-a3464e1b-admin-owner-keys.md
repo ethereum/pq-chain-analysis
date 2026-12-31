@@ -1,7 +1,7 @@
 ---
 id: gnosissafe-a3464e1b-admin-owner-keys
 format: 2
-title: "Three forged keys can send away the ETH staked through a pool"
+title: "Three forged keys can send away the ETH staked for ankrETH"
 status: candidate
 severity: MEDIUM
 justification: "Three forged keys replace the code at once; the owners can swap to post-quantum signers in place."
@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0xa3464e1b86ee6941a600f9f69c61a47322af918f"
   name: "GnosisSafe"
-  project: 
+  project: ankr
   label:
   code: verified
   code_url: https://etherscan.io/address/0xa3464e1b86ee6941a600f9f69c61a47322af918f#code
@@ -244,6 +244,35 @@ checks:
   ok: true
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
+- id: pool
+  call: "0x67428de0680494e448f1a19d33c2022a51719348"
+  fn: "getPool()(address)"
+  is: "0x84db6ee82b7cf3b47e8f19270abde5718b936670"
+  says: "the withdrawal contract serves this staking pool"
+  for: [what, whose, notes]
+- id: project
+  source: "0x0da3f9b08d80172c4516e9d855b10a86e5fa12ca"
+  file: "contracts/upgrades/GlobalPool_R48.sol"
+  line: 136
+  has: "/// @notice Ankr Treasury wallet"
+  says: "whose verified source names Ankr"
+  for: [project, what]
+- id: ankr-shares
+  call: "0xe95a203b1a91a908f9b9ce46459d101078c2c3cb"
+  fn: "totalSupply()(uint256)"
+  is: 6376768270786703300139
+  says: "ankrETH outstanding: 6,377"
+  for: [whose, notes]
+- id: ankr-ratio
+  call: "0xe95a203b1a91a908f9b9ce46459d101078c2c3cb"
+  fn: "ratio()(uint256)"
+  is: 803685784492949602
+  says: "one ETH is 0.8037 ankrETH, so they stand for 7,934 ETH"
+  for: [whose, notes]
+- id: holders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/55a8f3807cafa4bb99d19f97b7ba474cac0644c4/pool-money/README.md"
+  says: "1,619 accounts hold ankrETH"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -256,7 +285,7 @@ related: []
 
 ## What happens
 
-This Safe can replace the code of the contract to which a staking pool's validators pay out, with 8,035 ETH staked. It obeys three of its five ECDSA keys. A quantum attacker who derives three orders the stake into his own validators over the next weeks.
+This Safe can replace the code of the contract to which the validators of Ankr's staking pool pay out, with 8,035 ETH staked. It obeys three of its five ECDSA keys. A quantum attacker who derives three orders the stake into his own validators over the next weeks.
 
 ## Evidence
 
@@ -274,6 +303,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the holders of ankrETH. 1,619 accounts hold 6,377 ankrETH, which stand for 7,934 ETH by the token's own ratio.
 - `value.usd` is the staked ETH of the 251 validators at block 26,738,500, at the tool's ETH price. The run asks for one of them; the new code works for all.
 - How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at block 26,738,500 exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
@@ -283,3 +313,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
+- 2026-12-31: whose stake it is, read from the pool's own books and its holders (#7003).

@@ -2,7 +2,7 @@
 id: safe-4dff9b5b-admin-owner-keys
 format: 2
 title: "Three forged keys can empty USDT0's bridge by replacing its code"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take all the USDT at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -247,7 +247,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owners, threshold 3 of 5, guard 0, modules none, admin owner and upgrade read on chain; pinned run shows 2,909,874,360 USDT taken; no contradicting whose."
+  claims: "66c697ab00befca3488f33fad34cc2668b7efc3f5b74634eb32f0c95e350702b"
 related: [oadapterupgradeable-6c96de32-dvn-escrow]
 ---
 
