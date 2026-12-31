@@ -673,7 +673,7 @@ Each vault is a proxy that asks the beacon 0x15f7f910 for its code. The Safe hol
 
 The keys: 0xd20a8eee is a plain key; 0xf72989cf acts on one of six keys and 0x6618c49f on one of two. Those two approve the Safe's transaction with approveHash. The fourth owner, 0xc1caf43f, acts on three of five and isn't needed.
 
-The staking contracts are the withdrawal address of 9,554 validators. New code in them can ask the beacon chain for exits, and the ETH arrives in the contracts, or for a merge into any other validator, and then it never does.
+The staking contracts are the withdrawal address of 9,553 validators (epoch 499,359, slot 15,979,488, state root 0x2f2fad061f610da6cc20d0c6aa7e5dea3ae8419b6f9cab85fae02665b1e79a22). New code in them can ask the beacon chain for exits, and the ETH arrives in the contracts, or for a merge into any other validator, and then it never does.
 
 Rating: every key can be swapped for a post-quantum signer contract in place. The beacon can also be frozen, which ends all upgrades. MEDIUM.
 
@@ -684,7 +684,7 @@ Rating: every key can be swapped for a post-quantum signer contract in place. Th
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
-- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs two to five days more, so it is gone after about three weeks. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
+- How fast it goes, by the consensus spec: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs two to five days more. An accepted request can't be taken back. Putting the old code back saves what isn't requested yet and what still arrives.
 - `value.usd` counts the staked ETH, $468.7 million, although the run asks for one validator of each contract. The new code works for all of them.
 - The rest of `value.usd` is what the run on a fork took from the twelve largest vaults: 176.0 million aEthUSDT, 67.2 million aEthUSDC, 22.4 million cUSDCv3, and shares of Morpho vaults worth $109.7 million by those vaults' own rate. The other vaults are smaller and are not counted.
 - The same Safe names the code of another Kiln contract, the hatcher 0x24a1dfeb. Three test keys take the 598 ETH of the Cub 0x8d6fd650 behind it, at once (cub-run). `value.usd` leaves it out.
@@ -697,3 +697,4 @@ Rating: every key can be swapped for a post-quantum signer contract in place. Th
 - 2026-12-31: the title limited to the twelve vaults checked (#6815)
 - 2026-12-31: the Cub behind the hatcher added (#209).
 - 2026-12-31: two staking contracts that take their code from the same Safe added: 305,737 ETH in validators (#209)
+- 2026-12-31: the validator count corrected from 9,554 to 9,553 (#6876).
