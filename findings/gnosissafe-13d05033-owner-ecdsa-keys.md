@@ -368,6 +368,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run clean: ECDSA owners, a test key set moves the funds, owners can swap in contract signers: class (a), MEDIUM."
   claims: "864ffdd51cbb677fc00b8babc516f662d9c9cc4c505fa8acaeaaadc10f1b5f83"
+- who: "skylenet:T-01a2cae1-61fd-7188-b1af-3e74b5fad06c, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the action now names the owner Safe's form, isValidSignature(bytes32,bytes) (Safe 1.5.0, selector 0x1626ba7e); its three checks, the holdings and debt checks, and whose operator all hold at block 26,738,500."
+  claims: "efef49b8a704ff4075d0aba93df967e33465c15a2283241f012feba618581908"
+- who: "skylenet:T-01a2cae1-61fd-7188-b1af-3e74b5fad06c, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26,738,500: 3 of 8 ECDSA keys in the owner Safe, test keys move funds, owners can swap in contract signers, holdings, debt and the new Compound userCollateral check (2,879 wstETH) hold; whose is operator. MEDIUM class (a)."
+  claims: "c53f6f9d7680d2783519ae4ff0b9366e4ae985d2e7bc25ba8dc95983e053ee79"
 related: []
 ---
 
