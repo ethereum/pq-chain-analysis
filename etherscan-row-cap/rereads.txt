@@ -1,0 +1,241 @@
+== findings/alchemist-5cefb9f7-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 49 accounts have a deposit, 15,124', '\n- 2026-12-24: #5097: at 26,690,000, 49 accounts']
+  rows {'txlist': 1013, 'tokentx': 924, 'txlistinternal': 0} accounts 128 in first 1000 rows 128
+  read 0xa1e401a9 0x79230bb6 has 80.3735 DAI in it
+    word 0 nonzero 49 sum 15124.060236081685 | beyond the cut: 0 0.0
+    with code 4 [('0x1a12459b', True), ('0x32519a4e', True), ('0x79230bb6', True), ('0xc7beb811', True)]
+== findings/autohelix-abc7303d-withdraw-needs-no-code.md block 26660000
+  card: [' 2 stakers already have code', '\n\nAt the block, 56 accounts have 740,130', '\n- 2026-12-24: #5097: at 26,690,000, 56 accounts']
+  rows {'txlist': 692, 'tokentx': 1978, 'txlistinternal': 0} accounts 141 in first 1000 rows 141
+  read 0x1959a002 one of the 2 coded stakers has its vault shares
+    word 0 nonzero 56 sum 740130.6937269331 | beyond the cut: 0 0.0
+    word 1 nonzero 137 sum 2.27491404552e-07 | beyond the cut: 0 0.0
+    word 2 nonzero 56 sum 1029270.3277196465 | beyond the cut: 0 0.0
+    word 3 nonzero 137 sum 2.2787567678e-07 | beyond the cut: 0 0.0
+    with code 8 [('0x00000000', True), ('0x41d83f79', True), ('0x7d9f5398', True), ('0x83ebe573', True), ('0x887a9f08', True), ('0xbb6187fe', True), ('0xdaf8cc46', True), ('0xfbe6006a', True)]
+== findings/contract-1498c25d-withdraw-needs-no-code.md block 26660000
+  card: [' 6 of 847 buyers have not claimed', '\n\nAt the block, 847 accounts bought for 649,999', ' 847 buyers, 6 unclaimed, none with code', '\n- 2026-12-24: #5097: at 26,690,000, 847 accounts']
+  rows {'txlist': 2094, 'tokentx': 2542, 'txlistinternal': 0} accounts 970 in first 1000 rows 920
+  read 0x764a730a that buyer paid 1 USDT
+    word 0 nonzero 847 sum 6.4999991e-07 | beyond the cut: 0 0.0
+  read 0x45941ee0 emergency answers only the owner
+  read 0xc884ef83 that buyer has not claimed
+    word 0 nonzero 841 sum 8.41e-16 | beyond the cut: 0 0.0
+skipped: read without Etherscan
+== findings/contract-c7bd7f74-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 75 players are owed 1', " PlayerBook's 90 ids were read at the block with their vaults and code: 75 players have a balance, 1 with code", '\n- 2026-12-24: #5097: at 26,690,000, 75 accounts']
+  rows {'txlist': 1573, 'tokentx': 6, 'txlistinternal': 2619} accounts 96 in first 1000 rows 85
+skipped: read without Etherscan
+== findings/cryptoetherfund-b9bd79c0-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 13 accounts have an investment on record, 3,954', '\n- 2026-12-24: #5097: at 26,690,000, 13 accounts']
+  rows {'txlist': 1859, 'tokentx': 4, 'txlistinternal': 1776} accounts 147 in first 1000 rows 116
+  read 0x900334b1 0x8aa3a658 has 826,026.79 ETH of dividends on record
+    word 0 nonzero 13 sum 941672.1774346819 | beyond the cut: 4 5013.7144486449715
+    with code 0 []
+== findings/eft-6bb1538a-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 246 users are owed 390', '00412576 ETH, so only 4 users owed no more than that can be paid', '\n- 2026-12-24: #5097: at 26,690,000, 246 accounts']
+  rows {'txlist': 12549, 'tokentx': 1, 'txlistinternal': 27865} accounts 698 in first 1000 rows 119
+  read 0x76e8424f:0:000000000000000000000000d4c634205c13f0810544438ad29220a69054b9ac0000000000000000000000000000000000000000000000000000000000000000 0xd4c63420 is owed 0.004 ETH of referral profit
+== findings/farmprorata-0b0a544a-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 19 accounts have a stake, 153', '\n- 2026-12-24: #5097: at 26,690,000, 19 accounts']
+  rows {'txlist': 1098, 'tokentx': 1468, 'txlistinternal': 0} accounts 157 in first 1000 rows 150
+  read 0xc326bf4f stake (fallback)
+    word 0 nonzero 19 sum 153.70343982291706 | beyond the cut: 1 3.471161037185327
+    with code 0 []
+== findings/farmprorata-13f421aa-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 8 accounts have a stake, 6', '\n- 2026-12-24: #5097: at 26,690,000, 8 accounts']
+  rows {'txlist': 954, 'tokentx': 1330, 'txlistinternal': 0} accounts 87 in first 1000 rows 87
+  read 0xc326bf4f stake (fallback)
+    word 0 nonzero 8 sum 6.6367309900258e-05 | beyond the cut: 0 0.0
+    with code 0 []
+== findings/farmprorata-16caad63-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 7 accounts have a stake, 67', '\n- 2026-12-24: #5097: at 26,690,000, 7 accounts']
+  rows {'txlist': 1765, 'tokentx': 2127, 'txlistinternal': 0} accounts 146 in first 1000 rows 122
+  read 0xc326bf4f 0x199f89ce has 2.3144 LP tokens in it
+    word 0 nonzero 7 sum 67.45746681933525 | beyond the cut: 1 3.100167037259887
+    with code 1 [('0x199f89ce', True)]
+  read 0x3bed5043 the farm owes 0x0ab03c06 2.27399611 WETH of rewards
+    word 0 nonzero 7 sum 3.5584093959349654 | beyond the cut: 1 0.037279315991130234
+    with code 1 [('0x199f89ce', True)]
+== findings/farmprorata-2b5d7a86-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 5 accounts have a stake, 0', '\n- 2026-12-24: #5097: at 26,690,000, 5 accounts']
+  rows {'txlist': 814, 'tokentx': 1091, 'txlistinternal': 0} accounts 116 in first 1000 rows 116
+  read 0x3bed5043 the farm owes 0x507b0ca2 0.09737504 WETH of rewards
+    word 0 nonzero 5 sum 0.27111354963623197 | beyond the cut: 0 0.0
+    with code 0 []
+== findings/farmprorata-350f3fe9-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 5 accounts have a stake, 0', ' 5 stakers, none with code', '\n- 2026-12-24: #5097: at 26,690,000, 5 accounts']
+  rows {'txlist': 1218, 'tokentx': 1606, 'txlistinternal': 0} accounts 81 in first 1000 rows 79
+  read 0xc326bf4f stake (fallback)
+    word 0 nonzero 5 sum 0.000433937636106297 | beyond the cut: 0 0.0
+    with code 0 []
+== findings/farmprorata-4a76fc15-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 7 accounts have a stake, 9', '\n- 2026-12-24: #5097: at 26,690,000, 7 accounts']
+  rows {'txlist': 763, 'tokentx': 1116, 'txlistinternal': 0} accounts 109 in first 1000 rows 108
+  read 0xc326bf4f stake (fallback)
+    word 0 nonzero 7 sum 9.8055719355714e-05 | beyond the cut: 0 0.0
+    with code 0 []
+== findings/farmprorata-512ff873-withdraw-needs-no-code.md block 26660000
+  card: [' 2 accounts with a stake already have code', '\n\nAt the block, 46 accounts have a stake, 532', '\n- 2026-12-24: #5097: at 26,690,000, 46 accounts']
+  rows {'txlist': 3108, 'tokentx': 3567, 'txlistinternal': 0} accounts 328 in first 1000 rows 221
+  read 0xc326bf4f 0x85ebc7d2 has 2.81429 LP tokens in it
+    word 0 nonzero 46 sum 532.194557928832 | beyond the cut: 23 163.03590638395065
+    with code 2 [('0x2b91ea7b', False), ('0x85ebc7d2', False)]
+  read 0x3bed5043 0x2b91ea7b is owed 0.04182 WETH
+    word 0 nonzero 43 sum 15.542765271321041 | beyond the cut: 23 4.024920992740378
+    with code 2 [('0x2b91ea7b', False), ('0x85ebc7d2', False)]
+== findings/farmprorata-78e2da2e-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 5 accounts have a stake, 7', '\n- 2026-12-24: #5097: at 26,690,000, 5 accounts']
+  rows {'txlist': 786, 'tokentx': 1107, 'txlistinternal': 0} accounts 56 in first 1000 rows 55
+  read 0xc326bf4f stake (fallback)
+    word 0 nonzero 5 sum 7.9210788901407e-05 | beyond the cut: 0 0.0
+    with code 0 []
+== findings/farmprorata-86690bbe-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 12 accounts have a stake, 0', '\n- 2026-12-24: #5097: at 26,690,000, 12 accounts']
+  rows {'txlist': 1447, 'tokentx': 1835, 'txlistinternal': 0} accounts 127 in first 1000 rows 113
+  read 0xc326bf4f 0x1b50afed has 1.45163e-08 DYP/USDT LP tokens in it
+    word 0 nonzero 12 sum 0.000121425558264584 | beyond the cut: 0 0.0
+    with code 1 [('0x1b50afed', True)]
+== findings/farmprorata-8b0e324e-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 3 accounts have a stake, 1', '\n- 2026-12-24: #5097: at 26,690,000, 3 accounts']
+  rows {'txlist': 1009, 'tokentx': 1396, 'txlistinternal': 0} accounts 90 in first 1000 rows 90
+  read 0xc326bf4f 0xfeedfe9c has 4.91692e-06 LP tokens in it
+    word 0 nonzero 3 sum 1.5238119249197e-05 | beyond the cut: 0 0.0
+    with code 1 [('0xfeedfe9c', True)]
+  read 0x3bed5043 the farm owes 0x4d55fb73 0.05617264 WETH of rewards
+    word 0 nonzero 3 sum 0.12136892634886685 | beyond the cut: 0 0.0
+    with code 1 [('0xfeedfe9c', True)]
+== findings/farmprorata-924becc8-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 6 accounts have a stake, 0', '\n- 2026-12-24: #5097: at 26,690,000, 6 accounts']
+  rows {'txlist': 736, 'tokentx': 1038, 'txlistinternal': 0} accounts 57 in first 1000 rows 57
+  read 0xc326bf4f stake (fallback)
+    word 0 nonzero 6 sum 0.000362587361098276 | beyond the cut: 0 0.0
+    with code 0 []
+== findings/farmprorata-997a7254-withdraw-needs-no-code.md block 26660000
+  card: [' 3 accounts with a stake already have code', '\n\nAt the block, 19 accounts have a stake, 555', ' for 18 of the 19 accounts that payment fails at the block, so a withdrawal of 0', ' 19 stakers, 3 with code', '\n- 2026-12-24: #5097: at 26,690,000, 19 accounts']
+  rows {'txlist': 343, 'tokentx': 1349, 'txlistinternal': 0} accounts 82 in first 1000 rows 82
+  read 0xc326bf4f that coded staker has 0.260554918 LP tokens in it
+    word 0 nonzero 19 sum 555.5619627559369 | beyond the cut: 0 0.0
+    with code 3 [('0x7acc5271', True), ('0x8157a72c', True), ('0xb60b9f0e', True)]
+== findings/farmprorata-a7d6f5fa-withdraw-needs-no-code.md block 26660000
+  card: [' 5 accounts with a stake already have code', '\n\nAt the block, 29 accounts have a stake, 130 LP tokens in all', '\n- 2026-12-24: #5097: at 26,690,000, 29 accounts']
+  rows {'txlist': 1515, 'tokentx': 1793, 'txlistinternal': 0} accounts 284 in first 1000 rows 213
+  read 0xc326bf4f another holder with a stake has 8.27770e-1 LP tokens
+    word 0 nonzero 29 sum 130.00010064280934 | beyond the cut: 10 45.46536108153011
+    with code 5 [('0x2389b162', True), ('0x45a05044', True), ('0x5d48bbae', True), ('0x766c2127', False), ('0xe1a16274', True)]
+  read 0x3bed5043 the farm owes 0x8c338a32 0.04961042 WETH of rewards
+    word 0 nonzero 27 sum 2.0013279889240336 | beyond the cut: 10 0.3225425121980683
+    with code 3 [('0x45a05044', True), ('0x766c2127', False), ('0xe1a16274', True)]
+== findings/farmprorata-be528593-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 8 accounts have a stake, 0', '\n- 2026-12-24: #5097: at 26,690,000, 8 accounts']
+  rows {'txlist': 1148, 'tokentx': 1502, 'txlistinternal': 0} accounts 101 in first 1000 rows 99
+  read 0xc326bf4f stake (fallback)
+    word 0 nonzero 8 sum 0.003503308158538325 | beyond the cut: 0 0.0
+    with code 0 []
+== findings/farmprorata-cfd97049-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 19 accounts have a stake, 298', ' for 18 of the 19 accounts that payment fails at the block, so a withdrawal of 0', ' 19 stakers, none with code', '\n- 2026-12-24: #5097: at 26,690,000, 19 accounts']
+  rows {'txlist': 289, 'tokentx': 1536, 'txlistinternal': 0} accounts 93 in first 1000 rows 92
+  read 0xc326bf4f 0x3acdaf1c has 38.0294 LP tokens in it
+    word 0 nonzero 19 sum 298.36971950438726 | beyond the cut: 0 0.0
+    with code 0 []
+== findings/farmprorata-ef71de5c-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 2 accounts have a stake, 1', ' 2 stakers, none with code', '\n- 2026-12-24: #5097: at 26,690,000, 2 accounts']
+  rows {'txlist': 751, 'tokentx': 1095, 'txlistinternal': 0} accounts 105 in first 1000 rows 105
+  read 0xc326bf4f stake (fallback)
+    word 0 nonzero 2 sum 1.0676857055663e-05 | beyond the cut: 0 0.0
+    with code 0 []
+== findings/farmprorata-f4abc60a-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 5 accounts have a stake, 0', '\n- 2026-12-24: #5097: at 26,690,000, 5 accounts']
+  rows {'txlist': 790, 'tokentx': 1176, 'txlistinternal': 0} accounts 89 in first 1000 rows 89
+  read 0xc326bf4f stake (fallback)
+    word 0 nonzero 5 sum 0.0003161931950809 | beyond the cut: 0 0.0
+    with code 0 []
+== findings/fegexv2-f1e4712c-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 115 accounts have a balance, 1,773,634,855,552', "\n- 2026-12-23: #4734: recounted from every account the contract's events, calls and storage name: 115 accounts have a balance, not 111", '\n- 2026-12-24: #5097: at 26,690,000, 115 accounts']
+  rows {'txlist': 4764, 'tokentx': 8626, 'txlistinternal': 10769} accounts 3721 in first 1000 rows 543
+  read 0x2b9abe1a 0x1e5c8533, which never sent the contract a transaction, has 0.670629 
+    word 0 nonzero 111 sum 1773.634855551357 | beyond the cut: 45 1240.8224379722458
+    word 1 nonzero 104 sum 0.7429602056844448 | beyond the cut: 46 0.3704079969708412
+    with code 10 [('0x13806cde', True), ('0x5146beb2', False), ('0x5ca883d2', False), ('0x6358b872', False), ('0x75cedcaf', False), ('0x7d1aa791', True), ('0xac1c51c0', False), ('0xafddace1', True)]
+skipped: read without Etherscan
+== findings/goldfarmfaas-73b2b6f6-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 154 accounts have a stake, 59', '\n- 2026-12-24: #5097: at 26,690,000, 154 accounts']
+  rows {'txlist': 1185, 'tokentx': 1364, 'txlistinternal': 0} accounts 197 in first 1000 rows 196
+  read 0x70a08231 0x132db823 has 0.566778 FEAST in it
+    word 0 nonzero 154 sum 59041.822891825504 | beyond the cut: 0 0.0
+    with code 6 [('0x132db823', True), ('0x483ca937', True), ('0x75d076f0', True), ('0xbadd8aae', True), ('0xcc739acd', True), ('0xdc4fd106', True)]
+== findings/goldfarmfaasforone-9ac22f8e-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 770 accounts have a stake, 36,321,648 trillion SHINJA in all', '\n\n### History\n- 2026-12-24: #5097: at 26,690,000, 770 accounts']
+  rows {'txlist': 4742, 'tokentx': 4788, 'txlistinternal': 1} accounts 969 in first 1000 rows 572
+  read 0x2e1a7d4d the same call goes through once its delegation is cleared
+  read 0x70a08231 0xb192775a has 116,551 trillion SHINJA in it
+    word 0 nonzero 770 sum 36321648164.66029 | beyond the cut: 299 15470355121.732964
+== findings/lpfarming-3eed6415-withdraw-needs-no-code.md block 26660000
+  card: [' 11 stakers already have code', '\n\nAt the block, 207 accounts have 158,594,404', ' 22 accounts have 9,051', '\n- 2026-12-24: #5097: at 26,690,000, 207 accounts have JPEG staked and 22 have LP tokens staked']
+  rows {'txlist': 11146, 'tokentx': 10562, 'txlistinternal': 0} accounts 2558 in first 1000 rows 832
+  read 0x391feebb that account isn't on the whitelist
+    word 0 nonzero 0 sum 0.0 | beyond the cut: 0 0.0
+    with code 0 []
+  read 0x441a3e70:1:00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000bbbda9c02834eb2327eef the same call is refused once that account has one byte of code
+  read 0x93f1a40b:1:0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000e36a124caa7ee0b75a96a934499ce68dac6d9562 0xe36a124c has 3,952,542.9 JPEG staked
+    word 0 nonzero 207 sum 158594404.62561396 | beyond the cut: 155 104436941.46679567
+    word 1 nonzero 2474 sum 3.0559292974124737e+19 | beyond the cut: 1680 2.101811194959526e+19
+== findings/nftstaking-ee425bbb-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 108 accounts have 233 NFTs staked, and 8 of those accounts have code, with 40 NFTs', '\n- 2026-12-24: #5097: at 26,690,000, 108 accounts']
+  rows {'txlist': 1523, 'tokentx': 724, 'txlistinternal': 0} accounts 279 in first 1000 rows 262
+  read 0xe3a9db1a 0x07ebeb41 has 29 tokens staked
+    word 0 nonzero 279 sum 8.928e-15 | beyond the cut: 17 5.44e-16
+    word 1 nonzero 108 sum 2.33e-16 | beyond the cut: 7 8e-18
+    word 2 nonzero 108 sum 2.73069e-13 | beyond the cut: 7 2.1556e-14
+    word 3 nonzero 42 sum 8.6596e-14 | beyond the cut: 1 1.539e-15
+    word 4 nonzero 22 sum 4.1096e-14 | beyond the cut: 0 0.0
+    word 5 nonzero 9 sum 2.608e-14 | beyond the cut: 0 0.0
+    word 6 nonzero 6 sum 9.507e-15 | beyond the cut: 0 0.0
+    word 7 nonzero 3 sum 7.206e-15 | beyond the cut: 0 0.0
+    with code 25 [('0x0291a10f', True), ('0x07ebeb41', True), ('0x1098c4ae', True), ('0x27ec077c', True), ('0x3043b19c', True), ('0x36589045', True), ('0x3d4c4cfe', True), ('0x4a437b60', True)]
+== findings/optionorder-41b8163f-claim-needs-no-code.md block 26660000
+  card: ['\n- 2026-12-24: #5097: at 26,690,000, 9 accounts']
+  rows {'txlist': 4389, 'tokentx': 9522, 'txlistinternal': 0} accounts 62 in first 1000 rows 47
+  read 0x008cc262 the contract records 47,065,404.39 PAYA as owed in all
+    word 0 nonzero 8 sum 42272924.17948271 | beyond the cut: 3 15868252.10839147
+    with code 0 []
+== findings/reservebag-d9bcf875-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 18 players are owed 0', '\n- 2026-12-24: #5097: at 26,690,000, 18 accounts']
+  rows {'txlist': 1412, 'tokentx': 19, 'txlistinternal': 926} accounts 136 in first 1000 rows 121
+== findings/revolution2-baab9453-withdraw-needs-no-code.md block 26660000
+  card: [' Of 134 accounts that ever sent the contract a transaction, 22 without code can take dividends now, and none with code is owed any', '\n- 2026-12-24: #5097: at 26,690,000, 134 accounts']
+  rows {'txlist': 1282, 'tokentx': 3, 'txlistinternal': 1123} accounts 137 in first 1000 rows 130
+  read 0x900334b1 that account with code has no dividends
+    word 0 nonzero 22 sum 185868.85268817568 | beyond the cut: 3 232.72510041393173
+    with code 0 []
+== findings/ririsustaking-2fbe96a4-withdraw-needs-no-code.md block 26660000
+  card: [" 4 stakers' accounts already have code", '\n\nAt the block, 74 accounts have 499 Riris staked, and 4 of those accounts have code, all of it EIP-7702 delegations, with 28', '\n- 2026-12-24: #5097: at 26,690,000, 74 accounts']
+  rows {'txlist': 1115, 'tokentx': 0, 'txlistinternal': 0} accounts 198 in first 1000 rows 198
+  read 0x659b0791 the staked tokens of 0x6d5b39a5
+    word 0 nonzero 198 sum 6.336e-15 | beyond the cut: 0 0.0
+    word 1 nonzero 74 sum 4.99e-16 | beyond the cut: 0 0.0
+    word 2 nonzero 74 sum 1.74702e-13 | beyond the cut: 0 0.0
+    word 3 nonzero 64 sum 1.73197e-13 | beyond the cut: 0 0.0
+    word 4 nonzero 37 sum 1.05915e-13 | beyond the cut: 0 0.0
+    word 5 nonzero 33 sum 9.223e-14 | beyond the cut: 0 0.0
+    word 6 nonzero 25 sum 8.3442e-14 | beyond the cut: 0 0.0
+    word 7 nonzero 19 sum 4.9021e-14 | beyond the cut: 0 0.0
+    with code 25 [('0x06396502', True), ('0x08f5ae9f', True), ('0x13f11c16', True), ('0x2e86cda5', True), ('0x311f2b05', True), ('0x36551ab9', True), ('0x4109266a', True), ('0x5404a4d8', True)]
+== findings/titanvault-f4487c5f-withdraw-needs-no-code.md block 26660000
+  card: ['\n\nAt the block, 2 accounts have a stake, 16', '\n- 2026-12-24: #5097: at 26,690,000, 2 accounts']
+  rows {'txlist': 117, 'tokentx': 1750, 'txlistinternal': 98} accounts 40 in first 1000 rows 21
+== findings/yzyvault-0a5a0a14-withdraw-needs-no-code.md block 26660000
+  card: [' 11 accounts with a stake already have code', '\n\nAt the block, 89 accounts have a stake, 61', '\n- 2026-12-24: #5097: at 26,690,000, 89 accounts']
+  rows {'txlist': 1401, 'tokentx': 15549, 'txlistinternal': 1529} accounts 661 in first 1000 rows 309
+  read 0x75e032f4 0xffc041b1 has 7.65112e-6 LP tokens in it
+    word 0 nonzero 89 sum 61.96200399258303 | beyond the cut: 0 0.0
+    word 1 nonzero 226 sum 2.752627325e-09 | beyond the cut: 4 4.8845743e-11
+    word 2 nonzero 226 sum 2.740623496e-09 | beyond the cut: 4 4.8845743e-11
+    word 3 nonzero 226 sum 3.6640933169e-07 | beyond the cut: 4 6.49369758e-09
+    with code 24 [('0x02b6050d', True), ('0x068994fd', True), ('0x3e575ae5', True), ('0x44d6c9d5', True), ('0x578fc4ee', True), ('0x62ba33cc', True), ('0x6ad728af', True), ('0x6e332bf9', True)]
+== findings/eft-6bb1538a (read by direct calls)
+senders 694, in the first 1000 rows 115; owed referral profit 246, sum 390.42462 ETH, beyond the cut 168
+== findings/reservebag-d9bcf875 (read by player id)
+players with a vault 18, sum 0.0720001 ETH
+== circle integration aada05bd
+USDC approvals 6,509 from 866 owners, 20 non-zero, 4 with USDC
