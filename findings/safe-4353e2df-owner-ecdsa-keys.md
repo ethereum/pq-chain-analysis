@@ -135,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "2e40921adc3eb1da3dabafff3482d2759f765269af6dc996d14e00ffb82b7979"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 11 checks re-run ok: 3-of-4 plain-key Safe; owner 0x66e2a637 and former owner payments against exchange and other-Safe payers back the mixed whose."
+  claims: "4a599d463ac7d7b0aecab473e3e330c4d70dd6a64dcb5e27733705a22e5246f7"
 related: []
 ---
 

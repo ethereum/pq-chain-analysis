@@ -173,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3 owners at threshold 2, two of them accounts without code that approve through ecrecover and one the signer factory's proxy for a P-256 key and the 0x100 precompile word; the passkey alone moves nothing, so the card rests on the ECDSA owners as it says. The owners add and remove owners only through the Safe calling itself, so the fix is their own migration: MEDIUM. PQ-12 is the wallet-owner pattern and quantum-exposure its category. No other card covers this address."
   claims: "0784bcf63062c316bb8f53caea43015f28c1841f267c793c91e2c94270d9277a"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 20 checks re-run ok: 2-of-3 Safe (two plain keys and a P-256 passkey owner); owners paid 13.1 ETH and a service paid 0.44 ETH, backing the mixed whose."
+  claims: "18e3527e79bbe8c98dfae1dde40c805981791820374c565a484691395107dbb8"
 related: []
 ---
 
