@@ -187,7 +187,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, claude-sonnet-5-5: Source and checks back every claim: proveTrailFault (KailuaTournament:567-611) faults on one 0x0a opening, status set once (219-226), vanguard gate (Treasury 367-373); no void or duplicate found."
   claims: "8de9570a19e8503a66155b23dfb542dd723056938f5cc95b29bcbbc0ea5f2bd2"
-related: [preimageoracle-70a3e311-fault-proof-blob-opening, onestepproverhostio-a07cd154-fault-proof-blob-opening]
+related: [preimageoracle-70a3e311-fault-proof-blob-opening, onestepproverhostio-a07cd154-fault-proof-blob-opening, safe-92e0e0b1-admin-owner-keys]
 ---
 
 ## What happens

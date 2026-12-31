@@ -279,7 +279,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Vault pays on three ECDSA verifiers; owner Safe 2-of-3 owns the app, delegate and ProxyAdmin, sets config via execTransaction (new checks ok); one route; $3,625,236 recomputed"
   claims: "abf85f8f0325b31ddaf8d2ba85104f0be5e81578a02d9ff3c9598f45fa698668"
-related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers, vault-816f7224-rotate-signer-before-migrating]
+related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a59ba433-dvn-ecdsa-signers, vault-816f7224-rotate-signer-before-migrating, gnosissafe-4e834ca9-admin-owner-keys]
 ---
 
 ## What happens
