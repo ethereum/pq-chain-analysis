@@ -380,6 +380,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 8-of-15 Safe (13 plain keys, two 7702-delegated keys, one Safe owner; no module or guard) owns both bridges' upgrade at once; strangers refused; taken, refused, one-short ok; MEDIUM fits."
   claims: "f4766e165658b4538c7e032bc952a74da81198e0de751b87f26c7e7283af7c16"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main is two logs checks and one 'whose' line; 38 USDC payments in (15 senders) and 7 out (5 receivers) at the Omnibridge are real; line matches; action selector backed; MEDIUM holds."
+  claims: "42e5f96a973dee668e1f63e64f8d25a7fa30ffc790e1af7a1a14b99ee76e7047"
 related: [eternalstorageproxy-4aa42145-validator-signatures, eternalstorageproxy-88ad0951-validator-signatures]
 ---
 

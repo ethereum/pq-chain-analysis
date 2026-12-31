@@ -291,6 +291,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 4-of-7 Safe (six plain keys, one Safe owner; no module or guard) owns the market's proxy admin, whose upgrade runs at once; strangers refused; taken, refused, one-short ok; MEDIUM fits."
   claims: "2e1ab4424b2aeb07e1d3313077de783b491b6e154e70c9c9a496f0908082256b"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff is two logs checks and one line; both pass: in the week, 15 USDC payments into the market from 12 payers and 25 out to 12 recipients, so the users' line fits; values, rating and whose unchanged."
+  claims: "2f68789e05ddf01667eaf6da47ab05ab2c6852312012160d4bc6a1947f291c39"
 related: [cometwithextendedassetlist-207158a2-allow-by-sig]
 ---
 

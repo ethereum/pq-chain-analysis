@@ -501,6 +501,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-2 over a 3-of-6 and an 8-of-11 Safe, 17 plain keys, no module/guard anywhere; owns the proxy admin directly (no wait, upgrade ran), stranger refused; one-short refused. MEDIUM."
   claims: "cdb0255175f485ebc4a269b0583e2246e853c4ce1b6a55daa59c5ca33e723095"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main is two logs checks and one 'whose' line; 134 deposits (55 depositors) and 29 withdrawals (16 accounts) at Base's bridge are real; line matches; MEDIUM holds."
+  claims: "370413af998cd60e694281516e2c0c68f058cf4c432981e1335f48207620d11a"
 related: []
 ---
 

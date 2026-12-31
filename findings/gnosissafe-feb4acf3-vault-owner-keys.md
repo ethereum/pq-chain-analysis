@@ -602,6 +602,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card now says the guard refuses owner swaps and only the executor can lift it; I ran dead-oracle replacement, 3-day proposal and swap through the implant on a fork: owner swapped by the Safe alone."
   claims: "2f5a934244b22558a2795985de8be8f195e92828b5da35f761e32260c412cdf5"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff is two logs checks and one Whose-money line; both checks pass. Vault USDC-1's 21 withdrawals went to 19 owners, so the depositors' line is backed; values, rating and whose unchanged."
+  claims: "e4b4f99f2e86acdc1abf6165a245f06ed0e598513b23e66d2bdaf4ef637e2629"
 related: []
 ---
 

@@ -459,6 +459,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 4-of-6 Safe, six plain live keys, no module/guard; it owns the role lists and the 24h timelock (orders, runs, cancels); hand-over refused with real owners and one key short; swap-run works. MEDIUM."
   claims: "faefa398ed280473de9ab1f8bcaf6e57a04d077f1ac0f621e676f97a0aab2b55"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main is two logs checks and one 'whose' line; 9 Enter and 13 Exit events at Liquid ETH are real; line matches; selector backed by sel checks on d9db270c; MEDIUM holds."
+  claims: "a364f6d55a86e3e852e99934f0a3152411f751d59b24be1d5ff0d06a3b69cf92"
 related: []
 ---
 

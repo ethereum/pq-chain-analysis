@@ -576,6 +576,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-2 over a 5-of-7 and a 10-of-13 Safe; owns the proxy admins directly (no wait); the modules and guard only rotate owners or log signers; swap-signed ran past the guard. MEDIUM."
   claims: "13c6bb3f7e6c824de30671539e0cc1a8eb6ac0ac56c2593ee7edd9a3668abdbc"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main is two logs checks and one 'whose' line; 137 deposits (15 depositors) and 16 withdrawals (8 accounts) at Optimism's bridge are real; line matches; MEDIUM holds."
+  claims: "69f113be305567a9b9e157d84bf64ee88246410ed10eaf0a0e6c34a6bb8925fd"
 related: []
 ---
 
