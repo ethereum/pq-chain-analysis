@@ -533,12 +533,6 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: four owner approvals are required, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "6044f3aa69b5037da62813654996756654cdb9006cd462f667a50d7851a9e931"
-- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
-  date: 2026-12-31
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: Nine Safes share the same 7 owners and threshold 4; the others' USDT balances checked at block 26,738,500; group totals about $1.36B; all card checks re-ran ok (header name/code lookup 403)."
-  claims: "d7b44bb770bd37746ead6b573bf8bab12766414c655a41728b6590071cc7f9f7"
 related: [gnosissafe-ee136c03-owner-ecdsa-keys, safe-f95334a8-owner-ecdsa-keys, safe-f016e1d4-owner-ecdsa-keys, safe-1f737079-owner-ecdsa-keys, safe-76bf215a-owner-ecdsa-keys, safe-c411ab12-owner-ecdsa-keys, safe-e4e3eca6-owner-ecdsa-keys, safe-469afe80-owner-ecdsa-keys]
 ---
 
