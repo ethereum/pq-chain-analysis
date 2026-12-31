@@ -1,3 +1,31 @@
-forge test --match-contract MantleRoute, fork at block 26,738,500 (Sp1Route.t.sol)
-testForged: Safe 0xcafef00d executes addRoute with two test keys; state stored: 1; paid after 11 hours: 0; ETH paid 137,525.644611391594201551; MNT paid 345,966,504; mETH 26,568.439477; XAUt 4,989.838909; USDC 15,095,191.657341; USDT 7,867,441.862026
-testControl: one test key: the Safe refuses (GS026), no route, the oracle refuses the state (RouteNotFound 0xdeadbeef)
+Ran 2 tests for test/Sp1Route.t.sol:MantleRoute
+[PASS] testControl() (gas: 3050203)
+Logs:
+  oracle verifier: 0x3B6041173B80E77f038f3F2C0f9744f04837185e
+    Safe refused with: 0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000054753303236000000000000000000000000000000000000000000000000000000
+  route added by the Safe: 0
+  false state stored: 0
+    refused with: 0xf208777edeadbeef00000000000000000000000000000000000000000000000000000000
+
+[PASS] testForged() (gas: 5684788)
+Logs:
+  oracle verifier: 0x3B6041173B80E77f038f3F2C0f9744f04837185e
+  route added by the Safe: 1
+  false state stored: 1
+  paid after 11 hours: 0
+  ETH paid (wei): 137525644611391594201551
+  ETH left: 0
+  MNT paid: 345966504
+  MNT left: 0
+  token paid: 26568439477292650132785
+  token left: 0
+  token paid: 4989838909
+  token left: 0
+  token paid: 15095191657341
+  token left: 5028370
+  token paid: 7867441862026
+  token left: 14038641
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 59.16ms (26.33ms CPU time)
+
+Ran 1 test suite in 60.25ms (59.16ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
