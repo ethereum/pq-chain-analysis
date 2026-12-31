@@ -2,7 +2,7 @@
 id: contract-cde02275-fixed-signer
 format: 2
 title: Paymaster stops sponsoring gas if its fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Validation needs the fixed signer's signature; if that account takes real code, the paymaster stops
   sponsoring gas.
@@ -164,6 +164,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signer is an immutable/constant with no setter: no-set-verifying-signer and no-set-signer are absent (ok); only a new deployment replaces it; validation runs in the bundler, so no-vouch holds"
   claims: "e9e8716531722120ac8985b9676558e610995e848ece8f948748a6c96733d202"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verifying signer is an immutable without code; no setter or upgrade; a user operation's sender isn't the signer, so nothing can vouch in validation."
+  claims: "4041f3badc594f469c4d0291df74d6159fab07d7d76ddac585afab4f3abb21b8"
 related: []
 ---
 
@@ -195,3 +201,4 @@ The 6,459-byte paymaster returns verifyingSigner() 0x67575eF3 (EOA, nonce 0, no 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
 - 2026-12-27: stays no-vouch under the census ruling of #5704: key fixed in code, no direct-call setter behind an owner check.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

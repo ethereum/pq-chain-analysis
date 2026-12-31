@@ -2,7 +2,7 @@
 id: contract-5e8c362d-fixed-signer
 format: 2
 title: Collection whitelisting stops if its owner account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The owner's fixed key signs invitations; if that account takes real code, no new participant can
   be whitelisted.
@@ -276,6 +276,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: addParticipant recovers the signer with ecrecover and requires it to equal the owner in slot 0x33, which only the already-run initializer writes; submitters cannot make the owner vouch if its account takes real code (third-party)."
   claims: "ac7502ff07bc06a0ca157ba21952564294a4e0003e62b31e0773b30490d7f83c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a signature from the slot 0x33 owner passes and another key's is refused; the clone has no transfer or upgrade, and the owner can't be the submitter."
+  claims: "795cc9ebba15c58d9c73e7d718e78c0f87dfa2061235ae015d6fa8d3712aad25"
 related: []
 ---
 
@@ -309,3 +315,4 @@ The clone delegates to 0x2388266a3eb3bfe87771cb0cc316e440edc57384 (13,838 bytes,
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

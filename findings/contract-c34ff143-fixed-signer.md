@@ -2,7 +2,7 @@
 id: contract-c34ff143-fixed-signer
 format: 2
 title: Paymaster's fixed signer stops sponsoring if it takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer moves its account to real code; no function can replace the signer.
 category: migration-notice
@@ -170,6 +170,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Signer 0x291e87d3 is in the runtime code (signer-embedded ok; getter unchanged with storage emptied), no setVerifyingSigner or setSigner; unfixed no-vouch stands. Owner equals signer."
   claims: "024e3ed2572de03bd2677c98d2a51bc87574bcd032e4ed2d4995a4598e2d6b37"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verifying signer is an immutable, today a 7702 delegation, which still recovers; no setter or proxy; the deposit is as stated and the owner can take it out."
+  claims: "357772ec3d0a289f9dab8ffb21c76a826c8743da034df7b3244541ad4c1c706a"
 related: []
 ---
 
@@ -199,3 +205,4 @@ The code is unverified. Its dispatch table holds validatePaymasterUserOp, getHas
 - 2026-12-02: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
 - 2026-12-27: sorted under the #5704 ruling (AGENTS.md 2026-12-23, ruling 1): the key is fixed in code and no direct call replaces it, so unfixed no-vouch stands.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

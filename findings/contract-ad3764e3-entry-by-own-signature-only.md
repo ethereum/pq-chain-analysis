@@ -2,7 +2,7 @@
 id: contract-ad3764e3-entry-by-own-signature-only
 format: 2
 title: Signed orders stop settling when a trader's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A caller with the trade role sends both orders; a trader whose account takes real code cannot vouch.
 category: migration-notice
@@ -115,6 +115,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All cited checks re-ran on the node and the source supports every claim; no other card covers this contract."
   claims: "675fdf226c81520f8125f12dcd153cdadb51f9db6cacb7832597e88cee33d78c"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: each recovered address is compared with its order's user, and only a trade-role holder can send; no contract-signature path; a real trade succeeded."
+  claims: "4727ba8cc2b8c64eaba817ee188b155566f200ca14108e31ab04cfe8e1846384"
 related: []
 ---
 
@@ -147,3 +153,4 @@ Unverified code at 0xad3764e3 (18,863 bytes). The dispatcher exposes trade(bytes
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

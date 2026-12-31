@@ -2,7 +2,7 @@
 id: contract-db33b6de-fixed-signer
 format: 2
 title: Paymaster stops sponsoring once its fixed signer key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer moves its own account to real code; the signer is fixed at deployment with
   no setter.
@@ -163,6 +163,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: signer is an immutable/constant with no setter: no-set-verifying-signer and no-set-signer are absent (ok); only a new deployment replaces it; validation runs in the bundler, so no-vouch holds"
   claims: "64466115b204c60224ef26bfe5b3e4f517836ec3f16e996a667c788a90bc3cb4"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the verifying signer is an immutable and also the owner, today a 7702 delegation, which still recovers; no setter; the owner can still take the deposit out."
+  claims: "4c6a1d9d9a3de597a80ae232e06cdaf97c369b2862f95c1556d6635c72d0d065"
 related: []
 ---
 
@@ -193,3 +199,4 @@ validatePaymasterUserOp (0x52b7512c), callable only by EntryPoint v0.8 (0x433708
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-18: rewritten for the amended EIP-8151.
 - 2026-12-27: stays no-vouch under the census ruling of #5704: key fixed in code, no direct-call setter behind an owner check.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

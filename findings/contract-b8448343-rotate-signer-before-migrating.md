@@ -2,7 +2,7 @@
 id: contract-b8448343-rotate-signer-before-migrating
 format: 2
 title: Collection mints stop if its fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Users cannot mint once the fixed signer takes real code; no function or upgrade can replace the key.
 category: migration-notice
@@ -228,6 +228,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: mint recovers an ECDSA signature and compares it with slot 19, a stub at slot 19 makes the signature pass while the owner slot does not, and no function or upgrade writes slot 19, so the signer cannot be replaced; users mint and the signer's own account is checked, so unfixed third-party fits; no other card covers this contract."
   claims: "f7e14a42ef3d2b3c60c7d5413273d570ceff32e284ab0a570a1e0d68e147eb36"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a key planted in slot 19 mints and one planted in the owner's slot doesn't; no function writes slot 19 and there is no proxy; minting isn't sold out."
+  claims: "b50d2083ccbef75c7cea718a23838ddd9ce72a0e1341fd3d495e04708e725fe2"
 related: []
 ---
 
@@ -262,3 +268,4 @@ mint(bytes) (selector 0x7ba0e2e7, body at bytecode offset 0x175c) requires total
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

@@ -2,7 +2,7 @@
 id: contract-9c30cc03-own-signature-only-exit
 format: 2
 title: Registered signers moving to real code can no longer settle claims
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the registered signer moves to real code; its signed claims stop, while it can still
   withdraw.
@@ -350,6 +350,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks confirm both signers recover with ecrecover, the 0.69 ETH reserve withdraws 0.683 ETH unsigned, no upgrade or ERC-1271 path exists, and the PQ-16 third-party notice holds."
   claims: "2600fbb5f0f452cc4421db87e4012557812066c0e4de1787206b60f9dc9fe423"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: a settlement passes with both signatures and fails with one altered; the registered signer takes its reserve out without a signature, so its own money isn't locked."
+  claims: "aaf07eb90698f34ec4da05c99e4b2888b9c412ec9bd0f697a8a73b71867e57bb"
 related: []
 ---
 
