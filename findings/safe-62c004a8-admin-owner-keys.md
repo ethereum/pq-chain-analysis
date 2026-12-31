@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap the owners of the 3-of-5 and 6-of-8 Safes behind it for post-quantum signer contracts that answer isValidSignature(bytes32,bytes)."
+action: "Swap both Safes' owners behind it for post-quantum signers: isValidSignature(bytes,bytes) on the 3-of-5, (bytes32,bytes) on the 6-of-8."
 evidence_level: executed
 checks:
 - id: name
@@ -212,8 +212,8 @@ checks:
   storage: "0x5f8d40613d49179376a200cc808d322f4331453a"
   slot: "0x0"
   is: "0x000000000000000000000000ff51a5898e281db6dfc7855790607438df2ca44b"
-  says: "slot 0 names the Safe code it runs"
-  for: [notes]
+  says: "slot 0 names the Safe code it runs: the 6-of-8 Safe runs the same code as this one, which asks isValidSignature(bytes32,bytes)"
+  for: [notes, action]
 - id: part-1-modules
   call: "0x5f8d40613d49179376a200cc808d322f4331453a"
   fn: "getModulesPaginated(address,uint256)(address[],address)"
@@ -468,6 +468,19 @@ checks:
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
   for: [justification, action]
+- id: order-singleton
+  storage: "0x169a99b9958386a5d91e732ed08b344946a92391"
+  slot: "0x0"
+  is: "0x00000000000000000000000041675c099f32341bf84bfc5382af534df5c7461a"
+  says: "the 3-of-5 Safe runs other Safe code than this one"
+  for: [action]
+- id: order-contract-owner
+  source: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  file: "contracts/Safe.sol"
+  line: 315
+  has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
+  says: "the 3-of-5 Safe asks an owner that is a contract through isValidSignature(bytes,bytes)"
+  for: [action]
 - id: run-timelock
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c30e19dab47320f06e36fd8f39f982666c597344/multisig-power/fork/derive-timelock.txt"
   says: "the run on a fork: three keys order, wait a day, and empty the vault; two are refused"
@@ -572,3 +585,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: in confirming, the action names what each Safe asks: isValidSignature(bytes,bytes) on the 3-of-5, which runs older Safe code (#6803).
