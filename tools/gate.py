@@ -1142,8 +1142,8 @@ def merge(n: int, head: str) -> int:
         return merge_one(repo, n, head, allowed, statuses, verify)
     try:
         main, group = batch(repo, n, head, allowed)
-    except GhError as e:  # a missing run or unreadable neighbour must not strand the PR whose turn this is
-        print(f"Cannot assemble a batch: {e}")
+    except Exception as e:  # only batch assembly is optional: no approval or merge has been attempted yet
+        print(f"Cannot assemble a batch ({type(e).__name__}: {e}); checking #{n} alone")
         group = []
     if len(group) < 2:
         return merge_one(repo, n, head, allowed, statuses, verify, run_url())
@@ -2001,8 +2001,10 @@ def selftest() -> int:
             for case, checks, want in [("pass", ["abc"], [7, 8]), ("bad build", ["abc", "ab", "abc"], [7]),
                                        ("shared head", ["ab"], [7]), ("late label", ["abc"], [7]),
                                        ("overlap", ["ab"], [7]), ("new run", ["abc"], [7]),
-                                       ("unexpected tree", ["abc"], [7])]:
+                                       ("unexpected tree", ["abc"], [7]), ("missing history", ["ab"], [7])]:
                 heads = {7: pr_head, 8: overlap if case == "overlap" else sh("rev-parse", "HEAD")}
+                if case == "missing history":
+                    heads[8] = "f" * 40  # fetch reports the expected head, but git merge-tree cannot read it
                 tip, builds, landed, refused = {"sha": base}, [], [], []
                 if (merge(7, heads[7]) or builds != checks or landed != want or
                         refused != (["repos/o/r/issues/8/comments"] if case == "bad build" else [])):
