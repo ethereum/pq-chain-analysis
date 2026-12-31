@@ -2,7 +2,7 @@
 id: safel2-a4e99d8d-admin-owner-keys
 format: 2
 title: "Three forged keys can empty USDT0's second bridge on Ethereum"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the bridge's USDT at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -253,7 +253,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-5 plain-key Safe, no module or guard, owns the bridge; setPeer runs, strangers refused; taken, refused, one-short and swap-run ok; the $25.7M held is read; MEDIUM holds."
+  claims: "bb82d85ac19b1873e941bf67532a85f390fc1c1cfd8ae2bdfbdbdee496281862"
 related: [usdtoft-1f748c76-dvn-escrow]
 ---
 

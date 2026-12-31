@@ -2,7 +2,7 @@
 id: gnosissafe-24686038-admin-owner-keys
 format: 2
 title: "Three forged keys can empty OmniBridge's escrow by replacing its code"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the escrow at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -248,7 +248,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-5 Safe, five plain keys, no module/guard; holds the escrow's admin role (upgrade from the Safe runs, stranger refused); three test keys take it, one short refused; swap-run ok. MEDIUM."
+  claims: "189e3a51ce4511465c5d89bdceebaacda71d9fcc8b6754e706cbbba98540eff2"
 related: [omnibridge-e00c629a-operator-key]
 ---
 

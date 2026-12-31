@@ -2,7 +2,7 @@
 id: safe-cca54b09-admin-owner-keys
 format: 2
 title: "Three forged keys can empty Scroll's messenger at once"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the ETH at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -291,7 +291,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-5 plain-key Safe, no module or guard; its timelock has delay 0 and the roles it needs; the proxy-admin chain upgrades at once; taken, refused, one-short ok; MEDIUM holds."
+  claims: "708ef1e7477d5f8bc0bc97cf09a99112ea5b11f44be6ff4bccef9f6ff9476723"
 related: [l1scrollmessenger-6774bcbd-snark-proof-release]
 ---
 

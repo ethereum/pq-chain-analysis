@@ -2,7 +2,7 @@
 id: safe-62c004a8-admin-owner-keys
 format: 2
 title: "Three forged keys can empty Derive's spot vault after a day"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds after a day; the Safes behind it can swap to post-quantum owners."
 category: quantum-exposure
@@ -528,7 +528,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Builder condition stated and checked (guard-rule/asks/silence, mark-rule/builder); six-key fallback checked (module who/wait/queue) and run by me: queue, 7 days, a stranger removes the guard. MEDIUM."
+  claims: "02a88ced248838d4105bf8d9af2329447c0d4a5fbd9de6ee7bfcbdd13fd67dd9"
 related: [spotvault-2e7df4fa-sp1-proof-release]
 ---
 
