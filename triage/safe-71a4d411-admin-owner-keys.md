@@ -309,6 +309,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Three keys of another Safe, `0x5ae21c99`, reach the same USDC through Ondo's token router.
+- Not looked at: this Safe can also order calls in Ondo's timelock `0x3715b215`, which waits two hours and is an admin of many of Ondo's token contracts.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
 
 ### Questions

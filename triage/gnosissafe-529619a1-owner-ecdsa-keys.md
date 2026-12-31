@@ -340,6 +340,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Tokens worth under $1,000 each (about $158) aren't counted, nor are tokens the tool doesn't price.
 - The Safe's own money isn't in `value.usd`: gtusdcp shares worth $2,909,959 and about $100,000 of other tokens. The same four keys take it.
+- Whose the Safe's own money is, from the lists up to block 26,738,500 (scan for #6709, not re-run here): no owner paid in. Other accounts left $10.9 million, the largest 0xb08ab433 with $4.8 million.
 - Each key-seen check shows that an owner has sent transactions, which show its public key.
 
 ### Questions
