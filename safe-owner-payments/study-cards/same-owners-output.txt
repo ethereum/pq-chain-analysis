@@ -1,0 +1,82 @@
+===== 01c83632 H 
+  PAY 26329151 1,008k 0x6dfcccfb4f7b30776fa75023362c65de2b22d3dff7003c9a6c42025becf2c552 payer 2/3 safe 2/3 same-now True same-then True
+  PAY 26329151 503k 0x6dfcccfb4f7b30776fa75023362c65de2b22d3dff7003c9a6c42025becf2c552 payer 2/3 safe 2/3 same-now True same-then True
+  payer 0x2906001627733f4a8641c2d99d216824ebc45712 in 20,109k owner share 0.0% [('0x00000000', 6558, 'k0'), ('0xeed18287', 3953, 'c171'), ('0xbeef3f3a', 3339, 'c21808'), ('0xbeef0880', 2214, 'c21808'), ('0xb48cfe40', 1500, 'k96'), ('0xcd531ae9', 500, 'k382594'), ('0xbbbbbbbb', 360, 'c15623')] OUT [('0x00000000', 5739, 'k0'), ('0xeed18287', 5510, 'c171'), ('0x4a6c312e', 4769, 'c17575'), ('0x01c83632', 1511, 'THIS'), ('0xbeef3f3a', 1000, 'c21808')]
+===== 1676d237 H 
+  PAY 26283282 1,573k 0x1fbd611397050489051fdd1540243ed2ae97efc503c368b432f7329a5fe3bbed payer 3/6 safe 3/6 same-now False same-then True
+  PAY 25845935 1,441k 0x5a0f9765c11f95434492f88085f46e3391fdfc11ff953da0b09e8dab242d2ebb payer 3/6 safe 3/6 same-now False same-then True
+  PAY 26283282 834k 0x1fbd611397050489051fdd1540243ed2ae97efc503c368b432f7329a5fe3bbed payer 3/6 safe 3/6 same-now False same-then True
+  PAY 26283282 767k 0x1fbd611397050489051fdd1540243ed2ae97efc503c368b432f7329a5fe3bbed payer 3/6 safe 3/6 same-now False same-then True
+  payer 0x458cd345b4c05e8df39d0a07220feb4ec19f5e6f in 8,429k owner share 0.0% [('0x88ad0951', 3586, 'c992'), ('0xc0263958', 1954, 'c23555'), ('0x9008d19f', 1797, 'c16165'), ('0x3d1df1a8', 383, 'c9021'), ('0xd2b3d480', 383, 'c363'), ('0x06179f7c', 208, 'c1166'), ('0x77b20437', 60, 'c22628')] OUT [('0x1676d237', 5093, 'THIS'), ('0x9008d19f', 2213, 'c16165'), ('0x88ad0951', 862, 'c992'), ('0x00cafbc2', 250, 'c171'), ('0x00000000', 1, 'k0')]
+===== 2c2f7642 H 
+  PAY 23204432 1,769k 0x78f6c4be49cf67a5c6c986cff13286d9a1b8c139170a1ba2d26ed14a25fa7f44 payer 2/3 safe 2/3 same-now True same-then True
+  payer 0x0228498ee93e8750a823d219a8f531157ccc031f in 38,061k owner share 0.0% [('0x9008d19f', 19196, 'c16165'), ('0x00000000', 10877, 'k0'), ('0x98c23e9d', 2184, 'c2400'), ('0x267be1c1', 1380, 'k5231046'), ('0x19fd5bc5', 1225, 'k549'), ('0x63e8388a', 885, 'k54'), ('0x02d148f8', 845, 'k28')] OUT [('0x9008d19f', 9801, 'c16165'), ('0x9d39a5de', 7677, 'c17299'), ('0x88888888', 3798, 'c287'), ('0x98c23e9d', 2308, 'c2400'), ('0xc02aaa39', 2244, 'c3124')]
+===== 44ac1031 H 
+  PAY 21730621 192k 0xca7923ca2a62648a6ef02c515fdba56e6887bdb01ff47ccf83d724ed92193408 payer 2/3 safe 2/3 same-now False same-then True
+  PAY 24570029 71k 0x776f661a52f4d8f5c294d846a514b66d906ae0c27234101a5f4a78021cef79ca payer 2/4 safe 2/4 same-now False same-then True
+  payer 0xf00d0fea592ffbbb7291029647470f82de7cca63 in 434k owner share 0.0% [('0x9de443ad', 192, 'c3296'), ('0x00000000', 100, 'k0'), ('0xb9c2321b', 71, 'c2739'), ('0x9008d19f', 71, 'c16165')] OUT [('0x44ac1031', 263, 'THIS'), ('0x9008d19f', 100, 'c16165'), ('0xb9c2321b', 71, 'c2739')]
+===== 616de58c H 
+  PAY 21243829 3,084k 0x29ff31e3dc69a92b981539b9726adbcfff687cd2c8747e4f9f2cc3ee7f1b435e payer 3/6 safe 3/6 same-now False same-then True
+  PAY 22781529 797k 0x22004e3310c1426f84381047ae85898d5387fc9ca15c9441adf6c71ca93d6d7e payer 3/6 safe 3/6 same-now False same-then True
+  PAY 23132137 614k 0xd625d05a8cad50e00249dc41ba227f5158932a73d5044a7dfaca118fafcb6145 payer 3/6 safe 3/6 same-now False same-then True
+  PAY 21379468 50k 0x5f24e8c9c690bdf0934fdae0001860073bb09d32382c699f33a3eb7a66e8f2c6 payer 3/6 safe 3/6 same-now False same-then True
+  payer 0x523732d31b4432bcdd4baad108f7ebe54ad478b0 in 9,844k owner share 0.0% [('0x9008d19f', 7320, 'c16165'), ('0x616de58c', 2425, 'THIS'), ('0xb64963f9', 80, 'c171'), ('0xf08d4dea', 19, 'c16221')] OUT [('0x9008d19f', 5282, 'c16165'), ('0x616de58c', 4545, 'THIS'), ('0xc02aaa39', 80, 'c3124')]
+===== 6995dee9 H 
+  PAY 22996240 1,100k 0x0bbd526b2c85825451dbd17fb49da9d5fe4e676bc1369114af86e1a6c49746bf payer 2/3 safe 2/3 same-now False same-then True
+  PAY 22375178 1,000k 0x487f8f6e36d11ff0151f3b7a2f7086468da8bae6055f95fb6028c05254dad45e payer 2/3 safe 2/3 same-now False same-then True
+  PAY 22437919 1,000k 0x53ddff4c8952d03bb6793075d5bc16e01b22412e60533ffabadf8b5a68966a8e payer 2/3 safe 2/3 same-now False same-then True
+  PAY 22646377 1,000k 0x9182d8c722d1ac1b7f93b2c28029d8b82c073402f658499d8d2c5fd707e30211 payer 2/3 safe 2/3 same-now False same-then True
+  payer 0x84db074c1837466471be4c5ab64645d88ae023c4 in 24,354k owner share 0.0% [('0x23a52c46', 14926, 'c171'), ('0x436a0a15', 2773, 'EQSAFE'), ('0x7391375e', 2183, 'k4790'), ('0x84101448', 1546, 'c171'), ('0x6995dee9', 722, 'THIS'), ('0x47210bbd', 600, 'k3574'), ('0xeccb2d05', 505, 'c171')] OUT [('0x7eea4286', 9247, 'c171'), ('0x6995dee9', 4099, 'THIS'), ('0x9af73233', 2099, 'k25'), ('0xfeefb55a', 2073, 'k5'), ('0x81827091', 1999, 'k456')]
+  PAY 24041367 400k 0x276e88b0100542d2da7570d9058c8c06e75835ebfa1eb790c98b829a61af2b49 payer 2/3 safe 2/3 same-now False same-then True
+  payer 0x436a0a15097959edcedbde568d591e10c4149d0e in 9,356k owner share 0.0% [('0xd9f61cd9', 6522, 'c171'), ('0x6995dee9', 1457, 'THIS'), ('0x84101448', 1172, 'c171'), ('0x1a34dfa5', 129, 'k558'), ('0xae9bcee7', 75, 'c171')] OUT [('0x84101448', 3117, 'c171'), ('0x84db074c', 2773, 'EQSAFE'), ('0xeccb2d05', 1501, 'c171'), ('0x2cc06ccf', 840, 'c171'), ('0x1f053935', 603, 'EQSAFE')]
+===== 6cd3e2ac H 
+  PAY 26499889 1,999k 0xa3d6fc7a0a0ee03d1555ab609860c4ff1000f4db1c539fe1af46351989144a89 payer 3/4 safe 3/4 same-now True same-then True
+  PAY 26499841 1,998k 0x6f44b8acdc3c516209c93e141ca17245202b5004c50c5e3c7da704520bc6c6ab payer 3/4 safe 3/4 same-now True same-then True
+  payer 0x6a4a68dd6dd82b892513ca6410119cd94a9f1267 in 17,788k owner share 0.0% [('0x1dfc6bec', 7494, 'c209'), ('0x3b98b9e9', 7181, 'k90312'), ('0xde1c31ef', 2823, 'k416079'), ('0xce438514', 153, 'c209'), ('0xb772fd70', 122, 'k292345'), ('0x6781b009', 15, 'k281922')] OUT [('0xa8f28fdd', 4399, 'k8'), ('0x6cd3e2ac', 3998, 'THIS'), ('0xa988b4df', 499, 'k2'), ('0xe3297cde', 200, 'k2'), ('0x13d0af27', 100, 'k1')]
+===== 84101448 H 
+  PAY 24326846 1,100k 0x155f34934e9dd6123e7ef1c875c99fddfbb1bc9ddff1f2de64a85bf60d9e9a41 payer 2/3 safe 2/3 same-now True same-then True
+  PAY 24075448 1,000k 0xf87a02e8a73adb7a598b8ef7c764d1073b5ef7b504fe498a1c2fce57462844b9 payer 2/3 safe 2/3 same-now False same-then True
+  PAY 24448776 518k 0x9240a3fe7963465a65e72a5c27efee9f445e74bb20064b1a46dcf417f18ea185 payer 2/3 safe 2/3 same-now True same-then True
+  PAY 24041358 500k 0x60dceadbab814aea317d915245629b73ef4a4aa9d7d342d1ae86f9a2533e5228 payer 2/3 safe 2/3 same-now False same-then True
+  payer 0x436a0a15097959edcedbde568d591e10c4149d0e in 9,356k owner share 0.0% [('0xd9f61cd9', 6522, 'c171'), ('0x6995dee9', 1457, 'c171'), ('0x84101448', 1172, 'THIS'), ('0x1a34dfa5', 129, 'k558'), ('0xae9bcee7', 75, 'c171')] OUT [('0x84101448', 3117, 'THIS'), ('0x84db074c', 2773, 'EQSAFE'), ('0xeccb2d05', 1501, 'c171'), ('0x2cc06ccf', 840, 'c171'), ('0x1f053935', 603, 'EQSAFE')]
+  PAY 23676137 501k 0x0dacb4935887d5d7bc08b174b9f203a3bbfebe84345e590013a32cbb1e6b49ec payer 2/4 safe 2/3 same-now False same-then False
+  payer 0x1f053935208486a9b5e4db7fe966403811bed332 in 5,299k owner share 0.0% [('0x9008d19f', 2595, 'c16165'), ('0xeccb2d05', 1100, 'c171'), ('0xae9bcee7', 1001, 'c171'), ('0x436a0a15', 603, 'EQSAFE')] OUT [('0x9008d19f', 2703, 'c16165'), ('0x00ef9ff7', 1092, 'c171'), ('0xf676cc15', 1001, 'c633'), ('0x84101448', 501, 'THIS')]
+  PAY 24334652 533k 0xe6c8f716609758d61dd37e6abaa44f1435181498a4329f1a70e8ff97f659ff5b payer 2/3 safe 2/3 same-now True same-then True
+  payer 0xdcae1941e3ec8e3ebfe7d3c36707321802af6809 in 1,445k owner share 0.0% [('0xd28b432f', 963, 'c171'), ('0x84db074c', 482, 'EQSAFE')] OUT [('0x70608b18', 912, 'c171'), ('0x84101448', 533, 'THIS')]
+  PAY 24921286 500k 0x9ddd5434f1e6d87d3731d3bbcb4bf9350e5fa76fd2b47509394997ff43f2b203 payer 2/3 safe 2/3 same-now True same-then True
+  payer 0x84db074c1837466471be4c5ab64645d88ae023c4 in 24,354k owner share 0.0% [('0x23a52c46', 14926, 'c171'), ('0x436a0a15', 2773, 'EQSAFE'), ('0x7391375e', 2183, 'k4790'), ('0x84101448', 1546, 'THIS'), ('0x6995dee9', 722, 'c171'), ('0x47210bbd', 600, 'k3574'), ('0xeccb2d05', 505, 'c171')] OUT [('0x7eea4286', 9247, 'c171'), ('0x6995dee9', 4099, 'c171'), ('0x9af73233', 2099, 'k25'), ('0xfeefb55a', 2073, 'k5'), ('0x81827091', 1999, 'k456')]
+===== 86f4d92b H 
+  PAY 13784674 14,996k 0xc62049cfb75eb4ff4ad83c6cf2e8a273bcb3c235ad124731fc208ca1479b9889 payer 2/4 safe 2/4 same-now True same-then True
+  payer 0x8ee03eea321b87d7ee8e9e25220ab056afe3cd6a in 399,645k owner share 0.0% [('0x48dab458', 143670, 'k19'), ('0xc36442b4', 78580, 'c24384'), ('0x00000000', 39879, 'k0'), ('0xc098b2a3', 26049, 'k2939944'), ('0xa88800cd', 15917, 'c4419'), ('0x3ed3b47d', 14990, 'c1779'), ('0x6c6bc977', 14935, 'c22142')] OUT [('0xb17663e8', 59983, 'k2'), ('0xc36442b4', 55265, 'c24384'), ('0x88e6a0c2', 27445, 'c22142'), ('0x00000000', 20093, 'k0'), ('0xae7ab965', 19946, 'c1035')]
+===== 8b43b285 H 
+  PAY 25581574 602k 0xf37f7f44c1873874a98ab012b61afe172bae71ab1bcede7cd71ac8d3de8357a2 payer 3/5 safe 3/5 same-now False same-then True
+  PAY 25875535 399k 0x4471627ba1c3dba8525f3b3c142b3c6b282c54cc1b3bb9d6e7548ff694248977 payer 3/5 safe 3/5 same-now True same-then True
+  payer 0x5429d8c7fd14023f3c414126f94bbe25a05fc018 in 1,519k owner share 0.0% [('0xb98766a3', 602, 'c20595'), ('0xfa63c5b9', 532, 'c18061'), ('0x00000000', 201, 'c24009'), ('0x8b43b285', 183, 'THIS')] OUT [('0x8b43b285', 1002, 'THIS'), ('0x3b6558d5', 201, 'c9443'), ('0xae3e2ea4', 133, 'c371'), ('0xc3c54deb', 115, 'c7645'), ('0x50025d27', 20, 'k17')]
+===== 9325cc41 H 
+  PAY 26349989 330k 0x91b6904ed2418f6858fe1e4a8d05d237b70eb13c19ddb26d4697bbb84857c996 payer 2/3 safe 2/3 same-now True same-then True
+  PAY 25752196 222k 0xd6c4a27a06be49df960a2dfa4ed4ad161e3233561e27e69a75b181041e25c3ba payer 2/3 safe 2/3 same-now True same-then True
+  PAY 24923363 221k 0xee6c3481f779916996831c64c42d34f1cd575982b7e2d1a7fc29b4cc1c3ef233 payer 2/3 safe 2/3 same-now True same-then True
+  PAY 25752183 72k 0x984498638824ca542217c3cb6cf1746f3c66c6e2f4a389125b8e5847d60e32f5 payer 2/3 safe 2/3 same-now True same-then True
+  payer 0xb8dfe0119df055c56dab7269cabfb650242a8b84 in 5,086k owner share 16.2% [('0x9008d19f', 1067, 'c16165'), ('0xa329a9d8', 622, 'OWNER'), ('0xf403c135', 622, 'c14398'), ('0x516c3ecf', 440, 'c23635'), ('0xeda215b7', 412, 'c22080'), ('0x00000000', 393, 'k0'), ('0xc6147915', 274, 'c45')] OUT [('0x9008d19f', 940, 'c16165'), ('0x9325cc41', 849, 'THIS'), ('0x00000000', 711, 'k0'), ('0x989aeb4d', 622, 'c13397'), ('0x516c3ecf', 531, 'c23635')]
+===== 9eeb2a29 H 
+  PAY 26040768 2,189k 0x558f48f511c0ea6771dab4f2b9a48eeb45a78820575402f273fd81bab859f984 payer 3/5 safe 3/5 same-now False same-then True
+  PAY 26283361 856k 0xee1e2052bf93cef45df9668d8cb78a9e6bf53026e0714439011acfa546d415fb payer 3/5 safe 3/5 same-now True same-then False
+  PAY 26283356 693k 0x0fc1dc4011601cb8635f1395a76eed319f0618a4737030884ac04709b37b625f payer 3/5 safe 3/5 same-now True same-then False
+  PAY 26283369 567k 0xd4f80b98c45f0c1b153bc08a6e2d953c482ac391b224244e99466b4d5bfb2f8f payer 3/5 safe 3/5 same-now True same-then False
+  payer 0xabec4bd07360875762c6ce3b941d4e41e2bc45f6 in 17,561k owner share 0.0% [('0x90cbe4bd', 12620, 'c442'), ('0xa98f85f5', 781, 'k14478'), ('0x51e175b7', 412, 'c442'), ('0x39974015', 396, 'c7648'), ('0x11111112', 242, 'c24294'), ('0xf1beb3a8', 144, 'k1635'), ('0x7223792b', 133, 'c171')] OUT [('0x97b7ad1f', 6578, 'k21'), ('0x9eeb2a29', 4815, 'THIS'), ('0x4b8752bb', 1999, 'k1'), ('0x480f0af9', 1300, 'c171'), ('0xd999bb8b', 1297, 'c171')]
+===== aa12bad4 H 
+  PAY 23041486 4,997k 0xae40229829b1625c1fdd06cd78a613a64af575f3b55343e1315041aa9acfe301 payer 3/4 safe 3/4 same-now False same-then True
+  payer 0x22740deba78d5a0c24c58c740e3715ec29de1bfa in 164,519k owner share 0.0% [('0x464c71f6', 52416, 'c2309'), ('0x00000000', 49144, 'k0'), ('0x23878914', 15997, 'c2400'), ('0x98c23e9d', 12859, 'c2400'), ('0x9008d19f', 12387, 'c16165'), ('0x00907f99', 4027, 'c2400'), ('0x7f54f056', 3753, 'c23948')] OUT [('0x00000000', 34246, 'k0'), ('0x9008d19f', 30668, 'c16165'), ('0xa700b4eb', 22531, 'c2400'), ('0x464c71f6', 13513, 'c2309'), ('0x18efe565', 5778, 'c1853')]
+===== b3897eb4 H 
+  PAY 22954287 6,899k 0xfc0428ab9d073bf195df015f1835b7b64ee604298f02935414bf6ec5558c2456 payer 2/3 safe 2/3 same-now True same-then True
+  PAY 18851772 3,373k 0x0536f76d0afb02c9abb813c79d31720ae32295e58d2086c02907624d402a1dd6 payer 2/3 safe 2/3 same-now True same-then True
+  PAY 19984343 767k 0x6ee63a3391e37e333e191d37eb34d2665cc7ed0c619b44bf75e1e4231dca0e5f payer 2/3 safe 1/3 same-now True same-then True
+  PAY 21423015 77k 0xcb872b06340785fd94d6284e87404f3a2cc81bd582ffb1ab58cc729c45736fac payer 2/3 safe 2/3 same-now True same-then True
+  payer 0xfc248691a4ce26f6a8bcabcf7847e00c24f350cc in 15,389k owner share 0.0% [('0x923f3958', 14817, 'c5556'), ('0x267be1c1', 551, 'k5231046'), ('0x39ed9c27', 20, 'k12'), ('0x3c8253fb', 1, 'k36')] OUT [('0xb3897eb4', 11176, 'THIS')]
+===== c707bd8a H 
+  PAY 26568669 889k 0x2b9b7c20af6a9fbbe856de120789d5b6fcb2b2e2343a02b11cdc0048c3e15f2b payer 2/3 safe 2/3 same-now True same-then True
+  PAY 26631652 23k 0x9f07d9b39161f8587f0401e0cbe0ca0f7fb9e9133e5bd59ffd203a27e997e955 payer 2/3 safe 2/3 same-now True same-then True
+  PAY 26632034 22k 0xa59c6d1cd45d0916038e5a8ba36d056b8b2ec86ba8c08d56a9463d8f5c9ba1ec payer 2/3 safe 2/3 same-now True same-then True
+  PAY 26631787 22k 0xb2e53239cc46f2d62b83007e8adf5e7c46d8dffa8d75d0644943fdfcde0fd4d0 payer 2/3 safe 2/3 same-now True same-then True
+  payer 0xa0b6ed69e191a820e53523301fbd13ffa3ff5b58 in 1,875k owner share 0.0% [('0x1f748c76', 1089, 'c16575'), ('0xc707bd8a', 699, 'THIS'), ('0x9008d19f', 88, 'c16165')] OUT [('0xc707bd8a', 1829, 'THIS')]
+DONE
