@@ -20,3 +20,11 @@ The exits already scheduled fill 674 ETH an epoch until about epoch 503,240, the
 ## Query
 
 ClickHouse, `default`, mainnet: `canonical_beacon_validators` (balance and status at epoch 499359, without `withdrawal_done` and `pending_initialized`) joined by `index` to the latest row of `canonical_beacon_validators_withdrawal_credentials` whose credentials don't start with 0x00, summed by the last 40 characters of the credentials, 300 ETH and more.
+
+## The same test in one read-only call
+
+`one_call.py` builds an `eth_call` that needs no fork. A 77-byte helper is placed at the system address `0xffff…fffe`. It empties the request queue, makes the wallet's call, and empties the queue again, as the beacon chain does at the end of a block. The answer is the request itself: the wallet's address, the validator's key and, for a merge, the target's key.
+
+The owners' approvals are set by a state override, `approvedHashes` for a Safe and `confirmations` for an old MultiSigWallet. With one approval fewer a Safe reverts, and an old MultiSigWallet returns an empty answer. `ask(safe, address, block, 'exit' or 'merge', key, owners, how many approve)` returns the `data` and the `override` for a `call` check.
+
+`safes_call.py` ran both requests for every Safe in the list that has no card, with `SysH.sol` as the helper.
