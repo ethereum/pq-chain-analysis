@@ -98,6 +98,10 @@ checks:
   ref: 'https://github.com/ethereum/pq-chain-analysis/blob/79589ce2a4e2bcab853db6a6fe0e1f6894637873/validator-withdrawals/first-deposit-everstake-output.txt'
   says: "on a fork, the governor puts the attacker's key first and a user's 32 ETH go to it"
   for: [what, evidence-2, justification, notes]
+- id: run-key
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/6f831973390f9359d788af5e803650464a0c299e/validator-withdrawals/first-deposit-everstake-key-output.txt'
+  says: "on a fork, with the secret of the next key in line alone, a user's 32 ETH go to the attacker's validator"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea"
   date: 2026-12-31
@@ -128,6 +132,7 @@ Rating: LOW, one known operator changes a setting: the governor itself or the ow
 ### Checks
 
 - At the card's block no deposit follows from new stake: it first pays people who wait to withdraw. In a trial there, stakes of up to 32,768 ETH led to no deposit. The pool last deposited in block 26,556,762, so the run is on the state shortly before it. The route opens again when more comes in than is waiting to go out.
+- A second way needs no forged account: the 96 keys in line are public, and the secret of the next one lets an attacker register it first; the next user's stake then goes to him (check `run-key`). A new governor doesn't stop that; only a proof of the withdrawal address before the deposit does. It isn't this card's issue and gets its own (#209).
 - The pool holds no ETH at the block, and none waits for a validator, so `value.usd` is 0 and `whose` is empty.
 - The beacon chain's part ran with the consensus spec's code. The owner Safe's own powers are on its card.
 - eth_getCode at block 26,740,000: 2,112 bytes
