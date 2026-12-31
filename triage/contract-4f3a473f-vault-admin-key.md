@@ -161,6 +161,17 @@ checks:
   is: 99901000
   says: "Chainlink's price for USDT at the block"
   for: [notes]
+- id: vault-one-owner
+  call: "0x4f0894033e21621ebb64d70e738558463622f105"
+  fn: "owner()(address)"
+  is: "0x813405be3b0e28cb52994770f84ecaae2c4785f6"
+  says: "this vault's owner is 0x813405be, as every vault's is"
+  for: [notes]
+- id: vault-pays-anyone
+  selector: "0x5018cc0d628fb322b2a040cfcd269a36c60b1538"
+  fn: "withdrawERC20(address,address,uint256)"
+  says: "the vaults' code pays a token out to an address given in the call"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -198,7 +209,7 @@ Rated MEDIUM like other wallets (PQ-12): whoever runs the factory makes the fix 
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - value.usd, basis escrow, is the USDT, USDC and ETH of all 166 vaults at Chainlink's prices: $41,100,116. The factory itself holds nothing. The vaults hold a little WBTC, DAI and LINK too, not counted.
 - Same result as a [fork test](https://github.com/ethereum/pq-chain-analysis/blob/2f8e5a79c39265c90d6d8e7d855f280357acbdba/one-key/output-takeovers.txt) on vault 0x4f089403.
-- Whose money: read from Etherscan's full lists of all 166 vaults up to block 26,738,500 (USDT, USDC, DAI, WETH, WBTC, LINK and ETH), not re-run here. 120 vaults ever got $1,000 or more from one account. 104 accounts left $42.4M in all: 97 of them paid into one vault each, and six of the other seven have sent more than five million transactions each, so they serve the public. None of the four accounts that sign for the vaults' owner, 0x813405be, paid in. That fits separate customers' vaults, but no source or name shows it.
+- Whose money: read from Etherscan's full lists of all 166 vaults up to block 26,738,500 (USDT, USDC, DAI, WETH, WBTC, LINK and ETH), not re-run here. 120 vaults ever got $1,000 or more from one account. 104 accounts left $42.4M in all: 97 of them paid into one vault each, and six of the other seven have sent more than five million transactions each, so they serve the public. None of the four accounts that sign for the vaults' owner, 0x813405be, paid in. The other 46 vaults never got $1,000: 27 got nothing at all, and together they hold 4.6 ETH and no USDT or USDC. That fits separate customers' vaults, but the code doesn't show it: every vault has the same owner, 0x813405be, and pays whatever address that owner names, and no beneficiary is recorded.
 
 ### Questions
 
