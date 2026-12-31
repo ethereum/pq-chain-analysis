@@ -285,6 +285,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 4-of-7 Safe with seven plain ECDSA owners, no module or guard; simulation sends all 1,459,942 aEthUSDT with four test keys and refuses with the real owners."
   claims: "db3ddf64e5c907583c8151d15fc53a8496a05197c8390a0c70f7f805a1151246"
+- who: "skylenet:T-01a2cae1-61fd-7188-b1af-3e74b5fad06c, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the new 455,933 aEthUSDC holding matches the balance and test-run checks; whose mixed follows from the owners' payments and the other payers."
+  claims: "64f765193d545fba610b09c5324182da383ccc892045b319815f58ff9b3dd406"
 related: []
 ---
 

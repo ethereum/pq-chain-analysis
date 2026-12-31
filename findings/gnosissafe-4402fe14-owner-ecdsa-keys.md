@@ -254,6 +254,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-2 Safe, two plain-key owners; two test keys send all 1,463,292 senPYUSDmain, refused with real owners and one key short; no module or guard; operator whose reading stated."
   claims: "0b10ed08e16013912265ed229c1d9d437a1525548d1b8df7a94a99a3340d03f8"
+- who: "skylenet:T-01a2cae1-61fd-7188-b1af-3e74b5fad06c, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the new 589,594 senRLUSDv2 holding matches the balance and test-run checks; whose operator follows from the owners' payments."
+  claims: "8eaf85deeda15e06f458bee493b0c160d473b82497144ed23f81d6940dda08fd"
 related: []
 ---
 
