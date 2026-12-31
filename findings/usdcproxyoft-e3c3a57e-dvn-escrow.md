@@ -492,11 +492,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks pass at the block: ReceiveUln301 config 1 required + 1-of-3 optional ECDSA DVNs, admin-only executor, trusted chain 198, no pause or stored payload, 2-of-5 Safe owner can repoint"
   claims: "5e7efc9142c3d0febdce72a8cd830974067ba8a99ed5bf77e5bf698ae253883b"
-related:
-- dvn-38027580-dvn-ecdsa-signers
-- dvn-589dedbd-ecdsa-signer-quorum
-- dvn-a4fe5a5b-dvn-ecdsa-signers
-- dvn-a59ba433-dvn-ecdsa-signers
+related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a59ba433-dvn-ecdsa-signers, gnosissafel2-45f16a36-admin-owner-keys]
 ---
 
 ## What happens

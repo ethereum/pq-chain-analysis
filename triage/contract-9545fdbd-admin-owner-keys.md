@@ -261,7 +261,7 @@ sources:
   verdict: reported
   rating: MEDIUM
 reviews: []
-related: [contract-eb009215-admin-owner-keys]
+related: [contract-eb009215-admin-owner-keys, contract-02f5aa2f-admin-owner-keys]
 ---
 
 ## What happens
