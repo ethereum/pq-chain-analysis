@@ -2,7 +2,7 @@
 id: safe-7440cd37-owner-ecdsa-keys
 format: 2
 title: This Safe's three owners are ECDSA keys a quantum attacker could forge
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Two forged owner keys move all its ETH; the fix needs the owners to swap their keys for post-quantum
   signer contracts.
@@ -20,7 +20,7 @@ contract:
   copies: 1
 value:
   usd: 39700320
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d: 0
@@ -45,7 +45,6 @@ checks:
   for:
   - justification
   - what
-  - whose
 - id: owners
   call: '0x7440cd37c794c4bcf1748915098280706c9b6099'
   fn: getOwners()(address[])
@@ -301,14 +300,16 @@ SafeProxy delegates to the Safe 1.4.1 singleton in slot 0. execTransaction (Safe
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path that would protect these owners: the contract path (v==0) is used only when the signer chooses it; an attacker sends v=27/28 and the Safe recovers the address without asking the account (lines 286-331). All three owners have no code at the block.
 - Ruled out: other ways in or out: no module is enabled (getModulesPaginated returns none) and no guard is set (guard slot is zero); the approved-hash path (line 321) needs an owner's own transaction, which for these plain accounts is also an ECDSA signature.
-- Ruled out: implementation-only code: this address is a proxy with its own state (threshold 2, three owners, nonce 1, 22,000 ETH).
-- Ruled out: a singleton swap as the fix: a delegatecall migration that changes slot 0 keeps the same owners and their ECDSA path.
-- Ruled out: the family replay 0x09827fd9…: it is another Safe's transaction on the same singleton, not this address; not cited.
-- Ruled out: EIP-8151: an owner whose account takes real code would lose only its ECDSA signature and could still approve on-chain; that migration notice is a separate root issue, not folded in here.
 - Ruled out: the third owner 0x614dd2d2 has nonce 0 and does not sign that transaction; whether its public key is public elsewhere was not checked, and the threshold is met by the other two.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. No owner paid in. One account, 0xc9d6e7ba, paid in all 22,000 ETH. It never sent an owner ETH, and nothing shows whose money it is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921).

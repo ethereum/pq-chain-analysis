@@ -2,7 +2,7 @@
 id: safe-aefb371f-owner-ecdsa-keys
 format: 2
 title: "Two of three forged owner keys run the XAUSD vault's strategy"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Two forged owner keys run the vault's strategy; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 11
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -264,6 +264,11 @@ Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each k
 - Sourcify for 0xaefb371fd1709c7f72ec8ad6efa1a580bbd2ab44: verified, name SafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,726,000: 0.01 ETH + 0 priced tokens = $11
+- Whose money: read from Etherscan's full lists up to block 26,726,000, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. No owner paid in. The 0.007 ETH it holds came from Safe 0x3a277b34, which had the same owners and threshold. That Safe's own money came from swaps, lending pools and an exchange's account, and nothing shows whose it was.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
@@ -271,3 +276,4 @@ Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each k
 - 2026-12-28: judgment and checks written; found through cards whose fix rests on this multisig (#5908).
 - 2026-12-28: which owners' public keys are known restated from the transactions they sent or signed.
 - 2026-12-28: checks added for the vault's name, the strategy role and the other Safe's owners (#5998).
+- 2026-12-31: back to a candidate with whose empty (operator before): the first reading of who paid in shows no answer (#6921).
