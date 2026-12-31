@@ -207,6 +207,7 @@ Rating: replaceOwner puts another account in an owner's place by an order of the
 - Sourcify for 0x8ba4eadd2e37a69e6d923e65f8437bfff7a99b64: verified, name MultiSigWallet
 - value at block 26,738,500: 6,392.90 ETH + 2 priced tokens = $52,356,288
 - The simulation gives two owner accounts a few bytes of code that pass on a call. That stands for a transaction each forged key would send. Nothing in the wallet is changed.
+- The run moves all 42,500,010 USDT; ETH, USDC and 15,000 wBETH stay.
 - What it holds, by our price list: USDT worth $42,457,935, ETH worth $9,801,043, USDC worth $97,310. `value.usd` doesn't count its 15,000 wBETH, about $25.6M by DefiLlama's price at the block.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. Other accounts left $52.4M, the largest 0xa8481bf7 with $52.4M. Nothing shows whose that is.
 
