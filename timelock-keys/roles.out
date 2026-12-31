@@ -1,0 +1,71 @@
+0x055e84e7fe8955e2781010b866f10ef6e1e77e59 86400 {'proposer': ['0x3f6bf1c3:key', '0x251a604e:safe 3/5'], 'executor': ['0x251a604e:safe 3/5'], 'admin': ['ITSELF'], 'canceller': ['0x251a604e:safe 3/5']}
+0x057f9151299c389a7e638e22b6f43565fe78e9f2 259200 {'proposer': ['0xfa9fa892:safe 2/4'], 'admin': ['ITSELF', '0x1a81c9e5:safe 2/4'], '0x627ab07b': ['0x8b394061:key', '0x02dbc64f:key'], 'executor': ['0xfa9fa892:safe 2/4'], '0x43f2f873': ['0x1a81c9e5:safe 2/4'], 'canceller': ['0xfa9fa892:safe 2/4']}
+0x0cd4c0f24a0a9f3e2fe80ed385d8ad5a2ffeca44 0 {'canceller': ['0xcca54b09:safe 3/5'], 'executor': ['0xcca54b09:safe 3/5', '0x1ff1fc1b:safe 1/4'], 'tladmin': ['ITSELF', '0xcca54b09:safe 3/5'], 'proposer': ['0xcca54b09:safe 3/5']}
+0x0dcc87bc40e775a8207eb2e65b68cf51964cdf08 86400 {'executor': ['0x41431e31:key', '0x317eebf4:key', '0x1d607e4e:key', '0x6be51156:key', '0x00000000:safe 3/5', '0xfbf73c36:key'], 'admin': ['ITSELF'], 'proposer': ['0x00000000:safe 3/5'], 'canceller': ['0x00000000:safe 3/5']}
+0x141098b79bea40e2a926dfda79d2e89d155e4ecb 259200 {'executor': ['0x00000000:?', 'ANYONE'], 'proposer': ['0x8b884f80:safe 5/8'], 'canceller': ['0x8b884f80:safe 5/8'], 'admin': ['ITSELF']}
+0x1a9c8182c09f50c8318d769245bea52c32be35bc comp 172800 0x408ed6354d4973f66138c91495f2f2fcbd8724c3 {'code': 1065, 'kind': 'contract'}
+0x1dccd4628d48a50c1a7adea3848bcc869f08f8c2 86400 {'executor': ['0x1b542b6a:key', '0x33333333:safe 3/5'], 'canceller': ['0x33333333:safe 3/5'], 'admin': ['ITSELF'], 'proposer': ['0x33333333:safe 3/5']}
+0x1e510790f5ec8631c6432f9767d6710d4aeb6bf3 172800 {'executor': ['0xb7cb7131:safe 4/6'], 'admin': ['ITSELF'], 'proposer': ['0xb7cb7131:safe 4/6'], 'canceller': ['0xb7cb7131:safe 4/6']}
+0x20f4e8cbf7c0062464e1496164b6847112ec41bf 86400 {'canceller': ['0x1fe3fe2d:safe 4/7'], 'admin': ['ITSELF'], 'proposer': ['ITSELF', '0x1fe3fe2d:safe 4/7'], 'executor': ['ITSELF', '0x1fe3fe2d:safe 4/7']}
+0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7 comp 86400 0x1ec078551a5ac8f0f51fac57ffc48ea7d9a86e9d {'code': 170, 'kind': 'safe', 'thr': 2}
+0x2386dc45added673317ef068992f19421b481f4c comp 86400 0x0204cd037b2ec03605cfdfe482d8e257c765fa1b {'code': 896, 'kind': 'contract'}
+0x34e8bb9e0fa50d63bfca1d8e83ddba0d9fd5c062 172800 {'proposer': ['0xa08a0dc4:safe 3/6'], 'executor': ['0x00000000:?', '0xa08a0dc4:safe 3/6', 'ANYONE'], 'admin': ['0x442fc595:contract'], 'canceller': ['0xa042a627:safe 2/3', '0xa08a0dc4:safe 3/6']}
+0x398dcddae394198e6f81d6d8f827cf93b60fb5ae comp 14400 None {}
+0x44835bbba9d40deda9b64858095ecfb2693c9449 10800 {'canceller': ['0x117ec8ad:mcms', '0xad97c027:mcms', '0xe53289f3:mcms', '0xd9757aa5:mcms'], 'chainadmin': ['ITSELF'], 'proposer': ['0xd9757aa5:mcms', '0xe53289f3:mcms'], 'bypasser': ['0x117ec8ad:mcms'], 'executor': ['0xf3e54a1f:contract']}
+0x45828180bbe489350d621d002968a0585406d487 86400 {'admin': ['0x7f2f87b0:safe 4/6', 'ITSELF'], 'proposer': ['0x7f2f87b0:safe 4/6'], 'executor': ['0x7f2f87b0:safe 4/6'], 'canceller': ['0x7f2f87b0:safe 4/6']}
+0x469f45d05f8c3b3ce40d1640ffe66b795b1d2d22 86400 {'canceller': ['0xa7eccdb9:key'], 'executor': ['0x00000000:?', 'ANYONE'], 'tladmin': ['ITSELF'], 'proposer': ['0x3965ac3d:safe 3/7']}
+0x47794ab20f45bdc18ef6ecbcb19e1fdf82c6e8db 0 {'tladmin': ['0x00000000:key', 'ITSELF'], 'executor': ['0x00000000:?', 'ANYONE'], 'canceller': ['0x29989e86:safe 3/4'], 'proposer': ['0x29989e86:safe 3/4']}
+0x49bd9989e31ad35b0a62c20be86335196a3135b1 864000 {'tladmin': ['0x00000000:key', 'ITSELF'], 'proposer': ['0xb3696a81:safe 6/10'], 'executor': ['0x00000000:?', 'ANYONE'], 'canceller': ['0xb3696a81:safe 6/10']}
+0x4b75fa2ad23a60cc9063bc886a36799711eef058 172800 {'proposer': ['0x5aa69817:safe 2/3'], 'canceller': ['0x5aa69817:safe 2/3'], 'admin': ['ITSELF'], 'executor': ['0x5aa69817:safe 2/3']}
+0x4d6ce4f4498d59eed397bcbc687805a07f9b2346 86400 {'canceller': ['0x4f6f977a:contract'], 'tladmin': ['ITSELF'], 'executor': ['0x196ed45e:safe 3/5'], 'proposer': ['0x4f6f977a:contract']}
+0x4d8b261eb2dc1ab8a1b08488ea466cba95a1dfec 0 {'executor': ['0x4a57b034:safe 2/3'], 'admin': ['ITSELF'], 'proposer': ['0x4a57b034:safe 2/3'], 'canceller': ['0x4a57b034:safe 2/3']}
+0x4eeb7c5bb75fc0dbea4826bf568fd577f62cad21 604800 {'canceller': ['0x00e83d06:contract'], 'admin': ['0x00e83d06:contract', 'ITSELF'], 'proposer': ['0x00e83d06:contract'], 'executor': ['0x00e83d06:contract']}
+0x518ada723335df607be22a32889dab10d908f317 172800 {'executor': ['0xb28270e6:safe 3/5'], 'admin': ['ITSELF'], 'proposer': ['0xb28270e6:safe 3/5'], 'canceller': ['0xb28270e6:safe 3/5']}
+0x52de383357635b16b841c09368e1abfe285298b3 604800 {'admin': ['ITSELF'], 'canceller': ['0xf025ec0b:safe 2/3'], 'executor': ['0x00000000:?', 'ANYONE'], 'proposer': ['0xf025ec0b:safe 2/3']}
+0x5eb52f8afdb5c252fc7d63e8dbe419b882cadc95 0 {'proposer': ['0x29869422:safe 2/3'], 'tladmin': ['ITSELF', '0x29869422:safe 2/3'], 'executor': ['0x29869422:safe 2/3', '0x361e6649:key', '0x68f504f3:key'], 'canceller': ['0x29869422:safe 2/3']}
+0x62152c58a868b3c80da53371fc683eb23acb4a93 0 {}
+0x647489df0673e17db3163c47d5233ebb6f5cac70 180 {'tladmin': ['0x67f60b08:safe 2/3', 'ITSELF'], 'proposer': ['0x67f60b08:safe 2/3'], 'executor': ['0x67f60b08:safe 2/3']}
+0x67861f1ef4db9bcaddd8c5e86db92386dd4ec700 172800 {'admin': ['0x5e37b803:safe 3/5', 'ITSELF'], 'proposer': ['0x5e37b803:safe 3/5', '0x34f5af51:safe 3/5'], 'canceller': ['0x34f5af51:safe 3/5', '0x5e37b803:safe 3/5'], 'executor': ['0x5e37b803:safe 3/5']}
+0x69ddea332723cf5407151aaf68b9b076557fca93 172800 {'canceller': ['0x8eec1061:safe 3/5', '0x07e5fac5:key'], 'executor': ['0x4bfea59b:key', '0x629674e2:key', '0x8eec1061:safe 3/5'], 'proposer': ['0x8eec1061:safe 3/5'], 'admin': ['ITSELF']}
+0x6d903f6003cca6255d85cca4d3b5e5146dc33925 comp 172800 0xefed08b791423c7d7937507cf840e86a7ddc11c1 {'code': 6550, 'kind': 'contract'}
+0x6e7941fe8f9c751363b5c156419a0c8912dea6b2 1209600 {'admin': ['0x5e37b803:safe 3/5', 'ITSELF'], 'proposer': ['0x5e37b803:safe 3/5', '0x34f5af51:safe 3/5'], 'canceller': ['0x34f5af51:safe 3/5', '0x5e37b803:safe 3/5'], 'executor': ['0x5e37b803:safe 3/5']}
+0x70a64840a353c58f63333570f53dba0948bece3d 432000 {'executor': ['0xcea80390:safe 4/6'], 'admin': ['ITSELF'], 'canceller': ['0xcea80390:safe 4/6'], 'proposer': ['0xcea80390:safe 4/6']}
+0x8488dd29cfada0048214e87f1dcd4805e151b3f1 604800 {'executor': ['0x00000000:?', 'ANYONE'], 'proposer': ['0x732008c7:key'], 'canceller': ['0x732008c7:key'], 'admin': ['ITSELF']}
+0x8764f50616b62a99a997876c2deaaa04554c5b2e comp 21600 0xd70ffb56e4763078b8b814c0b48938f35d83be0c {'code': 18652, 'kind': 'contract'}
+0x88ba032be87d5ef1fbe87336b7090767f367bf73 604800 {'proposer': ['0xfeb4acf3:safe 6/9 m3'], 'executor': ['0xfeb4acf3:safe 6/9 m3', '0xf8f60bf9:contract'], 'canceller': ['0x16388463:safe 3/6', '0xfeb4acf3:safe 6/9 m3'], 'tladmin': ['ITSELF']}
+0x88bf2c372aafb1eef3d1e4d4716ebcc924d8cfcf 259200 {'executor': ['0x2277fe30:safe 3/4'], 'proposer': ['0x2277fe30:safe 3/4'], 'canceller': ['0x2277fe30:safe 3/4'], 'admin': ['ITSELF']}
+0x88c5b3ac008bc30436e6f656aaeab4f27abd19a5 0 {}
+0x8faacdc65de5d78975df4f9dc4b6548979ceb23a 172800 {'proposer': ['0xa08a0dc4:safe 3/6'], 'admin': ['0x8a8f1c32:contract'], 'executor': ['0x00000000:?', 'ANYONE'], 'canceller': ['0xa08a0dc4:safe 3/6']}
+0x902c48ee25529ac2c67f45b1dfdf5e322798fca2 86400 {'admin': ['ITSELF'], 'proposer': ['0x25fa2a4a:safe 2/3'], 'executor': ['0x55a77190:key', '0x082f3768:key', '0x4c0d8bb6:key', '0x4cb8a913:key'], 'canceller': ['0x25fa2a4a:safe 2/3']}
+0x916b63010e58ede9cbfcd078c46012bbdcef2376 172800 {'admin': ['ITSELF'], 'executor': ['0x10483923:key'], 'proposer': ['0x10483923:key'], 'canceller': ['0x10483923:key']}
+0x926df14a23be491164dcf93f4c468a50ef659d5b comp 172800 0xbeccb6bb0aa4ab551966a7e4b97cec74bb359bf6 {'code': 24486, 'kind': 'contract'}
+0x92f2d8b72a7f6a551be60b9aa4194248e9b4913d 86400 {'executor': ['0x2844a0d6:key', '0xecec5074:key', '0x739730cc:key', '0x49848f38:key', '0xa6d76e99:key', '0x9f6e831c:safe 6/9', '0x76c6cef8:key', '0xe05808c1:key', '0x9c20993e:key', '0x3c7832b1:key'], 'tladmin': ['ITSELF'], 'proposer': ['0x9f6e831c:safe 6/9'], 'canceller': ['0x9f6e831c:safe 6/9']}
+0x953ea3223d2dd3c1a91e9d6cca1bf7af162c9c39 comp 86400 0x0941233c964e7d7efeb05d253176e5e634ceffcd {'code': 824, 'kind': 'contract'}
+0x990d2df7554efea5b3101a2f7e2df6f3ad15f310 0 {}
+0x99d3cf6a9ffeb0192ff2805659f6ce6539b415d5 172800 {'proposer': ['0xdb1a35b0:safe 1/1'], 'executor': ['0xdb1a35b0:safe 1/1'], 'tladmin': ['0xdb1a35b0:safe 1/1', 'ITSELF'], 'canceller': ['0xdb1a35b0:safe 1/1']}
+0x9f26d4c958fd811a1f59b01b86be7dffc9d20761 864000 {'canceller': ['0xcdd57d11:safe 6/10', '0x055a8b2b:safe 4/6'], 'tladmin': ['ITSELF'], 'proposer': ['0xcdd57d11:safe 6/10'], 'executor': ['0xcdd57d11:safe 6/10']}
+0xa72f2eac9e63fa5789dd46871dcce70459e63a9c 86400 {'proposer': ['0xd9f45537:safe 2/3'], 'canceller': ['0xd9f45537:safe 2/3'], 'tladmin': ['ITSELF'], 'executor': ['0x00000000:?', 'ANYONE']}
+0xb3999b2d30dd8c9faece5a8a503fae42b8b1b614 259200 {'canceller': ['0x7b96cd54:safe 4/7'], 'admin': ['ITSELF'], 'executor': ['0x7b96cd54:safe 4/7'], 'proposer': ['0x7b96cd54:safe 4/7']}
+0xbda41e99694713ff3ab358d6b9408cbb82d76655 172800 {'canceller': ['0x8623f9d7:safe 2/5'], 'executor': ['0x8623f9d7:safe 2/5'], 'admin': ['ITSELF'], 'proposer': ['0x8623f9d7:safe 2/5']}
+0xc07c5b10fa35c0db94ab47484b9f667b7b649762 86400 {'proposer': ['0x0f78d385:safe 2/3'], 'canceller': ['0x0f78d385:safe 2/3'], 'admin': ['ITSELF'], 'executor': ['0x00000000:?', 'ANYONE']}
+0xc26016f1166be7b6c5611aab104122e0f6c2ace2 259200 {'proposer': ['0x4e59e778:safe 6/14'], 'executor': ['0x4e59e778:safe 6/14'], 'tladmin': ['0x4e59e778:safe 6/14', 'ITSELF'], 'canceller': ['0x4e59e778:safe 6/14']}
+0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef 0 {'tladmin': ['ITSELF'], 'executor': ['0xfa7d2a99:safe 5/9'], 'proposer': ['0xfa7d2a99:safe 5/9']}
+0xce93d4321b8badd61908f8b884f72d612608b662 172800 {'canceller': ['0xed694252:safe 2/3', '0xa740fc61:contract'], 'executor': ['0xed694252:safe 2/3'], 'proposer': ['0xed694252:safe 2/3'], 'tladmin': ['ITSELF']}
+0xd2160ad387c592010650b3bfe14a5e1a17dc7e5e 172800 {'canceller': ['0xa92cb069:key', '0xa2a97004:safe 4/5', '0x1ec4d002:key', '0x87b39bac:key', '0x0939dc5c:key', '0x1c6acbdc:key'], 'executor': ['0x16ce19e4:key', '0xa2a97004:safe 4/5'], 'admin': ['ITSELF'], 'proposer': ['0xa2a97004:safe 4/5']}
+0xd48ea6df9d3cdb6e3a68fb12fa6c62f66e2d9a38 43200 {'canceller': ['0xa92cb069:key', '0x1ec4d002:key', '0x87b39bac:key', '0x0939dc5c:key', '0xe61ad2de:safe 3/5', '0x1c6acbdc:key'], 'executor': ['0x16ce19e4:key', '0xe61ad2de:safe 3/5'], 'proposer': ['0xe61ad2de:safe 3/5'], 'admin': ['ITSELF']}
+0xd6b95c960779c72b8c6752119849318e5d550574 0 {'canceller': ['0x892bb7ee:safe 5/9'], 'tladmin': ['ITSELF'], 'proposer': ['0xb8f5524d:safe 3/5 m1', '0x892bb7ee:safe 5/9'], 'executor': ['0x892bb7ee:safe 5/9']}
+0xd829f278016b90fec735f9a12bf8b75e06102c89 86400 {'executor': ['0xcea80390:safe 4/6'], 'proposer': ['0xcea80390:safe 4/6'], 'canceller': ['0xcea80390:safe 4/6'], 'admin': ['ITSELF']}
+0xd969e79406c35e80750aaae061d402aab9325714 comp 172800 0xd70ffb56e4763078b8b814c0b48938f35d83be0c {'code': 18652, 'kind': 'contract'}
+0xe21ec0340f39d1a5238adf6fef6177fbad13c6d1 comp 172800 0x4486f28dfb9e06ab2063b85fb740cbcb07d8c9a7 {'code': 171, 'kind': 'safe', 'thr': 2}
+0xe6841d92b0c345144506576ec13ecf5103ac7f49 259200 {'canceller': ['0x3fffbada:contract'], 'proposer': ['0x8315177a:contract'], 'executor': ['0x00000000:?', 'ANYONE'], 'tladmin': ['0x3fffbada:contract']}
+0xe8dc0fab349ea169283c48ccfd09d797e6db7c94 86400 {'admin': ['ITSELF'], 'proposer': ['0x3b0aaf6e:safe 5/10'], 'executor': ['0x3b0aaf6e:safe 5/10', '0x352040dc:key', '0xa07591b0:safe 3/6'], '0x389e8c0e': ['0x3b0aaf6e:safe 5/10'], 'canceller': ['0x3b0aaf6e:safe 5/10']}
+0xe9d09b2fc172a6c1803ebceed78dd2d0ef44ddc8 604800 {'executor': ['0xd1999b56:safe 3/4'], 'tladmin': ['ITSELF'], 'proposer': ['0xd1999b56:safe 3/4'], 'canceller': ['0xd1999b56:safe 3/4']}
+0xeb9b85342c34f65af734c7bd4a149c86c472bc00 comp 3600 0xd70ffb56e4763078b8b814c0b48938f35d83be0c {'code': 18652, 'kind': 'contract'}
+0xef1462451c30ea7ad8555386226059fe837ca4ef 259200 {'canceller': ['0x242dae44:safe 5/9'], 'tladmin': ['ITSELF', '0x242dae44:safe 5/9'], 'proposer': ['0x242dae44:safe 5/9'], 'executor': ['0x242dae44:safe 5/9']}
+0xefed08b791423c7d7937507cf840e86a7ddc11c1 86400 {'proposer': ['0x8baccca3:safe 5/8', '0x6d903f60:contract'], 'canceller': ['0xbbf3f142:safe 5/11'], 'executor': ['0x8baccca3:safe 5/8', '0xbbf3f142:safe 5/11'], 'admin': ['0x6d903f60:contract']}
+0xf04310839973454155d9886a4023451f8d3db7d0 21600 {'executor': ['0x4d28b335:safe 2/3'], 'tladmin': ['ITSELF', '0x4d28b335:safe 2/3'], 'canceller': ['0x4d28b335:safe 2/3'], 'proposer': ['0x4d28b335:safe 2/3']}
+0xf3e54a1fda3d4351c8bd5065678c0f5ddd0d7bcb 10800 {}
+0xfe43c3a01102eda295333f5ad6cc747f03314fdb comp 604800 0xc49d7d07f1b21168a89d686f3e65bc07142250ef {'code': 170, 'kind': 'safe', 'thr': 2}
+0xfe89cc7abb2c4183683ab71653c4cdc9b02d44b7 172800 {'executor': ['0x00000000:?', 'ANYONE'], 'tladmin': ['ITSELF'], 'proposer': ['0x323a7639:contract', '0x2acbf518:contract']}
+0xff35835903bd3cf0154adcc2820f6c89d787e173 604800 {'canceller': ['0xf025ec0b:safe 2/3'], 'executor': ['0x00000000:?', 'ANYONE'], 'admin': ['ITSELF'], 'proposer': ['0xf025ec0b:safe 2/3']}
+RDONE
