@@ -2,7 +2,7 @@
 id: safeproxy-fbfe5039-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 751359
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -232,6 +232,32 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0xe2e7a17dff93280dec073c995595155283e3c372"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xfbfe5039e2bf3ba553dee027283729c73034d904"]
+  is: 1112908293251
+  says: "the Safe holds 1,112,908 spUSDT"
+  for: [what, notes]
+- id: taken-2
+  call: "0xfbfe5039e2bf3ba553dee027283729c73034d904"
+  data: "0x6a761202000000000000000000000000e2e7a17dff93280dec073c995595155283e3c3720000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000000000000001031e80e4830000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000820cdf1e13095603ea74730d6e804e8249dbe5ee35cf68c1ce501186afa7c8207f2ec86f06f1ffe7b7d7a8e393f589de36c01fcfa336886a941492c58cd9b585dd1ba4a5c56056228058d8afa1550e20ce68f94ab0fd04bd4ec28d251cdd94d4759e0221ebe7ca0a0e88219b98a57743a9ed9f647e132c01ff2dc4f7083b3f7283d71b000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xfbfe5039e2bf3ba553dee027283729c73034d904":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 1,112,908 spUSDT to a stranger"
+  for: [what, notes]
+- id: holds-3
+  call: "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xfbfe5039e2bf3ba553dee027283729c73034d904"]
+  is: 670080508189475362577730
+  says: "the Safe holds 670,081 sUSDS"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -245,12 +271,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-3 Safe, three plain-key owners; two test keys send all 1,500,135 aEthUSDC, refused with real owners and one key short; no module or guard; operator whose stated."
   claims: "8da55aaf6cf571a7917c86273a55c4d209925417d4fb26ae6a72408780edc565"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: Safe 1.5.0 proxy, 2-of-3 plain ECDSA owners, no modules or guard, 1,500,135 aEthUSDC, 1,112,908 spUSDT and 670,081 sUSDS held."
+  claims: "f9c7d4c2a8a339d3fdaf01ff14d8c8d8ba092b577926a0bc94c83d83c1c7c40f"
 related: []
 ---
 
 ## What happens
 
-This Safe runs any transaction that two of its three owners sign. All three owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 1,500,135 aEthUSDC.
+This Safe runs any transaction that two of its three owners sign. All three owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 1,500,135 aEthUSDC, 1,112,908 spUSDT and 670,081 sUSDS.
 
 ## Evidence
 
@@ -275,12 +307,18 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xfbfe5039e2bf3ba553dee027283729c73034d904: verified, name SafeProxy
 - value at block 26,738,500: 0.01 ETH + 1 priced token = $751,359
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,858,348 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,500,135 aEthUSDC ($1.5M), 1,112,908 spUSDT ($1.2M), 670,081 sUSDS ($0.8M), 500,000 USDS staked in 0x173e314c ($0.5M), 200,259 aEthUSDT ($0.2M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. 0xf0ec0d3f left $4.7M, and it had sent ETH to an owner who then ran the Safe. Other accounts left $34k, less than 1% of what came in. So the money is read as the owners' own.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. 0xf0ec0d3f left $4.7M. It had sent an owner 0.005 ETH, but that owner ran the Safe with 1 ETH from elsewhere. Other accounts left $34k. So nothing shows whose the money is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: back to a candidate with whose empty (operator before): the payer isn't tied to an owner by the census's ruling on #6753 (#6921).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.
