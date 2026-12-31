@@ -6,6 +6,24 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-31: an index answer that is cut without an error (#6709)
+
+- Tried: reading every transfer of 246 Safes from XATU through panda's `clickhouse.query`.
+- Scope: about 280 tokens and ETH, from block 7,000,000 to 26,738,500, in up to 23 block ranges for each query.
+- Yield: a full count that agrees with Etherscan's lists on 80 Safes. On the way, 6 of 16 ranges came back cut: an
+  answer stops at 262,144 bytes and says nothing about it.
+- Retry of: no
+- Killed by: -
+- Worth retrying: yes, with a marker at the end. Wrap the query in `SELECT x FROM (... UNION ALL SELECT 'zzzz' AS x)
+  ORDER BY x`, and treat an answer whose last line isn't `zzzz` as failed. An `ORDER BY` directly after `UNION ALL`
+  sorts only the last part. Split the range, or leave out the addresses with thousands of small payers, until the
+  marker comes.
+  - Count each transfer by transaction hash and log index (ETH by its trace index) and match full addresses. Two equal
+    payments, or two addresses with the same first digits, otherwise count as one.
+  - Compare a sample with a second source before you post, chosen where the two would differ.
+- Evidence: the list and comparison on #6709 (2026-12-31, issuecomment-8240084102); scripts in
+  `safe-owner-payments/recount-3/` on `material/one-time-signer-runs`.
+
 ## 2026-12-29: a proxy's entry written from its implementation's card (#6053)
 
 - Tried: filing the live proxies whose bare implementation had the card and which had no card or row themselves.
