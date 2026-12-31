@@ -302,8 +302,8 @@ The wallet is also the withdrawal address of its validators. The system contract
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-12: value.whose set to users and backed by the source line that sends the wallet's value to the signed recipient (task #2225).
 - 2026-12-30: HIGH to CRITICAL (step 4 and #6482, the census on #6612): `whose: users` rested on where a payout goes, not on whose money it is. Checks, runs and value written again at block 26,740,000; back to a candidate.
+- 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).
 
 ### Questions
 
 - Whose money does this wallet hold?
-- 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).

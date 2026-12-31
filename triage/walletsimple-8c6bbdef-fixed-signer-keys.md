@@ -271,5 +271,6 @@ The wallet is also the withdrawal address of its validators. The system contract
 
 ### History
 
-- 2026-12-30: Written by script from the reviewed card of the same code (walletsimple-a6c3a9ab-fixed-signer-keys), by tools/copies.py; no reader has read this address.
+- 2026-12-30: first written by script from another wallet's card (walletsimple-a6c3a9ab-fixed-signer-keys), with its own reads and runs.
+- 2026-12-31: a card of its own: the wallets on this code that are withdrawal addresses follow it.
 - 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).
