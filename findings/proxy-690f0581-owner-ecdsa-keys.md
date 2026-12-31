@@ -684,6 +684,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: every fact and check re-read at the block holds; name is the Safe singleton GnosisSafe, verified on Sourcify or Blockscout (#1173)"
   claims: "08ac4efaa3b69609b542dade60814dbceea07a2c2337ffd508fe5920169c4c51"
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Candidate stays candidate with whose open; 3-of-7 Safe, seven ECDSA-key owners (one EIP-7702); two modules: AllowanceModule with 5 live delegate allowances (22,000 USDC and 3 ETH per period), Roles limited to claim(Safe) on two vesting contracts; no guard; front holdings 3,558,204 ENS and 2,366,488 sUSDS match balance checks; swapOwner is a self-call."
+  claims: "3bfaa36372404b7e173f75a35459f9e939f30f1f62fde69a2db11dc564735c8e"
 related: []
 ---
 

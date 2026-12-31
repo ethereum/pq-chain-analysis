@@ -634,6 +634,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: checkNSignatures recovers 5 of 9 ECDSA owners (GnosisSafe.sol 256-301), legacy 1271 only; text $10,404,193 matches 9 tokens' feeds+syrupUSDC rate at block 26,438,999 ($10,404,192.76)"
   claims: "a4b0b6963a7aef729945de56541b3eef4f8a4c57a09683b3be5a6139f929e9d0"
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 5-of-9 Safe, nine ECDSA owners (one EIP-7702 delegation), eight with transactions; five test keys move all 8,253,386,199 BEAM, 638 XAUt and 38.93 cbBTC; AllowanceModule has one delegate with 25,242.97 USDC left; no guard; swapOwner is a self-call; mixed whose reading in Checks ($3.9M owner's funder against $214.7M others), funder and owner checks hold."
+  claims: "f7ee631b3f89b4f6ea3e2dabf00e11f3f4905b0a1a8106a98efa1c5e0d075bc5"
 related: []
 ---
 
