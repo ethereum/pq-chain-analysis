@@ -2,7 +2,7 @@
 id: safe-51ee2a17-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can take the money of this 2-of-2 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -226,7 +226,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-2 Safe, two plain-key owners; two test keys send 12.32 of 49.27 spcbBTC, refused with real owners and one key short; no module or guard; Spark debt $1.4M; operator whose stated."
+  claims: "b9096ef18dc6462712767290e676ca4034909ffff0101295b30cd98e1a07cc06"
 related: []
 ---
 
