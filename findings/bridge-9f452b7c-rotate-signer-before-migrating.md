@@ -85,6 +85,45 @@ checks:
   - evidence-2
   - justification
   - what
+- id: paused
+  call: '0x9f452b7cc24e6e6fa690fe77cf5dd2ba3dbf1ed9'
+  fn: paused()(bool)
+  is: 'true'
+  says: the bridge is paused at the block, so bridgeIn reverts
+  for:
+  - what
+  - notes
+- id: pause-owner
+  call: '0x9f452b7cc24e6e6fa690fe77cf5dd2ba3dbf1ed9'
+  fn: owner()(address)
+  is: '0x1e74a6ef6a1ddba1c20ac865e78460fe305cf2af'
+  says: the bridge's owner
+  for:
+  - what
+  - notes
+- id: pause-owner-code
+  code: '0x1e74a6ef6a1ddba1c20ac865e78460fe305cf2af'
+  is: contract
+  says: the owner is a contract account
+  for:
+  - notes
+- id: unpause-owner
+  call: '0x9f452b7cc24e6e6fa690fe77cf5dd2ba3dbf1ed9'
+  data: '0x3f4ba83a'
+  from: '0x1e74a6ef6a1ddba1c20ac865e78460fe305cf2af'
+  is: '0x'
+  says: the owner can lift the pause with unpause()
+  for:
+  - what
+  - notes
+- id: unpause-stranger
+  call: '0x9f452b7cc24e6e6fa690fe77cf5dd2ba3dbf1ed9'
+  data: '0x3f4ba83a'
+  from: '0x9999999999999999999999999999999999999999'
+  reverts_with: 'Ownable: caller is not the owner'
+  says: nobody else can
+  for:
+  - notes
 - id: bridgein
   source: '0x137d4247fe6dda542ded9e1eb617726a90f2d975'
   file: contracts/BridgeIn.sol
@@ -200,7 +239,7 @@ related: []
 
 ## What happens
 
-Users submit the authority's signed messages to release tokens. If the authority's account moves to real code, only that account's own code can vouch for its signatures, and users cannot make it vouch; changing the authority needs the same signature.
+Users release tokens with the authority's signed messages. The release path is paused at the block, and its owner can lift the pause. If the authority's account moves to real code, users cannot make it vouch, and changing the authority needs the same signature.
 
 ## Evidence
 
@@ -216,6 +255,7 @@ Authority.verifyMessage recovers each signature with ECDSA.tryRecover (line 35) 
 
 ### Checks
 
+- Paused: bridgeIn is whenNotPaused, paused() is true at the block, and the owner 0x1e74a6ef, a contract account, can call unpause() while another sender is refused. So the release path is dormant, not closed, and the rating follows what happens once the owner lifts the pause.
 - Header facts: this address alone, at block 26,737,400.
 - Ruled out: an ERC-1271 path: verifyMessage uses ECDSA only (line 35).
 - Ruled out: a direct setter: setAuthorities is internal (Setters.sol line 13) and changeAuthorities, its only caller, needs a message signed by the current authority (chg, chg-ver).
@@ -229,3 +269,4 @@ Authority.verifyMessage recovers each signature with ECDSA.tryRecover (line 35) 
 - 2026-12-25: #5326: INFORMATIONAL to HIGH under R3/R4 (the owner, 2026-12-25): users lose; only the authority, which governs this bridge by signature, can install a new key or upgrade in time.
 - 2026-12-25: #5326: HIGH to CRITICAL by the lead's reading of 12:25 UTC (#5325): changeAuthorities and upgrade need the one authority's own signature, so once it has migrated nothing replaces it.
 - 2026-12-29: #6492: the implementation was upgraded at block 26,451,728 to 0x137d4247 and the one authority is now 0x6a8f7b3d, still an account with no code; re-read at block 26,737,400. CRITICAL kept; the claims changed, so it needs a new check.
+- 2026-12-31: the pause is stated: bridgeIn is paused at the block and the owner can lift it (siriusthemaster on #6503); rating unchanged.
