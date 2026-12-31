@@ -194,3 +194,4 @@ The proxy delegates to an unverified implementation. swapOutVipMin(order, signat
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: the contract runs new code (0xf847297b) since block 26,751,700. It still recovers signers with ecrecover and never asks a signer with code (ERC-1271) (#209).
