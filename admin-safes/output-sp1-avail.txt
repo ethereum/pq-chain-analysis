@@ -1,0 +1,23 @@
+Ran 2 tests for test/Sp1Avail.t.sol:AvailRoute
+[PASS] testAvail() (gas: 600916)
+Logs:
+  route added by the Safe: 1
+  false root sent by a stranger: 0
+  false root sent by the relayer key: 1
+  message accepted: 1
+  supply before and after the mint: 1000946884479743137828805664979
+  AVAIL minted to one account: 1000000000000000000000000000000
+
+[PASS] testAvailControl() (gas: 412434)
+Logs:
+    Safe refused with: 0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000054753303236000000000000000000000000000000000000000000000000000000
+  route added by the Safe: 0
+  false root sent by a stranger: 0
+  false root sent by the relayer key: 0
+  message accepted: 0
+  supply before and after the mint: 946884479743137828805664979
+  AVAIL minted to one account: 0
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 73.09ms (6.38ms CPU time)
+
+Ran 1 test suite in 83.14ms (73.09ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)

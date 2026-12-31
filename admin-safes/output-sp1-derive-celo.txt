@@ -1,0 +1,46 @@
+Ran 2 tests for test/Sp1More.t.sol:DeriveRoute
+[PASS] testDerive() (gas: 741161)
+Logs:
+  route added by the Safe: 1
+  batch sent by a stranger: 0
+  batch sent by the submitter key: 1
+  USDC paid at once: 2000000000000
+
+[PASS] testDeriveControl() (gas: 452245)
+Logs:
+    Safe refused with: 0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000054753303236000000000000000000000000000000000000000000000000000000
+  route added by the Safe: 0
+  batch sent by a stranger: 0
+  batch sent by the submitter key: 0
+    refused with: 0xf208777edeadbeef00000000000000000000000000000000000000000000000000000000
+  USDC paid at once: 0
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 214.36s (213.13s CPU time)
+
+Ran 2 tests for test/Sp1More.t.sol:CeloRoute
+[PASS] testCelo() (gas: 4588612)
+Logs:
+  state posted by a stranger: 0
+  bond (wei): 10000000000000000
+  route added by the Safe: 1
+  false state proven: 1
+  game status (2 = defender wins): 2
+  paid within 7 days: 0
+  paid: 480728097
+  left: 500
+  paid: 802338526467301348087
+  left: 0
+  CELO paid: 999849019106822362061885460
+  CELO left: 0
+
+[PASS] testCeloControl() (gas: 2293837)
+Logs:
+  state posted by a stranger: 0
+  bond (wei): 10000000000000000
+    Safe refused with: 0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000054753303236000000000000000000000000000000000000000000000000000000
+  route added by the Safe: 0
+  false state proven: 0
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 278.25s (278.07s CPU time)
+
+Ran 2 test suites in 278.27s (492.61s CPU time): 4 tests passed, 0 failed, 0 skipped (4 total tests)
