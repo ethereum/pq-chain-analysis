@@ -250,6 +250,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: holds-2/holds-3 (252,056 aHorRwaUSDC, 225,301 aEthLidoUSDC) pass with taken-2; the front names the three largest; no Aave debt (read zero); self-call wording fixed to one owner; MEDIUM unchanged."
   claims: "da98ba9c708248cbbf943f45848b749751e96f6277c0e834b5a601476f81211f"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mixed follows: payers 0xe295d4eb ($730k) and 0xb3004cd9 ($486k) sent the signer 0x31b08ba1 only 0.0054 and 0.0078 ETH, far below half; its share left $44k (3.5%, over 1%); the rest unshown."
+  claims: "649b17285b41e244b8b3a47324fa627cd97f8700ea726b3352cd51e474d39ba9"
 related: []
 ---
 
