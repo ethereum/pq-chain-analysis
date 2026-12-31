@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
 evidence_level: executed
 checks:
 - id: name
@@ -75,6 +75,17 @@ checks:
   has: "if (ISignatureValidator(owner).isValidSignature(dataHash, contractSignature) != EIP1271_MAGIC_VALUE) revertWithError(\"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes32,bytes)"
   for: [action, justification, notes]
+- id: erc1271-bytes32
+  selector: "0xff51a5898e281db6dfc7855790607438df2ca44b"
+  fn: "isValidSignature(bytes32,bytes)"
+  says: "the Safe code holds the isValidSignature(bytes32,bytes) selector"
+  for: [action]
+- id: erc1271-bytes
+  selector: "0xff51a5898e281db6dfc7855790607438df2ca44b"
+  fn: "isValidSignature(bytes,bytes)"
+  absent: true
+  says: "the Safe code holds no isValidSignature(bytes,bytes) selector"
+  for: [action]
 - id: swap
   source: "0xff51a5898e281db6dfc7855790607438df2ca44b"
   file: "contracts/base/OwnerManager.sol"
@@ -277,6 +288,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three of four owners, governor power, zero wait and guard read; pinned run matches 16,357,406 USDC; whose reading not contradicted."
   claims: "ef31347707216c6688ba49e581d89d62df569c33469bb5c3c24636e09e59f394"
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of four owners, governor power, zero wait and guard read; pinned run matches 16,357,406 USDC; Safe code asks only isValidSignature(bytes32,bytes); whose not contradicted."
+  claims: "5a93dfd39e81a60477b1ce4679133838c69c810a1acc52437fbe08660262bc8d"
 related: []
 ---
 
