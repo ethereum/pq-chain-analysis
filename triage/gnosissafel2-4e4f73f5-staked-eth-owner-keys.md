@@ -315,7 +315,7 @@ checks:
   says: "who paid the stake's deposits: 459 ETH from two accounts"
   for: [whose, notes]
 - id: paid-from
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/who-paid.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e7ec9d4799848a3c5b81e45ad4dd51841beccffd/validator-withdrawals/who-paid.md"
   says: "where the payers had that ETH from"
   for: [whose, notes]
 - id: allowance-eth
@@ -369,7 +369,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - Who can stop it: 0xdec56de6 and 0x00f21b43 may cancel an order in the timelock in the 28 days. The attacker can order again.
 - The Safe holds no ETH; the simulation gives it the 1 wei that an order costs.
-- Who paid the stake's deposits: owner 0x5f48f5a1 416 ETH; the Safe itself 43.2 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: the owners' own. The owner that paid had traded on exchange contracts since 2022, and 131 ETH in the Safe came from it. Read for the stake, not for what the Safe holds.
+- Who paid the stake's deposits: owner 0x5f48f5a1 416 ETH; the Safe itself 43.2 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: the owners' own. No outside account sent the owner that paid more than half of its ETH. It came from its own trades on exchange contracts and NFT markets from June 2022 on, and 131 ETH in the Safe came from it. Read for the stake, not for what the Safe holds.
 - The module is Safe's AllowanceModule, through which named accounts spend limits that the owners set. It sends ETH without data or a token transfer, and an exit or a merge needs data, so it can't order one.
 
 ### History

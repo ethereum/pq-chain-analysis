@@ -246,7 +246,7 @@ checks:
   says: "who paid the stake's deposits: 5,248 ETH from one account"
   for: [whose, notes]
 - id: paid-from
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/who-paid.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e7ec9d4799848a3c5b81e45ad4dd51841beccffd/validator-withdrawals/who-paid.md"
   says: "where the payers had that ETH from"
   for: [whose, notes]
 sources:
@@ -284,10 +284,10 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 3,244.74 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $69,362 at the block (45.2 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: the Safe itself 5,248 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: the owners' own. Two owners had paid the Safe 3,200 ETH; one had held 3,510 ETH for ten months before, and gave the other its part. The rest is stake that came back and was staked again. Read for the stake, not for what the Safe holds.
+- Who paid the stake's deposits: the Safe itself 5,248 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: the owners' own. Two owners paid the Safe 3,200 ETH, which came from the third, `0xbdcee871`. That one had gathered ETH from mining pools and exchanges since 2017 and used it itself, on exchange contracts among others. The rest is stake that came back and was staked again. Read for the stake, not for what the Safe holds.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
-- 2026-12-31: who paid read from the ETH itself, not from who sent the deposits; `whose` stands; their total was 6,848 ETH, because the source repeats rows (#7049).
+- 2026-12-31: who paid read from the ETH itself, not from who sent the deposits; `whose` stands. The total was 6,848 ETH, because the source repeats rows (#7049).
