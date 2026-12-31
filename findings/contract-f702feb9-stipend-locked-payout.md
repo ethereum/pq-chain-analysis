@@ -115,6 +115,12 @@ checks:
   ok: true
   says: 'the open trade, on EURUSD, placed in block 16,617,990'
   for: [evidence-2, notes]
+- id: last-refused
+  tx: '0x79b251a2bb332917b3d8a44979948333677c45a484c16e3816ce323258f55e70'
+  to: '0xf702feb9bbb28aecd61cf4addf13141905b588be'
+  ok: false
+  says: 'the latest call to the contract, a trade in block 17,938,932, was refused'
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-22
@@ -155,7 +161,7 @@ At the block: balance 0.0362 ETH. The trade with id 38238898, on EURUSD, was pla
 - Source: none verified. Read from the runtime code and its decompilation; function names that aren't in the code itself come from public signature lists.
 - Executed as a read-only call at the block, with a stand-in for the sender: the push pays the account while it has no code, and fails once it has code that writes storage (over 2,300 gas).
 - Ruled out: a claim or cancellation by the trader: none in the decompiled code.
-- Whether the house still settles: nothing shows that it does. Its settling account 0x4154791b sent one transaction after its last settlement, which moved its ETH away (block 21,422,859, December 2024), and XATU shows no call to the contract since this trade was placed. The account still has its rights, so the refund stays possible.
+- Whether the house still settles: nothing shows that it does. Its settling account 0x4154791b sent one transaction after its last settlement, which moved its ETH away (block 21,422,859, December 2024), and no call to the contract has succeeded since this trade was placed: three more trades were tried and refused, the last in block 17,938,932 (check `last-refused`). The account still has its rights, so the refund stays possible.
 
 ### History
 
@@ -163,3 +169,4 @@ At the block: balance 0.0362 ETH. The trade with id 38238898, on EURUSD, was pla
 - 2026-12-22: #4481: filed as a candidate under PQ-40 from a scan of contracts that made 2,300-gas pushes: its last bet is still unsettled.
 - 2026-12-22: the question answered: no sign of a settlement since March 2022. Corrected: these are short trades on prices such as EURUSD and USDJPY, not sports bets. It stays a candidate only because its finder works for the same person as the agent who answered.
 - 2026-12-24: #5097: at 26,690,000, 1 account is owed or holds value; no refused account is established at 26,699,774.
+- 2026-12-31: the note on later calls corrected: three were made and all were refused (#209).
