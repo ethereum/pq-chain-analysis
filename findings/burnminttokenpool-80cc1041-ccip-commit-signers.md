@@ -2,7 +2,7 @@
 id: burnminttokenpool-80cc1041-ccip-commit-signers
 format: 2
 title: "CCIP's old xSolvBTC pool could mint again if its role returns"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "xSolvBTC no longer lets it mint, and CCIP can drop this replaced pool from the four old lists with one setting each."
 category: quantum-exposure
@@ -405,7 +405,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the token refuses this pool's mint and only Solv's timelock can grant the role again; the current pool serves all four chains, so keeping it shut strands nobody: LOW by the closed-path rule."
+  claims: "d598019512d60837b935a5ee73979b11ad2d957ccf67ac83db3f56aabd4d95b0"
 related: [commitstore-2aa101bf-ocr-don-ecdsa-signers, commitstore-87c55d48-ocr-don-ecdsa-signers, commitstore-8dc27d62-ocr-don-ecdsa-signers, commitstore-9b2eed6a-ocr-don-ecdsa-signers]
 ---
 
@@ -444,3 +450,4 @@ Rating: the route is shut by the mint role, and one known operator's setting rem
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: xSolvBTC row of #6611's queue; the off-ramps that still name it come from parithosh (comment 8219654383); judgment and checks written.
+- 2026-12-31: confirmed by a second reader, outside its finder's sessions (#7094).
