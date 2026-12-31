@@ -198,12 +198,14 @@ Rated MEDIUM like other wallets (PQ-12): whoever runs the factory makes the fix 
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - value.usd, basis escrow, is the USDT, USDC and ETH of all 166 vaults at Chainlink's prices: $41,100,116. The factory itself holds nothing. The vaults hold a little WBTC, DAI and LINK too, not counted.
 - Same result as a [fork test](https://github.com/ethereum/pq-chain-analysis/blob/2f8e5a79c39265c90d6d8e7d855f280357acbdba/one-key/output-takeovers.txt) on vault 0x4f089403.
+- Whose money: read from Etherscan's full lists of all 166 vaults up to block 26,738,500 (USDT, USDC, DAI, WETH, WBTC, LINK and ETH), not re-run here. 120 vaults ever got $1,000 or more from one account. 104 accounts left $42.4M in all: 97 of them paid into one vault each, and the other seven are busy accounts that serve the public. None of the four accounts that sign for the vaults' owner, 0x813405be, paid in. That fits separate customers' vaults, but no source or name shows it.
 
 ### Questions
 
-- Whose money is in the vaults, and who runs the factory? No verified source or on-chain name says.
+- Is the money the vaults' separate payers' own, kept there as customers, and who runs the factory? No verified source or on-chain name says.
 
 ### History
 
 - 2026-12-31: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-31: judgment and checks written from the count of contracts that obey one plain key (#209).
+- 2026-12-31: who paid into each of the 166 vaults read; `whose` stays open (#6854).
