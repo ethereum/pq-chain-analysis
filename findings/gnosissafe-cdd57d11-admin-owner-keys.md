@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 768899262
+  usd: 856855943
   whose: users
   basis: escrow
 activity:
@@ -382,6 +382,47 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [notes]
+- id: stake-code
+  storage: "0x393387063500ae94da411af46febf5c379b096d8"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x0000000000000000000000003c55986cfee455e2533f4d29006634ecf9b7c03f"
+  says: "the staking node takes its code from this beacon"
+  for: [what, evidence-2, notes]
+- id: stake-owner
+  call: "0x3c55986cfee455e2533f4d29006634ecf9b7c03f"
+  fn: "owner()(address)"
+  is: "0x25e821b7197b146f7713c3b89b6a4d83516b912d"
+  says: "ether.fi's staking manager owns the beacon"
+  for: [evidence-2, notes]
+- id: stake-power
+  call: "0x25e821b7197b146f7713c3b89b6a4d83516b912d"
+  data: "0x4937097400000000000000000000000073df4a005332525fb0a0b2cf067352a9b706f233"
+  from: "0x9f26d4c958fd811a1f59b01b86be7dffc9d20761"
+  is: "0x"
+  says: "the timelock can name new code for the nodes there (here the code they have)"
+  for: [what, evidence-2, notes]
+- id: stake-stranger
+  call: "0x25e821b7197b146f7713c3b89b6a4d83516b912d"
+  data: "0x4937097400000000000000000000000073df4a005332525fb0a0b2cf067352a9b706f233"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: stake-root
+  call: "0x000f3df6d732807ef1319fb7b8bb8522d0beac02"
+  data: "0x000000000000000000000000000000000000000000000000000000006b341ed7"
+  is: "0xee2eeb14d50708a5f3168f3aeafe4bb82bcb5f9cc4027bb7b7fd9954be61572d"
+  at: 26738500
+  says: "the beacon block root that the validator records name"
+  for: [what, evidence-3, notes]
+- id: stake-1
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/validators/39338706.tsv"
+  says: "each of the node's 30 validators with its balance: 57,134 ETH together"
+  for: [what, evidence-3, notes]
+- id: stake-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/pools-output.txt"
+  says: "on a fork, six keys give the node new code after ten days, which asks for an exit and a merge; five are refused"
+  for: [what, evidence-3, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -400,13 +441,13 @@ related: [etherfioftadapterupgradeable-cd2eb13d-dvn-escrow]
 
 ## What happens
 
-This Safe runs the timelock that can replace the code of ether.fi's restaker, which holds 501,844 stETH of its users, and of its weETH bridge. It obeys six of its ten owners, nine of them ECDSA keys. A quantum attacker who derives six empties both after ten days, unless a second Safe cancels.
+This Safe runs the timelock that can replace the code of ether.fi's restaker, with 501,844 stETH, of its weETH bridge and of a node with 57,134 staked ETH. It obeys six of ten owners, nine with ECDSA keys. A quantum attacker who derives six takes it all after ten days, unless another Safe cancels.
 
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0xcdd57d11476c22d265722f68390b036f3da48c21) needs six of its ten owners: nine ECDSA keys and one small Safe.
-- It orders and runs changes in [the timelock](https://etherscan.io/address/0x9f26d4c958fd811a1f59b01b86be7dffc9d20761), which waits ten days and may replace the code of [the restaker](https://etherscan.io/address/0x1b7a4c3797236a1c37f8741c0be35c2c72736fff) and the bridge.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt), six forged keys take all 302,655 weETH of [the bridge](https://etherscan.io/address/0xcd2eb13d6831d4602d80e5db9230a57596cdca63). [A second run](https://github.com/ethereum/pq-chain-analysis/blob/62fcec05f5371c95db63a94ecf012bb15fc5fe07/multisig-power/fork/third-doors.txt) takes the restaker's stETH.
+- It orders and runs changes in [the timelock](https://etherscan.io/address/0x9f26d4c958fd811a1f59b01b86be7dffc9d20761), which waits ten days and may replace the code of [the restaker](https://etherscan.io/address/0x1b7a4c3797236a1c37f8741c0be35c2c72736fff) the bridge and [the node](https://etherscan.io/address/0x393387063500ae94da411af46febf5c379b096d8).
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt), six forged keys take all 302,655 weETH of [the bridge](https://etherscan.io/address/0xcd2eb13d6831d4602d80e5db9230a57596cdca63). [A second run](https://github.com/ethereum/pq-chain-analysis/blob/62fcec05f5371c95db63a94ecf012bb15fc5fe07/multisig-power/fork/third-doors.txt) takes the restaker's stETH. [A third](https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/pools-output.txt) orders the node's stake away.
 
 ## Reviewer notes
 
@@ -416,11 +457,14 @@ The forged owners order an upgrade in the timelock and run it after the wait. In
 
 The restaker asks ether.fi's role registry 0x62247d29 whether the caller is the upgrade timelock. Other ether.fi contracts that ask the same registry fall the same way; the liquidity pool 0x308861a4 is one.
 
+The node is the withdrawal address of 30 validators. New code in it can ask the beacon chain to exit them, and the ETH arrives in the node, or to merge them into any other validator, and then it never does.
+
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
 ### Checks
 
-- `value.usd` is the restaker's stETH alone, by the tool's own feeds. The bridge's weETH, $517 million, is left out, because the restaker's stETH is part of what backs it. The Safe holds none of it. Cards of the contracts it reaches count the same money.
+- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more, so it is gone about three weeks after the ten days. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
+- `value.usd` is the restaker's stETH, by the tool's own feeds, and the node's staked ETH, $88.0 million. They are different money: stETH stands for Lido's validators, the node's are ether.fi's own. The run asks for one of the 30 validators. The bridge's weETH, $517 million, is left out, because the restaker's stETH is part of what backs it. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
 - Who can stop it: the 4-of-6 Safe 0x055a8b2b may cancel an order in the ten days, and so may this Safe. Four of its owners are plain ECDSA keys, which is enough, so the same attacker can forge them. The wait gives honest signers time to act; it doesn't end the forgery.
@@ -432,3 +476,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2026-12-31: the second canceller's keys named as forgeable too (the census, #209).
 - 2026-12-31: the restaker added; the first search had found no controller for it (#209).
+- 2026-12-31: a staking node behind the same timelock added: 57,134 ETH in validators (#209)

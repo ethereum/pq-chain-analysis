@@ -1,10 +1,10 @@
 ---
 id: gnosissafe-418c1f1f-vault-owner-keys
 format: 2
-title: "Three forged keys can take the money in twelve large Kiln vaults"
+title: "Three forged keys can take Kiln's large vaults and ETH staked through it"
 status: confirmed
 severity: MEDIUM
-justification: "Three forged keys replace the vaults' code at once; the owners can swap in post-quantum signer contracts."
+justification: "Three forged keys replace the code at once; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable: "yes"
   admin:
 value:
-  usd: 375338906
+  usd: 844067149
   whose: users
   basis: escrow
 activity:
@@ -589,6 +589,50 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/4303f50feb649e6f809f8461b75ce0a481cea622/multisig-power/fork/one-million.txt"
   says: "a run on a fork: three test keys give the hatcher new code and take the ETH"
   for: [notes]
+- id: stake-code-1
+  storage: "0x3a11dfc18b6e54d88fd846eff967c0b9da3a7132"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x000000000000000000000000066b6c3fca9034395068eb9d442ee5041eac33dc"
+  says: "the first staking contract takes its code from the hatcher 0x066b6c3f"
+  for: [what, evidence-2, notes]
+- id: stake-code-2
+  storage: "0x116ba62f273a0859b9b29bbe4adc310c749a5e9f"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x000000000000000000000000066b6c3fca9034395068eb9d442ee5041eac33dc"
+  says: "and so does the second"
+  for: [what, evidence-2, notes]
+- id: stake-power
+  call: "0x066b6c3fca9034395068eb9d442ee5041eac33dc"
+  data: "0x3659cfe60000000000000000000000004b7f5f03f2624e120e5934b3b45fa328af610183"
+  from: "0x418c1f1f83cf34c0ea8bcfce951c5d7531789754"
+  is: "0x"
+  says: "this Safe can name new code there (here the code it has)"
+  for: [what, evidence-2, notes]
+- id: stake-stranger
+  call: "0x066b6c3fca9034395068eb9d442ee5041eac33dc"
+  data: "0x3659cfe60000000000000000000000004b7f5f03f2624e120e5934b3b45fa328af610183"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: stake-root
+  call: "0x000f3df6d732807ef1319fb7b8bb8522d0beac02"
+  data: "0x000000000000000000000000000000000000000000000000000000006b341ed7"
+  is: "0xee2eeb14d50708a5f3168f3aeafe4bb82bcb5f9cc4027bb7b7fd9954be61572d"
+  says: "the beacon block root that the validator records name"
+  for: [what, evidence-3, notes]
+- id: stake-1
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/validators/3a11dfc1.tsv"
+  says: "each validator of the first contract with its balance: 193,210 ETH together"
+  for: [what, evidence-3, notes]
+- id: stake-2
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/validators/116ba62f.tsv"
+  says: "each validator of the second: 112,527 ETH together"
+  for: [what, evidence-3, notes]
+- id: stake-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/pools-output.txt"
+  says: "on a fork, three keys give both contracts new code, which asks for an exit and a merge; two keys are refused"
+  for: [what, evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -613,13 +657,13 @@ related: []
 
 ## What happens
 
-This Safe can replace the code of Kiln vaults, twelve large ones among them, in which users earn interest on USDT and USDC. It obeys three of its four owners, and three ECDSA keys are enough for that. A quantum attacker who derives them installs code of their own and takes about $375 million.
+This Safe can replace the code of twelve large Kiln vaults with users' USDT and USDC, and of two contracts that control 305,737 staked ETH. Three ECDSA keys are enough. A quantum attacker who derives them takes about $375 million at once and orders the staked ETH away over the next weeks.
 
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0x418c1f1f83cf34c0ea8bcfce951c5d7531789754#readProxyContract) needs three of its four owners. One owner is a plain key, and two are Safes that act on a single key.
-- [The vaults' shared code contract](https://etherscan.io/address/0x15f7f910e5a8c86e609fd11c58f7342d86d3a25c#code) lets this Safe name new code for all of them, with no wait.
-- In a simulation, three test keys do that, and [the largest vault](https://etherscan.io/address/0x4d431856295413906075dd40266d83624e09c672) and two more send everything to a stranger; with two keys it fails.
+- [The vaults' shared code contract](https://etherscan.io/address/0x15f7f910e5a8c86e609fd11c58f7342d86d3a25c#code) lets this Safe name new code for all of them, with no wait. [A second one](https://etherscan.io/address/0x066b6c3fca9034395068eb9d442ee5041eac33dc#code) does it for the staking contracts.
+- In a simulation, three test keys do that, and [the largest vault](https://etherscan.io/address/0x4d431856295413906075dd40266d83624e09c672) and two more send everything to a stranger; with two keys it fails. [On a fork](https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/pools-output.txt) they also order validators to exit or merge.
 
 ## Reviewer notes
 
@@ -629,18 +673,20 @@ Each vault is a proxy that asks the beacon 0x15f7f910 for its code. The Safe hol
 
 The keys: 0xd20a8eee is a plain key; 0xf72989cf acts on one of six keys and 0x6618c49f on one of two. Those two approve the Safe's transaction with approveHash. The fourth owner, 0xc1caf43f, acts on three of five and isn't needed.
 
+The staking contracts are the withdrawal address of 9,554 validators. New code in them can ask the beacon chain for exits, and the ETH arrives in the contracts, or for a merge into any other validator, and then it never does.
+
 Rating: every key can be swapped for a post-quantum signer contract in place. The beacon can also be frozen, which ends all upgrades. MEDIUM.
 
 ### Checks
 
-- eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,738,500: no answer
-- Sourcify for 0x418c1f1f83cf34c0ea8bcfce951c5d7531789754: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
-- `value.usd` is what the run on a fork took from the twelve largest vaults: 176.0 million aEthUSDT, 67.2 million aEthUSDC, 22.4 million cUSDCv3, and shares of Morpho vaults worth $109.7 million by those vaults' own rate. The other vaults are smaller and are not counted.
+- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs two to five days more, so it is gone after about three weeks. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
+- `value.usd` counts the staked ETH, $468.7 million, although the run asks for one validator of each contract. The new code works for all of them.
+- The rest of `value.usd` is what the run on a fork took from the twelve largest vaults: 176.0 million aEthUSDT, 67.2 million aEthUSDC, 22.4 million cUSDCv3, and shares of Morpho vaults worth $109.7 million by those vaults' own rate. The other vaults are smaller and are not counted.
 - The same Safe names the code of another Kiln contract, the hatcher 0x24a1dfeb. Three test keys take the 598 ETH of the Cub 0x8d6fd650 behind it, at once (cub-run). `value.usd` leaves it out.
 - The simulation writes test keys into the owner lists and test code at an unused address, and changes nothing else.
 
@@ -650,3 +696,4 @@ Rating: every key can be swapped for a post-quantum signer contract in place. Th
 - 2026-12-31: the number of vaults in the card's text limited to the twelve that are checked; the fourth owner Safe's owner swap checked (#6803).
 - 2026-12-31: the title limited to the twelve vaults checked (#6815)
 - 2026-12-31: the Cub behind the hatcher added (#209).
+- 2026-12-31: two staking contracts that take their code from the same Safe added: 305,737 ETH in validators (#209)

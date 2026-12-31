@@ -482,6 +482,48 @@ checks:
   ok: true
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [notes]
+- id: short-may-allow
+  call: "0x277c6a642564a91ff78b008022d65683cee5ccc5"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x7e8318b807524ed75f0b7cc82d3cd61e590497e7502a54c698a969fa62dc0a2e", "0xeb1cafbcc8923ecbc243ff251c385c201a6c734a"]
+  is: true
+  says: "one Safe may allow calls of the stRATEGY vault"
+  for: [evidence-3, notes]
+- id: short-may-call
+  call: "0x277c6a642564a91ff78b008022d65683cee5ccc5"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x877766a829235d063c3ba37802a4874fcf1b575d310fbe898df17d8ebabee463", "0x5dbf9287787a5825becb0321a276c9c92d570a75"]
+  is: true
+  says: "a second Safe may make the allowed calls"
+  for: [evidence-3, notes]
+- id: short-allow-need
+  call: "0xeb1cafbcc8923ecbc243ff251c385c201a6c734a"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "it needs three signatures"
+  for: [evidence-3, notes]
+- id: short-allow-owners
+  call: "0xeb1cafbcc8923ecbc243ff251c385c201a6c734a"
+  fn: "getOwners()(address[])"
+  is: ["0x78eb634731be1957d370becbbd254f427af5d13b", "0x5fa3b054d91af2e1dc76124d7e774044697b942e", "0xd7345bcd09b1b22936c10c2a8dc3d67bbbfc509c", "0x185111c113d9b19ea4c424d3cd8628a1ee09be6a", "0x06c3992a6067bea8fb3af7f004edebc13656761f", "0x44a388bbd782ae1d7f4542aeb6c3569e2cfdf5a1", "0x0c61c2a0ddd48c499e2732fe9d91ce56c195dbc3", "0x1f3e4c3dbf27056cd7881d8eb376b1d7815757a6"]
+  says: "its eight owners; seven of them own both Safes"
+  for: [evidence-3, notes]
+- id: short-call-need
+  call: "0x5dbf9287787a5825becb0321a276c9c92d570a75"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "it needs three signatures"
+  for: [evidence-3, notes]
+- id: short-call-owners
+  call: "0x5dbf9287787a5825becb0321a276c9c92d570a75"
+  fn: "getOwners()(address[])"
+  is: ["0x78eb634731be1957d370becbbd254f427af5d13b", "0x5fa3b054d91af2e1dc76124d7e774044697b942e", "0xd7345bcd09b1b22936c10c2a8dc3d67bbbfc509c", "0x185111c113d9b19ea4c424d3cd8628a1ee09be6a", "0x06c3992a6067bea8fb3af7f004edebc13656761f", "0xb3b8a71b7336ae229e3867e0640ed038aaa708d5", "0x0c61c2a0ddd48c499e2732fe9d91ce56c195dbc3", "0x1f3e4c3dbf27056cd7881d8eb376b1d7815757a6"]
+  says: "its eight owners; seven of them own both Safes"
+  for: [evidence-3, notes]
+- id: short-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/6f09f0a66e0eb9d665699314b25c107ded38bf2a/multisig-power/fork/hidden-permissions.txt"
+  says: "the run on a fork: the same three keys sign for both Safes and take the tokens; with two, both refuse"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -512,13 +554,15 @@ This Safe can replace the code of Mellow's vaults, among them stRATEGY and the v
 
 - [This Safe](https://etherscan.io/address/0x81698f87c6482bf1ce9bfcfc0f103c4a0adf0af0#readProxyContract) needs five of its eight owners, all ECDSA keys.
 - This Safe owns the accounts that may change the code of [the stRATEGY vault](https://etherscan.io/address/0x277c6a642564a91ff78b008022d65683cee5ccc5#readProxyContract) and of the contracts that hold its money.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/e3a9e046caa1e6644fd0393419f01d1cc1c29d14/vault-owners/run-mellow.txt), five test keys give 19 of these contracts new code and take about $76 million at once.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/e3a9e046caa1e6644fd0393419f01d1cc1c29d14/vault-owners/run-mellow.txt), five test keys give 19 of these contracts new code and take about $76 million at once. Shorter: three keys of [two other Safes](https://github.com/ethereum/pq-chain-analysis/blob/6f09f0a66e0eb9d665699314b25c107ded38bf2a/multisig-power/fork/hidden-permissions.txt) take about $54 million of it.
 
 ## Reviewer notes
 
 ### Mechanism
 
 Each vault and each contract that holds its money is a proxy with an upgrade admin of its own. This Safe owns those admins directly, with no timelock between. The forged owners give each proxy new code that sends its tokens out. Several of them borrow in Aave or Spark; from those the run takes only what Aave and Spark let go while the debt stands.
+
+The shorter route needs no new code. The Safe 0xeb1cafbc allows a call of the stRATEGY vault and the Safe 0x5dbf9287 makes it. Seven accounts own both, so three keys sign for both. They take about $54 million of the vault, with no wait.
 
 Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 
@@ -534,7 +578,7 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - `value.usd` is what the run took, at the prices of Aave's oracle at the block: 27,025 wstETH (most of it in Aave and Spark), 4,411 rsETH, 9.4 million sUSDe, 3.5 million USDe, 1,074 ETH and small amounts of others. An attacker who repays the debts first could take more; the run doesn't try.
 - The 19 contracts are those with the largest holdings among the proxies whose admin this Safe owns, found in an index of ownership events. Their vaults: stRATEGY, Lido Earn ETH, two vaults behind Lido Earn USD, and older ones.
 - What the vaults hold of each other's shares isn't counted.
-- Not looked at: what the vaults' own role holders can do.
+- The other role holders of the vaults weren't read to the end.
 - Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. Six of the eight owner keys have sent transactions of their own. Owner 1 shows its public key in a signature for this Safe (check owner-1-seen). No signature of owner 8 was found, and five keys are enough.
 
 ### History
@@ -542,3 +586,4 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - 2026-12-30: found by reading who owns the vaults of other systems (#209).
 - 2026-12-31: the upgrade admins of all 19 contracts checked (#6803).
 - 2026-12-31: owner 1's signature named, the sentence on owner 8 narrowed (#6815)
+- 2026-12-31: names the shorter route of three other keys to the stRATEGY vault (#209)
