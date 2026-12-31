@@ -121,6 +121,27 @@ checks:
   is: [[], "0x0000000000000000000000000000000000000001"]
   says: "no module is enabled"
   for: [notes]
+- id: swap
+  source: '0x41675c099f32341bf84bfc5382af534df5c7461a'
+  file: contracts/base/OwnerManager.sol
+  line: 99
+  has: function swapOwner(address prevOwner, address oldOwner, address newOwner) public authorized
+  says: swapOwner replaces an owner, through a call by the Safe itself
+  for: [action, justification, notes]
+- id: no-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xa7b84c346fda049715a0ca9e7310d272545a338b"]
+  is: 0
+  says: "the Safe holds no ETH"
+  for: [notes]
+- id: no-bard
+  call: "0xf0db65d17e30a966c2ae6a21f6bba71cea6e9754"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa7b84c346fda049715a0ca9e7310d272545a338b"]
+  is: 0
+  says: "and no BARD, the only token it ever received"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -172,7 +193,7 @@ The proxy runs Safe 1.4.1 singleton 0x41675c09. checkNSignatures walks threshold
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Contract owners are checked through isValidSignature, not ecrecover.
 - Read at block 26,438,999: the singleton in slot 0 is 0x41675c09 (Safe 1.4.1, not the L2 build); three owners, all plain keys, two of them needed; the guard slot is empty. No module is enabled.
-- `whose` is empty: the Safe holds nothing at the block, and no reading of who paid in backs a value. The positions scan of #6709 finds no protocol position either.
+- `whose` is empty: the Safe holds no ETH and no BARD at the block, and Etherscan's full lists show that it never received ETH or another token.
 - `contract.project` is empty: the team that has to act is the key holders, and no check names them.
 
 ### History
@@ -181,3 +202,4 @@ The proxy runs Safe 1.4.1 singleton 0x41675c09. checkNSignatures walks threshold
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-31: project: safe removed and the unbacked whose emptied (#6921's ruling, #6978); singleton, owners, guard and modules checked.
+- 2026-12-31: checks for the empty balances and for swapOwner added (#6978).
