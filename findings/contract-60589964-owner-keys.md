@@ -206,6 +206,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All 21 checks pass; the signed permit path (ecrecover, sender plus two, any destination) reaches the proxy's upgradeTo, and changeAdmin hands it on: a 3-of-4 fix, so MEDIUM holds."
   claims: "da52289f110f1a28e72e718b30d4a6e78061e11eb20d31f64745d5f3cc9e3cec"
+- who: "skylenet:T-01a2caaa-7b99-7105-8783-3714cd41a767, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: 3-of-4 plain-key admin, upgradeTo and changeAdmin from it succeed on the 20M USDT wallet, replaceOwner reverts MS01, and the fork run shows three keys take it."
+  claims: "b81fa72dfa7cd60ab002cde1ec564ff6cfd4934c37ebe4a1f24f496b93027cf6"
 related: [multisigv1-26a59bae-owner-keys]
 ---
 
