@@ -2,7 +2,7 @@
 id: multisigissuer-9169942b-rotate-signer-before-migrating
 format: 2
 title: MultisigIssuer owner keys must rotate before their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks until an owner's account takes real code, and the other owners can replace that key
   first.
@@ -188,6 +188,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: ECDSA-only recovery to three stored owners at threshold two, signed addOwner/removeOwner the only owner change, no ERC-1271 path, owners codeless \u2014 PQ-17 fits."
   claims: "e47cb5ed69a875d73487277547c93edd19552bd2e6d42db0785691c3ec2547f0"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of three stored owners sign every call by plain ECDSA, and any two can replace the third. mint, burn and managedTransfer take any caller, so users can't make an owner vouch; nothing locks while two keys sign: INFORMATIONAL."
+  claims: "4ab8bdffdefa9f86708cf2d8f09683dcac65aa0fc9c8479e70dedc9e83717072"
 related: []
 ---
 
@@ -222,3 +228,4 @@ This address is a 45-byte EIP-1167 clone of the MultisigIssuer implementation (c
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): only its managers' own signatures change the set.
 - 2026-12-28: re-read under the lead's rule on #6053 (8156445080): users send mint, burn and managedTransfer with the owners' signatures themselves: unfixed third-party; nothing locks, so INFORMATIONAL.
+- 2026-12-31: confirmed (#6858).
