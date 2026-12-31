@@ -2,7 +2,7 @@
 id: gnosissafe-9284205b-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can empty this 1-of-1 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves all it holds; its owner can disable the module and change signers."
 category: quantum-exposure
@@ -308,7 +308,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Front holds: USDS staked $5.4M and senPYUSD $1.63M (convertToAssets) lead; stSPK is ~$0.3M, Uniswap v4 $0.32M. 28-day delay module checked; take, refused, swap-run ok. MEDIUM; `mixed` fits."
+  claims: "5e62408295e4fc2dbb86f627de12188321a1fc96db64e911ad9adcf3405ae762"
 related: []
 ---
 
