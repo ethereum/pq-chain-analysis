@@ -8,3 +8,7 @@ other contracts.
 Prices are the chain's own feeds, the vaults' own rates, or DefiLlama's at the block. A price says nothing about how
 much of a thinly traded token can be sold. A holding isn't tested here: some tokens move only to accounts their issuer
 has approved, so send it in a simulation before a card says it can be taken.
+
+- `beea.tsv`: Safe cards of `parithosh:01a25a43-beea` whose money is counted elsewhere.
+- `validator-wallets.tsv`: the 133 wallets with validators of `validator-withdrawals/wallets.tsv`, with Uniswap v4 and
+  Aave v4. The stake isn't in it.
