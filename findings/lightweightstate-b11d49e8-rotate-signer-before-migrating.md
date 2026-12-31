@@ -2,7 +2,7 @@
 id: lightweightstate-b11d49e8-rotate-signer-before-migrating
 format: 2
 title: LightweightState signer must rotate its key before its account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Nothing breaks unless the signer moves its account to real code; it can replace its key first with
   changeSigner.
@@ -25,6 +25,7 @@ value:
   basis: held
 activity: {}
 impact: liveness
+unfixed: third-party
 action: Replace the signer key with changeSigner before moving the signer's account to real code.
 evidence_level: source
 checks:
@@ -208,6 +209,39 @@ checks:
   says: the state update signature is checked against the stored signer
   for:
   - what
+- id: reader-1
+  call: "0xdf8d9c9f46785e1e333fdb67e1bfc06a4ad33a99"
+  fn: "lightweightState()(address)"
+  is: "0xb11d49e873a1b4a8c54520a9b6a3c8e017afe7bb"
+  says: "a proof checker, QueryMTPValidator, reads this state"
+  for: [notes]
+- id: reader-2
+  call: "0x50efb0370739ce41b39e08c600468caca2f8b26e"
+  fn: "getQueryValidator(string)(address)"
+  args: ["IDENTITY_PROOF"]
+  is: "0xdf8d9c9f46785e1e333fdb67e1bfc06a4ad33a99"
+  says: "the list of queries names that checker"
+  for: [notes]
+- id: reader-3
+  call: "0x33674f6d7c68c3a616d76ec08b783cd5e630a6d1"
+  fn: "zkpQueriesStorage()(address)"
+  is: "0x50efb0370739ce41b39e08c600468caca2f8b26e"
+  says: "IdentityVerifier uses that list"
+  for: [notes]
+- id: reader-3-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x33674f6d7c68c3a616d76ec08b783cd5e630a6d1"]
+  is: 0
+  says: "IdentityVerifier holds no ETH"
+  for: [notes]
+- id: reader-3-does
+  source: "0xaf1ac80f3d0501f9262fa1cd15295b5677c4ef01"
+  file: "contracts/IdentityVerifier.sol"
+  line: 103
+  has: "_identitiesProofInfo[identityId_] = IdentityProofInfo(msg.sender, true);"
+  says: "it records that a caller has proved an identity, and pays nothing"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -238,6 +272,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: _checkSignature requires signer == recovered ECDSA address; changeSigner signed by current signer; unsigned upgrade reverts; no ERC-1271; signer code-less"
   claims: "e615aac7bfd8a1a7eabd160c959547392a144c38cb11be4624dcf5083e8abff4"
+- who: "parithosh:01a25a43-beea, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One stored key signs states, its own replacement and upgrades, by ECDSA only. Its readers are a proof checker, a query list and IdentityVerifier, which records identities and pays nobody. Users submit signed states and can't make the key vouch: third-party, INFORMATIONAL."
+  claims: "c821cd17e2f5794da6da6f15e46d9d72ca939e0b1910d3dfe5836384cf8f4a91"
 related: []
 ---
 
@@ -259,18 +299,14 @@ The proxy 0xb11d49e873a1b4a8c54520a9b6a3c8e017afe7bb delegates to LightweightSta
 
 ### Checks
 
+- Readers: one chain of three. QueryMTPValidator 0xdf8d9c9f checks proofs against this state, ZKPQueriesStorage 0x50efb037 lists it, and IdentityVerifier 0x33674f6d records who proved an identity (reader-1 to reader-3-does). None pays anyone. IdentityVerifier was last called in August 2023. No other storage or code holds one of these addresses (all storage changes and new code on mainnet up to block 26,740,000 searched). Nobody loses money: INFORMATIONAL.
+- Not covered by a vouch: anyone may send a signed state, as users did in 2023, and none of them can make the signer vouch.
 - Header facts: this address alone, at block 26,438,999; 2 addresses run this code.
 - Ruled out: ERC-1271: `_checkSignature` calls `ECDSA.recover` and compares the address; the implementation has no `isValidSignature` entry point (selector check).
 - Ruled out: Unsigned upgrade: `upgradeTo(address)` reverts with "LightweightState: This upgrade method is off" (call check).
 - Ruled out: Unused implementation: the implementation 0xd39f1432fdb9d2c298f702b0e4c3a214c3b7e69a has `signer()` zero and is not initialized; the proxy 0xb11d49e873a1b4a8c54520a9b6a3c8e017afe7bb holds the state and is initialized (call checks).
 - Ruled out: Re-initialization: `__LightweightState_init` reverts "Initializable: contract is already initialized" (call check); `__Signers_init` is `onlyInitializing` (source check).
-- Ruled out: Direct path: `changeSigner` requires the current signer's signature and the initializer is `onlyInitializing` (source checks).
-- Ruled out: Other copies: the row counts 2 addresses running this code; this card covers 0xb11d49e873a1b4a8c54520a9b6a3c8e017afe7bb alone. The dossier lists no replay, so evidence rests on source and state reads.
 - Ruled out: No fixed gas amount on the signed path and no replay in the dossier, so nothing is shown to fail with nobody migrating.
-
-### Questions
-
-- Who reads this state? Only its signer's signature changes the signer or upgrades it, and its rating follows its readers (#6070).
 
 ### History
 
@@ -278,3 +314,4 @@ The proxy 0xb11d49e873a1b4a8c54520a9b6a3c8e017afe7bb delegates to LightweightSta
 - 2026-12-16: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: back from fixed/ (#6053): its setter needs the current signer's own signature.
 - 2026-12-28: re-read: only the stored signer's own signature replaces it or upgrades the contract; the rating waits on a search for its readers.
+- 2026-12-31: the question is answered: its readers pay nobody (#6858). Confirmed.
