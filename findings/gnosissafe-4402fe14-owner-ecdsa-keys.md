@@ -241,6 +241,36 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also send all 589,594 senRLUSDv2 to a stranger"
   for: [what, notes]
+- id: funded-1
+  tx: "0x63638a4809bacd0d9b1b95464da3436f01b63e3e9d1fdf94852cfad059dc0bce"
+  to: "0x82b7ab2ef4e553a443c6cc05b1577f0b5267bf86"
+  ok: true
+  says: "0xf05ae39b sent owner 0x82b7ab2e 0.84 ETH with this transaction, at block 24,677,953"
+  for: [whose, notes]
+- id: ran-after
+  tx: "0x521f62e6a8abd6db175fe16e4419c446157e38a53f7ec2caf74b5312bf2dbe8f"
+  to: "0x4402fe14c4c3ad83e468b426966b49195257e470"
+  ok: true
+  says: "that owner ran a transaction of the Safe after that, at block 25,093,615"
+  for: [whose, notes]
+- id: paid-tied
+  logs: "0x58d97b57bb95320f9a05dc918aef65434969c2b2"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000f05ae39ba4443d5af2d344c1208888dc5a25c971", "0x0000000000000000000000004402fe14c4c3ad83e468b426966b49195257e470"]
+  from: 24677949
+  to: 24677949
+  has: "000000000000000000000000000000000000000000000e3b564caf4cf22c2e29"
+  says: "0xf05ae39b paid in 67,208 MORPHO, the larger of its two MORPHO payments"
+  for: [whose, notes]
+- id: paid-other
+  logs: "0x6dc58a0fdfc8d694e571dc59b9a52eeea780e6bf"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000617c34a9b6f080a0f25988db6c903a8348d41081", "0x0000000000000000000000004402fe14c4c3ad83e468b426966b49195257e470"]
+  from: 26600460
+  to: 26600460
+  has: "0000000000000000000000000000000000000000000076860b1a78e426440ca2"
+  says: "0x617c34a9, which isn't shown to be an owner's, paid in 559,712 senRLUSDv2"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -293,7 +323,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,463,292 senPYUSDmain ($3.0M), 589,594 senRLUSDv2 ($0.6M), 97,472 MORPHO ($0.1M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $19.0M and took out $16.7M. 0x40326059 left $686k and 0x617c34a9 left $571k. Each had sent an owner a little ETH, a small part of what that owner ran the Safe with, so nothing shows whose that money is. No other account paid in. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here. It covers ETH and every token with a DefiLlama price or a vault's own rate. Owner 0x82b7ab2e paid in $19.6M and took out $16.9M. 0xf05ae39b left $269k, and it had given that owner most of the ETH it then ran the Safe with. 0x617c34a9 left $570k and 0x40326059 $165k. Each had sent that owner ETH too, but only a small part of what it ran the Safe with, so nothing shows whose that money is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
