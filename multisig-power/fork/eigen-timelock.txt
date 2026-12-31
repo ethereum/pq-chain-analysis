@@ -1,0 +1,9 @@
+proxy admin 0x8b9566ada63b64d1e1dcf1418b43fd1433b72444 owner 0x369e6f597e22eab55ffb173c6d9cd234bd699111
+delay 864000
+ordering Safe 0x461854d8 3 keys
+1. order with two keys: GS020
+   order with three keys: True
+2. run at once: GS013
+   after the wait, by the same three keys: True
+   pays True before {'stETH': 72801.8845} left {'stETH': 0.0}
+END
