@@ -2,7 +2,7 @@
 id: safe-7eb9a40c-admin-owner-keys
 format: 2
 title: "Three forged keys can empty two Enzyme funds after a week"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds after seven days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -241,7 +241,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of four owners, seven-day wait and settings power read; pinned run matches 8.9M USDC, 1,557 WETH and 521,558 UNI; whose reading not contradicted."
+  claims: "1f3305c23745ab5b3af6ef841b567bf2365c752561eda30654f9e4e90747de0d"
 related: []
 ---
 

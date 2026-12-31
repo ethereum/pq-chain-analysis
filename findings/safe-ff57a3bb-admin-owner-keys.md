@@ -2,7 +2,7 @@
 id: safe-ff57a3bb-admin-owner-keys
 format: 2
 title: "Three forged keys can empty a Starknet USDC bridge by replacing its code"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the bridge's USDC at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -270,7 +270,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of four owners, governor power, zero wait and guard read; pinned run matches 16,357,406 USDC; whose reading not contradicted."
+  claims: "ef31347707216c6688ba49e581d89d62df569c33469bb5c3c24636e09e59f394"
 related: []
 ---
 

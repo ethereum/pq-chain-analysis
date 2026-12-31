@@ -2,7 +2,7 @@
 id: safeproxy-d15c1c82-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-2 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can disable the modules and change signers."
 category: quantum-exposure
@@ -471,7 +471,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-2 Safe 1.5.0, two plain keys; three modules (two 14-day Delay, one Roles), all disableable, no guard; take, one-short, swap-run ok. Aave $5.08M, no debt (I read). `operator` fits. MEDIUM."
+  claims: "4c46a51cf5a76af2dae424dd1093bd93c44ae0f9698fa846e25da80eaf883766"
 related: []
 ---
 

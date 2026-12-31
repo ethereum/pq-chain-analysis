@@ -2,7 +2,7 @@
 id: safe-f101f7f5-admin-owner-keys
 format: 2
 title: "Four forged keys can empty Morph's bridge at once"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -271,7 +271,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four of six owners, timelock admin power and zero wait read; pinned run matches 4,297 ETH and 2.2M USDT; whose reading not contradicted."
+  claims: "c53655037bb8e9bb9e240b49003e45610d2c73a9d16b7d9aa6d23b1bf63a5c0b"
 related: []
 ---
 
