@@ -35,13 +35,6 @@ checks:
   for:
   - evidence-1
   - what
-- id: no1271
-  bytecode: '0x5ba2f06c91be4495243ffdc9faa9618ca0f5f2ae'
-  has: 1626ba7e
-  absent: true
-  says: no ERC-1271 selector in the code
-  for:
-  - evidence-1
 - id: signer0
   call: '0x5ba2f06c91be4495243ffdc9faa9618ca0f5f2ae'
   fn: signers(uint256)(address)
@@ -162,6 +155,14 @@ checks:
     not asked of the signer
   for:
   - notes
+- id: only-ecrecover
+  bytecode: '0x5ba2f06c91be4495243ffdc9faa9618ca0f5f2ae'
+  has: 60019060a0016020604051602081039080840390855afa
+  says: the code's only static call goes to address 1, ecrecover, so it never calls isValidSignature on a signer
+  for:
+  - evidence-1
+  - what
+  - notes
 - id: staticcall
   bytecode: '0x5ba2f06c91be4495243ffdc9faa9618ca0f5f2ae'
   has: 5afa
@@ -270,7 +271,7 @@ This contract settles a maker's quotes for allowlisted callers on one ECDSA sign
 
 ## Evidence
 
-- [signers(0)](https://etherscan.io/address/0x5ba2f06c91be4495243ffdc9faa9618ca0f5f2ae#code) is the only quote signer; the code has OpenZeppelin's ECDSA error and no ERC-1271 selector.
+- [signers(0)](https://etherscan.io/address/0x5ba2f06c91be4495243ffdc9faa9618ca0f5f2ae#code) is the only quote signer; the code recovers it with ecrecover and never asks a signer's own contract.
 - [setSigners](https://etherscan.io/address/0x5ba2f06c91be4495243ffdc9faa9618ca0f5f2ae#code) with an empty list succeeds from the owner and reverts for anyone else.
 
 ## Reviewer notes
@@ -283,7 +284,7 @@ Unverified code, read from the decompiler. The fill function (0xb5b50906) checks
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: MEDIUM by redeployment: the owner removes the signer by a call (setSigners with an empty list, checked).
-- Ruled out: an ERC-1271 path: no 0x1626ba7e selector in the code.
+- Ruled out: a signer that is a contract. The code holds the ERC-1271 value 0x1626ba7e in shifted form (0x0b135d3f << 1), twice. It returns that value itself once ecrecover gives a listed signer (0xeda), and compares with it (0x829). Its one static call goes to ecrecover (0x13f3), and no other call carries the value. So the owner can't put in a signer contract that checks post-quantum signatures, and the action stays: empty the list.
 - Ruled out: a path closed for good: the owner's own ECDSA key can set a signer and caller again.
 
 ### Questions
@@ -294,3 +295,4 @@ Unverified code, read from the decompiler. The fill function (0xb5b50906) checks
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: the ERC-1271 wording corrected. The value is in the code, but the signer's contract is never asked; the rating stays (#209).
