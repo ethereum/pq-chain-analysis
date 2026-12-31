@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 643029224
+  usd: 597809138
   whose: users
   basis: escrow
 activity:
@@ -532,7 +532,8 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - Whose money: the users of Mantle, who lock ETH and tokens to use them there and take them back when they leave, and the holders of mETH, whose ETH is staked.
 - How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs one to four days more, after the three days. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
-- The two amounts of mETH don't overlap: the 219,678 ETH are the validators' balances on the beacon chain, and the 4,620 ETH lie in two contracts on this chain. At most 42 ETH, paid out in the 1,500 blocks between the two readings, could be in both.
+- The two amounts of mETH don't overlap: the 219,678 ETH are the validators' balances on the beacon chain, and the 4,620 ETH lie in two contracts on this chain. The readings are 1,500 blocks apart.
+- `value.usd` leaves out the 26,568 mETH in the token bridge, $45.2 million, because the ETH behind it is counted already: whoever takes both gets that ETH once.
 - Only this Safe can cancel an order in the three days.
 - The staked ETH is counted for all validators, although the run asks for one: the new code works for each.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
@@ -545,3 +546,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2026-12-31: Mantle's staking contracts added, a second way of the same keys with a wait of three days; `value.usd` counts their ETH (#209).
 - 2026-12-31: mETH's validators behind the same Safe added: 219,678 ETH (#209)
+- 2026-12-31: the bridge's mETH taken out of `value.usd`, which counts the ETH behind it (the census's ruling, #6908).
