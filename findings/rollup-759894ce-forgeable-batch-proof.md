@@ -252,3 +252,4 @@ commitBatchWithProof (line 382) needs a stall of rollupDelayPeriod, either since
 - 2026-12-25: judgment written; the stall path executed on a fork.
 - 2026-12-26: finder: checks added for facts the notes stated without one.
 - 2026-12-27: #5798: fixer checks; the action names both live batch versions.
+- 2026-12-31: the rollup runs new code (0x5ef32279) since block 26,741,686. The path stands: commitBatchWithProof still takes a batch from any sender after the delay, on the proof alone, and the registry names the same verifiers. New: a batch committed again under a stored blob hash must keep its last block number, message count and version. The messenger held 4,267 ETH at block 26,752,100 (#209).
