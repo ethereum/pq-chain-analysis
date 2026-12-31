@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -217,6 +217,18 @@ checks:
   to: "0xab5a28b6ca2d1e12fe5acc7341352d5032b74438"
   ok: true
   says: "owner 0x9a571056 paid 2,715 ETH into the Safe with this transaction"
+  for: [notes]
+- id: paid-by-owner-2
+  tx: "0x69f4336cc249a4ea0189b874b9f553a0d1a75b491d09145fe90820239045f891"
+  to: "0xab5a28b6ca2d1e12fe5acc7341352d5032b74438"
+  ok: true
+  says: "the owner paid in 1,725 ETH with this transaction, at block 20,965,589, before 0x5883abb4 sent it any ETH"
+  for: [whose, notes]
+- id: money-came-from
+  tx: "0xf2ff70e4b60081f35f3108bc2cbfc5d03f038b16b7910ecd24a2e32084721db0"
+  to: "0x9a571056f8ecd67d153b25bd3108923160aaeef6"
+  ok: true
+  says: "0x5883abb4 sent the owner 4,187 ETH with this transaction, at block 21,889,683"
   for: [whose, notes]
 - id: aave4
   call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
@@ -280,7 +292,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Left out of that sum: Aave v4, 0.1 cbBTC against 1,005 USDC of debt.
 - Aave counts $5.0M of deposits against $3.3M of debt, so $1.8M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in: $17.7M at Aave's prices at the block, of which $5.8M went back out. The 2,715 ETH cited is part of that, paid in again. Up to $7.0M had come to the owner from private accounts that had sent it ETH before it ran the Safe, most of it from 0x5883abb4. So the balance is read as the owner's own.
+- Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in: $17.7M at Aave's prices at the block, of which $5.8M went back out. The 2,715 ETH cited is part of that, paid in again. Its first 3,873 ETH came from its own withdrawals from an exchange. The next 4,358 ETH followed 4,187 ETH that 0x5883abb4 had sent it within the week before (checks paid-by-owner-2 and money-came-from), so the owner passed that on, and nothing shows whose it is. So part is the owner's own and part isn't shown to be.
 
 ### History
 
@@ -288,3 +300,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and rewrote the note on whose money it is. `whose` stands.
 - 2026-12-31: #6709: the Aave v4 position added.
+- 2026-12-31: `whose` operator to mixed: part of the owner's payments only passed through it, by the census's rulings on #6709 and #6921.

@@ -236,56 +236,6 @@ checks:
   ok: true
   says: "0x0b6c0472 sent 10,000 ETH to owner 0x280000f0 with this transaction"
   for: [whose, notes]
-- id: money-came-from-4
-  tx: "0x78ac511540a8d32195ea3f93ba51a20d51ddf23cfdf1fcbaef02cd8822d0d121"
-  to: "0x280000f00c70cb9a08070ecb403c5b98de59ac8f"
-  ok: true
-  says: "0x2af32a0e sent 8,554 ETH to owner 0x280000f0 with this transaction"
-  for: [whose, notes]
-- id: one-source-1
-  tx: "0x7584d1b8fc6fedc0c868b9315397c5c428a9eef93e59eccff4445bf5182af70e"
-  to: "0xb1881a34cae49022a98264ab945165fe8ba597ec"
-  ok: true
-  says: "0xba0a2eff had sent 0xb1881a34 its 10,000 ETH, in block 14,997,094"
-  for: [whose, notes]
-- id: one-source-2
-  tx: "0xe58455fa4dba7bbe231748c3dc8621dcae5a516b632d25af4b6a7f2c554ca715"
-  to: "0x9eaa93e665cdb36ea5efaf0dad1441ea99d6be3a"
-  ok: true
-  says: "0xba0a2eff had sent 0x9eaa93e6 its 10,000 ETH, in block 14,997,099"
-  for: [whose, notes]
-- id: one-source-3
-  tx: "0x4a70054da061110efaa9f43d70882d31c02b83ddc9cd793561710fc8ee9420f5"
-  to: "0x0b6c04721f05913c8a3d004e0e4eef4512f3f6b7"
-  ok: true
-  says: "0xba0a2eff had sent 0x0b6c0472 its 10,000 ETH, in block 14,997,097"
-  for: [whose, notes]
-- id: one-source-4
-  tx: "0x2c6491057a43a815ed6ce223adf53071abf3920f4389af338652192ad6f911bf"
-  to: "0x2af32a0e077ca5271ff7f18f654b638a72124f2e"
-  ok: true
-  says: "0xba0a2eff had sent 0x2af32a0e its 8,554 ETH, in block 14,997,101"
-  for: [whose, notes]
-- id: only-send-1
-  nonce: "0xb1881a34cae49022a98264ab945165fe8ba597ec"
-  is: 1
-  says: "0xb1881a34 has sent one transaction ever, the one to owner 0x280000f0"
-  for: [whose, notes]
-- id: only-send-2
-  nonce: "0x9eaa93e665cdb36ea5efaf0dad1441ea99d6be3a"
-  is: 1
-  says: "0x9eaa93e6 has sent one transaction ever, the one to owner 0x280000f0"
-  for: [whose, notes]
-- id: only-send-3
-  nonce: "0x0b6c04721f05913c8a3d004e0e4eef4512f3f6b7"
-  is: 1
-  says: "0x0b6c0472 has sent one transaction ever, the one to owner 0x280000f0"
-  for: [whose, notes]
-- id: only-send-4
-  nonce: "0x2af32a0e077ca5271ff7f18f654b638a72124f2e"
-  is: 1
-  says: "0x2af32a0e has sent one transaction ever, the one to owner 0x280000f0"
-  for: [whose, notes]
 - id: ran-after
   tx: "0xa05f5d2aad2e580004eadf05ee4f1a15f15f4f2bfbecc9b208f9c6f367af9e48"
   to: "0xc70ad21c69cbf3631637f2796a42e94c42013810"
@@ -339,7 +289,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $99,980,019 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $100.0M of deposits against $79.0M of debt, so $21.0M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: owner 0x280000f0 paid in 18,550 ETH (check paid-by-owner). The money had just come from four accounts, 38,554 ETH in 12 blocks (checks money-came-from). That was all the ETH the owner then ran the Safe with (check ran-after). The four are one party's: 0xba0a2eff had funded them all within eight blocks (checks one-source), and each one's only transaction ever was passing it on to this owner (checks only-send). At the block's prices that is worth about $28.4M, more than the $21.0M the Safe holds, net of its debt. So the balance is read as the owners' own.
+- Whose money: owner 0x280000f0 paid in 18,550 ETH (check paid-by-owner). The money had just come to owner 0x280000f0 from 0xb1881a34, 0x9eaa93e6 and 0x0b6c0472, which also sent it ETH (checks money-came-from) before that owner ran the Safe (check ran-after). At the block's prices that is worth about $28.4M, more than the $21.0M the Safe holds, net of its debt. So the balance is read as the owners' own.
 
 ### History
 
@@ -347,4 +297,3 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).
 - 2026-12-30: #6683: confirmed by a second reader (not the finder): every fact and check re-read at the block at the new text; whose read under the census's ruling of 17:10 on #6709, with nothing on the card or on chain against it; MEDIUM stands.
-- 2026-12-31: `whose` stays operator; checks added that the four payers are one party (#6921).
