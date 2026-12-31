@@ -89,6 +89,27 @@ The 42 versions come from the registry's `VaultImplAdded` logs. The run merges t
 - **Lido.** Six contracts are the guardians; each accepts the signature of its delegate, a plain account. The run swaps four delegates for test keys. It also swaps the next key in the queue of module 3 for a test key, because a real one's secret isn't known. That stands for a validator key recovered from its public key, which the operator has listed on chain. An operator could also list a key of his own; that wasn't run. One module takes at most 150 keys a call (30 in module 3), and after a deposit every module waits 25 blocks or more, in which any one guardian can pause deposits. How much was free on nine blocks from 25,300,000 to 26,737,860: 0 to 256 ETH.
 - **Everstake.** On block 26,740,000 new stake first pays people who wait to withdraw, so no deposit follows: stakes of up to 32,768 ETH led to none. The run is on the older block for that reason. The pool last made a deposit in block 26,556,762.
 
+#### Seven more pools, and where the validator's own key is enough
+
+`bls_dep.py NAME` with `bls_lib.py`; outputs in `first-deposit-*-output.txt`. Pools that list validator keys on chain before they stake on them show an attacker the public key. A quantum computer gets the secret from it, so he can register that key first, with his own withdrawal address. In the runs the next key in line is swapped in storage for a test key, which stands for its recovered secret.
+
+| Pool | Who can have the pool stake on the key | Checks the withdrawal address first | Result |
+|---|---|---|---|
+| Frax `0xbafa44ef` | anyone | no | a stranger's call stakes 32 ETH on the attacker's key. 194 keys in line; 98% of what comes in is kept back, 0.6 ETH was free |
+| Everstake `0xd523794c` | any user, by staking | no | a user's 32 ETH go to it (block 26,556,700; at 26,740,000 new stake first pays withdrawals) |
+| Kiln, older contract `0xdc71affc` | any user, by staking | no | a user's 32 ETH go to it (block 26,094,030). Its admin stopped deposits in block 26,094,035 |
+| Kiln, newer factories `0xc63d9f00`, `0x2d5e65ff` | anyone, through the pool `0x00a0be1b` or `0x8eea6cc0` | no | a stranger sends the pool's own next transaction; 32 ETH go to it (blocks 26,736,093 and 26,650,090). No key was in line at 26,740,000; the pools held 58.8 and 56.6 ETH |
+| Liquid Collective `0x8c1bed5b` | its keeper, a plain account | no | 32 ETH, with the keeper's key forged (block 26,736,021) |
+| ether.fi `0x308861a4` | an account with the approval role, one of them plain | that account is trusted to | 1 and then 31 ETH, with that key forged |
+| Stader `0xf64bae65` | two of three trusted nodes, all plain accounts | those nodes are trusted to | 1 and then 31 ETH, with two nodes and one approved operator forged. Its open registry is paused. 495.6 ETH free |
+
+Not run:
+
+- **Swell** `0xb3d9cf8e`: only a bot role can stake, and nothing checks the withdrawal address. At the block it can't stake: 116.5 ETH are there, 540.3 ETH are asked back, and no operator has a key in line.
+- **Ankr** `0x67428de0`: only the owner stakes, the Safe `0xa3464e1b` (three signatures). The same three keys can replace the contract's code, which that Safe's card covers.
+- **Origin** `0x25e1d468`: puts 1 ETH first and asks for a proof of the withdrawal address before the rest.
+- **Kiln, older contract** `0x1e68238c`: no key in line at the block.
+
 ## Lido: no route for forged keys found
 
 `0xb9d79348…`, 9,610,457 ETH. Read from the verified source of the implementation `0xfb4521bd…` and of the gateway `0x17be9793…`.

@@ -1,0 +1,16 @@
+block 26740000 stader
+   pool holds 528.3715812508547 asked back 32.72547938884948
+   the open registry takes no keys: paused = 1 ; the registry of approved operators paused = 0
+   operator Stakin 0xb851788fa34b0d9215f54531061d4e2e06a74aee a plain account keys in line 0
+   a stranger lists a key: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x481d7ab2', 'data': '0x481d7ab2'}}
+   the operator lists a key the attacker registered first: True
+   free for validators 495.6461018620052
+   poolwise call: True logs 6
+   a stranger has the pool stake, first 1 ETH: True deposits 1 on the attacker's key 1.0 ETH
+   next block a report can name: 26740800
+   a stranger reports the key as fine: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x3e2100a1', 'data': '0x3e2100a1'}}
+   trusted node 0x57ade103 reports it as fine: True deposits 0 on the attacker's key 0.0 ETH
+   trusted node 0x621c4132 reports it as fine: True deposits 1 on the attacker's key 31.0 ETH
+consensus spec, fork fulu : 3 deposits for the attacker's keys
+   key funded by stader : withdrawal address the attacker's balance 33.0 ETH
+END

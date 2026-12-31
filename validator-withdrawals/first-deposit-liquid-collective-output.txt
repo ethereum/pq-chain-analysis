@@ -1,0 +1,9 @@
+block 26736021 lc
+   keeper 0x08ceb2a3e5c24968da0d7be41ffe3745bcfaf65c a plain account committed 32.0
+   first in line: key a7b1a766961a579c …; swapped for a test key in 2 storage slots, which stands for its recovered secret; the attacker puts 1 ETH on it with his own withdrawal address
+   a stranger: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xc60eb335', 'data': '0xc60eb335'}}
+   the keeper, with the deposit root from before: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xaced36ac', 'data': '0xaced36ac'}}
+   the keeper stakes on the next key: True deposits 1 on the attacker's key 32.0 ETH
+consensus spec, fork fulu : 2 deposits for the attacker's keys
+   key funded by lc : withdrawal address the attacker's balance 33.0 ETH
+END

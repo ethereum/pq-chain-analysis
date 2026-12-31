@@ -1,0 +1,11 @@
+block 26740000 etherfi
+   approver 0x62a44d2493afc2b25b51b01706ed7ea10cf80e34 a plain account; active bid 120674
+   a user deposits 100 ETH: True
+   a key is registered by the validator spawner (stands for a registered key whose secret the attacker has): True
+   a stranger creates it: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xc36a5715', 'data': '0xc36a5715'}}
+   the approver creates it: True deposits 1 on the attacker's key 1.0 ETH
+   a stranger confirms and funds it: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xc36a5715', 'data': '0xc36a5715'}}
+   the approver confirms and funds it: True deposits 1 on the attacker's key 31.0 ETH
+consensus spec, fork fulu : 3 deposits for the attacker's keys
+   key funded by etherfi : withdrawal address the attacker's balance 33.0 ETH
+END

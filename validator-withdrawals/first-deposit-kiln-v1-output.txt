@@ -1,0 +1,8 @@
+block 26094030 kiln1
+   keys in line: 175 stopped 0
+   the withdrawal address belongs to the key, so it changes with it
+   first in line: key 96982b6841e79994 …; swapped for a test key in 2 storage slots, which stands for its recovered secret; the attacker puts 1 ETH on it with his own withdrawal address
+   a user stakes 32 ETH: True deposits 1 on the attacker's key 32.0 ETH
+consensus spec, fork fulu : 2 deposits for the attacker's keys
+   key funded by kiln1 : withdrawal address the attacker's balance 33.0 ETH
+END

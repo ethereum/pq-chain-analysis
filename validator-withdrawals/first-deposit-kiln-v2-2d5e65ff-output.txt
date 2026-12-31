@@ -1,0 +1,7 @@
+block 26650090 kiln3
+   first in line: key 8656780d4e167d39 …; swapped for a test key in 2 storage slots, which stands for its recovered secret; the attacker puts 1 ETH on it with his own withdrawal address
+   sent by 0x70f6b0e8b3be5aec099a4637ca70f1547e560a7d to 0x8eea6cc08d824b20efb3bf7c248de694cb1f75f4
+   the transaction of the next block, sent by a stranger: True deposits 1 on the attacker's key 32.0 ETH
+consensus spec, fork fulu : 2 deposits for the attacker's keys
+   key funded by kiln3 : withdrawal address the attacker's balance 33.0 ETH
+END

@@ -1,0 +1,7 @@
+block 26556700 ever
+   keys in line: 97
+   first in line: key ac3f1008950c963e …; swapped for a test key in 4 storage slots, which stands for its recovered secret; the attacker puts 1 ETH on it with his own withdrawal address
+   a user stakes 32 ETH: True deposits 1 on the attacker's key 32.0 ETH
+consensus spec, fork fulu : 2 deposits for the attacker's keys
+   key funded by ever : withdrawal address the attacker's balance 33.0 ETH
+END

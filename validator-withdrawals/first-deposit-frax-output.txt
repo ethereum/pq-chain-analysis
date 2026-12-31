@@ -1,0 +1,8 @@
+block 26740000 frax
+   keys in line: 194 share kept back 98.0 %, free 0.5988661760495455
+   a user pays in 1,600 ETH: True
+   first in line: key 873617b8c1d01ba0 …; swapped for a test key in 3 storage slots, which stands for its recovered secret; the attacker puts 1 ETH on it with his own withdrawal address
+   a stranger calls depositEther: True deposits 1 on the attacker's key 32.0 ETH
+consensus spec, fork fulu : 2 deposits for the attacker's keys
+   key funded by frax : withdrawal address the attacker's balance 33.0 ETH
+END
