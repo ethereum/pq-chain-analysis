@@ -101,7 +101,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "a09913d59267bfe2d809107c8f966d51d43c4504bf900246b3938bcf3282b277"
-related: []
+related: [safe-81ad394c-vault-owner-keys]
 ---
 
 ## What happens
