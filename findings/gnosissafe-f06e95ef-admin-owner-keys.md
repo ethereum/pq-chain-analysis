@@ -2,7 +2,7 @@
 id: gnosissafe-f06e95ef-admin-owner-keys
 format: 2
 title: "Nine forged keys can empty Arbitrum's bridge and everything that trusts it"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Nine forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -411,7 +411,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Safe's twelve owners and threshold of nine, each a plain key, no guard, the upgrade executor's role for this Safe and its one module, the rollups' owner, the bridge's outbox list and the Safe placing an outbox while another sender reverts, the forged-key run and the one-short refusal, all re-read; nothing on the path waits, so nobody can cancel, and this Safe is the Council's own emergency route; the amount behind the pinned fork-run record; whose: users, from the deposits; the action names isValidSignature(bytes,bytes), the form the Safe's code asks; MEDIUM: the owners can swap in post-quantum contract owners"
+  claims: "3c3563226aaabae83d3a6f5fe588b1511b67319b33dde152842a9e4b9fd9c93c"
 related: [onestepproverhostio-a07cd154-fault-proof-blob-opening, l1escrow-a10c7ce4-fault-proof-blob-opening, l1erc20tokengateway-0f25c1dc-fault-proof-blob-opening, bridgeescrow-36aff700-fault-proof-blob-opening, l1forceonlyreversecustomgateway-bbce8aa7-fault-proof-blob-opening]
 ---
 
@@ -444,7 +450,9 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - Two TUSD balances stayed in the run, because that token refuses the test account. ARB can be minted the same way; it isn't counted (l1forceonlyreversecustomgateway-bbce8aa7).
 - Tokens without a price on chain, 243 million APEX among them, aren't counted.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
+- Whose money: users'. The bridge's ETH and the gateways' and escrows' tokens are what people deposited to move to Arbitrum. In the indexed call record of the whole life, one owner of this Safe sent 0.15 ETH through the inbox and none sent a gateway a token, so the Council's own share is far below 1%.
 
 ### History
 
 - 2026-12-31: found by searching for rights that no owner or proxy admin shows (#209).
+- 2026-12-31: #6884: confirmed by a second reader (not the finder): the owners, the executor role, the outbox power, the run and the whose reading re-read; MEDIUM stands.

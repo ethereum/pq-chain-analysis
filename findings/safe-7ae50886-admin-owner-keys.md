@@ -2,7 +2,7 @@
 id: safe-7ae50886-admin-owner-keys
 format: 2
 title: "Seven forged keys can empty chain 4663's bridge by naming who speaks for it"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Seven forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -107,7 +107,19 @@ checks:
 - id: owner-3
   code: "0x0fc5c64074641e677fb86bce80303a2ee64344ac"
   is: contract
-  says: "this owner is a timelock"
+  says: "this owner is a contract: a Safe"
+  for: [what, evidence-1, notes]
+- id: inner-threshold
+  call: "0x0fc5c64074641e677fb86bce80303a2ee64344ac"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "that Safe needs three of its owners"
+  for: [what, evidence-1, notes]
+- id: inner-owners
+  call: "0x0fc5c64074641e677fb86bce80303a2ee64344ac"
+  fn: "getOwners()(address[])"
+  is: ["0xba86e3b54e3ee00185eccb41ff40fc3d5ee79eca", "0x582b0cce0ba332d151998a7ca62cf12d308b050f", "0xfa677559d43856af84e9cea929e36bf126da4562", "0x499b56449fe624cc984ec92f64be01f9619441b4", "0x90a0eb0337224f74d694c04648f0ab8a80e37029", "0x026f0df4b04a258207337fbb05790f0e1283e526", "0x9b6488fba4ed8fd4840f37345311ecca1b09740c"]
+  says: "its seven owners"
   for: [what, evidence-1, notes]
 - id: owner-4
   code: "0x54fafc2728569b9f6099613482bbc8e47b61e477"
@@ -318,7 +330,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Safe's eight owners and threshold of seven, seven plain keys and a 3-of-7 Safe, no guard and no module, the upgrade executor's role for this Safe, the rollup's owner and chain, the bridge's outbox list and the Safe placing an outbox while another sender reverts, the forged-key run and the one-short refusal, all re-read; nothing on the path waits, and the other 6-of-8 route through a seven-day timelock cancels nothing; the amount behind the pinned fork-run record; whose: users, from the inbox's depositors; the action names isValidSignature(bytes,bytes), the form the Safe's code asks; MEDIUM: the owners can swap in post-quantum contract owners"
+  claims: "ff27bd8ea033514f255f467c5a1db2fcd3785ce9d5174e34ab369824994f4e6f"
 related: [bridge-df875533-fault-proof-blob-opening, l1erc20gateway-85001cc4-fault-proof-blob-opening]
 ---
 
@@ -349,8 +367,10 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - Who can stop it: nobody. The order runs in one transaction. A 6-of-8 Safe, 0xbfc2b535, can order the same executor through a timelock of seven days.
 - The chain's gateway 0x85001cc4 holds $502,314 more in priced tokens. That isn't in `value.usd`; it has a card of its own.
 - Whose chain 4663 is isn't established: neither the source nor the chain names a team.
+- Whose money: users'. The bridge's ETH came in through the chain's inbox 0x1a07cc4b, from 20,716 accounts in 87,685 calls, in the indexed call record of the whole life; no owner of this Safe sent the bridge or the inbox any ETH.
 - One of the seven keys, 0xb89c85be, hasn't shown its public key on chain by the block. Until it signs, an attacker needs the other six and three keys of the 3-of-7 Safe 0x0fc5c640. Each key-seen check names a transaction whose signatures show an owner's public key.
 
 ### History
 
 - 2026-12-31: found by searching for rights that no owner or proxy admin shows (#209).
+- 2026-12-31: #6884: confirmed by a second reader (not the finder): owner-3 read as the 3-of-7 Safe the card names, not a timelock; MEDIUM stands.
