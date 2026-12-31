@@ -199,7 +199,7 @@ Rated MEDIUM like other wallets (PQ-12): whoever runs it makes the fix in place.
 - value at block 26,738,500: 421.67 ETH + 15 priced tokens = $15,534,058
 - Same result as a [fork test](https://github.com/ethereum/pq-chain-analysis/blob/2f8e5a79c39265c90d6d8e7d855f280357acbdba/one-key/output-takeovers.txt), where the owner's key swaps the code and takes the same money.
 - The same keys run 12 such vaults (role grants read from the event index); four hold more than $5 million each.
-- Beside what `value.usd` counts, it holds about $13.6 million of tokens our tool doesn't price (the reading on #6854): the largest are 790.5 million VR ($2.7M), 306,160 KCS ($0.8M), 684.4 million TEL ($0.8M), 4,368,787 ONDO ($0.6M) and 4,863,126 ENA ($0.6M). The prices are DefiLlama's at the block, which no check re-runs, and some of these tokens trade thinly.
+- Beside what `value.usd` counts, it holds about $12.1 million of tokens our tool doesn't price, in 140 tokens worth $1,000 or more, by each balance at the block. That covers every token it ever received. The largest are 790.5 million VR ($2.7M), 306,160 KCS ($0.8M), 684.4 million TEL ($0.8M), 4,368,787 ONDO ($0.6M) and 4,863,126 ENA ($0.6M). The prices are DefiLlama's at the block, which no check re-runs, and some of these tokens trade thinly.
 
 ### Questions
 

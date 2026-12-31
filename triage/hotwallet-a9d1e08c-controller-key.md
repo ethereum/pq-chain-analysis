@@ -194,7 +194,7 @@ Rated MEDIUM like other wallets (PQ-12): whoever runs it makes the fix in place.
 - Sourcify for 0xa9d1e08c7793af67e9d92fe308d5697fb81d3e43: verified, name HotWallet
 - value at block 26,738,500: 9,382.21 ETH + 30 priced tokens = $122,204,906
 - Same result as a [fork test](https://github.com/ethereum/pq-chain-analysis/blob/2f8e5a79c39265c90d6d8e7d855f280357acbdba/one-key/output-takeovers.txt) that sends the calls as real transactions.
-- Beside what `value.usd` counts, it holds about $101.2 million of tokens our tool doesn't price (among the 5,875 tokens on public price lists, so it may be more): the largest are 15.1 million RNDR ($14.8M), 3,118,608 GUSD ($3.1M), 797.9 billion PEPE ($3.0M), 2,418,460 BUSD ($2.4M) and 845.9 million JASMY ($2.1M). The prices are DefiLlama's at the block, which no check re-runs, and some of these tokens trade thinly.
+- Beside what `value.usd` counts, it holds about $102.1 million of tokens our tool doesn't price, in 263 tokens worth $1,000 or more, by each balance at the block. That covers the public price lists and tokens it was seen to receive, so the list may still be incomplete. The largest are 15.1 million RNDR ($14.8M), 3,118,608 GUSD ($3.1M), 797.9 billion PEPE ($3.0M), 2,418,460 BUSD ($2.4M) and 845.9 million JASMY ($2.1M). The prices are DefiLlama's at the block, which no check re-runs, and some of these tokens trade thinly.
 
 ### Questions
 
