@@ -1,0 +1,21 @@
+Compiling 1 files with Solc 0.8.30
+Solc 0.8.30 finished in 1.13s
+Compiler run successful!
+
+Ran 2 tests for test/One.t.sol:OneKeyB
+[PASS] test_gateway() (gas: 393437)
+Logs:
+  owner key took USDC: 58222560814229
+
+[PASS] test_omni() (gas: 666859)
+Logs:
+  mediator balance: 10898772986367
+  taken: 10898772986367
+  mediator balance: 10074464401620698327342736
+  taken: 10074464401620698327342736
+  mediator balance: 4147455573349426263698
+  taken: 4147455573349426263698
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 56.81s (77.77s CPU time)
+
+Ran 1 test suite in 56.81s (56.81s CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)

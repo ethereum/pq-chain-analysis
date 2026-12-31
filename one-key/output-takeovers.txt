@@ -1,0 +1,52 @@
+Compiling 1 files with Solc 0.8.30
+Solc 0.8.30 finished in 883.22ms
+Compiler run successful!
+
+Ran 8 tests for test/One.t.sol:OneKeyTest
+[PASS] test_factory() (gas: 530847)
+Logs:
+  factory key took ETH: 28652651000000000000
+  USDT: 13967068338552
+  USDC: 0
+
+[PASS] test_hotwallet() (gas: 198111)
+Logs:
+  controller key took USDC: 62325698449592
+  and ETH: 9382212629765946855651
+
+[PASS] test_rlusd() (gas: 260616)
+Logs:
+  owner key took USDC: 11000125000000
+  RLUSD: 1999875000000000000000000
+
+[PASS] test_vault1b1() (gas: 505981)
+Logs:
+  USDT: 4867500000000
+  USDC: 0
+  ETH: 663998970798061524390
+
+[PASS] test_vault446() (gas: 506064)
+Logs:
+  USDT: 10450865210000
+  USDC: 0
+  ETH: 421669962760428716360
+
+[PASS] test_vault_admin_role() (gas: 313524)
+Logs:
+  admin key alone took USDT: 3000000000000
+
+[PASS] test_vaultaa1() (gas: 533945)
+Logs:
+  USDT: 3000000000000
+  USDC: 4608860775405
+  ETH: 400007967999807162535
+
+[PASS] test_vaultdd2() (gas: 500666)
+Logs:
+  USDT: 0
+  USDC: 6014099000000
+  ETH: 9955879615243808
+
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 71.20s (138.97s CPU time)
+
+Ran 1 test suite in 71.22s (71.20s CPU time): 8 tests passed, 0 failed, 0 skipped (8 total tests)
