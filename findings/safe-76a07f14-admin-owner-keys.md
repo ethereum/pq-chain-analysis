@@ -2,7 +2,7 @@
 id: safe-76a07f14-admin-owner-keys
 format: 2
 title: "Four forged keys can empty Compound's institutional USDC market"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take the market's funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -266,7 +266,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4-of-7 Safe (six plain keys, one Safe owner; no module or guard) owns the market's proxy admin, whose upgrade runs at once; strangers refused; taken, refused, one-short ok; MEDIUM fits."
+  claims: "2e1ab4424b2aeb07e1d3313077de783b491b6e154e70c9c9a496f0908082256b"
 related: [cometwithextendedassetlist-207158a2-allow-by-sig]
 ---
 

@@ -2,7 +2,7 @@
 id: gnosissafe-5a0aae59-admin-owner-keys
 format: 2
 title: "Fifteen forged keys can empty Optimism's bridge by replacing its code"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Fifteen forged keys take the bridge's funds at once; the Safes behind it can swap to post-quantum owners."
 category: quantum-exposure
@@ -553,7 +553,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-2 over a 5-of-7 and a 10-of-13 Safe; owns the proxy admins directly (no wait); the modules and guard only rotate owners or log signers; swap-signed ran past the guard. MEDIUM."
+  claims: "13c6bb3f7e6c824de30671539e0cc1a8eb6ac0ac56c2593ee7edd9a3668abdbc"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: gnosissafe-feb4acf3-vault-owner-keys
 format: 2
 title: "Six forged keys can empty Yearn vaults after a seven-day wait"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged keys order the money out seven days later; the owners can swap signers after a three-day wait."
 category: quantum-exposure
@@ -579,7 +579,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Card now says the guard refuses owner swaps and only the executor can lift it; I ran dead-oracle replacement, 3-day proposal and swap through the implant on a fork: owner swapped by the Safe alone."
+  claims: "2f5a934244b22558a2795985de8be8f195e92828b5da35f761e32260c412cdf5"
 related: []
 ---
 

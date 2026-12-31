@@ -2,7 +2,7 @@
 id: gnosissafe-42f38ec5-admin-owner-keys
 format: 2
 title: "Eight forged keys can empty Gnosis Chain's xDAI bridge and Omnibridge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Eight forged keys take both bridges' funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -355,7 +355,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 8-of-15 Safe (13 plain keys, two 7702-delegated keys, one Safe owner; no module or guard) owns both bridges' upgrade at once; strangers refused; taken, refused, one-short ok; MEDIUM fits."
+  claims: "f4766e165658b4538c7e032bc952a74da81198e0de751b87f26c7e7283af7c16"
 related: [eternalstorageproxy-4aa42145-validator-signatures, eternalstorageproxy-88ad0951-validator-signatures]
 ---
 

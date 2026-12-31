@@ -2,7 +2,7 @@
 id: gnosissafe-242dae44-admin-owner-keys
 format: 2
 title: "Five forged keys can empty Polygon's Agglayer bridge after three days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys take the bridge's funds after three days; the owners can swap to post-quantum signers."
 category: quantum-exposure
@@ -305,7 +305,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 5-of-9 plain-key Safe (no module or guard) holds the timelock's proposer, executor, canceller roles; 72 h delay and proxy-admin upgrade checked; taken run and swap-run ok; MEDIUM fits."
+  claims: "3d37465df0305e3166ef80a8ebf0511c54e1fed03cfe37dca78133b78f08cd3f"
 related: [agglayerbridge-2a3dd3eb-snark-proof-release]
 ---
 

@@ -2,7 +2,7 @@
 id: contract-9c4dffb4-signer-key
 format: 2
 title: "One forged key signs away this trading contract's tokens"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Any one of three keys fixed in the code signs the tokens away; the admin Safe can install new code."
 category: quantum-exposure
@@ -221,7 +221,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 26 checks pass and none is skipped; whose=operator is backed by checks funded-*, first-money, team-paid, team-owners and admin-owner-list; no question is open; MEDIUM fits (upgrade by the admin Safe)."
+  claims: "88195d4ac4dcfc4acd87b9f5fae26708bdcd45259b3c695e2a5825fc50eb31df"
 related: []
 ---
 
