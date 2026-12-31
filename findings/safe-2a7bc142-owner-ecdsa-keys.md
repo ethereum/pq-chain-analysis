@@ -14,14 +14,13 @@ block: 26438999
 contract:
   address: '0x2a7bc14200aafde5b8541683f7131c8117079b59'
   name: Safe
-  project: safe
   code: verified
   code_url: https://etherscan.io/address/0x41675c099f32341bf84bfc5382af534df5c7461a#code
   proxy_of: '0x41675c099f32341bf84bfc5382af534df5c7461a'
   copies: 1
 value:
   usd: 0
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d: 0
@@ -68,14 +67,61 @@ checks:
   says: The recovered signer must be an owner.
   for:
   - what
-- id: whose
+- id: threshold
   call: '0x2a7bc14200aafde5b8541683f7131c8117079b59'
   fn: getThreshold()(uint256)
   args: []
   is: '2'
-  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
+  says: the Safe runs a transaction on two owner approvals
   for:
-  - whose
+  - what
+  - notes
+- id: singleton
+  storage: "0x2a7bc14200aafde5b8541683f7131c8117079b59"
+  slot: "0x0"
+  is: "0x00000000000000000000000041675c099f32341bf84bfc5382af534df5c7461a"
+  says: "the proxy's singleton, read from slot 0, is 0x41675c09, Safe 1.4.1 and not its L2 build"
+  for: [notes, proxy_of]
+- id: version
+  call: "0x2a7bc14200aafde5b8541683f7131c8117079b59"
+  fn: "VERSION()(string)"
+  is: "1.4.1"
+  says: "the Safe answers version 1.4.1"
+  for: [notes]
+- id: owners
+  call: "0x2a7bc14200aafde5b8541683f7131c8117079b59"
+  fn: "getOwners()(address[])"
+  is: ["0x7161d289261a7814b447d3c078fbb4a2908ec994", "0xb29ebfdc14b1a1161c81c4bb79e713e6655023ac", "0xa005b5bb7ec1d57e20dcf92e03f2589b2c2beacf"]
+  says: "its three owners"
+  for: [what, notes]
+- id: owner-1-key
+  code: "0x7161d289261a7814b447d3c078fbb4a2908ec994"
+  is: empty
+  says: "this owner has no code: it signs with an ECDSA key"
+  for: [what, notes]
+- id: owner-2-key
+  code: "0xb29ebfdc14b1a1161c81c4bb79e713e6655023ac"
+  is: empty
+  says: "this owner has no code: it signs with an ECDSA key"
+  for: [what, notes]
+- id: owner-3-key
+  code: "0xa005b5bb7ec1d57e20dcf92e03f2589b2c2beacf"
+  is: empty
+  says: "this owner has no code: it signs with an ECDSA key"
+  for: [what, notes]
+- id: no-guard
+  storage: "0x2a7bc14200aafde5b8541683f7131c8117079b59"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000000"
+  says: "the transaction guard slot is empty"
+  for: [notes]
+- id: modules
+  call: "0x2a7bc14200aafde5b8541683f7131c8117079b59"
+  fn: "getModulesPaginated(address,uint256)(address[],address)"
+  args: ["0x0000000000000000000000000000000000000001", "10"]
+  is: [[], "0x0000000000000000000000000000000000000001"]
+  says: "no module is enabled"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -126,9 +172,13 @@ The proxy delegates to singleton 0x41675c09 (Safe 1.4.1). In checkNSignatures (S
 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Holdings are about $0 and there were no calls in the window, so the amount at stake is not shown.
+- Read at block 26,438,999: the singleton in slot 0 is 0x41675c09 (Safe 1.4.1, not the L2 build); three owners, all plain keys, two of them needed; the guard slot is empty. No module is enabled.
+- `whose` is empty: the Safe holds nothing at the block, and no reading of who paid in backs a value. The positions scan of #6709 finds no protocol position either.
+- `contract.project` is empty: the team that has to act is the key holders, and no check names them.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-31: project: safe removed and the unbacked whose emptied (#6921's ruling, #6978); singleton, owners, guard and modules checked.
