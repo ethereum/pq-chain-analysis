@@ -1,10 +1,10 @@
 ---
 id: walletsimple-a4443735-fixed-signer-keys
 format: 2
-title: Two forged keys empty this wallet, whose three signers can never change
+title: "Two forged keys take this wallet's stake, and its three signers can never change"
 status: candidate
 severity: CRITICAL
-justification: Two forged keys take everything; the signers were fixed at the start and can only pay the money out.
+justification: "Two forged keys take the stake over weeks and the rest at once; the signers were fixed at the start."
 category: quantum-exposure
 pattern: PQ-12
 study: null
@@ -23,14 +23,14 @@ contract:
   upgradeable: 'no'
   admin: null
 value:
-  usd: 2400376
+  usd: 55076044
   whose: null
-  basis: held
+  basis: escrow
 activity:
   txs_90d: null
   last: null
 impact: funds-loss
-action: Move everything to a wallet that checks post-quantum signatures before the signer keys can be recovered.
+action: "Merge the stake into validators that pay out to a post-quantum wallet, or exit them, and move the rest there, before keys can be recovered."
 evidence_level: executed
 sources:
 - who: parithosh:01a25a43-beea, Claude
@@ -70,7 +70,7 @@ checks:
   - what
   - justification
   - action
-  - evidence-3
+  - evidence-1
 - id: no-second-init
   call: '0xa44437352eb789b48c0b0917d7e258d9c39204d0'
   data: '0xc6044c4600000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000bebebebebebebebebebebebebebebebebebebebe000000000000000000000000c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c00000000000000000000000002853dc9ca40d012969e25360cce0d9d326b24a86'
@@ -79,7 +79,7 @@ checks:
   says: they cannot be set again
   for:
   - justification
-  - evidence-3
+  - evidence-1
 - id: signer-1
   call: '0xa44437352eb789b48c0b0917d7e258d9c39204d0'
   fn: isSigner(address)(bool)
@@ -173,17 +173,82 @@ checks:
   says: with one test signer key the same call is refused
   for:
   - evidence-2
+- id: stake-root
+  call: "0x000f3df6d732807ef1319fb7b8bb8522d0beac02"
+  data: "0x000000000000000000000000000000000000000000000000000000006b341ed7"
+  is: "0xee2eeb14d50708a5f3168f3aeafe4bb82bcb5f9cc4027bb7b7fd9954be61572d"
+  at: 26738500
+  says: "the beacon block root that the validator record names"
+  for: [what, evidence-3, notes]
+- id: stake
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/cfd76297fe383baaff87c66dc504f8d8e804e668/validator-withdrawals/validators/a4443735.tsv"
+  says: "its 18 validators with 35,776 ETH, all of which can be ordered out"
+  for: [what, evidence-3, justification, notes]
+- id: queue
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/cfd76297fe383baaff87c66dc504f8d8e804e668/validator-withdrawals/README.md"
+  says: "how long the queues for exits and merges were at the block, and how that was read"
+  for: [what, notes]
+- id: order-exit
+  call: "0xfffffffffffffffffffffffffffffffffffffffe"
+  data: "0x000000000000000000000000a44437352eb789b48c0b0917d7e258d9c39204d000000000000000000000000000000961ef480eb55e80d19ad83579a64c0070023912521500000000000000000000000000000961ef480eb55e80d19ad83579a64c007002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000002b00000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000038a6070bc8d903a23e896a77bd1594022a9e70ad910d2de3e6615ce95442ad208c64aecf1ad8fdde1d402945ecbc3508ba00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004109faae36f90b99fbbdec042a4596e358c9a54fba328fee6ee5b529b37ada586e4834523c7214ac940b8eb6eaf2226d737b501c6bb072e2017ce777957fd576671b00000000000000000000000000000000000000000000000000000000000000"
+  override:
+    "0xfffffffffffffffffffffffffffffffffffffffe":
+      code: "0x600060006000600060006020355af1506040360360406000376000600060403603600060006000355af160325760006000fd5b600060006000600060006020355af1503d600060003e3d6000f3"
+    "0xa44437352eb789b48c0b0917d7e258d9c39204d0":
+      stateDiff:
+        "0xb4dd06da9446615486798a7a5daafbee068b0cda60948265fa3b1eddf3a2b502": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x65ce9354a1238628ce60944ea63b70226a13dfca0a7f0359e67317347e5b0898": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0xa44437352eb789b48c0b0917d7e258d9c39204d0a6070bc8d903a23e896a77bd1594022a9e70ad910d2de3e6615ce95442ad208c64aecf1ad8fdde1d402945ecbc3508ba0000000000000000"
+  says: "two test keys in signers' places have the wallet order a validator to exit; the system contract passes it on"
+  for: [what, evidence-3, justification]
+- id: order-exit-short
+  call: "0xfffffffffffffffffffffffffffffffffffffffe"
+  data: "0x000000000000000000000000a44437352eb789b48c0b0917d7e258d9c39204d000000000000000000000000000000961ef480eb55e80d19ad83579a64c0070023912521500000000000000000000000000000961ef480eb55e80d19ad83579a64c007002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000002b00000000000000000000000000000000000000000000000000000000000001200000000000000000000000000000000000000000000000000000000000000038a6070bc8d903a23e896a77bd1594022a9e70ad910d2de3e6615ce95442ad208c64aecf1ad8fdde1d402945ecbc3508ba00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004109faae36f90b99fbbdec042a4596e358c9a54fba328fee6ee5b529b37ada586e4834523c7214ac940b8eb6eaf2226d737b501c6bb072e2017ce777957fd576671b00000000000000000000000000000000000000000000000000000000000000"
+  override:
+    "0xfffffffffffffffffffffffffffffffffffffffe":
+      code: "0x600060006000600060006020355af1506040360360406000376000600060403603600060006000355af160325760006000fd5b600060006000600060006020355af1503d600060003e3d6000f3"
+    "0xa44437352eb789b48c0b0917d7e258d9c39204d0":
+      stateDiff:
+        "0xb4dd06da9446615486798a7a5daafbee068b0cda60948265fa3b1eddf3a2b502": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  reverts: true
+  says: "with one key it is refused"
+  for: [evidence-3, notes]
+- id: order-merge
+  call: "0xfffffffffffffffffffffffffffffffffffffffe"
+  data: "0x000000000000000000000000a44437352eb789b48c0b0917d7e258d9c39204d00000000000000000000000000000bbddc7ce488642fb579f8b00f3a590007251391252150000000000000000000000000000bbddc7ce488642fb579f8b00f3a590007251000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000002b00000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000060a6070bc8d903a23e896a77bd1594022a9e70ad910d2de3e6615ce95442ad208c64aecf1ad8fdde1d402945ecbc3508ba958d1b2e82f60dca24da19ccd2ffaf3db7a4ef601140b27b437be181d150107e4498f359dc9c127fa671436c04f9ad120000000000000000000000000000000000000000000000000000000000000041e821ec5478b16ff67c5989f7b1016cee002265ed34ce19bd25d980761c184b61669dc8386bf01ac297da059849ea7e6c6888459f73d6fd65a1a16a435881bc321b00000000000000000000000000000000000000000000000000000000000000"
+  override:
+    "0xfffffffffffffffffffffffffffffffffffffffe":
+      code: "0x600060006000600060006020355af1506040360360406000376000600060403603600060006000355af160325760006000fd5b600060006000600060006020355af1503d600060003e3d6000f3"
+    "0xa44437352eb789b48c0b0917d7e258d9c39204d0":
+      stateDiff:
+        "0xb4dd06da9446615486798a7a5daafbee068b0cda60948265fa3b1eddf3a2b502": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x65ce9354a1238628ce60944ea63b70226a13dfca0a7f0359e67317347e5b0898": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0xa44437352eb789b48c0b0917d7e258d9c39204d0a6070bc8d903a23e896a77bd1594022a9e70ad910d2de3e6615ce95442ad208c64aecf1ad8fdde1d402945ecbc3508ba958d1b2e82f60dca24da19ccd2ffaf3db7a4ef601140b27b437be181d150107e4498f359dc9c127fa671436c04f9ad12"
+  says: "two test keys in signers' places have the wallet order a validator to merge into a stranger's; the system contract passes it on"
+  for: [what, evidence-3, justification]
+- id: order-merge-short
+  call: "0xfffffffffffffffffffffffffffffffffffffffe"
+  data: "0x000000000000000000000000a44437352eb789b48c0b0917d7e258d9c39204d00000000000000000000000000000bbddc7ce488642fb579f8b00f3a590007251391252150000000000000000000000000000bbddc7ce488642fb579f8b00f3a590007251000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000002b00000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000060a6070bc8d903a23e896a77bd1594022a9e70ad910d2de3e6615ce95442ad208c64aecf1ad8fdde1d402945ecbc3508ba958d1b2e82f60dca24da19ccd2ffaf3db7a4ef601140b27b437be181d150107e4498f359dc9c127fa671436c04f9ad120000000000000000000000000000000000000000000000000000000000000041e821ec5478b16ff67c5989f7b1016cee002265ed34ce19bd25d980761c184b61669dc8386bf01ac297da059849ea7e6c6888459f73d6fd65a1a16a435881bc321b00000000000000000000000000000000000000000000000000000000000000"
+  override:
+    "0xfffffffffffffffffffffffffffffffffffffffe":
+      code: "0x600060006000600060006020355af1506040360360406000376000600060403603600060006000355af160325760006000fd5b600060006000600060006020355af1503d600060003e3d6000f3"
+    "0xa44437352eb789b48c0b0917d7e258d9c39204d0":
+      stateDiff:
+        "0xb4dd06da9446615486798a7a5daafbee068b0cda60948265fa3b1eddf3a2b502": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  reverts: true
+  says: "with one key it is refused"
+  for: [evidence-3, notes]
 ---
 
 ## What happens
 
-This is a wallet with three signers. One signer sends a payment and a second one approves it with an ECDSA signature. A quantum attacker who recovers two of the three keys can pay everything out to itself. The signers were set once, so no key can be replaced.
+This wallet is the withdrawal address of validators with 35,776 ETH staked, and holds $2.4 million itself. Two of its three ECDSA keys are enough: a quantum attacker who recovers two takes what it holds at once and has the stake merged into his own validators over weeks. No key can be replaced.
 
 ## Evidence
 
-- [sendMultiSig](https://etherscan.io/address/0xe5dcdc13b628c2df813db1080367e929c1507ca0#code) takes the sender as one signer and recovers the other from an ECDSA signature.
-- In a simulation, two test signer keys make [the wallet](https://etherscan.io/address/0xa44437352eb789b48c0b0917d7e258d9c39204d0) run a call of the attacker's choice, here one that lets it spend any USDC the wallet holds; with one key the call is refused.
-- The three signers are set once in [the code](https://etherscan.io/address/0xe5dcdc13b628c2df813db1080367e929c1507ca0#code), and no function adds or replaces one.
+- [sendMultiSig](https://etherscan.io/address/0xe5dcdc13b628c2df813db1080367e929c1507ca0#code) takes the sender as one signer and recovers the other from an ECDSA signature. Its three signers are set once.
+- In a simulation, two test signer keys make [the wallet](https://etherscan.io/address/0xa44437352eb789b48c0b0917d7e258d9c39204d0) run a call of the attacker's choice, here one that lets it spend its USDC; with one key the call is refused.
+- In a simulated call on the real [exit](https://etherscan.io/address/0x00000961ef480eb55e80d19ad83579a64c007002) and [merge](https://etherscan.io/address/0x0000bbddc7ce488642fb579f8b00f3a590007251) contracts, two test keys have [the wallet](https://etherscan.io/address/0xa44437352eb789b48c0b0917d7e258d9c39204d0) order both for one of its [18 validators](https://github.com/ethereum/pq-chain-analysis/blob/cfd76297fe383baaff87c66dc504f8d8e804e668/validator-withdrawals/validators/a4443735.tsv). One key is refused.
 
 ## Reviewer notes
 
@@ -191,8 +256,14 @@ This is a wallet with three signers. One signer sends a payment and a second one
 
 The same code family as 0xa6c3a9abca3b67b51efb860fdc60a15467a15c46 (the same code), whose reviewed card (walletsimple-a6c3a9ab-fixed-signer-keys) gives the path through the code and the judgment.
 
+The wallet is also the withdrawal address of its validators. The system contracts take orders from that address alone, without the validator's own key: exit (EIP-7002), after which the ETH arrives in the wallet, or merge into another validator (EIP-7251), which may be a stranger's. A validator's withdrawal address never changes, so the same two orders are the team's only way to bring the stake to safety.
+
 ### Checks
 
+- `value.usd` is the stake that can be ordered out, 35,775.61 ETH at $1,539.49. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
+- What the wallet holds itself isn't in `value.usd`: $2,400,376, in ETH and tokens the tool prices. The same keys take it at once.
+- How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at block 26,738,500 exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
+- One of the three signers, 0x0c3b2812, also signs for 17 other wallets of this kind that are withdrawal addresses, 524,841 ETH with this one. With that key, each of them needs one more.
 - Every other check of that card was asked here at block 26,740,000 and gave the card's result: those on the card's address of this address, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Given to the script for this address and asked through the card's checks that name them: its three signers, from the factory's WalletCreated event.
@@ -201,3 +272,4 @@ The same code family as 0xa6c3a9abca3b67b51efb860fdc60a15467a15c46 (the same cod
 ### History
 
 - 2026-12-30: Written by script from the reviewed card of the same code (walletsimple-a6c3a9ab-fixed-signer-keys), by tools/copies.py; no reader has read this address.
+- 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).
