@@ -194,6 +194,13 @@ checks:
   is: 0
   says: "owner 4 has sent no transaction"
   for: [notes]
+- id: held
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe47e5335f5a63288e5e514eee404701acc677989"]
+  is: 20000000900000
+  says: "the wallet holds 20,000,001 USDC"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -236,3 +243,4 @@ Its owners are immutable: replaceOwner from the wallet itself reverts with MS01.
 
 - 2026-12-31: filed as a candidate, at block 26,740,000.
 - 2026-12-31: `whose` emptied, because nothing shows whose money 0xb203e117 holds (#6921).
+- 2026-12-31: a check for the USDC the wallet holds (#209).

@@ -249,6 +249,34 @@ checks:
   ok: true
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
+- id: held-0-2
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x207158a267cbd2598bb3d611d8cbdee2709f2f8c"]
+  is: 2343002167798017946065
+  says: "the market holds 2,343 WETH"
+  for: [evidence-3, notes]
+- id: held-0-3
+  call: "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x207158a267cbd2598bb3d611d8cbdee2709f2f8c"]
+  is: 5198876481
+  says: "the market holds 51.99 cbBTC"
+  for: [evidence-3, notes]
+- id: held-0-4
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x207158a267cbd2598bb3d611d8cbdee2709f2f8c"]
+  is: 4388143468330
+  says: "the market holds 4,388,143 USDC"
+  for: [what, evidence-3, notes]
+- id: owed
+  source: "0x17cf567a685388baad9e07e43a6c7602860a9ed4"
+  file: "contracts/CometWithExtendedAssetList.sol"
+  line: 454
+  has: "userCollateral[account][asset.asset].balance,"
+  says: "the market keeps each account's own collateral"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -281,6 +309,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the lenders' and borrowers'. The market keeps a balance for each account (`owed`).
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Who can stop it: nobody. Pausing the market doesn't stop approveThis or transferFrom.
@@ -289,3 +318,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: a check for each amount on the front and whose money it is, with a check (#209).
