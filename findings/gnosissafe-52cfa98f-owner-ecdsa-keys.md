@@ -568,7 +568,6 @@ Safe 1.3.0 proxy: slot 0 holds singleton 0xd9db...9552, VERSION() is 1.3.0. exec
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path that protects owners: v=0 asks owners that are contracts (line 285), but all five owners have empty code; an owner that moves to real code at the same address is still recovered at line 299.
 - Ruled out: a guard that limits transactions: the guard slot is zero at the block.
-- Ruled out: beside this card, a possible sender-gas-limits row under EIP-8151: transactions 0xbcdcc5db..., 0x4c02db37... and 0x976fb68d... left 2,024 to 2,293 gas unused; not replayed.
 - Ruled out: the delegate Safe 0xdf4b...17df is its own wallet with four ECDSA owners and is rated on its own; here it only adds a capped second way out.
 - Whose money: read from Etherscan's full lists up to block 26,438,999, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Former owner 0x0975a62f paid in $6.3M and took out nothing, a little over 1% of what came in. $2.4M of it had come to that owner four days before from 0x4e14e3a4, a service that has paid over 1,500 accounts, so it counts as the owner's own withdrawal. Others paid the rest of the $460.8M, the largest 0x4e14e3a4 with $264.8M, and most has left again. Nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
