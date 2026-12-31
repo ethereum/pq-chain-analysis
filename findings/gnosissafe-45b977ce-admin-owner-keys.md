@@ -2,7 +2,7 @@
 id: gnosissafe-45b977ce-admin-owner-keys
 format: 2
 title: "Six forged keys can empty three of Stader's ETH contracts after a week"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged keys take the funds after seven days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -68,6 +68,17 @@ checks:
   has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
   for: [action, justification, notes]
+- id: sig-bytes
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: "isValidSignature(bytes,bytes)"
+  says: "the Safe code calls a contract owner through the bytes,bytes signature selector"
+  for: [action, notes]
+- id: sig-bytes32-absent
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: "isValidSignature(bytes32,bytes)"
+  absent: true
+  says: "the Safe code has no bytes32,bytes signature selector"
+  for: [action, notes]
 - id: swap
   source: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
   file: "contracts/base/OwnerManager.sol"
@@ -204,6 +215,58 @@ checks:
   is: true
   says: "and cancel them"
   for: [what, evidence-2, notes]
+- id: role-grants
+  logs: "0x1112d5c55670cb5144bf36114c20a122908068b9"
+  topic: "0x2f8788117e7eff1d82e926ec794901d17c78024a50270940304540a733656f0d"
+  from: 17412294
+  to: 26740000
+  count: 5
+  has: "45b977cecb9dfaa17dfcba88826ef684b8489ff6"
+  says: "over its life the timelock has emitted five role grants, and this Safe is among the accounts granted"
+  for: [notes]
+- id: role-revokes
+  logs: "0x1112d5c55670cb5144bf36114c20a122908068b9"
+  topic: "0xf6391f5c32d9c69d2a47ea670b442974b53935d1edc7fd64eb21e047a839171b"
+  from: 17412294
+  to: 26740000
+  count: 0
+  says: "and no role revoke"
+  for: [notes]
+- id: role-admin
+  call: "0x1112d5c55670cb5144bf36114c20a122908068b9"
+  fn: "getRoleAdmin(bytes32)(bytes32)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783"]
+  is: "0x5f58e3a2316349923ce3780f8d587db2d72378aed66a8261c916544fa6846ca5"
+  says: "the canceller role's admin is the timelock admin role"
+  for: [notes]
+- id: admin-timelock
+  call: "0x1112d5c55670cb5144bf36114c20a122908068b9"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x5f58e3a2316349923ce3780f8d587db2d72378aed66a8261c916544fa6846ca5", "0x1112d5c55670cb5144bf36114c20a122908068b9"]
+  is: true
+  says: "the timelock itself holds the timelock admin role"
+  for: [notes]
+- id: admin-1
+  call: "0x1112d5c55670cb5144bf36114c20a122908068b9"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x5f58e3a2316349923ce3780f8d587db2d72378aed66a8261c916544fa6846ca5", "0x0000000000000000000000000000000000000001"]
+  is: true
+  says: "and address 0x0000000000000000000000000000000000000001 holds it"
+  for: [notes]
+- id: admin-safe
+  call: "0x1112d5c55670cb5144bf36114c20a122908068b9"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x5f58e3a2316349923ce3780f8d587db2d72378aed66a8261c916544fa6846ca5", "0x45b977cecb9dfaa17dfcba88826ef684b8489ff6"]
+  is: false
+  says: "this Safe does not hold it"
+  for: [notes]
+- id: executor-zero
+  call: "0x1112d5c55670cb5144bf36114c20a122908068b9"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x0000000000000000000000000000000000000000"]
+  is: true
+  says: "address zero holds the executor role"
+  for: [notes]
 - id: step-0
   call: "0x67b12264ca3e0037fc7e22f2457b42643a04c86e"
   data: "0x99a88ec40000000000000000000000009f0491b32dbce587c50c4c43ab303b06478193a7000000000000000000000000678f0d5aac7398502b50b24b3ce67ea2dc4fc29c"
@@ -328,7 +391,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Six of ten ECDSA owners sign; the Safe is the only proposer and canceller in the 7-day timelock and can upgrade the three Stader proxies; the run takes all 1,786.71 ETH after the wait."
+  claims: "9eb513d9216cb88a5bb15bf849ef78472b75f500d3c427f3ec42b8ceefffff3e"
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Six of ten ECDSA owners sign; the Safe is the only proposer and canceller in the 7-day timelock and can upgrade the three Stader proxies; the run takes all 1,786.71 ETH after the wait."
+  claims: "1963b9b9b850755bf256b6c4bcfedd6977deaec4543bd618a11863b125db7770"
 related: []
 ---
 
@@ -354,10 +429,12 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Who can stop it: No other account can cancel an order.
+- Who can stop it: No other account can cancel an order. Over its life the timelock has emitted five role grants and no revokes, and at the block the five roles it has granted are held as follows: the proposer and canceller roles at this Safe, the timelock admin role at the timelock itself and 0x0000000000000000000000000000000000000001, and the executor role at 0x0000000000000000000000000000000000000000. The canceller role's admin is the timelock admin role, which this Safe does not hold.
 - The other two contracts are 0xcf5ea1b38380f6af39068375516daf40ed70d299 and 0x84ffdc9de310144d889540a49052f6d1adb2c335.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
 
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
+
+- 2026-12-31: read and confirmed for #6869.
