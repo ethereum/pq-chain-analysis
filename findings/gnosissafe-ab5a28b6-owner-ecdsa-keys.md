@@ -218,6 +218,20 @@ checks:
   ok: true
   says: "owner 0x9a571056 paid 2,715 ETH into the Safe with this transaction"
   for: [whose, notes]
+- id: aave4
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  fn: "getUserSuppliedAssets(uint256,address)(uint256)"
+  args: [4, "0xab5a28b6ca2d1e12fe5acc7341352d5032b74438"]
+  is: 10000011
+  says: "Aave v4 holds 0.1 of this Safe's cbBTC"
+  for: [notes]
+- id: aave4-debt
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  fn: "getUserTotalDebt(uint256,address)(uint256)"
+  args: [7, "0xab5a28b6ca2d1e12fe5acc7341352d5032b74438"]
+  is: 1005221716
+  says: "against 1,005 USDC it owes there"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -226,11 +240,11 @@ sources:
   rating: MEDIUM
 reviews:
 - who: "CPerezz:helper-01a2b9b9, Claude"
-  date: 2026-12-30
+  date: 2026-12-31
   by: ai-assisted
   verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: its one ECDSA owner, no guard; one test key moves 310 aEthWETH, refused without it; no module; whole life read: only the owner paid in"
-  claims: "94a14ea3af3c464d44616bb843b22b26bb9af4762aece8a25a7ad2eabc5ac6ea"
+  note: "tools/verify_card.py, another model, from --prepare: One test owner key sends part of the aEthWETH at the block and the real Safe refuses it; the small Aave v4 position is read at the block."
+  claims: "50fa302037fdf67fffcc0a20bed6dddc3e27d56b2c8bed27fd4d3cb92c3f190f"
 related: []
 ---
 
@@ -263,6 +277,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,738,500: 0.00 ETH + 3 priced tokens = $0
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $5,040,898 at the block, by those protocols' own prices, before the debt against them.
+- Left out of that sum: Aave v4, 0.1 cbBTC against 1,005 USDC of debt.
 - Aave counts $5.0M of deposits against $3.3M of debt, so $1.8M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read over the Safe's whole life, from Etherscan's transfer lists up to block 26,738,500 and the receipts of the Safe's own transactions, which show what a protocol pays straight to the owner. Only the owner paid in: $17.7M at Aave's prices at the block, of which $5.8M went back out. The 2,715 ETH cited is part of that, paid in again. Up to $7.0M had come to the owner from private accounts that had sent it ETH before it ran the Safe, most of it from 0x5883abb4. So the balance is read as the owner's own.
@@ -272,3 +287,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and rewrote the note on whose money it is. `whose` stands.
+- 2026-12-31: #6709: the Aave v4 position added.
