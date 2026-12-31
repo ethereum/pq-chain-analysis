@@ -242,6 +242,25 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0x96f6ef951840721adbf46ac996b59e0235cb985c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb1ac2eddbbc67a4c1de0b2a33b475f7bb31191fd"]
+  is: 1914216905035523967523835
+  says: "the Safe holds 1,914,217 USDY"
+  for: [what, notes]
+- id: taken-2
+  call: "0xb1ac2eddbbc67a4c1de0b2a33b475f7bb31191fd"
+  data: "0x6a76120200000000000000000000000096f6ef951840721adbf46ac996b59e0235cb985c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000019559e806b5fb47d19bfb000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000082a60646d5150bef0bd94077a6e4e93e9f957c67f8958d1d82a195591968341c6859e96f07ea57a8afe09105edf92ec42cf9180048ee66731bf5d085cacbee94531b6ad6922d70866101e8bbd0859f800e13d511b334ba0e1a87c47b75e3c5c4e39a08a3ae4d2b30fb03a3f5dcff5859b08687d6cf97975a808069215e2ea10b677e1c000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xb1ac2eddbbc67a4c1de0b2a33b475f7bb31191fd":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 1,914,217 USDY to a stranger"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -254,7 +273,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that two of its five owners sign. All five owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 3,008,375 aEthUSDT.
+This Safe runs any transaction that two of its five owners sign. All five owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 3,008,375 aEthUSDT and 1,914,217 USDY.
 
 ## Evidence
 
@@ -280,7 +299,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xff51a5898e281db6dfc7855790607438df2ca44b: verified, name Safe
 - value at block 26,738,500: 1.30 ETH + 5 priced tokens = $27,108
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $5,149,320 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,008,375 aEthUSDT ($3.0M), 1,914,217 USDY ($2.2M), 25,048 USDC ($25k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -290,3 +309,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.
