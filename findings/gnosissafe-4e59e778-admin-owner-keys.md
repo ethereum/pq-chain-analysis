@@ -411,6 +411,22 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/pools-output.txt"
   says: "on a fork, six keys give the contract new code after three days, which asks for an exit and a merge; five are refused"
   for: [what, evidence-3, justification, notes]
+- id: users-in
+  logs: "0xc54cb22944f2be476e02decfcd7e3e7d3e15a8fb"
+  topic: "0xb3813568d9991fc951961fcb4c784893574240a28925604d09fc577c55bb7c32"
+  from: 26690001
+  to: 26740000
+  count: 24
+  says: "in the week before the block 24 transactions were deposited through Mantle's portal"
+  for: [whose, notes]
+- id: users-out
+  logs: "0xc54cb22944f2be476e02decfcd7e3e7d3e15a8fb"
+  topic: "0xdb5c7652857aa163daadd670e116628fb42e869d8ac4251ef8971d9e5727df1b"
+  from: 26690001
+  to: 26740000
+  count: 36
+  says: "in the week before the block 36 withdrawals were finalized in Mantle's portal"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -455,6 +471,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the users of Mantle, who lock ETH and tokens to use them there and take them back when they leave, and the holders of mETH, whose ETH is staked.
 - How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs one to four days more, after the three days. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
 - Only this Safe can cancel an order in the three days.
 - The staked ETH is counted for all validators, although the run asks for one: the new code works for each.
