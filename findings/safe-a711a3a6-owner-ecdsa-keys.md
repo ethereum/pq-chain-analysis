@@ -2,7 +2,7 @@
 id: safe-a711a3a6-owner-ecdsa-keys
 format: 2
 title: "Five forged keys can take the money of this 4-of-13 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged owner keys and a sender key move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -257,6 +257,12 @@ checks:
   has: "if (_isDisableGuardOperation(msg.sender, to, data, operation)) {"
   says: "but anyone may send the removal of the guard once its wait is over"
   for: [notes]
+- id: guard-owner
+  call: "0x74abe7805541c28f31953b3cda9711dc96278d29"
+  fn: "owner()(address)"
+  is: "0xa07591b02fbd07d03df21ed9a574f058bf45c344"
+  says: "the guard is owned by 0xa07591b0"
+  for: [notes]
 - id: guard-wait
   call: "0x74abe7805541c28f31953b3cda9711dc96278d29"
   fn: "timelockDelay()(uint256)"
@@ -331,7 +337,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four test owner keys with the guard's listed sender move 6,017,345 aEthUSDe at the block; an unlisted sender and the real owners' Safe are refused."
+  claims: "32b0dfc8067731c6261c381e0d3baf41d19f2dcbff3d009baf8eab0190dd4085"
 related: []
 ---
 
@@ -366,9 +378,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $428,439,688 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $428.4M of deposits against $384.7M of debt, so $43.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of 31 priced tokens and of ETH into or out of the Safe, each counted once at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. The owners' accounts paid in $6.1M and took out $0k. Other accounts left $44.1M, the largest 0x2c959e2c with $14.8M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read for #6709 from Etherscan's full lists of the Safe's transfers up to block 26,738,500, by full address and with every payment counted, not re-run here. It covers ETH, the tokens Aave's oracle prices and their Aave deposits, at that block's prices. The owners' accounts paid in $6.1M and took out nothing. Other accounts left $48.6M, the largest the Safe 0x2c959e2c with $14.8M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
+- 2026-12-30: read for #6709: a check for the guard's owner; the amounts under Checks recounted.

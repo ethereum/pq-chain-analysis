@@ -2,7 +2,7 @@
 id: safe-13134b8d-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-6 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -312,7 +312,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three test owner keys send all 27,661,115 USDY at the block; the real Safe refuses it, and the four allowances of the module are read at the block."
+  claims: "534b1d9cb33ccce6bd4715ce90d6318cbe8e0c81c405536054d5c5eb0756ca3a"
 related: []
 ---
 
@@ -346,9 +352,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The Allowance Module obeys three of the owners, each alone; one of them may send both tokens. It keeps obeying those keys when the owners change, so it has to be disabled too. No guard is set.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $37,831,282 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of 31 priced tokens and of ETH into or out of the Safe, each counted once at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. The owners' accounts paid in $6.0M and took out $1.1M. Other accounts left $97.5M, the largest 0x5ee84d30 with $27.6M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read for #6709 from Etherscan's full lists of the Safe's transfers up to block 26,738,500, by full address and with every payment counted, not re-run here. It covers ETH, the tokens Aave's oracle prices and their Aave deposits, at that block's prices. The owners' accounts paid in $6.0M and took out $0.4M; in tokens that oracle doesn't price, they paid in 32,661,115 USDY and took out 14,340,227 USDY and 416 stETH. Other accounts left $109.0M, the largest 0x20ccdedb with $32.3M, and none of the large ones funded an owner. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
+- 2026-12-30: read and confirmed for #6709; the amounts under Checks recounted.

@@ -2,9 +2,9 @@
 id: gnosissafe-1cebd137-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can take the money of this 2-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
-justification: "Two forged owner keys move what it holds; its owners can disable the module and change signers."
+justification: "Two forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Disable the module, then swap each owner for a post-quantum signer contract."
+action: "Use swapOwner to replace each ECDSA owner with a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -174,11 +174,49 @@ checks:
   args: ["0x0000000000000000000000000000000000000001", 50]
   is: [["0x2958582207cd570a85c4a0630cbc3dfed599935d"], "0x0000000000000000000000000000000000000001"]
   says: "one module is enabled"
-  for: [what, action, notes]
+  for: [what, notes]
 - id: module-code
   code: "0x2958582207cd570a85c4a0630cbc3dfed599935d"
   is: contract
   says: "the module is a contract; Etherscan and Sourcify have no source for it"
+  for: [what, notes]
+- id: module-calls
+  bytecode: "0x2958582207cd570a85c4a0630cbc3dfed599935d"
+  has: "6357b89883"
+  says: "the one call the module makes through the Safe is claimRewardsToSelf, which pays the Safe itself"
+  for: [what, notes]
+- id: module-target
+  bytecode: "0x2958582207cd570a85c4a0630cbc3dfed599935d"
+  has: "7f0000000000000000000000008164cc65827dcfe994ab23944cbc90e0aa80bfcb"
+  says: "it goes to a fixed address, Aave's rewards contract 0x8164cc65"
+  for: [what, notes]
+- id: module-claim
+  call: "0x2958582207cd570a85c4a0630cbc3dfed599935d"
+  data: "0x491c18fa0000000000000000000000000000000000000000000000000000000000000060ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000032a6268f9ba3642dda7892add74f1d34469a4259000000000000000000000000000000000000000000000000000000000000000200000000000000000000000032a6268f9ba3642dda7892add74f1d34469a42590000000000000000000000001c0e06a0b1a4c160c17545ff2a951bfca57c0002"
+  from: "0x4b2332ee92531ae2c6f032a20f247fcaacd9bd30"
+  is: "0x"
+  says: "the approved account 0x4b2332ee can make that claim"
+  for: [notes]
+- id: module-claim-other
+  call: "0x2958582207cd570a85c4a0630cbc3dfed599935d"
+  data: "0x491c18fa0000000000000000000000000000000000000000000000000000000000000060ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000032a6268f9ba3642dda7892add74f1d34469a4259000000000000000000000000000000000000000000000000000000000000000200000000000000000000000032a6268f9ba3642dda7892add74f1d34469a42590000000000000000000000001c0e06a0b1a4c160c17545ff2a951bfca57c0002"
+  from: "0x000000000000000000000000000000000000dead"
+  reverts_with: "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000022161000000000000000000000000000000000000000000000000000000000000"
+  says: "any other account is refused"
+  for: [what, notes]
+- id: module-no-add
+  call: "0x2958582207cd570a85c4a0630cbc3dfed599935d"
+  data: "0x5422224e000000000000000000000000000000000000000000000000000000000000dead"
+  from: "0x4b2332ee92531ae2c6f032a20f247fcaacd9bd30"
+  reverts_with: "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000022161000000000000000000000000000000000000000000000000000000000000"
+  says: "the approved account cannot approve another one"
+  for: [notes]
+- id: module-no-run
+  call: "0x2958582207cd570a85c4a0630cbc3dfed599935d"
+  data: "0xd8a6e4e3000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000"
+  from: "0x4b2332ee92531ae2c6f032a20f247fcaacd9bd30"
+  reverts_with: "0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000022161000000000000000000000000000000000000000000000000000000000000"
+  says: "nor use the module's function that calls any address: that one is the Safe's alone"
   for: [what, notes]
 - id: module-off
   call: "0x1cebd13797636b94c5cad7108cebe42d2fce7732"
@@ -186,7 +224,7 @@ checks:
   from: "0x1cebd13797636b94c5cad7108cebe42d2fce7732"
   is: "0x"
   says: "the Safe can disable the module, on its owners' approval"
-  for: [action, notes]
+  for: [notes]
 - id: no-guard
   storage: "0x1cebd13797636b94c5cad7108cebe42d2fce7732"
   slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
@@ -257,13 +295,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two test owner keys send 10% of the aEthcbBTC at the block and the real owners' Safe refuses the same call; the one module can only claim Aave rewards to the Safe."
+  claims: "b71fdea57f80217270e490bc501ad9975fcb9cda6715373480d6401815a0ee56"
 related: []
 ---
 
 ## What happens
 
-This Safe obeys two of its four owners, all ECDSA keys. A quantum attacker who derives two of them can take what it holds, above all 302 aEthcbBTC, less the $13.5M it owes Aave. A module without published source can also act for it; who controls that is not known.
+This Safe obeys two of its four owners, all ECDSA keys. A quantum attacker who derives two of them can take what it holds, above all 302 aEthcbBTC, less the $13.5M it owes Aave. Its one module can only claim the Safe's own Aave rewards, to the Safe.
 
 ## Evidence
 
@@ -288,13 +332,14 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x1cebd13797636b94c5cad7108cebe42d2fce7732: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 10 priced tokens = $0
-- The module 0x29585822 has no published source. One account, 0x4b2332ee, called it 110 times with one function, 0x491c18fa. What it lets that account do was not established. No guard is set.
+- The module 0x29585822 has no published source; read from its bytecode, it moves nothing out. An approved account may call one function, 0x491c18fa, which has the Safe call claimRewardsToSelf at Aave's rewards contract. Its four other functions answer the Safe alone. 0x4b2332ee, the only account seen using it, did so 176 times. No guard is set.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $17,921,624 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $17.9M of deposits against $13.5M of debt, so $4.4M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of 31 priced tokens and of ETH into or out of the Safe, each counted once at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. The owners' accounts paid in $119.6M and took out $66.9M. Other accounts left $156.2M, the largest 0xa9d1e08c with $144.2M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read for #6709 from Etherscan's full lists of the Safe's transfers up to block 26,738,500, by full address and with every payment counted, not re-run here. It covers ETH, the tokens Aave's oracle prices and their Aave deposits, at that block's prices. The owners' accounts paid in $133.0M and took out $84.8M, and protocols paid $4.2M more straight to them. The largest other account, 0xa9d1e08c, left $174.5M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
+- 2026-12-30: read for #6709: the module only claims rewards to the Safe, so it is no second way in; the reason and the action no longer name it; the amounts under Checks recounted.
