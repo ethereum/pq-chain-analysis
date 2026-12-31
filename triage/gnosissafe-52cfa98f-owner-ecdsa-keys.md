@@ -2,7 +2,7 @@
 id: gnosissafe-52cfa98f-owner-ecdsa-keys
 format: 2
 title: Two forged owner keys would let a quantum attacker empty this Safe
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Two forged owner keys move all its funds; the fix needs the owners to swap in post-quantum signers.
 category: quantum-exposure
@@ -19,7 +19,7 @@ contract:
   copies: 1
 value:
   usd: 30426339
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d: 57
@@ -51,7 +51,6 @@ checks:
   - evidence-2
   - justification
   - what
-  - whose
 - id: owners
   call: '0x52cfa98fb7339f6e2e70f2f68acbb7b7dcebe46a'
   fn: getOwners()(address[])
@@ -464,6 +463,82 @@ checks:
   says: an execTransaction of this Safe that succeeded (gas limit 126,916, used 124,759)
   for:
   - notes
+- id: holds-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x52cfa98fb7339f6e2e70f2f68acbb7b7dcebe46a"]
+  is: 7241343743115312489510
+  says: "the wallet holds 7,241.34 ETH"
+  for: [what]
+- id: holds-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x52cfa98fb7339f6e2e70f2f68acbb7b7dcebe46a"]
+  is: 7417098724978
+  says: "the wallet holds 7,417,098.72 USDC"
+  for: [what]
+- id: paid-1
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000975a62f04beb6bae78e238a58b76d3e6ae09ac6", "0x00000000000000000000000052cfa98fb7339f6e2e70f2f68acbb7b7dcebe46a"]
+  from: 20642420
+  to: 20642420
+  has: "0000000000000000000000000000000000000000000000000000012eae09c800"
+  says: "0x0975a62f, a former owner, paid in 1,300,000 USDT"
+  for: [notes]
+- id: paid-2
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000004e14e3a4ace2be9e7289e1ad428a58a5f06ba55c", "0x00000000000000000000000052cfa98fb7339f6e2e70f2f68acbb7b7dcebe46a"]
+  from: 22067665
+  to: 22067665
+  has: "000000000000000000000000000000000000000000000000000005f05569d890"
+  says: "0x4e14e3a4, no owner, paid in 6,529,783.29 USDT"
+  for: [notes]
+- id: was-owner
+  call: "0x52cfa98fb7339f6e2e70f2f68acbb7b7dcebe46a"
+  fn: "isOwner(address)(bool)"
+  args: ["0x0975a62f04beb6bae78e238a58b76d3e6ae09ac6"]
+  at: 20820452
+  is: true
+  says: "0x0975a62f owned the Safe when it paid in"
+  for: [notes]
+- id: desk-paid
+  tx: "0x0b85fd20703c612371f8be60be83aac8031c9807bbea84296a0a9fa87a7725e5"
+  to: "0x0975a62f04beb6bae78e238a58b76d3e6ae09ac6"
+  ok: true
+  says: "0x4e14e3a4 paid that owner at block 20,792,508"
+  for: [notes]
+- id: held-before
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x0975a62f04beb6bae78e238a58b76d3e6ae09ac6"]
+  at: 20792507
+  is: 249308395597558009820
+  says: "the owner held 249.3 ETH one block before that payment"
+  for: [notes]
+- id: held-with
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x0975a62f04beb6bae78e238a58b76d3e6ae09ac6"]
+  at: 20792508
+  is: 1560497205597558009820
+  says: "and 1,560.5 ETH with it, so the payment was 1,311 ETH"
+  for: [notes]
+- id: passed-on
+  tx: "0x5f7cf7a4957e0b294970a1647d1ae4ee8b425d84f2d23ba364405daa75b21f02"
+  to: "0x52cfa98fb7339f6e2e70f2f68acbb7b7dcebe46a"
+  ok: true
+  says: "four days later the owner paid the Safe"
+  for: [notes]
+- id: held-after
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x0975a62f04beb6bae78e238a58b76d3e6ae09ac6"]
+  at: 20820452
+  is: 249303923436412455933
+  says: "and held 249.3 ETH again, so it passed all 1,311 ETH on"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -507,12 +582,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: two owner approvals are needed, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "3ad99e276841bf52feaa5be6fcfa30410b2be534c14f4962d78e9998c168999b"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 54 checks re-run ok: 2-of-5 plain-key Safe holding 7,241 ETH, 10.0M USDT and 7.4M USDC; the former owner and 0x4e14e3a4 payments back the mixed whose."
+  claims: "31ef5449819c9fe527248ccc262a26ccc0c3b1530695e00e2e790c360cd4558a"
 related: []
 ---
 
 ## What happens
 
-This Safe runs any transaction approved by two of its five owners, and all five sign with ECDSA keys. Each owner is an account with no code that has sent transactions, so its public key is on chain. A quantum attacker who recovers two of these keys can move all it holds or replace the owners.
+This Safe holds about 7,241 ETH, 10.0M USDT and 7.4M USDC, and runs any transaction that two of its five owners approve. All five are ECDSA accounts that have sent transactions, so their public keys are on chain. A quantum attacker who recovers two takes it all or replaces the owners.
 
 ## Evidence
 
@@ -528,17 +609,18 @@ Safe 1.3.0 proxy: slot 0 holds singleton 0xd9db...9552, VERSION() is 1.3.0. exec
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
 - Ruled out: an ERC-1271 path that protects owners: v=0 asks owners that are contracts (line 285), but all five owners have empty code; an owner that moves to real code at the same address is still recovered at line 299.
-- Ruled out: implementation-only use: this address is a Safe proxy with its own state (threshold 2, nonce 456, 57 transactions in the 90 days to the block).
 - Ruled out: a guard that limits transactions: the guard slot is zero at the block.
-- Ruled out: the family replays 0x16a1d468..., 0x5b42f691... and 0xd34b6a89... call other Safes (0x237dee52..., 0x61a2c600..., 0x40a2accb...), not this one; not cited.
-- Ruled out: beside this card, a possible sender-gas-limits row under EIP-8151: this Safe's execTransaction transactions 0xbcdcc5db..., 0x4c02db37... and 0x976fb68d... from owner 0xbe01...2eeb left 2,024, 2,293 and 2,157 gas unused, each recovering one owner by ECDSA; no replay of them is in the dossier.
-- Ruled out: whose money: not established; the chain does not tell a team treasury from funds held for others.
-- Ruled out: the delegate Safe 0xdf4b...17df is its own wallet with four ECDSA owners (EOA 0x2d51...d990 has empty code, nonce 906) and is rated on its own; here it only adds a capped second way out.
+- Ruled out: the delegate Safe 0xdf4b...17df is its own wallet with four ECDSA owners and is rated on its own; here it only adds a capped second way out.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Former owner 0x0975a62f paid in $6.3M, but 1,311 ETH of it had come from 0x4e14e3a4 and was passed on in full four days later (checks desk-paid to held-after). 0x4e14e3a4 pays this Safe about $3.3M every one to three weeks, and that ETH was one such payment. Without it the owner's share is under 1% of the $460.8M that came in. 0x423cef59 paid $2.0M; it had given a former owner only a sixth of the ETH that owner ran the Safe with. Others paid the rest, the largest 0x4e14e3a4 with $264.8M, and most has left again. Nothing shows whose that is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front names the holdings.
