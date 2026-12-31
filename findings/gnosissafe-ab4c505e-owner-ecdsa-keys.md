@@ -284,6 +284,28 @@ checks:
   is: [155272758425560, 82038842095476, 40626637060716, 8200, 7900, 1551992430131829149]
   says: "Aave counts $1.6M of this Safe's deposits and $0.8M of its debt"
   for: [what, justification, notes]
+- id: validators
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/validators/ab4c505e.tsv"
+  says: "the Safe's 31 active validators at the block, with 992 ETH; the credentials name this Safe"
+  for: [what, evidence-3, notes]
+- id: beacon-root
+  call: "0x000f3df6d732807ef1319fb7b8bb8522d0beac02"
+  data: "0x000000000000000000000000000000000000000000000000000000006b341ed7"
+  is: "0xee2eeb14d50708a5f3168f3aeafe4bb82bcb5f9cc4027bb7b7fd9954be61572d"
+  says: "the chain names the same beacon block as the validators' record"
+  for: [notes]
+- id: exits-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/exits-all.txt"
+  says: "two test keys order all 31 validators to exit, then send away the ETH and the stake; with one key fewer it is refused"
+  for: [what, evidence-3, notes]
+- id: exits-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/All.t.sol"
+  says: "the test behind that output"
+  for: [notes]
+- id: exit-queue
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/README.md"
+  says: "how long exits and merges wait, by the consensus spec and the exits scheduled at the block"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -308,12 +330,12 @@ related: []
 
 ## What happens
 
-This Safe obeys two of its four owners, all ECDSA keys. A quantum attacker who derives two of them can take what it holds, above all 808 aEthwstETH, less the $0.8M it owes Aave. Two owners can also each send 10 stETH a day alone, through its Allowance Module.
+This Safe obeys two of its four owners, all ECDSA keys. A quantum attacker who derives two takes what it holds, above all 808 aEthwstETH less $0.8M it owes Aave. It can also order the exit of validators with 992 ETH. Two owners can each send 10 stETH a day alone, through its Allowance Module.
 
 ## Evidence
 
 - [checkNSignatures](https://etherscan.io/address/0xd9db270c1b5e3bd161e8c8503c55ceabee709552#code) recovers each owner's signature with ECDSA and then asks only whether that address is an owner.
-- [This Safe](https://etherscan.io/address/0xab4c505e70b9abed3527911b42d72611a604abb5#readProxyContract) needs two of its four owners, none with code.
+- [This Safe](https://etherscan.io/address/0xab4c505e70b9abed3527911b42d72611a604abb5#readProxyContract) needs two of its four owners, none with code. On a fork, two test keys also order [all 31 validators](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/exits-all.txt) to exit; [their withdrawals](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/validators/ab4c505e.tsv) pay out to this Safe.
 - In a simulation, two test keys in the owners' places make the Safe send 202 [aEthwstETH](https://etherscan.io/address/0x0b925ed163218f6662a35e0f0371ac234f9e9371?a=0xab4c505e70b9abed3527911b42d72611a604abb5) to a stranger; with its real owners it refuses the same call.
 
 ## Reviewer notes
@@ -324,21 +346,21 @@ execTransaction hashes the call with the Safe's nonce, has checkNSignatures coun
 
 Rating: the owners can fix it in place by swapping each key for a contract that checks a post-quantum signature. MEDIUM.
 
+The Safe is also the withdrawal address of 31 validators. A withdrawal address can order an exit without the validator's key (EIP-7002). The exits already scheduled fill about 20 days, then come a fixed delay of 1.1 days and up to about six days until the sweep pays it out. The wait is no defence: nothing in the spec undoes an accepted exit, and the attacker holds the Safe when the ETH arrives.
+
+What the beacon chain does with the order follows from its spec and wasn't run.
+
 ### Checks
 
-- eth_getCode at block 26,738,500: 171 bytes
-- Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
+- `value.usd` doesn't count the 992.26 ETH in validators (census ruling on #209, 2026-12-31).
 - Sourcify for 0xab4c505e70b9abed3527911b42d72611a604abb5: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 1.65 ETH + 3 priced tokens = $61,831
 - Allowance Module: 0x5350aa5a (a key) may send 10 stETH a day; 0xee9ac394 (a key) may send 10 stETH a day.
 - Both delegates are owners. The module keeps obeying those keys when the owners change, so it has to be disabled too. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,573,190 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $1.6M of deposits against $0.8M of debt, so $0.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $985k and took out $1.8M. 0x51d67966 left $3.4M, and it had sent ETH to an owner who then ran the Safe. Other accounts left $2.3M, the largest 0xac20dba7 with $963k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $985k and took out $1.8M. 0x51d67966 left $3.4M, and it had sent ETH to an owner who then ran the Safe. Other accounts left $2.3M, the largest 0xac20dba7 with $963k, and nothing shows whose that is.
 
 ### History
 
@@ -346,3 +368,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: #6716: confirmed again after the recount by a second reader (not the finder): owners, threshold and each module or guard read as side authorities, every check re-read; MEDIUM stands.
+- 2026-12-31: the validators' stake added (#6709).

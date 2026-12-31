@@ -232,6 +232,28 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: validators
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/validators/0621728d.tsv"
+  says: "the Safe's 18 active validators at the block, with 576 ETH; the credentials name this Safe"
+  for: [what, evidence-3, notes]
+- id: beacon-root
+  call: "0x000f3df6d732807ef1319fb7b8bb8522d0beac02"
+  data: "0x000000000000000000000000000000000000000000000000000000006b341ed7"
+  is: "0xee2eeb14d50708a5f3168f3aeafe4bb82bcb5f9cc4027bb7b7fd9954be61572d"
+  says: "the chain names the same beacon block as the validators' record"
+  for: [notes]
+- id: exits-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/exits-all.txt"
+  says: "two test keys order all 18 validators to exit, then send away the ETH and the stake; with one key fewer it is refused"
+  for: [what, evidence-3, notes]
+- id: exits-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/All.t.sol"
+  says: "the test behind that output"
+  for: [notes]
+- id: exit-queue
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/README.md"
+  says: "how long exits and merges wait, by the consensus spec and the exits scheduled at the block"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -250,12 +272,12 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that two of its four owners sign. All four owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 1,431,610 gtusdcp.
+This Safe runs any transaction that two of its four owners sign, all with ECDSA keys. A quantum attacker who derives two of them takes all it holds, above all 1,431,610 gtusdcp. It can also order the Safe's validators to exit, and their 576 ETH arrives three to five weeks later.
 
 ## Evidence
 
 - [checkNSignatures](https://etherscan.io/address/0xd9db270c1b5e3bd161e8c8503c55ceabee709552#code) recovers each owner's signature with ECDSA and then asks only whether that address is an owner.
-- [This Safe](https://etherscan.io/address/0x0621728df694a096a8fa5c7a3f5f0528df101a10#readProxyContract) needs two of its four owners, none with code.
+- [This Safe](https://etherscan.io/address/0x0621728df694a096a8fa5c7a3f5f0528df101a10#readProxyContract) needs two of its four owners, none with code. On a fork, two test keys also order [all 18 validators](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/exits-all.txt) to exit; [their withdrawals](https://github.com/ethereum/pq-chain-analysis/blob/c4665a9439485c1e5ceafdb5700693579dd07aea/validator-withdrawals/validators/0621728d.tsv) pay out to this Safe.
 - In a simulation, two test keys in the owners' places make the Safe send all its [gtusdcp](https://etherscan.io/address/0x8c106eedad96553e64287a5a6839c3cc78afa3d0?a=0x0621728df694a096a8fa5c7a3f5f0528df101a10) to a stranger; with its real owners it refuses the same call.
 
 ## Reviewer notes
@@ -266,8 +288,13 @@ execTransaction hashes the call with the Safe's nonce, has checkNSignatures coun
 
 Rating: the owners can fix it in place by swapping each key for a contract that checks a post-quantum signature. MEDIUM.
 
+The Safe is also the withdrawal address of 18 validators. A withdrawal address can order an exit without the validator's key (EIP-7002). The exits already scheduled fill about 20 days, then come a fixed delay of 1.1 days and up to about six days until the sweep pays it out. The wait is no defence: nothing in the spec undoes an accepted exit, and the attacker holds the Safe when the ETH arrives.
+
+What the beacon chain does with the order follows from its spec and wasn't run.
+
 ### Checks
 
+- `value.usd` doesn't count the 576.14 ETH in validators (census ruling on #209, 2026-12-31).
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
@@ -284,3 +311,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: the validators' stake added (#6709).
