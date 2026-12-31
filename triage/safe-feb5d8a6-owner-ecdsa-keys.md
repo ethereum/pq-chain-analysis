@@ -218,6 +218,32 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-1
+  call: "0xdd629e5241cbc5919847783e6c96b2de4754e438"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xfeb5d8a6e71126529a2dca33fe0a9ca291ded0b6"]
+  is: 12589051076609180617167687
+  says: "the Safe holds 12,589,051 mTBILL"
+  for: [what, notes]
+- id: taken-2
+  call: "0xfeb5d8a6e71126529a2dca33fe0a9ca291ded0b6"
+  data: "0x6a761202000000000000000000000000dd629e5241cbc5919847783e6c96b2de4754e4380000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c0000000000000000000000000000000000000000000a69d5d38afcd3f0445347000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000082711f3acadc3c48fa463a2854784a4b5b3b2d803bca5ec243471e517faf31962a1912d0460e4863e0c8492e6b267e8af22fd958819b5a68c63e4a8afd82b283a61c6f459ea8d42701bdf7c6e7a627d3f41b0447cf2ef31e85c6620e8e54fad9e0345a15e6cf0a7aedc5069edb358f16f421628c7e14f6df10de178bc69d70d410961b000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xfeb5d8a6e71126529a2dca33fe0a9ca291ded0b6":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 12,589,051 mTBILL to a stranger"
+  for: [what, notes]
+- id: holds-3
+  call: "0x9b5528528656dbc094765e2abb79f293c21191b9"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xfeb5d8a6e71126529a2dca33fe0a9ca291ded0b6"]
+  is: 4277478191785613279856841
+  says: "the Safe holds 4,277,478 mHYPER"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -230,7 +256,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that two of its three owners sign. All three owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 10,559,156 USDC.
+This Safe runs any transaction that two of its three owners sign. All three owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 12,589,051 mTBILL, 10,559,156 USDC and 4,277,478 mHYPER.
 
 ## Evidence
 
@@ -256,7 +282,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.00 ETH + 1 priced token = $10,556,421
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, by our price list: USDC worth $10,556,421.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 12,589,051 mTBILL ($13.6M), 10,559,156 USDC ($10.6M), 4,277,478 mHYPER ($4.9M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. Other accounts left $23.6M, the largest 0xa93766e8 with $9.7M. Nothing shows whose that is.
 
@@ -267,3 +293,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.

@@ -234,6 +234,25 @@ checks:
   is: [122724151767291, 45303303115650, 54103259815855, 8400, 8100, 2275513713014728287]
   says: "Aave counts $1.2M of this Safe's deposits and $0.5M of its debt"
   for: [what, justification, notes]
+- id: holds-1
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x0f9264ceec5c7f60b629cec21fcc1fc0f39026f5"]
+  is: 1274803167901218543115
+  says: "the Safe holds 1,275 ETH"
+  for: [what, notes]
+- id: taken-2
+  call: "0x0f9264ceec5c7f60b629cec21fcc1fc0f39026f5"
+  data: "0x6a761202000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c0000000000000000000000000000000000000000000000451b72a7026ec8960b00000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000829c377e28bca6cee2c778a5f82c4eba913a7dab1fa75f4029024bf5e67d1bcbf910da4d322901b68bd46f5969d3cf950370db700a0581c82580be018cdb34806b1b9af557174cd12de3e1e920700788e77ea4e5dafa975f0427bc585ba215ec511f271251cf7ab8c72668afa53e44aed07db96ff174392633e4972623acf0932fdc1b000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x0f9264ceec5c7f60b629cec21fcc1fc0f39026f5":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send 1,275 ETH to a stranger"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -246,7 +265,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that both its owners sign. Both are ECDSA keys. A quantum attacker who derives both can take what it holds, above all 800 aEthWETH, less the $0.5M it owes Aave.
+This Safe runs any transaction that both its owners sign. Both are ECDSA keys. A quantum attacker who derives both can take what it holds, above all 1,275 ETH and 800 aEthWETH, less the $0.5M it owes Aave.
 
 ## Evidence
 
@@ -271,7 +290,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x0f9264ceec5c7f60b629cec21fcc1fc0f39026f5: verified, name SafeProxy
 - value at block 26,738,500: 1,274.80 ETH + 0 priced tokens = $1,954,419
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,227,242 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,275 ETH ($2.0M), 800 aEthWETH ($1.2M). It owes $0.5M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $1.2M of deposits against $0.5M of debt, so $0.8M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 
@@ -282,3 +301,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
