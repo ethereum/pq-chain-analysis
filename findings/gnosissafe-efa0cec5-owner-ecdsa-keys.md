@@ -2,7 +2,7 @@
 id: gnosissafe-efa0cec5-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can take the money of this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -252,7 +252,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c8e7-026d-729e-9161-e7b375f65507, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26,738,500: three forged owner keys meet the 3-of-5 threshold, the owners can swap in signer contracts, and whose is mixed from the corrected whole-life reading."
+  claims: "22fba046247ca56a7d0cd0cd649345b2e3a5391e86ab77b072cfbeb254786c62"
 related: []
 ---
 
