@@ -2,7 +2,7 @@
 id: gnosissafe-0591926d-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can take the money of this 2-of-4 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -245,7 +245,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, no module and no guard, the forged-owner run and the debt against the deposits, all re-read; whose: mixed, read from the recount on #6709: other accounts paid in and nothing shows whose that is, and nothing on the card or on chain contradicts it; MEDIUM: the owners can swap in post-quantum contract owners"
+  claims: "19089e0a382a7116a0dec326c3d3cfb59ad9c8ed4a7b3992c9c757f3849916f4"
 related: []
 ---
 
@@ -286,3 +292,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: #6656: confirmed by a second reader (not the finder): owners, threshold, modules and the forged-owner run re-read; whose read from the recount on #6709, nothing against it; MEDIUM stands.
