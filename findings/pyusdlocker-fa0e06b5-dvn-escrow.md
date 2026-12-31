@@ -287,11 +287,7 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews: []
-related:
-- dvn-38027580-dvn-ecdsa-signers
-- dvn-589dedbd-ecdsa-signer-quorum
-- dvn-a4fe5a5b-dvn-ecdsa-signers
-- dvn-a59ba433-dvn-ecdsa-signers
+related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-a4fe5a5b-dvn-ecdsa-signers, dvn-a59ba433-dvn-ecdsa-signers, safe-05ecfa88-admin-owner-keys]
 ---
 
 ## What happens

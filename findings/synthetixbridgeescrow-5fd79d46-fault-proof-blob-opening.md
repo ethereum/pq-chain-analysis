@@ -241,8 +241,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: Synthetix's Safe (4 of 7, no guard) owns the escrow; its execTransaction revokes the bridge or approves a new spender, and approveBridge is the escrow's only exit."
   claims: "e562e9971c58f67ebb765afa402103e5c3e87d49981303873030066964dd93f3"
-related:
-- preimageoracle-1e1d7353-fault-proof-blob-opening
+related: [preimageoracle-1e1d7353-fault-proof-blob-opening, gnosissafe-eb310711-admin-owner-keys]
 ---
 
 ## What happens

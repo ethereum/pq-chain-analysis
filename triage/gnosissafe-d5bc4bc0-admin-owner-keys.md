@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 20525109
-  whose: mixed
+  whose: users
   basis: market-cap
 activity:
   txs_90d:
@@ -344,6 +344,114 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [notes]
+- id: canceller-1
+  call: "0x612c5267ac7c728092d564eb9d91e9ca4fdb3b21"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0x2f44bd2a54ac3fb20cd7783cf94334069641dac9"]
+  is: true
+  says: "0x2f44bd2a may cancel a scheduled order"
+  for: [notes]
+- id: canceller-1-code
+  code: "0x2f44bd2a54ac3fb20cd7783cf94334069641dac9"
+  is: contract
+  says: "0x2f44bd2a is a contract"
+  for: [notes]
+- id: canceller-2
+  call: "0x612c5267ac7c728092d564eb9d91e9ca4fdb3b21"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0xe1952cae13501ab09ea95afd477be0d186c04f0e"]
+  is: true
+  says: "0xe1952cae may cancel a scheduled order"
+  for: [notes]
+- id: canceller-2-code
+  code: "0xe1952cae13501ab09ea95afd477be0d186c04f0e"
+  is: empty
+  says: "0xe1952cae is a plain ECDSA key"
+  for: [notes]
+- id: canceller-3
+  call: "0x612c5267ac7c728092d564eb9d91e9ca4fdb3b21"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0xea6321d38a501c684246ba7a2eb43b680ac34bc7"]
+  is: true
+  says: "0xea6321d3 may cancel a scheduled order"
+  for: [notes]
+- id: canceller-3-code
+  code: "0xea6321d38a501c684246ba7a2eb43b680ac34bc7"
+  is: empty
+  says: "0xea6321d3 is a plain ECDSA key"
+  for: [notes]
+- id: canceller-4
+  call: "0x612c5267ac7c728092d564eb9d91e9ca4fdb3b21"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0xb578dc847e3142a366cf57b409c00fac6f38727d"]
+  is: true
+  says: "0xb578dc84 may cancel a scheduled order"
+  for: [notes]
+- id: canceller-4-code
+  code: "0xb578dc847e3142a366cf57b409c00fac6f38727d"
+  is: empty
+  says: "0xb578dc84 is a plain ECDSA key"
+  for: [notes]
+- id: canceller-5
+  call: "0x612c5267ac7c728092d564eb9d91e9ca4fdb3b21"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0xbe73dea9c8dcddb6b03f7e5797b85982065fe34e"]
+  is: true
+  says: "0xbe73dea9 may cancel a scheduled order"
+  for: [notes]
+- id: canceller-5-code
+  code: "0xbe73dea9c8dcddb6b03f7e5797b85982065fe34e"
+  is: empty
+  says: "0xbe73dea9 is a plain ECDSA key, one of the owners"
+  for: [notes]
+- id: canceller-safe
+  call: "0x612c5267ac7c728092d564eb9d91e9ca4fdb3b21"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783", "0xd5bc4bc0d8c055fcf2ba97010c9d32ffc7d424d9"]
+  is: true
+  says: "the Safe itself may cancel too"
+  for: [notes]
+- id: canceller-1-need
+  call: "0x2f44bd2a54ac3fb20cd7783cf94334069641dac9"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  says: "it is a Safe; this many owners act for it"
+  for: [notes]
+- id: module-no-bridge
+  selector: "0x09e4c43ed89e5972df026d94fda3a7680637c59a"
+  fn: setBridge(address)
+  absent: true
+  says: "the module's code never names setBridge, so it can't name a bridge"
+  for: [notes]
+- id: module-lock
+  source: "0x09e4c43ed89e5972df026d94fda3a7680637c59a"
+  file: "contracts/FBTCGovernorModule.sol"
+  line: 76
+  has: "function lockUserFBTCTransfer("
+  says: "the module can lock a user"
+  for: [notes]
+- id: module-pause
+  source: "0x09e4c43ed89e5972df026d94fda3a7680637c59a"
+  file: "contracts/FBTCGovernorModule.sol"
+  line: 82
+  has: "function pauseFBTC() external onlyRole(FBTC_PAUSER_ROLE)"
+  says: "and pause the token"
+  for: [notes]
+- id: swap-waits
+  call: "0xd5bc4bc0d8c055fcf2ba97010c9d32ffc7d424d9"
+  data: "0x6a761202000000000000000000000000d5bc4bc0d8c055fcf2ba97010c9d32ffc7d424d90000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000000064e318b52b000000000000000000000000000000000000000000000000000000000000000100000000000000000000000076dffd8677a2b008557178e28baed443414ed77e000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001455e57894c50df737709a5b6d0367fd0a13f1666057573e24483b9fc2d2533446c388a964656f32bd0e6efa3e9e913a9d219b34516cbb81f6967e421567796e16d1cdc4c32f7d58e8aea40b9685098bee645b95a9443979c29d72d3dcdc01d096bcf745a722665d5b58192db6c13205a6c924f6e9c6d42395891c0663535fec23ee21b2466fecd15296b5e4c2ca0101dd0f5ce16685f38eb0d6ad21f1d76e860bf462933dd3ad7e051df3d821bf5a80d6770bc3bb84a637fdf077ca9ddd66ca7fd72a51b53fb11e50682601c3740e98e9de37cf623e596912b963b19e71920a129dac85934b94fd18b1044208aa49628684510e211be8457dd7c59375c7ff6a0e442affa1c2f9f735564c49ad4c63a12e0d8ae63165a08feff8e7af81fe184e0e57f80b32c273d23e7154ca649bd01a4a0153d0e691d4492fe9aee089611d8ca49ae8f8bbf1b000000000000000000000000000000000000000000000000000000"
+  from: "0xe1952cae13501ab09ea95afd477be0d186c04f0e"
+  override:
+    "0xd5bc4bc0d8c055fcf2ba97010c9d32ffc7d424d9":
+      stateDiff:
+        "0xb304a229460c22eeff29d7affcab6823b512e4f8eed8111fbd8722d56014aa7d": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x540c2c48cb777e542730323b397c455d1a656303caeda3cafd403e8791f6f9de": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0xf809e824c2e344262a8b136f5786777bda2118cf5ba5456ae83ae89d546527a2": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0xc11d02123206275a4b1fe6294aa6a2bdf9ffe64287ccbcb63ba16e37f19cedc7": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0xfc7ea5ba9c28a973f0fe6bdaa2b79fcfad15b261c858c29749e5d869ca6bb5e7": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  reverts_with: "TimelockSafeGuard: operation is not ready"
+  says: "with five test keys, an allowed sender's order to swap an owner is refused when it wasn't scheduled"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -382,10 +490,12 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - `value.usd` is all FBTC outstanding at the BTC price of Chainlink's feed at the block: an upper bound, not funds held and not what the forged tokens would sell for.
-- The three days are the defence: the Safe's owners and the accounts with the canceller role can cancel a scheduled order. The attacker's keys can schedule it again.
+- The three days are the defence. Six accounts can cancel a scheduled order: this Safe, a 4-of-7 Safe (0x2f44bd2a), three plain keys (0xe1952cae, 0xea6321d3, 0xb578dc84) and the owner 0xbe73dea9. The attacker's keys can schedule it again.
 - One owner is a 6-of-14 Safe. The attack doesn't need it; its owners have to change their keys too.
-- A module is enabled, FBTC's governor. It lets listed accounts pause, lock users and change fees, not name a bridge or a minter. The swap of an owner has to be scheduled and waits three days too.
+- A module is enabled, FBTC's governor. It lets listed accounts pause the token and lock users; it can't name a bridge. The swap of an owner has to be scheduled and waits three days too (check `swap-waits`).
+- Whose money: the FBTC outstanding belongs to whoever holds it. The Safe itself holds nothing.
 
 ### History
 
 - 2026-12-31: found by reading who controls the contracts of the cards on main (#209).
+- 2026-12-31: the accounts that can cancel named, a check for the module and for the owner swap, and `whose` from mixed to users, after skylenet's reading (#6922).
