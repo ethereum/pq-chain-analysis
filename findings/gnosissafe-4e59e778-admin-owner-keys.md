@@ -2,7 +2,7 @@
 id: gnosissafe-4e59e778-admin-owner-keys
 format: 2
 title: "Six forged keys can empty Mantle's bridge by replacing its code"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged keys take the bridge's funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -344,7 +344,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 6-of-14 Safe, 14 plain keys, no module/guard; owns Mantle's proxy admin directly (no wait, upgrade ran), stranger refused; six keys take it, five refused; swap-run ok. MEDIUM."
+  claims: "a98974dab292c155aeadb56cc7c5ad2f561021b69cc9b85365abf52f0f832ac6"
 related: [optimismportal-c54cb229-snark-proof-release, l1standardbridge-95fc37a2-snark-proof-release]
 ---
 
