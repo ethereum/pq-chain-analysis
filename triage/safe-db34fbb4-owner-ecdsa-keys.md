@@ -289,7 +289,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 9,282 aEthWETH ($14.2M), 5,353 aEthwstETH ($10.3M). It owes $9.8M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $24.5M of deposits against $9.8M of debt, so $14.7M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $61k, under 1% of what came in, and took out $3k. 0xa9ff08af left $6.6M. It had sent an owner 0.02 ETH, a small part of what that owner ran the Safe with. Other accounts left $14.9M, the largest 0xbea9f7fd with $4.6M. Nothing shows whose the rest is.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here. It covers ETH and every token with a DefiLlama price or a vault's own rate. One owner paid in $54k, under 1% of what came in, and took out $2k. 0xa9ff08af left $5.4M. It had sent that owner 0.02 ETH, a small part of what the owner ran the Safe with. Other accounts left $13.9M. Nothing shows whose the rest is.
 
 ### Questions
 

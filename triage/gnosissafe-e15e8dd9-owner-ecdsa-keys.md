@@ -328,7 +328,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 800 ETH ($1.2M), 1,158,947 aEthUSDC ($1.2M), 530,309 cUSDTv3 ($0.5M), 9.98 WBTC ($0.5M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $40k, under 1% of what came in, and took out nothing. 0xfee81030 left $3.2M. It had sent an owner 58 ETH, but that owner had spent it before it ran the Safe. Other accounts left $2.5M, the largest 0x2faf487a with $1.2M. Nothing shows whose the rest is.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here. It covers ETH and every token with a DefiLlama price or a vault's own rate. One owner paid in $40k, under 1% of what came in, and took out nothing. 0xfee81030 paid in $11.8M but took out $14.2M, so it left nothing. The other accounts left $9.3M, the largest 0xdfd5293d, a service, with $3.6M. Nothing shows whose that is.
 
 ### Questions
 
