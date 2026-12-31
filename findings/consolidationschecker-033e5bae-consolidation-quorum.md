@@ -294,6 +294,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card reads true at block 26,604,000 and against the verified source. ConsolidationsChecker is a standalone EIP-712 verifier with no owner: it recovers the Keeper's validatorsMinOracles (6 at the block) ECDSA signatures in ascending order and requires each signer to be in the Keeper's oracle list (11). The calling vault module is live code (a vault proxy's implementation slot names it), its consolidateValidators stands behind a collateralization check and the validators-manager gate, and an approved consolidation only marks an unlisted destination as the vault's own - nothing is taken, so LOW on the quantum-exposure rubric is right and PQ-5 is the pattern."
   claims: "be1f40d7be9fda24d151028dbf0745524f81848a0b333286df7404d76a54d52c"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Rating line is backed: onlyOwner setters, bound at line 122, owner's simulated calls, stranger refused, quorum 6 of 11; run shows 6 oracles+manager merge, 5 or no manager refused; MEDIUM per #209."
+  claims: "21b1415daba1dd3789c3fd637f5c457fff4c6d2e61b02d2198f5365192c3046e"
 related: []
 ---
 
