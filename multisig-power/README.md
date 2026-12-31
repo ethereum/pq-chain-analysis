@@ -97,23 +97,32 @@ $190.1 billion at block 26,740,000, sorted by code, roles and events. "Voting" m
 
 | What it is | Contracts | $M |
 |---|--:|--:|
-| Can't be changed, and nobody but users moves the money (ETH deposit contract, WETH, wstETH, Uniswap, Curve and Pancake pools, Liquity, old refunds, two Tornado pools, Distribution, a Symbiotic collateral) | 38 | 158,932 |
+| Can't be changed, and nobody but users moves the money (ETH deposit contract, WETH, wstETH, Uniswap, Curve and Pancake pools, Liquity, old refunds, two Tornado pools, Distribution, a Symbiotic collateral, and five Parity wallets whose library `863df6bf` has no code) | 43 | 159,650 |
 | Voting: Aave v2, v3 and Spark tokens, Sky's joins, vaults and proxies, a crvUSD market | 40 | 17,965 |
 | Accounts and escrows that have a card already, or a card for the contract that rules them | 89 | 11,267 |
 | Four copies of BitGo wallets whose cards wait for their parents | 4 | 50 |
-| Wallets of several keys that move by the owners' own transactions, without a card | 6 | 735 |
+| A wallet with its own key holders and no card, `7da82c7a` | 1 | 16 |
 | Ruled by one plain key | 4 | 111 |
 | Ruled by a multisig: run below | 4 | 841 |
-| Not established: Grove's pocket `2cd29609` ($100M) and Morpho's Midnight `471686c4` ($68M) | 2 | 168 |
+| Voting, with a multisig that can only order: Grove's pocket `2cd29609` (`fork/grove.txt`) | 1 | 100 |
+| Not established: Morpho's Midnight `471686c4` | 1 | 68 |
 
 `fork/third-doors.txt`, with a gas price above zero:
 
 | Contract | Holds | Keys | Wait |
 |---|---|---|---|
 | ether.fi's restaker `1b7a4c37` | 501,844 stETH ($773M) | 6 of 10, Safe `cdd57d11` | 10 days |
-| StarkEx bridge `ae0ee0a6` | 16,822 ETH ($26M) | 2 of 6, Safe `83c0a700` | 8 days |
+| Starknet ETH bridge `ae0ee0a6` | 16,822 ETH ($26M) | 2 of 6, Safe `83c0a700` | 8 days |
 | the same | the same | 9 of 12, Safe `15e8c684` | none |
 | Treehouse's strategy `60d2d94a` | 14,999 weETH ($26M) | 5 of 7, Safe `22261b4d` | 5 days |
-| StarkEx bridge `e3cbe3a6` | 16.4M USDC | 3 of 4, Safe `ff57a3bb` | none |
+| Starknet token bridge `e3cbe3a6` (USDC) | 16.4M USDC | 3 of 4, Safe `ff57a3bb` | none |
 
 `plain-keys.md` has the 18 contracts that lead to a plain key. The first figure given for them, 34, counted storage slots read one or two bytes off.
+
+Grove's pocket: the 2-of-4 Safe `9184ddbc` can order any role in Grove's exchange, and after seven days that order would let a stranger name a pocket of his own and take all 100 million USDS. Only Grove's proxy `1369f7b2` may run the order, and that proxy obeys Sky's pause proxy. The Safe, its owners and a stranger were refused.
+
+No proxy among the 187 points at code that is gone, except the five Parity wallets.
+
+## Multisig wallets of $10M or more without a card (`uncarded-wallets.tsv`, `uncarded-wallets.json`, `w103.py`)
+
+136 multisig wallets held $10M or more at block 26,740,000. 103 of them, with $5,657M, are the address of no card in `findings/`, `triage/` or `fixed/` on main of 31 December. None is in `results/`, in a lane of `review/`, or in the file names of an open pull request. All libraries have code. 95 are Safes. Eight are older wallets whose owners confirm by their own transactions; the four with verified source have no `ecrecover`.

@@ -1,0 +1,2897 @@
+{
+ "block": 26740000,
+ "main": "see README",
+ "wallets": [
+  {
+   "address": "0x1f7370792a057227024e7a8cc15b40e3ed171ffc",
+   "usd": 249755020,
+   "holds": [
+    [
+     "USDT",
+     249755020
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 4,
+   "owners": [
+    "0xc9180ff81675b86a73a02e61233e6145658f4488",
+    "0x7fd82ad94cf5d9d947beb7ce3328300aa34acb3c",
+    "0x84fd60540cab330011812cb5e342a6db45095fa1",
+    "0x859003b39a165bb775b04657826c397ad84fe208",
+    "0xec224d0dc9d80c1f6d5a486efe2667f040834130",
+    "0x42c979dbbd691fda334807fd4c3ffe67ea3df9aa",
+    "0x27619cacedcd18a08a1cdcb206a6f14196210fce"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x76bf215ade956642b056b9043e014988941bbddd",
+   "usd": 249755003,
+   "holds": [
+    [
+     "USDT",
+     249755003
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 4,
+   "owners": [
+    "0xc9180ff81675b86a73a02e61233e6145658f4488",
+    "0x7fd82ad94cf5d9d947beb7ce3328300aa34acb3c",
+    "0x84fd60540cab330011812cb5e342a6db45095fa1",
+    "0x859003b39a165bb775b04657826c397ad84fe208",
+    "0xec224d0dc9d80c1f6d5a486efe2667f040834130",
+    "0x42c979dbbd691fda334807fd4c3ffe67ea3df9aa",
+    "0x27619cacedcd18a08a1cdcb206a6f14196210fce"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x59a0f98345f54bab245a043488ece7fcecd7b596",
+   "usd": 246444194,
+   "holds": [
+    [
+     "WLD",
+     246421056
+    ],
+    [
+     "ETH",
+     23137
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 1,
+   "owners": [
+    "0xc534a745bffaf9466ed7b47fa23b0177b99a3e77"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": true
+  },
+  {
+   "address": "0xecbaba89323e2344093ee9a3b2495a15adad005a",
+   "usd": 234769695,
+   "holds": [
+    [
+     "USDT",
+     234769695
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 5,
+   "owners": [
+    "0x1988039012cd873556b3f9f85768d210dcff2d98",
+    "0xf03687e3f51c01f6b3e1d402c6c6ae9cff47ea37",
+    "0xf47f20d3a7217d327ab0b12c45c973680b7c3a70",
+    "0x7c6c54e4fbd9290e816a2dd1d66fb7750461bfa7",
+    "0x5e7dbcb870f8b6dbc3bc3473f9a0777e36e3537a",
+    "0x76a0c326ab37ba88f53378a71ef935ab389bbe86",
+    "0x3096e1a66283682570bffa2b1cdbe99aaedf2c98",
+    "0xa08f4d2b72053bf919ea7b41725224895401e0f9"
+   ],
+   "library": [
+    {
+     "address": "0xff51a5898e281db6dfc7855790607438df2ca44b",
+     "bytes": 21451
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x8652fb672253607c0061677bdcafb77a324de081",
+   "usd": 220941052,
+   "holds": [
+    [
+     "LINK",
+     220941052
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0xccc80b3bad5a970c3e63048ba444c8d726a54623",
+    "0x7aa0ce98f317bc688a963ee8067e3e67d4319a83",
+    "0x58e6da0184e1836aa94c33efba7fbc02ea7579a0",
+    "0x612cc2a435fb1585862e3f5601e56e44e19cd0fd",
+    "0x8a59af299d5424dc48b9cfa7b143670e16550018"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x9bbb46637a1df7cadec2afca19c2920cddcc8db8",
+   "usd": 220941052,
+   "holds": [
+    [
+     "LINK",
+     220941052
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0xeae8f1cd03469292be748378815707769cb4b7a1",
+    "0x30b640fa262ebd8a109e29a7d506001a0d69614e",
+    "0x32e8af4ee5a378e207f66ccbed672c32f0dfb380",
+    "0xb09ef3eeb5ffdd1421e0294c9d2eb9105f9c5c95",
+    "0x26f9d21661c1b1d3a6c763107222781d0f533407"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x5a8e77bc30948cc9a51ae4e042d96e145648bb4c",
+   "usd": 220941052,
+   "holds": [
+    [
+     "LINK",
+     220941052
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x0cdaacf306f843cc550acb82c61cd5c5e824dd30",
+    "0x926ead62c26af53ccd4a7148a9c6ec33ecb72fba",
+    "0xd8f11ff856d9a6389b051e24a2019a6758917596",
+    "0xb36bf38bc6145e01d7900175fc4e9a3ebec1affe",
+    "0xd618b3efb766268ed690523f46d50c2b79304c53"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x7594eb0ca0a7f313befd59afe9e95c2201a443e4",
+   "usd": 220941052,
+   "holds": [
+    [
+     "LINK",
+     220941052
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x78e62fb9acfc14ae0fc5dfcfbf8fe1bdbaa49a4a",
+    "0x445cedb645bc301cf24d737b5f9d4b34dbe32bfc",
+    "0x4310d1221cf9f631b077c4d562e1e0bf011860c4",
+    "0xd8acb09f7949e2edb1f030a77e0cdba0f7acde27",
+    "0xd37c728cd74f57bc046959e5dde332fe555076cb"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x76287e0f7b107d1c9f8f01d5afac314ea8461a04",
+   "usd": 220941052,
+   "holds": [
+    [
+     "LINK",
+     220941052
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x00500cce4118c8539ad5849548870590fd5a50ce",
+    "0x0087d50056fed7b59f9f9878fc29571acad01174",
+    "0x7b99b668e25633d930f1d12c5939aa5de7624ee9",
+    "0x5b3de17883d0e86f28a9aac994bdf4aeca763909",
+    "0x0a6d146322fd8a839a299b4cbd255adfb7a02046"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xc411ab12837f63935b71b6c6643d0f7000e55e4b",
+   "usd": 199804018,
+   "holds": [
+    [
+     "USDT",
+     199804018
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 4,
+   "owners": [
+    "0xc9180ff81675b86a73a02e61233e6145658f4488",
+    "0x7fd82ad94cf5d9d947beb7ce3328300aa34acb3c",
+    "0x84fd60540cab330011812cb5e342a6db45095fa1",
+    "0x859003b39a165bb775b04657826c397ad84fe208",
+    "0xec224d0dc9d80c1f6d5a486efe2667f040834130",
+    "0x42c979dbbd691fda334807fd4c3ffe67ea3df9aa",
+    "0x27619cacedcd18a08a1cdcb206a6f14196210fce"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xe0b66bfc7344a80152bfec954942e2926a6fca80",
+   "usd": 187063424,
+   "holds": [
+    [
+     "LINK",
+     187063424
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x55132dd820514eda7d0331f5c432992ffe8cfef0",
+    "0x6d4bcb2c4dc96ad3ed52b1a4d3ec00bb90987fe6",
+    "0x7d5573ae7a3d70bfb015d97ae4743d92d1076637",
+    "0x5c1048b7cd2492104bc6b1467178c84e9543ad2a",
+    "0xede662f12f72b53eb21cac1f5d9faf661c6dea39"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x157235a3cc6011d9c26a010875c2550246aabcca",
+   "usd": 162023438,
+   "holds": [
+    [
+     "LINK",
+     162023438
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0xdb2730de6bb5c7360b6fb21abdb993535362b3e0",
+    "0x66e5695aa2118f300ee6179e732ca922527f64f8",
+    "0xe9477bbb9403740f31d8fbd178a71b35020fefc5",
+    "0x3cf2e7f886a90a65f48f217deedce1421a267589",
+    "0x53c4d9d04ec186fc05d7f394e6c0cb0f8a76b2ca"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x0dffd343c2d3460a7ead2797a687304beb394ce0",
+   "usd": 158341087,
+   "holds": [
+    [
+     "LINK",
+     158341087
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x46215c32891e777b16b3c595d0273ed472687af2",
+    "0x7573c7462f2a6c49204258a69b42f392225ad3c2",
+    "0x304ea4b36fc2ad9de9c36d075c20c96ceb3a9b16",
+    "0xf328009861e47af409ba71e564b406391d757c59",
+    "0x8ec37c9fcc95cc38f38c8a77c33783344515a731"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x6abfd6139c7c3cc270ee2ce132e309f59caaf6a2",
+   "usd": 107824982,
+   "holds": [
+    [
+     "MORPHO",
+     107599485
+    ],
+    [
+     "USDC",
+     221843
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 5,
+   "owners": [
+    "0xe161c14651ec72b696ab461a5ae51043e680b3ff",
+    "0x8836c35ae6f1cd0bc70d9130994356800b6a54b2",
+    "0xa2f68b55d4c4857492acf2735da0de13a15c137f",
+    "0xe0aeb6811d33df42a09066857cdafca16b506086",
+    "0x264c86dbbd2e4165fbbf0c35b0ddf0e00aec6b31",
+    "0xc100c251bdd297a66795112f04356e6ba5f89d80",
+    "0x84d3e4ee550dd5f99e76a548ac59a6be1c8dcf79",
+    "0x1b30044ed3a4dceeefeace47e2d0a3648a10d63f"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x188034c342712bed86ad6ec97b72ecb7171bfbb9",
+   "usd": 103920779,
+   "holds": [
+    [
+     "USDT",
+     93525795
+    ],
+    [
+     "xaut",
+     10293060
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x4d12e1f3d97393f020b0467d3c70028f2d68c6df",
+    "0x822e9e48e71bc752f50e207379ad96419710b43a",
+    "0x1c1bad23ac3a30a5c32fb4de8d0f20d2bea676cd",
+    "0x0e8430b90403a9b4559aee75573454b91f1db0a0"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xe4e3eca65460c14a5245b09fee15a92ba09458b6",
+   "usd": 103046529,
+   "holds": [
+    [
+     "USDT",
+     103046529
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 4,
+   "owners": [
+    "0x42c979dbbd691fda334807fd4c3ffe67ea3df9aa",
+    "0xc9180ff81675b86a73a02e61233e6145658f4488",
+    "0x7fd82ad94cf5d9d947beb7ce3328300aa34acb3c",
+    "0x84fd60540cab330011812cb5e342a6db45095fa1",
+    "0x859003b39a165bb775b04657826c397ad84fe208",
+    "0xec224d0dc9d80c1f6d5a486efe2667f040834130",
+    "0x27619cacedcd18a08a1cdcb206a6f14196210fce"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x469afe803c54a36674c55231489cf4b61da8c1bc",
+   "usd": 101489745,
+   "holds": [
+    [
+     "USDT",
+     101489745
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 4,
+   "owners": [
+    "0x42c979dbbd691fda334807fd4c3ffe67ea3df9aa",
+    "0xc9180ff81675b86a73a02e61233e6145658f4488",
+    "0x7fd82ad94cf5d9d947beb7ce3328300aa34acb3c",
+    "0x84fd60540cab330011812cb5e342a6db45095fa1",
+    "0x859003b39a165bb775b04657826c397ad84fe208",
+    "0xec224d0dc9d80c1f6d5a486efe2667f040834130",
+    "0x27619cacedcd18a08a1cdcb206a6f14196210fce"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x37a807a10e3d0d9c55d089a481e9b30fb7839d64",
+   "usd": 93493715,
+   "holds": [
+    [
+     "USDT",
+     93493715
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x99d3c593e073e3e80c858f831c66e1c333c3618b",
+    "0x0def6d050e16740fa602a00d54977b37771e3ad7",
+    "0x80da93ee35cee2ec4ff1aa3015d06febb65b2583"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x51b4096d4bde1b883f6d6ca3b1b7eb54dc20b913",
+   "usd": 84787639,
+   "holds": [
+    [
+     "ETH",
+     84787639
+    ]
+   ],
+   "kind": "MultiSigWallet",
+   "threshold": 3,
+   "owners": [
+    "0xeeaa4ad17a761e42dde9260814979d5443737316",
+    "0x42111b47c4f1f42f9532aeff3b6166e2bf0cf31d",
+    "0x402c560c69dfabb8fb261f78ed059ce9d6a699a4"
+   ],
+   "library": [],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xac665a44d46194eb9826d6f93fb5cc93bc2654b4",
+   "usd": 84693011,
+   "holds": [
+    [
+     "ETH",
+     70626234
+    ],
+    [
+     "USDC",
+     14044212
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0xc2cf00088aa914946773ebeff77153c15dea5b95",
+    "0x18f349e3cb0aacef5f5c4250d747f3f214c31943",
+    "0xb0abc650700b85d4b04758cd931dbe72efda0584",
+    "0xcc2307ec48d1449560fe4a6f18d1059f5282c1c3",
+    "0x791e76a2c5b5ced4f124253809f28548f0382cba"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xb0e0cda794cf6215b229dc6d2f9958ea7ad270d9",
+   "usd": 79921609,
+   "holds": [
+    [
+     "USDT",
+     79921609
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 5,
+   "owners": [
+    "0xc9180ff81675b86a73a02e61233e6145658f4488",
+    "0x281cdcba7efaf9ee6583f4e5727c0deeff735856",
+    "0x13c26c96d12d31c8e050e77594ddc854bf0a3e20",
+    "0x95a187ddc45cfb5a0bc2451f3fe1685d5ffcc93c",
+    "0x4c927a13d5ec4d8851bc8cb006205beddb8ed849",
+    "0x42c979dbbd691fda334807fd4c3ffe67ea3df9aa",
+    "0x84fd60540cab330011812cb5e342a6db45095fa1",
+    "0x859003b39a165bb775b04657826c397ad84fe208"
+   ],
+   "library": [
+    {
+     "address": "0xff51a5898e281db6dfc7855790607438df2ca44b",
+     "bytes": 21451
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xfc4521f2f89aca780d7c2367967d900befdef4cc",
+   "usd": 78666421,
+   "holds": [
+    [
+     "ETH",
+     78666421
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x3dde10ca33c3dea922719f8569f9cba8d3c59418",
+    "0x3ce9abd71f2f3d55383773bb08a53b9264a593cd"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x8ba4eadd2e37a69e6d923e65f8437bfff7a99b64",
+   "usd": 78113487,
+   "holds": [
+    [
+     "USDT",
+     42458360
+    ],
+    [
+     "wBETH",
+     25696901
+    ]
+   ],
+   "kind": "MultiSigWallet",
+   "threshold": 2,
+   "owners": [
+    "0x3d9d47f16cb3c19e474fd3e1576af9a13a434bfc",
+    "0xe0631113fa460c4b7ad01a7ae50e7e38d8cdb907",
+    "0xf813e7de2700a28c18aa64fd6a22bafce61f3615"
+   ],
+   "library": [],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x67ce0fe57ce9e524cce970f3ff18bf89f0d426cd",
+   "usd": 76219247,
+   "holds": [
+    [
+     "USDC",
+     76219247
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x487c09497d09d0e64a6a80d28599e49473272a59",
+    "0xe78ea99e78f7186ad946fec2842e6c22ea895878",
+    "0x7cd302a789a2b9bcd275f067e1673da8773260aa"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x494aa25fa055d370424ed9db3839e76ee3e9e945",
+   "usd": 70857213,
+   "holds": [
+    [
+     "AAVE",
+     70857213
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0xed4f57a8df8f5ef11f0d8f599713810ecae97444",
+    "0x3970fc75c7680f37ffa8bee5f506231da2c640c3",
+    "0x70bd42c83d94566dcfe1308a4294a8ffa3a1a4f0",
+    "0xd792942c3b1f0f2a3a627b9606a5b716bd2ea788",
+    "0x8f999ad3294a29136c82007eef2d03da8724a0b2",
+    "0xe34eaad47ecc9d9215b05b577b778a2c5444705a",
+    "0x50777c0468bedaeda9793f21cbf10df07c80b8c4"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xe4fc9e4f40919320f73a80a04d9f8bb14e858ff6",
+   "usd": 66901599,
+   "holds": [
+    [
+     "USDT",
+     45105754
+    ],
+    [
+     "USDC",
+     21795844
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x066f224b2ff97e78cb5fa5dc0f40c43df4496ba5",
+    "0x3e3a2b494a5489e43ff317e70254ec7390b02949",
+    "0x06ac963e4fb40155bdf88400ce12d04ea9e8d414",
+    "0x16ffee5449796e3dbc0ffabb22f38343e83d302e"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x1b402de4107b53b52e252739583f7605b25a2d9e",
+   "usd": 64936300,
+   "holds": [
+    [
+     "USDT",
+     64936300
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 5,
+   "owners": [
+    "0x1988039012cd873556b3f9f85768d210dcff2d98",
+    "0xf03687e3f51c01f6b3e1d402c6c6ae9cff47ea37",
+    "0xf47f20d3a7217d327ab0b12c45c973680b7c3a70",
+    "0x7c6c54e4fbd9290e816a2dd1d66fb7750461bfa7",
+    "0x5e7dbcb870f8b6dbc3bc3473f9a0777e36e3537a",
+    "0x76a0c326ab37ba88f53378a71ef935ab389bbe86",
+    "0x3096e1a66283682570bffa2b1cdbe99aaedf2c98",
+    "0xa08f4d2b72053bf919ea7b41725224895401e0f9"
+   ],
+   "library": [
+    {
+     "address": "0xff51a5898e281db6dfc7855790607438df2ca44b",
+     "bytes": 21451
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xd50f074ec5c7997ce1daacb513ec194c480878af",
+   "usd": 64054493,
+   "holds": [
+    [
+     "LINK",
+     64054493
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 4,
+   "owners": [
+    "0x0f41ff54f716d2d6ee4363a1da2e2803db1a7b3f",
+    "0x3636d48d8e3c46a6b6a94fa6e940c724f5b53664",
+    "0xa36b2affa9f54a09425f94f399c4536ecb86a16f",
+    "0x08a564c4895bbe4d9c640c9d7f678c6fb7178e17",
+    "0x1498af73c97ce0346a0951c098812834a47c6362",
+    "0x0ea074656c50866d2a81e05d63879ad08fdd60c6",
+    "0x06c230216e735cc072fddc8570810ed977797290"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xc35626b6e2a71d28ffbd49de8e43b4246319d330",
+   "usd": 53371464,
+   "holds": [
+    [
+     "ETH",
+     53371464
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x61b4b11285c0a380bbc24cfdf9ad0851be30a3f0",
+    "0x824984bc831533ef08a1c17591ea4f97759c2303",
+    "0x7fae2c181db129298045c78e9ce2a7a9dea2963f",
+    "0x0faba9d122a221707b845ec2fa0168344851ccb0",
+    "0xf5b30081ca2d8e1bd32ac52dd4557d3578cddeb9"
+   ],
+   "library": [
+    {
+     "address": "0xff51a5898e281db6dfc7855790607438df2ca44b",
+     "bytes": 21451
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xca5183fb9997046fbd9ba8113139bf5a5af122a0",
+   "usd": 52628390,
+   "holds": [
+    [
+     "USDC",
+     33676454
+    ],
+    [
+     "sUSDS",
+     18945578
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x1c234b61132f51b1d0034c588ac3808f1798fd54",
+    "0x097004a54f9ec3e533800018efcfdff4fdeaf9a0",
+    "0xf65475e74c1ed6d004d5240b06e3088724dfda5d",
+    "0xa2a5e7e4217693e5f578e3ef24d3953cc306a856",
+    "0xd3a7a59a1137eadf6391382309a074ae2b27b30a",
+    "0xf1e7f0861916e033d89648106ad1e0e3634532b8"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x89c5952d56ed4fae8a7c7dec37103a5036e967f7",
+   "usd": 50762178,
+   "holds": [
+    [
+     "USDT",
+     41265860
+    ],
+    [
+     "USDC",
+     9496318
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x636736c7f21e55700985bc39b8e8cac5eafa9a6b",
+    "0x070ed36437e6515cc017cd426cb53c40cd7a4727",
+    "0xec38ea9157e3713b218e3254e18ba856366df854"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x111cff45948819988857bbf1966a0399e0d1141e",
+   "usd": 50159131,
+   "holds": [
+    [
+     "ETH",
+     32141133
+    ],
+    [
+     "SHIB",
+     8871754
+    ]
+   ],
+   "kind": "MultiSigWallet",
+   "threshold": 3,
+   "owners": [
+    "0x38465c60beec719f3800339c951a0ec5ea0fbb3c",
+    "0x34472e69dae03301f6ff2f7c5efe24cbb58304bd",
+    "0x4314de1186be78851038f53c8a7d04cf9fbc7230"
+   ],
+   "library": [],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xf97d4744082ab5c5f4fe9774446702cc48ace1a2",
+   "usd": 49957019,
+   "holds": [
+    [
+     "DAI",
+     49957019
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x56d0d79626e4413a4d92e1cb94d166b95f9ce9e3",
+    "0x94b9d6e2a0ffee1b44f051ae1ee8debc3e30909c",
+    "0x3072d1e163d0215250d8ea10971c2f8c9dad59bf"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xfb8d9dcb34cd232004b5a565992223ed8c2b4943",
+   "usd": 46491126,
+   "holds": [
+    [
+     "USDC",
+     46491126
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x832ef288e5c7b5b167cb21d6d828091935bf88b7",
+    "0xf605cd3adabbc3110bc3efb85ebe7be57590a527",
+    "0x2bc0e494a6ce4ddcbb872ba00ae5ef5cd8f8cd16",
+    "0x7a77e954e39b686bf322711de6b0715324f546e6",
+    "0xbcfbc9b10a20855784781a695e0e23318106d478"
+   ],
+   "library": [
+    {
+     "address": "0x29fcb43b46531bca003ddc8fcb67ffe91900c762",
+     "bytes": 24421
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x9d94ef33e7f8087117f85b3ff7b1d8f27e4053d5",
+   "usd": 39264430,
+   "holds": [
+    [
+     "wstETH",
+     39243968
+    ],
+    [
+     "sUSDS",
+     20462
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x6b2efb0abba668bc13dafe19b2f030b486d3581a",
+    "0x691b27d41bbf0fbb0475b80f1c3d1251263a0cf4",
+    "0xfcec052fc19758612850b9eb12d29d7009f60c9f"
+   ],
+   "library": [
+    {
+     "address": "0xb6029ea3b2c51d09a50b53ca8012feeb05bda35a",
+     "bytes": 24211
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xf4e11b89519eccd988a56749f1c64ad9bfe0298f",
+   "usd": 37611795,
+   "holds": [
+    [
+     "ETH",
+     36676641
+    ],
+    [
+     "USDC",
+     935154
+    ]
+   ],
+   "kind": "MultiSigWallet",
+   "threshold": 3,
+   "owners": [
+    "0x213bed03ea03e679c382628b1cfbbcaf37e7083e",
+    "0xb1276235990b395f881943588394b60b25908c4c",
+    "0xdb5fa00c856214b00844ac89cb03054440677dc3",
+    "0x7ec3dcda78b1de9430fbf04ecf131648948bd392",
+    "0x4911a6b202a5aa3df5d3d356d5bfbc4ac59bd3ac",
+    "0x4b5737ea6af50d6fce4bf2763022ec2845c9f23f"
+   ],
+   "library": [],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x14bcd9da052cdc6fe0b9446d5a616d5b7b4d4550",
+   "usd": 35633199,
+   "holds": [
+    [
+     "USDC",
+     35293238
+    ],
+    [
+     "USDT",
+     339961
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0xf57fdac97d50d58d092fca367e710a5c50d65146",
+    "0x8336f299a91a453b970e92a626ef89dd4d627c92",
+    "0x53d10544b04b6860e7f15e806f8d915e4cb92de6",
+    "0x40e6f00b065ac26288870fb24e8a82f3c0ad2c56",
+    "0x2278a9463774fc0b538b7d52087a00405ca9e1ac"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": true
+  },
+  {
+   "address": "0x106d25fad7657ffbb18ed2146f5c2c04f5942771",
+   "usd": 32468265,
+   "holds": [
+    [
+     "USDT",
+     32468265
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x3bbecec2ec6ef61068087dd3f3ff527faa750bec",
+    "0x87e4b6fad6da667117be243570c43cd6dab7fecf",
+    "0x49e9412c36b437586a8c66b3892524b9b0e2547f",
+    "0xf80934df3f1f66ba9c6e76a98c2e27e5aeeb4ca9",
+    "0x7db4db05b101aec0ac7b7a51cb9b586ef3d5a529"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x110e66440d40d9b7b95758e4a7ee2f75488e5e5d",
+   "usd": 31672273,
+   "holds": [
+    [
+     "USDT",
+     31672273
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x0223d24000fccdbfad64efa45c08d58d92890fa4",
+    "0x887f32a41f1ccf8cc2e3bafef8dc7fde0e26c029",
+    "0xa747ab348b6674ea729b8dc36831c30fbd9973e3"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xc9480602f77769c7a1e67011edea533bc8ac9fbe",
+   "usd": 31176279,
+   "holds": [
+    [
+     "AAVE",
+     31176279
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x2fa6e8a5a217cf59d1e1f3dbd741213add563dad",
+    "0xfed9bbfd1a3b6094054a481ec06a09c77f03ef7c",
+    "0xd8c818b5b212192c2f6d536c11baae629e8eb0c5",
+    "0xd4da8f059f5c7765114d86231b3a13a3da00efe0",
+    "0x5a8c9ae0e02f4413c917eef4a2bbd24d0d858edc",
+    "0xd802fa9939d759c6cccb68b1ad5ce7d0132b6fa7",
+    "0x64850e7c1453662286e46519b43579b79c376f10"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x1a5db575560e26a7383e2ae4531066031eebf513",
+   "usd": 30431771,
+   "holds": [
+    [
+     "USDC",
+     29060525
+    ],
+    [
+     "ETH",
+     1371245
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0xad1bb6a33e50e3d8063a0e55d377b0f7b0ba75f7",
+    "0xf63bc7e7e3f85c2596894e408c0ef19e4a22c3d1",
+    "0xb7a8670787a6f857abb9c77b9c45d3739012c5f0"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xe6badca2d7d5bcf08f2daeba1be725d0e03ea8ee",
+   "usd": 30295499,
+   "holds": [
+    [
+     "stETH",
+     30295499
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x5e90387025235d07576f80c76b3e57ec96547ec4",
+    "0x0c301bfa211e5995e3dea05c2e2457c379826e13",
+    "0xb249f8d6781b1a3b2ad6bcaa6af0660c7e22877e"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xb7574272dc4829c6ee6437bccd691e5735a2a9b5",
+   "usd": 29511989,
+   "holds": [
+    [
+     "ETH",
+     16286929
+    ],
+    [
+     "stETH",
+     13150509
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 1,
+   "owners": [
+    "0xc3dc5292caf0c3350c1be8e5f8c36e10a6b12a6b"
+   ],
+   "library": [
+    {
+     "address": "0xff51a5898e281db6dfc7855790607438df2ca44b",
+     "bytes": 21451
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xd57b37d33114a87b5cafd093b7cf1725bc3b99be",
+   "usd": 29379071,
+   "holds": [
+    [
+     "ETH",
+     29379071
+    ]
+   ],
+   "kind": "MultiSigWallet",
+   "threshold": 2,
+   "owners": [
+    "0xe9c5a7527dce2abf1814dfa3b232a75ed8de1ccf",
+    "0xd347a15d088a964e1bce11dc4a55071567a531d2",
+    "0x91b8d79f06203e375b7a43c613788eb19f31b3e9",
+    "0x7d9e12daf72fb05249f950b38f4f7f8a3e5be53a"
+   ],
+   "library": [],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x725c2bedfe9185c24faf9965f5ec3f7677d6fcff",
+   "usd": 29127156,
+   "holds": [
+    [
+     "USDT",
+     29127156
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 4,
+   "owners": [
+    "0x8ac97c3421587c0c2325a6c014635ef9be9246f3",
+    "0xa3043314cde2b7bf09f6545c256feecd834c0c2e",
+    "0x9311aef58cefdfe6bdd1a9dffd03d7267b67b25f",
+    "0x496a1152027bd4674db806b21ba67ae60418e750",
+    "0xf7eb436d8033285b86ec8c3c9e64cb34a5598d95",
+    "0xe501aa3fe81fdfe40c4d0d3e357dcf953d1eeb1a",
+    "0xdc2da6bf750a1a915524c0e465b08b3329e0dcdf",
+    "0x282b3839ca6b900620af2444d7dea7817d04b59e"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x2d3befd7c547ec6e76c7bc09ad9796088105353b",
+   "usd": 27976108,
+   "holds": [
+    [
+     "USDC",
+     23260826
+    ],
+    [
+     "xaut",
+     4056164
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x2ed4ad7b6f8aa61fc710a649e58dd980bf23fc02",
+    "0x9e4586800d59ec92bbcaa1d8bede2fb932622f00",
+    "0xa649871b43c66ffb0d0446c582b1e370869c12ba"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x7c0db2791af5f7f71a125531b0902917ea0c2bc9",
+   "usd": 27856143,
+   "holds": [
+    [
+     "stETH",
+     26371475
+    ],
+    [
+     "USDC",
+     1484669
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0xc6b8888454be7e59649331a073e8a6fb4efb9c67",
+    "0xd5012982682bc33b86d25abf371496375ae2264d",
+    "0x656d9d575f904f63687a4ea8e2a6bc80922e94bc",
+    "0x119c3e043faa997140802827f7b33903f5070bd4"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x70f9c56169043a9eb748d450a47d1242e020b4da",
+   "usd": 27528080,
+   "holds": [
+    [
+     "USDC",
+     10497996
+    ],
+    [
+     "WBTC",
+     10073616
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0xfd38a5ee7d35d85292b3ebe7370458d671ac7425",
+    "0xbd83a9536a9db7e69c2bdcffeeb16c16dc1ba8fa",
+    "0x0e7ac099c127bc5feeddfb8e63a97f633b1c52fa"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xac72ed3390cfb7bf0f101262648a6afc2bef99c1",
+   "usd": 25454726,
+   "holds": [
+    [
+     "stETH",
+     25454726
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x1cb416b7e8352878fd23ab3d40147fb58af98104",
+    "0x97d0ce5cab584dd42ba61952a0ff9740454c3a6c",
+    "0x76c3618dee0cac520ee41e67e3e0055abd943e38",
+    "0x168ae36b4386cea14475faa41498a0ea63c67dd7",
+    "0xd28c567f1b52119b32a3af6066c36149c2f86d12"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x5f08dda27c30c4614633f4b9081bda8d60705b55",
+   "usd": 24709979,
+   "holds": [
+    [
+     "USDC",
+     19709579
+    ],
+    [
+     "DAI",
+     5000400
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0xda2eb1e5965099c64781a78246e76ab313df0330",
+    "0x7abea59fbe8c83261fe7f76a92288fcaec37265a",
+    "0x06ceaf10a2921d92948a809a4781195c0b5a3378"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xe43434b8eaf97160f4b911ea4afe72c06db29871",
+   "usd": 24495631,
+   "holds": [
+    [
+     "cbBTC",
+     21896381
+    ],
+    [
+     "USDC",
+     2599250
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x1346334ec2683f0f7f81274b6f35cdf13ba89df1",
+    "0x69789d2f41bc4fd1960c910f2a01665a3daeda91",
+    "0xad7a5b6a96ac79b15e3a2462917c7ea62144c2ed"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x58821b642cafe7e8ec301ac5344e3bbb455e94d4",
+   "usd": 23099671,
+   "holds": [
+    [
+     "DAI",
+     15101197
+    ],
+    [
+     "USDC",
+     7998473
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x7cba8b4e631c4635eb229dbf7ebe660ca6f5a742",
+    "0xe8e815d51f5215ed9b65024880084add3ab7087d",
+    "0xb26ab072751d4c610a61c139193a973b7bb3a813"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x71f8f067348d47cced223ea24d2d77235bea722b",
+   "usd": 22870001,
+   "holds": [
+    [
+     "USDC",
+     14356102
+    ],
+    [
+     "USDT",
+     5218391
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0xd3dd02ef3e32baf7b69eddec34f0444f08fedb65",
+    "0x6615ab142a2847730195a2fa94cceee018671c4b",
+    "0xa4fddcfa01159d984ae031e46a68856842b58fa4",
+    "0xb6f2234643763604cc8028c759d16973cd1ec4bf",
+    "0xa031d3affc1392c556c33fcb9b91cc5d082de8ec"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xcdf7f7f4b6b9ac3bd8da849296131b431fe51c77",
+   "usd": 22331797,
+   "holds": [
+    [
+     "USDT",
+     12333579
+    ],
+    [
+     "USDC",
+     9998218
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0xc65234606924b2cf833dc91d87f25480bc2cb541",
+    "0xfce8967553ef5cb58d4a9ce399126a908a1cfa73",
+    "0x87432165ef7ee53c60219f6793aa74fa0d6e1d09"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x05bc11f64c6515bb384b05bfd3e0d0424fa65aa4",
+   "usd": 22294301,
+   "holds": [
+    [
+     "stETH",
+     22294301
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 4,
+   "owners": [
+    "0x95373b57f09f48d41380e8e300629805fea81e7e",
+    "0x58983b285f1038b4f35b1460c3c920a68ec64be9",
+    "0x203aece710b284dba1e2497e0e7e4bb0036ad859",
+    "0x26206caca89d7047dad7e3a15f18f0614a4b82d2",
+    "0x163cf0afe22c86b32a47325823169b270faaba1c",
+    "0x727b479ab37ee9409f26a6c7c3f934b1bce48285",
+    "0x02bcd2a0d734700a0c1d4bcf7e2cfdbf4547d9c5",
+    "0x1a1df9c4b418daa150ba64dc25358a182b82e72e"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x5eab1966d5f61e52c22d0279f06f175e36a7181e",
+   "usd": 22094105,
+   "holds": [
+    [
+     "LINK",
+     22094105
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x84852cf2b9c094cb2496f2b1a8d8b9d80a7ce1e4",
+    "0x58e9aef070fdee343f5a5201e8543a652e028c78",
+    "0xedfc6f5916b9bebfa1c0c7246c70c6e79682015d",
+    "0x76f4f856361220b8e8aa2a35b64b2de30c368980",
+    "0x47372464704eb9038806e01e561f8091d6f028f5"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xc9e397454f5478f4418e45181849c6ea66303d5a",
+   "usd": 21079493,
+   "holds": [
+    [
+     "USDY",
+     21079493
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x0b7ac9af90cacba30b20139bca0c710c6f1ae171",
+    "0xaa6ace71d64bda707b30805f204441e0230d1c38",
+    "0x0ca7e7bb020f5891c165bb7de3ce5d4f89a77cc6",
+    "0x81677d4c9e2794b9216732649692dce0bb609858",
+    "0x3612f3230953be6140999c6f62af93c1c1c3229c"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xd4b1c82ec1d342cf2876f3d78a911518e9cb836a",
+   "usd": 20016164,
+   "holds": [
+    [
+     "USDC",
+     19996183
+    ],
+    [
+     "USDT",
+     19980
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x5104a5c66f8049e4123e5b1855950b3306a4331d",
+    "0x0bb5d4e102be08fd94aeca553658935d0208e4c4",
+    "0x51aa7f4efd9a4d4e1086f01eb3bfe74d7f741e68"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xf3972a7153ff9615beb6eef6d6d7a1d477554ef2",
+   "usd": 20016164,
+   "holds": [
+    [
+     "USDC",
+     19996183
+    ],
+    [
+     "USDT",
+     19980
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x5104a5c66f8049e4123e5b1855950b3306a4331d",
+    "0x0bb5d4e102be08fd94aeca553658935d0208e4c4",
+    "0x51aa7f4efd9a4d4e1086f01eb3bfe74d7f741e68"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x37342eb1719ec3d97f7c41c99f9af778093f1277",
+   "usd": 19996183,
+   "holds": [
+    [
+     "USDC",
+     19996183
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x698b0b2debbe9393d0549b4f0548ae6d34920fc7",
+    "0x5ec1ddcbc613b14e615b1143545faffc73c2ee9c",
+    "0xf3fe88ed47aa7c024c2785dc1b24ed3df8a6011c"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x413b46c74f5b1d7a7f6bb6b2d19401fc1093dae1",
+   "usd": 19996183,
+   "holds": [
+    [
+     "USDC",
+     19996183
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x698b0b2debbe9393d0549b4f0548ae6d34920fc7",
+    "0x5ec1ddcbc613b14e615b1143545faffc73c2ee9c",
+    "0x51aa7f4efd9a4d4e1086f01eb3bfe74d7f741e68"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xb75102a245c5f7674b3f21f98d59cbc4b83a5b45",
+   "usd": 19996183,
+   "holds": [
+    [
+     "USDC",
+     19996183
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x698b0b2debbe9393d0549b4f0548ae6d34920fc7",
+    "0x5ec1ddcbc613b14e615b1143545faffc73c2ee9c",
+    "0xf3fe88ed47aa7c024c2785dc1b24ed3df8a6011c"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x0a4e953a578bbd5f48966884f8df880d48c9229f",
+   "usd": 19989779,
+   "holds": [
+    [
+     "DAI",
+     19989779
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0xac42cc521585e8a735c7aca48f900a8c279af4f8",
+    "0x15b25fd8f201f858049bfe8fdc35983fff81eb1f",
+    "0xc8128f58225298c75cce1a1ef932d2a4d59b7bfb"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x3312cc371fe0dd5171878630a1e5cf69778e8fa5",
+   "usd": 19963900,
+   "holds": [
+    [
+     "USDC",
+     19963900
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0xe2cbb2fd440133946cd5171f675e1075570c5cae",
+    "0xdb8441d6adb9f69af1c339a685e1e26c3c3816db",
+    "0x81961c315e38badc02c014a13dd1d4b3dab81d15",
+    "0xd5b033abdd8f0f2916f5b3ff098056febcd45c1b",
+    "0x5cd1e413ec933114c52f00545261ce00fd1b037c",
+    "0x61eac1f1c50c501af35a48d6ab7c42c24b399536"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x0e928b196f0ba723de312a7798027b014a7f1055",
+   "usd": 18689673,
+   "holds": [
+    [
+     "USDC",
+     17097771
+    ],
+    [
+     "ETH",
+     1591903
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0xe742d4406b3b15c25833a11b618b544a9eecc120",
+    "0xa94b0f286f114b7c0c5069a43943ca04166aa2ae",
+    "0x2661e03bdc8a1451665e1484e4570f1ca5ae4286",
+    "0x28f5feb85fae2cc19ba94993eb22fb34ea95b5b1",
+    "0x5e857cb18796393babf35edd1ebe110b0b6973b7",
+    "0x4238cbff35f5c83a2b27c58e92580b2c2814f416"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xc0db94fdde74f3902ea7995194d290f6bee78f8c",
+   "usd": 18527131,
+   "holds": [
+    [
+     "USDY",
+     18527131
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0xbf4adcb2a9599efbf0971410307e14ba7452c226",
+    "0xc4e57689ea246f37a2c6cde63b384b6d367f2b0f",
+    "0x04c93eb03c5a93db72da3c298dfceebb84e3e4fe",
+    "0x8499abc5e36e91f055be5c9ee690d9ec9a430c36",
+    "0x63052525c668daeb563a3ec9f5e38a24c44d5dd5"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x7c4c7ac39f3db79b10400b17a2f67dd6a4e9fec3",
+   "usd": 18360818,
+   "holds": [
+    [
+     "WETH",
+     5262913
+    ],
+    [
+     "USDC",
+     4724192
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x28e1d58d784ad40cbd59f8ae4c7ba3642363a1bf",
+    "0x7b01696f12e093e4107f38a532f4c101528523b1",
+    "0x448712539a04a2948b4196497d1d4072cad18863",
+    "0xa91a95b7aa22bab8eeb88ade7ee14a33937714c3",
+    "0x4ae9e66ad425e5c0bdeae97622808672f5bd3874",
+    "0x528cc957043c97ad25e8ea406d231991cfa99e01",
+    "0x32b887aa055e3c549e789046e1e1284cae933d85"
+   ],
+   "library": [
+    {
+     "address": "0xff51a5898e281db6dfc7855790607438df2ca44b",
+     "bytes": 21451
+    }
+   ],
+   "review_data": [
+    "decompiled.jsonl.gz"
+   ],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x83ff6156b6f6db6a2db15ebf8003fcee903f15f9",
+   "usd": 17489795,
+   "holds": [
+    [
+     "ETH",
+     15771689
+    ],
+    [
+     "stETH",
+     1718106
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0xa9798ff8202259fd2746472fe22b04dfa3772b20",
+    "0x328cfe4a7aa360158e1bee052631cc567e3a38f9",
+    "0x6032322b031ec38a8d910723294bb3d9a8a3cd29",
+    "0x64c1a1189a9bd561d214f58aa10359e5107a7b40",
+    "0x03acb6e9c5a5610ee9a739c6fc1593c46b95ce2a"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x5a236a7098a862fbf1c36524422577e03d430349",
+   "usd": 17075650,
+   "holds": [
+    [
+     "ETH",
+     10797353
+    ],
+    [
+     "wstETH",
+     5642879
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x10aab4b0ef76aa2ac9b5909e671517a1171b050e",
+    "0x77693ff03fd85f9181e5e577b8cabfddac00880a",
+    "0x928477dabc0ed2a6ce6c33966a52ea58cbdea212"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x6ba7843b25869a7a2570eebca10d5fd7192c81f9",
+   "usd": 16985078,
+   "holds": [
+    [
+     "ETH",
+     16985078
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x732b19b0364f7acb2f4e209be59b04c02e1c56b7",
+    "0xcd5b2e69f15126d82479e83bea68290cd201b717",
+    "0x81d04e4c42739d21ee19a63b20bb3a80ad404925"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x113ae1025804c925d83e45e2818a2ff8337b4180",
+   "usd": 16235608,
+   "holds": [
+    [
+     "USDC",
+     16235608
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x5b98b80b04c344eadbc44abaf84d2b3b01062fad",
+    "0xf90151526346c5c3f3bd108bf6efb9477ca75752",
+    "0x33f371902ae9aa191108575ad1ffb4da10e46b3a",
+    "0x5d63c30e564921f8f1255fb680238ef1c3cda812",
+    "0x455b8ba5fec28d118d9145ecd9e0440e5bc9c31c"
+   ],
+   "library": [
+    {
+     "address": "0xff51a5898e281db6dfc7855790607438df2ca44b",
+     "bytes": 21451
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x36eed1a4dd70f0731dd20ef76c32345185a8a042",
+   "usd": 15903280,
+   "holds": [
+    [
+     "ETH",
+     15903280
+    ]
+   ],
+   "kind": "MultiSigWallet",
+   "threshold": 3,
+   "owners": [
+    "0xf7bbf46895b7f5c92fb56f79da353cd7789f4347",
+    "0xc7af7f76e683c40b7031fe59122255ecacc2324a",
+    "0x96ae7ed63836a0170dae64964b9b4aeae5cf7514",
+    "0x2815a813779a50e8e4b20aa64cecfd93c9aa37e1",
+    "0x89165425fe7bbab61a28d16685d5cbe45526bc28"
+   ],
+   "library": [],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x5a9727cbcb394a8f8658656139c199d4bde4a409",
+   "usd": 15455020,
+   "holds": [
+    [
+     "WBTC",
+     8874375
+    ],
+    [
+     "stETH",
+     3804321
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x0832d08132477ae9208f34f6a78d5205ba596259",
+    "0x9345050dbed69c46c0e2eac60986d79d83769e4d",
+    "0xeabe49514afaa7d4562e0f7ad825134b0fc0705f",
+    "0xbe8cec406d85c285e0330ef38e6d0135497c5054",
+    "0x1eb90432f56b8a81e27871c8ccf892315a7a4035"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xabf2a7d999d7ebf2a0e29f267e6bc93198818a96",
+   "usd": 15202023,
+   "holds": [
+    [
+     "DAI",
+     14288043
+    ],
+    [
+     "USDe",
+     697287
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 1,
+   "owners": [
+    "0xc8ee91f88fbac0903c85c2eee22774440f4f352d"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x2ec96c9af82ddd650c0776cb0da93beaa7ce2a10",
+   "usd": 14790993,
+   "holds": [
+    [
+     "UNI",
+     14662032
+    ],
+    [
+     "USDC",
+     50380
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0xe939d14e09ee32e19c4212909aad335cde446c4c",
+    "0xac68d69dc0fe6e00bcdabee391b06d09098804bb",
+    "0xc8c31213545f32230e0327db76df5538c2836081",
+    "0x77f1c7f2fcacfc750c285a94e2aeae7d6b643a3a",
+    "0x0c6b476f84aec67c09042e013ccdd3de77de5177",
+    "0x01bc161f133d37ed8624f77e1dcf1671b9423c92",
+    "0x6d3e7fe543eb2d8510e04116e03d5381be320d70",
+    "0xe14722b5f1aa6ea161e547c5ca598068ec1b3bc0"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x9d6a86facdcf24859a38e6b9a2ef87610a4fc157",
+   "usd": 14026175,
+   "holds": [
+    [
+     "LINK",
+     13997191
+    ],
+    [
+     "USDC",
+     28985
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0xda5fe82fd0e212a1f889bd02bda3705e8147a64b",
+    "0x29a2db9fcbb1a1aeb323b9109ef9431b2cfe5413",
+    "0x7ab003a9c7cd3016e90a03a4a608975a6fac40b4",
+    "0x31e16f375531f8d77e027ff935e1114ed62d797b",
+    "0x7420879541250749544cf8180b664e617f3fd49f",
+    "0x5a5a8c7e8448484cf3458d7f426876e79c529f41",
+    "0xdb4f5e35e49a2cbf5431b18bb11cffb405bc98a3",
+    "0x162a8e51e69d72a4ba462220ae9a2e94e44d753f"
+   ],
+   "library": [
+    {
+     "address": "0x34cfac646f301356faa8b21e94227e3583fe3f5f",
+     "bytes": 24040
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xa923b13270f8622b5d5960634200dc4302b7611e",
+   "usd": 13920596,
+   "holds": [
+    [
+     "USDC",
+     13920596
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x362208b5c0364e9100003192fca06647d4db6ec7",
+    "0x3efe90a5e404791c1a828cc0958cb7cb42ccc7c7"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xfe80804d2e3ab78a13ce90f45b2803cf9bbd1f51",
+   "usd": 13623675,
+   "holds": [
+    [
+     "USDT",
+     12062869
+    ],
+    [
+     "ETH",
+     1560806
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0xe46bb4f87278af83b16213ea3c3d2cd5e7d49b8e",
+    "0x0ab731aae038cd15ae25c78a6c6d74fa32533e6a",
+    "0xa1f2d386379f1ecc36ec1bc8ceb593632418cc39",
+    "0x615f13df6bac22fcd5089ef1a9beedb78fc617b5"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xb55703d907c93cfc1632c994a0202e42877c07ff",
+   "usd": 13592164,
+   "holds": [
+    [
+     "ETH",
+     10245913
+    ],
+    [
+     "USDT",
+     3346251
+    ]
+   ],
+   "kind": "MultiSigWallet",
+   "threshold": 3,
+   "owners": [
+    "0x699c7bef069a64997cb4ea649157938b76db11de",
+    "0xc9d75936bf44a7251e368b5793b464adea8367a4",
+    "0x53a6a5890a5960415f89984130bd178727bd5f70",
+    "0xe626416abdec34e9759f2a3e4677192ea3378d7c",
+    "0xdff656043b1519ba31f6ac47f0102361df1217de"
+   ],
+   "library": [],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xb6a0af3f5d1c4682e2179e5224d19020b4e357a7",
+   "usd": 13074220,
+   "holds": [
+    [
+     "USDT",
+     13074220
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0xc65234606924b2cf833dc91d87f25480bc2cb541",
+    "0xfce8967553ef5cb58d4a9ce399126a908a1cfa73",
+    "0x87432165ef7ee53c60219f6793aa74fa0d6e1d09"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xeed42ee7e775f0b0865976c3b2491d4e077dece1",
+   "usd": 13065321,
+   "holds": [
+    [
+     "stETH",
+     11501723
+    ],
+    [
+     "wstETH",
+     1563598
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x859e753b814363c444a5bb788be6264169215a9b",
+    "0x2c360616088e1b1758cde6d5bd5e8b39fb47a255",
+    "0x949d60ba63d12b9a5f05d8fe1a17895199307dc8"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x00738c1d1ea10b2524e2e974c5f72e8ea06e3a3d",
+   "usd": 12880517,
+   "holds": [
+    [
+     "WETH",
+     5292334
+    ],
+    [
+     "USDT",
+     4728740
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0xbdd9171211b3eb8b45158fd76d909cf79e0f121b",
+    "0xc0fca595f60cc10a727932ad57817ccc468aad32",
+    "0xcc734cebf6bd685e1d74ac6b09bf2fca867d7791",
+    "0xb9e29984fe50602e7a619662ebed4f90d93824c7",
+    "0x636e1a283f753e347d7c64eb5cc12bc5314a82dd"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": true
+  },
+  {
+   "address": "0x1feefb0671967b711deccc3afb01220ad4a6b4ca",
+   "usd": 12336684,
+   "holds": [
+    [
+     "ETH",
+     12336684
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x02aaf5995b5047b0ad59ce9d8f9240c00b8692f5",
+    "0x668027ccca77a349c9c7e646106274b06430897c",
+    "0x7e00e700180086888792cf101d379c14ffba0feb",
+    "0xb1edfe0273e46d4368e8032408cc87d3ed86ce36",
+    "0xcc24f0b82a8c3c0f17552202d33170e28fbaf7b3",
+    "0xe0cc0100471282d1cee1122e73e7d9e532b44133"
+   ],
+   "library": [
+    {
+     "address": "0x34cfac646f301356faa8b21e94227e3583fe3f5f",
+     "bytes": 24040
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x990bc09130b9006523e97aadc1f8406aedad35d9",
+   "usd": 12183929,
+   "holds": [
+    [
+     "USDT",
+     12183929
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0xc65234606924b2cf833dc91d87f25480bc2cb541",
+    "0xfce8967553ef5cb58d4a9ce399126a908a1cfa73",
+    "0x87432165ef7ee53c60219f6793aa74fa0d6e1d09"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x888e47c0b79e145c04853d61b7cab0f5e559a0b2",
+   "usd": 12133674,
+   "holds": [
+    [
+     "USDT",
+     12133674
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0xc65234606924b2cf833dc91d87f25480bc2cb541",
+    "0xfce8967553ef5cb58d4a9ce399126a908a1cfa73",
+    "0x87432165ef7ee53c60219f6793aa74fa0d6e1d09"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x26aaf7491588d4ff1146523917fb196b307603c8",
+   "usd": 11962625,
+   "holds": [
+    [
+     "USDT",
+     7864195
+    ],
+    [
+     "USDC",
+     1940729
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0x5d56dd03d95687240fe4ff490dc5a1ff3fdf2a6e",
+    "0xaf7c97c43d1bf0cacb6d94c045e17948e85f2189",
+    "0x0a1705ffeb46367130a7ac92fda4418ebc019644",
+    "0x9e23be63ae0a1667c21caf7072683aacd5c6a60d"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x79710df1525dc71a8fb83959c230250da5979ac7",
+   "usd": 11885099,
+   "holds": [
+    [
+     "DAI",
+     11885099
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0xba3698e85aa8b607defd82f15721352591fff559",
+    "0x5e76bf6bc737456f1270e507bd59247ab652726c",
+    "0x9786fb602bffe86864ae5f8c1aa918c6659f1449"
+   ],
+   "library": [
+    {
+     "address": "0x3e5c63644e683549055b9be8653de26e0b4cd36e",
+     "bytes": 23800
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x247b57471ff9f4c99759ebca3adf59c1a8f3583c",
+   "usd": 11777553,
+   "holds": [
+    [
+     "USDC",
+     3995495
+    ],
+    [
+     "ETH",
+     3932464
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 4,
+   "owners": [
+    "0x2f6f55848ba1224339f5277031d9887a6a43b0f4",
+    "0x779f61d0ac3bb617660b787d1375c155a56e64a1",
+    "0x5a9d4072dad1ea5d0f1f2adff0708ca04ba32599",
+    "0x6bec52a20cd89587908ce95a33da4739f80ff33d",
+    "0xef414c45537b18039f22e2ed554804cd617b8b86",
+    "0x1f1c91c35ca35a1be2a2e15dc50fdbc0737f4f71",
+    "0x4e1315b5cb6105675dc7b0b0e036a9da2e282410"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x7785ddcece9e3c7d86279cd5e79e4e155f8eb816",
+   "usd": 11754750,
+   "holds": [
+    [
+     "stETH",
+     11754750
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0xe46bb4f87278af83b16213ea3c3d2cd5e7d49b8e",
+    "0xa1f2d386379f1ecc36ec1bc8ceb593632418cc39",
+    "0x0ab731aae038cd15ae25c78a6c6d74fa32533e6a",
+    "0x615f13df6bac22fcd5089ef1a9beedb78fc617b5"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x915aca31cf2c51951178f4ee29075a6d69ed6e15",
+   "usd": 11674463,
+   "holds": [
+    [
+     "ETH",
+     5000578
+    ],
+    [
+     "USDT",
+     3996081
+    ]
+   ],
+   "kind": "MultiSigWallet",
+   "threshold": 2,
+   "owners": [
+    "0x3c7e85b6d73567cbcbdf4ace56e978d0377f4f89",
+    "0xfd6eb2fd10d7e4926e58ff53203dc85f71acd436"
+   ],
+   "library": [],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x1da05bce1edd2369cddcb35e747859ef6a675010",
+   "usd": 11571024,
+   "holds": [
+    [
+     "stETH",
+     4889654
+    ],
+    [
+     "wstETH",
+     3813011
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x94f81d077a415470a8c3cd331e912f4c32ccf8e7",
+    "0x8a473efb809b1c9ea7a4dd5cdd498e1fac54da14",
+    "0xddb5ff5aa502a3b9f3e08dd9d0fa248eb8b477f2",
+    "0x38327c8644bfb116bfca0c7030e88182d9abb14b"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x6f3f68525e5edad6f06f8b0eae0dd7b9f695af13",
+   "usd": 11297385,
+   "holds": [
+    [
+     "wstETH",
+     8500633
+    ],
+    [
+     "USDC",
+     2355171
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0xa2507c9284654df0ccc419becd458637b3eefc80",
+    "0xb3905d77186c0024667da23449d3eb2b92afe994",
+    "0x32cbc4812ae0f33b394dbd3728b07166ba60eb6f",
+    "0xa1fcc3618b10102e2b60aef892c09fef6e25d8d0",
+    "0x1d544630452e216925dfa027f8124e20e343b18b",
+    "0x1d2fb20f55bb5eef92681dd11effa47557495717"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x9ba3b453a71a95c3a15e1fc7b46afd3d50e6715a",
+   "usd": 11287412,
+   "holds": [
+    [
+     "USDT",
+     10337195
+    ],
+    [
+     "WBTC",
+     863453
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0xf506b85a6a961b3933ee37c56f519a9c9d0593fc",
+    "0xb3f02dea133a866a1fdc13bf8328b994aef9866d",
+    "0xe9bc67ecbd5c0c2921719c68403f19bdaf651a92",
+    "0xfb2741c2c9c6eaa79507d2021dc9a90d1f1e2125",
+    "0x8c8bcbd96b9284b6436b2bdca6997ee53add1057",
+    "0x39ceee957edca7349dffb1af1c54a65fa877abcd",
+    "0xb7132684977cb21a74a608bf2d158d373d1eddab"
+   ],
+   "library": [
+    {
+     "address": "0xff51a5898e281db6dfc7855790607438df2ca44b",
+     "bytes": 21451
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x997579bd923cfe2a630bc582ac7b161318e16e28",
+   "usd": 11190243,
+   "holds": [
+    [
+     "ETH",
+     11190243
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0xeef85451b3a35ace1fd78175514dd14a1d144565",
+    "0xc2672059d993d594de01bd68977e66d3d734ddf8",
+    "0x48a3019ecf3dd7c87f2890934d525a11a0ac3d01"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x593f9a120cd21ef38d4b0e761fa5385fc7d66c96",
+   "usd": 10961003,
+   "holds": [
+    [
+     "PEPE",
+     10958390
+    ],
+    [
+     "ETH",
+     2612
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 1,
+   "owners": [
+    "0x33d52f972f8d56c6f7cbc4f8bccc4884799761d4",
+    "0x3a3814829aeff40fb9ad0bf35a8df23743e94163"
+   ],
+   "library": [
+    {
+     "address": "0xff51a5898e281db6dfc7855790607438df2ca44b",
+     "bytes": 21451
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xfeb5d8a6e71126529a2dca33fe0a9ca291ded0b6",
+   "usd": 10557141,
+   "holds": [
+    [
+     "USDC",
+     10557141
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x7d2b6c692cc2ba2b4d743cbe0e051a653644eaf3",
+    "0x9924f4201bebbbf70611b0b8dbb27d73bd358efb",
+    "0x53608449f2f4fbb1cecf6eb5f2f9f537214e61e5"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x2f23505dc53f4aa022c5d21aefbff1e320ff3f01",
+   "usd": 10545854,
+   "holds": [
+    [
+     "cbBTC",
+     10539338
+    ],
+    [
+     "USDC",
+     6516
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x5eca8c33eb85fd9f10926d96e9c81552162156c0",
+    "0x66f49a95ce925f4f1a389ebaafbb5a5e80ac5673",
+    "0xbeb77fcaf289790183e0bce2552f2d567e634249"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x7dc3b586d4f3df925a707cd4ffa7c8f4c74c7498",
+   "usd": 10535752,
+   "holds": [
+    [
+     "USDC",
+     5144052
+    ],
+    [
+     "RLUSD",
+     4209463
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0xb2edbefc5571a4b8189b81ee93966278aca60e36",
+    "0x368e10c83440f3d1e14bfb8a6af363473b963915",
+    "0x95cedc6cae970e28c400ca280ba7e19d40f13be9",
+    "0x6f931388cd80d38c1d6dddfe6795c25bc544b40e",
+    "0xfd33b35e5720fcf1be15c5b8fe6faa8adc508a06",
+    "0x3ac6cb2ccfd8c8aae3ba31d7ed44c20d241b16a4"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x62e0c8742641c5fddf0574b36f7fd648b7669c12",
+   "usd": 10464619,
+   "holds": [
+    [
+     "USDT",
+     10464619
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 4,
+   "owners": [
+    "0x935220f48acd915666bc5361417e43decb6429f6",
+    "0xba9add8aba681b79423fbc184be607fc6389c4e8",
+    "0xe3702a363ad13ece5c0d1811c2f9f1519cf95c39",
+    "0xd4aa6a8abf856b261fd74f2323d8c38213796761",
+    "0xbcc551f0fca34c1294d681b03b835b16c0cfb2e4",
+    "0x636ef29acd2094325448eb7fc31ee76e1e83cace",
+    "0xba8db751030aee5606d5490371dcf0ebddc6aeb9",
+    "0x960bd7bb9df3a680ae6e9353abea053e7ae25e77",
+    "0x8dfa101584fcfebdfb6e4a0bc504a20a35080054"
+   ],
+   "library": [
+    {
+     "address": "0xff51a5898e281db6dfc7855790607438df2ca44b",
+     "bytes": 21451
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xb9f332ab5342edd6c94697acf37d8b4e845d83a7",
+   "usd": 10310582,
+   "holds": [
+    [
+     "ETH",
+     10310582
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x6c0adc201018d83be602143496344d7f00b74fcb",
+    "0x70d3517d1c40f27d5264e44693f2f057f78de103",
+    "0x772f8a3172f40fa729aadcfcf02ca85782926648"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0xf7a5159085722718dc1276de5979df468975ec11",
+   "usd": 10233721,
+   "holds": [
+    [
+     "WBTC",
+     6858515
+    ],
+    [
+     "USDC",
+     1451754
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x8bbf87259f807905fd4a2bff5d9365bed6df0c2c",
+    "0x309a315fa86a880a1fa826ea55c543e87597cef8",
+    "0x80a75d777ff810a1ab368f1a15558bc5e0fed48a",
+    "0x26e1bfe81d218bed0e2c597192cfd3eed6f085f4",
+    "0x7723156330f764da454920278d3b2171a047ba7e",
+    "0x25fde3fd765e19b94e8966c85e688e48384ef250",
+    "0xe648f31e21c954a7217abd8eea33c78f4faa2c6b"
+   ],
+   "library": [
+    {
+     "address": "0xd9db270c1b5e3bd161e8c8503c55ceabee709552",
+     "bytes": 22958
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x149b41b1e4c00b5f9aa34b14fd9f84cfd2f014e5",
+   "usd": 10051860,
+   "holds": [
+    [
+     "ETH",
+     10051860
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 3,
+   "owners": [
+    "0xcfc1fcbe15f24930945bc78c5fe5f2c1dc67b133",
+    "0x251c2715a6885e173647ce06bf4670c9c6ed5ebf",
+    "0x9d5b895e3a0a8b9f9db2aef2586976a68a14b9e1",
+    "0x1e3ff50025143cb0bd9d5d3694cb2dec2b8e270f",
+    "0xa06624e91a7c55ded241a47d9ad59d350a895fa8",
+    "0xaba93e255116ebb3f9dee03b61423aa2af0d75c9",
+    "0xcfcfa057ccf4081c237a1acb0a3dbc039482af00",
+    "0x51abf2dee4eade50265b00f17fab22007bdaa3a5"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  },
+  {
+   "address": "0x2327a40429cb4cd21c7648eb0493c3770fd30341",
+   "usd": 10008082,
+   "holds": [
+    [
+     "USDC",
+     9998092
+    ],
+    [
+     "USDT",
+     9990
+    ]
+   ],
+   "kind": "Safe",
+   "threshold": 2,
+   "owners": [
+    "0x5104a5c66f8049e4123e5b1855950b3306a4331d",
+    "0x0bb5d4e102be08fd94aeca553658935d0208e4c4",
+    "0xf3fe88ed47aa7c024c2785dc1b24ed3df8a6011c"
+   ],
+   "library": [
+    {
+     "address": "0x41675c099f32341bf84bfc5382af534df5c7461a",
+     "bytes": 23579
+    }
+   ],
+   "review_data": [],
+   "named_on_other_cards": false
+  }
+ ]
+}

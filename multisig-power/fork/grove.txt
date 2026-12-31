@@ -1,0 +1,12 @@
+pocket 0x2cd29609 holds 100000000.0 USDS | basin 0xf08943f8 | timelock 0xa52dc987 delay 604800 | Safe 0x9184ddbc keys 2
+   1. the Safe orders the role that names the pocket: True
+   2. after seven days, run by the Safe: GS013
+      run by one of its owners: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xe2517d3f: 000000000000000000000000423338223091751245170eb3cbe891ead14f982bd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e53514
+      run by a stranger: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xe2517d3f: 0000000000000000000000002222222222222222222222222222222222222222d8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e53514
+   may run orders: 0x00000000 0
+   may run orders: 0x1369f7b2 1
+   may run orders: 0x9184ddbc 0
+   3. run by Grove's proxy itself: True
+   4. the new role holder names a pocket of his own: True
+   pocket now holds 0.0 | the new one 100000000.0
+END
