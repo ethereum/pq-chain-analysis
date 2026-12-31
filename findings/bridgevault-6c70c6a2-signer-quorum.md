@@ -167,6 +167,42 @@ checks:
   ref: 'https://github.com/skylenet/pq-chain-analysis/blob/c9355e577f7ecbfea4c6557547050b7836046306/runs/5330-one-time-signer/output.txt'
   says: 'a fork run at the block: test_bridgevault_6c70c6a2 passes; the post-quantum batch pays the pool out and the other signatures are refused'
   for: [justification, action, notes]
+- id: tl-order
+  call: "0x99d3cf6a9ffeb0192ff2805659f6ce6539b415d5"
+  data: "0x01d5062a000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000002a3000000000000000000000000000000000000000000000000000000000000000000"
+  from: "0xdb1a35b0c8bb727a8ce5314b4fcca874614138bb"
+  is: "0x"
+  at: 26738500
+  says: "0xdb1a35b0 can schedule a call in the timelock"
+  for: [evidence-3, notes]
+- id: tl-run
+  call: "0x99d3cf6a9ffeb0192ff2805659f6ce6539b415d5"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0xdb1a35b0c8bb727a8ce5314b4fcca874614138bb"]
+  is: true
+  at: 26738500
+  says: "the same account may run it once the wait is over"
+  for: [evidence-3, notes]
+- id: tl-keys
+  call: "0xdb1a35b0c8bb727a8ce5314b4fcca874614138bb"
+  fn: "getThreshold()(uint256)"
+  is: 1
+  at: 26738500
+  says: "that account is a Safe that needs one signature"
+  for: [evidence-3, notes]
+- id: tl-owners
+  call: "0xdb1a35b0c8bb727a8ce5314b4fcca874614138bb"
+  fn: "getOwners()(address[])"
+  is: ["0x675ebdc155e89c31229b0c7af38d8d355e61f50d"]
+  at: 26738500
+  says: "its owner"
+  for: [evidence-3, notes]
+- id: tl-owner-1
+  code: "0x675ebdc155e89c31229b0c7af38d8d355e61f50d"
+  is: empty
+  at: 26738500
+  says: "this owner is a plain key"
+  for: [evidence-3, notes]
 sources:
 - who: "skylenet:T-01a261e8-8d20-7160-bd8c-beb54c5406ad, Claude"
   date: 2026-12-10
@@ -185,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: redeem needs three of four stored ECDSA signers (97-117); my own fork run also paid out the vault's WETH, booked fees aside, by the timelock owner's one-time-signer route, so MEDIUM holds."
   claims: "8f7a7467f709f69f309090cfbe765e037c4521a768d3cf741911bdf849de5020"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Count holds: mindelay 172,800 s, tl-order, tl-run, tl-keys (1 of 1) and tl-owner-1 (plain key) back one key plus two days; Evidence 3 says so; MEDIUM stands; the diff is only the added lines."
+  claims: "e77b3fe9a03b289c8fac240de1634cbc5b8a2a2efb66e4819f78eabf76c80647"
 related: []
 ---
 
@@ -196,7 +238,7 @@ BridgeVault holds tokens users lock to bridge out and pays a redeem when three o
 
 - [redeem](https://etherscan.io/address/0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b#code) recovers each signature with ECDSA and needs k stored signers, three at the block.
 - It then pays the recipient from the [vault](https://etherscan.io/address/0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b#code), less the redeem fee.
-- The [vault](https://etherscan.io/address/0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b) has no upgrade; its owner, a two-day timelock, can only add or remove ECDSA signers and set k.
+- The [vault](https://etherscan.io/address/0x6c70c6a2b6b2b0d40e826bfde89fe2e081ca408b) has no upgrade; its owner, a timelock one key can use after two days, can only add or remove ECDSA signers and set k.
 
 ## Reviewer notes
 
@@ -214,6 +256,7 @@ redeem (BridgeVault.sol 77-125) builds an eth-signed hash of amount, recipient, 
 - value at block 26,600,000: 0.00 ETH + 4 priced tokens = $100,957
 - Ruled out: another guard on redeem besides paused, the burn id and the signatures.
 - Project left empty: no check names the team.
+- Who can use the timelock 0x99d3cf6a, at block 26,738,500: the one owner key of Safe 0xdb1a35b0 orders any call, and two days later the same Safe runs the call.
 
 ### History
 
@@ -221,3 +264,4 @@ redeem (BridgeVault.sol 77-125) builds an eth-signed hash of amount, recipient, 
 - 2026-12-11: checked for #1543 against verified source; tied the action to its checks.
 - 2026-12-26: #5330: MEDIUM to CRITICAL at step 3 under R1 (the owner, 2026-12-25): the forgeable signers paying the pool out to a new bridge no longer counts as the fix, and nothing else changes the check or moves the pool.
 - 2026-12-26: #5330: CRITICAL to MEDIUM at step 2 by the one-time-signer route (the owner, 2026-12-26): a fork run at the block shows the contract's own administration ending the forgery and paying the pool out.
+- 2026-12-31: who can start the timelock, with checks (#209).
