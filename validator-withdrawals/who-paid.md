@@ -1,0 +1,26 @@
+# Whose ETH was staked: the 25 wallets whose card said `whose: operator`
+
+`paid.tsv` names who paid each deposit. Here is where those payers' ETH came from (Etherscan, normal and internal transfers over each account's whole life to block 26,740,000, `payer_inflows.py`).
+The rule is the census's of 2026-12-31: ETH that an outsider sends an owner and the owner passes on into the stake is the outsider's payment. An owner's own ETH is what it held and used before.
+
+| Wallet | Who paid the stake | Where that ETH came from | Shown |
+|---|---|---|---|
+| `0x79002bfb` | owner `0x3ee4361b`, 960 ETH (2024) | 9,285 ETH it had since 2017 | the owner's own |
+| `0x4e4f73f5` | owner `0x5f48f5a1`, 416 ETH; the wallet, 43 ETH | the owner traded on exchange contracts from 2022 on; 131 ETH in the wallet came from it | the owner's own |
+| `0xbfb74a55` | the wallet, 1,504 ETH, 384 of it staked again after an exit | 765 ETH from two owners that had it since 2017 and 2020; 320 ETH from `0xf671284d`, not an owner | both |
+| `0x4297cc86` | `0x9b900ed2`, 64,000 ETH; `0xd7a51ef6`, 64 ETH | `0xd7a51ef6` paid `0x9b900ed2` all of it; it was paid by exchanges' accounts in the same weeks. Neither is an owner | open |
+| `0xfc6e18e2` | the wallet, 40,064 ETH | 40,000 ETH from `0x159a796a` in the same hours, not an owner | open |
+| `0x9e701692` | the wallet, 21,856 ETH | 18,963 ETH from `0x6b0fff62` and 2,917 from `0xd99c4a5f`, not owners | open |
+| `0x0e7f0cb4` | the wallet, 15,200 ETH | the same two accounts and amounts | open |
+| `0x28456995` | owner `0x018fe6be`, 18,880 ETH; then the wallet, 18,457 ETH | the owner got 12,080 ETH from Coinbase's account `0xa9d1e08c` and 6,800 from two others, in the weeks before it staked | open |
+| `0xc91cead4` | `0x72ed3297`, 13,828 ETH, not an owner | all of it from `0x8862c49c` | open |
+| `0x2bf395b8` | owner `0xb1fa18dc`, 1,312 ETH; the wallet, 961 ETH | 1,196 ETH from `0xd24400ae` in the days before each deposit | open |
+| `0xecff78bd` | the wallet, 1,100 ETH | all from `0x5295625a`, not an owner | open |
+| `0xc1505b18` | owner `0x43f236bc`, 704 ETH; the wallet, 323 ETH | 704 and 277 ETH from Coinbase's account `0xa9d1e08c`, just before | open |
+| `0xc7f1754d` | owner `0x83477d2a`, 704 ETH | 2,499 ETH from `0xb3e84b6c`, in the same days | open |
+| `0x8304a510`, `0x6db8b5eb`, `0x998fecab` | one owner each, 576 ETH | `0x6b38de84` sent 1,730 ETH to `0x807759b5`, which staked 576 and sent 576 to each of the other two, in the same weeks | open |
+| `0x8318f571` | owner `0xff3cc721`, 320 ETH; the wallet, 201 ETH | 118 ETH from the wallet and 152 from Coinbase's account `0xa9d1e08c`, just before; it also had 999 ETH in 2020 | open |
+| `0x1038411e` | the wallet, 460 ETH | 451 ETH from Coinbase's account `0xa9d1e08c`, just before | open |
+
+The other seven are read on #7039. What the same lists show for them: the Safe itself paid its owner for `0xc5c158c0` (6,400 ETH) and `0xf60cc2e0` (1,376 ETH); the wallet paid for `0xdd3b1aa2`, with 2,599 ETH from one owner and 601 from another;
+for `0x7ebcb27e` 1,601 ETH came from `0x92668133` just before, and for `0x2d889e57` 1,954 from `0x90f47dc4` and 1,506 from `0xe2712115` near the time; the owners of `0xa76145bd` (13,000 ETH from 2020 on, staked from 2022) and `0x3fd8462e` (10,800 ETH over years) had held theirs for long.
