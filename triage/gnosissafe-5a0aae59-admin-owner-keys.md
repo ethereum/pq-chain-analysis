@@ -580,7 +580,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
-- Each of the two Safes behind it has one module (0xa8447329 and 0x45409251), and the 10-of-13 Safe has a guard, 0x24424336. None of them stopped the run. What the modules allow isn't read here.
+- Modules and guard of the two Safes behind it, read from their verified source: each names the other Safe as its fallback owner. The 10-of-13 Safe can challenge the 5-of-7 one (module 0xa8447329) and becomes its sole owner after 30 days without an answer. Owners of the 10-of-13 Safe who haven't signed for 98 days can be removed (module 0x04540925); if fewer than eight are left, the 5-of-7 Safe takes over. Its guard 0x24424336 only records who signs. None of this lets anyone stop an upgrade.
 
 ### History
 
