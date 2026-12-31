@@ -4,8 +4,7 @@ format: 2
 title: Forged validator ECDSA signatures could release xDAI bridge deposits
 status: confirmed
 severity: MEDIUM
-justification: Four forged validator keys release users' deposits; an upgrade by an 8-of-15 Safe can change the
-  check.
+justification: "Four forged validator keys release users' deposits; an upgrade fixes it, by a Safe that must swap its own keys too."
 category: quantum-exposure
 pattern: PQ-5
 study: top-callers-classification
@@ -462,7 +461,6 @@ executeSignatures (BasicForeignBridge lines 22-44, implementation 0x257bdd09…)
 - Ruled out: A fix by setting: the owner can lower limits or replace validators, but new validators still sign with ECDSA; only an upgrade changes the check.
 - Ruled out: Validators replaced without approval: BridgeValidators.upgradeToV230 has no access check, but its one-time flag is already set, so it cannot run again.
 - Ruled out: Whose money: investedAmount (46.4M USDS) dwarfs unpaid interest (1,309 USDS); claimTokens refuses USDS and, while interest is on, sUSDS.
-- Ruled out: The old finding's AMB and Omnibridge escrow are other addresses, not this card.
 - Ruled out: A replay of a real transaction here (today ok, gas 176,535; EIP-8151 alone reverts, gas 177,169) is not cited: its sender's own gas limit, not this card's issue; left for the reviewer to route.
 - Ruled out: The Safe's owners are ECDSA keys; that exposure belongs to the Safe's own row.
 
@@ -471,3 +469,4 @@ executeSignatures (BasicForeignBridge lines 22-44, implementation 0x257bdd09…)
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-30: a second route added (#209): the forged owners of Safe 0x42f38ec5 reach the same money. Rating unchanged: the owners can swap their keys.
+- 2026-12-31: justification: the upgrading Safe must swap keys too.

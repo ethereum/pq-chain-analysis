@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 297726317
+  usd: 304838036
   whose: users
   basis: escrow
 activity:
@@ -338,6 +338,77 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/owner-keys.json"
   says: "for each owner key, a transaction in which its signature shows the public key"
   for: [what, justification, notes]
+- id: staking-wait
+  call: "0xc26016f1166be7b6c5611aab104122e0f6c2ace2"
+  fn: "getMinDelay()(uint256)"
+  is: 259200
+  says: "an order waits three days in the timelock"
+  for: [what, notes]
+- id: staking-may-order
+  call: "0xc26016f1166be7b6c5611aab104122e0f6c2ace2"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x4e59e778a0fb77fbb305637435c62faed9aed40f"]
+  is: true
+  says: "the Safe may order changes in the timelock"
+  for: [what, notes]
+- id: staking-may-run
+  call: "0xc26016f1166be7b6c5611aab104122e0f6c2ace2"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x4e59e778a0fb77fbb305637435c62faed9aed40f"]
+  is: true
+  says: "and run them"
+  for: [what, notes]
+- id: staking-admin-0
+  storage: "0xe3cbd06d7dadb3f4e6557bab7edd924cd1489e8f"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x000000000000000000000000c26016f1166be7b6c5611aab104122e0f6c2ace2"
+  says: "the timelock is the proxy admin of the staking contract"
+  for: [what, notes]
+- id: staking-upgrade-0
+  call: "0xe3cbd06d7dadb3f4e6557bab7edd924cd1489e8f"
+  data: "0x3659cfe600000000000000000000000001a360392c74b5b8bf4973f438ff3983507a06a2"
+  from: "0xc26016f1166be7b6c5611aab104122e0f6c2ace2"
+  is: "0x"
+  says: "it can replace the code of the staking contract (here with the code it has)"
+  for: [what, notes]
+- id: staking-held-0
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xe3cbd06d7dadb3f4e6557bab7edd924cd1489e8f"]
+  is: 3438024597170193150582
+  says: "the staking contract holds ETH that this route takes"
+  for: [what, notes]
+- id: staking-admin-1
+  storage: "0x38fdf7b489316e03ed8754ad339cb5c4483fdcf9"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x000000000000000000000000c26016f1166be7b6c5611aab104122e0f6c2ace2"
+  says: "the timelock is the proxy admin of the contract that pays out unstaked ETH"
+  for: [what, notes]
+- id: staking-upgrade-1
+  call: "0x38fdf7b489316e03ed8754ad339cb5c4483fdcf9"
+  data: "0x3659cfe60000000000000000000000005a7b3cde8ac8d780af4797bf1517464ac54ca033"
+  from: "0xc26016f1166be7b6c5611aab104122e0f6c2ace2"
+  is: "0x"
+  says: "it can replace the code of the contract that pays out unstaked ETH (here with the code it has)"
+  for: [what, notes]
+- id: staking-held-1
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x38fdf7b489316e03ed8754ad339cb5c4483fdcf9"]
+  is: 1181517064281362353120
+  says: "the contract that pays out unstaked ETH holds ETH that this route takes"
+  for: [what, notes]
+- id: staking-stranger
+  call: "0x38fdf7b489316e03ed8754ad339cb5c4483fdcf9"
+  data: "0x3659cfe60000000000000000000000005a7b3cde8ac8d780af4797bf1517464ac54ca033"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: staking-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c8a5b32f5f2ae93fe434c9492988ec5162e672ba/multisig-power/fork/five-million.txt"
+  says: "the run on a fork: six keys, three days, and both contracts are empty"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -356,7 +427,7 @@ related: [optimismportal-c54cb229-snark-proof-release, l1standardbridge-95fc37a2
 
 ## What happens
 
-This Safe can replace the code of Mantle's portal and token bridge, which hold users' ETH and tokens. It obeys six of its fourteen ECDSA keys. A quantum attacker who derives six installs code that sends him everything, at once. Nobody else can stop it.
+This Safe can replace the code of Mantle's portal and token bridge, which hold users' ETH and tokens. It obeys six of its fourteen ECDSA keys. A quantum attacker who derives six installs code that sends him everything, at once. ETH in Mantle's staking follows after three days.
 
 ## Evidence
 
@@ -370,6 +441,8 @@ This Safe can replace the code of Mantle's portal and token bridge, which hold u
 
 The Safe owns the proxy admin of both contracts. Its upgrade call sets new code at once. In the run the new code sends all ETH and tokens to a test account.
 
+The Safe also orders the timelock 0xc26016f1, the proxy admin of Mantle's staking contract and of the contract that pays out unstaked ETH. After three days it replaces the code of both, and 4,620 ETH leaves. Nobody else can cancel.
+
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
 ### Checks
@@ -382,3 +455,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: Mantle's staking contracts added, a second way of the same keys with a wait of three days; `value.usd` counts their ETH (#209).
