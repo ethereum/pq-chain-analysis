@@ -98,7 +98,7 @@ The 42 versions come from the registry's `VaultImplAdded` logs. The run merges t
 | Frax `0xbafa44ef` | anyone | no | a stranger's call stakes 32 ETH on the attacker's key. 194 keys in line; 98% of what comes in is kept back, 0.6 ETH was free |
 | Everstake `0xd523794c` | any user, by staking | no | a user's 32 ETH go to it (block 26,556,700; at 26,740,000 new stake first pays withdrawals) |
 | Kiln, older contract `0xdc71affc` | any user, by staking | no | a user's 32 ETH go to it (block 26,094,030). Its admin stopped deposits in block 26,094,035 |
-| Kiln, newer factories `0xc63d9f00`, `0x2d5e65ff` | anyone, through the pool `0x00a0be1b` or `0x8eea6cc0` | no | a stranger sends the pool's own next transaction; 32 ETH go to it (blocks 26,736,093 and 26,650,090). No key was in line at 26,740,000; the pools held 58.8 and 56.6 ETH |
+| Kiln, newer factories `0xc63d9f00`, `0x2d5e65ff` | anyone, through the pool `0x00a0be1b` or `0x8eea6cc0` | no | a stranger sends the pool's own next transaction; 32 ETH go to it (blocks 26,736,093 and 26,650,090). Open at 26,740,000 too: 469 and 67 keys in line for the two pools, which held 58.8 and 56.6 ETH. That ETH can be staked once the pool's next report sets it aside; none was set aside at that block |
 | Liquid Collective `0x8c1bed5b` | its keeper, a plain account | no | 32 ETH, with the keeper's key forged (block 26,736,021) |
 | ether.fi `0x308861a4` | an account with the approval role, one of them plain | that account is trusted to | 1 and then 31 ETH, with that key forged |
 | Stader `0xf64bae65` | two of three trusted nodes, all plain accounts | those nodes are trusted to | 1 and then 31 ETH, with two nodes and one approved operator forged. Its open registry is paused. 495.6 ETH free |
