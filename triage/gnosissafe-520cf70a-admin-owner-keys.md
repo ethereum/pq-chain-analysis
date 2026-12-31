@@ -33,6 +33,13 @@ impact: funds-loss
 action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
 evidence_level: executed
 checks:
+- id: name
+  source: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  file: "contracts/GnosisSafe.sol"
+  line: 19
+  has: "contract GnosisSafe"
+  says: "the code behind the proxy is named GnosisSafe"
+  for: [name]
 - id: exec
   source: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
   file: "contracts/GnosisSafe.sol"
