@@ -250,6 +250,25 @@ checks:
   is: [1300914397420357, 341895380778082, 720041041836155, 8263, 8163, 3144077478151623188]
   says: "Spark counts $13.0M of this Safe's deposits and $3.4M of its debt"
   for: [what, justification, notes]
+- id: holds-2
+  call: "0x12b54025c112aa61face2cdb7118740875a566e9"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5f4cfc9da95909d976b502de496bc3bacdfcb0a0"]
+  is: 2160660000000018767923
+  says: "the Safe holds 2,161 spwstETH"
+  for: [what, notes]
+- id: taken-2
+  call: "0x5f4cfc9da95909d976b502de496bc3bacdfcb0a0"
+  data: "0x6a76120200000000000000000000000012b54025c112aa61face2cdb7118740875a566e90000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000000075212e56552ca060330000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000822cef4ce9234cc13e95998bc26178c463687cc26e97aab995357a432d03c500e03b2d1edf9f567443f3e76fbd2ef5ed9c1b3319b779e43981cfad0f1faaf6bdf61b0868328eef50a22e11bc88f4b3031b40a0f3412a3500683631e661c1fa1fbe660d2076970cb7ba9c77b9b820a031e82c485f390ac12b9ac98dd7461f893d9c1f1b000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x5f4cfc9da95909d976b502de496bc3bacdfcb0a0":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 2,161 spwstETH to a stranger"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -262,7 +281,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that two of its five owners sign. Four owners are ECDSA keys, and one is itself a Safe. A quantum attacker who derives two of them can take what it holds, above all 185 spcbBTC, less the $3.4M it owes Spark.
+This Safe runs any transaction that two of its five owners sign. Four owners are ECDSA keys, and one is itself a Safe. A quantum attacker who derives two of them can take what it holds, above all 185 spcbBTC and 2,161 spwstETH, less the $3.4M it owes Spark.
 
 ## Evidence
 
@@ -282,14 +301,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x5f4cfc9da95909d976b502de496bc3bacdfcb0a0: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 5 priced tokens = $866,276
 - An owner that is itself a Safe is not needed for the attack: the plain keys are enough. Its own owners have to swap their keys too, or the owners replace it.
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $13,009,144 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 185 spcbBTC ($8.9M), 2,161 spwstETH ($4.2M), 723,805 USDC ($0.7M), 2.93 cbBTC ($0.1M). It owes $3.4M to Spark. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Spark counts $13.0M of deposits against $3.4M of debt, so $9.6M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in nothing and took out $307k. 0xf4dfcd61 left $4.3M, and it had sent ETH to an owner who then ran the Safe. Other accounts left $8k, the largest 0xac140648 with $8k, and nothing shows whose that is. All that is less than half of what the Safe holds, $10.5M, and where the rest came from isn't shown.
@@ -303,3 +321,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` changed from operator to open: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.

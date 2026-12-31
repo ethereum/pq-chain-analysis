@@ -211,7 +211,8 @@ Rating: replaceOwner puts another account in an owner's place by an order of the
 - Routescan for 0x111cff45948819988857bbf1966a0399e0d1141e: verified, name MultiSigWallet
 - value at block 26,738,500: 20,972.32 ETH + 9 priced tokens = $48,221,680
 - The simulation gives three owner accounts a few bytes of code that pass on a call. That stands for a transaction each forged key would send. Nothing in the wallet is changed.
-- What it holds, by our price list: ETH worth $32,152,972, SHIB worth $8,833,065, PEPE worth $4,487,536, LINK worth $4,211,402, MKR worth $1,428,745, DAI worth $444,345.
+- The run moves all 20,972 ETH; its SHIB, LINK, MKR, DAI, SKY, APE and GRT stay.
+- What it holds, by our price list: ETH worth $32,152,972, SHIB worth $8,833,065, LINK worth $4,211,402, MKR worth $1,428,745, DAI worth $444,345, SKY worth $436,417, APE worth $385,568, GRT worth $329,166. `value.usd` doesn't count its PEPE, about $4.5M by DefiLlama's price at the block, not in our price list.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. Other accounts left $4,060.1M, the largest 0xb01cb49f with $3,591.3M. Nothing shows whose that is.
 
 ### Questions
