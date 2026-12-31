@@ -328,7 +328,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 800 ETH ($1.2M), 1,158,947 aEthUSDC ($1.2M), 530,309 cUSDTv3 ($0.5M), 9.98 WBTC ($0.5M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners' accounts paid in $40k and took out nothing. 0xfee81030, who had sent ETH to an owner who then ran the Safe, paid in $12.7M, counting what it supplied for the Safe, and took out $14.2M. So the owners' side has nothing left. Other accounts left $2.5M, the largest 0x2faf487a with $1.2M, and nothing shows whose that is.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here. It covers ETH and every token with a DefiLlama price or a vault's own rate. One owner paid in $40k, under 1% of what came in, and took out nothing. 0xfee81030 paid in $11.8M but took out $14.2M, so it left nothing. The other accounts left $9.3M, the largest 0xdfd5293d, a service, with $3.6M. Nothing shows whose that is.
 
 ### Questions
 
@@ -340,4 +340,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
-- 2026-12-31: `whose` left open and the card back to a candidate: the first count had missed tokens the Safe paid back (PAXG, cUSDC and aUSDT), and the owners' side has nothing left (#6921).
+- 2026-12-31: back to a candidate with whose empty (mixed before): the payer isn't tied to an owner by the census's ruling on #6753 (#6921).

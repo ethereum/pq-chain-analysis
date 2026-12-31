@@ -2,7 +2,7 @@
 id: safe-990bc091-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 12183807
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -322,8 +322,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, by our price list: USDT worth $12,183,807.
 - Shared keys: one forgery reaches these Safes too, with their holdings by our price list at the block: 0xcdf7f7f4 $22.3M, 0xb6a0af3f $13.1M, 0x888e47c0 $12.1M. With this one's $12.2M, $59.7M in all.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. 0xb6331091 left $12.3M, and it had sent ETH to an owner who then ran the Safe. No other account paid in. Money that reached an owner from another plain account in the week before it paid in counts as passing through. So the money is read as the owners' own.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. 0xb6331091 left all of it, $12.3M. It had sent an owner ETH, but only 39% of what that owner ran the Safe with, so nothing shows whose the money is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2026-12-31: back to a candidate with whose empty (operator before): the payer isn't tied to an owner by the census's ruling on #6753 (#6921).
