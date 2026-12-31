@@ -288,6 +288,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 1-of-1 Safe, plain key, no module/guard; take, refused, swap-run ok. Aave $1.84M/$1.66M matches (health 1.016). `operator`: owner's payments ~$174k vs $173k net, service payer shown. MEDIUM."
   claims: "6bc33d52fcaeb61acfb9e73eaf7733daa933e82c34a6c92017a0d47b3b72a2c7"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New holds-2 (901,333 aEthUSDe) and taken-2 pass; the two aTokens equal Aave's $1.84M of deposits, the $1.7M debt matches debt-aave ($1.66M); value, whose and MEDIUM unchanged."
+  claims: "62adf80028daebbfd3c16a552263c823bad87a266cb7dc9dfbafe01e41df3a96"
 related: []
 ---
 

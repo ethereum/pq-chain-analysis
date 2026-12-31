@@ -497,6 +497,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-2 Safe 1.5.0, two plain keys; three modules (two 14-day Delay, one Roles), all disableable, no guard; take, one-short, swap-run ok. Aave $5.08M, no debt (I read). `operator` fits. MEDIUM."
   claims: "4c46a51cf5a76af2dae424dd1093bd93c44ae0f9698fa846e25da80eaf883766"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: holds-2 (1,184,618 aEthUSDT) and taken-2 pass; the front names 2,642 aEthwstETH ($5.1M) first, then aEthUSDT and 225 stETH, which matches value.usd $345.6k; no debt (Aave read zero); MEDIUM unchanged."
+  claims: "3c8c48c09e1e4341614f12f3ccbc1ccfc46f921f4e47b1ff778770f0cb5ecb23"
 related: []
 ---
 

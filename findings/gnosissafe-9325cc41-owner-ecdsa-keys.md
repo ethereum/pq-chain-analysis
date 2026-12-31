@@ -298,6 +298,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-3 Safe, three plain keys, one Roles module with one plain-key member (module-off ok), no guard; take, one-short, swap-run ok. No Aave debt (I read). `mixed` uncontradicted. MEDIUM."
   claims: "cd85da94d8c9f2003d09531db2fe1f492e4c362d1377838cf9fcab90a145091d"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: holds-2/holds-3 (409,523 cUSDCv3, 401,771 aEthUSDT) and taken-2 pass; the front's 'above all' names the three largest; no Aave or Comet debt (I read zero); value, whose and MEDIUM unchanged."
+  claims: "d05a12e3e1b5c36d73f5fa3f67169df62c7a826a504d3d015aa60e68ae5c5f19"
 related: []
 ---
 

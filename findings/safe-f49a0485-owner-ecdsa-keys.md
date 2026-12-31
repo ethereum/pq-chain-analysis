@@ -239,6 +239,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass: 1-of-2 plain-key owners, no module or guard, taken with one test key and refused with the real owners, swap-run works; owners paid in $1.0M so mixed holds; Aave debt $1.6M matches."
   claims: "b638196d47f3200739c01bdea9b290ea99f268c0ab05d611b9e3ec32bd81dc2a"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New holds-2 and taken-2 (687 aEthWETH) pass; debt-aave $1.6M matches the text; aEthWBTC $2.1M and aEthWETH $1.1M are the largest; the 'one owner approves' fix is right (threshold 1); MEDIUM."
+  claims: "6ce902fee1f2a2e0d08f46980d6eaf50a64d3e6df9b39382d3529abe90a0a2e9"
 related: []
 ---
 
