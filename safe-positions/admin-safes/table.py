@@ -17,6 +17,7 @@ for s in S:
         elif u>=1000: (B if neg else P).append((round(u),f'{k} {sy}'))
     for x in DD.get(s,[]):
         k=x['k']
+        if k=='account' and x.get('debt'): B.append((round(x['debt']/1e8),x['m']+' debt'));continue
         if k=='account' or k.startswith('aave4') or k.startswith('nft'): continue
         if k in('uniswap3','pancake3'): add(k,x['t0'],x['v0']);add(k,x['t1'],x['v1']);continue
         if k=='sky lockstake': add('staked','0x56072c95faa701256059aa122697b133aded9279',x['ink']);B.append((round(x['debt']/1e18),'Sky debt'));continue
