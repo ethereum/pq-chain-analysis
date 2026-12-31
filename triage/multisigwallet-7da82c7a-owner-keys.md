@@ -4,7 +4,7 @@ format: 2
 title: "A quantum attacker with three owner keys can empty this multisig wallet"
 status: candidate
 severity: MEDIUM
-justification: "Three forged owner keys take the ETH and the tokens at once; the wallet can add new owners and remove the old ones."
+justification: "Three forged owner keys take all the ETH at once; the wallet can add new owners and remove the old ones."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9"
   name: "MultiSigWallet"
-  project: golem
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9#code
@@ -24,7 +24,7 @@ contract:
   admin: 
 value:
   usd: 15858575
-  whose: operator
+  whose: 
   basis: held
 activity:
   txs_90d:
@@ -273,59 +273,6 @@ checks:
   is: 10301214746947593314476
   says: "the wallet holds 10,301 ETH"
   for: [evidence-3, notes]
-- id: golem-factory
-  call: "0xa74476443119a942de498590fe1f2454d7d4ac0d"
-  fn: "golemFactory()(address)"
-  is: "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9"
-  says: "the Golem token names this wallet as the one that gets its sale"
-  for: [whose, project, notes]
-- id: golem-sale-source
-  source: "0xa74476443119a942de498590fe1f2454d7d4ac0d"
-  file: "GolemNetworkToken.sol"
-  line: 185
-  has: "if (!golemFactory.send(this.balance)) throw;"
-  says: "the token's code sends all the ETH of its sale there"
-  for: [whose, notes]
-- id: golem-sale-tx
-  tx: "0x1bdf7f7da468cdf9d5098abb2c06fd6fc1264a33eaf36bdc35e617cc8010e681"
-  to: "0xa74476443119a942de498590fe1f2454d7d4ac0d"
-  says: "the call to the token that sent the sale's 820,000 ETH to the wallet"
-  for: [whose, notes]
-- id: holds-glm
-  call: "0x7dd9c5cba05e151c895fde1cf355c9a1d5da6429"
-  fn: "balanceOf(address)(uint256)"
-  args: ["0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9"]
-  is: 50001000000000000000000000
-  says: "the wallet holds 50,001,000 GLM"
-  for: [what, notes]
-- id: holds-gnt
-  call: "0xa74476443119a942de498590fe1f2454d7d4ac0d"
-  fn: "balanceOf(address)(uint256)"
-  args: ["0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9"]
-  is: 26790666910538770000000000
-  says: "and 26,790,667 old GNT"
-  for: [what, notes]
-- id: sends-glm
-  call: "0x7dd9c5cba05e151c895fde1cf355c9a1d5da6429"
-  data: "0xa9059cbb00000000000000000000000000000000000000000000000000000000000a77ac000000000000000000000000000000000000000000295c1fa42db42f50a00000"
-  from: "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9"
-  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
-  says: "an order of the wallet can send all the GLM to a stranger"
-  for: [what, notes]
-- id: sends-gnt
-  call: "0xa74476443119a942de498590fe1f2454d7d4ac0d"
-  data: "0xa9059cbb00000000000000000000000000000000000000000000000000000000000a77ac000000000000000000000000000000000000000000162924f69d4250b9fa3400"
-  from: "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9"
-  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
-  says: "and all the GNT"
-  for: [what, notes]
-- id: migrates-gnt
-  call: "0xa74476443119a942de498590fe1f2454d7d4ac0d"
-  data: "0x454b0608000000000000000000000000000000000000000000162924f69d4250b9fa3400"
-  from: "0x7da82c7ab4771ff031b66538d2fb9b0b047f6cf9"
-  is: "0x"
-  says: "or turn all the GNT into GLM"
-  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -338,7 +285,7 @@ related: []
 
 ## What happens
 
-This old multisig wallet of Golem holds 10,301 ETH, 50,001,000 GLM and 26,790,667 old GNT. Anyone can send it an order that carries three of its seven owners' ECDSA signatures. A quantum attacker who derives three of those keys takes the ETH in one transaction and the tokens in two more.
+This old multisig wallet holds 10,301 ETH. Anyone can send it an order that carries three of its seven owners' ECDSA signatures. A quantum attacker who derives three of those keys signs a payment to himself and takes all the ETH in one transaction.
 
 ## Evidence
 
@@ -360,10 +307,8 @@ Rating: owners can be added and removed by an order of the wallet itself, and a 
 - The simulation puts three test keys in the first three places of the owner list and in the isOwner mapping, and changes nothing else.
 - An order must have exactly three confirmations to run (line 233): a fourth blocks it until one is revoked.
 - Ruled out: another way to take the ETH. Only executeTransaction sends any.
-- Whose money: the Golem token's verified code sends the whole of its 2016 sale to the address it calls golemFactory, and that is this wallet. Accounts the wallet hadn't paid before left about 160 ETH more (the reading on #6854, not re-run here).
-- `value.usd` leaves out the tokens: the GLM was worth about $3.5M at DefiLlama's price, and each old GNT still turns into one GLM.
+- Not established: whose wallet it is.
 
 ### History
 
 - 2026-12-31: filed as a candidate, at block 26,740,000.
-- 2026-12-31: `whose` set to operator, the team and the wallet's tokens named (#6854).
