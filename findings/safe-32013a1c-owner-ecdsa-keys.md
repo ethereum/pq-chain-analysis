@@ -220,6 +220,25 @@ checks:
   is: [538233640350171, 292385238350805, 143584010332833, 8499, 8100, 1564603779603651710]
   says: "Aave counts $5.4M of this Safe's deposits and $2.9M of its debt"
   for: [what, justification, notes]
+- id: holds-2
+  call: "0x5c647ce0ae10658ec44fa4e11a51c96e94efd1dd"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x32013a1c66516139f89234cc859ca15fe10a7da2"]
+  is: 5302372396
+  says: "the Safe holds 53.02 aEthcbBTC"
+  for: [what, notes]
+- id: taken-2
+  call: "0x32013a1c66516139f89234cc859ca15fe10a7da2"
+  data: "0x6a7612020000000000000000000000005c647ce0ae10658ec44fa4e11a51c96e94efd1dd0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000000000000000009e05e4160000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000821ad817655884a77a49afeb7c58f3e3835544d1abca94fda07b057a697f0a8c2c7f51e17f6d5ec745b3b5ccbde256c322dfa6738b45ebb60e838dcdde4eaf47a61cfd0c3e1cbfbc4cd36800e8a377e18727ecc4c36f9c4df22423387938da8bfb61582d870b37ebb0b1c1103fab81d9f8aee355d0d093315418fa392ddbdf9eb54e1b000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x32013a1c66516139f89234cc859ca15fe10a7da2":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send 26.51 aEthcbBTC to a stranger"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -238,7 +257,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that both its owners sign. Both are ECDSA keys. A quantum attacker who derives both can take what it holds, above all 58.79 aEthWBTC, less the $2.9M it owes Aave.
+This Safe runs any transaction that both its owners sign. Both are ECDSA keys. A quantum attacker who derives both can take what it holds, above all 58.79 aEthWBTC and 53.02 aEthcbBTC, less the $2.9M it owes Aave.
 
 ## Evidence
 
@@ -264,7 +283,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.05 ETH + 3 priced tokens = $70
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $5,382,336 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 58.79 aEthWBTC ($2.8M), 53.02 aEthcbBTC ($2.5M), 20.57 aEthWETH ($32k). It owes $2.9M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $5.4M of deposits against $2.9M of debt, so $2.5M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read for #6709 from Etherscan's full lists of the Safe's transfers up to block 26,738,500, by full address and with every payment counted, not re-run here. It covers ETH, the tokens Aave's oracle prices and their Aave deposits, at that block's prices. 0x5f7076fb paid in $5.9M and took out $2.4M, and it first gave ETH to an account that then ran the Safe. The only other payer of note put in $31,000, less than 1% of what came in. So the money is read as the owners' own.
@@ -274,3 +293,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-30: read and confirmed for #6709; the amounts under Checks recounted.
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.

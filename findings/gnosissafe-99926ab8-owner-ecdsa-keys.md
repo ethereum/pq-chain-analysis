@@ -264,6 +264,31 @@ checks:
   ok: true
   says: "owner 0x54d25040 paid 20,000 ETH into the Safe with this transaction"
   for: [whose, notes]
+- id: holds-2
+  call: "0x59cd1c87501baa753d0b5b5ab5d8416a45cd71db"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x99926ab8e1b589500ae87977632f13cf7f70f242"]
+  is: 18982689780403606015413
+  says: "the Safe holds 18,983 spWETH"
+  for: [what, notes]
+- id: taken-2
+  call: "0x99926ab8e1b589500ae87977632f13cf7f70f242"
+  data: "0x6a76120200000000000000000000000059cd1c87501baa753d0b5b5ab5d8416a45cd71db0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000000101436f692b46b3936d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041733bd29f8a0f1181bcb0de2a2e8b4e482fd3b1ffd86dc62d0ae431b8aaee5b5a5adf956f6119ea2753bc09aaf2a633779c4e3c2dca5061667b8eddb8d4f8d5d71b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x99926ab8e1b589500ae87977632f13cf7f70f242":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send 4,746 spWETH to a stranger"
+  for: [what, notes]
+- id: holds-3
+  call: "0xbdfa7b7893081b35fb54027489e2bc7a38275129"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x99926ab8e1b589500ae87977632f13cf7f70f242"]
+  is: 9282826161880650067827
+  says: "the Safe holds 9,283 aEthweETH"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -282,7 +307,7 @@ related: []
 
 ## What happens
 
-This Safe obeys its one owner, an ECDSA key. A quantum attacker who derives that key can take what it holds, above all 25,086 aEthWETH, less the $32.4M it owes Aave and $18.3M it owes Spark. DeFi Saver's automation module is a second way in: three forged keys of its owner Safe, then seven days.
+This Safe obeys one ECDSA key. A quantum attacker who derives it can take what it holds, above all 25,086 aEthWETH, 18,983 spWETH and 9,283 aEthweETH, less $32.4M owed to Aave and $18.3M to Spark. DeFi Saver's module is a second way in: three forged keys of its owner Safe, then seven days.
 
 ## Evidence
 
@@ -300,15 +325,12 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0x99926ab8e1b589500ae87977632f13cf7f70f242: not verified; Etherscan shows only a Similar Match of 0xdab5dc22350f9a6aff03cf3d9341aad0ba42d2a6, a lead
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 2 priced tokens = $0
 - The module is a separate key set: gnosissafe-bc841b0d-automation-owner-keys is the card of the Safe that controls it, with a run in which three forged keys take what lenders let go from ten such wallets. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $83,404,907 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 25,086 aEthWETH ($38.5M), 18,983 spWETH ($29.1M), 9,283 aEthweETH ($15.8M). It owes $32.4M to Aave and $18.3M to Spark. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $54.3M of deposits against $32.4M of debt, so $21.9M there is the Safe's own.
 - Spark counts $29.1M of deposits against $18.3M of debt, so $10.8M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
@@ -319,3 +341,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: #6709: confirmed by a second reader (not the finder), who read the Safe's whole life and corrected `whose` from operator to mixed, by the census's rulings there.
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.

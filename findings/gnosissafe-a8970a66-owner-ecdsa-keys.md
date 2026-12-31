@@ -316,6 +316,34 @@ checks:
   has: "000000000000000000000000000000000000000000000000000000e8b6d7ab00"
   says: "owner 0xe629e424 paid 999,500 USDC into the Safe"
   for: [whose, notes]
+- id: holds-2
+  call: "0xfc3212bd9ad9a28da6b2bd50a2918969c126894f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa8970a661c177d40163bac9d9828ddd5f99c4f14"]
+  is: 1489650243911316439891938
+  says: "the Safe holds 1,489,650 RLUSD/USDC-gauge"
+  for: [what, notes]
+- id: taken-2
+  call: "0xa8970a661c177d40163bac9d9828ddd5f99c4f14"
+  data: "0x6a761202000000000000000000000000fc3212bd9ad9a28da6b2bd50a2918969c126894f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000013b7219fe2c17b1a0ffe2000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000104271637dbc70743774640483501fea12854032c93ddb020c92ea1dccf6cb44fff3748274dd39d84f1e1814ed87686acc57eb45cfc2df6d475a63b3ea7e1bfd90c1b848187909181027fe0536c2ab396cd40bb7d3d2035c065c292a4411c5c679b3406d12cf282aafb0fb9555acd5eff2640af36d954de13b4cf0771b0b20210eb331b4b587fd4ba2fbb2ad5566df03ad379f4939aa0d9f41f95d7ec9f365743a372b86e09e832d37e0f7087fb867a1447612ff94ccc2ddc9c4ef13ebf2f57a272ca121cde190744b554a2cc11dd08eaa85826bab28eadf6f546d733ca5fb06de2d134182521509b90ef6e3fd423b9831fdac830f10ca1866e69bb867c8275b8ae01fb441c00000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xa8970a661c177d40163bac9d9828ddd5f99c4f14":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x02070375f1c9c69daf9724b72d8e639d300cee89a64c8b7797e2fb1466b58980": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x3dcd3d8d235c2798021d4b970a213f5ca99bb58d6f6db310de2f6515454131c7": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 1,489,650 RLUSD/USDC-gauge to a stranger"
+  for: [what, notes]
+- id: holds-3
+  call: "0x28b3a8fb53b741a8fd78c0fb9a6b2393d896a43d"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa8970a661c177d40163bac9d9828ddd5f99c4f14"]
+  is: 1403704969499
+  says: "the Safe holds 1,403,705 spUSDC"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -334,7 +362,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that four of its ten owners sign. All ten owners are ECDSA keys. A quantum attacker who derives four of them can take all it holds, above all 760,295 senPYUSDmain.
+This Safe runs any transaction that four of its ten owners sign. All ten owners are ECDSA keys. A quantum attacker who derives four of them can take all it holds, above all 760,295 senPYUSDmain, 1,489,650 RLUSD/USDC-gauge and 1,403,705 spUSDC.
 
 ## Evidence
 
@@ -360,7 +388,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 4 priced tokens = $1,330,680
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $4,197,854 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 760,295 senPYUSDmain ($1.5M), 1,489,650 RLUSD/USDC-gauge ($1.5M), 1,403,705 spUSDC ($1.5M), 1,252,567 DAI ($1.3M), 1,026,989 steakUSDC ($1.2M), 74,148 RLUSD ($74k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: owner 0xe629e424 paid in 5,899,500 USDC and 999,500 USDT (checks paid-by-owner). At the block's prices that is worth about $6.9M, more than the $5.5M the Safe holds. About $810k left again after the first of these payments, by a count of all its transfers; the rest covers 90% of the balance or more. So the balance is read as the owners' own.
 
@@ -369,3 +397,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: `whose` counted again: money that left later is taken off, and where the owner's payment came from is checked (#6709).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.

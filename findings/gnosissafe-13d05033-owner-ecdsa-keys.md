@@ -292,6 +292,45 @@ checks:
   is: [1100695139924197, 1031745837389085, 13914545538902, 9650, 9500, 1029488825188534727]
   says: "Aave Prime counts $11.0M of this Safe's deposits and $10.3M of its debt"
   for: [what, justification, notes]
+- id: taken-2
+  call: "0x13d0503352f34b751cacfbe27e694b58561f2983"
+  data: "0x6a76120200000000000000000000000012b54025c112aa61face2cdb7118740875a566e90000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c00000000000000000000000000000000000000000000001141a98a731b0da8fc0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000412f92ecb1b618c9a2230b3273c70101c9a8a65ca31c99976af66c5164e4cc61be3f1132e67212a62e00ccd0d3a2d122b87d52d93edb400f61c9ecf91e0f351c081c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x13d0503352f34b751cacfbe27e694b58561f2983":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send 318 spwstETH to a stranger"
+  for: [what, notes]
+- id: holds-2
+  call: "0xc035a7cf15375ce2706766804551791ad035e0c2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x13d0503352f34b751cacfbe27e694b58561f2983"]
+  is: 5726224990260188632435
+  says: "the Safe holds 5,726 aEthLidowstETH"
+  for: [what, notes]
+- id: holds-3
+  call: "0x0b925ed163218f6662a35e0f0371ac234f9e9371"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x13d0503352f34b751cacfbe27e694b58561f2983"]
+  is: 4259284177626989142007
+  says: "the Safe holds 4,259 aEthwstETH"
+  for: [what, notes]
+- id: debt-cwethv3
+  call: "0xa17581a9e3356d9a858b789d68b4d866e593ae94"
+  fn: "borrowBalanceOf(address)(uint256)"
+  args: ["0x13d0503352f34b751cacfbe27e694b58561f2983"]
+  is: 3193947348974668206690
+  says: "what the Safe owes Compound's cWETHv3 market, in the smallest unit"
+  for: [what, justification, notes]
+- id: debt-morpho-b8fc
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "position(bytes32,address)(uint256,uint128,uint128)"
+  args: ["0xb8fc70e82bc5bb53e773626fcc6a23f7eefa036918d7ef216ecfb1950a94a85e", "0x13d0503352f34b751cacfbe27e694b58561f2983"]
+  is: [0, 3067712245007133653866358009, 2769626886463793759831]
+  says: "the Safe owes Morpho in this market: the middle number is its share of the loans"
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -310,7 +349,7 @@ related: []
 
 ## What happens
 
-This Safe obeys its one owner. That owner is another Safe, run by keys. All sign with ECDSA. A quantum attacker who derives three of the eight can take what it holds, above all 15,916 spwstETH, less the $45.5M it owes Aave and Spark.
+This Safe obeys its one owner. That owner is another Safe, run by keys. All sign with ECDSA. A quantum attacker who derives three of the eight can take what it holds, above all 15,916 spwstETH, 5,726 aEthLidowstETH and 4,259 aEthwstETH, less the $55.4M it owes Spark, Aave, Morpho and Compound.
 
 ## Evidence
 
@@ -338,7 +377,7 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - No module and no guard at the block on this Safe, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $49,776,440 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 15,916 spwstETH ($30.6M), 5,726 aEthLidowstETH ($11.0M), 4,259 aEthwstETH ($8.2M), 2,879 wstETH in Compound ($5.5M), 2,770 wstETH in Morpho ($5.3M). It owes $27.7M to Spark and $17.8M to Aave and $5.0M to Morpho and $4.9M to Compound. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $8.2M of deposits against $7.5M of debt, so $0.7M there is the Safe's own.
 - Spark counts $30.6M of deposits against $27.7M of debt, so $2.9M there is the Safe's own.
 - Aave Prime counts $11.0M of deposits against $10.3M of debt, so $0.7M there is the Safe's own.
@@ -350,3 +389,4 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.

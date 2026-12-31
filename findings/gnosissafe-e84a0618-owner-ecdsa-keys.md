@@ -268,6 +268,27 @@ checks:
   is: [10385522826757259, 5427121911053330, 2755631524148714, 8179, 7879, 1565173661263486975]
   says: "Aave counts $103.9M of this Safe's deposits and $54.3M of its debt"
   for: [what, justification, notes]
+- id: holds-2
+  call: "0xbdfa7b7893081b35fb54027489e2bc7a38275129"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe84a061897afc2e7ff5fb7e3686717c528617487"]
+  is: 12750692433021657331577
+  says: "the Safe holds 12,751 aEthweETH"
+  for: [what, notes]
+- id: taken-2
+  call: "0xe84a061897afc2e7ff5fb7e3686717c528617487"
+  data: "0x6a761202000000000000000000000000bdfa7b7893081b35fb54027489e2bc7a382751290000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c0000000000000000000000000000000000000000000002b337676bc4f51ab779000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000104905afb200aa2567fe947f6d00202e880328e4e75f38070eb1c4bdec766cc69db39d391e83bf07cc13617b485aad9d73ae4e2f4751f788ff95f9abdeae6edce7f1b50c0dfadaf92e11969463006184ea901ea41c640974b5069ffea3ff0c77432917009fc5ef7ec45f3f418131b853df1ae68e109022f5bcff4d679018fa0485cf61c10281f13aad0af7b13dfdb1fea9350be18ffa9c1dba51d432c5ae876822261b3457d6dd984ec6160e956784233381756341e4d705e00b1df2bc5a0caadec255a1b430d5060cfb44bcce351499e51e0495cc1427c37dcb353683afe4b9035f42b4673bb844416da9aa4e856a518520ac4bd230a90ee43e451b034568bcc640a2bf91b00000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xe84a061897afc2e7ff5fb7e3686717c528617487":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x02070375f1c9c69daf9724b72d8e639d300cee89a64c8b7797e2fb1466b58980": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x3dcd3d8d235c2798021d4b970a213f5ca99bb58d6f6db310de2f6515454131c7": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 12,751 aEthweETH to a stranger"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -292,7 +313,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that four of its nine owners sign. All nine owners are ECDSA keys. A quantum attacker who derives four of them can take what it holds, above all 42,719 aEthwstETH, less the $54.3M it owes Aave.
+This Safe runs any transaction that four of its nine owners sign. All nine owners are ECDSA keys. A quantum attacker who derives four of them can take what it holds, above all 42,719 aEthwstETH and 12,751 aEthweETH, less the $54.3M it owes Aave.
 
 ## Evidence
 
@@ -310,15 +331,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- eth_getCode at block 26,738,500: 170 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
-- Sourcify for 0xe84a061897afc2e7ff5fb7e3686717c528617487: verified, name Proxy
-- Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 6.17 ETH + 6 priced tokens = $183,877
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $103,855,228 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 42,719 aEthwstETH ($82.1M), 12,751 aEthweETH ($21.7M), 19,837,408 BAT ($1.2M), 262 eETH ($0.4M), 95.99 rsETH ($0.2M), 1,210 UNI-V2 ($93k). It owes $54.3M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $103.9M of deposits against $54.3M of debt, so $49.6M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in nothing and took out $3k. 0x6af5117a left $15.9M, 0xa425f914 left $1.5M and 0x428a719a left $275k, and each had sent ETH to an owner who then ran the Safe. Other accounts left $112.1M, the largest 0x6decd32f with $50.1M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
@@ -329,3 +345,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: #6656: confirmed again after the recount by a second reader (not the finder): owners and threshold, no module and no guard, every fact and check re-read at the block; whose read under the census's ruling of 17:10 on #6709, with nothing on the card or on chain against it; MEDIUM stands.
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
