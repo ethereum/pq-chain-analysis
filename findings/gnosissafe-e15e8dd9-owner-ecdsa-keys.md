@@ -289,6 +289,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 3-of-7 Safe, all seven owners plain ECDSA keys; three test keys send all 1,158,947 aEthUSDC, refused with real owners and with one key short; no modules, no guard; swapOwner is a Safe self-call, so the owners can swap in post-quantum signer contracts in place; mixed whose reading stated under Checks."
   claims: "54feb38603227ffac52a00cc8da17edac46af5c20fede5a3f58ba25939f478f7"
+- who: "skylenet:T-01a2cae1-61fd-7188-b1af-3e74b5fad06c, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the new 800 ETH and 530,309 cUSDTv3 holdings match the balance and test-run checks; whose mixed follows from the owners' payments and the other payers."
+  claims: "4b09f9721088dbc7a42b1fca5a7e953decfc717dd81c9bca749acac983b31bdd"
 related: []
 ---
 
