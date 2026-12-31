@@ -68,6 +68,55 @@ related:
 - fflonkverifier-0775e113-fflonk-verifier
 - agglayergateway-130efdcb-sp1-proof
 checks:
+- id: holds-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2a3dd3eb832af982ec71669e178424b10dca2ede"]
+  is: "5722504269502"
+  says: "the contract holds 5.7 million USDT"
+  for: [evidence-1, notes]
+- id: sends-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee000000000000000000000000000000000000000000000000000005345fd58ebe"
+  from: "0x2a3dd3eb832af982ec71669e178424b10dca2ede"
+  is: "0x"
+  says: "the token lets the contract send all of its USDT to anyone"
+  for: [evidence-1, notes]
+- id: holds-lumia
+  call: "0xd9343a049d5dbd89cd19dc6bca8c48fb3a0a42a7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2a3dd3eb832af982ec71669e178424b10dca2ede"]
+  is: "169746338355649581782860557"
+  says: "the contract holds 169.7 million LUMIA"
+  for: [evidence-1, notes]
+- id: sends-lumia
+  call: "0xd9343a049d5dbd89cd19dc6bca8c48fb3a0a42a7"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee0000000000000000000000000000000000000000008c692f70da6a1613f7030d"
+  from: "0x2a3dd3eb832af982ec71669e178424b10dca2ede"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its LUMIA to anyone"
+  for: [evidence-1, notes]
+- id: holds-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2a3dd3eb832af982ec71669e178424b10dca2ede"]
+  is: "3955483193678"
+  says: "the contract holds 4.0 million USDC"
+  for: [evidence-1, notes]
+- id: sends-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee00000000000000000000000000000000000000000000000000000398f52bb14e"
+  from: "0x2a3dd3eb832af982ec71669e178424b10dca2ede"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its USDC to anyone"
+  for: [evidence-1, notes]
+- id: holds-native
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x2a3dd3eb832af982ec71669e178424b10dca2ede"]
+  is: "2983974206519013334421"
+  says: "the contract holds 2,984 ETH"
+  for: [evidence-1, notes]
 - id: second-need
   call: "0x242dae44f5d8fb54b198d03a94da45b5a4413e21"
   fn: "getThreshold()(uint256)"
@@ -336,7 +385,7 @@ This bridge holds the deposits of every chain on Polygon's rollup manager, vault
 
 ## Evidence
 
-- [claimAsset](https://etherscan.io/address/0x66e0120e3c965552a89acc37b03f762624bac5ad#code) proves the deposit against a recorded global exit root, then pays from the bridge's balance.
+- [claimAsset](https://etherscan.io/address/0x66e0120e3c965552a89acc37b03f762624bac5ad#code) proves the deposit against a recorded global exit root, then pays from the bridge's balance. The bridge holds 5.7 million USDT, 169.7 million LUMIA, 4.0 million USDC and 2,984 ETH.
 - The [rollup manager](https://etherscan.io/address/0x15caf18ded768e3620e0f656221bf6b400ad2618#code) posts a chain's exit root once its verifier passes; rollup 8's [verifier](https://etherscan.io/address/0x9b9671db83cfcb4508bf361942488c5ca2b1286d#code) ends in a BN254 pairing call.
 - A [claim](https://etherscan.io/address/0x66e0120e3c965552a89acc37b03f762624bac5ad#code) only marks its leaf used: no balance per chain limits which chain's root releases the others' deposits. Five forged keys of its upgrade Safe replace the code after three days.
 
@@ -352,6 +401,7 @@ claimAsset (AgglayerBridge lines 562-574) calls _verifyLeafBridge (line 581), wh
 - The scaffold values the bridge at $18,459,519: 2,983.97 ETH and 37 priced tokens.
 - Not read: which chains' pessimistic routes reach this bridge through the gateway (carded LOW).
 - The vault tokens are shares: at block 26,700,000 each vault would have paid the bridge's in full. They and the bridge's 169.3 million LUMIA have no approved price, so all stay out of the value.
+- Not in `value.usd`, at DefiLlama's prices of block 26,738,500, which no check re-runs: LUMIA $5.3M. So large a holding may not sell at that price.
 
 ### History
 
@@ -359,3 +409,4 @@ claimAsset (AgglayerBridge lines 562-574) calls _verifyLeafBridge (line 581), wh
 - 2026-12-14: confirmed on #2632: rollups 13 and 15 read on the same verifier, and the deposit path checked for whose; rating MEDIUM as the lead ruled on #2599.
 - 2026-12-26: unpriced tokens named for #5394; value unchanged.
 - 2026-12-30: a second route added (#209): the forged owners of Safe 0x242dae44 reach the same money. Rating unchanged: the owners can swap their keys.
+- 2026-12-31: its largest holdings named (#209).

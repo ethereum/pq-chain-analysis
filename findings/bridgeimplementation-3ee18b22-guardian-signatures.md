@@ -33,6 +33,48 @@ impact: funds-loss
 action: Have the guardians move to post-quantum signatures and upgrade the core bridge and this token bridge to check them.
 evidence_level: source
 checks:
+- id: holds-rndr
+  call: "0x6de037ef9ad2725eb40118bb1702ebb27e4aeb24"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3ee18b2214aff97000d974cf647e7c347e8fa585"]
+  is: "458595850208970690000000000"
+  says: "the contract holds 458.6 million RNDR"
+  for: [evidence-2, notes]
+- id: sends-rndr
+  call: "0x6de037ef9ad2725eb40118bb1702ebb27e4aeb24"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee0000000000000000000000000000000000000000017b5772dabe8e4483d31400"
+  from: "0x3ee18b2214aff97000d974cf647e7c347e8fa585"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its RNDR to anyone"
+  for: [evidence-2, notes]
+- id: holds-wbtc
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3ee18b2214aff97000d974cf647e7c347e8fa585"]
+  is: "268940782317"
+  says: "the contract holds 2,689 WBTC"
+  for: [evidence-2, notes]
+- id: sends-wbtc
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee0000000000000000000000000000000000000000000000000000003e9e1eaaed"
+  from: "0x3ee18b2214aff97000d974cf647e7c347e8fa585"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its WBTC to anyone"
+  for: [evidence-2, notes]
+- id: holds-weth
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x3ee18b2214aff97000d974cf647e7c347e8fa585"]
+  is: "53008174735800000000000"
+  says: "the contract holds 53,008 WETH"
+  for: [evidence-2, notes]
+- id: sends-weth
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee000000000000000000000000000000000000000000000b39943378dd1acb3000"
+  from: "0x3ee18b2214aff97000d974cf647e7c347e8fa585"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its WETH to anyone"
+  for: [evidence-2, notes]
 - id: core
   call: '0x3ee18b2214aff97000d974cf647e7c347e8fa585'
   fn: wormhole()(address)
@@ -161,7 +203,7 @@ Wormhole's token bridge holds the tokens users send from Ethereum and pays them 
 ## Evidence
 
 - Transfers are verified by the [core bridge](https://etherscan.io/address/0x98f3c9e6e3face36baad05fe09d375ef1464288b), which [recovers each guardian signature](https://etherscan.io/address/0x3c3d457f1522d3540ab3325aa5f1864e34cba9d0#code) with ECDSA.
-- [completeTransfer](https://etherscan.io/address/0x381752f5458282d317d12c30d2bd4d6e1fd8841e#code) then pays the amount in the message to its recipient.
+- [completeTransfer](https://etherscan.io/address/0x381752f5458282d317d12c30d2bd4d6e1fd8841e#code) then pays the amount in the message to its recipient. The bridge holds 458.6 million RNDR, 2,689 WBTC and 53,008 WETH.
 - The bridge is [upgraded](https://etherscan.io/address/0x381752f5458282d317d12c30d2bd4d6e1fd8841e#code) only by a governance message the same guardians sign.
 
 ## Reviewer notes
@@ -182,9 +224,11 @@ completeTransfer and its variants (_completeTransfer, line 495) call wormhole().
 - Value: the header's $230,541,078 counts ETH and priced tokens; unpriced tokens are not counted.
 - The core bridge has its own card (guardian signatures, same pattern); this card covers what the token bridge pays out on it. The PQ-18 card on this address is a different issue.
 - Rated HIGH (step 3; the owner's census session, 2026-12-26): only a message signed by 13 of the 19 independent guardians can fix it, and more than ten is many.
+- Not in `value.usd`, at DefiLlama's prices of block 26,738,500, which no check re-runs: RNDR $449.0M. So large a holding may not sell at that price.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: checked at block 26,598,000 and moved to findings.
 - 2026-12-26: MEDIUM to HIGH (the owner's census session, 2026-12-26): only 13 of the 19 guardians together can sign the fix.
+- 2026-12-31: its largest holdings named (#209).

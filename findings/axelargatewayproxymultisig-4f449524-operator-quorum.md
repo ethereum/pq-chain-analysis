@@ -33,6 +33,34 @@ impact: funds-loss
 action: Move Axelar's Ethereum operators to post-quantum signatures and upgrade the gateway's auth module through governance.
 evidence_level: source
 checks:
+- id: holds-zig
+  call: "0xb2617246d0c6c0087f18703d576831899ca94f01"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x4f4495243837681061c4743b74b3eedf548d56a5"]
+  is: "540871955713414189894074040"
+  says: "the contract holds 540.9 million ZIG"
+  for: [evidence-2, notes]
+- id: sends-zig
+  call: "0xb2617246d0c6c0087f18703d576831899ca94f01"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee000000000000000000000000000000000000000001bf66177896a01686c7feb8"
+  from: "0x4f4495243837681061c4743b74b3eedf548d56a5"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its ZIG to anyone"
+  for: [evidence-2, notes]
+- id: holds-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x4f4495243837681061c4743b74b3eedf548d56a5"]
+  is: "12805279596698"
+  says: "the contract holds 12.8 million USDC"
+  for: [evidence-2, notes]
+- id: sends-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee00000000000000000000000000000000000000000000000000000ba57624409a"
+  from: "0x4f4495243837681061c4743b74b3eedf548d56a5"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its USDC to anyone"
+  for: [evidence-2, notes]
 - id: impl
   call: '0x4f4495243837681061c4743b74b3eedf548d56a5'
   fn: implementation()(address)
@@ -197,7 +225,7 @@ Axelar's Ethereum gateway holds tokens locked for the Axelar network and pays th
 ## Evidence
 
 - [execute](https://etherscan.io/address/0x16c22cbdd77350b1ac88adda344f691c12f41960#code) runs a batch only after the [auth module](https://etherscan.io/address/0x3d3c73e91b1b0c243f1437f2d8363b1d5b093bd0#code) recovers operator signatures with ECDSA up to the threshold.
-- A [mintToken command](https://etherscan.io/address/0x16c22cbdd77350b1ac88adda344f691c12f41960#code) pays a locked token straight to the account the batch names.
+- A [mintToken command](https://etherscan.io/address/0x16c22cbdd77350b1ac88adda344f691c12f41960#code) pays a locked token straight to the account the batch names. The gateway holds 540.9 million ZIG and 12.8 million USDC.
 - Only [Axelar's service governance](https://etherscan.io/address/0x7acbae6cba67d78aaf69e47000884ae00f9b2525#code) can upgrade the gateway.
 
 ## Reviewer notes
@@ -217,9 +245,11 @@ execute(input) decodes (data, proof), hashes data as an eth_sign message and cal
 - The auth module has its own cards (operator quorum and key rotation); this card covers what the gateway pays out on it. No card or review row on this address before.
 - Not filed here: the Interchain Token Service 0xb5fb4be0 (no hit) releases through token managers on calls this gateway approves; its lock-and-unlock managers are leads.
 - Rated HIGH: the only fix is an upgrade by Axelar's governance, whose proposals arrive in batches the forgeable operators sign. The set has 32 operators and at least 20 must sign, more than ten independent parties (the owner's census ruling, #5330, 2026-12-26).
+- Not in `value.usd`, at DefiLlama's prices of block 26,738,500, which no check re-runs: ZIG $13.7M. So large a holding may not sell at that price.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: checked at block 26,598,000 and moved to findings.
 - 2026-12-26: MEDIUM to HIGH (step 2): the operators whose keys are forgeable are the only ones who can pass the fix, and they are 32.
+- 2026-12-31: its largest holdings named (#209).

@@ -30,6 +30,34 @@ unfixed: third-party
 action: "Have each validator's key replaced by a valset update before its account takes real code, and keep the upgrade Safe ready."
 evidence_level: source
 checks:
+- id: holds-inj
+  call: "0xe28b3b32b6c345a34ff64674606124dd5aceca30"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf955c57f9ea9dc8781965feae0b6a2ace2bad6f3"]
+  is: "94968243174186154547365397"
+  says: "the contract holds 95.0 million INJ"
+  for: [evidence-3, notes]
+- id: sends-inj
+  call: "0xe28b3b32b6c345a34ff64674606124dd5aceca30"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee0000000000000000000000000000000000000000004e8e4ec740955d49824615"
+  from: "0xf955c57f9ea9dc8781965feae0b6a2ace2bad6f3"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its INJ to anyone"
+  for: [evidence-3, notes]
+- id: holds-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf955c57f9ea9dc8781965feae0b6a2ace2bad6f3"]
+  is: "3993443661834"
+  says: "the contract holds 4.0 million USDT"
+  for: [evidence-3, notes]
+- id: sends-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee000000000000000000000000000000000000000000000000000003a1cbca780a"
+  from: "0xf955c57f9ea9dc8781965feae0b6a2ace2bad6f3"
+  is: "0x"
+  says: "the token lets the contract send all of its USDT to anyone"
+  for: [evidence-3, notes]
 - id: ecdsa
   source: '0x100dcb8b78c608d148cb207ac3875935dfe6abdc'
   file: Peggy.sol
@@ -280,7 +308,7 @@ This bridge pays withdrawals, and changes its validators, only on ECDSA signatur
 
 - The [verified source](https://etherscan.io/address/0x100dcb8b78c608d148cb207ac3875935dfe6abdc#code) recovers each validator signature with ecrecover and needs their power to exceed the threshold.
 - [updateValset](https://etherscan.io/address/0x100dcb8b78c608d148cb207ac3875935dfe6abdc#code) installs a new validator set only when the current set signs it.
-- [A relayer](https://etherscan.io/tx/0xb4cfe18298fbe534df869778e9ec0eae7d01bd6622888756448d1e0e8e90ae30) that is no validator sent a payout batch; [the ProxyAdmin](https://etherscan.io/address/0x4b5dec94b961d06e568f98d69dfeabdf2b25d6bb#code) lets one Safe change the code.
+- [A relayer](https://etherscan.io/tx/0xb4cfe18298fbe534df869778e9ec0eae7d01bd6622888756448d1e0e8e90ae30) that is no validator sent a payout batch; [the ProxyAdmin](https://etherscan.io/address/0x4b5dec94b961d06e568f98d69dfeabdf2b25d6bb#code) lets one Safe change the code. The bridge holds 95.0 million INJ and 4.0 million USDT.
 
 ## Reviewer notes
 
@@ -299,9 +327,11 @@ Rated HIGH: users' money would lock for good, and an upgrade by a live admin pre
 - Ruled out: another way out: no function releases tokens without validator signatures; deployERC20 reverts.
 - Key state: three validators recovered often in the study's weeks have no code at the block; the full set is stored as a hash only.
 - The gas limit of a relayed update is its own card (peggy-f955c57f-sender-gas-limits), forged signatures another (peggy-f955c57f-validator-signatures).
+- Not in `value.usd`, at DefiLlama's prices of block 26,738,500, which no check re-runs: INJ $464.5M. So large a holding may not sell at that price.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: moved from fixed/ to triage/ and re-rated from INFORMATIONAL to HIGH: users lose and can't make a validator vouch (#6011).
+- 2026-12-31: its largest holdings named (#209).

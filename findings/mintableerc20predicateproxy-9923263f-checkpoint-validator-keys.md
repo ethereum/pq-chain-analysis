@@ -33,6 +33,20 @@ impact: funds-loss
 action: 'Move checkpoint signatures to a post-quantum scheme through a Timelock upgrade, with validators registering new keys.'
 evidence_level: source
 checks:
+- id: holds-dimo
+  call: "0x5fab9761d60419c9eeebe3915a8fa1ed7e8d2e1b"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x9923263fa127b3d1484cfd649df8f1831c2a74e4"]
+  is: "440762982994824815305232390"
+  says: "the contract holds 440.8 million DIMO"
+  for: [evidence-2, notes]
+- id: sends-dimo
+  call: "0x5fab9761d60419c9eeebe3915a8fa1ed7e8d2e1b"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee0000000000000000000000000000000000000000016c97312f8aa06f8bdb1006"
+  from: "0x9923263fa127b3d1484cfd649df8f1831c2a74e4"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its DIMO to anyone"
+  for: [evidence-2, notes]
 - id: impl
   call: '0x9923263fa127b3d1484cfd649df8f1831c2a74e4'
   fn: implementation()(address)
@@ -330,7 +344,7 @@ This predicate holds the tokens users bridge to Polygon PoS and pays them on an 
 ## Evidence
 
 - [RootChain](https://etherscan.io/address/0x86e4dc95c7fbdbf52e33d563bbdb00823894c287#code) stores a checkpoint once the [stake manager](https://etherscan.io/address/0x5e3ef299fddf15eaa0432e6e66473ace8c13d908#code) has recovered two thirds of the stake's signatures with ECDSA.
-- [RootChainManager](https://etherscan.io/address/0xf0235dca8fb0d3999685724dcbb9dd00c5d62dfa#code) proves an exit into a checkpoint, then this [predicate](https://etherscan.io/address/0x94d40724d6aa4ab313065006e4ba8ca448dcdfae#code) pays the amount to the withdrawer.
+- [RootChainManager](https://etherscan.io/address/0xf0235dca8fb0d3999685724dcbb9dd00c5d62dfa#code) proves an exit into a checkpoint, then this [predicate](https://etherscan.io/address/0x94d40724d6aa4ab313065006e4ba8ca448dcdfae#code) pays the amount to the withdrawer. The predicate holds 440.8 million DIMO.
 - The [proxy](https://etherscan.io/address/0x9923263fa127b3d1484cfd649df8f1831c2a74e4#code) is owned by Polygon's [Timelock](https://etherscan.io/address/0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef#code), which can replace its code.
 
 ## Reviewer notes
@@ -343,7 +357,6 @@ MintableERC20Predicate.exitTokens mints the shortfall (token.mint(address(this),
 
 ### Checks
 
-- eth_getCode at block 26,615,000: 2,949 bytes for the proxy and 5993 bytes for the implementation.
 - The proxy uses a custom implementation slot: implementation() answers 0x94d40724d6aa4ab313065006e4ba8ca448dcdfae and proxyOwner() answers the Timelock; EIP-1967, EIP-1822, beacon and ZeppelinOS slots are empty.
 - hasRole(MANAGER_ROLE, RootChainManager) is true and getRoleMemberCount(MANAGER_ROLE) is 1 at block 26,615,000.
 - RootChainManager routes this token type to the proxy (typeToPredicate), and its checkpoint manager is RootChain, whose implementation reads the registry and the StakeManager proxy.
@@ -351,8 +364,10 @@ MintableERC20Predicate.exitTokens mints the shortfall (token.mint(address(this),
 - Project polygon: Polygon's own deployment file lists this proxy under POSContracts.
 - No card or review row on this address before; the checkpoint check itself is the stake manager's card (stakemanagerproxy-5e3ef299-checkpoint-validator-keys, PQ-5, MEDIUM).
 - Rated MEDIUM as the stake manager: the fix is a Timelock upgrade plus validators registering new keys.
+- Not in `value.usd`, at DefiLlama's prices of block 26,738,500, which no check re-runs: DIMO $4.4M. So large a holding may not sell at that price.
 
 ### History
 
 - 2026-12-12: scaffolded by tools/new_finding.py at block 26615000; checks and text filled from the node, Sourcify source and Polygon's deployment file.
 - 2026-12-13: confirmed (#2222).
+- 2026-12-31: its largest holdings named (#209).

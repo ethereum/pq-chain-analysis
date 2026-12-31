@@ -33,6 +33,62 @@ impact: funds-loss
 action: "Upgrade checkpoints to post-quantum signatures with new validator keys, and give the admin Safe owners that can't be forged."
 evidence_level: source
 checks:
+- id: holds-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x40ec5b33f54e0e8a33a975908c5ba1c14e5bbbdf"]
+  is: "948842205611012"
+  says: "the contract holds 948.8 million USDC"
+  for: [evidence-2, notes]
+- id: sends-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee00000000000000000000000000000000000000000000000000035ef78a9d0404"
+  from: "0x40ec5b33f54e0e8a33a975908c5ba1c14e5bbbdf"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its USDC to anyone"
+  for: [evidence-2, notes]
+- id: holds-dai
+  call: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x40ec5b33f54e0e8a33a975908c5ba1c14e5bbbdf"]
+  is: "442847370662833411610317223"
+  says: "the contract holds 442.8 million DAI"
+  for: [evidence-2, notes]
+- id: sends-dai
+  call: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee0000000000000000000000000000000000000000016e5094114eaf15583311a7"
+  from: "0x40ec5b33f54e0e8a33a975908c5ba1c14e5bbbdf"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its DAI to anyone"
+  for: [evidence-2, notes]
+- id: holds-wbtc
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x40ec5b33f54e0e8a33a975908c5ba1c14e5bbbdf"]
+  is: "189892952401"
+  says: "the contract holds 1,899 WBTC"
+  for: [evidence-2, notes]
+- id: sends-wbtc
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee0000000000000000000000000000000000000000000000000000002c36808151"
+  from: "0x40ec5b33f54e0e8a33a975908c5ba1c14e5bbbdf"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its WBTC to anyone"
+  for: [evidence-2, notes]
+- id: holds-tel
+  call: "0x467bccd9d29f223bce8043b84e8c8b282827790f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x40ec5b33f54e0e8a33a975908c5ba1c14e5bbbdf"]
+  is: "3936682947742"
+  says: "the contract holds 39.4 billion TEL"
+  for: [evidence-2, notes]
+- id: sends-tel
+  call: "0x467bccd9d29f223bce8043b84e8c8b282827790f"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee000000000000000000000000000000000000000000000000000003949496b49e"
+  from: "0x40ec5b33f54e0e8a33a975908c5ba1c14e5bbbdf"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its TEL to anyone"
+  for: [evidence-2, notes]
 - id: impl
   call: '0x40ec5b33f54e0e8a33a975908c5ba1c14e5bbbdf'
   fn: implementation()(address)
@@ -349,7 +405,7 @@ This bridge holds tokens for Polygon PoS users. It pays on checkpoints that vali
 ## Evidence
 
 - [RootChain](https://etherscan.io/address/0x86e4dc95c7fbdbf52e33d563bbdb00823894c287#code), the checkpoint contract the bridge reads, stores a checkpoint once the [stake manager](https://etherscan.io/address/0x5e3ef299fddf15eaa0432e6e66473ace8c13d908#code) has recovered two thirds of the stake's signatures with ECDSA.
-- [RootChainManager](https://etherscan.io/address/0xf0235dca8fb0d3999685724dcbb9dd00c5d62dfa#code) proves an exit into a checkpoint, then this [predicate](https://etherscan.io/address/0x1f4c1e0afbeb5b5b86d7722549274434b29884f6#code) pays the amount to the withdrawer.
+- [RootChainManager](https://etherscan.io/address/0xf0235dca8fb0d3999685724dcbb9dd00c5d62dfa#code) proves an exit into a checkpoint, then this [predicate](https://etherscan.io/address/0x1f4c1e0afbeb5b5b86d7722549274434b29884f6#code) pays the amount to the withdrawer. The predicate holds 948.8 million USDC, 442.8 million DAI, 1,899 WBTC and 39.4 billion TEL.
 - The [Safe](https://etherscan.io/address/0xfa7d2a996ac6350f4b56c043112da0366a59b74c) lets any account call exitTokens at once. It also runs the [Timelock](https://etherscan.io/address/0xcaf0aa768a3ae1297df20072419db8bb8b5c8cef) that can replace the code, with no delay.
 
 ## Reviewer notes
@@ -362,15 +418,16 @@ So the Timelock guards only the replacement of the code, and it guards that with
 
 ### Checks
 
-- value at block 26,598,000: 0.00 ETH + 29 priced tokens = $1,512,148,755
 - Value: the header's $1,512,148,755 is what this predicate holds in ETH and priced tokens at the block; unpriced tokens are not counted.
 - Not counted in activity: the predicate is called internally; the RootChainManager proxy had 17,403 successful transactions in the 90 days to the block (XATU).
 - The checkpoint check itself is the stake manager's card (same pattern, MEDIUM); this card covers the money it guards here. No card or review row on this address before.
 - Run on a fork at block 26,740,000: five owners approve, the Safe grants the role on both bridges, and the account empties them. With four approvals the Safe refuses (GS020). Record: branch material/one-time-signer-runs, multisig-power/fork/polygon.txt.
 - Rated MEDIUM as the stake manager: the fix is a Timelock upgrade plus validators registering new keys.
+- Not in `value.usd`, at DefiLlama's prices of block 26,738,500, which no check re-runs: TEL $47.5M. So large a holding may not sell at that price.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: reviewed for #1273: the checkpoint contract it trusts named (RootChain proxy), with checks; MEDIUM kept.
 - 2026-12-30: the admin Safe's own route added to the text, with runs (#209); MEDIUM kept, since Polygon can upgrade and replace the owners.
+- 2026-12-31: its largest holdings named (#209).

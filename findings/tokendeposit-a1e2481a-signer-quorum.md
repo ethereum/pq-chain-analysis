@@ -33,6 +33,34 @@ impact: funds-loss
 action: "Upgrade the update manager so that a new state also needs post-quantum validator signatures."
 evidence_level: source
 checks:
+- id: holds-wftm
+  call: "0x4e15361fd6b4bb609fa63c81a2be19d873717870"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa1e2481a9cd0cb0447eeb1cbc26f1b3fff3bec20"]
+  is: "1332199416754278629259822190"
+  says: "the contract holds 1.3 billion WFTM"
+  for: [evidence-1, notes]
+- id: sends-wftm
+  call: "0x4e15361fd6b4bb609fa63c81a2be19d873717870"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee0000000000000000000000000000000000000000044df8331768f9948393446e"
+  from: "0xa1e2481a9cd0cb0447eeb1cbc26f1b3fff3bec20"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its WFTM to anyone"
+  for: [evidence-1, notes]
+- id: holds-weth
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa1e2481a9cd0cb0447eeb1cbc26f1b3fff3bec20"]
+  is: "1301041582694054689480"
+  says: "the contract holds 1,301 WETH"
+  for: [evidence-1, notes]
+- id: sends-weth
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee00000000000000000000000000000000000000000000004687943a3f1b22fac8"
+  from: "0xa1e2481a9cd0cb0447eeb1cbc26f1b3fff3bec20"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its WETH to anyone"
+  for: [evidence-1, notes]
 - id: "claim-proof"
   source: "0xade2ef0101278fe11490f2ee2aad7915a094ade9"
   file: "contracts/TokenDeposit.sol"
@@ -176,7 +204,7 @@ The Sonic Gateway's Ethereum deposit holds the tokens users bridged to Sonic. It
 
 ## Evidence
 
-- [The validators registry](https://etherscan.io/address/0x72965045a6691e5a74299d1e878f303264d4d910#code) recovers each signature on a new state with ECDSA and needs weight above 533 of 800.
+- [The validators registry](https://etherscan.io/address/0x72965045a6691e5a74299d1e878f303264d4d910#code) recovers each signature on a new state with ECDSA and needs weight above 533 of 800. The deposit holds 1.3 billion WFTM and 1,301 WETH.
 - [The deposit](https://etherscan.io/address/0xade2ef0101278fe11490f2ee2aad7915a094ade9#code) pays any claim whose proof fits the last recorded state.
 - Three owners of the team's [Safe](https://etherscan.io/address/0x9fe65a5418850015a9d8ad3ca50d6a0b9769fbe0) can upgrade the contract that checks the signatures.
 
@@ -197,8 +225,10 @@ claim and claimFor (TokenDeposit.sol 87-103) verify a Merkle proof against lastS
 - value at block 26,700,000: 0.00 ETH + 8 priced tokens = $2,756,658
 - Ruled out: the 200-day fail-safe as a protection: it opens exits, it doesn't check a state.
 - Checks taken over from the PQ-17 card on the same address, re-read at block 26,700,000.
+- Not in `value.usd`, at DefiLlama's prices of block 26,738,500, which no check re-runs: WFTM $33.0M. So large a holding may not sell at that price.
 
 ### History
 
 - 2026-12-24: scaffolded by tools/new_finding.py at block 26700000.
 - 2026-12-24: confirmed by a second reader at block 26,700,000; MEDIUM kept (exposure rubric, step 3: the Safe upgrades the update manager).
+- 2026-12-31: its largest holdings named (#209).

@@ -33,6 +33,34 @@ impact: funds-loss
 action: "Hand the cBridge's ownership to a contract that checks a post-quantum signature and installs a signer for one payout batch."
 evidence_level: source
 checks:
+- id: holds-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb37d31b2a74029b5951a2778f959282e2d518595"]
+  is: "1614088684398"
+  says: "the contract holds 1.6 million USDC"
+  for: [evidence-2, notes]
+- id: sends-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee00000000000000000000000000000000000000000000000000000177cf2ec36e"
+  from: "0xb37d31b2a74029b5951a2778f959282e2d518595"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its USDC to anyone"
+  for: [evidence-2, notes]
+- id: holds-wxt
+  call: "0xa02120696c7b8fe16c09c749e4598819b2b0e915"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb37d31b2a74029b5951a2778f959282e2d518595"]
+  is: "7005933168890145989036319694"
+  says: "the contract holds 7.0 billion WXT"
+  for: [evidence-2, notes]
+- id: sends-wxt
+  call: "0xa02120696c7b8fe16c09c749e4598819b2b0e915"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee000000000000000000000000000000000000000016a32c0e19962968467fa3ce"
+  from: "0xb37d31b2a74029b5951a2778f959282e2d518595"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its WXT to anyone"
+  for: [evidence-2, notes]
 - id: recover
   source: '0x5427fefa711eff984124bfbb1ab6fbf5e3da1820'
   file: Signers.sol
@@ -199,7 +227,7 @@ This vault holds tokens users lock on Ethereum to receive pegged tokens elsewher
 ## Evidence
 
 - The vault asks the [cBridge contract](https://etherscan.io/address/0x5427fefa711eff984124bfbb1ab6fbf5e3da1820#code), which recovers each signer's signature with ECDSA and needs over two thirds of the power.
-- [withdraw](https://etherscan.io/address/0xb37d31b2a74029b5951a2778f959282e2d518595#code) then pays the signed amount of the signed token to the signed receiver.
+- [withdraw](https://etherscan.io/address/0xb37d31b2a74029b5951a2778f959282e2d518595#code) then pays the signed amount of the signed token to the signed receiver. The vault holds 1.6 million USDC and 7.0 billion WXT.
 - The vault has no upgrade. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/8ae11e676f178e34766380c8be089b355617ace6/README.md) Celer's [governance](https://etherscan.io/address/0xf380166f8490f24af32bf47d1aa217fba62b6575) handed the cBridge to a contract that needs a hash-based signature for each batch, and it paid out the USDC.
 
 ## Reviewer notes
@@ -221,9 +249,11 @@ OriginalTokenVault.withdraw(_request, sigs, signers, powers) calls sigsVerifier.
 - Rated MEDIUM (exposure rubric, R1; the one-time-signer route, the owner, 2026-12-26). The code can't change and a payout the signers sign is not a fix, but Celer's governance, four of its six voters, can hand the cBridge to a new contract that installs a throwaway signer, pays and removes it in one transaction. The voters' own keys are ECDSA, so they have to act before those can be derived; afterwards they have no power.
 - Run at block 26,700,000: one batch every seven days, for all three Celer pools together; after six days it was refused. Two batches paid out the pools' USDC, the only token run, with the volume caps lifted by the same contract. A changed receiver was refused, and so was the throwaway signer's signature sent straight to a vault. The ownership transfer was sent as the governance contract; its vote was not run. The contract's owner, governor and pauser functions were called by their roles and moved no token; a payout with no signature or one short of the quorum was refused.
 - At block 26,700,000 the set is 12 key accounts, and the five strongest are enough. Caps slow a forger: 200,000 USDC and 200,000 USDT per six hours, with payouts above 100,000 held six hours.
+- Not in `value.usd`, at DefiLlama's prices of block 26,738,500, which no check re-runs: WXT $1.4M. So large a holding may not sell at that price.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: checked at block 26,598,000 and moved to findings.
 - 2026-12-26: read for #5330: nobody can move the pool or change the scheme, but its administration can take the one-time-signer route (the owner, 2026-12-26). MEDIUM kept.
+- 2026-12-31: its largest holdings named (#209).
