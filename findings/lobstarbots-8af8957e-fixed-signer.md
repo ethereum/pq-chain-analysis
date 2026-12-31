@@ -2,7 +2,7 @@
 id: lobstarbots-8af8957e-fixed-signer
 format: 2
 title: Lobstarbots slot booking stops if its fixed signer takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, holders lose the booking and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -141,6 +141,75 @@ checks:
   - what
   - justification
   - notes
+- id: manager-count
+  storage: '0x8af8957e0dd7fd489aeaa3e942dee147ae76b3b2'
+  slot: 9
+  is: '0x0000000000000000000000000000000000000000000000000000000000000002'
+  says: 'two managers are set (slot 9 length 2)'
+  for:
+  - what
+  - notes
+- id: manager-2
+  call: '0x8af8957e0dd7fd489aeaa3e942dee147ae76b3b2'
+  fn: isManager(address)(bool)
+  args: ['0x61d910d6332f23b39d4c727eaf8f1dd288406e94']
+  is: true
+  says: 'the second manager is set at the block'
+  for:
+  - what
+  - notes
+- id: manager-1-code
+  code: '0x9d90f6ab6f851c08c29867917f20b5b314dd9f25'
+  is: empty
+  says: 'the first manager has no code'
+  for:
+  - what
+  - notes
+- id: manager-2-code
+  code: '0x61d910d6332f23b39d4c727eaf8f1dd288406e94'
+  is: empty
+  says: 'the second manager has no code'
+  for:
+  - what
+  - notes
+- id: manager-2-nonce
+  nonce: '0x61d910d6332f23b39d4c727eaf8f1dd288406e94'
+  min: 1
+  says: 'the second manager is an account that sends transactions'
+  for:
+  - what
+  - notes
+- id: owner
+  call: '0x8af8957e0dd7fd489aeaa3e942dee147ae76b3b2'
+  fn: owner()(address)
+  is: '0x4c36040f298c23a64bfe600d89e3abd9ed424677'
+  says: 'the owner is 0x4c36...4677'
+  for:
+  - what
+  - notes
+- id: owner-code
+  code: '0x4c36040f298c23a64bfe600d89e3abd9ed424677'
+  is: empty
+  says: 'the owner has no code'
+  for:
+  - what
+  - notes
+- id: owner-nonce
+  nonce: '0x4c36040f298c23a64bfe600d89e3abd9ed424677'
+  min: 1
+  says: 'the owner is an account that sends transactions'
+  for:
+  - what
+  - notes
+- id: add-manager
+  source: '0x8af8957e0dd7fd489aeaa3e942dee147ae76b3b2'
+  file: utils/Manageable.sol
+  line: 42
+  has: function addManager(address newManager) public virtual onlyOwner {
+  says: the owner can add managers
+  for:
+  - what
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -169,6 +238,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim rests on a passing check; the signature path and the stated direct alternative hold. A migration notice at INFORMATIONAL."
   claims: "097936e8e5f08e481d9d6d05045e398301b04cb0244b53eb51fdff78f240afec"
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: LobstarsBot.sol:79 fixes the signer and slot 17 holds it; bookSlot checks it (line 124); slot count 0 (slot 16) but two managers can open it; owner (nonce 5) adds managers; signer has no code"
+  claims: "8b13c952782ab9947aaa0131369819ddd8a7f4da73e6f394556aa1f4ced76e98"
 related: []
 ---
 

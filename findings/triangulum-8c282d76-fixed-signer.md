@@ -2,7 +2,7 @@
 id: triangulum-8c282d76-fixed-signer
 format: 2
 title: 'Triangulum mint signer is fixed: its account must not take real code'
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, allowlisted buyers lose the allowlist or free mint and can''t make it vouch.'
 category: migration-notice
@@ -91,10 +91,25 @@ checks:
   file: "contracts/Triangulum.sol"
   line: 70
   has: "function mintNFTs(bytes calldata signature, MintKey calldata mintKey) external payable saleIsOpen doesNotExceedMaxSupply(mintKey.quantity) {"
-  says: "mintNFTs doesn't limit who sends it: any account can bring the signature"
+  says: "mintNFTs has no sender check: the signature can be brought by a different account"
   for:
   - what
   - justification
+  - notes
+- id: signer-code
+  code: '0x36904611ffac41c1a9f3209b7de539d94472c849'
+  is: empty
+  says: 'the signer has no code: an ECDSA key controls it'
+  for:
+  - what
+  - justification
+  - notes
+- id: signer-nonce
+  nonce: '0x36904611ffac41c1a9f3209b7de539d94472c849'
+  is: '0'
+  says: 'the signer account has sent no transaction'
+  for:
+  - what
   - notes
 sources:
 - study: eip-8151-impact
@@ -128,6 +143,12 @@ reviews:
     (131 recoveries, none since up to 24.7M) and the only call in 90 days is an approval, not a mint; the card says
     the sale is open but not that signed mints look dormant, which patterns.md requires for a restartable contract
     (gap 24.7M to 26.3M unchecked).'
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Triangulum.sol:56 sets the _addresses signer; verify recovers it (line 160) for allowlist/free mints; saleStatus 1, public mints unsigned; signer has no code and nonce 0; no setter"
+  claims: "5e56f409f7d65e550657dab616a9ec5e87fec8291317e00f52faf8ac2d7ae946"
 related: []
 ---
 

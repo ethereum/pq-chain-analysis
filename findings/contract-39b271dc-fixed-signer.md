@@ -2,7 +2,7 @@
 id: contract-39b271dc-fixed-signer
 format: 2
 title: Signed trades stop if the fixed signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: A trader can't make the fixed signer vouch if its account takes real code, and nothing replaces the key.
 category: migration-notice
@@ -124,6 +124,18 @@ checks:
   says: the executor is owned by this contract
   for:
   - notes
+- id: owner-code
+  code: '0xafe3917e40b7eb4dca79b4bc6d0645e82203a56c'
+  is: empty
+  says: 'the owner has no code'
+  for:
+  - notes
+- id: owner-nonce
+  nonce: '0xafe3917e40b7eb4dca79b4bc6d0645e82203a56c'
+  min: 1
+  says: 'the owner is an account that sends transactions'
+  for:
+  - notes
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -156,17 +168,23 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks rec, cmp and signer show an ecrecover compared with the immutable signer 0x302c486f, with a revert on mismatch; signer-code shows a plain account; eth shows 0 held"
   claims: "b78bae4ca573ec13eef3d62746cf49bf3a4691b2408dea9a4c84a250ba157fbe"
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: bytecode compares ecrecover with the immutable signer 0x302c486f; both signed calls refuse only at the signature check; not bricked; no ETH; signer and owner (nonce 2) are plain accounts"
+  claims: "26449a335b574aeb080e4314470898c479cd679341d38bc994333f25d0fd5a63"
 related: []
 ---
 
 ## What happens
 
-This unverified contract settles token trades on a quote signed by one signer address fixed in its code. Any account can send the signed call; the trader can't make that signer vouch. If the signer's account takes real code, signed trades revert (an EIP-7702 delegation works). It holds no ETH.
+This unverified contract settles token trades on a quote signed by one signer address fixed in its code. The signed call has no sender check; the trader can't make that signer vouch. If the signer's account takes real code, signed trades revert (an EIP-7702 delegation works). It holds no ETH.
 
 ## Evidence
 
 - The [bytecode](https://etherscan.io/address/0x39b271dc4a3ab6c00f6fe6ed7246c3f2fb4a8bd6#code) compares the recovered address with the constant signer and reverts on a mismatch.
-- [Both signed functions](https://etherscan.io/address/0x39b271dc4a3ab6c00f6fe6ed7246c3f2fb4a8bd6#code) run for any sender: a call from an arbitrary account is refused only at the signature check.
+- [Both signed functions](https://etherscan.io/address/0x39b271dc4a3ab6c00f6fe6ed7246c3f2fb4a8bd6#code) have no sender check: a call from a different account is refused only at the signature check.
 
 ## Reviewer notes
 

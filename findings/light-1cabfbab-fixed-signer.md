@@ -2,7 +2,7 @@
 id: light-1cabfbab-fixed-signer
 format: 2
 title: Light claims need one signer key set once; real code on it stops them
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, claimants lose the claim and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -116,6 +116,38 @@ checks:
   - what
   - justification
   - notes
+- id: root-code
+  code: '0xbd9a9ad5223a6bda6ba8027a7cdd305141258418'
+  is: empty
+  says: 'the stored signer has no code: an ECDSA key controls it'
+  for:
+  - what
+  - justification
+- id: root-nonce
+  nonce: '0xbd9a9ad5223a6bda6ba8027a7cdd305141258418'
+  is: '0'
+  says: 'the stored signer account has sent no transaction'
+  for:
+  - what
+- id: owner-code
+  code: '0xdc6b752684883d75ccd48e1f1ae9ab43e59d8dc3'
+  is: empty
+  says: 'the owner has no code'
+  for:
+  - what
+- id: owner-nonce
+  nonce: '0xdc6b752684883d75ccd48e1f1ae9ab43e59d8dc3'
+  min: 1
+  says: 'the owner is an account that sends transactions'
+  for:
+  - what
+- id: held-eth
+  call: '0xca11bde05977b3631167028862be2a173976ca11'
+  fn: getEthBalance(address)(uint256)
+  args: ['0x1cabfbab1b9fc89e7906fb58bd0cbabf4042a955']
+  is: '0'
+  says: "the ETH the contract holds at the block: none"
+  for: [notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -138,6 +170,12 @@ reviews:
     whose claims need a signature from one stored key. The owner set that key once; initialize cannot run again.
     If that account takes real code, claims revert; an EIP-7702 delegation keeps working. The owner can still mint
     with devMint; 820 of 10,000 are minted. INFORMATIONAL PQ-17 (confirmed), moved from the old entry. Refuter agree.'
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Light.sol:71 compares ECDSA recovery with root, set once by onlyOwner initialize (flag 1, slot 5); root has no code and nonce 0; owner (nonce 68) can devMint; claims send the signature; 820 of 10,000 minted"
+  claims: "d22c5379aaa146872d7734e9aca646f4d40e5ab57ac722560132b3b160a0f93e"
 related: []
 ---
 
@@ -148,7 +186,7 @@ Light is an ERC-1155 collection whose claims need a signature from one stored ke
 ## Evidence
 
 - [isValidSignature](https://etherscan.io/address/0x1cabfbab1b9fc89e7906fb58bd0cbabf4042a955#code) accepts a claim only when ECDSA recovers the stored root key.
-- [initialize](https://etherscan.io/address/0x1cabfbab1b9fc89e7906fb58bd0cbabf4042a955#code) requires its flag to be unset, and the flag is set.
+- [initialize](https://etherscan.io/address/0x1cabfbab1b9fc89e7906fb58bd0cbabf4042a955#code) requires its initialized flag to be false, and the flag is 1 at the block.
 
 ## Reviewer notes
 
