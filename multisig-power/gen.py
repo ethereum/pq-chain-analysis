@@ -53,19 +53,29 @@ def safe(c,s,tag,top):
     md=c.get(tag+'modules',s,'getModulesPaginated(address,uint256)(address[],address)',['0x'+'0'*39+'1',50],'no module is enabled' if len(X[s]['mods'])<200 else 'one module is enabled',['notes']); g=int(X[s]['guard'],16)
     c.add(tag+'guard','no transaction guard is set' if not g else 'a transaction guard is set',['notes'] if not (g and top) else ['what','evidence-2','notes'],storage=s,slot=GSL,**{'is':0 if not g else '0x'+X[s]['guard'][2:].rjust(64,'0')})
     sw=hx(cd('swapOwner(address,address,address)','0x'+'0'*39+'1',ow[0],M3)); c.ok(tag+'swap-run',s,sw,s,"on its owners' approval it can put a contract in an owner's place",['justification','action']); c.bad(tag+'swap-stranger',s,sw,ST_,'nobody else can',['notes'])
+def swap_signed(c,s,tag,sender):
+    # a guard sees only execTransaction, so the swap goes through it, signed by test keys; the first real owner leaves
+    sw=cd('swapOwner(address,address,address)','0x'+'0'*39+'1',I[s][1][0],M3); signed(c,s,sw,sender,"the guarded Safe puts a contract in an owner's place through execTransaction",s,(tag+'swap-signed',None,None),('justification','action','notes'))
 GSL='0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8'
+TWIN={X[k]['single']:'0x9fa3e93531c85d61fd76e80020d4565b134d26ba' for k in X if k[2:10] in('eb009215','fa3bcd76','41af1f28','57ae11e0','2dfdc3ad')}
 def code(c):
-    a=X[c.m]['single']
+    a=TWIN.get(X[c.m]['single'],X[c.m]['single'])
+    if a!=X[c.m]['single']:
+        for z,q in((X[c.m]['single'],'the code this Safe runs, 12,345 bytes'),(a,'a verified copy of the same length, whose source is cited')): c.add('code-'+z[2:10],q,['notes'],code=z,**{'is':'contract'},bytes=12345)
+    if src(a)['f'].get('contracts/Safe.sol','').find('checkSignatures(msg.sender, txHash, signatures);')>0:   # Safe 1.5.0
+        c.text('exec',a,'checkSignatures(msg.sender, txHash, signatures);',"execTransaction checks the owners' signatures before it executes",['what','justification']); c.text('execute',a,'success = execute(to, value, data, operation, gasPrice','then it executes the signed call',['what','justification'])
+        c.text('ecdsa',a,'currentOwner = ecrecover(dataHash, uint8(v), r, s);','an owner is recovered with ecrecover from the transaction hash',['what','evidence-1','justification']); c.text('member',a,'if (currentOwner <= lastOwner || owners[currentOwner] == address(0)','the recovered address only has to be an owner',['what','evidence-1','justification'])
+        c.text('contract-owner',a,'if (ISignatureValidator(owner).isValidSignature(dataHash, contractSignature)','an owner that is a contract is asked through isValidSignature(bytes32,bytes)',['action','justification','notes']); c.text('swap',a,'function swapOwner(','swapOwner replaces an owner',['action','justification']); c.text('selfauth',a,'if (msg.sender != address(this)) revertWithError("GS031");','only the Safe itself can call it',['action','justification']); return
     c.text('exec',a,'checkSignatures(txHash, txHashData, signatures);',"execTransaction checks the owners' signatures before it executes",['what','justification']); c.text('execute',a,'success = execute(to, value, data, operation, gasPrice','then it executes the signed call',['what','justification'])
     c.text('ecdsa',a,'currentOwner = ecrecover(dataHash, v, r, s);','an owner is recovered with ecrecover from the transaction hash',['what','evidence-1','justification']); c.text('member',a,'require(currentOwner > lastOwner && owners[currentOwner] != address(0)','the recovered address only has to be an owner',['what','evidence-1','justification'])
     c.text('contract-owner',a,'require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature)','an owner that is a contract is asked through isValidSignature(bytes,bytes)',['action','justification','notes']); c.text('swap',a,'function swapOwner(','swapOwner replaces an owner',['action','justification']); c.text('selfauth',a,'require(msg.sender == address(this), "GS031");','only the Safe itself can call it',['action','justification'])
 # ---- signatures by test keys, through nested Safes as well ----
 TKs=sorted([Account.from_key(keccak(text=f'test owner {i}')) for i in range(16)],key=lambda a:int(a.address,16)); osl=lambda o:hx(keccak(bytes(12)+bytes.fromhex(o[2:])+(2).to_bytes(32,'big'))); one='0x'+'0'*63+'1'
 def sigs(s,h,data,over,pool,short):
-    t,ow=I[s]; nest=[o for o in ow if o in I and s in (full('7bb41c30'),full('5a0aae59'))]; parts=[]
+    t,ow=I[s]; nest=[o for o in ow if o in I and s in [full(z) for z in('7bb41c30','5a0aae59','2bb6304c')]] or ([o for o in ow if o in I] if s in(full('369e6f59'),full('62c004a8')) else []); parts=[]
     if nest:
         for j,o in enumerate(nest[:t]):
-            mh=ecall(o,hx(cd('getMessageHash(bytes)',data))); assert isinstance(mh,str),mh
+            mh=ecall(o,hx(cd('getMessageHash(bytes)',h if X[s]['single']=='0xff51a5898e281db6dfc7855790607438df2ca44b' else data))); assert isinstance(mh,str),mh
             parts.append((o,None,sigs(o,bytes.fromhex(mh[2:]),data,over,pool,short and j==len(nest[:t])-1)))
     else:
         for a in [pool.pop(0) for _ in range(t-(1 if short else 0))]:
@@ -75,14 +85,17 @@ def sigs(s,h,data,over,pool,short):
         if d is None: st+=p
         else: st+=bytes(12)+bytes.fromhex(o[2:])+(base+len(dy)).to_bytes(32,'big')+b'\0'; dy+=len(d).to_bytes(32,'big')+d
     return st+dy
-def signed(c,to,data,sender,says):
-    s=c.m; n=X[s]['nonce']; A=('address','uint256','bytes','uint8','uint256','uint256','uint256','address','address','uint256'); z='0x'+'0'*40; data=bytes(data)
+def signed(c,to,data,sender,says,s=None,ids=('taken-over','refused','one-short'),f0=('what','evidence-3','justification')):
+    s=s or c.m; n=X[s]['nonce']; A=('address','uint256','bytes','uint8','uint256','uint256','uint256','address','address','uint256'); z='0x'+'0'*40; data=bytes(data)
     h=bytes.fromhex(ecall(s,hx(sel('getTransactionHash('+','.join(A)+')')+encode(A,[to,0,data,0,0,0,0,z,z,n])))[2:]); td=bytes.fromhex(ecall(s,hx(sel('encodeTransactionData('+','.join(A)+')')+encode(A,[to,0,data,0,0,0,0,z,z,n])))[2:]) if True else b''
     from eth_abi import decode; td=decode(['bytes'],td)[0]
     mk=lambda sg:hx(sel('execTransaction(address,uint256,bytes,uint8,uint256,uint256,uint256,address,address,bytes)')+encode(A[:9]+('bytes',),[to,0,data,0,0,0,0,z,z,sg]))
     o1={}; d1=mk(sigs(s,h,td,o1,list(TKs),False)); o2={}; d2=mk(sigs(s,h,td,o2,list(TKs),True)); nk=sum(len(v['stateDiff']) for v in o1.values())
     r=ecall(s,d1,sender,o1); assert isinstance(r,str) and int(r,16)==1,(c.row,'signed',r)
-    c.ok('taken-over',s,d1,sender,f'with {W_[nk]} test keys as owners, {says}',['what','evidence-3','justification'],o1); c.bad('refused',s,d1,sender,'with the real owners the same signatures are refused',['notes']); c.bad('one-short',s,d2,sender,'with one test key fewer it is refused too',['notes'],o2); return nk
+    c.ok(ids[0],s,d1,sender,f'with {W_[nk]} test keys as owners, {says}',list(f0),o1)
+    if ids[1]: c.bad(ids[1],s,d1,sender,'with the real owners the same signatures are refused',['notes'])
+    if ids[2]: c.bad(ids[2],s,d2,sender,'with one test key fewer it is refused too',['notes'],o2)
+    return nk
 # ---- power over a proxy ----
 def pa(c,i,PA,a,ctl,what,f=('what','evidence-2','justification','notes')):
     f=list(f); im=IM[a]; v5='99a88ec4' not in code_(PA); 
@@ -100,7 +113,10 @@ def paid(c,i,actor,acts,a,name,what,k=3):
     if any(DIA[2:] in hx(x) for _,x in acts): ov[DIA]={'code':DC}
     r=ecall(actor,d,ST_,ov); assert isinstance(r,str),(c.row,'paid',r); o=decode(['(bool,bytes)[]'],bytes.fromhex(r[2:]))[0][len(acts):]; n=len(it); left=[int.from_bytes(z[1],'big') for z in o[:n]]; got=[int.from_bytes(z[1],'big') for z in o[n:]]
     assert max(left)<=1,(c.row,left); f_=lambda s,q:f"{q/(1e18 if s=='ETH' else 10**P[s]['decimals']):,.0f} {s}"
-    c.add(f'paid-{i}',f"in one call with {what}, {name} pays out: afterwards it holds no {', '.join(s for _,s,_ in it)}, and a test account holds {', '.join(f_(s,g) for (_,s,_),g in zip(it,got))}",['what','evidence-3','justification','notes'],call=actor,data=d,**{'from':ST_},override=ov,**{'is':r})
+    sy=f"after {what}, {name} holds no {', '.join(q for _,q,_ in it)}; a test account got {', '.join(f_(q,g) for (_,q,_),g in zip(it,got))}"
+    if len(sy)>140: sy=f"after {what}, {name} holds no {', '.join(q for _,q,_ in it)}; a test account got it all"
+    assert len(sy)<=140,(len(sy),sy)
+    c.add(f'paid-{i}',sy,['what','evidence-3','justification','notes'],call=actor,data=d,**{'from':ST_},override=ov,**{'is':r})
 def go(a,k=3):
     v=VAL[a]; P=VAL['price']; it=[x for x in sorted([(q/10**P[s]['decimals']*P[s]['usd'],s) for s,q in v['t'].items()],reverse=True)[:k] if x[0]>1e6]; return (a,cd('go(address[],address)',[P[s]['address'].lower() for _,s in it],AT))
 def newcode(PA,a): return (PA,bytes(sel('upgradeAndCall(address,address,bytes)')+encode(['address','address','bytes'],[a,DIA,b''])) if '99a88ec4' not in code_(PA) else bytes.fromhex(ad(a,DIA,s='99a88ec4')[2:]))
@@ -116,7 +132,7 @@ def refs(c,out,says,more=()):
 ACT='Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes).'
 q_=lambda v:json.dumps(v,ensure_ascii=False)
 def write(c,title,just,what,ev,mech,checks,project,usd,rel,action=ACT):
-    m=c.m; nm=names(m); id_=f'{nm.lower()}-{m[2:10]}-admin-owner-keys'; y=[]
+    m=c.m; tw=X[m]['single'] in TWIN; nm='contract' if tw else names(m); id_=f'{nm.lower()}-{m[2:10]}-admin-owner-keys'; y=[]
     for i,k,says,f in c.c:
         y.append(f'- id: {i}')
         for a,b in k.items():
@@ -140,10 +156,10 @@ as_of: 2026-12-30
 block: 26740000
 contract:
   address: "{m}"
-  name: {q_(nm)}
+  name: {'' if tw else q_(nm)}
   project: {project or ''}
   label:
-  code: verified
+  code: {'bytecode' if tw else 'verified'}
   code_url: {ES}{m}#code
   proxy_of: "{X[m]['single']}"
   copies: 1

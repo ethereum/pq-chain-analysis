@@ -1,0 +1,11 @@
+keys 6 fail-open after 600 blocks; last marked 26739998 now 26740000
+1. in an unmarked block: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x95ad9b59', 'data': '0x95ad9b59'}} (NonCredibleBlock is 95ad9b59)
+approved by the inner Safe True
+2. in a block the builder marks: ['0x1', '0x1'] [0, 1]
+   pays True before {'USDT': 4111877.0528, 'USDC': 31074720.0568, 'WETH': 4746.8928, 'wstETH': 11379.4458, 'WBTC': 371.5719, 'USDe': 171215.9389, 'sUSDe': 4329649.4263, 'weETH': 1736.1517, 'cbBTC': 39.2642, 'LBTC': 14.0083, 'XAUt': 206.7621} left {}
+3. queue with five keys: GS020
+   queue with six keys: True
+   remove the guard at once: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x06a085e6', 'data': '0x06a085e6'}}
+   after seven days, by a stranger: True guard 0
+   then the upgrade: True pays True before {'USDT': 4111877.0528, 'USDC': 31074720.0568, 'WETH': 4746.8928, 'wstETH': 11379.4458, 'WBTC': 371.5719, 'USDe': 171215.9389, 'sUSDe': 4329649.4263, 'weETH': 1736.1517, 'cbBTC': 39.2642, 'LBTC': 14.0083, 'XAUt': 206.7621} left {}
+END
