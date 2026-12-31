@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 156694
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -237,6 +237,65 @@ checks:
   is: [297068003107338, 209313374742047, 31311707774896, 8400, 8100, 1192169983966326776]
   says: "Aave counts $3.0M of this Safe's deposits and $2.1M of its debt"
   for: [what, justification, notes]
+- id: payer-owners
+  call: "0x5429d8c7fd14023f3c414126f94bbe25a05fc018"
+  fn: "getOwners()(address[])"
+  is: ["0xcb83ef506989534463a0e3f6e5526a8fe26897b3", "0xa8c3c4b6ae7f31193057a6d8833980853ef71f85", "0xc3f8ebc47a4c47d91b643a4c64d34ea7b2584260", "0x26f8034babfbca2233350a0dca1ccce3d01fa41f", "0x7b4273f9291aeac9ea85f44093aca5fc873a7cf5"]
+  at: 26738500
+  says: "Safe 0x5429d8c7 has the same five owners as this Safe"
+  for: [notes, whose]
+- id: payer-threshold
+  call: "0x5429d8c7fd14023f3c414126f94bbe25a05fc018"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  at: 26738500
+  says: "and needs three of them, as this Safe does"
+  for: [notes, whose]
+- id: payer-owners-then
+  call: "0x5429d8c7fd14023f3c414126f94bbe25a05fc018"
+  fn: "getOwners()(address[])"
+  is: ["0x732d5f9155a524c29fe7b17a45c794c4f48abb9e", "0xa8c3c4b6ae7f31193057a6d8833980853ef71f85", "0xc3f8ebc47a4c47d91b643a4c64d34ea7b2584260", "0x26f8034babfbca2233350a0dca1ccce3d01fa41f", "0x7b4273f9291aeac9ea85f44093aca5fc873a7cf5"]
+  at: 25470502
+  says: "before it paid in, it had five owners"
+  for: [notes, whose]
+- id: same-owners-then
+  call: "0x8b43b2852fc5031d01ddfcdf702973d93a2ff593"
+  fn: "getOwners()(address[])"
+  is: ["0x732d5f9155a524c29fe7b17a45c794c4f48abb9e", "0xa8c3c4b6ae7f31193057a6d8833980853ef71f85", "0xc3f8ebc47a4c47d91b643a4c64d34ea7b2584260", "0x26f8034babfbca2233350a0dca1ccce3d01fa41f", "0x7b4273f9291aeac9ea85f44093aca5fc873a7cf5"]
+  at: 25470502
+  says: "and this Safe had the same five"
+  for: [notes, whose]
+- id: sale-pays-it
+  call: "0xfa63c5b9220a7f0d21e156490ec0b296838e6605"
+  fn: "fundsRecipient()(address)"
+  is: "0x5429d8c7fd14023f3c414126f94bbe25a05fc018"
+  at: 26738500
+  says: "the auction 0xfa63c5b9 names that Safe as the one that gets its proceeds"
+  for: [notes, whose]
+- id: sale-opened
+  tx: "0x8f39fe63f4929979253e53aaeb2cbf2e34e606e9f5e369cadebbfb73d281cbfa"
+  to: "0x5429d8c7fd14023f3c414126f94bbe25a05fc018"
+  ok: true
+  says: "that Safe set up the token sale in block 25,771,631"
+  for: [notes, whose]
+- id: sale-proceeds
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000fa63c5b9220a7f0d21e156490ec0b296838e6605", "0x0000000000000000000000005429d8c7fd14023f3c414126f94bbe25a05fc018"]
+  from: 25789804
+  to: 25789804
+  count: 1
+  says: "the auction paid it 532,426 USDC"
+  for: [notes, whose]
+- id: payer-pays
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000005429d8c7fd14023f3c414126f94bbe25a05fc018", "0x0000000000000000000000008b43b2852fc5031d01ddfcdf702973d93a2ff593"]
+  from: 25875535
+  to: 25875535
+  count: 1
+  says: "it then paid USDC into this Safe"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -278,11 +337,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,970,680 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $3.0M of deposits against $2.1M of debt, so $0.9M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. Safe 0x5429d8c7 left $0.8M. It has the same five owners as this Safe and needs three, so it is the same operator, and its money is the proceeds of its own token sale (census ruling on #6877). Accounts with no tie to an owner paid in too, among them Safe 0xfbe874e5 with $0.25M. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: `whose` set to mixed: a Safe with the same owners paid in from its own token sale (#6753).

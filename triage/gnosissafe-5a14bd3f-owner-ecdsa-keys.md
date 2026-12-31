@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 725543
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -287,6 +287,18 @@ checks:
   is: 60139761265356621861
   says: "the Safe holds 60.14 ETH"
   for: [notes]
+- id: signer-funded
+  tx: "0x1ca91dc86a0f21324aba7ff66f0881f3c964e48b412e88d06daec88bcfb8f3fe"
+  to: "0xa26083f4f206a5b5b285349e9a8b7a84647176f2"
+  ok: true
+  says: "Safe 0xa26083f4 sent owner 0x5082d698 3 ETH in block 13,347,579"
+  for: [notes, whose]
+- id: signer-ran
+  tx: "0xc50909aeb353b077805ab31ec70917743bdf29c5e049a5b86f15e504ba170c00"
+  to: "0x5a14bd3f2bf84c3690d653f1d40cfb7a8a9b3c26"
+  ok: true
+  says: "that owner first ran this Safe in block 14,324,778"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -328,12 +340,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 4,270,843 aEthUSDC ($4.3M), 55.60 aEthWBTC ($2.7M), 326 stETH ($0.5M), 134,813 USDT ($0.1M), 60.14 ETH ($92k). It owes $1.7M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $2.7M of deposits against $1.7M of debt, so $1.0M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. Safe 0xa26083f4 left $21.7M, about two fifths of what others left. It had sent owner 0x5082d698 3.0 of the 3.9 ETH that owner had received when it first ran this Safe; the owner has run it 446 times since, and later got more ETH from others. Such a payer counts as an owner (census rulings on #6709 and #6753). Services paid in much of the rest, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2026-12-31: `whose` set to mixed: a payer funded a signer who then ran the Safe (#6715).
