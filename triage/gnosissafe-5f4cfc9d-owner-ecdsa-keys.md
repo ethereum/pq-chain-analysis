@@ -339,7 +339,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 185 spcbBTC ($8.9M), 2,161 spwstETH ($4.2M), 723,805 USDC ($0.7M), 2.93 cbBTC ($0.1M). It owes $3.4M to Spark. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Spark counts $13.0M of deposits against $3.4M of debt, so $9.6M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. 0xf4dfcd61, one of the six keys of the owner Safe 0x237a398c, left $6.2M more than it took out. A key inside an owner Safe counts as an owner (census ruling on #6881), and this one uses its money in lending pools and swaps itself. 0x37305b1c left $9.7M, and nothing ties it to an owner. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. 0xf4dfcd61, one of the six keys of the owner Safe 0x237a398c, left $4.2M more than it took out. A key inside an owner Safe counts as an owner (census ruling on #6881), and this one uses its money in lending pools and swaps itself. 0x37305b1c left $9.7M, and nothing ties it to an owner. So part is the owners' own and part isn't shown to be.
 
 ### History
 
