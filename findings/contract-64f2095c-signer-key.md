@@ -2,7 +2,7 @@
 id: contract-64f2095c-signer-key
 format: 2
 title: Swap executor trusts an ECDSA plan-signing key a quantum attacker could derive
-status: candidate
+status: confirmed
 severity: LOW
 justification: The key selects which plans run and the executor holds dust, so LOW; the deployer fixes it by redeploying.
 category: quantum-exposure
@@ -122,7 +122,13 @@ sources:
   by: ai-assisted
   verdict: confirmed
   rating: LOW
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-run: a real 1inch swap passes a block earlier and is refused with one digit of its plan changed; the signer is a constant in the code, and the executor holds only dust."
+  claims: "a79c212995b39981da8393837ffae137f80c75147a8beb94d2f06c3f72591e05"
 related: []
 ---
 

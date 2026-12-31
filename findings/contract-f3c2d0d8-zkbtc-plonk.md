@@ -2,7 +2,7 @@
 id: contract-f3c2d0d8-zkbtc-plonk
 format: 2
 title: zkBTC redeem verifier accepts PLONK proofs a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Setup trapdoor forges redeem proofs; Lightec's TEMPORARY_ROLE holder can repoint the bridge to a
   hash-based verifier.
@@ -154,6 +154,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: FeePool.sol 362-369: a reward above uint128 max is paid via operatorTransferFrom from TEMP_HOLDER_ADDRESS (line 59); the bridge holds FeePool's admin role; holder has 0 zkBTC"
   claims: "6ecbc3bfd54dda7c9b6c9095ae7432dbce81429fa4c71bf020833f8f01787374"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the bridge's verifier contract uses it; the one TEMPORARY_ROLE holder, a live key, can point the bridge at another verifier contract, and others can't."
+  claims: "a0d7b6d3eef988fc027b92e94640958479f2ff237de6b729f376686b9e30dffb"
 related: []
 ---
 

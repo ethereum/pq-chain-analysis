@@ -2,7 +2,7 @@
 id: contract-a7323e45-binance-wallet-vault-signer
 format: 2
 title: Binance Wallet vault takes orders signed by one forgeable ECDSA key
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'One ECDSA key signs orders spending inventory; the owner can revoke its roles by a setting: LOW.'
 category: quantum-exposure
@@ -186,6 +186,12 @@ reviews:
   note: 're-rated: Quantum exposure (PQ-4): the vault''s order path recovers one ECDSA signer and checks its roles;
     the live owner can revoke both roles by a setting (confirmed), after which the forgeable key is refused: LOW.
     Re-rated MEDIUM to LOW. Refuter agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-run: a real order passes, and is refused naming that key once its two roles are gone; the owner can revoke them, and only the owner can send the tokens out."
+  claims: "12c55309136ac92b4f69b98de59036ca3544aa380393bfcc9170b0fd42824e01"
 related: []
 ---
 

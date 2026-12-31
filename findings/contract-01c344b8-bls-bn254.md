@@ -2,7 +2,7 @@
 id: contract-01c344b8-bls-bn254
 format: 2
 title: Drosera trap claims rest on BLS operator keys a quantum attacker could forge
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: False claims trigger protected protocols' responses; the owner Safe can route claims to a post-quantum
   verifier.
@@ -159,7 +159,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-run: the real claim passes and fails with either point changed; in it the trap runs its response; the 2-of-7 owner Safe can reroute claims, and only it can withdraw the ETH."
+  claims: "6a722419b035ecdb641e56d84b9fac8b51655086a8bda98771833088c32c5b6f"
 related: []
 ---
 

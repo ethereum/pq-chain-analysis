@@ -2,7 +2,7 @@
 id: contract-fd5d3ea5-snark-verifier
 format: 2
 title: A pool's Groth16 verifier trusts a setup a quantum computer could break
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Proofs on BN254 are forgeable with the setup trapdoor; the fix is an upgrade of the pool that a 2-of-3
   Safe can make.
@@ -214,6 +214,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: tv-const: pool 0x428c850b's TRANSFER_VERIFIER is this address; repo valuer on the pool gives 156.62 USD, rounding to 157"
   claims: "f14ecf25dc02540fbd81e971c8e4b090593fbeb0d5a7eb5980bb828d4cb598d4"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the pool's code holds this verifier's address and nothing sets another; its owner Safe upgrades it through the ProxyAdmin; outside depositors paid in and took money out."
+  claims: "e0bfe0f5da27095ea810240f9fc44a7ca36a547acc4cb81b032ae3eef602999c"
 related: []
 ---
 
