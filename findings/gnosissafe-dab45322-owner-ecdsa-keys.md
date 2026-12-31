@@ -239,6 +239,37 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: owner-staked
+  tx: "0xd5d7ce94f55d72731f3fb49e37e82631e210879bf557e339a3d368068795cf04"
+  to: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  ok: true
+  says: "owner 0xaa025d09 put 32 ETH into Ethereum's staking contract, the first of ten such payments"
+  for: [whose, notes]
+- id: stake-for-safe
+  logs: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  topic: "0x649bbc62d0e31342afea4e5cd82d4049e7e1ee912fc0889aa790803be39038c5"
+  from: 21102955
+  to: 21102955
+  min: 1
+  has: "010000000000000000000000dab45322d6407d174807bb7d8340e9c6093442ea"
+  says: "that stake can only be paid out to this Safe"
+  for: [whose, notes]
+- id: before-return
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xdab45322d6407d174807bb7d8340e9c6093442ea"]
+  is: "320015348954641370574"
+  at: 23621089
+  says: "before the stake came back, the Safe held 320.02 ETH"
+  for: [whose, notes]
+- id: stake-back
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xdab45322d6407d174807bb7d8340e9c6093442ea"]
+  is: "640758918260641370574"
+  at: 24119502
+  says: "afterwards it held 640.76 ETH, and no account had sent it any in between"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -285,7 +316,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,972,512 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $15.3M and took out $15.3M. 0xb2a551d9 left $56k, and it was an owner before. Other accounts left $4.4M, the largest 0xdbdbd871 with $2.6M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. It covers ETH and every token with a DefiLlama price at the block. The owners' accounts paid in $16.8M, counting what they supplied for the Safe, and took out $16.8M. Owner 0xaa025d09 also staked 320 ETH ($0.5M) for the Safe, and it came back into the Safe (checks owner-staked to stake-back). 0xb2a551d9, an owner before, left $56k. Other accounts left $4.4M, the largest 0xdbdbd871 with $2.6M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
@@ -293,3 +324,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: `whose` left open again: other accounts paid in too, or the payments cited no longer cover the balance after what left (#6709).
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: `whose` kept, for a better reason: the first count had missed what the Safe paid back and an owner's own stake (#6921).
