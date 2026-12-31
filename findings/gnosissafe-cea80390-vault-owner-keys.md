@@ -430,6 +430,22 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [notes]
+- id: users-in
+  logs: "0xf0bb20865277abd641a307ece5ee04e79073416c"
+  topic: "0xea00f88768a86184a6e515238a549c171769fe7460a011d6fd0bcd48ca078ea4"
+  from: 26718501
+  to: 26738500
+  count: 9
+  says: "in the three days before the block there were 9 deposits into the vault 0xf0bb2086"
+  for: [whose, notes]
+- id: users-out
+  logs: "0xf0bb20865277abd641a307ece5ee04e79073416c"
+  topic: "0xe0c82280a1164680e0cf43be7db4c4c9f985423623ad7a544fb76c772bdc6043"
+  from: 26718501
+  to: 26738500
+  count: 13
+  says: "in the three days before the block there were 13 withdrawals from the vault 0xf0bb2086"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -466,6 +482,7 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 
 ### Checks
 
+- Whose money: the vaults' depositors'. They pay tokens in for shares and hand shares in for tokens.
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty

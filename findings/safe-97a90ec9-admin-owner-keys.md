@@ -339,6 +339,24 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/lighter-cut.txt"
   says: "a second run: with four keys of the council too, it leaves without a wait"
   for: [what, evidence-3, notes]
+- id: users-in
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: [null, "0x0000000000000000000000003b4d794a66304f130a4db8f2551b0070dfcf5ca7"]
+  from: 26732801
+  to: 26740000
+  count: 800
+  says: "in the day before the block there were 800 payments of USDC into the escrow"
+  for: [whose, notes]
+- id: users-out
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000003b4d794a66304f130a4db8f2551b0070dfcf5ca7"]
+  from: 26732801
+  to: 26740000
+  count: 177
+  says: "in the day before the block there were 177 payments of USDC out of the escrow"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -377,6 +395,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the traders'. They deposit to trade and withdraw to their own accounts.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
