@@ -2,7 +2,7 @@
 id: gnosissafel2-79710df1-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -34,21 +34,21 @@ action: "Use swapOwner to replace each ECDSA owner with a post-quantum signer co
 evidence_level: executed
 checks:
 - id: exec
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0x3e5c63644e683549055b9be8653de26e0b4cd36e'
   file: contracts/GnosisSafe.sol
   line: 145
   has: checkSignatures(txHash, txHashData, signatures);
   says: execTransaction checks the owners' signatures before it executes
   for: [what, justification]
 - id: execute
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0x3e5c63644e683549055b9be8653de26e0b4cd36e'
   file: contracts/GnosisSafe.sol
   line: 176
   has: success = execute(to, value, data, operation
   says: then it executes the signed call or delegatecall
   for: [what, justification]
 - id: legacy1271
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0x3e5c63644e683549055b9be8653de26e0b4cd36e'
   file: contracts/GnosisSafe.sol
   line: 285
   has: require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE,
@@ -56,35 +56,35 @@ checks:
   says: a contract signature (v == 0) is checked by the owner's isValidSignature(bytes,bytes)
   for: [action, justification, notes]
 - id: magic
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0x3e5c63644e683549055b9be8653de26e0b4cd36e'
   file: contracts/interfaces/ISignatureValidator.sol
   line: 6
   has: bytes4 internal constant EIP1271_MAGIC_VALUE = 0x20c13b0b;
   says: the magic value is the legacy one of isValidSignature(bytes,bytes)
   for: [action, notes]
 - id: approved
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0x3e5c63644e683549055b9be8653de26e0b4cd36e'
   file: contracts/GnosisSafe.sol
   line: 291
   has: require(msg.sender == currentOwner || approvedHashes[currentOwner][dataHash] != 0, "GS025");
   says: v == 1 accepts an owner that sends the transaction or approved the hash on-chain
   for: [notes]
 - id: ethsign
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0x3e5c63644e683549055b9be8653de26e0b4cd36e'
   file: contracts/GnosisSafe.sol
   line: 295
   has: currentOwner = ecrecover(keccak256(abi.encodePacked(
   says: v > 30 recovers an eth_sign signature with ecrecover
   for: [evidence-1, notes]
 - id: ecdsa
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0x3e5c63644e683549055b9be8653de26e0b4cd36e'
   file: contracts/GnosisSafe.sol
   line: 299
   has: currentOwner = ecrecover(dataHash, v, r, s);
   says: otherwise the owner is recovered with ecrecover from the transaction hash
   for: [what, evidence-1, justification]
 - id: member
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0x3e5c63644e683549055b9be8653de26e0b4cd36e'
   file: contracts/GnosisSafe.sol
   line: 301
   has: require(currentOwner > lastOwner && owners[currentOwner] != address(0) && currentOwner != SENTINEL_OWNERS,
@@ -92,18 +92,18 @@ checks:
   says: the recovered or named address only has to be an owner
   for: [what, evidence-1, justification]
 - id: sel-legacy
-  selector: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  selector: '0x3e5c63644e683549055b9be8653de26e0b4cd36e'
   fn: isValidSignature(bytes,bytes)
   says: the singleton's code holds the legacy selector 0x20c13b0b
   for: [action, notes]
 - id: sel-final
-  selector: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  selector: '0x3e5c63644e683549055b9be8653de26e0b4cd36e'
   fn: isValidSignature(bytes32,bytes)
   absent: true
   says: the final ERC-1271 selector 0x1626ba7e is not in the singleton's code
   for: [action, notes]
 - id: swap
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0x3e5c63644e683549055b9be8653de26e0b4cd36e'
   file: contracts/base/OwnerManager.sol
   lines:
   - 94
@@ -112,7 +112,7 @@ checks:
   says: swapOwner replaces an owner and is authorized only
   for: [action, justification]
 - id: selfauth
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0x3e5c63644e683549055b9be8653de26e0b4cd36e'
   file: contracts/common/SelfAuthorized.sol
   line: 8
   has: require(msg.sender == address(this), "GS031");
@@ -233,7 +233,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 GnosisSafeL2, three plain ECDSA owners; two test keys send all 11,884,149 DAI, refused with real owners or one key short; no modules or guard; swapOwner is a self-call; mixed whose reading in Checks."
+  claims: "e75e244518749320ab0753138cfeb0a25e7265a577536c2691d61f3a9afbb316"
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Safe slot 0 names GnosisSafeL2 0x3e5c...; its GnosisSafe.sol lines 145-301 match the cited code; 2-of-3 ECDSA owners, two test keys move all 11,884,149 DAI, refused with real owners; no modules or guard"
+  claims: "3b1f39a30de3c2a7948c62730e7e1df0f9ec2db3616b20c0dd37f06a09b482f2"
 related: []
 ---
 

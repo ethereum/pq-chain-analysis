@@ -2,7 +2,7 @@
 id: gnosissafe-73874423-owner-ecdsa-keys
 format: 2
 title: Safe multisig accepts ECDSA owner signatures that a quantum attacker could forge
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Owner ECDSA keys authorize everything; MEDIUM because owners can swap EOAs for post-quantum signer
   contracts now.
@@ -14,14 +14,14 @@ block: 26438999
 contract:
   address: '0x738744237b7fd97af670d9ddf54390c24263cea8'
   name: GnosisSafe
-  project: safe
+  project:
   code: verified
   code_url: https://etherscan.io/address/0xd9db270c1b5e3bd161e8c8503c55ceabee709552#code
   proxy_of: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
   copies: 1
 value:
   usd: 776
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d: 0
@@ -67,14 +67,33 @@ checks:
   says: Each recovered signer must be a current owner.
   for:
   - what
-- id: whose
-  call: '0x738744237b7fd97af670d9ddf54390c24263cea8'
-  fn: getThreshold()(uint256)
-  args: []
-  is: '2'
-  says: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners'
-  for:
-  - whose
+- id: threshold
+  call: "0x738744237b7fd97af670d9ddf54390c24263cea8"
+  fn: "getThreshold()(uint256)"
+  is: 2
+  says: "2 owner approvals are needed"
+  for: [what]
+- id: owners
+  call: "0x738744237b7fd97af670d9ddf54390c24263cea8"
+  fn: "getOwners()(address[])"
+  is: ["0xb42d4ba63b4f93b3995b55eb5c13ea4346a95229", "0xa0d43822175af83d9b1833eeec918f02833ce2b5", "0x1bdb4c119225abaca0bfe12610789902851221ab"]
+  says: "the Safe has 3 owners"
+  for: [what]
+- id: code-b42d4ba6
+  code: "0xb42d4ba63b4f93b3995b55eb5c13ea4346a95229"
+  is: empty
+  says: "owner 0xb42d4ba6 has no code: a plain ECDSA key"
+  for: [what]
+- id: code-a0d43822
+  code: "0xa0d43822175af83d9b1833eeec918f02833ce2b5"
+  is: empty
+  says: "owner 0xa0d43822 has no code: a plain ECDSA key"
+  for: [what]
+- id: code-1bdb4c11
+  code: "0x1bdb4c119225abaca0bfe12610789902851221ab"
+  is: empty
+  says: "owner 0x1bdb4c11 has no code: a plain ECDSA key"
+  for: [what]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -107,7 +126,7 @@ related: []
 
 ## What happens
 
-This Safe executes a transaction once threshold-many owners approve it, and an EOA owner approves with an ECDSA signature checked by ecrecover. A quantum attacker who recovers threshold-many owner keys could move the Safe's assets or change its owners.
+This Safe runs any transaction that 2 of its 3 owners approve. All 3 are plain keys that approve with ECDSA signatures. A quantum attacker who recovers 2 of those keys can sign as those owners and take what the Safe holds or change the owners.
 
 ## Evidence
 
@@ -124,9 +143,16 @@ The proxy delegates to the GnosisSafe 1.3.0 singleton. checkNSignatures loops ov
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
+- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. The owners, present and former, paid in $2.0M and took out $40.9M, so nothing left is shown to be theirs. Most of what came in is the Safe's own swaps and savings deposits; the largest outside payer is 0x33a47b81 with $124.9M. Nothing shows whose that is.
+- Ruled out: project: the card named safe, but the Safe team does not hold these keys, and nothing shows who runs this multisig, so no project is set.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front gives the owners and the threshold. The project, safe, is taken out.

@@ -34,67 +34,67 @@ action: "Use swapOwner to replace each ECDSA owner with a post-quantum signer co
 evidence_level: executed
 checks:
 - id: checked
-  source: '0x41675c099f32341bf84bfc5382af534df5c7461a'
+  source: '0x29fcb43b46531bca003ddc8fcb67ffe91900c762'
   file: contracts/Safe.sol
   line: 172
   has: checkSignatures(txHash, txHashData, signatures);
   says: execTransaction checks the owners' signatures before it executes
   for: [what, justification]
 - id: exec
-  source: '0x41675c099f32341bf84bfc5382af534df5c7461a'
+  source: '0x29fcb43b46531bca003ddc8fcb67ffe91900c762'
   file: contracts/Safe.sol
   line: 203
   has: success = execute(to, value, data, operation,
   says: execTransaction then executes any call with any value
   for: [what, justification]
 - id: ecdsa
-  source: '0x41675c099f32341bf84bfc5382af534df5c7461a'
+  source: '0x29fcb43b46531bca003ddc8fcb67ffe91900c762'
   file: contracts/Safe.sol
   line: 329
   has: currentOwner = ecrecover(dataHash, v, r, s);
   says: an ordinary signature slot is recovered with ECDSA
   for: [what, evidence-1, justification]
 - id: owner-match
-  source: '0x41675c099f32341bf84bfc5382af534df5c7461a'
+  source: '0x29fcb43b46531bca003ddc8fcb67ffe91900c762'
   file: contracts/Safe.sol
   line: 331
   has: owners[currentOwner] != address(0)
   says: the recovered address only has to be a current owner; the owner's account is not asked
   for: [what, evidence-1, justification]
 - id: legacy-1271
-  source: '0x41675c099f32341bf84bfc5382af534df5c7461a'
+  source: '0x29fcb43b46531bca003ddc8fcb67ffe91900c762'
   file: contracts/Safe.sol
   line: 315
   has: ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE
   says: a contract owner is asked through isValidSignature(bytes,bytes)
   for: [action, justification, notes]
 - id: legacy-magic
-  source: '0x41675c099f32341bf84bfc5382af534df5c7461a'
+  source: '0x29fcb43b46531bca003ddc8fcb67ffe91900c762'
   file: contracts/interfaces/ISignatureValidator.sol
   line: 6
   has: bytes4 internal constant EIP1271_MAGIC_VALUE = 0x20c13b0b;
   says: the answer expected is the legacy magic 0x20c13b0b
   for: [action, notes]
 - id: legacy-bytecode
-  bytecode: '0x41675c099f32341bf84bfc5382af534df5c7461a'
+  bytecode: '0x29fcb43b46531bca003ddc8fcb67ffe91900c762'
   has: 6320c13b0b
   says: the singleton pushes the legacy selector 0x20c13b0b
   for: [action, notes]
 - id: no-final-1271
-  bytecode: '0x41675c099f32341bf84bfc5382af534df5c7461a'
+  bytecode: '0x29fcb43b46531bca003ddc8fcb67ffe91900c762'
   has: 1626ba7e
   absent: true
   says: the final ERC-1271 selector 0x1626ba7e is not in the singleton
   for: [action, notes]
 - id: swap
-  source: '0x41675c099f32341bf84bfc5382af534df5c7461a'
+  source: '0x29fcb43b46531bca003ddc8fcb67ffe91900c762'
   file: contracts/base/OwnerManager.sol
   line: 99
   has: function swapOwner(address prevOwner, address oldOwner, address newOwner) public authorized
   says: swapOwner replaces an owner, through a call by the Safe itself
   for: [action, justification]
 - id: swap-set
-  source: '0x41675c099f32341bf84bfc5382af534df5c7461a'
+  source: '0x29fcb43b46531bca003ddc8fcb67ffe91900c762'
   file: contracts/base/OwnerManager.sol
   lines:
   - 107
@@ -103,7 +103,7 @@ checks:
   says: swapOwner puts the new owner in the old one's place and removes the old one
   for: [action]
 - id: self-call
-  source: '0x41675c099f32341bf84bfc5382af534df5c7461a'
+  source: '0x29fcb43b46531bca003ddc8fcb67ffe91900c762'
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
@@ -277,3 +277,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2026-12-31: the checks of the Safe's code read the code it runs (#6876).

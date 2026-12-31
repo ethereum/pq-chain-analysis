@@ -2,7 +2,7 @@
 id: safe-4b55fa10-owner-ecdsa-keys
 format: 2
 title: "Three of five forged owner keys take a Safe's funds and run its voting system"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Three forged owner keys take its funds and its roles; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 29024
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -270,6 +270,11 @@ Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each k
 - Sourcify and Etherscan (a Similar Match only) for 0x4b55fa101dfa399af2fcda83bb9e77bca0009418: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,726,000: 0.50 ETH + 1 priced token = $29,024
+- Whose money: read from Etherscan's full lists up to block 26,726,000, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. No owner, present or former, paid in. All of it came from Safe 0xba1951df, which has other owners: 200 WETH and 0.5 ETH. Part of the WETH went to the vote registry and back. Nothing shows whose that is.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
@@ -277,3 +282,4 @@ Rated MEDIUM (exposure rubric, step 3) as one wallet: its owners can swap each k
 - 2026-12-28: judgment and checks written; found through cards whose fix rests on this multisig (#5908).
 - 2026-12-28: which owners' public keys are known restated from the transactions they sent or signed.
 - 2026-12-28: source checks added for the registry's payout; the list of other contracts taken out (#5998).
+- 2026-12-31: back to a candidate with whose empty (operator before): the first reading of who paid in shows no answer (#6921).
