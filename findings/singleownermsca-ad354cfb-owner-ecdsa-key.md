@@ -50,6 +50,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Accept as candidate: MEDIUM holds (plain-key owner; hand-over to a contract owner runs, stranger refused). Account is on Binance's proof-of-reserves list (ref); users vs treasury is not shown."
   claims: "8c661a8d87ee9759b7cd4d010874080fa0895e89c6e2b3923a65cc6582d3fc77"
+- who: "skylenet:T-01a2caaa-7b99-7105-8783-3714cd41a767, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: one plain-key owner, a test owner key passes validateUserOp and takes all 1,400,000,001 USDC, the owner can name a contract owner, and three Binance payments match."
+  claims: "daab1ee3debd1f40bfa6e858060da99b6349220fc4267f53fe3b70c5990b4413"
 related: []
 checks:
 - id: binance-list
