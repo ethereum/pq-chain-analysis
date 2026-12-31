@@ -2,7 +2,7 @@
 id: gnosissafe-f9f8794a-admin-owner-keys
 format: 2
 title: "Four forged keys can empty zkLink's bridge at once"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -68,6 +68,17 @@ checks:
   has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
   for: [action, justification, notes]
+- id: erc1271-bytes
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: "isValidSignature(bytes,bytes)"
+  says: "the Safe code holds the isValidSignature(bytes,bytes) selector"
+  for: [action]
+- id: erc1271-bytes32
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: "isValidSignature(bytes32,bytes)"
+  absent: true
+  says: "the Safe code holds no isValidSignature(bytes32,bytes) selector"
+  for: [action]
 - id: swap
   source: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
   file: "contracts/base/OwnerManager.sol"
@@ -271,7 +282,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four of six owners, upgrade power and zero notice read; pinned run matches 3.2M USDC, 1,093 ETH and 212,176 USDT; whose reading not contradicted."
+  claims: "1467d92c09a7fb53da4830ca25e1fec35196d68df5a343f3404ffc16768d962b"
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four of six owners, upgrade power and zero notice read; pinned run matches 3.2M USDC, 1,093 ETH and 212,176 USDT; Safe code asks only isValidSignature(bytes,bytes); whose not contradicted."
+  claims: "1a5da0c83c372096e1bf5e25017416eea0973c13161d9113b3f6e839460cdfbb"
 related: [zklink-35d173cd-signature-rechecked]
 ---
 

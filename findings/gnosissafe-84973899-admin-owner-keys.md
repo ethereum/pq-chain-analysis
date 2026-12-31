@@ -2,7 +2,7 @@
 id: gnosissafe-84973899-admin-owner-keys
 format: 2
 title: "Six forged keys can take the ETH in Mantle's staking after three days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged keys take the funds after three days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -68,6 +68,17 @@ checks:
   has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
   for: [action, justification, notes]
+- id: erc1271-bytes
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: "isValidSignature(bytes,bytes)"
+  says: "the Safe code holds the isValidSignature(bytes,bytes) selector"
+  for: [action]
+- id: erc1271-bytes32
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: "isValidSignature(bytes32,bytes)"
+  absent: true
+  says: "the Safe code holds no isValidSignature(bytes32,bytes) selector"
+  for: [action]
 - id: swap
   source: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
   file: "contracts/base/OwnerManager.sol"
@@ -288,13 +299,52 @@ checks:
   ok: true
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
+- id: timelock-wait
+  call: "0xd3f5f1c86ed68bac6ebc9be19eac6aa60c0186d2"
+  fn: "getMinDelay()(uint256)"
+  is: 259200
+  says: "an order waits three days in the timelock"
+  for: [what, evidence-2, notes]
+- id: timelock-order
+  call: "0xd3f5f1c86ed68bac6ebc9be19eac6aa60c0186d2"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x849738999ba1f3d995d28bdb35efa2e47b4c8203"]
+  is: true
+  says: "this Safe may order changes in the timelock"
+  for: [what, evidence-2, notes]
+- id: timelock-run
+  call: "0xd3f5f1c86ed68bac6ebc9be19eac6aa60c0186d2"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x849738999ba1f3d995d28bdb35efa2e47b4c8203"]
+  is: true
+  says: "and run them after the wait"
+  for: [what, evidence-2, notes]
+- id: staking-admin
+  call: "0xe3cbd06d7dadb3f4e6557bab7edd924cd1489e8f"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0xd3f5f1c86ed68bac6ebc9be19eac6aa60c0186d2"]
+  is: true
+  says: "the timelock is an admin of the staking contract and can give out its roles"
+  for: [what, evidence-2, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Six of fourteen owners, three-day timelock and staking admin read; pinned run matches 3,424 ETH for 107 validators; whose reading not contradicted."
+  claims: "fd4080ec595a6e86d1890416002eb691fd816417af1f690a349633adf47f233f"
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Six of fourteen owners, three-day timelock and staking admin read; pinned run matches 3,424 ETH for 107 validators; Safe code asks only isValidSignature(bytes,bytes); whose not contradicted."
+  claims: "4cda78eb95840eecad6e5f5bf505a0c0c8ab3e262df435e114f7e05544e00797"
 related: [gnosissafe-4e59e778-admin-owner-keys]
 ---
 

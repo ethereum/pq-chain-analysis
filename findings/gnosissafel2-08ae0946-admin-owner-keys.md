@@ -2,7 +2,7 @@
 id: gnosissafel2-08ae0946-admin-owner-keys
 format: 2
 title: "Three forged keys can empty the Moolah lending market after a day"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the market's funds after a day; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -287,7 +287,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of six owners, 24h timelock and canceller read; pinned run matches the market's priced tokens; whose reading not contradicted."
+  claims: "df08490a661b53b65a94c94398d14f91b6ae610fa50ea30e661478b62cd656b7"
 related: []
 ---
 
