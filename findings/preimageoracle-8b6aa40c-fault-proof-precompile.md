@@ -2,7 +2,7 @@
 id: preimageoracle-8b6aa40c-fault-proof-precompile
 format: 2
 title: "HashKey Chain's next dispute game would read L1's empty recovery answers"
-status: candidate
+status: confirmed
 severity: LOW
 justification: "No withdrawal counts on that game yet, so nothing can be taken; once one does, a wrong verdict can pay out."
 category: voided-by-migration
@@ -94,7 +94,13 @@ sources:
   date: 2026-12-18
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: loader present, type 8 on factory reads this oracle, portal counts only type 1 (respectedGameType 1), nothing can be taken; header facts settle; LOW fits as stated."
+  claims: "b7791c5d6ddf4f7a0632f4a058441f83946a05f09f98db1b52bf1b10a13e5032"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: yodlrouter-9179f20b-fixed-signer
 format: 2
 title: Yodl router refuses signed rates if its fixed rate key takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: 'If the key takes real code, payers lose a payment at an outside rate and can''t make it vouch; nothing replaces it.'
 category: migration-notice
@@ -149,6 +149,12 @@ reviews:
     or Chainlink rates keep working. Correction from the refuter: the empty action now says to deploy a new router
     with a new rate key first; the question on who holds the key was dropped. The question whether this router is
     still in use stays, so it stays a candidate.'
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: RATE_VERIFIER is a constant (line 17), compared with ecrecover (242, 248), revert on failure (125-128), unfeed payments skip it; key has no code and nonce 0; INFORMATIONAL fits."
+  claims: "2bf1482597333cd89dbf51e7faa17b338b4b69654d78300c1261611bd542b560"
 related: []
 ---
 
