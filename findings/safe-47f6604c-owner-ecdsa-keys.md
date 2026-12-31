@@ -2,7 +2,7 @@
 id: safe-47f6604c-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-1 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owner can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -209,7 +209,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c8e7-026d-729e-9161-e7b375f65507, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26,738,500: one forged owner key meets the 1-of-1 threshold, the owners can swap in signer contracts, and whose is operator from the corrected whole-life reading."
+  claims: "1f8858fc9e771065f95d93c68aeda2d5e6aaf6625dad6c6740c183d98ff0e10d"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: safeproxy-95450c7b-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can take the money of this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -245,7 +245,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c8e7-026d-729e-9161-e7b375f65507, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every check holds at block 26,738,500: two forged owner keys meet the 2-of-3 threshold, the owners can swap in signer contracts, and whose is operator from the corrected whole-life reading."
+  claims: "18e62ba11900c0fdf93515de610dfe4152e38317f9615119c65a0309ab79a1d1"
 related: []
 ---
 
