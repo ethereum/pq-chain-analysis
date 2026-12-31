@@ -68,6 +68,17 @@ checks:
   has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
   for: [action, justification, notes]
+- id: sel-legacy
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: isValidSignature(bytes,bytes)
+  says: "the Safe's code holds the legacy selector 0x20c13b0b"
+  for: [action, justification]
+- id: sel-final
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: "the bytes32 ERC-1271 selector 0x1626ba7e is not in the Safe's code"
+  for: [action, justification]
 - id: swap
   source: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
   file: "contracts/base/OwnerManager.sol"
