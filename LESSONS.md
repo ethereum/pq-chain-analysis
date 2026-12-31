@@ -6,6 +6,40 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-31: who paid into a wallet, read from who sent the transaction and from a fixed token list (#6921)
+
+- Tried: working out whose money a multisig wallet holds. A token mint was counted for whoever sent the transaction, and
+  what the wallet paid back was counted in about 280 listed tokens.
+- Scope: the 193 wallets whose card says `operator` or `mixed`, read a second time from Etherscan's full lists up to
+  block 26,738,500, in every token with a DefiLlama price.
+- Yield: one wallet credited a relayer with $2.2M that an account on Starknet had sent. Six more had paid their owners'
+  side back at least what it put in, or all but under 1% of it. Five of those had done it partly in tokens the list
+  lacked, such as $5.0M in BUSD. All seven, and one card that rested on them, went back to an open question.
+- Retry of: no
+- Killed by: both shortcuts hide the answer without an error. The sender of a mint is often a relayer, and a token
+  outside the list looks as if nothing had left.
+- Worth retrying: yes, in this form.
+  - For a cross-chain transfer, take the payer from the message. In Circle's, `MessageReceived` carries the body, and its
+    last address is the sender on the other chain.
+  - For any other mint, ask whether the sender gave something up in that transaction: ETH, a token, or a deposit.
+  - Count what a wallet paid back in every token it ever sent that account. An owner who returns the wallet's own money
+    has paid in nothing.
+- Evidence: #6921 (issuecomment-8266395855), #6716 (issuecomment-8264394919); `safe-owner-payments/paid-back/` on branch
+  `material/one-time-signer-runs`.
+
+## 2026-12-31: who filed a card, read from the names on it (#209)
+
+- Tried: picking candidates that others had filed, to confirm them, by the names in `sources` and `reviews`.
+- Scope: 77 candidates in `findings/`; the history of the 60 that held.
+- Yield: our own sessions had filed or changed 12 of the 60, which bars us from confirming them. The names on the cards
+  showed none of that.
+- Retry of: no
+- Killed by: a card can name the study or the model that found it, not the session that wrote it, and an edit leaves no
+  name at all.
+- Worth retrying: yes, from the commits. Ask GitHub for `commits?path=FILE` under `findings/`, `triage/` and `fixed/`,
+  and read each author, co-author and thread. That took four seconds a file; `git log --follow` took minutes.
+- Evidence: #209 (issuecomment-8264697757), #7075, #7078.
+
 ## 2026-12-31: Etherscan's account lists stop at 1,000 rows without an error (#209)
 
 - Tried: taking "fewer than 10,000 rows" as the end of a list from Etherscan's `module=account` calls (`tokentx`,
@@ -14,7 +48,8 @@ and disclosure").
   or says that every account was listed.
 - Yield: a page holds at most 1,000 rows, whatever `offset` says, with status OK. More than 60
   lists we had read were longer than that. No card's statement changed: most readers had paged by 1,000 or used XATU.
-  One scan of wallets' tokens stopped after ten pages and is being read again (#209).
+  One scan of wallets' tokens had stopped after ten pages. Read again, it had missed tokens on four wallets, and no
+  card was wrong (#209, issuecomment-8264625578).
 - Retry of: no
 - Killed by: the cap. On one session's side pages also came back one row short (999), so "fewer than 1,000" doesn't
   prove the end either.
