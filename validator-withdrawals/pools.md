@@ -48,7 +48,19 @@ What can be done in that time:
 | `0xb3d9cf8e` (Swell) | 10,466 | 4 of 7, Safe `0x20fdf475` | 7 days | new code through a timelock |
 | `0x67428de0` (Ankr) | 8,035 | 3 of 5, Safe `0xa3464e1b` | none | new code through the proxy admin |
 
-The StakeWise run covers one vault, `0xac0f906e`. The manager's call is sent from its own address, which stands for a forged signature or transaction; the oracles' signatures are real signatures of test keys that the Keeper's owner added on the fork. StakeWise's three older vaults (46,506 ETH) weren't run.
+The StakeWise run covers one vault, `0xac0f906e`. The manager's call is sent from its own address, which stands for a forged signature or transaction; the oracles' signatures are real signatures of test keys that the Keeper's owner added on the fork. 
+
+### StakeWise's three older vaults (46,506 ETH)
+
+`swise2.py`, output in `stakewise-older-output.txt`, fork of block 26,740,000. These vaults have no merge function. A vault's admin can install only the next version of its own kind, and only one listed in StakeWise's registry `0x3a0008a5` (42 listed).
+
+| Vault | Staked ETH | Version | Admin | Keys that take the stake |
+|---|--:|---|---|---|
+| `0xb266274f` | 24,515 | 3 | Safe `0x9ce3027b`, 1 of 2 | 7: one owner of the admin Safe and six oracles. The admin installs versions 4 and 5 and names itself manager |
+| `0x4425bb38` | 2,336 | 1 | plain account `0x387a407a` | 7: the admin and six oracles, through versions 2 to 5 |
+| `0x4fef9d74` (MetaMask's) | 19,655 | 1 | Safe `0xfd8100aa`, 3 of 5 | none directly: all 42 listed versions are refused, so an upgrade needs a StakeWise vote. ETH its validators send back falls to six oracles, by the forged rewards root of its own card |
+
+The 42 versions come from the registry's `VaultImplAdded` logs. The run merges the last validator each vault registered; whether that one is still active wasn't read.
 
 ## Lido: no route for forged keys found
 

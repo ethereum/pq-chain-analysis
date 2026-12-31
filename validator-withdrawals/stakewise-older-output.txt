@@ -1,0 +1,27 @@
+oracles needed 6 ; six test keys made oracles, in place of six forged ones
+vault 0xb266274f55e784689e97b7e363b0666d92e6305b version 3 admin 0x9ce3027b2144e02acd61be66e81d48ae482a5222 a Safe, 1 of 2
+   a stranger installs the next version: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x4ca88867', 'data': '0x4ca88867'}}
+   merge before the upgrade: {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}}
+   the admin installs version 4 : True now 4
+   the admin installs version 5 : True now 5
+   the admin names the attacker as manager: True 0x00000000000000000000000000000000000a77ac
+   merge, manager and five oracles: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x274cf401', 'data': '0x274cf401'}}
+   merge, six oracles, not the manager: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x4ca88867', 'data': '0x4ca88867'}}
+   merge, manager and six oracles: True
+   merge request logged under the vault: True
+vault 0x4425bb38d4ca95e522f9308175ec7d8188e8284e version 1 admin 0x387a407a51173705d5a0eeb91b115ca5e669f02e a plain account
+   a stranger installs the next version: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x4ca88867', 'data': '0x4ca88867'}}
+   merge before the upgrade: {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}}
+   the admin installs version 2 : True now 2
+   the admin installs version 3 : True now 3
+   the admin installs version 4 : True now 4
+   the admin installs version 5 : True now 5
+   the admin names the attacker as manager: True 0x00000000000000000000000000000000000a77ac
+   merge, manager and five oracles: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x274cf401', 'data': '0x274cf401'}}
+   merge, six oracles, not the manager: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x4ca88867', 'data': '0x4ca88867'}}
+   merge, manager and six oracles: True
+   merge request logged under the vault: True
+vault 0x4fef9d741011476750a243ac70b9789a63dd47df version 1 its own code listed for upgrades: False
+   the admin tries each of the 42 listed versions; accepted: 0
+   a merge at this vault: {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}}
+END
