@@ -1,0 +1,129 @@
+0xee136c0389733849dd710ac7104e92c6bf497574 [('safe-f95334a8-owner-ec', 199.78, '100%')] T 1516.4
+     ('0x3cc936b795a188f0e246cbb2d74c5bd190aecf18', 1516.41, 'plain n16249', [])
+0xd2930c5e03543b4a7dc06c48acb12245eb2edeac [('gnosissafe-7c0db279-ow', 74.3, '41%')] T 419.6
+     ('0xf8191d98ae98d2f7abdfb63a9b0b812b93c873aa', 257.4, 'plain n185374', [])
+     ('0x65c4b6feda69f8f846c7fb1f5eaaacdeeabecea9', 96.07, 'plain n9921', [])
+0x849d52316331967b6ff1198e5e32a0eb168d039d [('safe-1676d237-owner-ec', 65.4, '23%')] T 5.905635747643661e+229
+0x7c8cb09a7a276ee395ad7710d6d96265c8a1c6f2 [('safe-65b424a5-owner-ec', 37.17, '30%')] T 37.6
+     ('0xc725102508c2f7df5bdb5f8ea5242ae18b8a839d', 37.54, 'Safe shared 0 needs 2,2', '')
+0x7be29fddb841584468fd5dc15bb7ab0b45a2bf4f [('safe-7dc3b586-owner-ec', 28.79, '24%')] T 125.1
+     ('0x21a31ee1afc51d94c2efccaa2092ad1028285549', 16.26, 'plain n16323578', [])
+     ('0xdfd5293d8e347dfe59e90efd55b2956a1343963d', 9.04, 'plain n15704019', [('0x368e10c8', 0.008, '100%'), ('0x95cedc6c', 0.1, '33%')])
+0x225d3822de44e58ee935440e0c0b829c4232086e [('safe-9eeb2a29-owner-ec', 20.72, '72%')] T 295.5
+0xd164a2e919ba9e3e51efde85ceba29dc2aa21781 [('gnosissafe-40e93a52-ow', 17.3, '10%')] T 104.5
+     ('0x5a86d9c35ad526d836cb689ceae044ae29d18ea9', 27.43, 'plain n371', [])
+0xb524735356985d2f267fa010d681f061dff03715 [('gnosissafe-8180d59b-ow', 16.99, '16%')] T 42.6
+     ('0x9a8f92a830a5cb89a3816e3d267cb7791c16b04d', 39.95, 'plain n15345', [('0x996267d7', 0.5, '0%'), ('0x837219d7', 1.0, '1%')])
+     ('0x50324e91622710a77bb440c7461593ce942f7039', 1.95, 'plain n8', [])
+0x8ee03eea321b87d7ee8e9e25220ab056afe3cd6a [('gnosissafe-86f4d92b-ow', 15.0, '20%')] T 177.9
+     ('0x48dab4587394158507b2ed48c72ae4755891d2e9', 143.67, 'plain n19', [])
+     ('0xc098b2a3aa256d2140208c3de6543aaef5cd3a94', 26.05, 'plain n2939944', [('0x31dc6d8a', 0.5, '8%'), ('0x9de6de21', 0.999, '1%'), ('0x5cdbdb43', 3.495, '1%'), ('0xa8c85045', 1.0, '77%')])
+     ('0x2faf487a4414fe77e2327f0bf4ae2a264a776ad2', 5.77, 'plain n5011887', [])
+0x7c697d6cff279f3f9c2401d0ea2ac7e7ede0e2c3 [('gnosissafe-7c0db279-ow', 13.99, '8%')] T 371.7
+     ('0xb671e841a8e6db528358ed385983892552ef422f', 145.53, 'Safe shared 0 needs 3,2', '')
+     ('0xd2930c5e03543b4a7dc06c48acb12245eb2edeac', 90.42, 'Safe shared 1 needs 3,2', '')
+     ('0x8a3e96eb73bf6939ac6090ba43ffdf76170bb877', 52.53, 'plain n60', [])
+0xfc248691a4ce26f6a8bcabcf7847e00c24f350cc [('safe-b3897eb4-owner-ec', 11.18, '67%')] T 15.4
+     ('0x267be1c1d684f78cb4f6a176c4911b741e4ffdc0', 0.55, 'plain n5231046', [])
+0xfe80804d2e3ab78a13ce90f45b2803cf9bbd1f51 [('gnosissafe-7785ddce-ow', 10.73, '50%')] T 77.5
+     ('0x2819c144d5946404c0516b6f817a960db37d4929', 11.2, 'plain n844186', [('0xe46bb4f8', 33.095, '1%'), ('0x615f13df', 0.6, '100%')])
+     ('0xb8356a14e2610315f4d6604c71738c7f2ef7aa2a', 4.53, 'plain n143047', [])
+0x4cf648b83dd6eb315cbdf3d828ce6ee72b3edc8f [('safe-38ad13d4-owner-ec', 10.02, '55%')] T 10.1
+     ('0x0729ff91c188ebc6f290ba4e228cff72ef940044', 2.5, 'Safe shared 0 needs 2,3', '')
+     ('0xd2f0c70ac768cba8c10ee64fc2657ee8c1ca862f', 2.5, 'Safe shared 0 needs 2,2', '')
+     ('0x66be97a14ca1b8ee1a71c17053b79954e36883da', 2.5, 'plain n2799', [])
+0x22af3d38e50ddedeb7c47f36fab321ec3bb72a76 [('gnosissafe-616de58c-ow', 9.82, '13%')] T 19.6
+     ('0xa03be496e67ec29bc62f01a428683d7f9c204930', 17.09, 'Safe shared 0 needs 2,4', '')
+     ('0x2cff890f0378a11913b6129b2e97417a2c302680', 1.4, 'plain n1545234', [])
+0x049355e4380f8db88cb8a6ec0426b1a1a3560c67 [('gnosissafe-8180d59b-ow', 8.8, '8%')] T 17.4
+     ('0x3e19635d1d39fc948382d1706198b7e60059f0d9', 4.5, 'plain n66', [])
+0x10124bda2119db4802905a889c0d46a0c4af26ea [('gnosissafe-654d8677-ow', 7.9, '31%')] T 1.6
+     ('0xbefe768117a9fa9ab17271ed6f0aaabde854b5e5', 0.25, 'plain n160', [])
+0x453451af11290b0d6c5064544e4c295a2e1ea44e [('safe-53cb4bb8-owner-ec', 7.67, '4%')] T 7.7
+     ('0x0bb80bf881bea859188a1b271dd9763252352258', 7.67, 'Safe shared 0 needs 3,2', '')
+0xb53f105a3289946740748401b7c30725206300c6 [('gnosissafe-7c0db279-ow', 6.15, '3%')] T 17.2
+     ('0xbb01a8e26512659c3b9808f51e2ac5490b72fe8d', 7.25, 'plain n9', [])
+     ('0xb67a9bf270fb32a8706cfc826a884f174c18cfe1', 5.8, 'Safe shared 0 needs 3,2', '')
+     ('0xb671e841a8e6db528358ed385983892552ef422f', 4.19, 'Safe shared 0 needs 3,2', '')
+0xe0d7755252873c4ef5788f7f45764e0e17610508 [('gnosissafe-8306300f-ow', 5.99, '3%')] T 5.6
+0x586b9b2f8010b284a0197f392156f1a7eb5e86e9 [('gnosissafe-8e53d046-ow', 5.44, '52%')] T 53.3
+     ('0x0d02128146dc37fb8684d02385733f77f4c36a24', 9.58, 'plain n8', [])
+0x458cd345b4c05e8df39d0a07220feb4ec19f5e6f [('safe-1676d237-owner-ec', 5.09, '2%')] T 44.0
+     ('0x849d52316331967b6ff1198e5e32a0eb168d039d', 38.24, 'Safe shared 5 needs 3,3', 'SAME')
+     ('0x0da0c3e52c977ed3cbc641ff02dd271c3ed55afe', 1.51, 'Safe shared 0 needs 3,3', '')
+0x22740deba78d5a0c24c58c740e3715ec29de1bfa [('safe-aa12bad4-owner-ec', 5.0, '30%')] T 6.8
+     ('0x3b3d598d2a4811b9cbd40cfc6722f79ccfda2f49', 1.62, 'Safe shared 0 needs 2,1', '')
+0xc32e2a2f03d41768095e67b62c9c739f2c2bc4aa [('safe-f3d913de-owner-ec', 4.99, '5%')] T 24.8
+     ('0x81ad394c0fa87e99ca46e1aca093bee020f203f4', 18.18, 'Safe shared 4 needs 3,6', '')
+0xabec4bd07360875762c6ce3b941d4e41e2bc45f6 [('safe-9eeb2a29-owner-ec', 4.81, '17%')] T 17.3
+     ('0xa98f85f55f259ef41548251c93409f1d60e804e4', 0.78, 'plain n14478', [])
+0xb64963f95215fde6510657e719bd832bb8bb941b [('gnosissafe-616de58c-ow', 4.09, '5%')] T 8.2
+     ('0xa03be496e67ec29bc62f01a428683d7f9c204930', 8.19, 'Safe shared 0 needs 3,4', '')
+0x6a4a68dd6dd82b892513ca6410119cd94a9f1267 [('safe-6cd3e2ac-owner-ec', 4.0, '50%')] T 17.8
+     ('0x3b98b9e9cb75c1cb1729aab8f09ced2936505e4f', 7.18, 'plain n90312', [])
+     ('0xde1c31ef18a36e44125c641063544ed5d44bfe78', 2.82, 'plain n416079', [])
+0x3570bb17176ddb7e3f644576fd78eac0003e6f93 [('gnosissafe-bd3b77d0-ow', 3.89, '7%')] T 73.9
+     ('0x9e9c84b0a8c2d8ea1be3f7b4464e57901c02849c', 34.38, 'plain n56', [])
+     ('0x21525b138b5f9c900bccd58417e3b76c7c430a9f', 33.46, 'plain n22', [])
+0xc0a8aea9806cd61c88730c9841a6c60576a16921 [('safe-53cb4bb8-owner-ec', 3.88, '2%')] T 3.8
+     ('0x95b521b4f55a447db89f6a27f951713fc2035f3f', 3.82, 'Safe shared 0 needs 3,5', '')
+0x8b43b2852fc5031d01ddfcdf702973d93a2ff593 [('safe-8b43b285-owner-ec', 3.76, '28%')] T 0.2
+     ('0xfbe874e5d9bc5afd18880232f97b3c2c34045f64', 0.25, 'Safe shared 0 needs 3,2', '')
+0x4761ddb8649345756a211925420106c919b23083 [('gnosissafe-8180d59b-ow', 3.62, '3%')] T 6.4
+     ('0xdf53d43608c9546e103af98d95d12e1e4eb2a0d5', 2.08, 'plain n11', [])
+     ('0x669eb16af975aa200a47aca447ae0e010f678a7b', 1.5, 'plain n1', [])
+0x6a479ceff95ed8acb2d3095a415d03fdcd3e3c1e [('safe-53cb4bb8-owner-ec', 3.45, '2%')] T 3.4
+     ('0xe4439b1d150ab2febd72d699954c7b4dde2b66e2', 3.07, 'Safe shared 0 needs 3,3', '')
+     ('0x01e42ad3acd58584ffc1d1982ecbbe758996d601', 0.38, 'Safe shared 0 needs 3,2', '')
+0x84db074c1837466471be4c5ab64645d88ae023c4 [('safe-6995dee9-owner-ec', 3.38, '38%')] T 22.0
+     ('0x23a52c46b65cd40e8b55d378336f1392bb3543ea', 14.93, 'Safe shared 0 needs 2,2', '')
+     ('0x7391375e8b8cbbe1e03a7ec1b3ee65961b38a2a6', 2.81, 'plain n4790', [])
+     ('0x436a0a15097959edcedbde568d591e10c4149d0e', 2.77, 'Safe shared 3 needs 2,2', 'SAME')
+0xce91228789b57deb45e66ca10ff648385fe7093b [('gnosissafe-616de58c-ow', 3.09, '4%')] T 1.4
+     ('0x95222290dd7278aa3ddd389cc1e1d165cc4bafe5', 0.58, 'plain n3195547', [])
+     ('0x4838b106fce9647bdf1e7877bf73ce8b0bad5f97', 0.53, 'plain n6347358', [])
+     ('0x690b9a9e9aa1c9db991c7721a92d351db4fac990', 0.12, 'plain n432361', [])
+0xa6055d801fc47284c514d3721a36bb3cb7aac15f [('safe-53cb4bb8-owner-ec', 3.07, '1%')] T 3.1
+     ('0xdfd5293d8e347dfe59e90efd55b2956a1343963d', 3.07, 'plain n15704019', [])
+0x436a0a15097959edcedbde568d591e10c4149d0e [('safe-84101448-owner-ec', 1.95, '18%')] T 6.6
+     ('0xd9f61cd9315ac00c4f60c60063a1e1cbb0eb6d94', 6.52, 'Safe shared 0 needs 2,2', '')
+0x0228498ee93e8750a823d219a8f531157ccc031f [('gnosissafel2-2c2f7642-', 1.77, '3%')] T 12.3
+     ('0x267be1c1d684f78cb4f6a176c4911b741e4ffdc0', 1.38, 'plain n5231046', [])
+0x78cca58ceeebf201555a3c0f3daeb55d1f1ca564 [('gnosissafe-40e93a52-ow', 1.69, '1%')] T 60.8
+0xc6df52720671833e9da45b2eddc8ac08a402ca27 [('safe-9eeb2a29-owner-ec', 1.54, '5%')] T 20.0
+     ('0xdc5ba1f2686e75182c96bcaed9b9eaeee8da0abb', 10.25, 'Safe shared 3 needs 3,2', 'SAME')
+     ('0x1e43c5f5244eaee3e170bad145bf80b841196564', 4.53, 'Safe shared 3 needs 3,2', 'SAME')
+     ('0x0091da8752261664c910b4b34c95e5cf9c719927', 1.74, 'Safe shared 2 needs 3,2', '')
+0xc4c0347719b29ec34d9febcde63d991622bd894b [('safe-53cb4bb8-owner-ec', 1.53, '1%')] T 1.5
+     ('0xf89d7b9c864f589bbf53a82105107622b35eaa40', 0.77, 'plain n7516513', [])
+     ('0x93228d328c9c74c2bfe9f97638bbb5ef322f2bd5', 0.77, 'plain n246035', [])
+0xa0b6ed69e191a820e53523301fbd13ffa3ff5b58 [('safe-c707bd8a-owner-ec', 1.13, '50%')] T 1.1
+0xe1e9916c3018f9fb6e6020da426c215507efcbad [('safe-026dc01a-owner-ec', 1.1, '14%')] T 24.4
+     ('0x21a31ee1afc51d94c2efccaa2092ad1028285549', 5.56, 'plain n16323578', [])
+     ('0x333f879d9e77052a943e6fe5d6471172e7f14c55', 3.39, 'Safe shared 0 needs 2,2', '')
+     ('0xdfd5293d8e347dfe59e90efd55b2956a1343963d', 2.95, 'plain n15704019', [])
+0xe8555f05b3f5a1f4566cd7da98c4e5f195258b65 [('safe-9ee16dbd-owner-ec', 0.75, '8%')] T 1.0
+0x5429d8c7fd14023f3c414126f94bbe25a05fc018 [('safe-8b43b285-owner-ec', 0.69, '5%')] T 3.1
+0xae9bcee7dd7f2c807169d46f7dc881b92a37e14c [('safe-84101448-owner-ec', 0.55, '5%')] T 2.3
+     ('0xe13a6446a146810deb47a2782c69304e831346df', 1.64, 'plain n34', [])
+     ('0xbecc062d974ea9933c41388abf733d1a11163eb7', 0.58, 'plain n14917', [])
+0xdcae1941e3ec8e3ebfe7d3c36707321802af6809 [('safe-84101448-owner-ec', 0.53, '5%')] T 1.6
+     ('0x1d4f25bc16b68c50b78e1040bc430a8097fd6f45', 0.57, 'Safe shared 0 needs 2,3', '')
+     ('0xb8f9598f01c42700ee814845822802f190edaa5e', 0.54, 'Safe shared 2 needs 2,2', 'SAME')
+     ('0x84db074c1837466471be4c5ab64645d88ae023c4', 0.48, 'Safe shared 3 needs 2,2', 'SAME')
+0x9e42e01e6a1117fa9fd1e5437d098ab4b090b956 [('safe-3980c892-owner-ec', 0.51, '3%')] T 2.3
+     ('0x203efb4526262988689c0c9e3b5b6b5802be68f8', 2.03, 'Safe shared 4 needs 4,3', 'SAME')
+     ('0x2dbb72b32a2c65ebebc313fee944fab46db6bb2b', 0.14, 'plain n300', [])
+     ('0xd87889307738e67328ac1f468aec4d9d15941716', 0.11, 'plain n43', [])
+0x1f053935208486a9b5e4db7fe966403811bed332 [('safe-84101448-owner-ec', 0.5, '5%')] T 2.7
+     ('0xeccb2d055ed4b8896de8010d30d5d34448327a57', 1.1, 'Safe shared 3 needs 2,2', 'SAME')
+     ('0xae9bcee7dd7f2c807169d46f7dc881b92a37e14c', 1.0, 'Safe shared 2 needs 2,2', 'SAME')
+     ('0x436a0a15097959edcedbde568d591e10c4149d0e', 0.6, 'Safe shared 3 needs 2,2', 'SAME')
+0x2906001627733f4a8641c2d99d216824ebc45712 [('safeproxy-01c83632-own', 0.5, '72%')] T 4.2
+     ('0xb48cfe40ab635f6875b570d391dff805cf3acc32', 1.5, 'plain n96', [])
+     ('0xcd531ae9efcce479654c4926dec5f6209531ca7b', 0.5, 'plain n382594', [])
+0xbb1c5e2ad85aa307c433f2e7f30a5daf1cbe7050 [('safe-3980c892-owner-ec', 0.2, '1%')] T 26.7
+     ('0xa99f29a2fbdcafbf057b3d8efc47cfcee670bb43', 10.81, 'Safe shared 2 needs 2,5', '')
+0x2b53ba7212be3dec77f69c3f379df6735564b27c [('safe-9ee16dbd-owner-ec', 0.13, '1%')] T 0.0
+0x3a277b34cfdc4ea19213007fe9944a27bfd0cbed [('safe-aefb371f-owner-ec', 0.01, '2%')] T 0.2
+PBDONE
