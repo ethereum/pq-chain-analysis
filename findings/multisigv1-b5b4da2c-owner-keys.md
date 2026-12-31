@@ -2,7 +2,7 @@
 id: multisigv1-b5b4da2c-owner-keys
 format: 2
 title: "A quantum attacker with three owner keys controls this multisig wallet"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move whatever it holds; the owners can replace themselves and hand over the proxy admin."
 category: quantum-exposure
@@ -184,7 +184,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owners and threshold 3 of 4, implementation source and admin read; 20M USDT balance and transfer from users' wallet checked; whose reading not contradicted."
+  claims: "0be96fc8b56fde694ff07981956667f5d67ea124cc13f1afeb14fc5735594bf2"
 related: [contract-52acc443-owner-keys, multisigv1-b203e117-owner-keys]
 ---
 

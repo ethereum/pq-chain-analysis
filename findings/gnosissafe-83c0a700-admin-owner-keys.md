@@ -2,7 +2,7 @@
 id: gnosissafe-83c0a700-admin-owner-keys
 format: 2
 title: "Two forged keys can empty Starknet's ETH bridge after eight days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take the bridge's ETH after eight days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -331,7 +331,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two of six owners, executor wait and canceller read; pinned run matches 16,822 ETH after eight days; whose reading not contradicted."
+  claims: "aca6e285437e70a2e07266badbe364a75321a5edf4810bd1feb7a9511f99a7ad"
 related: [safe-15e8c684-admin-owner-keys]
 ---
 

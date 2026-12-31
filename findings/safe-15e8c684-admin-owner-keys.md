@@ -2,7 +2,7 @@
 id: safe-15e8c684-admin-owner-keys
 format: 2
 title: "Nine forged keys can empty Starknet's ETH bridge by replacing its code"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Nine forged keys take the bridge's ETH at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -351,7 +351,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Nine of twelve owners, governor power and zero wait read; pinned run matches 16,822 ETH; whose reading not contradicted."
+  claims: "cc6d45eac69f71a3f8d37ad013ae6376714d815683e8eb939642858a341683ec"
 related: [gnosissafe-83c0a700-admin-owner-keys]
 ---
 

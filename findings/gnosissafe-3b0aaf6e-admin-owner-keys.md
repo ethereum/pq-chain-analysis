@@ -2,7 +2,7 @@
 id: gnosissafe-3b0aaf6e-admin-owner-keys
 format: 2
 title: "Forged owner keys can empty Ethena's USDe bridge after a day"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged keys take the funds after a day, five after three; the owners can swap to post-quantum signers."
 category: quantum-exposure
@@ -395,7 +395,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Five of ten owners, guard list and 48h guard wait and 24h timelock read; pinned run matches 2.4B USDe, 474M sUSDe, 30.6M USDC; whose reading not contradicted."
+  claims: "4f09f5bf172434e542bdc1b16ea6639ea4d67cb359c609ec6ac67b260687e642"
 related: [usdeoftadapter-5d3a1ff2-dvn-escrow, stakedusdev2-9d39a5de-permit-signature, ethenaminting-e3490297-minting-order-sig]
 ---
 

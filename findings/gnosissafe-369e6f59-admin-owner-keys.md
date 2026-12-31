@@ -2,7 +2,7 @@
 id: gnosissafe-369e6f59-admin-owner-keys
 format: 2
 title: "Three forged keys can empty EigenLayer's stETH strategy in ten days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the stETH after ten days, nine at once; the Safes behind it can swap their owners."
 category: quantum-exposure
@@ -454,7 +454,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owners and threshold, proxy admin owner, timelock wait and cancellers read; pinned runs match 72,802 stETH at once and after ten days; whose reading not contradicted."
+  claims: "1c1ddcc53e113f35e6e8eae838cbc53dece26700e532d0b2ef9d7f8195376c58"
 related: []
 ---
 
