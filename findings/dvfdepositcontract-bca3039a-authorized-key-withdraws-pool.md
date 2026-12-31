@@ -287,7 +287,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Rewrite holds: payouts run only while not paused (withdrawV2 whenNotPaused, `payout-pause`; not paused at the block). 28 checks ok; text is 294 chars. Four plain keys, 2-of-3 Safe, MEDIUM stand."
   claims: "cba41d64e00a6aebfebb87382b63c3d54e9c8f748a06d369a227079ea18d7a89"
-related: []
+related: [gnosissafe-520cf70a-admin-owner-keys]
 ---
 ## What happens
 

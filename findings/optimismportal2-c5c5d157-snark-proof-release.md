@@ -349,7 +349,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: payout pays all 999.8M CELO through the real registry on a settled game; challenged-false-game and guardian-blacklist settle the proof and guardian claims"
   claims: "13594a0669c7d372cb941a7bd5e1f1b77120ccc4b24867fff7ae37b558ad1c85"
-related: [l1standardbridge-9c4955b9-snark-proof-release]
+related: [l1standardbridge-9c4955b9-snark-proof-release, gnosissafe-cafef00d-admin-owner-keys]
 ---
 
 ## What happens

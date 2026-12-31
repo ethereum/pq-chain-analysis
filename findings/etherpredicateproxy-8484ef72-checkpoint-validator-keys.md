@@ -335,9 +335,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Safe grants the exit role (stranger and Timelock refused); a role holder is paid 83,162.9 ETH, the whole balance, on a made-up log; without it refused. Timelock delay 0, Safe executes. MEDIUM fits."
   claims: "028daa8ce578dee7d51f70d588eb0994483c4562cae2f930098bbc0af6de517e"
-related:
-- stakemanagerproxy-5e3ef299-checkpoint-validator-keys
-- erc20predicateproxy-40ec5b33-checkpoint-validator-keys
+related: [stakemanagerproxy-5e3ef299-checkpoint-validator-keys, erc20predicateproxy-40ec5b33-checkpoint-validator-keys, safe-fa7d2a99-admin-owner-keys]
 ---
 
 ## What happens

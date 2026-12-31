@@ -240,6 +240,7 @@ Rating: replaceOwner puts another account in an owner's place by an order of the
 - Sourcify for 0xf4e11b89519eccd988a56749f1c64ad9bfe0298f: verified, name MultiSigWalletWithDailyLimit
 - value at block 26,738,500: 23,777.73 ETH + 5 priced tokens = $37,389,065
 - The simulation gives three owner accounts a few bytes of code that pass on a call. That stands for a transaction each forged key would send. Nothing in the wallet is changed.
+- The run moves all 23,778 ETH; USDC stays.
 - What it holds, by our price list: ETH worth $36,453,975, USDC worth $935,090.
 - The code has a daily limit under which one owner could spend alone. It is zero.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. Other accounts left $125.9M, the largest 0x3f5ce5fb with $84.5M. Nothing shows whose that is.

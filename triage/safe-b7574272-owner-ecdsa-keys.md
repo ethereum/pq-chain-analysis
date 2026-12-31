@@ -210,6 +210,31 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-1
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xb7574272dc4829c6ee6437bccd691e5735a2a9b5"]
+  is: 10558931608314631627794
+  says: "the Safe holds 10,559 ETH"
+  for: [what, notes]
+- id: taken-2
+  call: "0xb7574272dc4829c6ee6437bccd691e5735a2a9b5"
+  data: "0x6a761202000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c00000000000000000000000000000000000000000000023c669cc22515a324120000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041861bb347e5c264ac9a6053887c7bd326e9a33cf5006c8f5b297a0ef80948b0ae49a61f90c98170cd05f1798f46e1d827fedb87d9fef9464b9d66a95479fadc541b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xb7574272dc4829c6ee6437bccd691e5735a2a9b5":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send 10,559 ETH to a stranger"
+  for: [what, notes]
+- id: holds-2
+  call: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xb7574272dc4829c6ee6437bccd691e5735a2a9b5"]
+  is: 8534813106964596161824
+  says: "the Safe holds 8,535 stETH"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -222,7 +247,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that its one owner signs. Its one owner is an ECDSA key. A quantum attacker who derives that key can take all it holds, above all 10,559 ETH.
+This Safe runs any transaction that its one owner signs. Its one owner is an ECDSA key. A quantum attacker who derives that key can take all it holds, above all 10,559 ETH and 8,535 stETH.
 
 ## Evidence
 
@@ -248,7 +273,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xff51a5898e281db6dfc7855790607438df2ca44b: verified, name Safe
 - value at block 26,738,500: 10,558.93 ETH + 4 priced tokens = $29,416,385
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, by our price list: ETH worth $16,188,049, stETH worth $13,051,545, tBTC worth $108,199, USDC worth $68,592.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 10,559 ETH ($16.2M), 8,535 stETH ($13.1M), 314,620 gtusdcf ($0.3M), 2.25 tBTC ($0.1M), 99,888 oevUSDC ($0.1M), 91,931 USUALUSDC+ ($0.1M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. Other accounts left $1.2M, the largest newly minted tokens with $632k. That is less than what the Safe holds, $29.4M, and where the rest came from isn't shown.
 
@@ -259,3 +284,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.

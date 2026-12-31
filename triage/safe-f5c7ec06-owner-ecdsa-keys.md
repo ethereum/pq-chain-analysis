@@ -257,6 +257,32 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-1
+  call: "0xbbfc8683c8fe8cf73777fede7ab9574935fea0a4"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf5c7ec06ff5f4dfa8e29d8d900bf65353f103089"]
+  is: 4896469718368285411806
+  says: "the Safe holds 4,896 earnETH"
+  for: [what, notes]
+- id: taken-2
+  call: "0xf5c7ec06ff5f4dfa8e29d8d900bf65353f103089"
+  data: "0x6a761202000000000000000000000000bbfc8683c8fe8cf73777fede7ab9574935fea0a40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000000109702af23f5ea0c9de000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000082448b9632a12ee35602c5e22c0fd7efc1b8d95083eb88196868142b3bdd2f004671962bdad6ad41b3b66b95e26544732df1b1c001d225cda9b725eee039d8cc531b888ca0976b8d726370348a14d94d2f20d5d9424751f79972458a3e3d70031a8a3d38a64a943a32f1b48f5d67973583da0b85374a494d77c81e19486c584a125f1c000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xf5c7ec06ff5f4dfa8e29d8d900bf65353f103089":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 4,896 earnETH to a stranger"
+  for: [what, notes]
+- id: holds-2
+  call: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf5c7ec06ff5f4dfa8e29d8d900bf65353f103089"]
+  is: 1132817432071882704214
+  says: "the Safe holds 1,133 stETH"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -269,7 +295,7 @@ related: []
 
 ## What happens
 
-This Safe obeys both its owners, ECDSA keys. A quantum attacker who derives both can take all it holds, above all 531 iETHv2. One owner alone can act for it through a roles module, within limits its owners set.
+This Safe obeys both its owners, ECDSA keys. A quantum attacker who derives both can take all it holds, above all 4,896 earnETH and 1,133 stETH. One owner alone can act for it through a roles module, within limits its owners set.
 
 ## Evidence
 
@@ -296,7 +322,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,738,500: 0.00 ETH + 2 priced tokens = $1,733,814
 - Roles module 0xb2042e0b: one of the owners, and a Safe with one owner, can each make the calls its roles allow. What they allow was not read, so nothing here says how much can be taken that way.
 - The module keeps obeying that key when the owners change, so it has to be disabled too. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,004,486 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 4,896 earnETH ($7.7M), 1,133 stETH ($1.7M), 531 iETHv2 ($1.0M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -306,3 +332,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.
