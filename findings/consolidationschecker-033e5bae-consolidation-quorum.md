@@ -282,6 +282,45 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/stakewise-output.txt"
   says: "on a fork, six oracle keys and the manager merge a validator into a stranger's; five oracles, or six without the manager, are refused"
   for: [what, evidence-3, justification, notes]
+- id: older-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b3feaf51498477540c1042f6cea8ecb20e366155/validator-withdrawals/stakewise-older-output.txt"
+  says: "two older vaults' admins install version 5, then with six oracle keys merge to a stranger; the third refuses every listed version"
+  for: [notes]
+- id: older-list
+  call: '0x3a0008a588772446f6e656133c2d5029cc4fc20e'
+  fn: vaultImpls(address)(bool)
+  args:
+  - '0xd2037ca73ed58b3f97f471ade4384ac52ee7becc'
+  is: true
+  says: version 5 for private vaults is on StakeWise's list, so an admin can install it without a vote
+  for: [notes]
+- id: older-1
+  call: '0xb266274f55e784689e97b7e363b0666d92e6305b'
+  fn: version()(uint8)
+  is: 3
+  says: the first older vault runs version 3
+  for: [notes]
+- id: older-1-admin
+  call: '0x9ce3027b2144e02acd61be66e81d48ae482a5222'
+  fn: getThreshold()(uint256)
+  is: 1
+  says: the admin of that vault is a Safe that acts on one signature
+  for: [notes]
+- id: older-2
+  call: '0x4425bb38d4ca95e522f9308175ec7d8188e8284e'
+  fn: admin()(address)
+  is: '0x387a407a51173705d5a0eeb91b115ca5e669f02e'
+  says: the admin of the second older vault
+  for: [notes]
+- id: older-2-key
+  code: '0x387a407a51173705d5a0eeb91b115ca5e669f02e'
+  is: empty
+  says: that admin is a plain account, one key
+  for: [notes]
+- id: holders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/b3feaf51498477540c1042f6cea8ecb20e366155/pool-money/README.md"
+  says: "1,358 accounts got shares of the largest vault, so the stake is many users' money"
+  for: [whose, notes]
 sources:
 - who: "skylenet:T-01a263ab-e7a5-7169-8360-edd83918a4bf"
   date: 2026-12-11
@@ -323,16 +362,16 @@ Rating: MEDIUM, because a vote of StakeWise's governance can end this route for 
 
 ### Checks
 
-- The other seventeen vaults with 300 ETH or more: version 5, whose code names this checker. The run covers one. Three older vaults (46,506 ETH) have no such function.
-- `value.usd` is the staked ETH of the eighteen vaults. The checker itself holds nothing. The vaults' own cards describe another route, through a forged rewards root.
+- The other seventeen vaults with 300 ETH or more: version 5, whose code names this checker. The run covers one. Of three older vaults, two (26,851 ETH) fall to seven keys too: in a run, one admin key installs version 5 from StakeWise's list, then the same merge passes. The third, `0x4fef9d74`, has no listed upgrade.
+- 1,358 accounts have got shares of the largest vault. The others weren't counted.
+- `value.usd` is the staked ETH of the eighteen vaults. The checker itself holds nothing. Another route, a forged rewards root, has its own cards.
 - How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs two to four days more. An accepted request can't be taken back. A vault's admin can stop further requests by naming another manager.
-- In the run the manager sends the request itself, which stands for its forged key; the oracles' signatures are real ones by test keys the Keeper's owner added.
-- The Keeper's owner is a Safe whose only owner has been the dead address since block 26,700,000 at the latest. It acts through a module, RealityModuleERC20, which carries out votes. How long a vote takes wasn't read.
-- An exit through the same manager needs no oracle, but brings the ETH to the vault.
+- In the runs the manager's own call stands for its forged key; the oracles' signatures are by test keys the Keeper's owner added.
+- The Keeper's owner is a Safe whose only owner has been the dead address since block 26,700,000 at the latest. It acts through RealityModuleERC20, which carries out votes; how long one takes wasn't read.
 
 ### History
 
-- 2026-12-11: scaffolded by tools/new_finding.py at block 26604000.
-- 2026-12-11: confirmed and moved to findings/ by parithosh:01a25f3a-cd7a, Zhipu (GLM).
+- 2026-12-11: scaffolded at block 26604000; confirmed by parithosh:01a25f3a-cd7a, Zhipu (GLM).
 - 2026-12-31: LOW to MEDIUM, and from liveness to funds-loss (step 1): a forged approval can name a target outside the vault, so the stake is taken; run on a fork (#209). The block moves to 26,738,500, that of the stake record.
+- 2026-12-31: older vaults and holders added.
 - 2026-12-31: MEDIUM kept, on StakeWise's governance and not on the vaults' admins: a vote can raise the quorum past any forged keys (the census's ruling, #209).
