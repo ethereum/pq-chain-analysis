@@ -404,6 +404,37 @@ checks:
   says: the Safe owner that is itself a Safe acts on three signatures
   for:
   - notes
+- id: council-need
+  call: "0x7ae50886c7ea0394613aa7dcc287a5c9650784b6"
+  fn: "getThreshold()(uint256)"
+  is: 7
+  says: "the Safe behind the owner needs seven of its owners"
+  for: [evidence-3, notes]
+- id: council-role
+  call: "0x552603b4bc1f5e896af2854548d6380f45f1b4bf"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x7ae50886c7ea0394613aa7dcc287a5c9650784b6"]
+  is: true
+  says: "it may give the upgrade executor any order"
+  for: [evidence-3, notes]
+- id: council-order
+  call: "0xdf8755334ce7a73ccf6b581c02ea649ae3e864b3"
+  data: "0xcee3d728000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x552603b4bc1f5e896af2854548d6380f45f1b4bf"
+  is: "0x"
+  says: "the executor can put any contract on the bridge’s list of outboxes, which makes the bridge say what that contract wants"
+  for: [evidence-3, notes]
+- id: council-stranger
+  call: "0xdf8755334ce7a73ccf6b581c02ea649ae3e864b3"
+  data: "0xcee3d728000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: council-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f6fac3138a0a6d5eca49d4b2c87da9bb74a50452/multisig-power/fork/arbitrum-bridges.txt"
+  says: "the run on a fork: seven forged keys take the money at once; one fewer is refused"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -428,7 +459,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Justification and action now rest on passing fix-safe-upgrades-inbox and fix-stranger-refused; the Safe's executor role and ProxyAdmin ownership check out, and no check fails."
   claims: "fb86c5de5b658657f150978062a77163e500a437c1a8c1310c3b81911079a53c"
-related: []
+related: [safe-7ae50886-admin-owner-keys]
 ---
 
 ## What happens
@@ -439,7 +470,7 @@ This bridge pays chain 4663's withdrawals from states its rollup confirms. A dis
 
 - The [bridge](https://etherscan.io/address/0xc678f7b95a7d1f77c6024c0086301d21402854b1#code) sends ETH when the outbox says so, and the outbox pays any withdrawal in a confirmed state. It holds [237,219.56 ETH](https://etherscan.io/address/0xdf8755334ce7a73ccf6b581c02ea649ae3e864b3).
 - A dispute's last step reads blob data through a [prover](https://etherscan.io/address/0xe1aafafbde42f043495b39d1a15a58e91c894fbf#code) that accepts a word once precompile 0x0a accepts its KZG proof.
-- The chain [posts its batches as blobs](https://etherscan.io/tx/0xa9654e8f46a1bd453b7432b9ee28b5361f279f66ba88bada0b5a985c17d5c2f1). A [7-signature Safe](https://etherscan.io/address/0x7ae50886c7ea0394613aa7dcc287a5c9650784b6) can switch the dispute contract without delay.
+- The chain [posts its batches as blobs](https://etherscan.io/tx/0xa9654e8f46a1bd453b7432b9ee28b5361f279f66ba88bada0b5a985c17d5c2f1). A [7-signature Safe](https://etherscan.io/address/0x7ae50886c7ea0394613aa7dcc287a5c9650784b6) can switch the dispute contract without delay. Its forged keys take the ETH at once, with no dispute.
 
 ## Reviewer notes
 
@@ -449,17 +480,16 @@ The rollup 0x23a19d23 confirms a state after 45,818 blocks (6.4 days) and writes
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 2,201 bytes; EIP-1967 implementation 0xc678f7b95a7d1f77c6024c0086301d21402854b1, admin 0x1232813bdd40aa9d53066a880de78a4be70b90fd; Sourcify verified both (Bridge, TransparentUpgradeableProxy).
 - value at block 26,700,000: 237,219.56 ETH + 0 priced tokens = $369,910,231.
 - Full dispute on a fork of block 26,700,000: validator 0x992d8d50's key and one forged blob opening confirmed a false state after 45,818 and 14,400 blocks (8 days), and the bridge paid all 237,219.56 ETH. Refused: the real precompile, an account off the list, and the forged step after the true word was proven. A pause by the owner's executor 0x552603b4 stopped it. Limits: a stand-in accepts any opening, shortened proof trees, pending states confirmed, pre-Prague rules.
 - The gateway 0x85001cc4 pays on the same states (its own card); the prover's card onestepproverhostio-e1aafafb covers the same money. contract.project is empty: neither source nor chain names a team.
 
 ### History
 
-- 2026-12-25: scaffolded at block 26700000.
 - 2026-12-25: judgment written for #5394; payouts simulated at the card's block.
 - 2026-12-25: full dispute run on a fork by parithosh:01a257b2-46d3 (#5394).
-- 2026-12-25: confirmed for #5394: guards re-read; checks added.
 - 2026-12-25: re-rated MEDIUM by the lead's 19:48 ruling on #5409: calldata is no fix; the owner's Safe can switch the challenge manager or upgrade the inbox, given a blob-free prover.
+- 2026-12-25: confirmed for #5394: guards re-read; checks added.
 - 2026-12-26: MEDIUM kept (the owner, 2026-12-26).
 - 2026-12-27: #5776: only an inbox upgrade ends the blob path; the card says so.
+- 2026-12-31: a second route: the forged owners of Safe 0x7ae50886 reach the same money without a dispute (#209). Rating unchanged: the owners can swap their keys.

@@ -286,6 +286,37 @@ checks:
   says: any other account is refused
   for:
   - notes
+- id: council-need
+  call: "0xf06e95ef589d9c38af242a8aaee8375f14023f85"
+  fn: "getThreshold()(uint256)"
+  is: 9
+  says: "Arbitrum’s Security Council needs nine of its owners"
+  for: [evidence-1, notes]
+- id: council-role
+  call: "0x3fffbadaf827559da092217e474760e2b2c3cedd"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0xf06e95ef589d9c38af242a8aaee8375f14023f85"]
+  is: true
+  says: "it may give the upgrade executor any order"
+  for: [evidence-1, notes]
+- id: council-order
+  call: "0x8315177ab297ba92a06054ce80a67ed4dbd7ed3a"
+  data: "0xcee3d728000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x3fffbadaf827559da092217e474760e2b2c3cedd"
+  is: "0x"
+  says: "the executor can put any contract on the bridge’s list of outboxes, which makes the bridge say what that contract wants"
+  for: [evidence-1, notes]
+- id: council-stranger
+  call: "0x8315177ab297ba92a06054ce80a67ed4dbd7ed3a"
+  data: "0xcee3d728000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: council-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f6fac3138a0a6d5eca49d4b2c87da9bb74a50452/multisig-power/fork/arbitrum-bridges.txt"
+  says: "the run on a fork: nine forged keys take the money at once; one fewer is refused"
+  for: [evidence-1, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-26
@@ -305,6 +336,7 @@ reviews:
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: Sky's admin chain is live (pause proxy ward, 2-day pause, chief hat with 7.62e27 SKY, only the hat may plot); justification and action now rest on those reads; funds stay recoverable."
   claims: "80c72fb06836bb141d4792aa1aefba24c68a26890ecb43b0b45253fc8b513164"
 related:
+- gnosissafe-f06e95ef-admin-owner-keys
 - onestepproverhostio-a07cd154-fault-proof-blob-opening
 ---
 
@@ -314,7 +346,7 @@ This escrow holds 427 million sUSDS and 10.95 million DAI for Sky's users on Arb
 
 ## Evidence
 
-- Arbitrum One's [last dispute step](https://etherscan.io/address/0xa07cd154340cc74ecf156ffb9fb378ee29ca71cf#code) accepts a word of blob data once a KZG proof passes.
+- Arbitrum One's [last dispute step](https://etherscan.io/address/0xa07cd154340cc74ecf156ffb9fb378ee29ca71cf#code) accepts a word of blob data once a KZG proof passes. Nine forged keys of its [Security Council](https://etherscan.io/address/0xf06e95ef589d9c38af242a8aaee8375f14023f85) need no dispute: they pay the money out at once.
 - In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/ed6415ecd00cd83fff28dc0e0096bcb6a1b3a454/own-switch/README.md), forged withdrawals made Sky's [gateways](https://etherscan.io/address/0x84b9700e28b23f873b82c1beb23d86c091b6079e#code) pay out the [escrow's](https://etherscan.io/address/0xa10c7ce4b876998858b1a9e12b10092229539400) whole balance.
 - [Sky's governance](https://etherscan.io/address/0xbe8e3e3618f7474f8cb1d074a26affef007e98fb) decides who may spend the escrow. Once it approved a new contract instead, the same withdrawals were refused.
 
@@ -341,3 +373,4 @@ Arbitrum One's disputes end in a one-step proof. A step that reads blob data acc
 
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26700000, for #5394.
 - 2026-12-27: second reading (#5776): MEDIUM stands; checks of who acts through the pause proxy added.
+- 2026-12-31: a second route: the forged owners of Safe 0xf06e95ef reach the same money without a dispute (#209). Rating unchanged: the owners can swap their keys.
