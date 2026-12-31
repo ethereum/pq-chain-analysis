@@ -9,8 +9,8 @@ justification: Forged owner keys can move all its funds; the fix needs the owner
 category: quantum-exposure
 pattern: PQ-12
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-29
+block: 26738500
 contract:
   address: '0xa99f29a2fbdcafbf057b3d8efc47cfcee670bb43'
   name: GnosisSafe
@@ -20,11 +20,11 @@ contract:
   copies: 1
   upgradeable: 'yes'
 value:
-  usd: 10404193
-  whose: users
+  usd: 5183352
+  whose: mixed
   basis: held
 activity:
-  txs_90d: 13
+  txs_90d: 7
 impact: funds-loss
 action: Swap each owner for a post-quantum signer contract answering isValidSignature(bytes,bytes), and remove the
   AllowanceModule delegate.
@@ -55,7 +55,6 @@ checks:
   - evidence-3
   - justification
   - what
-  - whose
 - id: owners
   call: '0xa99f29a2fbdcafbf057b3d8efc47cfcee670bb43'
   fn: getOwners()(address[])
@@ -360,8 +359,8 @@ checks:
   fn: balanceOf(address)(uint256)
   args:
   - '0xa99f29a2fbdcafbf057b3d8efc47cfcee670bb43'
-  is: 851656494388
-  says: the Safe holds 851,656.49 USDC
+  is: 851
+  says: the Safe holds less than one USDC
   for:
   - notes
 - id: delegates
@@ -529,6 +528,53 @@ checks:
   says: the Safe can remove the delegate and its allowances
   for:
   - action
+- id: holds-beam
+  call: "0x62d0a8458ed7719fdaf978fe5929c6d342b0bfce"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa99f29a2fbdcafbf057b3d8efc47cfcee670bb43"]
+  is: "8253386199147305653271420443"
+  says: "the Safe holds 8,253,386,199 BEAM"
+  for: [what, notes]
+- id: holds-xaut
+  call: "0x68749665ff8d2d112fa859aa293f07a622782f38"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa99f29a2fbdcafbf057b3d8efc47cfcee670bb43"]
+  is: "638311522"
+  says: "the Safe holds 638 XAUt"
+  for: [what, notes]
+- id: holds-cbbtc
+  call: "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xa99f29a2fbdcafbf057b3d8efc47cfcee670bb43"]
+  is: "3893000000"
+  says: "the Safe holds 38.93 cbBTC"
+  for: [what, notes]
+- id: paid-by-1
+  logs: "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000c4218226a5406aa721eaebc2d9da9564aedd7777", "0x000000000000000000000000a99f29a2fbdcafbf057b3d8efc47cfcee670bb43"]
+  from: 20951420
+  to: 20951420
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000000000076cac440"
+  says: "0xc4218226 paid 19.93 cbBTC into the Safe"
+  for: [whose, notes]
+- id: paid-by-2
+  logs: "0x180efc1349a69390ade25667487a826164c9c6e4"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000c4218226a5406aa721eaebc2d9da9564aedd7777", "0x000000000000000000000000a99f29a2fbdcafbf057b3d8efc47cfcee670bb43"]
+  from: 18533975
+  to: 18533975
+  min: 1
+  has: "000000000000000000000000000000000000000000001984ec746fb6ebfcf20d"
+  says: "0xc4218226 paid 120,511 UNI-V2 into the Safe"
+  for: [whose, notes]
+- id: funded-owner
+  tx: "0x02fda3210d3226a5ef156c4bb58ac8e4029a18822f7fbd977581827d9c836657"
+  to: "0x08b308c486d7b9a9f9dcac1a0dc80d9d523a6967"
+  ok: true
+  says: "0xc4218226 had sent ETH to the owner 0x08b308c4 with this transaction"
+  for: [whose, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -593,7 +639,7 @@ related: []
 
 ## What happens
 
-This 5-of-9 Safe runs any transaction that five of its owners sign. All nine owners are ECDSA keys, one of them with an EIP-7702 delegation; eight have sent transactions, which reveals their public keys. Recovering five of those keys lets a quantum attacker take its funds.
+This Safe obeys five of its nine owners. All nine are ECDSA keys, one with an EIP-7702 delegation, and eight have sent transactions, which reveals their public keys. A quantum attacker who recovers five can take all it holds, above all 8,253,386,199 BEAM, 638 XAUt and 38.93 cbBTC.
 
 ## Evidence
 
@@ -609,17 +655,13 @@ execTransaction (GnosisSafe.sol 1.3.0, line 145) calls checkSignatures, which ne
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
+- Header facts: this address alone, at block 26,738,500.
 - Ruled out: a contract owner asked through isValidSignature: none; all nine owners are ECDSA keys, one with an EIP-7702 delegation.
 - Ruled out: a guard that could vet transactions: the guard slot is empty at the block.
 - Ruled out: a direct path without ECDSA: approveHash and sending the transaction still need the owner's own ECDSA key; no post-quantum path exists today.
 - Ruled out: the wrong code: slot 0 holds the 1.3.0 singleton 0xd9db270c...9552 and VERSION() answers 1.3.0.
-- Ruled out: the old row's $42.4M: this address holds $10,404,193 (139.13 ETH, 851,656.49 USDC and other tokens) at the block.
-- Ruled out: whose funds: the Safe keeps no per-user accounting, so the funds are its owners' (check whose); who they are is not shown.
 - Ruled out: the AllowanceModule's one delegate, 0x65eca235…f649, an exposed ECDSA key: it can take the 25,242.97 USDC left of its allowance (650,000, no reset) by signature or direct call, without the owners; the module takes no contract signature, Bounded by the allowance, so the rating is unchanged.
-- Ruled out: replays: the family's three replays belong to other Safes (0x16a1d468..., 0x5b42f691..., 0xd34b6a89...), not this address; two fail under EIP-8151 alone there.
-- Ruled out: EIP-8151 is not assumed here; an owner whose account takes real code loses only its off-chain ECDSA signature and keeps approveHash, a separate migration notice.
-- Ruled out: use: tx 0x9c922b14...b93b succeeded recently; 13 transactions called this Safe in the 90 days to the block.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. No owner paid in, and the owners took out $831k. 0xc4218226 left $3.9M, and it had sent ETH to an owner who then ran the Safe. Others left $214.7M: 0x7e9e4c08 $60.8M, 0xb79e243c $33.1M and 0x4c298ade $25.8M the most. So part is the owners' own and part isn't shown to be.
 
 ### History
 
@@ -627,3 +669,5 @@ execTransaction (GnosisSafe.sol 1.3.0, line 145) calls checkSignatures, which ne
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-26: value recounted with the prices of #5500.
+- 2026-12-31: read again at block 26,738,500; the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: `whose` changed from users to mixed, now with a reading of who paid in (#6921).
