@@ -42,6 +42,12 @@ checks:
   says: the implementation keeps nullifiers
   for:
   - what
+- id: rootsel
+  selector: '0x32504034b3622d1459e9d5d55d93c2439ac17ea1'
+  fn: merkleRoot()
+  says: the implementation keeps a Merkle root
+  for:
+  - what
 - id: dai
   call: '0x6b175474e89094c44da98b954eedeac495271d0f'
   fn: balanceOf(address)(uint256)
@@ -179,7 +185,7 @@ reviews:
   by: ai-assisted
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run; BN254 pairing verifier; admin owner can pause or upgrade, nobody else; a pause only locks users, so MEDIUM; whose users from depositors' payments."
-  claims: "9187582b3dac3015293aec5d6f2bdcca8adf8903c7f4864d1c4d0389dc8d5e4d"
+  claims: "fe1b6292a109c141233b93213b68d54f8c33eed1de3d695fe449371b56d62400"
 related: []
 ---
 
@@ -210,3 +216,4 @@ PausableUpgradableProxy 0x31981405 delegates to unverified implementation 0x3250
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-26: LOW to MEDIUM: a pause closes the pool with users' funds inside, which AGENTS.md doesn't count as a fix.
 - 2026-12-31: corrected after a second reading (#7059): checks added for who can upgrade; whose set.
+- 2026-12-31: a check added for the Merkle root its front names (#7059).
