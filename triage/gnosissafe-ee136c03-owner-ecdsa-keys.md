@@ -2,7 +2,7 @@
 id: gnosissafe-ee136c03-owner-ecdsa-keys
 format: 2
 title: A quantum computer could forge the owner keys that move this Safe's funds
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Four forged owner keys move everything; the owners can fix it by swapping in post-quantum signer
   contracts.
@@ -20,7 +20,7 @@ contract:
   copies: 1
 value:
   usd: 113823150
-  whose: users
+  whose:
   basis: held
 activity: {}
 impact: funds-loss
@@ -147,7 +147,6 @@ checks:
   - evidence-2
   - justification
   - what
-  - whose
 - id: modules
   call: '0xee136c0389733849dd710ac7104e92c6bf497574'
   fn: getModulesPaginated(address,uint256)(address[],address)
@@ -198,6 +197,7 @@ checks:
   says: the Safe holds about 14,963.6 ETH
   for:
   - notes
+  - what
 - id: code-1
   code: '0xc9180ff81675b86a73a02e61233e6145658f4488'
   is: empty
@@ -451,6 +451,52 @@ checks:
   at: 26738500
   says: "it holds 101,589,302 USDT"
   for: [what, notes]
+- id: holds-mx
+  call: "0x11eef04c884e24d9b7b4760e7476d06ddf797f36"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xee136c0389733849dd710ac7104e92c6bf497574"]
+  is: 80001050000000000000000000
+  says: "the Safe holds 80,001,050 MX"
+  for: [what, evidence-3, notes]
+- id: holds-usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xee136c0389733849dd710ac7104e92c6bf497574"]
+  is: 85000420000000
+  says: "the Safe holds 85,000,420 USDT"
+  for: [what, notes]
+- id: mx-moves
+  call: "0x11eef04c884e24d9b7b4760e7476d06ddf797f36"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000422ce19c4d671ee0280000"
+  from: "0xee136c0389733849dd710ac7104e92c6bf497574"
+  is: "0x"
+  says: "the token lets the Safe send all its MX to a stranger"
+  for: [what, evidence-3, notes]
+- id: paid-usdt
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000003cc936b795a188f0e246cbb2d74c5bd190aecf18", "0x000000000000000000000000ee136c0389733849dd710ac7104e92c6bf497574"]
+  from: 19730958
+  to: 19730958
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000001c6bf52634000"
+  says: "0x3cc936b7 paid 500,000,000 USDT into the Safe, its largest payment"
+  for: [notes]
+- id: paid-mx
+  logs: "0x11eef04c884e24d9b7b4760e7476d06ddf797f36"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000003cc936b795a188f0e246cbb2d74c5bd190aecf18", "0x000000000000000000000000ee136c0389733849dd710ac7104e92c6bf497574"]
+  from: 19730960
+  to: 19730960
+  min: 1
+  has: "00000000000000000000000000000000000000000039e7139a8c08fa06000000"
+  says: "0x3cc936b7 paid 70,000,000 MX into the Safe"
+  for: [notes]
+- id: payer-nonce
+  nonce: "0x3cc936b795a188f0e246cbb2d74c5bd190aecf18"
+  min: 10000
+  says: "0x3cc936b7 is no owner and has sent more than 10,000 transactions"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -503,28 +549,33 @@ related: [safe-d67f25ef-safe-owner-keys, safe-f95334a8-owner-ecdsa-keys, safe-f0
 
 ## What happens
 
-This Safe runs any transaction that 4 of its 7 owners sign. All are plain ECDSA keys, and 4 have sent transactions, so those public keys are known. Four forged keys take all it holds. The same four also open eight more Safes; together the nine hold about $1.36 billion.
+This Safe obeys four of its seven owners, all plain ECDSA keys. Four are already public. Four forged keys take all it holds, above all 80,001,050 MX, 85,000,420 USDT and 14,964 ETH. The same four also open eight more Safes; the nine hold about $1.36 billion, and the MX comes on top.
 
 ## Evidence
 
 - [checkNSignatures](https://etherscan.io/address/0xd9db270c1b5e3bd161e8c8503c55ceabee709552#code) recovers owner signatures with ECDSA and needs 4 distinct owners; contract owners answer isValidSignature.
 - [The Safe](https://etherscan.io/address/0xee136c0389733849dd710ac7104e92c6bf497574#readProxyContract) has threshold 4, 7 owners with no code, no modules; 4 owners have sent transactions.
+- It holds [80,001,050 MX](https://etherscan.io/token/0x11eef04c884e24d9b7b4760e7476d06ddf797f36?a=0xee136c0389733849dd710ac7104e92c6bf497574), and the token lets the Safe send them to anyone.
 
 ## Reviewer notes
 
 ### Mechanism
 
-The proxy delegates to the Safe 1.3.0 singleton (slot 0, VERSION 1.3.0). execTransaction (GnosisSafe.sol 143-145, 176) increments the nonce, calls checkSignatures and then executes the call or delegatecall the signers chose. checkSignatures requires threshold (4) signatures; checkNSignatures (240-304) accepts per slot: v==0 a contract owner's isValidSignature (285), v==1 an approved hash or msg.sender (291), v>30 ecrecover of the eth_sign hash (295), else ecrecover(dataHash) (299); each must be a distinct owner (301). All 7 owners have no code at the block, so each is satisfied by an ECDSA signature or a transaction it sends (also ECDSA). Owners 0xc9180ff8 (nonce 54), 0x7fd82ad9 (55), 0x84fd6054 (19) and 0x27619cac (5) have sent transactions, which publish their public keys: exactly the threshold. No module is enabled and no guard is set, so owner signatures are the only path. Fix without a protocol change: an approved Safe transaction calls swapOwner (OwnerManager 94-108, self-call only via SelfAuthorized line 8) to replace each EOA owner with a post-quantum signer contract, which the Safe then checks through isValidSignature only. Rated MEDIUM: fixable, but the fix is the owners migrating.
+The proxy runs the Safe 1.3.0 singleton (slot 0). execTransaction (GnosisSafe.sol 143-145, 176) calls checkSignatures, then executes the call or delegatecall the signers chose. checkSignatures requires threshold (4) signatures; checkNSignatures (240-304) accepts per slot: v==0 a contract owner's isValidSignature (285), v==1 an approved hash or msg.sender (291), v>30 ecrecover of the eth_sign hash (295), else ecrecover(dataHash) (299); each must be a distinct owner (301). All 7 owners have no code at the block, so each is satisfied by an ECDSA signature or a transaction it sends (also ECDSA). Owners 0xc9180ff8 (nonce 54), 0x7fd82ad9 (55), 0x84fd6054 (19) and 0x27619cac (5) have sent transactions: exactly the threshold. Fix without a protocol change: an approved Safe transaction calls swapOwner (OwnerManager 94-108, self-call only via SelfAuthorized line 8) to replace each EOA owner with a post-quantum signer contract, which the Safe then checks through isValidSignature only. Rated MEDIUM: fixable, but the fix is the owners migrating.
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
-- Ruled out: an ERC-1271 or code-size path that protects these owners: the isValidSignature branch serves only owners that are contracts; all 7 owners have no code (code checks).
-- Ruled out: a path around owner signatures: no module is enabled and the guard slot is empty.
-- Ruled out: the three owners with nonce 0 (0x859003b3, 0xec224d0d, 0x42c979db): their keys may be unexposed today, but the 4 others already meet the threshold; whether they signed Safe transactions off-chain was not checked.
-- Ruled out: the family's replays (0xd34b6a89, 0x16a1d468, 0x5b42f691) are other Safes' transactions, not this address's; under EIP-8151 an owner that moves to real code loses its two ecrecover forms here but keeps approveHash and sending the transaction itself, so nothing breaks here with nobody migrating as far as the source shows (no replay of this Safe's own transactions exists).
-- Ruled out: project: the row named safe, but Safe wrote the code and does not hold these keys; who runs this Safe is not shown, so project and whose are left empty.
+- The isValidSignature branch serves only owners that are contracts, and none is.
+- No module is enabled and the guard slot is empty.
+- Ruled out: the three owners with nonce 0 (0x859003b3, 0xec224d0d, 0x42c979db): their keys may be unexposed today, but the 4 others already meet the threshold.
+- project: Safe wrote the code and doesn't hold these keys; who runs this Safe isn't shown.
 - Shared keys: the same seven owners, four signatures each, run eight more Safes. By our price list at block 26,738,500: 0xd67f25ef $85.3M, 0xf95334a8 $65.3M, 0xf016e1d4 $204.5M, 0x1f737079 $249.8M, 0x76bf215a $249.8M, 0xc411ab12 $199.8M, 0xe4e3eca6 $103.0M, 0x469afe80 $101.5M. With this one's $104.8M, $1,363.7M in all.
+- MX was worth about $112.9M at DefiLlama's price; it trades thinly, and `value.usd` leaves it out.
+- Whose money: 0x3cc936b7, no owner, paid in all of it: 1,585.0M USDT (200M went back, the rest of what left to sister Safes), the MX and the ETH. 94,207 accounts paid that account, so the money may be other people's; how much is, isn't shown (#6921, issuecomment-8251508845). Read from Etherscan's full lists up to block 26,738,500, not re-run here beyond the checks.
+
+### Questions
+
+- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it.
 
 ### History
 
@@ -532,3 +583,4 @@ The proxy delegates to the Safe 1.3.0 singleton (slot 0, VERSION 1.3.0). execTra
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-31: eight more Safes with the same owners named; one forgery takes all nine (#6610).
+- 2026-12-31: its largest holding, the MX, named. `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
