@@ -245,6 +245,20 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0x43415eb6ff9db7e26a15b704e7a3edce97d31c4e"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2ec96c9af82ddd650c0776cb0da93beaa7ce2a10"]
+  is: 695174023857
+  says: "the Safe holds 695,174 USTB"
+  for: [what, notes]
+- id: holds-3
+  call: "0x14d60e7fdc0d71d8611742720e4c50e7a974020c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x2ec96c9af82ddd650c0776cb0da93beaa7ce2a10"]
+  is: 495684570132
+  says: "the Safe holds 495,685 USCC"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -257,7 +271,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that three of its eight owners sign. All eight owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 3,249,996 UNI.
+This Safe runs any transaction that three of its eight owners sign. All eight owners are ECDSA keys. A quantum attacker who derives three of them can take all it holds, above all 3,249,996 UNI. It also holds 695,174 USTB and 495,685 USCC, which move only to accounts the issuer allows.
 
 ## Evidence
 
@@ -283,10 +297,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 22.53 ETH + 4 priced tokens = $14,785,094
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, by our price list: UNI worth $14,656,381, USDC worth $50,376, WBTC worth $43,788, ETH worth $34,548.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 3,249,996 UNI ($14.7M), 695,174 USTB ($7.9M), 495,685 USCC ($5.9M), 26,670 ENS ($73k), 50,389 USDC ($50k), 0.91 WBTC ($44k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $456k and took out nothing. Other accounts left $26.5M, the largest 0x1be02172 with $14.7M. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.
