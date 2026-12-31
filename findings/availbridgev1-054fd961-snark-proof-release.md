@@ -215,9 +215,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the relayer gate, pause and freeze guards, the 1e12 AVAIL forged mint and the timelock switch re-read at the block."
   claims: "00c8ce90e66e3492b69bc98288f96e87a70b0ff3134db4c588b3c3f5ab78bfe4"
-related:
-- sp1vector-02993cdc-proof-signatures
-- sp1verifier-c3c6ddda-sp1-verifier
+related: [sp1vector-02993cdc-proof-signatures, sp1verifier-c3c6ddda-sp1-verifier, gnosissafe-cafef00d-admin-owner-keys]
 ---
 
 ## What happens

@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1449960
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -238,6 +238,25 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x43c50d3ef219d319a0b4373575d87eda744cd2c4"]
+  is: 3023291990
+  says: "the Safe holds 30.23 WBTC"
+  for: [what, notes]
+- id: taken-2
+  call: "0x43c50d3ef219d319a0b4373575d87eda744cd2c4"
+  data: "0x6a7612020000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c5990000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c00000000000000000000000000000000000000000000000000000000b433c656000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000082431c3441da66987e944f8f77989d8e222d2f3c2471973bc0a79170e364b1625e0e6003fcaba6251eb95514fe688ff4322d2efcc4a81c67da7117988f6041035a1c68b2da9effff047f79514b4e4416cb70d385b0188469555a76f577e9ae1ddb262fff6eaa02addb05863daefe63b5e5d986fd22d47395dab4fd72aee5dc14409f1b000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x43c50d3ef219d319a0b4373575d87eda744cd2c4":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 30.23 WBTC to a stranger"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -250,7 +269,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that two of its four owners sign. All four owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 1,446 aEthWETH.
+This Safe runs any transaction that two of its four owners sign. All four owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 1,446 aEthWETH and 30.23 WBTC.
 
 ## Evidence
 
@@ -276,13 +295,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x34cfac646f301356faa8b21e94227e3583fe3f5f: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 4 priced tokens = $1,449,960
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,218,398 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,446 aEthWETH ($2.2M), 30.23 WBTC ($1.4M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in nothing and took out $5k. 0xb30e7753 left $1.5M, and it had sent ETH to an owner who then ran the Safe. Other accounts left $767k, the largest 0xa160cdab with $767k. Money that reached an owner from another plain account in the week before it paid in counts as passing through. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.

@@ -431,7 +431,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The three unpriced balances read as stated, and the v4 Quoter pays 31.05 ETH for all 402,258,617 OLY in its ETH pool at the block; the value and the rest are unchanged."
   claims: "25c4b6e094dde8291c8b5695371955a4513cc4ef0dc65570d7fde9351b1e0e92"
-related: []
+related: [safe-7ae50886-admin-owner-keys]
 ---
 
 ## What happens

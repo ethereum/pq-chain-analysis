@@ -151,3 +151,4 @@ permit (@openzeppelin/contracts-upgradeable/token/ERC20/extensions/ERC20PermitUp
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-06: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: the token runs new code (0x48290d1d) since block 26,747,429. Its permit still recovers the holder with ecrecover and never asks a holder with code (ERC-1271) (#209).

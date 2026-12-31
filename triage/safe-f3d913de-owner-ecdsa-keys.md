@@ -254,6 +254,34 @@ checks:
   is: [192412250702727, 45181426177017, 106824251878137, 8200, 7900, 3492099717217316787]
   says: "Aave counts $1.9M of this Safe's deposits and $0.5M of its debt"
   for: [what, justification, notes]
+- id: holds-1
+  call: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf3d913de4b23ddb9cfdfaf955bac5634cbae95f4"]
+  is: 2816032741602051822491
+  says: "the Safe holds 2,816 wstETH"
+  for: [what, notes]
+- id: taken-2
+  call: "0xf3d913de4b23ddb9cfdfaf955bac5634cbae95f4"
+  data: "0x6a7612020000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000000098a84e0a8193ad139b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010419e9f1b784e9a9e7ca418ee4665a680f5dd68a079b1b46dd2a3d6558d50768885b3c79731440813cad7cd5ef101cfb6c6c80917b4ac7724eea95dc8a17aee2fd1cca6f2626f951f4b532c56255190c5b058a3868cdadbe6fe90a8f22813ece45770f5cb60f9ddfee12f19b513a3b8f0d04988b7775364bf6ed70d37bcd63e7ee381bcf014ace5cc46194d9745f21dc5dfe969b941120d7b32d428b1a6250a1553eda394dea14a6cfe695ffa95bb2b55897c1eae5ed5191d14d01818211a03900bd5a1cc17a8768955e92150dfd5a91f63e02a0fd3eb4c6a1bd6eaf024d5a3531b39edf492aed4ccf367e777d28a56ffdd597e33ec8ec36de117160c2eeab94b6549cce1c00000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0xf3d913de4b23ddb9cfdfaf955bac5634cbae95f4":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x02070375f1c9c69daf9724b72d8e639d300cee89a64c8b7797e2fb1466b58980": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x3dcd3d8d235c2798021d4b970a213f5ca99bb58d6f6db310de2f6515454131c7": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 2,816 wstETH to a stranger"
+  for: [what, notes]
+- id: holds-3
+  call: "0x734eec7930bc84ec5732022b9eb949a81fb89abe"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf3d913de4b23ddb9cfdfaf955bac5634cbae95f4"]
+  is: 624825095731759459525
+  says: "the Safe holds 625 ETH0"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -266,7 +294,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that four of its eight owners sign. All eight owners are ECDSA keys. A quantum attacker who derives four of them can take what it holds, above all 1,001 aEthwstETH, less the $0.5M it owes Aave.
+This Safe runs any transaction that four of its eight owners sign. All eight owners are ECDSA keys. A quantum attacker who derives four of them can take what it holds, above all 2,816 wstETH, 1,001 aEthwstETH and 625 ETH0, less the $0.5M it owes Aave.
 
 ## Evidence
 
@@ -292,7 +320,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 8.20 ETH + 3 priced tokens = $6,077,593
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,924,123 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 2,816 wstETH ($5.4M), 1,001 aEthwstETH ($1.9M), 625 ETH0 ($1.0M), 416 WETH ($0.6M), 114,995 bUSD0 ($0.1M), Uniswap positions worth $0.1M ($0.1M). It owes $0.5M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $1.9M of deposits against $0.5M of debt, so $1.5M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 
@@ -303,3 +331,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.

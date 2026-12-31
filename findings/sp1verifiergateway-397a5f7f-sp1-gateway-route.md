@@ -149,7 +149,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The v6.1.0 route is open and ends in the BN254 pairing; the v5.0.0 route is frozen; only the owner adds or freezes routes, and it is a Safe with threshold 2. Freezing alone does not fix it: a post-quantum verifier is new software and every consumer's prover must produce new proofs, so MEDIUM."
   claims: "5742ac2824caaf6406b041ed023025029427b2662a5b4161b766a02496c5d802"
-related: []
+related: [gnosissafe-cafef00d-admin-owner-keys]
 ---
 
 ## What happens

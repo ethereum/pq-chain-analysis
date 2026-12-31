@@ -1,7 +1,7 @@
 ---
 id: gnosissafe-2bb6304c-admin-owner-keys
 format: 2
-title: "Six forged keys can take a vault's ETH and send away its large stake"
+title: "Six forged keys can take the ETH of Everstake's pool and send away its stake"
 status: candidate
 severity: MEDIUM
 justification: "Six forged keys replace both contracts' code at once; the Safes behind it can swap to post-quantum owners."
@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0x2bb6304c9b7c96c41be6286cd586538caec104a5"
   name: "GnosisSafe"
-  project: 
+  project: everstake
   label:
   code: verified
   code_url: https://etherscan.io/address/0x2bb6304c9b7c96c41be6286cd586538caec104a5#code
@@ -433,6 +433,35 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/pools-output.txt"
   says: "on a fork, six keys give the contract new code, which asks for an exit and a merge; one key fewer is refused"
   for: [what, evidence-3, justification, notes]
+- id: pool-vault
+  storage: "0xd523794c879d9ec028960a231f866758e405be34"
+  slot: "0xb3d51046fe5d9d351b4a270093d51b49b21c8a6a3dc3c6229cf28e3166cbcfb3"
+  is: "0x00000000000000000000000019449f0f696703aa3b1485dfa2d855f33659397a"
+  says: "Everstake's pool keeps withdrawals in this vault"
+  for: [what, whose, notes]
+- id: pool-stake
+  storage: "0xd523794c879d9ec028960a231f866758e405be34"
+  slot: "0xde3366780b9ae90b92e704a9be23ed2eb887d03a5c35fab419b092799e289780"
+  is: "0x0100000000000000000000006be457e04092b28865e0cba84e3b2cfa0f871e67"
+  says: "and stakes with this contract as the withdrawal address"
+  for: [what, whose, notes]
+- id: pool-owed
+  call: "0x7a7f0b3c23c23a31cfcb0c44709be70d4d545c6e"
+  fn: "balance()(uint256)"
+  is: 535083893992437697017163
+  says: "its accounting contract counts 535,084 ETH of depositors"
+  for: [whose, notes]
+- id: project
+  source: "0x40b45c2a9b30927292db21625de50de38f577c66"
+  file: "contracts/interfaces/IPool.sol"
+  line: 4
+  has: "/// @title Everstake Staking Module interface"
+  says: "the verified source of the pool names Everstake"
+  for: [project, what]
+- id: holders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/55a8f3807cafa4bb99d19f97b7ba474cac0644c4/pool-money/README.md"
+  says: "678 accounts paid in among the last 1,000 transactions of the pool"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -445,7 +474,7 @@ related: []
 
 ## What happens
 
-This Safe can replace the code of a vault with 10,305 ETH and of a contract that controls 546,607 staked ETH. It needs both its owners: Safes that obey three of five and three of seven ECDSA keys. An attacker who derives those six takes the vault at once and orders the stake away over weeks.
+This Safe can replace the code of the contracts behind Everstake's pool, with 10,305 ETH and 546,607 staked ETH. It needs both its owners: Safes that obey three of five and three of seven ECDSA keys. An attacker who derives those six takes the ETH at once and orders the stake away over weeks.
 
 ## Evidence
 
@@ -465,14 +494,15 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the depositors of Everstake's pool. Its accounting contract counts 535,084 ETH for them, and 678 accounts paid in among its last 1,000 transactions.
 - How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs four to nine days more. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
 - The staked ETH is counted for all validators, although the run asks for one: the new code works for each.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
-- Who runs the vault isn't known: its code isn't verified, and nothing on chain names a team.
 
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2026-12-31: a staking contract behind the same proxy admin added: 546,607 ETH in validators (#209)
+- 2026-12-31: whose stake it is, read from the pool's own books and its holders (#7003).
