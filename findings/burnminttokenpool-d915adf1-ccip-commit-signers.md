@@ -248,6 +248,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 48h timelock owner, rate-limit admin 0x238faec6, mint 3,300,000 syzUSD from the 6-of-16 ECDSA off-ramp, router and rate-limit setter calls, owner counts, value $0 and checks re-read; code bytecode."
   claims: "937bd64cc3281b74df164c95bacc317ea4a55b6ec7055d37bf345dcef1c89bc1"
+- who: "skylenet:T-01a2c9ee-3c75-7756-ba29-ea5588636223, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: six forged signer keys and one transmitter key mint 3,300,000 syzUSD; timelock 0xd2160ad3 has a 4-of-5 Safe and a two-day wait; the source is only a similar match."
+  claims: "ebb87dad36e2504297b63692bf33e736ca3d7d80c3b3c695f4f4e6151f9c425c"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

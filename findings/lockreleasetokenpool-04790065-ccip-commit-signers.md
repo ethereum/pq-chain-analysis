@@ -407,6 +407,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
   claims: "0bd88e944351aca0acaf5bdf4ef60e29ff1fe976295edb3eed55b9e9359cc94c"
+- who: "skylenet:T-01a2c9ee-3c75-7756-ba29-ea5588636223, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: forged commit signatures release PT-sUSDE once the limit is raised; timelock 0x44835bbb has two many-signer proposers, a three-hour wait and a bypasser; source is only a similar match."
+  claims: "f6d787103a8439ece8b479eb2905fc58b723f1736deb93cb616e1a0a60d24eee"
 related:
 - offramp-26d3681d-commit-signer-quorum
 ---
