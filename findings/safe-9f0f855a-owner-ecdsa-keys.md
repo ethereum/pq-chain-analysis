@@ -2,7 +2,7 @@
 id: safe-9f0f855a-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-2 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -280,7 +280,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1-of-2 Safe, two plain keys, MakinaX module (module-off ok), no guard; take, refused, swap-run ok; Aave $6.43M/$5.79M matches. Module key can't take it all alone (source read). MEDIUM."
+  claims: "a22eb29015ab9537c6399c2c94ff99c71c5d4ab0fb14f8d28b71104b5bc09022"
 related: []
 ---
 

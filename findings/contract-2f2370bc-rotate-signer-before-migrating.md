@@ -2,7 +2,7 @@
 id: contract-2f2370bc-rotate-signer-before-migrating
 format: 2
 title: Header signers must rotate their keys before their accounts take real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: For the key set, nothing breaks until a signer takes real code; the relayer's gas limit is a separate
   card.
@@ -161,6 +161,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Bytecode checks pass: one ecrecover STATICCALL, set-commitment match on slot 2, rotation writes slot 2 and pushes slot 3 (0x45f-0x4bb), slot 3 empty; no CALLER/1271/owner path."
   claims: "9d2fe82eb9e5c53ddc2974d47aeec02caeaa7f98e68b38ac82dcfe455b50ee95"
+- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the seal recovery with all gas, the stored set and its commitment, the set replaced only by a header the current signers approve, no owner or upgrade path and no ERC-1271 path, all re-read from the deployed code; the one contract that reads the headers pays nobody out on them; INFORMATIONAL: nobody's money waits on it"
+  claims: "14d398965a2917312c8fe4bea9a3fa88121a6ceb23312de62e2be3d6acc8b10c"
 related: []
 ---
 
@@ -194,3 +200,4 @@ Unverified; read from the disassembly. Selector 0x2a940fa0 takes an RLP header a
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
 - 2026-12-28: re-read for #6132: the signer set changes only by a header the current signers sign, and nothing upgrades the code. Moved from `fixed/` to `triage/`.
 - 2026-12-29: the question is answered: one contract reads the headers, and nothing behind it was found that pays out on them (#6034).
+- 2026-12-31: #6858: confirmed by a second reader (not the finder): the signer check, how the signer is replaced and what a claim or header is worth re-read; INFORMATIONAL stands.

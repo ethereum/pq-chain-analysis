@@ -2,7 +2,7 @@
 id: safe-7f6d23e4-owner-ecdsa-keys
 format: 2
 title: "Four forged owner keys can take the money of this 4-of-7 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -327,7 +327,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 4-of-7 plain-key Safe, no module or guard; taken (6,522 aEthweETH), refused, one-short, swap-run ok; 'less $23.8M' matches Aave's debt; whose=mixed fits (a non-owner paid 13,389 stETH); MEDIUM holds."
+  claims: "b7d65be10a0358ef1ab5926bb7df9240ba271a5b83a7a7ac0637f83ee652675e"
 related: []
 ---
 
