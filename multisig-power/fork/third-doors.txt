@@ -1,0 +1,39 @@
+## StarkEx bridge 0xae0ee0a6 by 0x15e8c684
+   keys 9
+   one key short: GS020
+   add the new code: True
+   switch to it: True
+   the new code pays out: True
+   before 16821643053305874387322 left 0 test account got 16831643018948874387322
+## StarkEx bridge 0xae0ee0a6 by 0x83c0a700 through the delayed executor
+   keys 2 delay 691200
+   register, one key short: GS020
+   register: True
+   run at once: GS013
+   run after the wait: True
+   the new code pays out: True
+   before 16821643053305874387322 left 0 test account got 16831643018948874387322
+## StarkEx bridge 0xe3cbe3a6 by 0xff57a3bb
+   keys 3
+   one key short: GS020
+   add the new code: True
+   switch to it: True
+   the new code pays out: True
+   before 16357405805350 left 0 test account got 16357405805350
+## ether.fi's restaker 0x1b7a4c37 by 0xcdd57d11
+   keys 6 delay 864000
+   order, one key short: GS020
+   order: True
+   run at once: GS013
+   run after the wait: True
+   the new code pays out: True
+   before 501843.8894504369 stETH, left 1e-18 test account got 501843.8894504369
+## strategy 0x60d2d94a by 0x22261b4d
+   keys 5 delay 432000
+   order, one key short: GS020
+   order: True
+   run at once: GS013
+   run after the wait: True
+   the new executor has the strategy run its code: True
+   before 14999.35566034031 left 0.0 test account got 14999.35566034031
+END

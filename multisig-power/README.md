@@ -47,7 +47,7 @@ Values are prices of the holder scan of 30 December; Hastra PRIME and USD3 were 
 | Safe | Keys | Reaches | $M | Power | Wait |
 |---|---|---|--:|---|---|
 | `2aca7102` | 4 of 7 | ether.fi: weETH bridge | 518 | names the trusted sender | 48 h |
-| `4f05f11c` | 3 of 4 | Compound: wstETH market `207158a2` | 40 | approves an account to move its tokens | none |
+| `4f05f11c` | 3 of 4 | Compound: wstETH market `207158a2` | 55 | approves an account to move its tokens | none |
 | `c2a61fe7` | 3 of 4 | two custody vaults, owner unknown | 28 | replaces the code of the multisig that owns them | none |
 | `482baa3f` | 2 of 2 (6 keys) | ETH vault `19449f0f` | 16 | sends its ETH | none |
 | `7e10a625` | 5 of 9 | Chainlink: operator staking pool | 13 | names a slasher that pays itself | 31 days |
@@ -90,3 +90,30 @@ Where a timelock stands, execution before the wait was refused. With one owner k
 `fork/ten-largest.txt` repeats the runs of the ten largest rows with every token that `tools/tokens.json` prices, such as Base's 100,950 cbETH, which the first runs didn't move; `polygon.txt` does the same for Polygon. `val.json` holds the balances and prices. `gen.py` and `rows.py` wrote the ten cards.
 
 `fork/kucoin-owner-keys.json`: KuCoin's five Safes and their four owners have never sent a transaction, so these Safes show no key. The same four keys also sign for the five Safes that pay from the vaults (4 of 7), and their signatures there show all four public keys.
+
+## The 187 contracts of $10M or more without a controller (`none.py`, `cls.py`, `cls.json`)
+
+$190.1 billion at block 26,740,000, sorted by code, roles and events. "Voting" means the last account on the way up is the executor of Aave's governance or the pause proxy of Sky's; both were read from the role and `Rely` events, not from names.
+
+| What it is | Contracts | $M |
+|---|--:|--:|
+| Can't be changed, and nobody but users moves the money (ETH deposit contract, WETH, wstETH, Uniswap, Curve and Pancake pools, Liquity, old refunds, two Tornado pools, Distribution, a Symbiotic collateral) | 38 | 158,932 |
+| Voting: Aave v2, v3 and Spark tokens, Sky's joins, vaults and proxies, a crvUSD market | 40 | 17,965 |
+| Accounts and escrows that have a card already, or a card for the contract that rules them | 89 | 11,267 |
+| Four copies of BitGo wallets whose cards wait for their parents | 4 | 50 |
+| Wallets of several keys that move by the owners' own transactions, without a card | 6 | 735 |
+| Ruled by one plain key | 4 | 111 |
+| Ruled by a multisig: run below | 4 | 841 |
+| Not established: Grove's pocket `2cd29609` ($100M) and Morpho's Midnight `471686c4` ($68M) | 2 | 168 |
+
+`fork/third-doors.txt`, with a gas price above zero:
+
+| Contract | Holds | Keys | Wait |
+|---|---|---|---|
+| ether.fi's restaker `1b7a4c37` | 501,844 stETH ($773M) | 6 of 10, Safe `cdd57d11` | 10 days |
+| StarkEx bridge `ae0ee0a6` | 16,822 ETH ($26M) | 2 of 6, Safe `83c0a700` | 8 days |
+| the same | the same | 9 of 12, Safe `15e8c684` | none |
+| Treehouse's strategy `60d2d94a` | 14,999 weETH ($26M) | 5 of 7, Safe `22261b4d` | 5 days |
+| StarkEx bridge `e3cbe3a6` | 16.4M USDC | 3 of 4, Safe `ff57a3bb` | none |
+
+`plain-keys.md` has the 18 contracts that lead to a plain key. The first figure given for them, 34, counted storage slots read one or two bytes off.
