@@ -259,6 +259,32 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0xc3d688b66703497daa19211eedff47f25384cdc3"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x9325cc410a1e53bfc8ac85c3fb6e1e4226a4b3e0"]
+  is: 409522756682
+  says: "the Safe holds 409,523 cUSDCv3"
+  for: [what, notes]
+- id: taken-2
+  call: "0x9325cc410a1e53bfc8ac85c3fb6e1e4226a4b3e0"
+  data: "0x6a761202000000000000000000000000c3d688b66703497daa19211eedff47f25384cdc30000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c0000000000000000000000000000000000000000000000000000005f59755c4a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000821b371e8b6757d3230659b25c75328bd8982219e80690620a10da368c1e6999067be60d042ea0e0b996ca80ccde6e8fb180d4f2ae5f8648d4357eb26a07e1d7ec1bdcf7bf00a643a07f5d8103126619f70d1d8d98a7527f54dfaa3507d6e0f8c6ed46ab53e21e5e5ec5504bd56431f32dea9b1d030f72fb08ad0bb13a224283d1ef1c000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x9325cc410a1e53bfc8ac85c3fb6e1e4226a4b3e0":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 409,523 cUSDCv3 to a stranger"
+  for: [what, notes]
+- id: holds-3
+  call: "0x23878914efe38d27c4d67ab83ed1b93a74d4086a"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x9325cc410a1e53bfc8ac85c3fb6e1e4226a4b3e0"]
+  is: 401770605774
+  says: "the Safe holds 401,771 aEthUSDT"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -272,12 +298,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 2-of-3 Safe, three plain keys, one Roles module with one plain-key member (module-off ok), no guard; take, one-short, swap-run ok. No Aave debt (I read). `mixed` uncontradicted. MEDIUM."
   claims: "cd85da94d8c9f2003d09531db2fe1f492e4c362d1377838cf9fcab90a145091d"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: holds-2/holds-3 (409,523 cUSDCv3, 401,771 aEthUSDT) and taken-2 pass; the front's 'above all' names the three largest; no Aave or Comet debt (I read zero); value, whose and MEDIUM unchanged."
+  claims: "d05a12e3e1b5c36d73f5fa3f67169df62c7a826a504d3d015aa60e68ae5c5f19"
 related: []
 ---
 
 ## What happens
 
-This Safe obeys two of its three owners, all ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 836,126 aEthUSDC. One more key alone can act for it through a roles module, within limits its owners set.
+This Safe obeys two of its three owners, all ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 836,126 aEthUSDC, 409,523 cUSDCv3 and 401,771 aEthUSDT. One more key alone can act for it through a roles module, within limits its owners set.
 
 ## Evidence
 
@@ -304,7 +336,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,738,500: 0.20 ETH + 4 priced tokens = $201,599
 - Roles module 0xd6f7430c: one more key alone can make the calls its roles allow. What they allow was not read, so nothing here says how much can be taken that way.
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,237,266 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 836,126 aEthUSDC ($0.8M), 409,523 cUSDCv3 ($0.4M), 401,771 aEthUSDT ($0.4M), 179,520 sUSDS ($0.2M), 180,811 cUSDTv3 ($0.2M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $1.9M and took out $600k. 0x8c545be5 left $390k, and it had sent ETH to an owner who then ran the Safe. Other accounts left $793k, the largest 0xb8dfe011 with $777k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
@@ -313,3 +345,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.
