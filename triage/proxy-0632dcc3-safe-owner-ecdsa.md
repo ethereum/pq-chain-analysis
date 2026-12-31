@@ -2,15 +2,15 @@
 id: proxy-0632dcc3-safe-owner-ecdsa
 format: 2
 title: Safe wallet's funds move on two ECDSA owner keys a quantum computer could forge
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: Two forged owner keys can take everything; the owners can fix it by swapping in post-quantum signer
   contracts.
 category: quantum-exposure
 pattern: PQ-12
 study: top-callers-classification
-as_of: 2026-11-18
-block: 26438999
+as_of: 2026-12-29
+block: 26738500
 contract:
   address: '0x0632dcc37b1fabf2cad20538a5390d23c830962e'
   name: Proxy
@@ -20,11 +20,11 @@ contract:
   copies: 1
   upgradeable: 'yes'
 value:
-  usd: 24574213
-  whose: users
+  usd: 20957629
+  whose:
   basis: held
 activity:
-  txs_90d: 0
+  txs_90d:
 impact: funds-loss
 action: Swap each owner for a post-quantum signer contract answering isValidSignature(bytes,bytes); an owner upgraded
   in place stays forgeable.
@@ -259,7 +259,6 @@ checks:
   says: the Safe holds 4,598.55 ETH
   for:
   - notes
-  - whose
 - id: modules
   call: '0x0632dcc37b1fabf2cad20538a5390d23c830962e'
   fn: getModulesPaginated(address,uint256)(address[],address)
@@ -387,6 +386,27 @@ checks:
   says: the family's other failing replay was sent to another Safe, not this address
   for:
   - notes
+- id: holds-steth
+  call: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0632dcc37b1fabf2cad20538a5390d23c830962e"]
+  is: "9059149770147547708437"
+  says: "the Safe holds 9,059 stETH"
+  for: [what, notes]
+- id: holds-eth
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x0632dcc37b1fabf2cad20538a5390d23c830962e"]
+  is: "4598549319000000000000"
+  says: "the Safe holds 4,599 ETH"
+  for: [what, notes]
+- id: holds-req
+  call: "0x8f8221afbb33998d8584a2b05749ba73c37a938a"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x0632dcc37b1fabf2cad20538a5390d23c830962e"]
+  is: "184825673525625281462795992"
+  says: "the Safe holds 184,825,674 REQ"
+  for: [what, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -434,7 +454,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that two of its three owners approve; all three owners are plain keys that approve with ECDSA. Each has sent transactions, so its public key is on-chain. A quantum computer that recovers two of these keys can move everything the Safe holds.
+This Safe runs any transaction that two of its three owners approve. All three are plain ECDSA keys that have sent transactions, so their public keys are on-chain. A quantum attacker who recovers two can take all it holds, above all 9,059 stETH, 4,599 ETH and 184,825,674 REQ.
 
 ## Evidence
 
@@ -450,18 +470,19 @@ A 110-byte Proxy delegates every call to slot 0, the Safe 1.3.0 singleton 0xd9db
 
 ### Checks
 
-- Header facts: this address alone, at block 26,438,999.
 - Ruled out: erc1271: a contract owner is asked via isValidSignature(bytes,bytes) only for v = 0; the two ECDSA branches recover the address without asking its code; all three owners have empty code.
 - Ruled out: unused-implementation / wrong-code: this address has its own owners, threshold 2 and Safe nonce 201; slot 0 is the 1.3.0 singleton it runs, so it is a wallet in use, and the card describes that code.
-- Ruled out: key-state: getOwners returns three addresses, each empty code (no 7702 delegation) and nonce at least 1.
-- Ruled out: direct-path: an owner can also approve on-chain (approveHash, or sending execTransaction itself); that is a transaction signed with the same ECDSA key, so it protects nothing.
-- Ruled out: modules: AllowanceModule's two delegates have allowance amount 0 for every token they were ever given (DAI, ETH); a transfer needs spent <= amount, so a delegate signature moves nothing now.
-- Ruled out: guard: none (the guard slot is zero).
-- Ruled out: whose: left empty; nothing on chain shows whether the Safe's funds are its owners' own or held for others.
-- Ruled out: EIP-8151: a migrated owner loses only its ECDSA signature here, not its right to approve on-chain; a separate notice, not this card. Replays 0x16a1d468 and 0x5b42f691 were sent to other Safes, not cited.
+- Ruled out: modules: AllowanceModule's two delegates have an allowance of 0 for every token they were ever given (DAI, ETH), so a delegate signature moves nothing.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. No owner paid in. Others left $49.5M: 0xdd76b55e $46.4M the most. Nothing shows whose that is.
+
+### Questions
+
+- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
+- 2026-12-31: read again at block 26,738,500; the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
