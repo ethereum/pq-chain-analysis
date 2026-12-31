@@ -2,7 +2,7 @@
 id: safe-8baccca3-admin-owner-keys
 format: 2
 title: "Five forged keys can empty Compound's main markets after three days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys take the markets' funds after three days; the owners can swap to post-quantum signers."
 category: quantum-exposure
@@ -435,7 +435,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 5-of-8 Safe, no module/guard, orders and runs the 1-day timelock over the 2-day one that owns the markets' proxy admins; 5-of-11 Safe cancels day one; take, stranger, swap-run ok. MEDIUM."
+  claims: "fb3f09bf6f1f67dcbeb446960954ab76bd617299b39ca00477d49b790d5f640d"
 related: [cometwithextendedassetlist-c3d688b6-oracle-committee-price, cometwithextendedassetlist-3afdc9bc-oracle-committee-price, cometwithextendedassetlist-a17581a9-oracle-committee-price]
 ---
 
