@@ -354,12 +354,14 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 881,467 aEthEURC ($0.9M), 383,142 sUSDS ($0.4M), 146 ETH ($0.2M), 203,141 aEthUSDC ($0.2M), 35,708 EURC ($38k), 0.50 WBTC ($24k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. The largest payer, Safe 0xcb4755ea, left $0.38M; accounts with no tie to an owner left about as much. 0xcb4755ea had sent owner 0x0b8d3abb ETH before it first ran this Safe, but only 4.1 of the 90.8 ETH it had received by then. That is less than half, so it doesn't make the payer an owner (census ruling on #6753). Nothing shows whose the money is.
 
 ### Questions
 
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: who paid in read; `whose` stays open, because the payer sent the signer less than half of its ETH (#6716).
