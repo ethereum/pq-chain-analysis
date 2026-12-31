@@ -625,6 +625,20 @@ checks:
   says: any other function on that target reverts FunctionNotAllowed()
   for:
   - notes
+- id: holds-ens
+  call: "0xc18360217d8f7ab5e7c516566761ea12ce7f9d72"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x690f0581ececcf8389c223170778cd9d029606f2"]
+  is: "3558204232859100000001909"
+  says: "the Safe holds 3,558,204 ENS"
+  for: [what, notes]
+- id: holds-susds
+  call: "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x690f0581ececcf8389c223170778cd9d029606f2"]
+  is: "2366487936851231239565594"
+  says: "the Safe holds 2,366,488 sUSDS"
+  for: [what, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -675,7 +689,7 @@ related: []
 
 ## What happens
 
-This Safe executes any transaction that 3 of its 7 owners approve; all 7 are ECDSA-key accounts. 3 forged owner keys move everything. One forged delegate key spends its allowance (22,000 USDC and 3 ETH per period in all).
+This Safe executes any transaction that 3 of its 7 owners approve; all 7 are ECDSA-key accounts. 3 forged owner keys move everything, above all 3,558,204 ENS and 2,366,488 sUSDS. One forged delegate key spends its allowance (22,000 USDC and 3 ETH per period in all).
 
 ## Evidence
 
@@ -695,8 +709,7 @@ The address is a 170-byte Gnosis Proxy whose slot 0 holds the Safe 1.3.0 singlet
 - Ruled out: ERC-1271: the Safe asks only owners that are contracts (v=0); all 7 owners are ECDSA-key accounts. The AllowanceModule refuses v=0 (line 261) but accepts a direct call from the delegate (line 252), so a post-quantum delegate account still works.
 - Ruled out: wrong code: slot 0 holds the 1.3.0 singleton and VERSION answers 1.3.0; the tool missed it because the Safe proxy uses slot 0, not EIP-1967.
 - Ruled out: unused address: nonce 522; 2 owners recovered in the study window.
-- Ruled out: value: the tool's $4.09M at the block, not the old $18.0M. Whose it is no check shows; whose left empty, project left empty.
-- Ruled out: replays 0x16a1d468…, 0x5b42f691… belong to other Safes and fail on their sender's gas limit; not cited. Safe 1.3.0 passes all gas to ecrecover.
+- `value.usd` counts no ENS, for which the tool has no price. Whose it is no check shows; whose left empty, project left empty.
 - Ruled out: EIP-7702 owner 0x82eb…3dab still recovers under EIP-8151; its ECDSA key controls it.
 - Ruled out: delegate 0x255a… has a 0 USDC allowance at the block: 5 delegates hold live allowances (3 are owners).
 - Ruled out: Roles module (6 key-held callers, all in role 1): role 1 may call only claim(address,uint256) on two vesting contracts, with the recipient pinned to this Safe, so a caller's key moves nothing out (checks roles-scope-*, roles-claim-*, roles-other-fn). Claude read every permission event since the module's deployment (block 17,138,117): set once, never changed.
@@ -710,3 +723,4 @@ The address is a 170-byte Gnosis Proxy whose slot 0 holds the Safe 1.3.0 singlet
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-10: name is the singleton's verified name (GnosisSafe), #1173.
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.
