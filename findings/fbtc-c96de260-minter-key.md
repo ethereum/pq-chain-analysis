@@ -329,7 +329,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Real Safe+TimelockSafeGuard run: revokeRole passes at once, grantRole waits 3 days (executor-only), module can't reach it; one known Safe names an account, so LOW holds."
   claims: "b03b1b1767dab4b38cfb24fe1b750a8987e11d5f5f629a942686672fde679cf5"
-related: []
+related: [gnosissafe-d5bc4bc0-admin-owner-keys]
 ---
 
 ## What happens

@@ -304,8 +304,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim and check holds; the local read (Routescan) serves the Similar-Match twin and disagrees on name and code; Etherscan's page shows a Similar Match, which settles code: bytecode."
   claims: "8d137714b5595b81c2468db095ef1f7e98cb73b2e49c8dc10c535ceb5c70d7aa"
-related:
-- commitstore-9b9ec8e2-rotate-signer-before-migrating
+related: [commitstore-9b9ec8e2-rotate-signer-before-migrating, safe-f9862efc-admin-owner-keys]
 ---
 
 ## What happens
