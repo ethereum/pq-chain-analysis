@@ -36,3 +36,7 @@ The owners' approvals are set by a state override, `approvedHashes` for a Safe a
 ## Safes and old multisigs without a card
 
 `wallets.tsv`: the 133 Safes and old multisigs with 300 ETH or more in validators that had no card on 2026-12-31, except twelve that another session files. For each: what it needs, and how it was tested. Exactly the threshold of approvals orders an exit and a merge, and one fewer is refused, each with one of the wallet's real validators and at block 26,738,500 or later. Two exceptions: `0x3262f13a` orders only the merge, and `0x4e4f73f5` needs one key and 28 days. The approvals are written into the wallet's storage or sent from the owners' addresses, which stands for forged signatures.
+
+`deposits.tsv`: who sent the transactions that deposited stake with one of these wallets as the withdrawal address, up to block 26,738,500, from the deposit contract's logs (Xatu, `canonical_execution_logs` and `canonical_execution_transaction`). Ten wallets have none, because their validators got the address later.
+
+Nine Safes let a recovery key queue any order in a Zodiac Delay module for 28 to 180 days, unless the owners skip it, besides two whose recovery key has signed on chain. `recovery_key.py` runs those two, `0x4e71be21` and `0x1f957b44`: the one key orders the exit and the merge after 56 days. The other keys had never sent a transaction at block 26,738,500, so nothing on chain shows their public key.
