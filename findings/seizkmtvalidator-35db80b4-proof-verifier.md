@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -186,3 +186,4 @@ verifyTx (SeiZkMtValidator.sol 17-27) decodes a gnark Groth16 proof, checks the 
 - Which applications still receive Sei messages through this oracle, and what they hold: not settleable without a
   wide log scan this task's rules forbid.
 - 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).
+- 2026-12-31: `whose` emptied: the contract holds nothing (#209).

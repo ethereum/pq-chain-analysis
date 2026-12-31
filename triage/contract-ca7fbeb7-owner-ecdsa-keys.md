@@ -260,6 +260,13 @@ checks:
   is: "0xdac17f958d2ee523a2206206994597c13d831ec7"
   says: "that token is Aave's claim on USDT"
   for: [evidence-3, what]
+- id: usdt
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xca7fbeb797927ad0fc5357cacae9e60b25308e79"]
+  is: 1473062793354
+  says: "the wallet also holds 1,473,062 USDT"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-29
@@ -303,3 +310,4 @@ Whose money is this? The operator is not identified, here or on 0x54805468.
 
 - 2026-12-29: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-29: found while checking whether older cards went stale: 0x54805468 had sent this wallet everything it held.
+- 2026-12-31: a check added for the USDT it holds (#209).

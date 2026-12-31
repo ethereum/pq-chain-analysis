@@ -24,7 +24,7 @@ contract:
   admin: '0x4841eb2b445e1ee2da4d88756f3a08f24f33376f'
 value:
   usd: 0
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -287,3 +287,4 @@ Rated HIGH (R4, the owner, 2026-12-25): the buyer loses the accusation without t
 - 2026-12-18: #3537: added the amended-text sentence; the title now says two backers, as the bytecode shows (was: seller).
 - 2026-12-25: re-rated LOW to HIGH (R4, the owner, 2026-12-25): the buyer loses without the update.
 - 2026-12-26: #5330: both signature checks run with test signers; back to candidate, because what a passed accusation pays was never shown.
+- 2026-12-31: `whose` emptied: the contract holds nothing (#209).

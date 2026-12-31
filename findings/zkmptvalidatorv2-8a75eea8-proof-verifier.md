@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose: users
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -170,3 +170,4 @@ validateMPT (ZKMptValidatorV2.sol 21-30) decodes a Groth16 proof and four inputs
 
 - Which applications still name this oracle, and what they hold: one validateMPT call was traced, at block 19,333,497.
 - 2026-12-26: LOW to MEDIUM: a setting that can only name a contract nobody has built yet isn't a fix (the owner's census session, 2026-12-26, #209).
+- 2026-12-31: `whose` emptied: the contract holds nothing (#209).
