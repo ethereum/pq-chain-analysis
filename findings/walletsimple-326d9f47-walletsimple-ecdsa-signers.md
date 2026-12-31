@@ -240,6 +240,13 @@ checks:
   - evidence-3
   - justification
   - what
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two test signer keys approve any USDC, even with a zero USDC balance; one key is refused. The same two keys send all 5,573.15 ETH, and the code matches the verified twin."
+  claims: "2a4170384d4935d2d2c1e75120614b03ddeebb41ec921aa2dfe323c88d87386c"
 ---
 
 ## What happens
