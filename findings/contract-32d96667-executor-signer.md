@@ -3,8 +3,8 @@ id: contract-32d96667-executor-signer
 format: 2
 title: gamma.satoris.eth arbitrage executor trusts ECDSA-signed trade instructions
 status: candidate
-severity: MEDIUM
-justification: Its trades rest on ECDSA keys alone, and only the operator can fix that, by a new deployment.
+severity: LOW
+justification: A forged trade takes only what the executor holds between trades, and it held nothing at the block.
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -156,21 +156,35 @@ checks:
   args: ["0x32d96667be9986bea89dcef0aab29b3d1959f5a5"]
   is: "0"
   says: "it holds no USDC"
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: weth-held
   call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
   fn: "balanceOf(address)(uint256)"
   args: ["0x32d96667be9986bea89dcef0aab29b3d1959f5a5"]
   is: "0"
   says: "it holds no WETH"
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: eth-held
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   fn: "getEthBalance(address)(uint256)"
   args: ["0x32d96667be9986bea89dcef0aab29b3d1959f5a5"]
   is: "0"
   says: "it holds no ETH"
-  for: [what, notes]
+  for: [what, justification, notes]
+- id: usdc-allowed
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "allowance(address,address)(uint256)"
+  args: ["0xef482680be137edba1f6fea4516d314282318819", "0x32d96667be9986bea89dcef0aab29b3d1959f5a5"]
+  is: "0"
+  says: "its owner lets it take no USDC"
+  for: [justification, notes]
+- id: weth-allowed
+  call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  fn: "allowance(address,address)(uint256)"
+  args: ["0xef482680be137edba1f6fea4516d314282318819", "0x32d96667be9986bea89dcef0aab29b3d1959f5a5"]
+  is: "0"
+  says: "and no WETH"
+  for: [justification, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -205,6 +219,8 @@ Unverified bytecode. The owner calls 0x514ef648 with a trade, whose last field i
 
 Both parts are needed: the same data from another account fails, and so does the owner with a changed signature. With another owner written into storage, the old owner's trade fails too. So the signing key alone is not enough, and an attacker needs the owner's key too. Both are ECDSA keys. Not shown: which contract does the recovery (the executor's own code has none), and whether the signer is the owner itself.
 
+Rated LOW (step 3): nothing can be taken through the check. The executor holds nothing between trades, and its owner lets it take no USDC or WETH.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -216,3 +232,4 @@ Both parts are needed: the same data from another account fails, and so does the
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-31: corrected after a second reading (#7059): the signature was only taken over from a trace of other contracts, so a real trade is now run again, as sent and changed. The claim that the signing key alone directs trades is dropped, and the owner's name has a check.
+- 2026-12-31: MEDIUM to LOW (step 3), as 46d3's reading on #7069 asks: a forged trade reaches only what the executor holds between trades, which is nothing. `contract-0bb7a4fd` is LOW on the same facts.

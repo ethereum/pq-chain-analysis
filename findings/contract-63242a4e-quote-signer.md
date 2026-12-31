@@ -3,8 +3,8 @@ id: contract-63242a4e-quote-signer
 format: 2
 title: KyberSwap executor trusts an ECDSA signer key a quantum attacker could recover
 status: candidate
-severity: MEDIUM
-justification: Both signer keys are ECDSA, and the check is fixed in the code, so KyberSwap must redeploy to fix it.
+severity: LOW
+justification: A forged key takes only what swaps leave behind, and the admin can take the signer role from both accounts.
 category: quantum-exposure
 pattern: PQ-4
 study: top-callers-classification
@@ -104,7 +104,7 @@ checks:
   from: "0x697161a9ece8afd6ae30946d790077050f993cbc"
   is: ""
   says: "the admin can take the role from it"
-  for: [action, evidence-3]
+  for: [action, evidence-3, justification]
 - id: signer-2
   call: "0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0"
   fn: "hasRole(bytes32,address)(bool)"
@@ -124,7 +124,7 @@ checks:
   from: "0x697161a9ece8afd6ae30946d790077050f993cbc"
   is: ""
   says: "the admin can take the role from it"
-  for: [action, evidence-3]
+  for: [action, evidence-3, justification]
 - id: revoke-stranger
   call: "0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0"
   fn: "revokeRole(bytes32,address)()"
@@ -139,28 +139,28 @@ checks:
   args: ["0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0"]
   is: "1"
   says: "it holds 1 smallest unit of USDT"
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: usdc-held
   call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
   fn: "balanceOf(address)(uint256)"
   args: ["0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0"]
   is: "1"
   says: "it holds 1 smallest unit of USDC"
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: weth-held
   call: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
   fn: "balanceOf(address)(uint256)"
   args: ["0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0"]
   is: "1"
   says: "it holds 1 smallest unit of WETH"
-  for: [what, notes]
+  for: [what, justification, notes]
 - id: eth-held
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   fn: "getEthBalance(address)(uint256)"
   args: ["0x63242a4ea82847b20e506b63b0e2e2eff0cc6cb0"]
   is: "1"
   says: "it holds 1 wei"
-  for: [what, notes]
+  for: [what, justification, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -196,6 +196,8 @@ Unverified bytecode (22786 bytes). KyberSwap's router calls the executor during 
 
 What a forged signature allows: any route. Users' tokens pass through only inside their own swap, so an attacker reaches what the executor holds between swaps. Admin 0x697161a9, a plain account, can grant and revoke the role; with nobody left in it the executor runs nothing.
 
+Rated LOW (step 3): nothing of value can be taken through the check.
+
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
@@ -208,3 +210,4 @@ What a forged signature allows: any route. Users' tokens pass through only insid
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-31: corrected after a second reading (#7059): what the signature covers and who may sign are now shown by a real swap run again, and the front says what an attacker can take.
+- 2026-12-31: MEDIUM to LOW (step 3), as 46d3's reading on #7069 asks: a forged route reaches only one unit each of a few tokens. `contract-0bb7a4fd` is LOW on the same facts.
