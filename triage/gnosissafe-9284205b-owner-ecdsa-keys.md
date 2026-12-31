@@ -270,6 +270,38 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-1
+  call: "0x4e41488c19cd35eb4de3083fc3e204854c75c86a"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x9284205bb73efd293e310b12a37788114a7724a9"]
+  is: 5441005026532193709244052
+  says: "the Safe holds 5,441,005 USDS staked in 0x4e41488c"
+  for: [what, notes]
+- id: taken-2
+  call: "0x9284205bb73efd293e310b12a37788114a7724a9"
+  data: "0x6a7612020000000000000000000000004e41488c19cd35eb4de3083fc3e204854c75c86a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000000242e1a7d4d00000000000000000000000000000000000000000004802d79382ee6a8babe94000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041f8441f1499e1509b7fe519c5a8212a3321b5a82403a521afd40f44e3e671ea174e3b53d3bf45af188e0de8b11f39fa46ff112dcdbf91ce4eb6ab444a1dea9b9e1b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x9284205bb73efd293e310b12a37788114a7724a9":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also take 5,441,005 USDS out of the staking contract"
+  for: [what, notes]
+- id: holds-3-owner2
+  call: "0xce01c90de7fd1bcfa39e237fe6d8d9f569e8a6a3"
+  fn: "ownerUrns(address,uint256)(address)"
+  args: ["0x9284205bb73efd293e310b12a37788114a7724a9", 2]
+  is: "0xd603bc847fb67533aa5e21e7a1770e51a5958a02"
+  says: "this is the Safe's account in Sky's staking contract"
+  for: [what, notes]
+- id: holds-3-2
+  call: "0x35d1b3f3d7966a1dfe207aa4514c12a259a0492b"
+  fn: "urns(bytes32,address)(uint256,uint256)"
+  args: ["0x4c534556322d534b592d41000000000000000000000000000000000000000000", "0xd603bc847fb67533aa5e21e7a1770e51a5958a02"]
+  is: [17518366850713221761715604, 0]
+  says: "it holds 17,518,367 SKY"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -282,7 +314,7 @@ related: []
 
 ## What happens
 
-This Safe obeys its one owner, an ECDSA key. A quantum attacker who derives that key can take all it holds, above all 797,812 senPYUSDPRIMEv2. One more key can queue any transaction in its delay module; it runs after 28 days unless the owners stop it.
+This Safe obeys its one owner, an ECDSA key. A quantum attacker who derives that key can take all it holds, above all 5,441,005 USDS staked in 0x4e41488c and 797,812 senPYUSDPRIMEv2. One more key can queue any transaction in its delay module; it runs after 28 days unless the owners stop it.
 
 ## Evidence
 
@@ -309,7 +341,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - value at block 26,738,500: 0.00 ETH + 8 priced tokens = $494,546
 - Delay module 0xa1eb95d7: one more key can queue any transaction. It waits 28 days, in which the Safe can skip it.
 - The module is a separate key set: changing this Safe's owners does not close it. No guard is set.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,944,290 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 5,441,005 USDS staked in 0x4e41488c ($5.4M), 797,812 senPYUSDPRIMEv2 ($1.6M), 17,518,367 SKY staked with Sky ($0.8M), Uniswap positions worth $0.3M ($0.3M), 284,350 ynRWAx ($0.3M), 201 stETH ($0.3M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $10.4M and took out $1.1M. 0x7404beca left $1.2M and 0x09b69644 left $32k, and each had sent ETH to an owner who then ran the Safe. Other accounts left $2.4M, the largest 0xee7ae85f with $1.0M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
@@ -318,3 +350,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.

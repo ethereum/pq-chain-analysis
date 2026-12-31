@@ -2,7 +2,7 @@
 id: nxv-3228f00f-admin-owner-keys
 format: 2
 title: "Three forged keys can empty an OP Stack chain's token bridge"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds at once; the wallet can hand its power to a post-quantum wallet first."
 category: quantum-exposure
@@ -192,7 +192,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-e7c1-7475-b41c-3c6a5ea25a39, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the wallet needs 3 of 5 ECDSA owners and owns the bridge's proxy admin; the run takes 1,179,426 USDT, 36.676 WETH and 0.966 WBTC; it can hand over the admin."
+  claims: "9e99a9c8001d8222fac4e7a870b14ec803083b32431b9b65fbdb20d49b3a2da4"
 related: []
 ---
 
@@ -220,6 +226,8 @@ Rating: the wallet can hand its power to a post-quantum wallet, without a protoc
 - The run and taken-over use test keys as owners, which stands for forged signatures.
 - The wallet never asks an owner that is a contract, so its owners can't be swapped for post-quantum signers in place. The fix is to hand the proxy admin to another wallet (hand-over).
 - Not established: which chain the bridge serves.
+
+- Whose money: the bridge holds 1.2 million USDT, 37 WETH and 0.966 WBTC of its users; the run takes them at block 26,740,000.
 
 ### History
 
