@@ -121,7 +121,7 @@ This wallet from 2016 can have several owners, but both of its entries name the 
 
 ### Mechanism
 
-execute is onlyowner and pays at once while the day's sum stays under m_dailyLimit (slot 261), 10^26 wei here. m_owners[1] and m_owners[2] are the same address. The wallet asks who sent the transaction, so a contract can't be its owner: the money has to move. The run puts a relay to Multicall3 at the key's address, so that its calls come from that address; everything else is the real code and state. The sender can be forged because the key can: nothing here checks a signature.
+execute is onlyowner and pays at once while the day's sum stays under m_dailyLimit (slot 261), 10^26 wei here. m_owners[1] and m_owners[2] are the same address. The simulation makes the owner's call and then reads the balances; the wallet and its state are the real ones. No signature is checked here: the forgery is of the owner's own transaction.
 
 Rated MEDIUM like other wallets (PQ-12): its owner makes the fix by moving the ETH.
 

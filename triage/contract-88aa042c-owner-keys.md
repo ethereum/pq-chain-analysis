@@ -173,9 +173,9 @@ This wallet from 2016 pays out when two of its three owners agree. All three are
 
 ### Mechanism
 
-execute stores a payment and counts its sender; confirm counts a second owner and pays. The daily limit (slot 261) is zero. The owner list has four entries, but the first two are the same account, which counts once. The wallet asks who sent the transaction, so a contract can't be its owner: the money has to move.
+execute stores a payment and counts the first owner; confirm counts a second owner and pays. The daily limit (slot 261) is zero. The owner list has four entries, but the first two are the same account, which counts once.
 
-The simulation writes the first owner's stored proposal into the wallet, since one read can't have two senders, and then confirms from the second owner's address through a relay to Multicall3 put there. The rest is the real code and state.
+The simulation writes the first owner's stored proposal into the wallet, since one read can hold only one owner's call, then makes the second owner's confirmation and reads the balances. The rest is the real code and state.
 
 Rated MEDIUM like other wallets (PQ-12): its owners make the fix by moving the ETH.
 
