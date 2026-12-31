@@ -56,6 +56,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The vault payouts in full are checked at block 26,700,000; the web quotes are gone and the value is unchanged. Rest unchanged since my last reading."
   claims: "f9467f510c1049359b513ca538241c84ef73333c56644d131078ce6541b38dff"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the second-route clause, seven `second-` checks, `related` and one History line differ from main. Safe 5, timelock 3 days, proxy admin, replace-code run re-ran ok. MEDIUM stands."
+  claims: "e11e2d3a635bf7ffacd9899913ab7b0c9fd34dd38ddb525dbaa04982cb8f4a1f"
 related:
 - gnosissafe-242dae44-admin-owner-keys
 - fflonkverifier-12-9b9671db-fflonk-bn254-proof

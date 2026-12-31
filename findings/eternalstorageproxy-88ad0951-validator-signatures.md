@@ -227,6 +227,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: handleNativeTokens is onlyMediator behind ForeignAMB, which recovers 4 of 7 validators; executionMaxPerTx exceeds the USDC held"
   claims: "8d256e17bdc459c75f2c6df413336130f1ea123e928494aac9387893324b9dd5"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds. Only the new line, second-* checks, related and History changed vs main; the 8-of-15 Safe owns the proxy directly, second-power ok, stranger refused; no wait or timelock."
+  claims: "336c738a1e371a6a5e16e34e8ede3a9cecee32a49c9fb4ead02bbb869f5347ea"
 related:
 - gnosissafe-42f38ec5-admin-owner-keys
 - eternalstorageproxy-4c36d291-validator-signatures

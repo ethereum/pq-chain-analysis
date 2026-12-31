@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: finalizeBlocks (operator only) reverts unless verifiers[proofType] accepts (lines 377-741), then records roots claims prove against; both verifiers make a 0x08 call"
   claims: "57dd5518fc90e9932395837c3bbc512c55e536d4bc013dbcae3fc4d80e66deea"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the 'all the ETH at once' clause, five `second-` checks, `related` and one History line differ. Safe 5, admin role, role grant re-ran ok; I ran the whole drain on a fork. MEDIUM stands."
+  claims: "f329b70de46c154bdbc600c785c5f41e9ec7732eaf0e361c23f9b321750aab46"
 related:
 - safe-892bb7ee-admin-owner-keys
 - plonkverifierfull-0b3943f4-bn254-plonk-proof

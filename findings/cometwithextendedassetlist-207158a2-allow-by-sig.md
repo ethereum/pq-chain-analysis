@@ -173,6 +173,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: allowBySig recovers via ecrecover (CometExt.sol:223), requires owner==signatory and sets isAllowed (228), which withdrawFrom (1178) needs; no 1271 call; PQ-19 card is a different issue."
   claims: "f54773c46588ea55fa8836e8cae1003ae2caa263754a775036bec0b0011dab1f"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds. Only the new line, second-* checks, related and History changed vs main; the 4-of-7 Safe owns the proxy admin directly, second-power ok, stranger refused; no timelock in the way."
+  claims: "d42fa1fa39876ba2268442ac7be59e7746b79c8d969ceb1e45af2b1d2de5c17b"
 related: [safe-76a07f14-admin-owner-keys]
 ---
 
