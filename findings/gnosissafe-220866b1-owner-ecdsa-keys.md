@@ -345,6 +345,12 @@ reviews:
     signer contracts with real code that answer the legacy isValidSignature(bytes,bytes) (0x20c13b0b; the final
     selector is absent), not a singleton swap alone (Claude''s action fix after the refuter). whose not established
     (question kept). Two refuters agree on the final card; Claude read the sheet.'
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run at block 26,738,500: Safe 1.1.1 proxy, 4-of-6 ECDSA owners, no modules, 224,223 ETH held, 218 validators; exits run recorded."
+  claims: "4428edd0bcea691e8591f2ed13a8eaf6aab4fd9bef9787eb0efdc1999b43c9fe"
 related: []
 ---
 
