@@ -320,6 +320,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "3813ea7bd472626d2eea0f901ccd6b842ac875a28aa9ae5581597f13668cb939"
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-4 Safe 1.5.0 (bytes32 isValidSignature, legacy absent), four plain ECDSA owners; three test keys move aEthwstETH and spwstETH; no modules or guard; swapOwner is a self-call; Spark ($35.4M) and Aave ($34.6M) debts match the front; mixed whose reading in Checks ($2,244.9M in and $2,183.8M out by owners against $798.6M others), owner payments checked; the reading's funder sentence has no separate check and mixed holds without it; project emptied."
+  claims: "2321484a50c509a2dd8293e05a4515ce66b4af1c53b620166a7f42262316cef4"
 related: []
 ---
 

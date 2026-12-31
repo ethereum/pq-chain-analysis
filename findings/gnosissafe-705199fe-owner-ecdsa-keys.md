@@ -349,6 +349,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: three owner approvals are needed, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "215c5e97342b65f5db0ed1773d3387732ed7a6b4ce37a2c029acb59f6908999b"
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-10 Safe, ten plain ECDSA owners; three test keys send all 9,000 mETH and 23,528,114 MNT to a stranger, refused with real owners or one key short; no modules or guard; swapOwner is a self-call; the front's holdings match the balance checks; mixed whose reading in Checks ($106.8M owners in, $43.5M out, against $543.6M others) with owner payments checked."
+  claims: "7fff8ef0090dd6c56f85dff563f371ae58d6bab45dad3d227e70fecd0d38dec5"
 related: [gnosissafe-cde525bd-owner-ecdsa-keys]
 ---
 

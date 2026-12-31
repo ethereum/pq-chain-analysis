@@ -341,6 +341,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: two owner approvals are required, and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "1570b3e3437b1c94b4c81be76b6706107abc2ce6c99012d0a325e64b8a822d81"
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-5 Safe, five plain ECDSA owners; two test keys send aEthWETH and aEthcbBTC; no modules or guard; swapOwner is a self-call; Aave ($75.7M) and Spark ($18.8M) debts match the front; mixed whose reading in Checks ($5.0M owners plus $20.7M owner's funder against $441.4M others), funder check holds."
+  claims: "141f9e4765ca54e12afb41c564742945f36e004052ee701a0eb1012336894e98"
 related: []
 ---
 

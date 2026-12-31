@@ -310,6 +310,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: whose=users holds: the Safe moves what it holds only with its owners' threshold of approvals, so its funds are the owners', and the new check re-ran ok at the block; the rest of the card is unchanged and its checks re-ran ok."
   claims: "67f03c3ebe02407cc9d94198a8e15bcc07cdc0062c2d6383881cd0b676a65060"
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-7 Safe 1.4.1, seven plain ECDSA owners; three test keys move aEthAAVE; no modules or guard; swapOwner is a self-call; Aave counts $4.4M debt matching the front; mixed whose reading in Checks ($63.0M in and $36.2M out by owners against $67.4M others), owner payments checked; project emptied."
+  claims: "5caada225f5951361a9e090126bd08e35485da200f463b4d210230ff031c1789"
 related: []
 ---
 
