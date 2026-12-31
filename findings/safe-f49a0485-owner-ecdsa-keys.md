@@ -1,8 +1,8 @@
 ---
-id: safe-adf9e6c8-owner-ecdsa-keys
+id: safe-f49a0485-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-2 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -11,19 +11,19 @@ study:
 as_of: 2026-12-29
 block: 26738500
 contract:
-  address: "0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"
+  address: "0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"
   name: "Safe"
   project:
   label:
   code: verified
-  code_url: https://etherscan.io/address/0xadf9e6c82ed1828db23435fe57f5d42fbcb116db#code
+  code_url: https://etherscan.io/address/0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f#code
   proxy_of: "0x41675c099f32341bf84bfc5382af534df5c7461a"
   copies: 1
   family:
   upgradeable: "yes"
   admin:
 value:
-  usd: 6530541
+  usd: 881
   whose: mixed
   basis: held
 activity:
@@ -110,54 +110,54 @@ checks:
   says: owner changes need a Safe transaction, so two owners approve them
   for: [action, justification]
 - id: threshold
-  call: "0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"
+  call: "0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"
   fn: "getThreshold()(uint256)"
   is: 1
   says: "one owner approval runs a transaction"
   for: [what, evidence-2, justification, action, notes]
 - id: owners
-  call: "0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"
+  call: "0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"
   fn: "getOwners()(address[])"
-  is: ["0x8ca3cff6d91c3e4656e7355649db2ce4ff0e2572", "0xb04a1cefa0d04c424084ba691d406b7b2ed13229"]
+  is: ["0xc16fc114cd7920d741bac6901d863ee2445656b7", "0x682d9483a65b0513ff1b446c95dcdb32f33b9110"]
   says: "the two owners"
   for: [what, evidence-2, justification, action, notes]
 - id: owner-1
-  code: "0x8ca3cff6d91c3e4656e7355649db2ce4ff0e2572"
+  code: "0xc16fc114cd7920d741bac6901d863ee2445656b7"
   is: empty
   says: "this owner has no code: a plain ECDSA key"
   for: [what, evidence-2, justification, notes]
 - id: owner-2
-  code: "0xb04a1cefa0d04c424084ba691d406b7b2ed13229"
+  code: "0x682d9483a65b0513ff1b446c95dcdb32f33b9110"
   is: empty
   says: "this owner has no code: a plain ECDSA key"
   for: [what, evidence-2, justification, notes]
 - id: version
-  call: "0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"
+  call: "0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"
   fn: "VERSION()(string)"
   is: "1.4.1"
   says: "the Safe runs version 1.4.1"
   for: [notes]
 - id: singleton
-  storage: "0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"
+  storage: "0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"
   slot: "0x0"
   is: "0x00000000000000000000000041675c099f32341bf84bfc5382af534df5c7461a"
   says: "slot 0 names the code the Safe runs, whose source is cited"
   for: [proxy_of, upgradeable, evidence-1, notes]
 - id: nonce
-  call: "0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"
+  call: "0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"
   fn: "nonce()(uint256)"
-  is: 36
-  says: "the Safe has run 36 transactions, so its owners act"
+  is: 73
+  says: "the Safe has run 73 transactions, so its owners act"
   for: [action, notes]
 - id: no-modules
-  call: "0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"
+  call: "0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"
   fn: "getModulesPaginated(address,uint256)(address[],address)"
   args: ["0x0000000000000000000000000000000000000001", 50]
   is: [[], "0x0000000000000000000000000000000000000001"]
   says: "no module is enabled: nothing runs without the owners"
   for: [what, action, notes]
 - id: no-guard
-  storage: "0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"
+  storage: "0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"
   slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
   is: 0
   says: "no transaction guard is set"
@@ -165,38 +165,38 @@ checks:
 - id: holds
   call: "0x5ee5bf7ae06d1be5997a1a72006fe6c607ec6de8"
   fn: "balanceOf(address)(uint256)"
-  args: ["0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"]
-  is: 2500373674
-  says: "the Safe holds 25.00 aEthWBTC"
+  args: ["0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"]
+  is: 4321404275
+  says: "the Safe holds 43.21 aEthWBTC"
   for: [what, evidence-3]
 - id: taken
-  call: "0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"
-  data: "0x6a7612020000000000000000000000005ee5bf7ae06d1be5997a1a72006fe6c607ec6de80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000004a845655000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041fcf9abee7499b2bf48287724940012a6603a94f37ff85ffaed9f1aa646a6c307677f21b344e2d90db018bf4fc0cddfc4145ebc1363b01b117ad7baf56e5523851c00000000000000000000000000000000000000000000000000000000000000"
+  call: "0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"
+  data: "0x6a7612020000000000000000000000005ee5bf7ae06d1be5997a1a72006fe6c607ec6de80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000080c9b2b900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004180ab4714bbbf94d31a0fc74256b76eac09684419839e15b75ced9696c63e509d160cf02900045e3661194abc10e060ca4a4f217cc1a348f2ee981d4b69438fa21b00000000000000000000000000000000000000000000000000000000000000"
   from: "0x9999999999999999999999999999999999999999"
   override:
-    "0xadf9e6c82ed1828db23435fe57f5d42fbcb116db":
+    "0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f":
       stateDiff:
         "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
-  says: "with one test key set as owner, its signature sends 12.50 of the aEthWBTC to a stranger"
+  says: "with one test key set as owner, its signature sends 21.61 of the aEthWBTC to a stranger"
   for: [what, evidence-3, justification]
 - id: refused
-  call: "0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"
-  data: "0x6a7612020000000000000000000000005ee5bf7ae06d1be5997a1a72006fe6c607ec6de80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000000000000000000000000000000000000000dead000000000000000000000000000000000000000000000000000000004a845655000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041fcf9abee7499b2bf48287724940012a6603a94f37ff85ffaed9f1aa646a6c307677f21b344e2d90db018bf4fc0cddfc4145ebc1363b01b117ad7baf56e5523851c00000000000000000000000000000000000000000000000000000000000000"
+  call: "0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"
+  data: "0x6a7612020000000000000000000000005ee5bf7ae06d1be5997a1a72006fe6c607ec6de80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000080c9b2b900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004180ab4714bbbf94d31a0fc74256b76eac09684419839e15b75ced9696c63e509d160cf02900045e3661194abc10e060ca4a4f217cc1a348f2ee981d4b69438fa21b00000000000000000000000000000000000000000000000000000000000000"
   from: "0x9999999999999999999999999999999999999999"
   reverts: true
   says: "with the real owners the same call is refused"
   for: [evidence-3, notes]
 - id: swap-run
-  call: "0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"
-  data: "0xe318b52b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000008ca3cff6d91c3e4656e7355649db2ce4ff0e2572000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
-  from: "0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"
+  call: "0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"
+  data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000c16fc114cd7920d741bac6901d863ee2445656b7000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  from: "0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"
   is: "0x"
   says: "the Safe, on its owners' approval, can put a contract in an owner's place"
   for: [justification, action, notes]
 - id: swap-stranger
-  call: "0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"
-  data: "0xe318b52b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000008ca3cff6d91c3e4656e7355649db2ce4ff0e2572000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  call: "0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"
+  data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000c16fc114cd7920d741bac6901d863ee2445656b7000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
   from: "0x9999999999999999999999999999999999999999"
   reverts: true
   says: "nobody else can"
@@ -204,9 +204,9 @@ checks:
 - id: debt-aave
   call: "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2"
   fn: "getUserAccountData(address)(uint256,uint256,uint256,uint256,uint256,uint256)"
-  args: ["0xadf9e6c82ed1828db23435fe57f5d42fbcb116db"]
-  is: [119669711996673, 11155387627519, 85777079089786, 8500, 8100, 9118397190093410804]
-  says: "Aave counts $1.2M of this Safe's deposits and $0.1M of its debt"
+  args: ["0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f"]
+  is: [312126022939616, 160856884614857, 91965193966231, 8466, 8100, 1642790208082665340]
+  says: "Aave counts $3.1M of this Safe's deposits and $1.6M of its debt"
   for: [what, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
@@ -214,19 +214,25 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: 1-of-2 plain-key owners, no module or guard, taken with one test key and refused with the real owners, swap-run works; owners paid in $1.0M so mixed holds; Aave debt $1.6M matches."
+  claims: "b638196d47f3200739c01bdea9b290ea99f268c0ab05d611b9e3ec32bd81dc2a"
 related: []
 ---
 
 ## What happens
 
-This Safe runs any transaction that one of its two owners signs. All two owners are ECDSA keys. A quantum attacker who derives one of them can take what it holds, above all 25.00 aEthWBTC, less the $0.1M it owes Aave.
+This Safe runs any transaction that one of its two owners signs. All two owners are ECDSA keys. A quantum attacker who derives one of them can take what it holds, above all 43.21 aEthWBTC, less the $1.6M it owes Aave.
 
 ## Evidence
 
 - [checkNSignatures](https://etherscan.io/address/0x41675c099f32341bf84bfc5382af534df5c7461a#code) recovers each owner's signature with ECDSA and then asks only whether that address is an owner.
-- [This Safe](https://etherscan.io/address/0xadf9e6c82ed1828db23435fe57f5d42fbcb116db#readProxyContract) needs one of its two owners, none with code.
-- In a simulation, one test key in the owner's place makes the Safe send 12.50 [aEthWBTC](https://etherscan.io/address/0x5ee5bf7ae06d1be5997a1a72006fe6c607ec6de8?a=0xadf9e6c82ed1828db23435fe57f5d42fbcb116db) to a stranger; with its real owners it refuses the same call.
+- [This Safe](https://etherscan.io/address/0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f#readProxyContract) needs one of its two owners, none with code.
+- In a simulation, one test key in the owner's place makes the Safe send 21.61 [aEthWBTC](https://etherscan.io/address/0x5ee5bf7ae06d1be5997a1a72006fe6c607ec6de8?a=0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f) to a stranger; with its real owners it refuses the same call.
 
 ## Reviewer notes
 
@@ -242,14 +248,14 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,738,500: no answer
-- Sourcify and Etherscan (a Similar Match only) for 0xadf9e6c82ed1828db23435fe57f5d42fbcb116db: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
+- Sourcify and Etherscan (a Similar Match only) for 0xf49a0485fac6a2852a99a4e47ceeca67747dbd4f: not verified; Etherscan shows only a Similar Match of 0xbe6e7581935360ae1a562d4702c318e0978c932f, a lead
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
-- value at block 26,738,500: 11.48 ETH + 4 priced tokens = $6,530,541
+- value at block 26,738,500: 0.56 ETH + 1 priced token = $881
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,196,697 at the block, by those protocols' own prices, before the debt against them.
-- Aave counts $1.2M of deposits against $0.1M of debt, so $1.1M there is the Safe's own.
+- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $3,121,261 at the block, by those protocols' own prices, before the debt against them.
+- Aave counts $3.1M of deposits against $1.6M of debt, so $1.5M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $4.4M and took out nothing. Other accounts left $274k, the largest 0x837fe4e4 with $137k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $1.0M and took out nothing. Other accounts left $2.1M, the largest tokens supplied for it by 0x460583ba with $718k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
