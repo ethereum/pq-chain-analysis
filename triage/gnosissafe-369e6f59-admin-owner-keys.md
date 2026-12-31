@@ -1,10 +1,10 @@
 ---
 id: gnosissafe-369e6f59-admin-owner-keys
 format: 2
-title: "Three forged keys can empty EigenLayer's stETH strategy in ten days"
+title: "Three forged keys can empty EigenLayer's pods and stETH strategy in ten days"
 status: candidate
 severity: MEDIUM
-justification: "Three forged keys take the stETH after ten days, nine at once; the Safes behind it can swap their owners."
+justification: "Three forged keys take the stake and stETH after ten days, nine at once; the Safes behind can swap owners."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 111543284
+  usd: 3237341663
   whose: users
   basis: escrow
 activity:
@@ -448,6 +448,51 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/043d24eaa42e7413c58315dffa305cbf90235254/multisig-power/fork/owner-keys.json"
   says: "for each owner key, a transaction in which its signature shows the public key"
   for: [what, justification, notes]
+- id: pod-code
+  storage: "0xfc1dc93c70576684ceae71213c6cbd39bd9ea16f"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x0000000000000000000000005a2a4f2f3c18f09179b6703e63d9edd165909073"
+  says: "an EigenPod takes its code from this beacon"
+  for: [what, evidence-2, notes]
+- id: pods-owner
+  call: "0x5a2a4f2f3c18f09179b6703e63d9edd165909073"
+  fn: "owner()(address)"
+  is: "0x369e6f597e22eab55ffb173c6d9cd234bd699111"
+  says: "the Safe 0x369e6f59 owns the beacon"
+  for: [what, evidence-2, notes]
+- id: stake-root
+  call: "0x000f3df6d732807ef1319fb7b8bb8522d0beac02"
+  data: "0x000000000000000000000000000000000000000000000000000000006b341ed7"
+  is: "0xee2eeb14d50708a5f3168f3aeafe4bb82bcb5f9cc4027bb7b7fd9954be61572d"
+  at: 26738500
+  says: "the beacon block root that the validator records name"
+  for: [what, evidence-3, notes]
+- id: stake-1
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/validators/fc1dc93c.tsv"
+  says: "each validator of the pod that the run uses, with its balance"
+  for: [what, evidence-3, notes]
+- id: pods-all
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/pools.md"
+  says: "the count: 563 pods with 2,030,417 ETH staked, and all 34,742 pods ever made name this beacon"
+  for: [what, evidence-3, notes]
+- id: pods-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/eigenpods-output.txt"
+  says: "on a fork, three keys after ten days, or nine at once, switch the code; then a stranger's pod asks for an exit and a merge"
+  for: [what, evidence-3, justification, notes]
+- id: pods-power
+  call: "0x5a2a4f2f3c18f09179b6703e63d9edd165909073"
+  data: "0x3659cfe6000000000000000000000000706b6196bff23d4294e2fc5d59e4757b277a981a"
+  from: "0x369e6f597e22eab55ffb173c6d9cd234bd699111"
+  is: "0x"
+  says: "this Safe can replace the pods' code (here by the code they have)"
+  for: [what, evidence-2, justification, notes]
+- id: pods-stranger
+  call: "0x5a2a4f2f3c18f09179b6703e63d9edd165909073"
+  data: "0x3659cfe6000000000000000000000000706b6196bff23d4294e2fc5d59e4757b277a981a"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -460,13 +505,13 @@ related: [safe-461854d8-admin-owner-keys]
 
 ## What happens
 
-This Safe can replace the code of EigenLayer's stETH strategy, which holds users' restaked stETH. A quantum attacker who derives three ECDSA keys orders that in a timelock and takes the stETH after ten days, unless another Safe cancels. With nine keys of a second Safe he takes it at once.
+This Safe can replace the code of every EigenPod, with 2,030,417 ETH staked, and of EigenLayer's stETH strategy. An attacker who derives three ECDSA keys orders it in a timelock and starts to take both after ten days, unless another Safe cancels. With nine keys of a second Safe he needs no wait.
 
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0x369e6f597e22eab55ffb173c6d9cd234bd699111) has two owners, and one is enough: [a timelock](https://etherscan.io/address/0xc06fd4f821eac1ff1ae8067b36342899b57baa2d), which [a 3-of-5 Safe](https://etherscan.io/address/0x461854d84ee845f905e0ecf6c288ddeeb4a9533f) orders and runs, or [a 9-of-13 Safe](https://etherscan.io/address/0xfea47018d632a77ba579846c840d5706705dc598). Of the eighteen owners, seventeen are ECDSA keys.
-- It owns [the proxy admin](https://etherscan.io/address/0x8b9566ada63b64d1e1dcf1418b43fd1433b72444) of the strategy, which can replace the strategy’s code.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/043d24eaa42e7413c58315dffa305cbf90235254/multisig-power/fork/no-wait.txt), nine keys take all 72,802 stETH at once. [Three take it](https://github.com/ethereum/pq-chain-analysis/blob/89c033815a1640926cca083018edb7f173cdae3c/multisig-power/fork/eigen-timelock.txt) after ten days; two are refused.
+- It owns [the proxy admin](https://etherscan.io/address/0x8b9566ada63b64d1e1dcf1418b43fd1433b72444) of the strategy, which can replace the strategy’s code, and [the beacon](https://etherscan.io/address/0x5a2a4f2f3c18f09179b6703e63d9edd165909073) with the pods' code.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/043d24eaa42e7413c58315dffa305cbf90235254/multisig-power/fork/no-wait.txt), nine keys take all 72,802 stETH at once. [Three take it](https://github.com/ethereum/pq-chain-analysis/blob/89c033815a1640926cca083018edb7f173cdae3c/multisig-power/fork/eigen-timelock.txt) after ten days; two are refused. [Another run](https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/eigenpods-output.txt) sends away a pod's stake.
 
 ## Reviewer notes
 
@@ -476,10 +521,14 @@ The Safe owns the strategy's proxy admin. Its upgrade call sets new code at once
 
 The long way: the 3-of-5 Safe 0x461854d8 orders the timelock 0xc06fd4f8, waits ten days and runs the order; the timelock then approves for this Safe as its owner. The short way is nine keys of the 9-of-13 Safe 0xfea47018.
 
+The pods: New code in a pod can ask the beacon chain to exit its validators, and the ETH then arrives in a pod. Or it asks for a merge into any other validator, and then the ETH never arrives there.
+
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
 ### Checks
 
+- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs 13 to 35 days more. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
+- The count takes every pod with a validator, although the run uses one: the creation code of all 34,742 pods names the beacon, and a pod can't change it. The pods hold 5,661 ETH more themselves, which isn't counted.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
@@ -490,3 +539,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
 - 2026-12-31: the 3-of-5 Safe 0x461854d8, which orders the timelock, has a card of its own; its owners alone can close that way (#209).
+- 2026-12-31: all EigenPods added: 2,030,417 ETH in validators (#209)
