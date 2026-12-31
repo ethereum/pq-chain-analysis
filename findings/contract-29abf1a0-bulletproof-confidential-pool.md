@@ -127,8 +127,4 @@ The USDT sister of the ETH pool 0x02b4e089 (contract-02b4e089-bulletproof-confid
   1,282 registered depositors, a pooled-funds fix needing many independent parties, AGENTS.md's HIGH clause). Stays
   `candidate`: this reader is Claude, the finder's own family, and a HIGH card needs a reviews entry from outside
   Claude and GLM to confirm (SWARM.md, "Acceptance rules"; #5886).
-
-### Questions
-
-- Needs a `reviews` stamp (`tools/verify_card.py --stamp`) from a reader outside Claude and GLM before this HIGH
-  card can be set `confirmed`.
+- 2026-12-31: the only question was a note that it needs an outside reader, so it is gone (#209).
