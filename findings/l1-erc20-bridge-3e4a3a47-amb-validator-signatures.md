@@ -326,6 +326,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Both gaps closed: timelock 0x22e3f828 has the Safe 0x1ec07855 (2 of 3, live key owners) as sole queue/execute admin, 1-day delay; Hop's SDK lists this l1Bridge. MEDIUM, whose users, unchanged."
   claims: "7b078e16feb5271de26ee026a87f30c8aa798f9027c4d9f968592b2d185eb248"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main: justification, one `gov-two-keys` ref, the 'who can act' note and a History line. Delay 86,400, admin-only queue and run, 2-of-3 plain live keys re-ran ok. MEDIUM stands."
+  claims: "07131843efb343273e89bf2ca81a6d0b1e1a5730f78ac4a7480d34d866705061"
 related:
 - l1-erc20-bridge-3666f603-amb-validator-signatures
 - l1-erc20-bridge-3d4cc8a6-amb-validator-signatures

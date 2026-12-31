@@ -287,6 +287,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 3-of-3 Safe owner, rate-limit admin 0x44835bbb, release 24,699,250 $PAAL from the 6-of-16 ECDSA off-ramp, router and rate-limit setter calls, owner counts, value $0 and checks re-read; code bytecode."
   claims: "1c94810d0b72fadaaf8f1216a5ae797d9fcf19e320efc117cc0d2ea130c8d983"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The new tl-* checks pass: 3h delay, two MCM proposers needing 4 signatures (2 groups of 2), open executor, a 3-group bypasser; the version check backs the name; MEDIUM stands."
+  claims: "8a815c01cb5da3054633b7bc0a2a1759a0c5961b8e15e2f20f9de213e09c666a"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers

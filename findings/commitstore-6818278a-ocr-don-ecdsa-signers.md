@@ -266,6 +266,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: router lists only this off-ramp for Botanix, no newer one; f+1=6 of 16 ecrecover, RMN blesses all; card says no tested pool pays on the lane, so exposure is stated as potential"
   claims: "581302a3ebcc9b471e931941c2ac132ed955dc47d3def5799612c1c00e83bf94"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The tl-* checks pass: 3h delay, two MCM proposers needing 4 signatures (2 groups of 2), anyone may execute, a 3-group bypasser; the diff is notes, checks and History only; MEDIUM stands."
+  claims: "c3da91bf73f12af1baf901427f0bc0dc1fdcd30e766f42836be02ef108fda2a4"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum

@@ -231,6 +231,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every signed path reads as the card says in verified source: an ECDSA quorum over the pinned set guards each statement; nothing is armed and nothing is held at the block."
   claims: "9d9345887b86a28abfa26c0d94bdbc87222c1850bc4997dc894a7ac1e201bc92"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: One plain key with proposer and executor roles (tl-order, tl-run, tl-key) starts an upgrade through the timelock; the notes name it; text unchanged and true; MEDIUM stands; diff is the added lines."
+  claims: "ef2c2e8822ecf7162424dd0712e8944bb940028eb87590751a9ec80cb1a06caf"
 related: []
 ---
 

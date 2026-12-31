@@ -221,6 +221,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: redeem needs three of four stored ECDSA signers (97-117); my own fork run also paid out the vault's WETH, booked fees aside, by the timelock owner's one-time-signer route, so MEDIUM holds."
   claims: "8f7a7467f709f69f309090cfbe765e037c4521a768d3cf741911bdf849de5020"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Count holds: mindelay 172,800 s, tl-order, tl-run, tl-keys (1 of 1) and tl-owner-1 (plain key) back one key plus two days; Evidence 3 says so; MEDIUM stands; the diff is only the added lines."
+  claims: "e77b3fe9a03b289c8fac240de1634cbc5b8a2a2efb66e4819f78eabf76c80647"
 related: []
 ---
 

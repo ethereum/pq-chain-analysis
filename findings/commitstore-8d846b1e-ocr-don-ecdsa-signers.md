@@ -266,6 +266,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: router lists only this off-ramp for Mint, no newer one; f+1=6 of 16 ecrecover, RMN blesses all; card says no tested pool pays on the lane, so exposure is stated as potential"
   claims: "b898f625d10f53e8e677f1c97bba1db0812f966bfd3798ae7ed71f10f1006cb9"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The tl-* checks pass: 3h delay, two MCM proposers needing 4 signatures (2 groups of 2), anyone may execute, a 3-group bypasser; the diff is notes, checks and History only; MEDIUM stands."
+  claims: "21d8a6ecca32784b9546b08a3d15adafcf6c8d1cc21549bf2cb76d463e09c221"
 related:
 - commitstore-dac3a82c-ocr-don-ecdsa-signers
 - offramp-26d3681d-commit-signer-quorum
