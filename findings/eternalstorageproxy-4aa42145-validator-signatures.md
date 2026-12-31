@@ -369,6 +369,36 @@ checks:
   says: the running code reports Hashi as enabled
   for:
   - evidence-1
+- id: second-need
+  call: "0x42f38ec5a75accec50054671233dfac9c0e7a3f6"
+  fn: "getThreshold()(uint256)"
+  is: 8
+  says: "the Safe behind the second route needs 8 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0x4aa42145aa6ebf72e164c9bbc74fbd3788045016"
+  fn: "upgradeabilityOwner()(address)"
+  is: "0x42f38ec5a75accec50054671233dfac9c0e7a3f6"
+  says: "the bridge obeys the Safe"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0x4aa42145aa6ebf72e164c9bbc74fbd3788045016"
+  from: "0x42f38ec5a75accec50054671233dfac9c0e7a3f6"
+  data: "0x3ad06d16000000000000000000000000000000000000000000000000000000000000000b000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  is: "0x"
+  says: "the Safe can replace the bridge's code at once"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0x4aa42145aa6ebf72e164c9bbc74fbd3788045016"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x3ad06d16000000000000000000000000000000000000000000000000000000000000000b000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/no-wait.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -398,7 +428,7 @@ reviews:
     what a constant makes optional is Hashi''s approval of payouts. The reader corrected evidence 1 and the mechanism
     note with the refuter''s two checks. The author''s lead (a real transaction that reverts under EIP-8151 on its
     own gas) is its own row, sender-gas-limits at this address.'
-related: []
+related: [gnosissafe-42f38ec5-admin-owner-keys]
 ---
 
 ## What happens
@@ -409,6 +439,7 @@ The bridge pays out from the USDS and sUSDS it holds when a message carries ECDS
 
 - [executeSignatures](https://etherscan.io/address/0x257bdd093cab1bd39ebf837dcb60f33d031d7d49#code) recovers 4 signatures with ECDSA, matches each to a validator and pays; a constant makes Hashi's approval optional.
 - The [validator contract](https://etherscan.io/address/0xe1579debdd2df16ebdb9db8694391fa74eea201e) lists 7 validators, 4 required; its owner, an 8-of-15 Safe, also upgrades this bridge.
+- A second route: eight forged owner keys of [the Safe](https://etherscan.io/address/0x42f38ec5a75accec50054671233dfac9c0e7a3f6) that can replace the bridge's code take its funds at once.
 
 ## Reviewer notes
 
@@ -433,3 +464,4 @@ executeSignatures (BasicForeignBridge lines 22-44, implementation 0x257bdd09…)
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x42f38ec5 reach the same money. Rating unchanged: the owners can swap their keys.

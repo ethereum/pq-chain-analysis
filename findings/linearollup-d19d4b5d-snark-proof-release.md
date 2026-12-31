@@ -45,10 +45,42 @@ reviews:
   note: "tools/verify_card.py, another model, from --prepare: finalizeBlocks (operator only) reverts unless verifiers[proofType] accepts (lines 377-741), then records roots claims prove against; both verifiers make a 0x08 call"
   claims: "57dd5518fc90e9932395837c3bbc512c55e536d4bc013dbcae3fc4d80e66deea"
 related:
+- safe-892bb7ee-admin-owner-keys
 - plonkverifierfull-0b3943f4-bn254-plonk-proof
 - plonkverifierfull-1d930e3f-plonk-verifier-bn254
 - linearollup-d19d4b5d-blob-kzg-opening
 checks:
+- id: second-need
+  call: "0x892bb7eed71efb060ab90140e7825d8127991dd3"
+  fn: "getThreshold()(uint256)"
+  is: 5
+  says: "the Safe behind the second route needs 5 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0xd19d4b5d358258f05d7b411e21a1460d11b0876f"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x892bb7eed71efb060ab90140e7825d8127991dd3"]
+  is: true
+  says: "the Safe holds the admin role of the rollup"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0xd19d4b5d358258f05d7b411e21a1460d11b0876f"
+  from: "0x892bb7eed71efb060ab90140e7825d8127991dd3"
+  data: "0x2f2ff15d76ef52a5344b10ed112c1d48c7c06f51e919518ea6fb005f9b25b359b955e3be000000000000000000000000892bb7eed71efb060ab90140e7825d8127991dd3"
+  is: "0x"
+  says: "the Safe can give itself any role of the rollup at once"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0xd19d4b5d358258f05d7b411e21a1460d11b0876f"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x2f2ff15d76ef52a5344b10ed112c1d48c7c06f51e919518ea6fb005f9b25b359b955e3be000000000000000000000000892bb7eed71efb060ab90140e7825d8127991dd3"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/no-wait.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 - id: finalize-guard
   source: "0x052b73d934e9412045bf731574463fd026d74645"
   file: src/rollup/LineaRollupBase.sol
@@ -229,7 +261,7 @@ LineaRollup records L2 withdrawal roots only when a BN254 PLONK proof verifies, 
 
 - [finalizeBlocks](https://etherscan.io/address/0x052b73d934e9412045bf731574463fd026d74645#code) runs only for the operator, checks the proof with the verifier of its proof type, and then records the L2 message roots.
 - Proof types 0 and 1 use [two](https://etherscan.io/address/0x0b3943f4b1397c7a9f268d8b84f127a78c66414c#code) [verifiers](https://etherscan.io/address/0x1d930e3fac9fbc7026ec17962d2f57d558d37532#code) that end in a BN254 pairing call; a [timelock](https://etherscan.io/address/0xd6b95c960779c72b8c6752119849318e5d550574) with no delay sets them.
-- [claimMessageWithProof](https://etherscan.io/address/0x052b73d934e9412045bf731574463fd026d74645#code) pays a message's ETH once it is proven against a recorded root, at most 10,000 ETH a day.
+- [claimMessageWithProof](https://etherscan.io/address/0x052b73d934e9412045bf731574463fd026d74645#code) pays a message's ETH once it is proven against a recorded root, at most 10,000 ETH a day. Five forged keys of its admin Safe send out all the ETH at once.
 
 ## Reviewer notes
 
@@ -248,3 +280,4 @@ finalizeBlocks (LineaRollupBase lines 359-363, onlyRole(OPERATOR_ROLE)) takes ve
 - 2026-12-14: filed at block 26,628,000 for #2599 (validity rollups' escrows); the verifiers and the rollup's blob check are carded.
 - 2026-12-14: re-rated LOW to MEDIUM by the lead's ruling on #2599 (comment 7698819590): rate by the fix; the setter only switches to a verifier that needs a new proof system, prover and deployment first (step 3).
 - 2026-12-14: confirmed on #2632: the deposit path checked for whose; rating MEDIUM as the lead ruled on #2599.
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x892bb7ee reach the same money. Rating unchanged: the owners can swap their keys.
