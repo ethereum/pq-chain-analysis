@@ -2,7 +2,7 @@
 id: dvn-4184dd22-rotate-signer-before-migrating
 format: 2
 title: LayerZero DVN signers must be replaced before their accounts move to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: "If its signers take real code, only LayerZero's own message-counting test contracts stop receiving."
 category: migration-notice
@@ -198,6 +198,12 @@ reviews:
     An EIP-7702 delegation keeps working. Replace a signer through a signed setSigner instruction in execute before
     that signer''s account moves to INFORMATIONAL PQ-17 (confirmed), re-rated from the old unrated entry. Refuter
     agreed.'
+- who: "skylenet:T-01a2cae1-61fd-7188-b1af-3e74b5fad06c, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: INFORMATIONAL migration notice holds: the DVN verifies only with ECDSA signer quorums, signer rotation needs the same quorum, and the readers find only LayerZero OmniCounter test contracts; only the signer's own move to code stops it, and rotating first avoids that."
+  claims: "810ccb1b050cd96f5135a08aa1ecba2007204550e167b2bc2eb11cf4249d456b"
 related: []
 ---
 
@@ -231,3 +237,4 @@ MultiSig.verifySignatures (line 93) requires quorum*65 bytes (line 94), recovers
 - 2026-12-28: back from fixed/ (#6053): only its own signers' quorum changes its signer set, which is no update path.
 - 2026-12-28: stays INFORMATIONAL: rated by the applications that name it (#6053).
 - 2026-12-29: #6359: the team is who runs this verifier, not LayerZero, who wrote its code; nobody's own source names it, so it is empty.
+- 2026-12-31: read and confirmed for #6856.
