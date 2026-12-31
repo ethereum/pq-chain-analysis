@@ -2,7 +2,7 @@
 id: safe-461854d8-admin-owner-keys
 format: 2
 title: "Three forged keys can order EigenLayer's stETH strategy emptied in ten days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds after ten days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -302,7 +302,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-5 Safe, five plain keys, no module/guard; orders and runs the 10-day timelock; step-0 reaches the proxy admin; take, one-short, swap-run ok. No EigenPod claim; stETH only. MEDIUM."
+  claims: "7fba39458ba76fa3f18cd44cf59cb3d6c3f86148d6b5a8451db30b1374f2a912"
 related: [gnosissafe-369e6f59-admin-owner-keys]
 ---
 
