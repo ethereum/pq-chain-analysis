@@ -1,0 +1,16 @@
+## eb0566b1 2 keys, guard 00000000
+  second Safe 0x6454cf01 4 keys; shared owners 0
+   the second Safe alone: GS013
+   the first Safe allows the function, one key short: GS020
+   the first Safe allows the function, all keys: True
+   the second Safe, one key short: GS020
+   the second Safe names new code: True
+   the new code pays out: True
+     0x65fd6925 before {'USDC': 873223.84, 'USDT': 740193.394} left {} | got {'USDC': 873223.84, 'USDT': 740193.394}
+   the new code pays out: True
+     0x8688b994 before {'USDC': 988669.872, 'USDT': 598581.255} left {} | got {'USDC': 1861893.712, 'USDT': 1338774.649}
+   the new code pays out: True
+     0x8ea5d97a before {'USDC': 1500000.0, 'USDT': 394653.61} left {} | got {'USDC': 3361893.712, 'USDT': 1733428.259}
+   the new code pays out: True
+     0xef92b8af before {'USDC': 5904584.265, 'USDT': 701566.779} left {} | got {'USDC': 9266477.977, 'USDT': 2434995.038}
+END
