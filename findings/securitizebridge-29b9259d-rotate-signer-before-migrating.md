@@ -2,7 +2,7 @@
 id: securitizebridge-29b9259d-rotate-signer-before-migrating
 format: 2
 title: "HLSCOPE sent through Securitize's bridge is stuck if 7 guardians take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If seven guardians' accounts take real code, users' transfers here are stuck unless the live owner upgrades it."
 category: migration-notice
@@ -219,7 +219,13 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: On the HLSCOPE copy, wormholeCore requires quorum(19) = 13; only the owner can upgrade the bridge."
+  claims: "fb0ae195b238ee2d4023f25d9a978487f7acd08b6d55927d412e7e780ce832b1"
 related:
 - securitizebridge-e9d419d6-rotate-signer-before-migrating
 ---

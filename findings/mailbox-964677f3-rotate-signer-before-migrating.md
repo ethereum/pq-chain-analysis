@@ -2,7 +2,7 @@
 id: mailbox-964677f3-rotate-signer-before-migrating
 format: 2
 title: "Lombard transfers stay undelivered if four notary validators take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If four of 12 validators take real code, LBTC on its way here is stuck unless the live owner upgrades the consortium."
 category: migration-notice
@@ -264,7 +264,13 @@ sources:
   date: 2026-12-19
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: valset is 12 validators and threshold 9, so four with real code leave 8. rotate needs the current set, and the timelocked upgrade is the HIGH fix."
+  claims: "8923fb89e8ef06b70b4dc24883273b8290573478e009ba5bf43655e973c4ce53"
 related:
 - consortium-dad58dfa-rotate-signer-before-migrating
 ---

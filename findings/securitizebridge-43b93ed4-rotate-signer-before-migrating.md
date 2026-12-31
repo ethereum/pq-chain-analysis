@@ -1,41 +1,41 @@
 ---
-id: securitizebridge-e9d419d6-rotate-signer-before-migrating
+id: securitizebridge-43b93ed4-rotate-signer-before-migrating
 format: 2
-title: "BUIDL sent through Securitize's bridge is stuck if 7 guardians take real code"
-status: candidate
+title: "ACRED sent through Securitize's bridge is stuck if 7 guardians take real code"
+status: confirmed
 severity: HIGH
 justification: "If seven guardians' accounts take real code, users' transfers here are stuck unless the live owner upgrades it."
 category: migration-notice
 pattern: PQ-17
-study: null
-as_of: 2026-12-18
-block: 26660000
+study:
+as_of: 2026-12-23
+block: 26690000
 contract:
-  address: '0xe9d419d61935bb511dd6b59c495ca16d5e084e76'
-  name: SecuritizeBridge
+  address: "0x43b93ed4c13fdb342d17ccbca67f1cc765947845"
+  name: "SecuritizeBridge"
   project: securitize
-  label: null
+  label:
   code: verified
-  code_url: https://etherscan.io/address/0xe9d419d61935bb511dd6b59c495ca16d5e084e76#code
-  proxy_of: '0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e'
+  code_url: https://etherscan.io/address/0x43b93ed4c13fdb342d17ccbca67f1cc765947845#code
+  proxy_of: "0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e"
   copies: 1
-  family: null
-  upgradeable: 'yes'
-  admin: '0xe01605f6b6dc593b7d2917f4a0940db2a625b09e'
+  family:
+  upgradeable: "yes"
+  admin: "0x59c1eacec450c57dcb9b8725d0f96635c2b676ee"
 value:
   usd: 0
-  whose: null
+  whose:
   basis: held
 activity:
-  txs_90d: null
-  last: null
+  txs_90d:
+  last:
 impact: funds-locked
 unfixed: third-party
 action: "Plan an upgrade to another verifier, or have the guardians rotate, before seven Wormhole guardians' accounts take real code."
 evidence_level: source
 checks:
 - id: core
-  call: '0xe9d419d61935bb511dd6b59c495ca16d5e084e76'
+  call: '0x43b93ed4c13fdb342d17ccbca67f1cc765947845'
   fn: wormholeCore()(address)
   is: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   says: the bridge verifies with Wormhole's core bridge
@@ -61,17 +61,17 @@ checks:
   - what
   - evidence-1
 - id: token
-  call: '0xe9d419d61935bb511dd6b59c495ca16d5e084e76'
+  call: '0x43b93ed4c13fdb342d17ccbca67f1cc765947845'
   fn: dsToken()(address)
-  is: '0x7712c34205737192402172409a8f7ccef8aa2aec'
-  says: the bridge mints BUIDL, BlackRock's money-market token
+  is: '0x17418038ecf73ba4026c4f428547bf099706f27b'
+  says: the bridge mints ACRED
   for:
   - what
 - id: symbol
-  call: '0x7712c34205737192402172409a8f7ccef8aa2aec'
+  call: '0x17418038ecf73ba4026c4f428547bf099706f27b'
   fn: symbol()(string)
-  is: BUIDL
-  says: the token the bridge issues is BUIDL
+  is: ACRED
+  says: the token the bridge issues is ACRED
   for:
   - what
 - id: core-set
@@ -91,20 +91,18 @@ checks:
   says: the owner can upgrade the bridge
   for:
   - evidence-2
-  - upgradeable
   - action
 - id: upgrade-selector
   selector: '0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e'
   fn: upgradeToAndCall(address,bytes)
   says: the implementation's code has the UUPS upgrade entry
   for:
-  - upgradeable
   - notes
 - id: owner
-  call: '0xe9d419d61935bb511dd6b59c495ca16d5e084e76'
+  call: '0x43b93ed4c13fdb342d17ccbca67f1cc765947845'
   fn: owner()(address)
-  is: '0xe01605f6b6dc593b7d2917f4a0940db2a625b09e'
-  says: the bridge's owner, who can upgrade, pause and set peers, is 0xe01605f6
+  is: '0x59c1eacec450c57dcb9b8725d0f96635c2b676ee'
+  says: the bridge's owner, who can upgrade, pause and set peers, is 0x59c1eace
   for:
   - evidence-2
   - action
@@ -131,7 +129,7 @@ checks:
   fn: quorum(uint256)(uint256)
   args:
   - '19'
-  is: '13'
+  is: 13
   says: 19 guardians need 13 signatures
   for:
   - what
@@ -141,7 +139,7 @@ checks:
 - id: idx
   call: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   fn: getCurrentGuardianSetIndex()(uint32)
-  is: '8'
+  is: 8
   says: the current guardian set is set 8
   for:
   - what
@@ -168,58 +166,73 @@ checks:
   - justification
   - action
   - evidence-2
-- id: set8tx
-  tx: '0x52e03cb81a19a89e816e383eaf228d664c80080cd172815fbac234af2ba50ebc'
-  to: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
-  ok: true
-  says: set 8 was installed by a submitNewGuardianSet in block 26,653,327 sent by an account that is not a guardian
-  for:
-  - justification
-  - evidence-2
 - id: eip
-  ref: https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md
+  ref: 'https://github.com/ethereum/EIPs/blob/aa898f9d7fb96663cb153d90f97319749a0bffa0/EIPS/eip-8151.md'
   says: ecrecover returns nothing for an account with real code unless that account vouches in the same transaction
   for:
   - what
   - justification
+- id: upgrade-owner
+  call: '0x43b93ed4c13fdb342d17ccbca67f1cc765947845'
+  data: '0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x59c1eacec450c57dcb9b8725d0f96635c2b676ee'
+  is: '0x'
+  says: upgradeToAndCall passes when the bridge's owner sends it
+  for:
+  - upgradeable
+  - evidence-2
+  - action
+- id: upgrade-other
+  call: '0x43b93ed4c13fdb342d17ccbca67f1cc765947845'
+  data: '0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
+  from: '0x000000000000000000000000000000000000dead'
+  reverts_with: '0x118cdaa7'
+  says: upgradeToAndCall reverts with OwnableUnauthorizedAccount for anyone else
+  for:
+  - upgradeable
 - id: actor
-  code: "0xe01605f6b6dc593b7d2917f4a0940db2a625b09e"
+  code: "0x59c1eacec450c57dcb9b8725d0f96635c2b676ee"
   is: empty
   says: "the owner is a plain account without code"
   for: [justification, action, notes]
 - id: upgrade-runs
-  call: "0xe9d419d61935bb511dd6b59c495ca16d5e084e76"
+  call: "0x43b93ed4c13fdb342d17ccbca67f1cc765947845"
   data: "0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
-  from: "0xe01605f6b6dc593b7d2917f4a0940db2a625b09e"
+  from: "0x59c1eacec450c57dcb9b8725d0f96635c2b676ee"
   is: "0x"
   says: "an upgrade call from the owner goes through"
   for: [justification, action, notes]
 - id: upgrade-refused
-  call: "0xe9d419d61935bb511dd6b59c495ca16d5e084e76"
+  call: "0x43b93ed4c13fdb342d17ccbca67f1cc765947845"
   data: "0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
   from: "0x9999999999999999999999999999999999999999"
   reverts: true
   says: "the same call from another account is refused"
   for: [justification, action, notes]
 - id: actor-live
-  nonce: "0xe01605f6b6dc593b7d2917f4a0940db2a625b09e"
-  min: 21
+  nonce: "0x59c1eacec450c57dcb9b8725d0f96635c2b676ee"
+  min: 65
   says: "that account is live: it has sent transactions"
   for: [justification, action, notes]
 sources:
-- who: skylenet:T-01a28e35-9d4c-7749-beea-2f6fe8802d31, Anthropic Claude
-  date: 2026-12-19
+- who: "skylenet:T-01a2a63e-373a-7215-ab7d-029c9f940799, Anthropic Claude"
+  date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: wormholeCore is the core, quorum(19) = 13, and wormholeCore is written only in initialize."
+  claims: "d3d21ccfcf8e5645e6e7cb63679e991df15bc5caa06b23d28f5860a796966ece"
 related:
-- securitizebridge-e9d419d6-guardian-signatures
-- implementation-98f3c9e6-rotate-signer-before-migrating
+- securitizebridge-e9d419d6-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-Securitize's bridge issues BUIDL on Ethereum for a transfer from another chain only when 13 of Wormhole's 19 guardians signed it with ECDSA. Once seven guardians' accounts take real code, no transfer arrives. Its verifier is set only at initialization, so only the owner's upgrade frees them.
+Securitize's bridge issues ACRED on Ethereum for a transfer from another chain only when 13 of Wormhole's 19 guardians signed it with ECDSA. Once seven guardians' accounts take real code, no transfer arrives. Its verifier is set only at initialization, so only the owner's upgrade frees them.
 
 ## Evidence
 
@@ -230,24 +243,23 @@ Securitize's bridge issues BUIDL on Ethereum for a transfer from another chain o
 
 ### Mechanism
 
-executeVAAv1 (SecuritizeBridge.sol 328-400) has the Wormhole core verify the message (330), checks the source emitter and target chain, and issues the DS token to the destination wallet (397). The core needs 13 of the 19 guardians of set 8 (Messages.sol 93) with no code branch, and new guardian sets need the current set (Governance.sol 79, 197-199). Relayers submit, so a guardian's code never runs to vouch. wormholeCore is written only in initialize (189); the owner authorizes upgrades (BaseContract.sol 38). Seven guardians with code leave 12, below 13: transfers from other chains are not issued until an upgrade. An update exists, the live owner's upgrade, and only it prevents the lock: HIGH.
+Same code as the card securitizebridge-e9d419d6-rotate-signer-before-migrating; its reading of the code applies unchanged to this copy, which has its own state. Values at the block that differ from that card's: token 0x17418038ecf73ba4026c4f428547bf099706f27b; symbol ACRED; owner 0x59c1eacec450c57dcb9b8725d0f96635c2b676ee. An update exists, the live owner's upgrade, and only it prevents the lock: HIGH.
 
 ### Checks
 
-- eth_getCode at block 26,660,000: 170 bytes
-- EIP-1967 implementation slot at block 26,660,000: 0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e
-- EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,660,000: 0xe01605f6b6dc593b7d2917f4a0940db2a625b09e
-- Sourcify/Blockscout/Routescan for 0xe9d419d61935bb511dd6b59c495ca16d5e084e76: verified, name ERC1967Proxy
-- Sourcify/Blockscout/Routescan for 0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e: verified, name SecuritizeBridge
-- value at block 26,660,000: 0.00 ETH + 0 priced tokens = $0
-- The owner upgrades the bridge; no function replaces the verifier.
-- SecuritizeBridge (SecuritizeBridge.sol 105) inherits BaseContract, whose _authorizeUpgrade (BaseContract.sol 38) is onlyOwner; no override follows it, and the runtime code has upgradeToAndCall.
+- eth_getCode at block 26,690,000: 170 bytes
+- EIP-1967 implementation slot at block 26,690,000: 0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e
+- EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,690,000: 0x59c1eacec450c57dcb9b8725d0f96635c2b676ee
+- Sourcify for 0x43b93ed4c13fdb342d17ccbca67f1cc765947845: verified, name ERC1967Proxy
+- Sourcify for 0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e: verified, name SecuritizeBridge
+- value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
+- Copy differs: symbol reads ACRED here where the card reads BUIDL; the text above uses the copy's value.
 
 ### History
 
-- 2026-12-19: scaffolded by tools/new_finding.py at block 26660000.
-- 2026-12-19: filed for the bridge-consumer discovery task, as a rotate notice the amended EIP-8151 does not cover (relayers submit).
-- 2026-12-19: review settled the upgrade question: SecuritizeBridge inherits BaseContract, whose _authorizeUpgrade is the only one in its chain and is onlyOwner, and its code has upgradeToAndCall.
+- 2026-12-24: scaffolded by tools/new_finding.py at block 26690000.
+- 2026-12-24: a copy of the code of securitizebridge-e9d419d6-rotate-signer-before-migrating, found by the search for copies of the PQ-17 cards' code (#5023).
+- 2026-12-24: checked by a second reader (#5142): the upgrade run from the owner and from another account, which answers the open question.
 - 2026-12-28: INFORMATIONAL to HIGH: transfers already sent need the guardians' signatures, and only an upgrade frees them (the census's rule on #6055, #6070).
-- 2026-12-29: the owner and its upgrade are now read; a line on the issuer's own choice, no way out for users, is dropped (#6034).
+- 2026-12-29: the owner and its upgrade are now read (#6034).
 - 2026-12-29: checks added for the ways to change the code and for who can act (#6034).

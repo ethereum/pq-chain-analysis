@@ -2,7 +2,7 @@
 id: contract-10a4a55e-fixed-peers
 format: 2
 title: "Bridge withdrawals lock for good if its one fixed peer takes real code"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "If the peer takes real code, no withdrawal passes again; no function replaces a peer, and users can't make it vouch."
 category: migration-notice
@@ -254,6 +254,13 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: peer-check and peers-count settle one peer; flag and addpeer-closed show adding is off, and no function removes a peer. The bridge holds no ETH, which does not change CRITICAL."
+  claims: "7c1f2e5cf13bdca70978246331d90ea87bcff5570f49082bc897850f81c9a08a"
 ---
 
 ## What happens

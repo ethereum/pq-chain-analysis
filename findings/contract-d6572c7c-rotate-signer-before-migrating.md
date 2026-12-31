@@ -2,7 +2,7 @@
 id: contract-d6572c7c-rotate-signer-before-migrating
 format: 2
 title: "Users' locked tokens are stuck if two of three executors take real code"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "If two executors take real code, users' releases stop; only the live admin's upgrade or payment prevents a lock."
 category: migration-notice
@@ -419,6 +419,13 @@ checks:
   is: 0
   says: "the vault holds no ETH"
   for: [notes]
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The active set is 3 executors with threshold 2; a release needs valid signatures, and updateExecutors needs the current executors."
+  claims: "48499bb003a4a8b8174ac0cd2f5bf88d80863a6da5c49a35ee847433b6fe86d3"
 ---
 
 ## What happens

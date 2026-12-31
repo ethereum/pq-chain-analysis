@@ -1,21 +1,21 @@
 ---
-id: dvn-6c70db9c-rotate-signer-before-migrating
+id: dvn-3f965b50-rotate-signer-before-migrating
 format: 2
 title: "Tokens on their way to Ethereum lock if this LayerZero verifier's keys take code"
-status: candidate
+status: confirmed
 severity: HIGH
-justification: "If its signer takes real code, messages to Ethereum lock until its application's owner switches verifier."
+justification: "If its signer takes real code, messages to Ethereum lock until each application's owner switches verifier."
 category: migration-notice
 pattern: PQ-17
 study: eip-8151-impact
 as_of: 2026-11-18
 block: 26438999
 contract:
-  address: '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
+  address: '0x3f965b507a3ab2dd945c1796c973b206af4e5fcb'
   name: DVN
-  project: wyoming-stable-token
+  project: citrea
   code: bytecode
-  code_url: https://etherscan.io/address/0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a#code
+  code_url: https://etherscan.io/address/0x3f965b507a3ab2dd945c1796c973b206af4e5fcb#code
   copies: 1
   upgradeable: 'no'
 value:
@@ -28,7 +28,7 @@ action: "Swap each signer key through execute with setSigner before that signer'
 evidence_level: source
 checks:
 - id: ecdsa
-  source: '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
+  source: '0x3f965b507a3ab2dd945c1796c973b206af4e5fcb'
   file: contracts/uln/dvn/MultiSig.sol
   line: 104
   has: (address currentSigner, ECDSA.RecoverError error) = ECDSA.tryRecover(messageDigest, signature);
@@ -38,7 +38,7 @@ checks:
   - justification
   - what
 - id: ecrecover
-  source: '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
+  source: '0x3f965b507a3ab2dd945c1796c973b206af4e5fcb'
   file: '@openzeppelin/contracts/utils/cryptography/ECDSA.sol'
   line: 139
   has: address signer = ecrecover(hash, v, r, s);
@@ -46,7 +46,7 @@ checks:
   for:
   - what
 - id: len
-  source: '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
+  source: '0x3f965b507a3ab2dd945c1796c973b206af4e5fcb'
   file: contracts/uln/dvn/MultiSig.sol
   line: 94
   has: if (_signatures.length != uint256(quorum) * 65) {
@@ -55,7 +55,7 @@ checks:
   - evidence-1
   - what
 - id: committee
-  source: '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
+  source: '0x3f965b507a3ab2dd945c1796c973b206af4e5fcb'
   file: contracts/uln/dvn/MultiSig.sol
   line: 108
   has: if (!isSigner(currentSigner)) return (false, Errors.SignerNotInCommittee);
@@ -64,7 +64,7 @@ checks:
   - evidence-1
   - what
 - id: rotate
-  source: '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
+  source: '0x3f965b507a3ab2dd945c1796c973b206af4e5fcb'
   file: contracts/uln/dvn/DVN.sol
   line: 104
   has: function setSigner(address _signer, bool _active) external onlySelf {
@@ -75,7 +75,7 @@ checks:
   - justification
   - what
 - id: self
-  source: '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
+  source: '0x3f965b507a3ab2dd945c1796c973b206af4e5fcb'
   file: contracts/uln/dvn/DVN.sol
   line: 92
   has: if (address(this) != msg.sender) {
@@ -85,7 +85,7 @@ checks:
   - notes
   - what
 - id: exec
-  source: '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
+  source: '0x3f965b507a3ab2dd945c1796c973b206af4e5fcb'
   file: contracts/uln/dvn/DVN.sol
   line: 176
   has: function execute(ExecuteParam[] calldata _params) external onlyRole(ADMIN_ROLE) {
@@ -96,7 +96,7 @@ checks:
   - justification
   - what
 - id: qca
-  source: '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
+  source: '0x3f965b507a3ab2dd945c1796c973b206af4e5fcb'
   file: contracts/uln/dvn/DVN.sol
   line: 137
   has: function quorumChangeAdmin(ExecuteParam calldata _param) external {
@@ -104,7 +104,7 @@ checks:
   for:
   - action
 - id: q
-  call: '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
+  call: '0x3f965b507a3ab2dd945c1796c973b206af4e5fcb'
   fn: quorum()(uint64)
   is: '1'
   says: quorum is 1
@@ -113,7 +113,7 @@ checks:
   - justification
   - what
 - id: n
-  call: '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
+  call: '0x3f965b507a3ab2dd945c1796c973b206af4e5fcb'
   fn: signerSize()(uint64)
   is: '1'
   says: the set has 1 signers
@@ -124,22 +124,22 @@ checks:
   call: '0xca11bde05977b3631167028862be2a173976ca11'
   fn: getEthBalance(address)(uint256)
   args:
-  - '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
+  - '0x3f965b507a3ab2dd945c1796c973b206af4e5fcb'
   is: '0'
   says: the DVN holds no ETH
   for:
   - notes
 - id: s1
-  code: '0x65116dd53361b87af494af5c9aac0f7e00806f17'
+  code: '0xf1ee1f41496e6c7ed3c5065cfd21616f24e770c1'
   is: empty
-  says: signer 0x65116dd53361b87af494af5c9aac0f7e00806f17 has no code today
+  says: signer 0xf1ee1f41496e6c7ed3c5065cfd21616f24e770c1 has no code today
   for:
   - justification
 - id: set
-  call: '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
+  call: '0x3f965b507a3ab2dd945c1796c973b206af4e5fcb'
   fn: getSigners()(address[])
   is:
-  - '0x65116dd53361b87af494af5c9aac0f7e00806f17'
+  - '0xf1ee1f41496e6c7ed3c5065cfd21616f24e770c1'
   says: the stored signer set
   for:
   - justification
@@ -154,38 +154,40 @@ checks:
 - id: app-config
   call: "0xc02ab410f0734efa3f14628780e6e695156024c2"
   fn: "getUlnConfig(address,uint32)((uint64,uint8,uint8,uint8,address[],address[]))"
-  args: ["0x17f2bf4eeb0591c25ac52a1e6385a25f4f445130", 30106]
-  is: [12, 1, 2, 1, ["0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a"], ["0x589dedbd617e0cbcb916a9223f4d1300c294236b", "0xd56e4eab23cb81f43168f9f45211eb027b9ac7cc"]]
+  args: ["0x6925ccd29e3993c82a574ced4372d8737c6dbba6", 30403]
+  is: [15, 3, 3, 2, ["0x3f965b507a3ab2dd945c1796c973b206af4e5fcb", "0x589dedbd617e0cbcb916a9223f4d1300c294236b", "0xa4fe5a5b9a846458a70cd0748228aed3bf65c2cd"], ["0x06559ee34d85a88317bf0bfe307444116c631b67", "0x380275805876ff19055ea900cdb2b46a94ecf20d", "0xa59ba433ac34d2927232918ef5b2eaafcf130ba5"]]
   at: 26726400
-  says: "application 0x17f2…5130 requires this verifier for messages from chain 30106"
+  says: "application 0x6925…bba6 requires this verifier for messages from chain 30403"
   for: [what, evidence-3, notes]
 - id: app-switch
   call: "0x1a44076050125825900e736c501f859c50fe728c"
-  data: "0x6dbd9f9000000000000000000000000017f2bf4eeb0591c25ac52a1e6385a25f4f445130000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000759a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a110000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc"
-  from: "0xda769654d7c66375420ed67135a711521c3bb296"
+  data: "0x6dbd9f900000000000000000000000006925ccd29e3993c82a574ced4372d8737c6dbba6000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076c30000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000f00000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000000000000000000000000000000000000000000300000000000000000000000006559ee34d85a88317bf0bfe307444116c631b67000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5"
+  from: "0xc85c827133913dda49f642ec9100f5b6b2cd2bb3"
   is: "0x"
   at: 26726400
   says: "the application's delegate can name another verifier in its place"
   for: [what, justification, evidence-3, notes]
 - id: app-switch-other
   call: "0x1a44076050125825900e736c501f859c50fe728c"
-  data: "0x6dbd9f9000000000000000000000000017f2bf4eeb0591c25ac52a1e6385a25f4f445130000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c2000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000759a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001800000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000c00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000c0000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000010000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a110000000000000000000000000000000000000000000000000000000000000002000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b000000000000000000000000d56e4eab23cb81f43168f9f45211eb027b9ac7cc"
+  data: "0x6dbd9f900000000000000000000000006925ccd29e3993c82a574ced4372d8737c6dbba6000000000000000000000000c02ab410f0734efa3f14628780e6e695156024c200000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000076c30000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000f00000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000c000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000003000000000000000000000000589dedbd617e0cbcb916a9223f4d1300c294236b0000000000000000000000005a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a11000000000000000000000000a4fe5a5b9a846458a70cd0748228aed3bf65c2cd000000000000000000000000000000000000000000000000000000000000000300000000000000000000000006559ee34d85a88317bf0bfe307444116c631b67000000000000000000000000380275805876ff19055ea900cdb2b46a94ecf20d000000000000000000000000a59ba433ac34d2927232918ef5b2eaafcf130ba5"
   from: "0x7777777777777777777777777777777777777713"
   reverts: true
   at: 26726400
   says: "any other account is refused"
   for: [notes]
-- id: switch-key
-  code: "0xda769654d7c66375420ed67135a711521c3bb296"
-  is: empty
+- id: switch-threshold
+  call: "0xc85c827133913dda49f642ec9100f5b6b2cd2bb3"
+  fn: "getThreshold()(uint256)"
+  is: 3
   at: 26726400
-  says: "the delegate is a plain account, held by a key"
+  says: "that multisig acts on this many signatures"
   for: [justification, evidence-3, notes]
-- id: switch-key-live
-  nonce: "0xda769654d7c66375420ed67135a711521c3bb296"
-  min: 6
+- id: switch-owners
+  call: "0xc85c827133913dda49f642ec9100f5b6b2cd2bb3"
+  fn: "getOwners()(address[])"
+  is: ["0xa05b55f1c49ab1a2b600f569ab06e0135220bb5c", "0x578ae0ecc5c4d524b9c71bb734d66301faa073be", "0x66c751439d25e9810c1357d455138660bc5d78e8", "0xbf9871da7ecb19b81837f93065c72dcb31b04312", "0xfe83087e3d021119301c7f17a8d16a815f147ff2"]
   at: 26726400
-  says: "that account has sent transactions"
+  says: "the owners of that multisig"
   for: [justification, evidence-3, notes]
 - id: all-required
   source: "0xc02ab410f0734efa3f14628780e6e695156024c2"
@@ -195,7 +197,7 @@ checks:
   says: "a message counts as verified only when every required verifier has attested"
   for: [what, justification, evidence-2, notes]
 - id: declared-name
-  source: '0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a'
+  source: '0x3f965b507a3ab2dd945c1796c973b206af4e5fcb'
   file: contracts/uln/dvn/DVN.sol
   line: 22
   has: contract DVN is
@@ -204,39 +206,45 @@ checks:
   - name
   - notes
 - id: operator
-  ref: "https://github.com/wyostable/frontier-stable-token/blob/6b76f4e06a1938b13ada4e2052ce8a0cf4467abf/consts/wire.ts#L39"
-  says: "the Wyoming stable token's own repository lists this verifier as Wyoming's"
+  ref: "https://github.com/chainwayxyz/token-bridge/blob/79ba2f13ed0608cecd86232e2cee5992976976c1/config/mainnet/config.toml#L110"
+  says: "the bridge repository of Citrea's developers names this verifier as Citrea's"
   for: [project]
 - id: not-a-proxy
-  storage: "0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a"
+  storage: "0x3f965b507a3ab2dd945c1796c973b206af4e5fcb"
   slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
   is: 0
   says: "no implementation is stored: it is not an EIP-1967 proxy"
   for: [justification, notes]
 - id: no-upgrade-to
-  selector: "0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a"
+  selector: "0x3f965b507a3ab2dd945c1796c973b206af4e5fcb"
   fn: "upgradeTo(address)"
   absent: true
   says: "it has no upgradeTo function"
   for: [justification, notes]
 - id: no-upgrade-call
-  selector: "0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a"
+  selector: "0x3f965b507a3ab2dd945c1796c973b206af4e5fcb"
   fn: "upgradeToAndCall(address,bytes)"
   absent: true
   says: "it has no upgradeToAndCall function"
   for: [justification, notes]
 - id: no-owner
-  selector: "0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a"
+  selector: "0x3f965b507a3ab2dd945c1796c973b206af4e5fcb"
   fn: "owner()"
   absent: true
   says: "it has no owner function"
   for: [justification, notes]
 - id: no-delegatecall
-  bytecode: "0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a"
+  bytecode: "0x3f965b507a3ab2dd945c1796c973b206af4e5fcb"
   has: "5af4"
   absent: true
   says: "its code never hands a call over to other code (no GAS, DELEGATECALL in it)"
   for: [justification, notes]
+- id: actor-live
+  call: "0xc85c827133913dda49f642ec9100f5b6b2cd2bb3"
+  fn: "nonce()(uint256)"
+  is: 13
+  says: "that multisig has carried out 13 transactions"
+  for: [justification, action, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules)
@@ -244,7 +252,7 @@ sources:
   by: ai-assisted
   verdict: reported
 reviews:
-- who: r-6c70db9c, the row's refuter
+- who: r-3f965b50, the row's refuter
   date: 2026-12-02
   by: ai-assisted
   verdict: confirmed
@@ -259,18 +267,24 @@ reviews:
     to real code, it stops verifying and can no longer change its signers, which needs the same signatures. An EIP-7702
     delegation keeps working. Replace a signer through a signed setSigner instruction in execute before that signer''s
     account moves to INFORMATIONAL PQ-17 (confirmed), re-rated from the old unrated entry. Refuter agreed.'
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: quorum is 1 of 1 signer. The USDT application requires this verifier, and its delegate is a 3 of 5 multisig that can name another verifier."
+  claims: "73e430aee0a005e6dcee7323e49b4bca8b8f5df451bb6a0ca267144bcbde4dc1"
 related: []
 ---
 
 ## What happens
 
-An application on LayerZero that requires this verifier gets a message, or tokens sent to Ethereum, only after it attests. It attests only with ECDSA signatures from its one signer. If that signer takes real code, those tokens wait until the application's owner names another verifier.
+Applications on LayerZero that require this verifier get a message, or tokens sent to Ethereum, only after it attests. It attests only with ECDSA signatures from its one signer. If that signer takes real code, those tokens wait until the application's owner names another verifier.
 
 ## Evidence
 
-- [verifySignatures](https://etherscan.io/address/0x6c70db9ce65fa37499c1f1a150a6440fc9c7273a#code) recovers each signature with ECDSA and requires one address from the stored set.
+- [verifySignatures](https://etherscan.io/address/0x3f965b507a3ab2dd945c1796c973b206af4e5fcb#code) recovers each signature with ECDSA and requires one address from the stored set.
 - LayerZero's [receive library](https://etherscan.io/address/0xc02ab410f0734efa3f14628780e6e695156024c2#code) takes a message as verified only when every required verifier has attested.
-- [FRNT](https://etherscan.io/address/0x17f2bf4eeb0591c25ac52a1e6385a25f4f445130) is one application that requires it; its delegate, [a plain account](https://etherscan.io/address/0xda769654d7c66375420ed67135a711521c3bb296), can name another verifier.
+- [USDT](https://etherscan.io/address/0x6925ccd29e3993c82a574ced4372d8737c6dbba6) is one application that requires it; its delegate, a [3-of-5 multisig](https://etherscan.io/address/0xc85c827133913dda49f642ec9100f5b6b2cd2bb3), can name another verifier.
 
 ## Reviewer notes
 
@@ -280,8 +294,8 @@ MultiSig.verifySignatures (line 93) requires quorum*65 bytes (line 94), recovers
 
 ### Checks
 
-- Readers (check `readers`): at block 26,726,400, 1 application needs this verifier on an open route. 1 has an owner or delegate, not zero, who can name another. Rated by them: HIGH (the census on #6053).
-- Who can switch: for the application in the Evidence, its delegate, a plain account (0xda769654) that has sent transactions. A call from it passes; a stranger's is refused.
+- Readers (check `readers`): at block 26,726,400, 3 applications need this verifier on an open route. 3 have an owner or delegate, not zero, who can name another. Rated by them: HIGH (the census on #6053).
+- Who can switch: for the application in the Evidence, its delegate, a 3-of-5 Safe (0xc85c8271). A call from it passes; a stranger's is refused.
 - Header facts: this address alone, at block 26,438,999. Etherscan shows the source only as a Similar Match, so `code` is bytecode.
 - Ruled out: an ERC-1271 path for signers with code: verifySignatures only calls tryRecover.
 - Ruled out: an upgrade path: the DVN is not a proxy.

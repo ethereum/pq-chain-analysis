@@ -1,8 +1,8 @@
 ---
-id: securitizebridge-43b93ed4-rotate-signer-before-migrating
+id: securitizebridge-f1213b7f-rotate-signer-before-migrating
 format: 2
-title: "ACRED sent through Securitize's bridge is stuck if 7 guardians take real code"
-status: candidate
+title: "VBILL sent through Securitize's bridge is stuck if 7 guardians take real code"
+status: confirmed
 severity: HIGH
 justification: "If seven guardians' accounts take real code, users' transfers here are stuck unless the live owner upgrades it."
 category: migration-notice
@@ -11,12 +11,12 @@ study:
 as_of: 2026-12-23
 block: 26690000
 contract:
-  address: "0x43b93ed4c13fdb342d17ccbca67f1cc765947845"
+  address: "0xf1213b7fbeabc0540bac70eb38e117b030794997"
   name: "SecuritizeBridge"
   project: securitize
   label:
   code: verified
-  code_url: https://etherscan.io/address/0x43b93ed4c13fdb342d17ccbca67f1cc765947845#code
+  code_url: https://etherscan.io/address/0xf1213b7fbeabc0540bac70eb38e117b030794997#code
   proxy_of: "0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e"
   copies: 1
   family:
@@ -35,7 +35,7 @@ action: "Plan an upgrade to another verifier, or have the guardians rotate, befo
 evidence_level: source
 checks:
 - id: core
-  call: '0x43b93ed4c13fdb342d17ccbca67f1cc765947845'
+  call: '0xf1213b7fbeabc0540bac70eb38e117b030794997'
   fn: wormholeCore()(address)
   is: '0x98f3c9e6e3face36baad05fe09d375ef1464288b'
   says: the bridge verifies with Wormhole's core bridge
@@ -61,17 +61,17 @@ checks:
   - what
   - evidence-1
 - id: token
-  call: '0x43b93ed4c13fdb342d17ccbca67f1cc765947845'
+  call: '0xf1213b7fbeabc0540bac70eb38e117b030794997'
   fn: dsToken()(address)
-  is: '0x17418038ecf73ba4026c4f428547bf099706f27b'
-  says: the bridge mints ACRED
+  is: '0x2255718832bc9fd3be1caf75084f4803da14ff01'
+  says: the bridge mints VBILL
   for:
   - what
 - id: symbol
-  call: '0x17418038ecf73ba4026c4f428547bf099706f27b'
+  call: '0x2255718832bc9fd3be1caf75084f4803da14ff01'
   fn: symbol()(string)
-  is: ACRED
-  says: the token the bridge issues is ACRED
+  is: VBILL
+  says: the token the bridge issues is VBILL
   for:
   - what
 - id: core-set
@@ -99,7 +99,7 @@ checks:
   for:
   - notes
 - id: owner
-  call: '0x43b93ed4c13fdb342d17ccbca67f1cc765947845'
+  call: '0xf1213b7fbeabc0540bac70eb38e117b030794997'
   fn: owner()(address)
   is: '0x59c1eacec450c57dcb9b8725d0f96635c2b676ee'
   says: the bridge's owner, who can upgrade, pause and set peers, is 0x59c1eace
@@ -173,7 +173,7 @@ checks:
   - what
   - justification
 - id: upgrade-owner
-  call: '0x43b93ed4c13fdb342d17ccbca67f1cc765947845'
+  call: '0xf1213b7fbeabc0540bac70eb38e117b030794997'
   data: '0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
   from: '0x59c1eacec450c57dcb9b8725d0f96635c2b676ee'
   is: '0x'
@@ -183,7 +183,7 @@ checks:
   - evidence-2
   - action
 - id: upgrade-other
-  call: '0x43b93ed4c13fdb342d17ccbca67f1cc765947845'
+  call: '0xf1213b7fbeabc0540bac70eb38e117b030794997'
   data: '0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000'
   from: '0x000000000000000000000000000000000000dead'
   reverts_with: '0x118cdaa7'
@@ -196,14 +196,14 @@ checks:
   says: "the owner is a plain account without code"
   for: [justification, action, notes]
 - id: upgrade-runs
-  call: "0x43b93ed4c13fdb342d17ccbca67f1cc765947845"
+  call: "0xf1213b7fbeabc0540bac70eb38e117b030794997"
   data: "0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
   from: "0x59c1eacec450c57dcb9b8725d0f96635c2b676ee"
   is: "0x"
   says: "an upgrade call from the owner goes through"
   for: [justification, action, notes]
 - id: upgrade-refused
-  call: "0x43b93ed4c13fdb342d17ccbca67f1cc765947845"
+  call: "0xf1213b7fbeabc0540bac70eb38e117b030794997"
   data: "0x4f1ef2860000000000000000000000006e4887c9c62fd11c7baf083884ad1885cf4f7c7e00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000000"
   from: "0x9999999999999999999999999999999999999999"
   reverts: true
@@ -219,14 +219,20 @@ sources:
   date: 2026-12-24
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: On the VBILL copy, wormholeCore requires quorum(19) = 13; only the owner can upgrade the bridge."
+  claims: "045ecbeeb5579ecfb92e0451bcdb7be2a726940bb93cf13e5238f508393e1439"
 related:
 - securitizebridge-e9d419d6-rotate-signer-before-migrating
 ---
 
 ## What happens
 
-Securitize's bridge issues ACRED on Ethereum for a transfer from another chain only when 13 of Wormhole's 19 guardians signed it with ECDSA. Once seven guardians' accounts take real code, no transfer arrives. Its verifier is set only at initialization, so only the owner's upgrade frees them.
+Securitize's bridge issues VBILL on Ethereum for a transfer from another chain only when 13 of Wormhole's 19 guardians signed it with ECDSA. Once seven guardians' accounts take real code, no transfer arrives. Its verifier is set only at initialization, so only the owner's upgrade frees them.
 
 ## Evidence
 
@@ -237,17 +243,17 @@ Securitize's bridge issues ACRED on Ethereum for a transfer from another chain o
 
 ### Mechanism
 
-Same code as the card securitizebridge-e9d419d6-rotate-signer-before-migrating; its reading of the code applies unchanged to this copy, which has its own state. Values at the block that differ from that card's: token 0x17418038ecf73ba4026c4f428547bf099706f27b; symbol ACRED; owner 0x59c1eacec450c57dcb9b8725d0f96635c2b676ee. An update exists, the live owner's upgrade, and only it prevents the lock: HIGH.
+Same code as the card securitizebridge-e9d419d6-rotate-signer-before-migrating; its reading of the code applies unchanged to this copy, which has its own state. Values at the block that differ from that card's: token 0x2255718832bc9fd3be1caf75084f4803da14ff01; symbol VBILL; owner 0x59c1eacec450c57dcb9b8725d0f96635c2b676ee. An update exists, the live owner's upgrade, and only it prevents the lock: HIGH.
 
 ### Checks
 
 - eth_getCode at block 26,690,000: 170 bytes
 - EIP-1967 implementation slot at block 26,690,000: 0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e
 - EIP-1967 admin slot empty; the implementation has an upgrade function; owner() at block 26,690,000: 0x59c1eacec450c57dcb9b8725d0f96635c2b676ee
-- Sourcify for 0x43b93ed4c13fdb342d17ccbca67f1cc765947845: verified, name ERC1967Proxy
+- Sourcify for 0xf1213b7fbeabc0540bac70eb38e117b030794997: verified, name ERC1967Proxy
 - Sourcify for 0x6e4887c9c62fd11c7baf083884ad1885cf4f7c7e: verified, name SecuritizeBridge
 - value at block 26,690,000: 0.00 ETH + 0 priced tokens = $0
-- Copy differs: symbol reads ACRED here where the card reads BUIDL; the text above uses the copy's value.
+- Copy differs: symbol reads VBILL here where the card reads BUIDL; the text above uses the copy's value.
 
 ### History
 
