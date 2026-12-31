@@ -50,6 +50,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only the 'all the ETH at once' clause, five `second-` checks, `related` and one History line differ. Safe 5, admin role, role grant re-ran ok; I ran the whole drain on a fork. MEDIUM stands."
   claims: "f329b70de46c154bdbc600c785c5f41e9ec7732eaf0e361c23f9b321750aab46"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main: two `second-role-step` checks (grantRole of the two yield roles to the Safe, run from it) and a History line. Both re-ran ok; role hashes match mine. MEDIUM stands."
+  claims: "99fec4e1804ef9439209f187e9fabf7e62a006e1f9692838c052975352eeb6ee"
 related:
 - safe-892bb7ee-admin-owner-keys
 - plonkverifierfull-0b3943f4-bn254-plonk-proof
@@ -257,6 +263,20 @@ checks:
   min: 7551
   says: the operator has sent transactions, so its public key is on chain
   for: [what]
+- id: second-role-step-1
+  call: "0xd19d4b5d358258f05d7b411e21a1460d11b0876f"
+  data: "0x2f2ff15d76ef52a5344b10ed112c1d48c7c06f51e919518ea6fb005f9b25b359b955e3be000000000000000000000000892bb7eed71efb060ab90140e7825d8127991dd3"
+  from: "0x892bb7eed71efb060ab90140e7825d8127991dd3"
+  is: "0x"
+  says: "the Safe can give itself the role that names the yield manager"
+  for: [notes]
+- id: second-role-step-2
+  call: "0xd19d4b5d358258f05d7b411e21a1460d11b0876f"
+  data: "0x2f2ff15d220bd22ef7c53d75fe3eac0a09e90815a0c5ba4f9e8da8b039542cd3db347258000000000000000000000000892bb7eed71efb060ab90140e7825d8127991dd3"
+  from: "0x892bb7eed71efb060ab90140e7825d8127991dd3"
+  is: "0x"
+  says: "the Safe can give itself the role that sends it ETH"
+  for: [notes]
 ---
 
 ## What happens
@@ -287,3 +307,4 @@ finalizeBlocks (LineaRollupBase lines 359-363, onlyRole(OPERATOR_ROLE)) takes ve
 - 2026-12-14: re-rated LOW to MEDIUM by the lead's ruling on #2599 (comment 7698819590): rate by the fix; the setter only switches to a verifier that needs a new proof system, prover and deployment first (step 3).
 - 2026-12-14: confirmed on #2632: the deposit path checked for whose; rating MEDIUM as the lead ruled on #2599.
 - 2026-12-30: a second route added (#209): the forged owners of Safe 0x892bb7ee reach the same money. Rating unchanged: the owners can swap their keys.
+- 2026-12-31: the two roles that the run uses are named and checked (#209).

@@ -349,6 +349,24 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/owner-keys.json"
   says: "for each owner key, a transaction in which its signature shows the public key"
   for: [what, justification, notes]
+- id: users-in
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: [null, "0x00000000000000000000000088ad09518695c6c3712ac10a214be5109a655671"]
+  from: 26732801
+  to: 26740000
+  count: 38
+  says: "in the day before the block there were 38 payments of USDC into the Omnibridge"
+  for: [whose, notes]
+- id: users-out
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000088ad09518695c6c3712ac10a214be5109a655671"]
+  from: 26732801
+  to: 26740000
+  count: 7
+  says: "in the day before the block there were 7 payments of USDC out of the Omnibridge"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -362,6 +380,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 8-of-15 Safe (13 plain keys, two 7702-delegated keys, one Safe owner; no module or guard) owns both bridges' upgrade at once; strangers refused; taken, refused, one-short ok; MEDIUM fits."
   claims: "f4766e165658b4538c7e032bc952a74da81198e0de751b87f26c7e7283af7c16"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main is two logs checks and one 'whose' line; 38 USDC payments in (15 senders) and 7 out (5 receivers) at the Omnibridge are real; line matches; action selector backed; MEDIUM holds."
+  claims: "42e5f96a973dee668e1f63e64f8d25a7fa30ffc790e1af7a1a14b99ee76e7047"
 related: [eternalstorageproxy-4aa42145-validator-signatures, eternalstorageproxy-88ad0951-validator-signatures]
 ---
 
@@ -385,6 +409,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the bridges' users'. They lock tokens to use them on Gnosis Chain and take them back when they leave.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).

@@ -1,7 +1,7 @@
 ---
 id: gnosissafe-20fdf475-admin-owner-keys
 format: 2
-title: "Four forged keys can empty Swell's withdrawal queue after a week"
+title: "Four forged keys can empty Swell's withdrawal queue and take its stake"
 status: candidate
 severity: MEDIUM
 justification: "Four forged keys take the funds after seven days; the owners can swap to post-quantum signers in place."
@@ -23,14 +23,14 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 1214254
+  usd: 17326514
   whose: users
   basis: escrow
 activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -275,6 +275,41 @@ checks:
   ok: true
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
+- id: stake-code
+  storage: "0xb3d9cf8e163bbc840195a97e81f8a34e295b8f39"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x00000000000000000000000025eaf579ca2255faa5463c635eec28697b5b8846"
+  says: "the staking contract's proxy admin"
+  for: [what, evidence-2, notes]
+- id: stake-power
+  call: "0x25eaf579ca2255faa5463c635eec28697b5b8846"
+  data: "0x99a88ec4000000000000000000000000b3d9cf8e163bbc840195a97e81f8a34e295b8f39000000000000000000000000eee6207d514c2845394b5f4b9f12b6d155f4524b"
+  from: "0xba829003e6b5dd858fbed3945719939a6dc3073b"
+  is: "0x"
+  says: "the timelock can replace its code there (here by the code it has)"
+  for: [what, evidence-2, notes]
+- id: stake-stranger
+  call: "0x25eaf579ca2255faa5463c635eec28697b5b8846"
+  data: "0x99a88ec4000000000000000000000000b3d9cf8e163bbc840195a97e81f8a34e295b8f39000000000000000000000000eee6207d514c2845394b5f4b9f12b6d155f4524b"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: stake-root
+  call: "0x000f3df6d732807ef1319fb7b8bb8522d0beac02"
+  data: "0x000000000000000000000000000000000000000000000000000000006b341ed7"
+  is: "0xee2eeb14d50708a5f3168f3aeafe4bb82bcb5f9cc4027bb7b7fd9954be61572d"
+  at: 26738500
+  says: "the beacon block root that the validator records name"
+  for: [what, evidence-3, notes]
+- id: stake-1
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/validators/b3d9cf8e.tsv"
+  says: "each of the contract's 327 validators with its balance: 10,466 ETH together"
+  for: [what, evidence-3, notes]
+- id: stake-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/pools-output.txt"
+  says: "on a fork, four keys give the contract new code after seven days, which asks for an exit and a merge; one key fewer is refused"
+  for: [what, evidence-3, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -287,13 +322,13 @@ related: []
 
 ## What happens
 
-This Safe runs the timelock that can replace the code of a withdrawal queue for staked ETH, which holds 789 ETH for people who asked for it. It obeys four of its seven ECDSA keys. A quantum attacker who derives four orders code of his own and takes everything after seven days.
+This Safe runs the timelock that can replace the code of Swell's withdrawal queue, with 789 ETH, and of a contract that controls 10,466 staked ETH. It obeys four of its seven ECDSA keys. An attacker who derives four takes the queue after seven days and then orders the stake away.
 
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0x20fdf47509c5efc0e1101e3ce443691781c17f90) needs four of its seven owners, all ECDSA keys. It has no guard or module.
-- It orders changes in [a timelock](https://etherscan.io/address/0xba829003e6b5dd858fbed3945719939a6dc3073b) that makes them wait seven days and can replace the code of [the queue](https://etherscan.io/address/0x48c11b86807627af70a34662d4865cf854251663).
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1f086af18e2bfbc7ad5b67e269f771f4aa1f7faa/multisig-power/fork/one-million.txt), four forged keys take all 789 ETH. With one fewer, the Safe refuses.
+- It orders changes in [a timelock](https://etherscan.io/address/0xba829003e6b5dd858fbed3945719939a6dc3073b) that makes them wait seven days and can replace the code of [the staking contract](https://etherscan.io/address/0xb3d9cf8e163bbc840195a97e81f8a34e295b8f39) and [the queue](https://etherscan.io/address/0x48c11b86807627af70a34662d4865cf854251663).
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1f086af18e2bfbc7ad5b67e269f771f4aa1f7faa/multisig-power/fork/one-million.txt), four forged keys take all 789 ETH, and [another](https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/pools-output.txt) the stake. With one fewer, the Safe refuses.
 
 ## Reviewer notes
 
@@ -301,10 +336,14 @@ This Safe runs the timelock that can replace the code of a withdrawal queue for 
 
 The forged owners order new code in the timelock and run the order after the wait. The new code pays everything out.
 
+The staking contract: New code in it can ask the beacon chain to exit its validators, and the ETH then arrives in it. Or it asks for a merge into any other validator, and then the ETH never arrives there.
+
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
 ### Checks
 
+- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more, after the seven days. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
+- The staked ETH is counted for all validators, although the run asks for one: the new code works for each.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Who can stop it: only the timelock's admin, this Safe, can cancel.
@@ -314,3 +353,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
+- 2026-12-31: Swell's staking contract behind the same timelock added: 10,466 ETH in validators (#209)

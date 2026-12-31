@@ -573,6 +573,22 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9a2e3e07e1863e407d4da07a02fbd8d12c543518/vault-owners/YearnOwnerSwap.t.sol"
   says: "the test that made it"
   for: [notes]
+- id: users-in
+  logs: "0xbe53a109b494e5c9f97b9cd39fe969be68bf6204"
+  topic: "0xdcbc1c05240f31ff3ad067ef1ee35ce4997762752e3a095284754544f4c709d7"
+  from: 26718501
+  to: 26738500
+  count: 1
+  says: "in the three days before the block there were 1 deposits into the vault USDC-1"
+  for: [whose, notes]
+- id: users-out
+  logs: "0xbe53a109b494e5c9f97b9cd39fe969be68bf6204"
+  topic: "0xfbde797d201c681b91056529119e0b02407c7bb96a4a2c75c01fc9667232c8db"
+  from: 26718501
+  to: 26738500
+  count: 21
+  says: "in the three days before the block there were 21 withdrawals from the vault USDC-1"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -586,6 +602,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Card now says the guard refuses owner swaps and only the executor can lift it; I ran dead-oracle replacement, 3-day proposal and swap through the implant on a fork: owner swapped by the Safe alone."
   claims: "2f5a934244b22558a2795985de8be8f195e92828b5da35f761e32260c412cdf5"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff is two logs checks and one Whose-money line; both checks pass. Vault USDC-1's 21 withdrawals went to 19 owners, so the depositors' line is backed; values, rating and whose unchanged."
+  claims: "e4b4f99f2e86acdc1abf6165a245f06ed0e598513b23e66d2bdaf4ef637e2629"
 related: []
 ---
 
@@ -609,6 +631,7 @@ Rating: the owners can swap to post-quantum signer contracts, but not directly. 
 
 ### Checks
 
+- Whose money: the vaults' depositors'. They pay tokens in for shares and hand shares in for tokens.
 - eth_getCode at block 26,738,500: 170 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
 - not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty

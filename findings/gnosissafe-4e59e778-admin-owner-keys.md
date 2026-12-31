@@ -1,10 +1,10 @@
 ---
 id: gnosissafe-4e59e778-admin-owner-keys
 format: 2
-title: "Six forged keys can empty Mantle's bridge by replacing its code"
+title: "Six forged keys can empty Mantle's bridge and send away mETH's stake"
 status: confirmed
 severity: MEDIUM
-justification: "Six forged keys take the bridge's funds at once; the owners can swap to post-quantum signers in place."
+justification: "Six forged keys take the bridge at once and the stake after three days; the owners can swap in place."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 297726317
+  usd: 597809138
   whose: users
   basis: escrow
 activity:
@@ -338,6 +338,146 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/owner-keys.json"
   says: "for each owner key, a transaction in which its signature shows the public key"
   for: [what, justification, notes]
+- id: stake-code
+  storage: "0xd4e11c28e04c0c2bf370b7a9989498b7ea02493f"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x000000000000000000000000c26016f1166be7b6c5611aab104122e0f6c2ace2"
+  says: "the proxy admin of the contract that receives the validators' ETH is this timelock"
+  for: [what, evidence-2, notes]
+- id: stake-wait
+  call: "0xc26016f1166be7b6c5611aab104122e0f6c2ace2"
+  fn: "getMinDelay()(uint256)"
+  is: 259200
+  says: "an order there waits three days, in seconds"
+  for: [what, evidence-2, notes]
+- id: stake-may-order
+  call: "0xc26016f1166be7b6c5611aab104122e0f6c2ace2"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x4e59e778a0fb77fbb305637435c62faed9aed40f"]
+  is: true
+  says: "this Safe may order changes there"
+  for: [what, evidence-2, notes]
+- id: stake-may-run
+  call: "0xc26016f1166be7b6c5611aab104122e0f6c2ace2"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0x4e59e778a0fb77fbb305637435c62faed9aed40f"]
+  is: true
+  says: "and run them after the wait"
+  for: [what, evidence-2, notes]
+- id: stake-power
+  call: "0xd4e11c28e04c0c2bf370b7a9989498b7ea02493f"
+  data: "0x3659cfe60000000000000000000000002d6a67a5fa23b2c4fd0243142694a6f046f1791d"
+  from: "0xc26016f1166be7b6c5611aab104122e0f6c2ace2"
+  is: "0x"
+  says: "the timelock can replace its code (here by the code it has)"
+  for: [what, evidence-2, notes]
+- id: staking-admin-0
+  storage: "0xe3cbd06d7dadb3f4e6557bab7edd924cd1489e8f"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x000000000000000000000000c26016f1166be7b6c5611aab104122e0f6c2ace2"
+  says: "the timelock is the proxy admin of the staking contract"
+  for: [what, notes]
+- id: staking-upgrade-0
+  call: "0xe3cbd06d7dadb3f4e6557bab7edd924cd1489e8f"
+  data: "0x3659cfe600000000000000000000000001a360392c74b5b8bf4973f438ff3983507a06a2"
+  from: "0xc26016f1166be7b6c5611aab104122e0f6c2ace2"
+  is: "0x"
+  says: "it can replace the code of the staking contract (here with the code it has)"
+  for: [what, notes]
+- id: staking-held-0
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xe3cbd06d7dadb3f4e6557bab7edd924cd1489e8f"]
+  is: 3438024597170193150582
+  says: "the staking contract holds ETH that this route takes"
+  for: [what, notes]
+- id: staking-admin-1
+  storage: "0x38fdf7b489316e03ed8754ad339cb5c4483fdcf9"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x000000000000000000000000c26016f1166be7b6c5611aab104122e0f6c2ace2"
+  says: "the timelock is the proxy admin of the contract that pays out unstaked ETH"
+  for: [what, notes]
+- id: staking-upgrade-1
+  call: "0x38fdf7b489316e03ed8754ad339cb5c4483fdcf9"
+  data: "0x3659cfe60000000000000000000000005a7b3cde8ac8d780af4797bf1517464ac54ca033"
+  from: "0xc26016f1166be7b6c5611aab104122e0f6c2ace2"
+  is: "0x"
+  says: "it can replace the code of the contract that pays out unstaked ETH (here with the code it has)"
+  for: [what, notes]
+- id: staking-held-1
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x38fdf7b489316e03ed8754ad339cb5c4483fdcf9"]
+  is: 1181517064281362353120
+  says: "the contract that pays out unstaked ETH holds ETH that this route takes"
+  for: [what, notes]
+- id: staking-stranger
+  call: "0x38fdf7b489316e03ed8754ad339cb5c4483fdcf9"
+  data: "0x3659cfe60000000000000000000000005a7b3cde8ac8d780af4797bf1517464ac54ca033"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: stake-stranger
+  call: "0xd4e11c28e04c0c2bf370b7a9989498b7ea02493f"
+  data: "0x3659cfe60000000000000000000000002d6a67a5fa23b2c4fd0243142694a6f046f1791d"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: stake-pool-1
+  call: "0x1766be66fbb0a1883d41b4cfb0a533c5249d3b82"
+  fn: "consensusLayerReceiver()(address)"
+  is: "0xd4e11c28e04c0c2bf370b7a9989498b7ea02493f"
+  says: "mETH's staking pool collects its validators' ETH from the contract"
+  for: [what, notes]
+- id: stake-pool-2
+  call: "0xe3cbd06d7dadb3f4e6557bab7edd924cd1489e8f"
+  fn: "returnsAggregator()(address)"
+  is: "0x1766be66fbb0a1883d41b4cfb0a533c5249d3b82"
+  says: "the pool's staking contract names that collector"
+  for: [notes]
+- id: stake-pool-3
+  call: "0xd5f7838f5c461feff7fe49ea5ebaf7728bb0adfa"
+  fn: "symbol()(string)"
+  is: "mETH"
+  says: "the pool's token is mETH"
+  for: [what, notes]
+- id: stake-root
+  call: "0x000f3df6d732807ef1319fb7b8bb8522d0beac02"
+  data: "0x000000000000000000000000000000000000000000000000000000006b341ed7"
+  is: "0xee2eeb14d50708a5f3168f3aeafe4bb82bcb5f9cc4027bb7b7fd9954be61572d"
+  at: 26738500
+  says: "the beacon block root that the validator records name"
+  for: [what, evidence-3, notes]
+- id: stake-1
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/validators/d4e11c28.tsv"
+  says: "each of mETH's 6,864 validators with its balance: 219,678 ETH together"
+  for: [what, evidence-3, notes]
+- id: stake-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/pools-output.txt"
+  says: "on a fork, six keys give the contract new code after three days, which asks for an exit and a merge; five are refused"
+  for: [what, evidence-3, justification, notes]
+- id: users-in
+  logs: "0xc54cb22944f2be476e02decfcd7e3e7d3e15a8fb"
+  topic: "0xb3813568d9991fc951961fcb4c784893574240a28925604d09fc577c55bb7c32"
+  from: 26690001
+  to: 26740000
+  count: 24
+  says: "in the week before the block 24 transactions were deposited through Mantle's portal"
+  for: [whose, notes]
+- id: users-out
+  logs: "0xc54cb22944f2be476e02decfcd7e3e7d3e15a8fb"
+  topic: "0xdb5c7652857aa163daadd670e116628fb42e869d8ac4251ef8971d9e5727df1b"
+  from: 26690001
+  to: 26740000
+  count: 36
+  says: "in the week before the block 36 withdrawals were finalized in Mantle's portal"
+  for: [whose, notes]
+- id: staking-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c8a5b32f5f2ae93fe434c9492988ec5162e672ba/multisig-power/fork/five-million.txt"
+  says: "the run on a fork: six keys, three days, and both contracts are empty"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -351,18 +491,36 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 6-of-14 Safe, 14 plain keys, no module/guard; owns Mantle's proxy admin directly (no wait, upgrade ran), stranger refused; six keys take it, five refused; swap-run ok. MEDIUM."
   claims: "a98974dab292c155aeadb56cc7c5ad2f561021b69cc9b85365abf52f0f832ac6"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Stake checks pass: a 3-day timelock the Safe orders and runs, admin of 0xd4e11c28, 4788 root matches; run shows exit and merge; 219,678 ETH at $1,539.49 plus bridge = $635.9M escrow; MEDIUM stands."
+  claims: "c63f4d55dc432a5b5c6d17cb786a17ec989bb3dc47dfb0c6ab1825aa7ac4362a"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 6-of-14 Safe; staking route added: timelock 0xc26016f1 with 3-day delay, Safe orders and runs, both upgrades and 4,619.54 ETH leave; value.usd matches their ETH; no other canceller."
+  claims: "d7188067ffaba49a245e3c7d2c09709fa092107e71e7452bce347bc049ad3cd7"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff is value.usd, the 42 ETH sentence, one new Checks line and a History line. 26,568.44 mETH x $1,702.02 (feed 1.10558 ETH x $1,539.49) = $45,220,086, exactly the cut; MEDIUM stands."
+  claims: "070b15648cf4d54b191408a46aee2bd586fcc7173583938f52483afef74bd156"
 related: [optimismportal-c54cb229-snark-proof-release, l1standardbridge-95fc37a2-snark-proof-release]
 ---
 
 ## What happens
 
-This Safe can replace the code of Mantle's portal and token bridge, which hold users' ETH and tokens. It obeys six of its fourteen ECDSA keys. A quantum attacker who derives six installs code that sends him everything, at once. Nobody else can stop it.
+This Safe can replace the code of Mantle's portal and token bridge, which hold users' ETH and tokens, and, after three days, of the contracts of mETH, with 219,678 ETH staked. It obeys six of its fourteen ECDSA keys. An attacker who derives six empties the bridge and orders the stake away.
 
 ## Evidence
 
-- [This Safe](https://etherscan.io/address/0x4e59e778a0fb77fbb305637435c62faed9aed40f) needs six of its fourteen owners, all ECDSA keys. It has no guard, module or wait.
-- It owns [the proxy admin](https://etherscan.io/address/0xca35f8338054739d138884685e08b39ee2217794) of the portal and the token bridge, which can replace their code.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt), six forged keys take all 137,526 ETH of [the portal](https://etherscan.io/address/0xc54cb22944f2be476e02decfcd7e3e7d3e15a8fb) and every priced token of the bridge. With five, the Safe refuses.
+- [This Safe](https://etherscan.io/address/0x4e59e778a0fb77fbb305637435c62faed9aed40f) needs six of its fourteen owners, all ECDSA keys. It has no guard or module.
+- It owns [the proxy admin](https://etherscan.io/address/0xca35f8338054739d138884685e08b39ee2217794) of the portal and the token bridge, which can replace their code, and runs [a timelock](https://etherscan.io/address/0xc26016f1166be7b6c5611aab104122e0f6c2ace2) that can replace mETH's.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt), six forged keys take all 137,526 ETH of [the portal](https://etherscan.io/address/0xc54cb22944f2be476e02decfcd7e3e7d3e15a8fb) and every priced token of the bridge. [Another run](https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/pools-output.txt) orders the stake away. With five, the Safe refuses.
 
 ## Reviewer notes
 
@@ -370,10 +528,20 @@ This Safe can replace the code of Mantle's portal and token bridge, which hold u
 
 The Safe owns the proxy admin of both contracts. Its upgrade call sets new code at once. In the run the new code sends all ETH and tokens to a test account.
 
+The contract that receives the validators' ETH, 0xd4e11c28: new code in it can ask the beacon chain to exit mETH's validators, and the ETH then arrives in it. Or it asks for a merge into any other validator, and then the ETH never arrives there.
+
+The Safe also orders the timelock 0xc26016f1, the proxy admin of Mantle's staking contract and of the contract that pays out unstaked ETH. After three days it replaces the code of both, and 4,620 ETH leaves. Nobody else can cancel.
+
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
 ### Checks
 
+- Whose money: the users of Mantle, who lock ETH and tokens to use them there and take them back when they leave, and the holders of mETH, whose ETH is staked.
+- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs one to four days more, after the three days. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
+- The two amounts of mETH don't overlap: the 219,678 ETH are the validators' balances on the beacon chain, and the 4,620 ETH lie in two contracts on this chain. The readings are 1,500 blocks apart.
+- `value.usd` leaves out the 26,568 mETH in the token bridge, $45.2 million, because the ETH behind it is counted already: whoever takes both gets that ETH once.
+- Only this Safe can cancel an order in the three days.
+- The staked ETH is counted for all validators, although the run asks for one: the new code works for each.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
@@ -382,3 +550,6 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: Mantle's staking contracts added, a second way of the same keys with a wait of three days; `value.usd` counts their ETH (#209).
+- 2026-12-31: mETH's validators behind the same Safe added: 219,678 ETH (#209)
+- 2026-12-31: the bridge's mETH taken out of `value.usd`, which counts the ETH behind it (the census's ruling, #6908).

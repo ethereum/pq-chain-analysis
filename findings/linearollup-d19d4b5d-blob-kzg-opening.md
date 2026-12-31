@@ -417,6 +417,20 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/no-wait.txt"
   says: "the run on a fork: the forged owner keys take what the contract holds"
   for: [evidence-3, notes]
+- id: second-role-step-1
+  call: "0xd19d4b5d358258f05d7b411e21a1460d11b0876f"
+  data: "0x2f2ff15d76ef52a5344b10ed112c1d48c7c06f51e919518ea6fb005f9b25b359b955e3be000000000000000000000000892bb7eed71efb060ab90140e7825d8127991dd3"
+  from: "0x892bb7eed71efb060ab90140e7825d8127991dd3"
+  is: "0x"
+  says: "the Safe can give itself the role that names the yield manager"
+  for: [notes]
+- id: second-role-step-2
+  call: "0xd19d4b5d358258f05d7b411e21a1460d11b0876f"
+  data: "0x2f2ff15d220bd22ef7c53d75fe3eac0a09e90815a0c5ba4f9e8da8b039542cd3db347258000000000000000000000000892bb7eed71efb060ab90140e7825d8127991dd3"
+  from: "0x892bb7eed71efb060ab90140e7825d8127991dd3"
+  is: "0x"
+  says: "the Safe can give itself the role that sends it ETH"
+  for: [notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -455,6 +469,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the KZG opening path, the two OPERATOR_ROLE senders, the 5-of-9 admin Safe that can grant itself roles, and the fork run emptying the rollup's ETH."
   claims: "c02d517f8571d2ffbb165e92ba0ffa112a70f3e05d1458a78ed6e932eba1400c"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two added role checks name SET_YIELD_MANAGER_ROLE and YIELD_PROVIDER_STAKING_ROLE granted by the Safe; all KZG opening claims and the 5-of-9 admin Safe checks stand."
+  claims: "7a1e9154b80c1c27da8b6da2b4db22cb654e3936cd1937de510fec038662b110"
 related: [safe-892bb7ee-admin-owner-keys]
 ---
 
@@ -492,3 +512,4 @@ Proxy 0xd19d4b5d runs LineaRollup 0x052b73d9. submitBlobs (OPERATOR_ROLE) sets z
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-30: a second route added (#209): the forged owners of Safe 0x892bb7ee reach the same money. Rating unchanged: the owners can swap their keys.
+- 2026-12-31: the two roles that the run uses are named and checked (#209).
