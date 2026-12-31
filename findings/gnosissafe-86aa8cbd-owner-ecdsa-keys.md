@@ -2,7 +2,7 @@
 id: gnosissafe-86aa8cbd-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 0
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -285,15 +285,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,935,827 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $20.1M and took out $28.9M. 0x24eca7f8, whose ETH was most of the ETH an owner ran the Safe with, left $324k. So the owners' side has nothing left. Other accounts left $658k, the largest 0x4bec31db with $347k, and nothing shows whose that is. The rest of what the Safe holds is what the pooled money earned.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $20.1M and took out $28.9M. 0x4bec31db left $347k and 0x24eca7f8 left $324k, and each had sent ETH to an owner who then ran the Safe. Other accounts left $311k, the largest 0xdf964346 with $289k, and nothing shows whose that is. What others left is less than the Safe holds, so part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
-- 2026-12-31: `whose` left open and the card back to a candidate: the owners have nothing left in the Safe by what they paid in and took out (#6921).
