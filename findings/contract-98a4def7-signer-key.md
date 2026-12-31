@@ -322,7 +322,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The forged permit pays 82,077 USDT at the block; after the owner sets a refusing signer contract it fails, and a hub message still pays a user."
   claims: "0d4285a9c1a49ef23f88fb205b4aae96d073df2dae1e400f49802ac6198ad0cb"
-related: [contract-98a4def7-rotate-signer-before-migrating]
+related: []
 ---
 
 ## What happens
