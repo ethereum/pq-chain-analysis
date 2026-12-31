@@ -221,6 +221,27 @@ checks:
   is: 55843661343179651564
   says: "the Safe holds 55.84 2BTC-f-gauge"
   for: [what, notes]
+- id: holds-note-1
+  call: "0x4c9edd5852cd905f086c759e8383e09bff1e68b3"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xabf2a7d999d7ebf2a0e29f267e6bc93198818a96"]
+  is: 697559750007322362678486
+  says: "the Safe holds 697,560 USDe"
+  for: [notes]
+- id: holds-note-2
+  call: "0x18084fba666a33d37592fa2633fd49a74dd93a88"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xabf2a7d999d7ebf2a0e29f267e6bc93198818a96"]
+  is: 5704303492847089672
+  says: "the Safe holds 5.70 tBTC"
+  for: [notes]
+- id: holds-note-3
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xabf2a7d999d7ebf2a0e29f267e6bc93198818a96"]
+  is: 443351759
+  says: "the Safe holds 4.43 WBTC"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31

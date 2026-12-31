@@ -277,6 +277,13 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also take 2,169,929 USDC out of Aave v4"
   for: [what, notes]
+- id: holds-note-2
+  call: "0x4da27a545c0c5b758a6ba100e3a049001de870f5"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x05bc11f64c6515bb384b05bfd3e0d0424fa65aa4"]
+  is: 681437830778553160981
+  says: "the Safe holds 681 stkAAVE"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31

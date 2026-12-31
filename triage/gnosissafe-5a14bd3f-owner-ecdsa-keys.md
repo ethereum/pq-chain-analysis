@@ -266,6 +266,27 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also send 13.90 aEthWBTC to a stranger"
   for: [what, notes]
+- id: holds-note-1
+  call: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5a14bd3f2bf84c3690d653f1d40cfb7a8a9b3c26"]
+  is: 326020008397722633041
+  says: "the Safe holds 326 stETH"
+  for: [notes]
+- id: holds-note-2
+  call: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x5a14bd3f2bf84c3690d653f1d40cfb7a8a9b3c26"]
+  is: 134812533597
+  says: "the Safe holds 134,813 USDT"
+  for: [notes]
+- id: holds-note-3
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x5a14bd3f2bf84c3690d653f1d40cfb7a8a9b3c26"]
+  is: 60139761265356621861
+  says: "the Safe holds 60.14 ETH"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
