@@ -2,7 +2,7 @@
 id: safe-9e475717-wallet-owner-keys
 format: 2
 title: "Two forged owner keys take this Safe's ETH and its validators' stake"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Two of three forged owners take its ETH and its validators' stake; they can be swapped for post-quantum signers."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 196293
-  whose: users
+  whose:
   basis: escrow
 activity:
   txs_90d:
@@ -44,8 +44,8 @@ checks:
   call: "0x9e475717ff8226ab919e6a45bd010f96cab7a756"
   fn: "getThreshold()(uint256)"
   is: "2"
-  says: "a transaction needs 2 owner approval(s), and the Safe moves what it holds only with them, so its funds are the owners'"
-  for: [what, justification, whose]
+  says: "a transaction needs two owner approvals"
+  for: [what, justification]
 - id: signer-1
   bytecode: "0x2bab2602f848efe5e51f9e8bc183e30e06068cdb"
   has: "000000000000000000000000c2b78104907f722dabac4c69f826a522b2754de4"
@@ -209,25 +209,26 @@ This Safe runs what two of its three owners approve: two ECDSA keys and one P-25
 
 execTransaction runs once 2 owner approvals check out. An EOA owner's approval is recovered with ecrecover; a contract owner is asked through isValidSignature (Safe.sol 315). Passkey owner(s) 0x2bab2602f848efe5e51f9e8bc183e30e06068cdb are Safe WebAuthn signer proxies: each fixes its key x, y and a verifiers word in its code and checks a WebAuthn assertion as a P-256 signature (SafeWebAuthnSignerSingleton 21; P256.sol 153-165). It calls Daimo's P256Verifier only. A quantum attacker who derives a key from its stored public key signs as that owner. addOwnerWithThreshold and removeOwner run only as the Safe calling itself, so the owners can add a post-quantum signer contract and drop the old owners: MEDIUM, the owners migrating. The passkey owner 0x2bab2602f848efe5e51f9e8bc183e30e06068cdb alone moves nothing: the threshold also needs ECDSA owners, so the card rests on the ECDSA owner set (whatever its threshold), and the passkey is named here.
 
-The Safe is also the withdrawal address of 4 validators. A withdrawal address can order an exit without the validator's key (EIP-7002). The exits already scheduled fill about 20 days, then come a fixed delay of 1.1 days and up to about six days until the sweep pays it out. The wait is no defence: nothing in the spec undoes an accepted exit, and the attacker holds the Safe when the ETH arrives.
+The Safe is also the withdrawal address of 4 validators. A withdrawal address can order an exit without the validator's key (EIP-7002). The exits already scheduled fill about 20 days, then come a fixed delay of 1.1 days and up to about six days until the sweep pays it out. Nothing in the spec undoes an accepted exit, and the attacker holds the Safe when the ETH arrives.
 
-What the beacon chain does with the order follows from its spec and wasn't run.
+The beacon chain's part follows from its spec; it wasn't run.
 
 ### Checks
 
 - `value.usd` is the stake the run orders out, 128.04 ETH at $1,533.11 (census ruling on #209, 2026-12-31). The Safe itself holds 26.92 ETH.
 - The passkey signers and their verifiers words come from the signer factory's Created logs (an explorer lead) and are read here from each signer's code.
 - The Safe Transaction Service lists the Safes these signers own, a lead; owners and threshold are read here on chain.
-- eth_getCode at block 26,620,000: 171 bytes
 - Safe proxy: slot 0 at block 26,620,000 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,620,000: no answer
-- Sourcify/Blockscout/Routescan for 0x9e475717ff8226ab919e6a45bd010f96cab7a756: verified, name SafeProxy
-- Sourcify/Blockscout/Routescan for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,620,000: 26.83 ETH + 0 priced tokens = $40,096
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here. No owner paid. 0x399b32b4 paid in 32.8 ETH and the stake of two validators, 0x0ef01832 the stake of the other two, with ETH from 0x399b32b4. Neither is an owner. 0x0ef01832 sends the Safe's transactions and once sent an owner 0.01 ETH, but that owner never sent a transaction. So nothing shows whose the money is.
+
+### Questions
+
+- Whose money is it: the owners' own, or held for others? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
 - 2026-12-15: scaffolded by tools/new_finding.py at block 26620000.
 - 2026-12-15: judgment written for #2726; proposed MEDIUM.
 - 2026-12-31: the validators' stake added, and every state read again at block 26,738,500 (#6709).
+- 2026-12-31: `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
