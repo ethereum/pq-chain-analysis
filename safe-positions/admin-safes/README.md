@@ -1,0 +1,10 @@
+# What Safes hold themselves, beside what they can reach
+
+One line per Safe at block 26,738,500, for Safes with $50,000 or more of their own: every token the Safe ever received,
+ETH, and its positions in Aave, Compound, Morpho, Liquity, Uniswap v3 and PancakeSwap v3. Uniswap v4 and Aave v4 are
+named when they were read. `card_value_usd` is what the card counted when this ran, usually what the Safe reaches in
+other contracts.
+
+Prices are the chain's own feeds, the vaults' own rates, or DefiLlama's at the block. A price says nothing about how
+much of a thinly traded token can be sold. A holding isn't tested here: some tokens move only to accounts their issuer
+has approved, so send it in a simulation before a card says it can be taken.
