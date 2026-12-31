@@ -2,7 +2,7 @@
 id: dominiumowner-91b96315-rotate-signer-before-migrating
 format: 2
 title: Dominium owner multisig refuses owners that move their accounts to real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if an owner moves its account to real code; two of three owners can replace that key
   first.
@@ -255,6 +255,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verified source: 2-of-3 ECDSA owners, ownerCut REPLACE swaps an owner, no 1271; owners have no code"
   claims: "37938714ec161b37e3b43a70f1d295b011c3d3dcb07593e54bda789578d97022"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Text equals what I read (only status changed); every part has a passing check, no question is open; the gaps are in the Reviewer notes, not a displayed claim; INFORMATIONAL with unfixed is coherent."
+  claims: "c53edf3ff8e0f653079421188794deb94fbb721c766a136d6ebd6b957aa63958"
 related: []
 ---
 

@@ -4,7 +4,7 @@ format: 2
 title: "Six forged keys can empty Yearn vaults after a seven-day wait"
 status: candidate
 severity: MEDIUM
-justification: "Six forged keys order a way out for the money, seven days later; the owners can swap to post-quantum signers."
+justification: "Six forged keys order the money out seven days later; the owners can swap signers after a three-day wait."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
+action: "Have the Safe name itself the executor's oracle, then propose and, after three days, run each owner's swap for a post-quantum signer."
 evidence_level: executed
 checks:
 - id: exec
@@ -465,19 +465,113 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/dadbb052c327e3fd33870e5dd0a1e9002201675e/vault-owners/YearnV3.t.sol"
   says: "the test that made it"
   for: [notes]
-- id: swap-run
+- id: guard-refuses
   call: "0xfeb4acf3df3cdea7399794d0869ef76a6efaff52"
-  data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000f5d3dbda5f41a0e26d71b948e29522398e71cfae000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
-  from: "0xfeb4acf3df3cdea7399794d0869ef76a6efaff52"
+  data: "0x6a761202000000000000000000000000feb4acf3df3cdea7399794d0869ef76a6efaff520000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000000064e318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000f5d3dbda5f41a0e26d71b948e29522398e71cfae000000000000000000000000ca11bde05977b3631167028862be2a173976ca11000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000ea6c0837fef621e77329f85820f503ca09f2b3a900000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000"
+  from: "0xea6c0837fef621e77329f85820f503ca09f2b3a9"
+  override:
+    "0xfeb4acf3df3cdea7399794d0869ef76a6efaff52":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000004": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  reverts_with: "0x3baaf0c2"
+  says: "the guard refuses an owner swap the owners send themselves (one approval stands in for six)"
+  for: [justification, action, notes]
+- id: guard-refusal
+  source: '0xe1c90a1f8a9553b31110dd6feead76e79a6ed419'
+  file: src/borgCore.sol
+  line: 213
+  has: revert BORG_CORE_MethodNotAuthorized();
+  says: "0x3baaf0c2 is this error: the guard blocks the method"
+  for: [notes]
+- id: guard-owner
+  call: "0x558176a9c86e8b35f72c6dde732035887f902e2d"
+  fn: "userRoles(address)(uint256)"
+  args: ["0xe8bd6ee2a38709e677b02c875ad73d0ae373eb5c"]
+  is: 99
+  says: "only the executor may change the guard's rules"
+  for: [notes]
+- id: executor-owner
+  call: "0x993ee3e9190ffe7df2ea97f1f927e1678ea3610b"
+  fn: "userRoles(address)(uint256)"
+  args: ["0xfeb4acf3df3cdea7399794d0869ef76a6efaff52"]
+  is: 99
+  says: "this Safe runs the executor's proposals"
+  for: [action, notes]
+- id: modules-owner
+  call: "0xe3037c2f645c6ec1cfcd343ce6f93942adad1e3f"
+  fn: "userRoles(address)(uint256)"
+  args: ["0xe8bd6ee2a38709e677b02c875ad73d0ae373eb5c"]
+  is: 99
+  says: "the executor may use both MetaLeX modules"
+  for: [action, notes]
+- id: modules-not-safe
+  call: "0xe3037c2f645c6ec1cfcd343ce6f93942adad1e3f"
+  fn: "userRoles(address)(uint256)"
+  args: ["0xfeb4acf3df3cdea7399794d0869ef76a6efaff52"]
+  is: 0
+  says: "the Safe itself may not"
+  for: [notes]
+- id: executor-swaps
+  call: "0x991c8581df1bb51672e958a7fdcbe74288a1acac"
+  data: "0xf35ba340000000000000000000000000f5d3dbda5f41a0e26d71b948e29522398e71cfae000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  from: "0xe8bd6ee2a38709e677b02c875ad73d0ae373eb5c"
   is: "0x"
-  says: "the Safe, on its owners' approval, can put a contract in an owner's place"
-  for: [justification, action]
-- id: swap-stranger
-  call: "0xfeb4acf3df3cdea7399794d0869ef76a6efaff52"
-  data: "0xe318b52b0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000f5d3dbda5f41a0e26d71b948e29522398e71cfae000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
-  from: "0x9999999999999999999999999999999999999999"
+  says: "called by the executor, the module puts a contract in an owner's place"
+  for: [justification, action, notes]
+- id: safe-cannot-swap
+  call: "0x991c8581df1bb51672e958a7fdcbe74288a1acac"
+  data: "0xf35ba340000000000000000000000000f5d3dbda5f41a0e26d71b948e29522398e71cfae000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  from: "0xfeb4acf3df3cdea7399794d0869ef76a6efaff52"
   reverts: true
-  says: "nobody else can"
+  says: "called by the Safe, the same swap is refused"
+  for: [notes]
+- id: oracle
+  call: "0xe8bd6ee2a38709e677b02c875ad73d0ae373eb5c"
+  fn: "oracle()(address)"
+  is: "0xf00c0de09574805389743391ada2a0259d6b7a00"
+  says: "the key that may propose to the executor"
+  for: [notes]
+- id: oracle-silent
+  nonce: "0xf00c0de09574805389743391ada2a0259d6b7a00"
+  is: 0
+  says: "that key has never sent a transaction"
+  for: [action, notes]
+- id: oracle-term
+  call: "0xe8bd6ee2a38709e677b02c875ad73d0ae373eb5c"
+  fn: "oracleTtl()(uint256)"
+  is: 1209600
+  says: "after 14 days of silence the oracle can be replaced"
+  for: [action, notes]
+- id: oracle-last
+  call: "0xe8bd6ee2a38709e677b02c875ad73d0ae373eb5c"
+  fn: "lastOraclePingTimestamp()(uint256)"
+  is: 1755557951
+  says: "it was last heard on 2025-08-18, when the executor was made"
+  for: [action, notes]
+- id: new-oracle
+  call: "0xfeb4acf3df3cdea7399794d0869ef76a6efaff52"
+  data: "0x6a761202000000000000000000000000e8bd6ee2a38709e677b02c875ad73d0ae373eb5c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000000449bb7be96000000000000000000000000feb4acf3df3cdea7399794d0869ef76a6efaff520000000000000000000000000000000000000000000000000000000000127500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041000000000000000000000000ea6c0837fef621e77329f85820f503ca09f2b3a900000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000"
+  from: "0xea6c0837fef621e77329f85820f503ca09f2b3a9"
+  override:
+    "0xfeb4acf3df3cdea7399794d0869ef76a6efaff52":
+      stateDiff:
+        "0x0000000000000000000000000000000000000000000000000000000000000004": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the owners can name the Safe itself as the new oracle (one approval stands in for six)"
+  for: [justification, action, notes]
+- id: swap-wait
+  call: "0xe8bd6ee2a38709e677b02c875ad73d0ae373eb5c"
+  fn: "waitingPeriod()(uint256)"
+  is: 259200
+  says: "a proposal waits three days"
+  for: [justification, action, notes]
+- id: swap-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9a2e3e07e1863e407d4da07a02fbd8d12c543518/vault-owners/run-yearn-owner-swap.txt"
+  says: "the run on a fork: refused directly, then done through the executor in three days"
+  for: [justification, action, notes]
+- id: swap-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9a2e3e07e1863e407d4da07a02fbd8d12c543518/vault-owners/YearnOwnerSwap.t.sol"
+  says: "the test that made it"
   for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
@@ -505,7 +599,7 @@ This Safe runs Yearn's V3 vaults, USDS-1 and Yearn BOLD among them. It obeys six
 
 The forged owners order the timelock to add a strategy they wrote themselves to each vault. When the wait is over they run the order, lift that strategy's limit, call money back from the real strategies and lend it to their own.
 
-Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
+Rating: the owners can swap to post-quantum signer contracts, but not directly. The Safe's guard refuses every change of its owners (check guard-refuses). Only the executor 0xe8bd6ee2 can make one, through a module. Its oracle, meant to pass on Yearn's votes, proposes; the Safe runs the proposal three days later. That oracle has been silent for over 14 days, so the Safe may replace it with itself (check new-oracle) and needs nobody else. MEDIUM.
 
 ### Checks
 
@@ -519,8 +613,9 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - `value.usd` is what the run took, with stablecoins at $1 and ETH at $1,533. Of nine vaults tried, six gave money: USDS-1 $25.1 million, Yearn BOLD $9.8 million, USDT-1 $5.3 million, the rest $4.1 million. The others could not call theirs back at once.
 - Who can cancel: this Safe and the Safe 0x16388463, which needs three approvals. Enough of its owners are plain keys that the same attacker can forge it too (checks canceller-keys, canceller-owner).
 - Nobody reacts in the run. Depositors who leave during the week take part of the same money first.
-- The Safe has three modules (check modules): Safe's own for spending limits, and two others, one of them by MetaLeX. What those let others do was not read. A guard screens its transactions (check guard); the orders in the run passed it. Swap-run shows the owners can be replaced; the owners' keys have sent transactions of their own.
+- Modules: Safe's own for spending limits, and two by MetaLeX, `sudoImplant` (guard and modules) and `ejectImplant` (owners). Both obey only the executor (checks modules-owner, modules-not-safe). The orders in the run passed the guard: it blocks calls to the Safe itself, not to the timelock.
 
 ### History
 
 - 2026-12-30: found by reading who owns the vaults of other systems (#209).
+- 2026-12-30: a census reader showed on #6783 that the guard refuses the owner swap this card relied on. The way through the executor was read and run; MEDIUM stays.

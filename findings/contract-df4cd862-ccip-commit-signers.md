@@ -2,7 +2,7 @@
 id: contract-df4cd862-ccip-commit-signers
 format: 2
 title: Forged CCIP signatures mint Solv BTC on Ethereum
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forged CCIP signatures mint the token; its owner can change the router, once a safe one exists.
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Closed: the stale note is gone; fees (9 WETH transfers from the OnRamp, which onramp names) and takes-fees (owner withdraws, a stranger is refused) back whose=operator; the rest is unchanged."
+  claims: "02fc2e71e55d3d66c750a112bc857e4d31e6bb5ee6bd4df627144f3f8c1626df"
 related:
 - offramp-26d3681d-commit-signer-quorum
 - offramp-408428bc-ocr-don-ecdsa-signers
