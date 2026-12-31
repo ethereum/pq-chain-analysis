@@ -76,6 +76,19 @@ The 42 versions come from the registry's `VaultImplAdded` logs. The run merges t
 - The beacon chain's part was run with the consensus spec's own code (v1.7.5, Fulu, the fork live at that block), fed with the deposit contract's logs in their order. All three keys keep the attacker's withdrawal address. With an address of the older kind (`0x01`), what exceeds 32 ETH is paid to him without an exit. The state in that run holds 64 made-up validators, so it shows the rule and not the waiting time.
 - Unstaked ETH that the vaults can deposit at that block: 39,418, of which 39,326 in MetaMask's vault (`stakewise-unstaked.txt`, 21 vaults). A version 5 vault's manager can also order its validators to exit, so its staked ETH can come back and go the same way.
 
+#### The same route at Lido, Mantle and Everstake
+
+`lido_dep.py`, `mantle_dep.py`, `ever_dep.py` (with `dep_lib.py`), outputs in `first-deposit-*-output.txt`. The beacon chain's part again by the consensus spec's code.
+
+| Pool | Keys | Result on the fork |
+|---|---|---|
+| Lido, deposit module `0x39bb5d49` | 4 of 6 guardians' delegates, plus the validator key of the next key in an operator's queue | At block 26,737,860 Lido had 256 ETH free for validators. A stranger's one call with four signatures staked on 7 keys, and 32 ETH went to the attacker's. Three signatures, and four made before the attacker's deposit, were refused; so was a second call in the next block |
+| Mantle, staking contract `0xe3cbd06d` | 2: the allocator's and the initiator's account | At block 26,740,000 all 107 lots of 32 ETH that fit into the free 3,438 ETH went to the attacker's keys, in three calls |
+| Everstake, pool `0xd523794c` | 1: the governor's account | At block 26,556,700 the governor put the attacker's key first in line, and a user's stake of 32 ETH went to it |
+
+- **Lido.** Six contracts are the guardians; each accepts the signature of its delegate, a plain account. The run swaps four delegates for test keys. It also swaps the next key in the queue of module 3 for a test key, because a real one's secret isn't known. That stands for a validator key recovered from its public key, which the operator has listed on chain. An operator could also list a key of his own; that wasn't run. One module takes at most 150 keys a call (30 in module 3), and after a deposit every module waits 25 blocks or more, in which any one guardian can pause deposits. How much was free on nine blocks from 25,300,000 to 26,737,860: 0 to 256 ETH.
+- **Everstake.** On block 26,740,000 new stake first pays people who wait to withdraw, so no deposit follows: stakes of up to 32,768 ETH led to none. The run is on the older block for that reason. The pool last made a deposit in block 26,556,762.
+
 ## Lido: no route for forged keys found
 
 `0xb9d79348…`, 9,610,457 ETH. Read from the verified source of the implementation `0xfb4521bd…` and of the gateway `0x17be9793…`.

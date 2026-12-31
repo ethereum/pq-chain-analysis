@@ -1,0 +1,14 @@
+Mantle staking 0xe3cbd06d7dadb3f4e6557bab7edd924cd1489e8f allocator 0xc62ce6fdff7b1374971a5f6f04f4aabc464e1447 initiator 0x0ec6a4ed8bea13f939a9cb7bbe1871cee2b12046 free 3438.0245971701934
+   a stranger sets it aside for deposits: {'err': {'code': 3, 'message': 'execution reverted: AccessControl: account 0x2222222222222222222222222222222222222222 is missing role 0xe6ef7125bfa79685f3bd2e4c4cea243c1e988ebbc0801ab7641ae36b9e2c5291
+   the allocator sets 3424 ETH aside: True
+   a stranger names the attacker's keys: {'err': {'code': 3, 'message': 'execution reverted: AccessControl: account 0x2222222222222222222222222222222222222222 is missing role 0xe30bb2df90b65284acd0e8b5ebe3483bb2bbe65a08e43f0f9e8300fd8607ee11
+   the initiator, with the deposit root from before the attacker's deposits: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x1497ae93: 425016d48dc7c5318ac12ed4810ab915880ec10aba19ba809367fd3ffa593b27', 'data': '0x1497ae93425016d48dc7c5318ac12ed4810ab915880ec
+   the initiator stakes on 36 of the attacker's keys: True
+   the initiator stakes on 36 of the attacker's keys: True
+   the initiator stakes on 35 of the attacker's keys: True
+   left for deposits 0.0 ETH, free 14.02459717019315
+consensus spec, fork fulu : 6 deposits for the attacker's keys
+   key funded by Mantle : withdrawal address the attacker's balance 33.0 ETH
+   key funded by Mantle : withdrawal address the attacker's balance 33.0 ETH
+   key funded by Mantle : withdrawal address the attacker's balance 33.0 ETH
+END

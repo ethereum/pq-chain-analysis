@@ -1,0 +1,7 @@
+block 26,556,700; Everstake pool 0xd523794c879d9ec028960a231f866758e405be34 governor 0x0f634e32e4abf454ce4e624000e7daa20fb1a968 a plain account keys waiting 97
+   a stranger puts the attacker's key first in the line: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x4389d5ab: 000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000
+   the governor does: True
+   users stake up to 32 ETH at once: True deposits made 1 to the attacker's key: True
+consensus spec, fork fulu : 2 deposits for the attacker's keys
+   key funded by Everstake's user : withdrawal address the attacker's balance 33.0 ETH
+END

@@ -1,0 +1,13 @@
+block 26,737,860; guardian quorum 4 of 6 owner 0x3e40d73eb977dc6a537af587d48316fee66e9c8c depositable 256.0 keys that module 3 (community operators) takes now: 7
+   the six guardians are contracts; each accepts the signature of its delegate: [('0x915f0fa5', '0x5ecf14e7a3831d44e2f7d4542ba98c6c96e47420', 'a plain account'), ('0xe387ba1d', '0x20ab528ba6c3323b5a54f0f146f9873aea7f0e96', 'a plain account'), ('0x35506190', '0x06d6c4f26354aa1426c0abd79a5f18a5d5ff684f', 'a plain account'), ('0xdc157963', '0x6af45f506fd171994d26d014fc079137532db219', 'a plain account'), ('0x031e597b', 
+   the delegates of four guardians are swapped for test keys, in place of four forged ones
+   a trial run stakes on 7 operator keys, by operators [652]
+   the first is key 19 of operator 652
+   that key is swapped for a test key, whose secret stands for the forged one; the attacker puts 1 ETH on it with his own withdrawal address
+   three guardians: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x833b4e30', 'data': '0x833b4e30'}}
+   four, signed before the attacker's deposit: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x2d654b10', 'data': '0x2d654b10'}}
+   four guardians, sent by a stranger: True deposits 7 one of them 32 ETH to the attacker's key: True
+   again in the next block: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x7d86e8a6', 'data': '0x7d86e8a6'}}
+consensus spec, fork fulu : 2 deposits for the attacker's keys
+   key funded by Lido : withdrawal address the attacker's balance 33.0 ETH
+END
