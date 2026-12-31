@@ -2,7 +2,7 @@
 id: gnosissafe-1ec07855-admin-owner-keys
 format: 2
 title: "Two forged keys can empty Hop's ETH bridge after a day"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take the funds after a day; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: name
@@ -197,7 +197,7 @@ checks:
     "0x9797979797979797979797979797979797979797":
       code: "0x00"
   is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
-  says: "after the Safe's orders the bridge holds no token with a price; a test account got it all"
+  says: "after the Safe's orders the bridge no longer holds what value.usd counts; a test account got it"
   for: [what, evidence-3, justification, notes]
 - id: taken-over
   call: "0x1ec078551a5ac8f0f51fac57ffc48ea7d9a86e9d"
@@ -240,13 +240,43 @@ checks:
   has: " * @dev Accounting is an abstract contract that encapsulates the most critical logic in the Hop contracts."
   says: "the verified source names the Hop contracts"
   for: [project]
+- id: owner-1-sent
+  nonce: "0x9f8d2dafe9978268ac7c67966b366d6d55e97f07"
+  is: 150
+  says: "this owner has sent 150 transactions, which show its public key"
+  for: [justification, notes]
+- id: owner-2-sent
+  nonce: "0x404c2184a4027b0092c5877bc4599099cd63e62d"
+  is: 287
+  says: "this owner has sent 287 transactions, which show its public key"
+  for: [justification, notes]
+- id: cancel
+  source: "0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7"
+  file: "Timelock.sol"
+  line: 256
+  has: "msg.sender == admin"
+  says: "only the timelock's admin, this Safe, can cancel an order"
+  for: [notes]
+- id: eta
+  source: "0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7"
+  file: "Timelock.sol"
+  line: 269
+  has: "getBlockTimestamp() >= eta"
+  says: "an order can't run before its time"
+  for: [what, evidence-2, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two test keys order a false messenger at the block; the timelock's code holds it a day and only this Safe can cancel; then all 574 ETH leaves."
+  claims: "d5b89774c3985c5df5184f2d0d85d850b1f0d5cf20dad93fa5f6d320f476af32"
 related: [l1-eth-bridge-b8901acb-amb-validator-signatures]
 ---
 
@@ -272,9 +302,13 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Who can stop it: only this Safe can cancel an order.
-- Each key-seen check names a transaction whose signatures show an owner's public key.
+- Who can stop it: only this Safe can cancel an order (check `cancel`).
+- Two owners' public keys are on chain, from their own transactions (checks `owner-1-sent`, `owner-2-sent`).
+- Other tokens worth less than $1,000 stay in the run and aren't counted.
+- Whose money: bridge users'. At least 2,360 accounts paid in.
+- The record of the run on a fork says "run at once: True". A Safe of this version doesn't revert when the call it makes fails; the timelock itself refuses an order before its time (check `eta`).
 
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
+- 2026-12-31: read for #6874: the owners' public keys and who can cancel now have checks; the signer's interface corrected.
