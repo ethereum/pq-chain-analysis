@@ -336,6 +336,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: its one ECDSA owner, no guard; one test key moves 5.02 aEthWBTC, refused without it; whole life read: only the owner paid in, $0.5M of it from two services"
   claims: "1d3a79a7d4bfd5b8dc235d7c57b3036e9819a9c9ef5a92ef797a8b0d8e620483"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New holds-2 and taken-2 pass; the run moves 158 of 315 aEthWETH, as stated; debt-aave $2.1M matches; aEthWBTC $2.4M and aEthWETH $0.5M are the largest; operator and MEDIUM unchanged."
+  claims: "9399107cf736c51e3b977438c4397873338794e5f80f340e049f1b4cd7351ff6"
 related: []
 ---
 

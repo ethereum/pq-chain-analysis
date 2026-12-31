@@ -284,6 +284,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three test owner keys send all 5,524,597 aEthUSDC at the block; the real Safe refuses it, one key fewer fails, and no module or guard is set."
   claims: "bc7e88e8e125826b0bb7b9b83ffcb41e26cef4137bfcb35a02627b1901ce9328"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New holds-1, holds-3 and taken-2 (8,302,858 USDT) pass; the front now ranks USDT $8.3M, aEthUSDC $5.5M, WBTC $2.1M (stETH $1.6M below), fixing the old omission; value $12.0M fits; mixed, MEDIUM."
+  claims: "fc54ff4e5aa77474289691581ea7f743360708886af7cbd564f4350f4e24b5c5"
 related: []
 ---
 
