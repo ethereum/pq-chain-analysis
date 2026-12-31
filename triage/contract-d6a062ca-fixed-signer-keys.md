@@ -38,7 +38,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Accepted as a candidate: every check re-ran ok at block 26,740,000, the 51-byte proxy names 0x5b9e8728 fixed in code, and whose: users fits its deposit-address fan-out."
+  claims: "f01f2073328c4f9d3bb06ab6ab52a38e0bafd0fa2adf4e0b5004329d3ffcfb42"
 related: []
 checks:
 - id: implementation
