@@ -2,8 +2,10 @@
 
 The withdrawal address of a validator can order it to exit (EIP-7002) or to merge into another validator (EIP-7251), without the validator's own key. Whoever forges the keys of a wallet that is such an address reaches the staked ETH.
 
+- `validators/`: every validator of the twelve multisig wallets of the study that were a withdrawal address, with index, public key, credentials, balance, status and epochs. Read at epoch 499,359, slot 15,979,488, state root 0x2f2fad061f610da6cc20d0c6aa7e5dea3ae8419b6f9cab85fae02665b1e79a22. The block before it has root 0xee2eeb14d50708a5f3168f3aeafe4bb82bcb5f9cc4027bb7b7fd9954be61572d, which the beacon roots contract returns at block 26,738,500. Source: ethPandaOps' tables, no Merkle proof.
+- `All.t.sol`, first part of `output.txt`: every active validator of the twelve ordered to exit with test keys, the requests read back 16 a block, then the wallet's ETH and the stake sent to the attacker. The stake's arrival is set by hand, because a fork has no beacon chain. One validator of `8306300f` had been active for fewer than 256 epochs and is left out.
 - `contracts.tsv`: all 617 addresses with code among the 5,444 withdrawal addresses with at least 300 ETH, with the validator count, the ETH, how many have 0x02 credentials, and the code's size and hash. Epoch 499,359, which is block 26,738,500. A size of 23 bytes is an account with an EIP-7702 delegation. The query is below.
-- `Exit.t.sol`, `Move.t.sol`, `output.txt`: seven multisig wallets of the study, each with one of its real validators. Test keys sign, the wallet calls the system contract with the fee, and the call the beacon chain makes at the end of a block returns the request with the wallet as its source. The target of the merge is a real 0x02 validator of another wallet. The beacon chain's part isn't run.
+- `Exit.t.sol`, `Move.t.sol`, the rest of `output.txt`: seven multisig wallets of the study, each with one of its real validators. Test keys sign, the wallet calls the system contract with the fee, and the call the beacon chain makes at the end of a block returns the request with the wallet as its source. The target of the merge is a real 0x02 validator of another wallet. The beacon chain's part isn't run.
 
 ## What the consensus spec says (consensus-specs fcc2faa, Electra)
 
@@ -11,11 +13,13 @@ The withdrawal address of a validator can order it to exit (EIP-7002) or to merg
 
 `process_pending_consolidations` moves the source's effective balance to the target. What the source holds above that stays with it and goes to its own withdrawal address. The target's balance has no cap: once its effective balance is 2,048 ETH, everything above is paid out to the target's withdrawal address (`is_partially_withdrawable_validator`). So one target is enough. A slashed source is skipped.
 
+Nothing in the spec undoes an exit or a merge once the beacon chain has accepted it. Both set the exit epoch of the validator, and a validator with an exit epoch refuses every later order. So the wait gives the owners no defence. They could only act first: with an exit or merge order of their own, or, for a validator with 0x02 credentials, with a partial withdrawal still pending. The attacker holds the same keys and can do the same.
+
 ## How long it takes
 
 44.20M ETH is active, so the churn is 674 ETH an epoch: 256 for exits, 418 for merges. A block carries at most 2 merge requests or 16 exit requests.
 
-The exits already scheduled fill 674 ETH an epoch until about epoch 503,240, then about 256 until 503,781. I read that as a merge queue of about 17 days and an exit queue of about 20 days. The last request of the largest wallet (188,645 ETH not yet exiting) would then be done after about 20 days by merging (17.3 days of queue, 2.0 for its own ETH, 1.1 of fixed delay) and 24 days by exiting.
+The exits already scheduled fill 674 ETH an epoch until about epoch 503,240, then about 256 until 503,781. I read that as a merge queue of about 17 days and an exit queue of about 20 days. The last request of the largest wallet (188,645 ETH not yet exiting) would then be done after about 20 days by merging (17.3 days of queue, 2.0 for its own ETH, 1.1 of fixed delay) and 24 days by exiting. An exited validator is then paid by the sweep, 16 payments a block. With about 670,000 validators that have a balance, one round takes up to about six days.
 
 ## Query
 
