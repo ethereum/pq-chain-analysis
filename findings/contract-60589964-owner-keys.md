@@ -200,6 +200,15 @@ checks:
   is: ["0x44c341ad187d48eafb7df892f9d4411827bb9527", "0xbaa249f781f3e23fe820d4667c56ad0f0a662f49", "0x2a1de8323bb11c2072fd34614efebadcc43b3188", "0xeef4d9ef8e7e861da622eeda8bb489a4cb656cb2"]
   says: "the wallet has the same four owners"
   for: [notes]
+- id: paid-in
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000b203e1170a30e68dc5b20aac08aa42619842c79e", "0x00000000000000000000000026a59bae9e1e29850a141c2ad4ee307de9370ccf"]
+  from: 26734022
+  to: 26734022
+  count: 1
+  says: "the wallet 0xb203e117 paid the 20 million USDT in, in block 26,734,022"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-28
@@ -241,6 +250,7 @@ Its owners are immutable: replaceOwner from the wallet itself reverts with MS01.
 
 ### Checks
 
+- Whose money: all of it came from one wallet, 0xb203e117, which has a card of its own. So the answer there is the answer here.
 - Read at block 26,740,000: the owners, the threshold, the admin slot and both simulated calls.
 - Ruled out: ERC-1271 for co-owners in executeTxWithPermits: none (lines 1359 to 1365). An owner with code can confirm by calling directly (line 1002).
 - `value.usd` is what the wallet 0x26a59bae holds; this contract holds nothing.

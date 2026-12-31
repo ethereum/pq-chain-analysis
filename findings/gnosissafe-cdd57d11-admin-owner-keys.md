@@ -423,6 +423,24 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/pools-output.txt"
   says: "on a fork, six keys give the node new code after ten days, which asks for an exit and a merge; five are refused"
   for: [what, evidence-3, notes]
+- id: users-in
+  logs: "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: [null, "0x000000000000000000000000cd2eb13d6831d4602d80e5db9230a57596cdca63"]
+  from: 26732801
+  to: 26740000
+  count: 5
+  says: "in the day before the block there were 5 payments of weETH into the weETH bridge"
+  for: [whose, notes]
+- id: users-out
+  logs: "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000cd2eb13d6831d4602d80e5db9230a57596cdca63"]
+  from: 26732801
+  to: 26740000
+  count: 9
+  says: "in the day before the block there were 9 payments of weETH out of the weETH bridge"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -463,6 +481,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the bridge's users'. They lock weETH in it to use it on another chain and take it back from it. The restaker's stETH and the node's stake back ether.fi's tokens, which its depositors hold.
 - How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more, so it is gone about three weeks after the ten days. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
 - `value.usd` is the restaker's stETH, by the tool's own feeds, and the node's staked ETH, $88.0 million. They are different money: stETH stands for Lido's validators, the node's are ether.fi's own. The run asks for one of the 30 validators. The bridge's weETH, $517 million, is left out, because the restaker's stETH is part of what backs it. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
