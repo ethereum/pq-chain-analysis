@@ -2,7 +2,7 @@
 id: safe-70f9c561-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -218,19 +218,39 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x70f9c56169043a9eb748d450a47d1242e020b4da"]
+  is: 21000002439
+  says: "the Safe holds 210 WBTC"
+  for: [what, notes]
+- id: aave
+  call: "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x70f9c56169043a9eb748d450a47d1242e020b4da"]
+  is: 901983595
+  says: "and 902 aEthUSDC, a deposit in Aave"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Two test owner keys send all 10,500,000 USDC at the block; one is refused, and so are the real owners. No module or guard is set."
+  claims: "b5943c7acb635349388779f5770f2ff5260f33264937e6bb3db6471b31888767"
 related: []
 ---
 
 ## What happens
 
-This Safe runs any transaction that two of its three owners sign. All three owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 10,500,000 USDC.
+This Safe runs any transaction that two of its three owners sign. All three owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 10,500,000 USDC and 210 WBTC.
 
 ## Evidence
 
@@ -259,7 +279,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, by our price list: USDC worth $10,497,280, WBTC worth $10,065,623, sUSDS worth $4,485,122, PAXG worth $2,468,818, ETH worth $189.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. 0x27d37451 left $18.2M, and it had sent ETH to an owner who then ran the Safe. Other accounts left $9.3M, the largest 0x75e34757 with $5.9M. So part is the owners' own and part isn't shown to be.
+- Left out of `value.usd`: a deposit of 902 USDC in Aave (check `aave`), with no debt. No position in the other lenders and exchanges I read.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2026-12-31: read for #6855: its WBTC, nearly as much as its USDC, is named too; whose money it is read again from every payment.
