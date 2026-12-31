@@ -283,6 +283,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Action now asks isValidSignature(bytes32,bytes); the Safe's singleton 0xff51a589 from slot 0 holds selector 0x1626ba7e and not 0x20c13b0b at block 26,740,000. All checks re-run ok; MEDIUM stands."
   claims: "53f760a85fc4c2dec8c202b09752e19e6b98b00398111f0cb8a22b7726bf7b3f"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the action changed, to (bytes32,bytes); singleton 0xff51a589 (1.5.0) and contract-owner (Safe.sol:270, same singleton) back it; swap-run from the Safe works; MEDIUM stands."
+  claims: "53f760a85fc4c2dec8c202b09752e19e6b98b00398111f0cb8a22b7726bf7b3f"
 related: []
 ---
 
