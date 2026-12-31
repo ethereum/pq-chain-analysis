@@ -324,9 +324,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 14,469 stETH ($22.1M), 2,169,929 USDC in Aave v4 ($2.2M), 1,899,728 USDT in Aave v4 ($1.9M), 681 stkAAVE ($62k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $31.7M and took out $9.1M. 0xbc43dbb1 left $2.3M and 0x36e4467c left $264k, and each had sent ETH to an owner who then ran the Safe. Other accounts left $181.0M, the largest 0x75e89d59 with $130.9M. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $31.7M and took out $9.1M. Other accounts left $183.6M, the largest 0x75e89d59 with $130.9M. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: `whose` kept: 0xbc43dbb1 and 0x36e4467c left out of the owners' side, because less than half of the ETH a signer ran the Safe with was theirs (#6921).
