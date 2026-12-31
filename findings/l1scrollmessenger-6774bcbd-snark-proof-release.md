@@ -55,49 +55,113 @@ related:
 - openvmhalo2verifier-0d2a59fd-plonk-verifier-bn254
 - scrollchain-a13baf47-blob-kzg
 checks:
-- id: second-need
+- id: second-threshold
   call: "0xcca54b0916cee2186b47e9709bedcb7041a8f761"
   fn: "getThreshold()(uint256)"
   is: 3
-  says: "the Safe behind the second route needs 3 of its owners"
+  says: "three of its owners run a transaction"
   for: [evidence-3, notes]
-- id: second-1
-  call: "0x798576400f7d662961ba15c6b3f3d813447a26a6"
-  fn: "hasRole(bytes32,address)(bool)"
-  args: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x3f9041350b661c74c6cbe440c8bd6bc4c168a9fd"]
-  is: true
-  says: "the timelock is the admin of the contract that owns the proxy admin"
+- id: second-owners
+  call: "0xcca54b0916cee2186b47e9709bedcb7041a8f761"
+  fn: "getOwners()(address[])"
+  is: ["0x1942b99f244ad21db219bf339f47c56706b5904f", "0x57d7782f2d06c5892b07786f8007826a4253f63e", "0xebbeeaa424ae904508465a41c927be594c43dc68", "0x6ae9233a6a66b5e4befb7f3d6bbad07873b1664b", "0x716f84f747e2b75abb917ff0bcb0a71c41aa8831"]
+  at: 26740000
+  says: "its five owners"
   for: [evidence-3, notes]
-- id: second-2
-  call: "0x3f9041350b661c74c6cbe440c8bd6bc4c168a9fd"
+- id: second-owner-1
+  code: "0x1942b99f244ad21db219bf339f47c56706b5904f"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [evidence-3, notes]
+- id: second-owner-2
+  code: "0x57d7782f2d06c5892b07786f8007826a4253f63e"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [evidence-3, notes]
+- id: second-owner-3
+  code: "0xebbeeaa424ae904508465a41c927be594c43dc68"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [evidence-3, notes]
+- id: second-owner-4
+  code: "0x6ae9233a6a66b5e4befb7f3d6bbad07873b1664b"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [evidence-3, notes]
+- id: second-owner-5
+  code: "0x716f84f747e2b75abb917ff0bcb0a71c41aa8831"
+  is: empty
+  says: "this owner has no code: a plain ECDSA key"
+  for: [evidence-3, notes]
+- id: second-guard
+  storage: "0xcca54b0916cee2186b47e9709bedcb7041a8f761"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: 0
+  says: "no transaction guard is set"
+  for: [evidence-3, notes]
+- id: second-modules
+  call: "0xcca54b0916cee2186b47e9709bedcb7041a8f761"
+  fn: "getModulesPaginated(address,uint256)(address[],address)"
+  args: ["0x0000000000000000000000000000000000000001", 50]
+  is: [[], "0x0000000000000000000000000000000000000001"]
+  says: "no module is enabled"
+  for: [evidence-3, notes]
+- id: second-wait
+  call: "0x0cd4c0f24a0a9f3e2fe80ed385d8ad5a2ffeca44"
+  fn: "getMinDelay()(uint256)"
+  is: 0
+  says: "an order has no wait in this timelock"
+  for: [evidence-3, notes]
+- id: second-may-order
+  call: "0x0cd4c0f24a0a9f3e2fe80ed385d8ad5a2ffeca44"
   fn: "hasRole(bytes32,address)(bool)"
   args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0xcca54b0916cee2186b47e9709bedcb7041a8f761"]
   is: true
-  says: "the Safe orders what the timelock does"
+  says: "this Safe may order changes in the timelock"
   for: [evidence-3, notes]
-- id: second-3
-  call: "0x3f9041350b661c74c6cbe440c8bd6bc4c168a9fd"
-  fn: "getMinDelay()(uint256)"
-  is: 259200
-  says: "an order waits three days, in seconds"
+- id: second-may-run
+  call: "0x0cd4c0f24a0a9f3e2fe80ed385d8ad5a2ffeca44"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0xcca54b0916cee2186b47e9709bedcb7041a8f761"]
+  is: true
+  says: "and run them after the wait"
   for: [evidence-3, notes]
-- id: second-power
+- id: second-so-role
   call: "0x798576400f7d662961ba15c6b3f3d813447a26a6"
-  from: "0x3f9041350b661c74c6cbe440c8bd6bc4c168a9fd"
-  data: "0x2f2ff15dc0d9eca0e7048721d63c8e73d83fc6ec251582dcbdfda04da2d7c5b0a44ce77d0000000000000000000000003f9041350b661c74c6cbe440c8bd6bc4c168a9fd"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xa35737ada2a80e3013b3b2c3a23e5f55c43393a64348742b3518ec0eff3de8e6", "0x0cd4c0f24a0a9f3e2fe80ed385d8ad5a2ffeca44"]
+  is: true
+  says: "the timelock holds the security council's role in Scroll's owner contract"
+  for: [evidence-3, notes]
+- id: second-so-upgrade
+  call: "0x798576400f7d662961ba15c6b3f3d813447a26a6"
+  data: "0x693dafb7000000000000000000000000eb803eb3f501998126bf37bb823646ed3d59d07299a88ec400000000000000000000000000000000000000000000000000000000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000001a35737ada2a80e3013b3b2c3a23e5f55c43393a64348742b3518ec0eff3de8e6"
+  says: "one role may order upgrades from the proxy admin: the same one"
+  for: [evidence-3, notes]
+- id: second-pa-owner
+  call: "0xeb803eb3f501998126bf37bb823646ed3d59d072"
+  fn: "owner()(address)"
+  is: "0x798576400f7d662961ba15c6b3f3d813447a26a6"
+  says: "that contract owns the messenger's proxy admin"
+  for: [evidence-3, notes]
+- id: second-upgrade-0
+  call: "0x798576400f7d662961ba15c6b3f3d813447a26a6"
+  data: "0x88aa4c12000000000000000000000000eb803eb3f501998126bf37bb823646ed3d59d07200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080a35737ada2a80e3013b3b2c3a23e5f55c43393a64348742b3518ec0eff3de8e6000000000000000000000000000000000000000000000000000000000000004499a88ec40000000000000000000000006774bcbd5cecef1336b5300fb5186a12ddd8b36700000000000000000000000079b6eabffaa958fdf2aa2bf632878bd323dcbf6900000000000000000000000000000000000000000000000000000000"
+  from: "0x0cd4c0f24a0a9f3e2fe80ed385d8ad5a2ffeca44"
   is: "0x"
-  says: "the timelock can give any role there, one that replaces code included"
+  says: "the timelock can replace the messenger's code (here with the code it has)"
   for: [evidence-3, notes]
-- id: second-stranger
+- id: second-upgrade-stranger
   call: "0x798576400f7d662961ba15c6b3f3d813447a26a6"
+  data: "0x88aa4c12000000000000000000000000eb803eb3f501998126bf37bb823646ed3d59d07200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080a35737ada2a80e3013b3b2c3a23e5f55c43393a64348742b3518ec0eff3de8e6000000000000000000000000000000000000000000000000000000000000004499a88ec40000000000000000000000006774bcbd5cecef1336b5300fb5186a12ddd8b36700000000000000000000000079b6eabffaa958fdf2aa2bf632878bd323dcbf6900000000000000000000000000000000000000000000000000000000"
   from: "0x9999999999999999999999999999999999999999"
-  data: "0x2f2ff15dc0d9eca0e7048721d63c8e73d83fc6ec251582dcbdfda04da2d7c5b0a44ce77d0000000000000000000000003f9041350b661c74c6cbe440c8bd6bc4c168a9fd"
   reverts: true
   says: "nobody else can"
-  for: [notes]
-- id: second-run
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/043d24eaa42e7413c58315dffa305cbf90235254/multisig-power/fork/with-wait.txt"
-  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
+- id: second-run-now
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/32f6cc82bb5a0d781969e7f92df207eaf82b671d/multisig-power/fork/scroll-no-wait.txt"
+  says: "the run on a fork: three keys order and run it at once, and all ETH leaves the messenger"
   for: [evidence-3, notes]
 - id: rollup
   call: "0x6774bcbd5cecef1336b5300fb5186a12ddd8b367"
@@ -264,13 +328,15 @@ The messenger pays ETH withdrawals proven against finalized batches. A batch is 
 
 - [relayMessageWithProof](https://etherscan.io/address/0x79b6eabffaa958fdf2aa2bf632878bd323dcbf69#code) needs a finalized batch and a Merkle proof against its withdraw root, then sends the ETH.
 - [ScrollChain](https://etherscan.io/address/0x0a20703878e68e587c59204cc0ea86098b8c3ba7#code) finalizes after its verifier router accepts; version 10 ends in a [Halo2 verifier](https://etherscan.io/address/0x0d2a59fd7060460f07c30c2817b4e79576da01c6#code) with a BN254 pairing call.
-- [ScrollOwner](https://etherscan.io/address/0x798576400f7d662961ba15c6b3f3d813447a26a6#code) lets only the security council's timelock, with no delay, call the router's updateVerifier. A second route: three forged keys of the Safe behind upgrades replace the code after three days.
+- [ScrollOwner](https://etherscan.io/address/0x798576400f7d662961ba15c6b3f3d813447a26a6#code) lets only the security council's timelock, with no delay, call the router's updateVerifier. A second route: three forged keys of [the Safe behind upgrades](https://etherscan.io/address/0xcca54b0916cee2186b47e9709bedcb7041a8f761) replace the code at once.
 
 ## Reviewer notes
 
 ### Mechanism
 
 relayMessageWithProof (L1ScrollMessenger lines 176-208) requires ScrollChain.isBatchFinalized (line 188), proves the message against withdrawRoots[batchIndex] (lines 189-191), and calls the target with the value (line 208); the gateways' tokens move through the same relays. ScrollChain (proxy 0xa13baf47, implementation 0x0a207038) finalizes in finalizeBundlePostEuclidV2 (line 380, OnlyProver) or, in enforced mode, in commitAndFinalizeBatch (line 402, no allowlist). Both reach _finalizeBundlePostEuclidV2, which calls verifyBundleProof on the router 0x4cea3e86 (line 686) before writing the withdraw root (line 577). The router sends version 10 to 0xb1541712, which calls the OpenVM Halo2 verifier 0x0d2a59fd; that verifier ends in one call to precompile 0x08. Enforced mode opens when nothing is finalized for 7 days or a queued message waits 7 days (enforcedBatchParameters), so a forged proof needs no prover key once the chain stalls; it is off at the block, and neither ScrollChain nor the messenger is paused. The delays come from SystemConfig 0x8432728a, ScrollChain's systemConfig. The ETH here is users': sendMessage takes the value from the sender (line 299). Against a classical attacker who breaks BN254 but not secp256k1, an allowlisted prover's ECDSA key is a second barrier only until enforced mode opens. Fix path: updateVerifier (onlyOwner) on the router, owner ScrollOwner, which allows it only to SECURITY_COUNCIL_NO_DELAY_ROLE, held by timelock 0x0cd4c0f2 with no delay. The switch is a setting, but the fix is a new proof system, prover and verifier deployment that do not exist yet, so it rates MEDIUM by the fix, as on the Halo2 verifier's card.
+
+The second route: the 3-of-5 Safe 0xcca54b09 orders and runs the timelock 0x0cd4c0f2, whose wait is zero. It holds the one ScrollOwner role that may upgrade.
 
 ### Checks
 
@@ -283,4 +349,4 @@ relayMessageWithProof (L1ScrollMessenger lines 176-208) requires ScrollChain.isB
 - 2026-12-14: filed at block 26,628,000 for #2599 (validity rollups' escrows); the Halo2 verifier and ScrollChain's blob check are carded.
 - 2026-12-14: re-rated LOW to MEDIUM by the lead's ruling on #2599 (comment 7698819590): rate by the fix; the setter only switches to a verifier that needs a new proof system, prover and deployment first (step 3).
 - 2026-12-14: confirmed on #2632: ScrollChain's systemConfig, both paused flags and the deposit path read; rating MEDIUM as the lead ruled on #2599.
-- 2026-12-30: a second route added (#209): the forged owners of Safe 0xcca54b09 reach the same money. Rating unchanged: the owners can swap their keys.
+- 2026-12-31: a second route added (#209): the forged owners of Safe 0xcca54b09 reach the same money at once. Rating unchanged: they can swap their keys.
