@@ -2,7 +2,7 @@
 id: proxy-61feb917-owner-ecdsa-keys
 format: 2
 title: "Three forged keys empty this Argent wallet, guardians' lock or not"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "The owner's and two guardians' keys are all known and pay out at once; the owner can move the money out."
 category: quantum-exposure
@@ -242,7 +242,13 @@ sources:
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 32 checks re-run ok: owner and two guardians recovered from a real relayed payment; three test keys pay out all stETH and ETH at once, one wrong key is refused; a lock can be lifted by a guardian. The owner can move the money out: MEDIUM. whose mixed follows the census's guardian ruling: 0xcc29d4e1 must co-sign and funded 0x500a4f12."
+  claims: "48e4bfcc934d2643aab549ccbcd5b0d726815b6f7e06359d27e1ca394908a1ff"
 related: []
 ---
 
@@ -284,3 +290,4 @@ Rated MEDIUM like other wallets (PQ-12): the owner makes the fix. Naming a contr
 - 2026-12-31: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-31: judgment and checks written from the count of contracts that obey one plain key (#209).
 - 2026-12-31: `whose` set to mixed: a guardian that must co-sign counts as a signer (#6854).
+- 2026-12-31: confirmed by a second reader (not the finder): every fact and check re-read at the block (#6854).
