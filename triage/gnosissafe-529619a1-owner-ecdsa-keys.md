@@ -290,9 +290,8 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x34cfac646f301356faa8b21e94227e3583fe3f5f: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 3 priced tokens = $100,077
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 2,777,966 gtusdcp ($2.9M), 100,100 USDC ($0.1M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
+- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,909,135 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. Other accounts left $10.9M, the largest 0xb08ab433 with $4.8M. Nothing shows whose that is.
 
 ### Questions
 
@@ -301,4 +300,3 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
-- 2026-12-31: the front names the largest holdings, from the scan for #6709.
