@@ -417,9 +417,9 @@ checks:
   says: "an inner owner that is a Safe has the depositor among its owners"
   for: [notes]
 - id: paid-in
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
-  says: "who paid the stake's deposits: 69,420 ETH from one account"
-  for: [notes]
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/19826af2d9dfab21547854874f970950b5f9ab26/validator-withdrawals/deposits.tsv"
+  says: "who sent the stake's deposits: 69,420 ETH from one account"
+  for: [whose, notes]
 - id: allowance-eth
   source: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
   file: "/contracts/AlowanceModule.sol"
@@ -472,14 +472,13 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - Two of two looks like two separate groups, but the owners of both are the same, so the second Safe adds no key.
 - Two of the seven inner owners are Safes. The attack doesn't need them; the fix does. Of the five keys, two hadn't sent a transaction at the block. Whether their signatures show elsewhere on chain wasn't checked.
 - New owners here fix it too, if both are replaced.
-- Who paid the stake's deposits: the Safe itself 69,420 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. 0x956ea8a8, which sent them, is one of the two owners of 0x5afec917, a Safe among the seven inner owners.
+- Who paid the stake in: 0x956ea8a8 69,420 ETH, by the deposit contract's logs. It is one of the two owners of 0x5afec917, a Safe among the seven inner owners.
 - The module is Safe's AllowanceModule, through which named accounts spend limits that the owners set. It sends ETH without data or a token transfer, and an exit or a merge needs data, so it can't order one.
 
 ### Questions
 
-- Whose money is it: the owners' own, or that of whoever paid the stake in? The rating doesn't depend on it.
+- Whose money is it: the owners' own, or that of whoever sent the deposits? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
-- 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them (#7049).

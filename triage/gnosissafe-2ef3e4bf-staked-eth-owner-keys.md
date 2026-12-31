@@ -252,9 +252,9 @@ checks:
   says: "the Safe holds 68.2 ETH"
   for: [what, notes]
 - id: paid-in
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
-  says: "who paid the stake's deposits: 4,480 ETH from two accounts"
-  for: [notes]
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/19826af2d9dfab21547854874f970950b5f9ab26/validator-withdrawals/deposits.tsv"
+  says: "who sent the stake's deposits: 4,480 ETH from two accounts"
+  for: [whose, notes]
 - id: recovery-key
   call: "0x9cfbf1e19f4d80230ea38c3aca003d8ef950e942"
   fn: "getModulesPaginated(address,uint256)(address[],address)"
@@ -333,15 +333,14 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 6,409.19 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $104,524 at the block (68.2 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: 0xd21b3247, not an owner, 2,880 ETH; 0xd2f35fc3, not an owner, 1,600 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
+- Who paid the stake in: 0xd21b3247 2,880 ETH, 0xd2f35fc3 1,600 ETH, by the deposit contract's logs. None of them is an owner.
 - The module 0x9cfbf1e1 is a Zodiac Delay: a recovery key, 0xbe0b1e2d, may queue any order, which runs after 28 days. The owners can stop it by skipping the order, if they notice in time. That key hadn't sent a transaction at the block, so its public key isn't known on chain. One transaction from it would change that.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### Questions
 
-- Whose money is it: the owners' own, or that of whoever paid the stake in? The rating doesn't depend on it.
+- Whose money is it: the owners' own, or that of whoever sent the deposits? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
-- 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them (#7049).

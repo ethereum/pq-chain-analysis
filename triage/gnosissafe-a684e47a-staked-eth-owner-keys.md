@@ -244,9 +244,9 @@ checks:
   says: "another Safe has the same owners"
   for: [what, notes]
 - id: paid-in
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
-  says: "who paid the stake's deposits: 47,031 ETH from five accounts"
-  for: [notes]
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/19826af2d9dfab21547854874f970950b5f9ab26/validator-withdrawals/deposits.tsv"
+  says: "who sent the stake's deposits: 66,231 ETH from five accounts"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -282,15 +282,14 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 44,105.02 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $2,672,607 at the block (1,743 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: 0xa8e80231, not an owner, 19,200 ETH; 0xdbe3c041, not an owner, 9,600 ETH; the Safe itself 8,503 ETH; two more accounts 9,728 ETH (one of them an owner). That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
+- Who paid the stake in: 0xa8e80231 28,800 ETH, 0xbd3a980a 12,896 ETH, 0xdbe3c041 12,800 ETH and 2 more, by the deposit contract's logs. Of that, 11,735 ETH came from owners.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 - Safes with the same three owners and the same number of approvals: 0x669d422a.
 
 ### Questions
 
-- Whose money is it: the owners' own, or that of whoever paid the stake in? The rating doesn't depend on it.
+- Whose money is it: the owners' own, or that of whoever sent the deposits? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
-- 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them; their total was 66,231 ETH, because the source repeats rows (#7049).

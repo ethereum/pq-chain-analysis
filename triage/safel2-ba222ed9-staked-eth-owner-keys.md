@@ -264,9 +264,9 @@ checks:
   says: "the Safe holds 51,318 USDC"
   for: [what, notes]
 - id: paid-in
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
-  says: "who paid the stake's deposits: 314 ETH from one account"
-  for: [notes]
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/19826af2d9dfab21547854874f970950b5f9ab26/validator-withdrawals/deposits.tsv"
+  says: "who sent the stake's deposits: 314 ETH from one account"
+  for: [whose, notes]
 - id: taken
   call: "0xba222ed9153e6d547da77364518a2e1e841cf7ef"
   data: "0x6a76120200000000000000000000000044444444444444444444444444444444444444440000000000000000000000000000000000000000000000160832286af0f857cd00000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000160000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c346d93a6ba1c448866271a1abfbca80030817973781f203cf7be8b590f2ca1b954545999e0ddc3e94820c856a40b6f761f0b1135a59a2635687885371b0a4e1f91c59c3dee71547600856febd0e55d890114562c8544c41cc18a590559a7ba0874d4dd80591bbecb25425f9f72cefca45001b3e6e22789e77301195a8c7939b43e91bf117995a37d3b928b20bf24bec1dcdcac28e8d6e2fb18f893c6c87049da474e8623b734f9b373909f21373dde0c9c1cc447ae53cf0b8060c3dbc51165d42ca811c0000000000000000000000000000000000000000000000000000000000"
@@ -322,7 +322,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the Safe holds itself, $711,522, because that is more than the stake that can be ordered out: 311.15 ETH, $477,028 at $1,533.11. It isn't added. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - It holds 406 ETH, 51,318 USDC, 4,310 LINK, 237 COMP.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: the Safe itself 314 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
+- Who paid the stake in: 0x6a241da6 314 ETH, by the deposit contract's logs. It is no owner.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### Questions
@@ -332,4 +332,3 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
-- 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them (#7049).
