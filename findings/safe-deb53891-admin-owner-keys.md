@@ -2,7 +2,7 @@
 id: safe-deb53891-admin-owner-keys
 format: 2
 title: "Three forged keys can empty the USDx market and mint USDx"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -68,6 +68,17 @@ checks:
   has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
   for: [action, justification, notes]
+- id: sel-legacy
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: isValidSignature(bytes,bytes)
+  says: "the Safe's code holds the legacy selector 0x20c13b0b"
+  for: [action, justification]
+- id: sel-final
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: "the bytes32 ERC-1271 selector 0x1626ba7e is not in the Safe's code"
+  for: [action, justification]
 - id: swap
   source: "0x41675c099f32341bf84bfc5382af534df5c7461a"
   file: "contracts/base/OwnerManager.sol"
@@ -293,7 +304,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-e7c1-7475-b41c-3c6a5ea25a39, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the Safe needs 3 of 6 ECDSA owners, is admin of the market and settings, and the run takes all 1,202,948.55 USDT; owners can swap in place."
+  claims: "c28fd2fef879d9bde3d87649176c07c2478e0c1e3a7462f6421345a9c53165cf"
+- who: "skylenet:T-01a2cad3-e7c1-7475-b41c-3c6a5ea25a39, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the Safe needs 3 of 6 ECDSA owners, is admin of the market and settings, and the run takes all 1,202,948.55 USDT; owners can swap in place."
+  claims: "c1f376256ab631784d216a6c2747be94a0e1a8f7ffd199bf3028be86f039b36a"
 related: []
 ---
 
@@ -322,6 +345,8 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - The same steps mint USDx without limit but for a cap per block, so all 42.8 million USDx are at risk. They aren't in `value.usd`.
 - In paid-0 the listed account's approval of its one USDx is set in storage; it is the attacker's own to give.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
+
+- Whose money: the market holds 1.2 million USDT for USDx holders to redeem; the run takes it at block 26,740,000.
 
 ### History
 

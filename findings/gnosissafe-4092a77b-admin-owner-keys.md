@@ -2,7 +2,7 @@
 id: gnosissafe-4092a77b-admin-owner-keys
 format: 2
 title: "Twelve forged keys can empty Celo's token bridge by replacing its code"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Twelve forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -68,6 +68,28 @@ checks:
   has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
   for: [action, justification, notes]
+- id: sel-legacy-outer
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: isValidSignature(bytes,bytes)
+  says: "the outer Safe's code holds the legacy selector 0x20c13b0b"
+  for: [action, justification]
+- id: sel-final-outer
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: "the bytes32 ERC-1271 selector 0x1626ba7e is not in the outer Safe's code"
+  for: [action, justification]
+- id: sel-legacy-inner
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: isValidSignature(bytes,bytes)
+  says: "the inner Safes' code holds the legacy selector 0x20c13b0b"
+  for: [action, justification]
+- id: sel-final-inner
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: "the bytes32 ERC-1271 selector 0x1626ba7e is not in the inner Safes' code"
+  for: [action, justification]
 - id: swap
   source: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
   file: "contracts/base/OwnerManager.sol"
@@ -183,8 +205,14 @@ checks:
 - id: part-1-owner-6
   code: "0xd1c635987b6aa287361d08c6461491fa9df087f2"
   is: contract
-  says: "this owner is a timelock"
+  says: "this owner is a Safe itself"
   for: [what, evidence-1, notes]
+- id: part-1-owner-6-safe
+  storage: "0xd1c635987b6aa287361d08c6461491fa9df087f2"
+  slot: "0x0"
+  is: "0x00000000000000000000000041675c099f32341bf84bfc5382af534df5c7461a"
+  says: "this owner is a Safe: slot 0 names the Safe code it runs"
+  for: [what, evidence-1]
 - id: part-1-owner-7
   code: "0x2be5e223e368e8c0f404a1f3eb4eb09f99c8fad8"
   is: empty
@@ -428,17 +456,35 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-e7c1-7475-b41c-3c6a5ea25a39, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the Safe needs both 6-of-8 inner Safes, owns the bridge's proxy admin, and the run takes 802 WETH, 4.807 WBTC and 5,780 UNI; owners can swap in place."
+  claims: "e024ace2e7421ee2c06bed1455063342bb90e2547f32be94ea5c1d38388eaf8b"
+- who: "skylenet:T-01a2cad3-e7c1-7475-b41c-3c6a5ea25a39, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the Safe needs both 6-of-8 inner Safes, owns the bridge's proxy admin, and the run takes 802 WETH, 4.807 WBTC and 5,780 UNI; owners can swap in place."
+  claims: "da30761a2d792225ff3adb2d612b33c1f984f488a5aeb3b9e8a2de4a34b6ddc3"
+- who: "skylenet:T-01a2cad3-e7c1-7475-b41c-3c6a5ea25a39, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the Safe needs both 6-of-8 inner Safes, owns the bridge's proxy admin, and the run takes 802 WETH, 4.807 WBTC and 5,780 UNI; owners can swap in place."
+  claims: "301115428ea1f4e337eb065b3599bf76b7601ad81ccd26323829092efeeca9c3"
 related: [l1standardbridge-9c4955b9-snark-proof-release]
 ---
 
 ## What happens
 
-This Safe can replace the code of Celo's token bridge, which holds 802 WETH and 5 WBTC of users. It needs both its owners: two Safes that each obey six of eight ECDSA keys. A quantum attacker who derives those twelve takes all of it at once. Nobody else can stop it.
+This Safe can replace the code of Celo's token bridge, which holds 802 WETH and 5 WBTC of users. It needs both its owners: two Safes that each need six of their eight owners. A quantum attacker who derives those twelve takes all of it at once. Nobody else can stop it.
 
 ## Evidence
 
-- [This Safe](https://etherscan.io/address/0x4092a77baf58fef0309452ceacb09221e556e112) needs two of its two owners, [one Safe](https://etherscan.io/address/0xc03172263409584f7860c25b6eb4985f0f6f4636) and [another](https://etherscan.io/address/0x9eb44da23433b5caa1c87e35594d15fceb08d34d) of six of eight keys each. It has no guard, module or wait.
+- [This Safe](https://etherscan.io/address/0x4092a77baf58fef0309452ceacb09221e556e112) needs two of its two owners, [one Safe](https://etherscan.io/address/0xc03172263409584f7860c25b6eb4985f0f6f4636) and [another](https://etherscan.io/address/0x9eb44da23433b5caa1c87e35594d15fceb08d34d) of six of eight owners each. It has no guard, module or wait.
 - It owns [the proxy admin](https://etherscan.io/address/0x783a434532ee94667979213af1711505e8bfe374) of [the bridge](https://etherscan.io/address/0x9c4955b92f34148dbcfdcd82e9c9ece5cf2badfe), which can replace the code with no wait.
 - In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1f086af18e2bfbc7ad5b67e269f771f4aa1f7faa/multisig-power/fork/one-million.txt), twelve forged keys take 802 WETH and 5 WBTC. With one fewer, the Safe refuses.
 
@@ -455,6 +501,8 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - One owner of the first inner Safe is a contract and isn't needed.
+
+- Whose money: the bridge holds 802 WETH, 4.807 WBTC and 5,780 UNI of its users; the run takes them at block 26,740,000.
 
 ### History
 
