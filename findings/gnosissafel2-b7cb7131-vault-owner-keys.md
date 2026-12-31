@@ -34,21 +34,21 @@ action: "Swap each owner of this Safe for a post-quantum signer contract that an
 evidence_level: executed
 checks:
 - id: exec
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/GnosisSafe.sol
   line: 145
   has: checkSignatures(txHash, txHashData, signatures);
   says: execTransaction checks the owners' signatures before it executes
   for: [what, justification]
 - id: execute
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/GnosisSafe.sol
   line: 176
   has: success = execute(to, value, data, operation
   says: then it executes the signed call or delegatecall
   for: [what, justification]
 - id: legacy1271
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/GnosisSafe.sol
   line: 285
   has: require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE,
@@ -56,35 +56,35 @@ checks:
   says: a contract signature (v == 0) is checked by the owner's isValidSignature(bytes,bytes)
   for: [action, justification, notes]
 - id: magic
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/interfaces/ISignatureValidator.sol
   line: 6
   has: bytes4 internal constant EIP1271_MAGIC_VALUE = 0x20c13b0b;
   says: the magic value is the legacy one of isValidSignature(bytes,bytes)
   for: [action, notes]
 - id: approved
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/GnosisSafe.sol
   line: 291
   has: require(msg.sender == currentOwner || approvedHashes[currentOwner][dataHash] != 0, "GS025");
   says: v == 1 accepts an owner that sends the transaction or approved the hash on-chain
   for: [notes]
 - id: ethsign
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/GnosisSafe.sol
   line: 295
   has: currentOwner = ecrecover(keccak256(abi.encodePacked(
   says: v > 30 recovers an eth_sign signature with ecrecover
   for: [evidence-1, notes]
 - id: ecdsa
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/GnosisSafe.sol
   line: 299
   has: currentOwner = ecrecover(dataHash, v, r, s);
   says: otherwise the owner is recovered with ecrecover from the transaction hash
   for: [what, evidence-1, justification]
 - id: member
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/GnosisSafe.sol
   line: 301
   has: require(currentOwner > lastOwner && owners[currentOwner] != address(0) && currentOwner != SENTINEL_OWNERS,
@@ -92,18 +92,18 @@ checks:
   says: the recovered or named address only has to be an owner
   for: [what, evidence-1, justification]
 - id: sel-legacy
-  selector: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  selector: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   fn: isValidSignature(bytes,bytes)
   says: the singleton's code holds the legacy selector 0x20c13b0b
   for: [action, notes]
 - id: sel-final
-  selector: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  selector: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   fn: isValidSignature(bytes32,bytes)
   absent: true
   says: the final ERC-1271 selector 0x1626ba7e is not in the singleton's code
   for: [action, notes]
 - id: swap
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/base/OwnerManager.sol
   lines:
   - 94
@@ -112,7 +112,7 @@ checks:
   says: swapOwner replaces an owner and is authorized only
   for: [action, justification]
 - id: selfauth
-  source: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
+  source: '0xfb1bffc9d739b8d520daf37df666da4c687191ea'
   file: contracts/common/SelfAuthorized.sol
   line: 8
   has: require(msg.sender == address(this), "GS031");
@@ -380,3 +380,4 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 ### History
 
 - 2026-12-30: found by reading who owns the vaults of other systems (#209).
+- 2026-12-31: the checks of the Safe's code read the code it runs (#6876).
