@@ -6,6 +6,28 @@ nothing: a zero over a known scope is evidence. Say it on your task, in the temp
 SHA, CI run, issue); never paste logs here. Nothing about a fault usable today goes here (SWARM.md, "Confidentiality
 and disclosure").
 
+## 2026-12-31: Etherscan's account lists stop at 1,000 rows without an error (#209)
+
+- Tried: taking "fewer than 10,000 rows" as the end of a list from Etherscan's `module=account` calls (`tokentx`,
+  `txlist`, `txlistinternal` and the NFT lists), with `offset=10000`.
+- Scope: every script of two sessions that asked for more than 1,000 rows, and every card whose text cites such a list
+  or says that every account was listed.
+- Yield: a page holds at most 1,000 rows, whatever `offset` says, with status OK. More than 60
+  lists we had read were longer than that. No card's statement changed: most readers had paged by 1,000 or used XATU.
+  One scan of wallets' tokens stopped after ten pages and is being read again (#209).
+- Retry of: no
+- Killed by: the cap. On one session's side pages also came back one row short (999), so "fewer than 1,000" doesn't
+  prove the end either.
+- Worth retrying: yes, with a loop that stops only when a call comes back empty. Ask for `page=1`, `offset=1000`,
+  `sort=asc`. After a page of 900 rows or more, start at the last row's own block and drop the rows already read,
+  because a page can end inside a block. If a page brought nothing newer than its first block, go one block on.
+  - Test a finished list with one more call from the block after its last row: it must be empty.
+  - Where a claim needs every row, compare with a number the contract keeps (its total, its count of ids) or with XATU.
+  - The key allows three calls a second, for all sessions that share it. A script that gives up on a refused call must
+    say so, or its list is short again.
+- Evidence: the scripts, the rows of each list and the rereads, in `etherscan-row-cap/README.md` (branch
+  `material/one-time-signer-runs`); #209 (2026-12-31).
+
 ## 2026-12-31: a search for a caller by its whole selector (#6948)
 
 - Tried: finding which contract reads a module's grant, by a search for the getter's selector in every contract's code.
