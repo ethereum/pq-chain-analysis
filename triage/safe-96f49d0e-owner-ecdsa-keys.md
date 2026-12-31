@@ -13,7 +13,7 @@ block: 26738500
 contract:
   address: "0x96f49d0e9724dfd8780fa667ac37a993f005cb94"
   name: "Safe"
-  project: safe
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0x96f49d0e9724dfd8780fa667ac37a993f005cb94#code
@@ -333,3 +333,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: written again at block 26,738,500, with a check for each owner and a run with test keys (#6709).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
 - 2026-12-31: `whose` left open and the card back to a candidate: the old value rested on a count of signatures, not on who paid in (#6921).
+- 2026-12-31: `project` emptied (#6921).
