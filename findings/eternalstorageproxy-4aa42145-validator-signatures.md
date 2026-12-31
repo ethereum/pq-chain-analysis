@@ -433,6 +433,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks and source back every claim: 4-of-7 ECDSA validators, the 8-of-15 Safe owning the bridge and validator contract, and the fork run where eight keys empty the bridge."
   claims: "9c2e512778f21b31325c94c23483dd618c779981da5c354646c67b57aa2f8b7f"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Justification updated: 4-of-7 ECDSA validators, upgrade by the 8-of-15 Safe that must also swap its ECDSA owners; all checks and the fork run stand."
+  claims: "3273469a8a8202f8e35353ac5b1b480187bf666426dc052ecda1b3b6ad158db7"
 related: [gnosissafe-42f38ec5-admin-owner-keys]
 ---
 
