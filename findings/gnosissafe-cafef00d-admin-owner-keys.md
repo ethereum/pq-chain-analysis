@@ -2,7 +2,7 @@
 id: gnosissafe-cafef00d-admin-owner-keys
 format: 2
 title: "Three forged keys can empty Mantle's bridge through SP1's PLONK gateway"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two owner keys and one of each app's sender take its pool; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -214,6 +214,47 @@ checks:
   has: "bytes4 selector = bytes4(proofBytes[:4]);"
   says: "whoever sends the proof picks the route by its first four bytes"
   for: [what, evidence-2, notes]
+- id: freeze-source
+  source: "0x3b6041173b80e77f038f3f2c0f9744f04837185e"
+  file: "src/SP1VerifierGateway.sol"
+  line: 54
+  has: "function freezeRoute(bytes4 selector) external onlyOwner {"
+  says: "the gateway's owner, and only it, can freeze a route"
+  for: [what, notes]
+- id: freeze-verify
+  source: "0x3b6041173b80e77f038f3f2c0f9744f04837185e"
+  file: "src/SP1VerifierGateway.sol"
+  line: 30
+  has: "revert RouteIsFrozen(selector);"
+  says: "a frozen route refuses proofs"
+  for: [notes]
+- id: freeze-missing
+  source: "0x3b6041173b80e77f038f3f2c0f9744f04837185e"
+  file: "src/SP1VerifierGateway.sol"
+  line: 57
+  has: "revert RouteNotFound(selector);"
+  says: "a freeze needs an existing route"
+  for: [notes]
+- id: no-unfreeze
+  selector: "0x3b6041173b80e77f038f3f2c0f9744f04837185e"
+  fn: "unfreezeRoute(bytes4)"
+  absent: true
+  says: "the gateway has no function to unfreeze a route"
+  for: [notes]
+- id: freeze-safe
+  call: "0x3b6041173b80e77f038f3f2c0f9744f04837185e"
+  data: "0x814856f45a093a2f00000000000000000000000000000000000000000000000000000000"
+  from: "0xcafef00d348adbd57c37d1b77e0619c6244c6878"
+  is: "0x"
+  says: "the Safe can freeze a route at once"
+  for: [notes]
+- id: freeze-stranger
+  call: "0x3b6041173b80e77f038f3f2c0f9744f04837185e"
+  data: "0x814856f45a093a2f00000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
 - id: controls-groth16
   call: "0x397a5f7f3dbd538f23de225b51f532c34448da9b"
   fn: "owner()(address)"
@@ -238,6 +279,24 @@ checks:
   is: empty
   says: "it has no code: a plain ECDSA key"
   for: [what, justification, notes]
+- id: mantle-challenger
+  call: "0x31d543e7be1da6efdc2206ef7822879045b9f481"
+  fn: "challenger()(address)"
+  is: "0x2f44bd2a54ac3fb20cd7783cf94334069641dac9"
+  says: "Mantle's challenger, which can delete a state, is 0x2f44bd2a"
+  for: [notes]
+- id: mantle-guardian
+  call: "0xc54cb22944f2be476e02decfcd7e3e7d3e15a8fb"
+  fn: "GUARDIAN()(address)"
+  is: "0x2f44bd2a54ac3fb20cd7783cf94334069641dac9"
+  says: "the portal's guardian is the same account, which can pause"
+  for: [notes]
+- id: mantle-paused
+  call: "0xc54cb22944f2be476e02decfcd7e3e7d3e15a8fb"
+  fn: "paused()(bool)"
+  is: false
+  says: "the portal is not paused"
+  for: [notes]
 - id: derive-asks
   call: "0xd330145c17fb6ef2a21acf1275ce683a305f58bb"
   fn: "verifier()(address)"
@@ -255,6 +314,31 @@ checks:
   is: empty
   says: "it has no code: a plain ECDSA key"
   for: [what, justification, notes]
+- id: derive-pause
+  source: "0xda213f6af45a7d6dc728bab03fa4a1d81ff2b418"
+  file: "WithdrawalOutbox.sol"
+  line: 189
+  has: "if (!pausers[msg.sender] && msg.sender != guardian && msg.sender != owner()) revert NotPauser();"
+  says: "a pauser, the guardian or the owner can pause payouts"
+  for: [notes]
+- id: derive-guardian
+  call: "0x7c743d79c9c595ce332314503d84cbbb4e85fa63"
+  fn: "guardian()(address)"
+  is: "0x682cd085ac63739a9f44e069e91bb6aa09a312e8"
+  says: "the outbox's guardian is 0x682cd085"
+  for: [notes]
+- id: derive-owner
+  call: "0x7c743d79c9c595ce332314503d84cbbb4e85fa63"
+  fn: "owner()(address)"
+  is: "0x62c004a89edbd7becbdf54e14779b7e7f5b390f7"
+  says: "its owner is Safe 0x62c004a8"
+  for: [notes]
+- id: derive-paused
+  call: "0x7c743d79c9c595ce332314503d84cbbb4e85fa63"
+  fn: "paused()(bool)"
+  is: false
+  says: "payouts are not paused"
+  for: [notes]
 - id: celo-game
   call: "0xfbac162162f4009bb007c6debc36b1dac10af683"
   fn: "gameImpls(uint32)(address)"
@@ -280,6 +364,24 @@ checks:
   is: empty
   says: "it has no code: a plain ECDSA key"
   for: [what, justification, notes]
+- id: celo-guardian
+  call: "0xc5c5d157928bdbd2acf6d0777626b6c75a9eaedc"
+  fn: "guardian()(address)"
+  is: "0x9eb44da23433b5caa1c87e35594d15fceb08d34d"
+  says: "Celo's guardian is Safe 0x9eb44da2"
+  for: [notes]
+- id: celo-guardian-threshold
+  call: "0x9eb44da23433b5caa1c87e35594d15fceb08d34d"
+  fn: "getThreshold()(uint256)"
+  is: 6
+  says: "the guardian Safe acts on six signatures"
+  for: [notes]
+- id: celo-paused
+  call: "0xc5c5d157928bdbd2acf6d0777626b6c75a9eaedc"
+  fn: "paused()(bool)"
+  is: false
+  says: "the portal is not paused"
+  for: [notes]
 - id: avail-asks
   call: "0x02993cdc11213985b9b13224f3af289f03bf298d"
   fn: "verifier()(address)"
@@ -293,12 +395,81 @@ checks:
   is: true
   says: "0x61ab85ba may send those proofs"
   for: [notes]
+- id: avail-pause
+  source: "0x737539737b44493f65c17eafe165197b6410d254"
+  file: "src/AvailBridgeV1.sol"
+  lines: [112, 116]
+  has: "function setPaused(bool status) external onlyRole(PAUSER_ROLE) {"
+  says: "the bridge's pauser can stop transfers"
+  for: [notes]
+- id: avail-freeze
+  source: "0xc6217f1549cab6f22ac4ac56d42e6c248731a33d"
+  file: "src/SP1Vector.sol"
+  lines: [145, 147]
+  has: "function updateFreeze(bool _freeze) external onlyGuardian {"
+  says: "the light client's guardian can freeze it"
+  for: [notes]
+- id: avail-paused
+  call: "0x054fd961708d8e2b9c10a63f6157c74458889f0a"
+  fn: "paused()(bool)"
+  is: false
+  says: "the bridge is not paused"
+  for: [notes]
+- id: avail-admin
+  call: "0x054fd961708d8e2b9c10a63f6157c74458889f0a"
+  fn: "defaultAdmin()(address)"
+  is: "0x45828180bbe489350d621d002968a0585406d487"
+  says: "the bridge's admin is the timelock 0x45828180"
+  for: [notes]
 - id: app-value
   call: "0xca11bde05977b3631167028862be2a173976ca11"
   fn: "getEthBalance(address)(uint256)"
   args: ["0xad92fa18eb74e46db844240623124bf46589db4c"]
   is: 88894751805966224060
   says: "chain 4153's portal holds 88.89 ETH"
+  for: [notes]
+- id: c4153-factory
+  call: "0xad92fa18eb74e46db844240623124bf46589db4c"
+  fn: "disputeGameFactory()(address)"
+  is: "0x6a4139810986cf13408330e14c4ac9daf0511aa3"
+  says: "chain 4153's portal settles withdrawals on games from the factory 0x6a413981"
+  for: [notes]
+- id: c4153-type
+  call: "0xad92fa18eb74e46db844240623124bf46589db4c"
+  fn: "respectedGameType()(uint32)"
+  is: 42
+  says: "the portal accepts games of type 42"
+  for: [notes]
+- id: c4153-game
+  call: "0x6a4139810986cf13408330e14c4ac9daf0511aa3"
+  fn: "gameImpls(uint32)(address)"
+  args: [42]
+  is: "0xbf60dbc272833cd25f0426983c3175c32c8e5a7a"
+  says: "the factory builds type-42 games from 0xbf60dbc2"
+  for: [notes]
+- id: c4153-gateway
+  call: "0xbf60dbc272833cd25f0426983c3175c32c8e5a7a"
+  fn: "sp1Verifier()(address)"
+  is: "0x3b6041173b80e77f038f3f2c0f9744f04837185e"
+  says: "that game checks its proofs through this gateway"
+  for: [notes]
+- id: c4153-guardian
+  call: "0xad92fa18eb74e46db844240623124bf46589db4c"
+  fn: "guardian()(address)"
+  is: "0x03b85faa108c10f6effec1d91954de99da32fb46"
+  says: "chain 4153's guardian is 0x03b85faa"
+  for: [notes]
+- id: c4153-paused
+  call: "0xad92fa18eb74e46db844240623124bf46589db4c"
+  fn: "paused()(bool)"
+  is: false
+  says: "the portal is not paused"
+  for: [notes]
+- id: taiko-gateway
+  call: "0x73a0db393ef87ce781ac7957be10d6628432100f"
+  fn: "sp1RemoteVerifier()(address)"
+  is: "0x3b6041173b80e77f038f3f2c0f9744f04837185e"
+  says: "Taiko's SP1Verifier checks proofs through this gateway"
   for: [notes]
 - id: mantle-eth
   call: "0xca11bde05977b3631167028862be2a173976ca11"
@@ -373,7 +544,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 2-of-3 Safe, three plain-key owners; owns SP1's PLONK gateway and can add or freeze routes; no module or guard; two test keys add a route and the fork runs take Mantle, Derive and Celo pools; whose users stated; action matches Safe 1.3.0."
+  claims: "6e74dd4e636371c63640a851a87bb2f9feb7b4d64812f2814d7982f7739977bc"
 related: [sp1verifiergateway-3b604117-plonk-gateway-frozen-routes, opsuccinctl2outputoracle-31d543e7-sp1-proof-release, spotvault-2e7df4fa-sp1-proof-release, optimismportal2-c5c5d157-snark-proof-release, availbridgev1-054fd961-snark-proof-release, sp1verifiergateway-397a5f7f-sp1-gateway-route]
 ---
 
@@ -391,12 +568,15 @@ This Safe picks the verifiers behind SP1's PLONK gateway. With two of its three 
 
 ### Mechanism
 
-addRoute takes any contract as a verifier and files it under the four bytes that contract gives. A proof with those bytes then passes for every app that asks this gateway. Each app takes proofs only from its own sender, a plain key, so three forged keys are needed per app. Adding a post-quantum verifier there doesn't close this way, because the attacker adds its own next to it.
+addRoute takes any contract as a verifier under the four bytes it gives; a proof with those bytes passes for every app that asks this gateway. Each app takes proofs only from its own sender, a plain key, so three forged keys are needed per app. A post-quantum verifier added there doesn't close this, as the attacker adds its own next to it.
 
-- Mantle: its proposer's key, then 12 hours. The challenger can delete the state meanwhile.
-- Derive: its submitter's key. $2 million leave at once and about $1 million an hour after; a pause stops it.
-- Celo: a proposer's key, then seven days, in which its guardian can stop it.
-- Avail: a relayer's key mints any amount of AVAIL at once.
+The gateway's owner, this Safe, can also freeze a route; a frozen route never reopens. freezeRoute is owner-only and needs an existing route, so the same two forged keys add or freeze it; no other account can, and there is no guardian.
+
+- Mantle: its proposer's key, then 12 hours; challenger 0x2f44bd2a can delete the state and, as guardian, pause.
+- Derive: its submitter's key; $2M at once, then about $1M an hour; a pauser, guardian 0x682cd085 or owner Safe 0x62c004a8 can pause.
+- Celo: a proposer's key, then seven days; guardian Safe 0x9eb44da2 (six signatures) can blacklist the game or pause.
+- Avail: a relayer's key mints any amount of AVAIL at once; the bridge's pauser can pause, its light client's guardian freeze.
+- Chain 4153: same type-42 game and gateway, guardian 0x03b85faa; not run.
 
 Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 
@@ -409,10 +589,12 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 - Sourcify for 0xcafef00d348adbd57c37d1b77e0619c6244c6878: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
-- `value.usd`, by the tool's prices: Mantle's portal and bridge $296,597,208, Derive's vault $93,508,976, Celo's bridge $1,486,592, chain 4153's portal $136,286. Each is counted once, and their own cards count it too. MNT, CELO (999.8 million in Celo's portal) and AVAIL have no price there.
-- Chain 4153 runs the same kind of game as Celo; it wasn't run. Taiko asks this gateway too, but needs an SGX key and a prover's key besides: not counted.
-- The Safe also owns SP1's Groth16 gateway 0x397a5f7f, with the same function.
-- Nothing stands between the owners and the fix: no module, no guard, no owner that is a contract, and swap-run shows the swap. Two of the three owners have sent transactions of their own, which shows their public keys.
+- `value.usd`, by the tool's prices: Mantle's portal and bridge $296,597,208, Derive's vault $93,508,976, Celo's bridge $1,486,592, chain 4153's portal $136,286, each counted once; MNT, CELO (999.8M in Celo's portal) and AVAIL unpriced.
+- Chain 4153 runs the same type-42 game (guardian 0x03b85faa, not paused); Taiko asks too but needs an SGX key and a prover's key: not counted. Owns SP1's Groth16 gateway 0x397a5f7f too.
+- Whose money: users' deposits in Mantle's portal and bridge, Derive's vault, Celo's bridge and chain 4153's portal, paid out by a forged route; the Safe holds none.
+- The Mantle run takes all 137,525.64 ETH, 345,966,504 MNT, 26,568.44 mETH, 4,989.84 XAUt, 15,095,191.66 USDC and 7,867,441.86 USDT; 5.03 USDC and 14.04 USDT stay.
+- Guards read: Mantle 0x2f44bd2a, Derive 0x682cd085/0x62c004a8, Celo 0x9eb44da2 (6 sigs), chain 4153 0x03b85faa, all unpaused; Avail pauser and guardian.
+- Nothing stands between the owners and the fix: no module, no guard, no contract owner; swap-run shows the swap. Two owners have sent transactions, showing their public keys.
 
 ### History
 

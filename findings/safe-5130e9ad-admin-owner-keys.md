@@ -2,7 +2,7 @@
 id: safe-5130e9ad-admin-owner-keys
 format: 2
 title: "Two forged keys can empty an Enzyme fund that holds USDC"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take the funds at once; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -68,6 +68,17 @@ checks:
   has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
   for: [action, justification, notes]
+- id: sel-legacy
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: isValidSignature(bytes,bytes)
+  says: "the Safe's code holds the legacy selector 0x20c13b0b"
+  for: [action, justification]
+- id: sel-final
+  selector: "0x41675c099f32341bf84bfc5382af534df5c7461a"
+  fn: isValidSignature(bytes32,bytes)
+  absent: true
+  says: "the bytes32 ERC-1271 selector 0x1626ba7e is not in the Safe's code"
+  for: [action, justification]
 - id: swap
   source: "0x41675c099f32341bf84bfc5382af534df5c7461a"
   file: "contracts/base/OwnerManager.sol"
@@ -237,7 +248,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-e7c1-7475-b41c-3c6a5ea25a39, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the Safe needs 2 of 4 ECDSA owners, owns the fund and can withdraw to any account at once; the run takes all 1,258,692.92 USDC; owners can swap in place."
+  claims: "641a1cddd72c1412c7e63c0fcc626bfbdf431f5e3271817e900e81fa87503e3e"
+- who: "skylenet:T-01a2cad3-e7c1-7475-b41c-3c6a5ea25a39, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the Safe needs 2 of 4 ECDSA owners, owns the fund and can withdraw to any account at once; the run takes all 1,258,692.92 USDC; owners can swap in place."
+  claims: "d473d23b46fe906278cf094d0d0dd3f299259e776adda6d65b13ae52c006b369"
 related: []
 ---
 
@@ -264,6 +287,8 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
+
+- Whose money: the fund holds 1.3 million USDC of its investors; the run takes it at block 26,740,000.
 
 ### History
 

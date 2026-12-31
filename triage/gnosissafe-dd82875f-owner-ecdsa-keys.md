@@ -299,6 +299,13 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0xe4880249745eac5f1ed9d8f7df844792d560e750"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xdd82875f0840aad58a455a70b88eed9f59cec7c7"]
+  is: 3419739010455
+  says: "the Safe holds 34,197,390 USTBL"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -311,7 +318,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that eight of its fifteen owners sign. All fifteen owners are ECDSA keys. A quantum attacker who derives eight of them can take all it holds, above all 444,700,000 U0R.
+This Safe runs any transaction that eight of its fifteen owners sign. All fifteen owners are ECDSA keys. A quantum attacker who derives eight of them can take all it holds, above all 444,700,000 U0R. It also holds 34,197,390 USTBL, which moves only to accounts the issuer allows.
 
 ## Evidence
 
@@ -337,7 +344,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.00 ETH + 0 priced tokens = $0
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $469,179,738 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 444,700,000 U0R ($444.3M), 34,197,390 USTBL ($37.9M), 14,867,267 eUSD0-4 ($15.5M), 8,506,226 USYC ($9.8M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -347,3 +354,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.

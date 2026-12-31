@@ -2,7 +2,7 @@
 id: gnosissafe-71f8f067-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -239,13 +239,26 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: compound
+  call: "0xc3d688b66703497daa19211eedff47f25384cdc3"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x71f8f067348d47cced223ea24d2d77235bea722b"]
+  is: 34468240
+  says: "Compound holds 34 USDC for this Safe"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three test owner keys send all 14,358,842 USDC at the block; two are refused, and so are the real owners. No module or guard is set."
+  claims: "e753524256f24a87ddce1c76fa5b6de8139f7f8949e3ef262958e715d0a4407a"
 related: []
 ---
 
@@ -280,7 +293,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, by our price list: USDC worth $14,355,122, USDT worth $5,218,339, stETH worth $3,270,707, COMP worth $2,733.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $33.5M and took out nothing. Other accounts left $23.6M, the largest 0xc2072cd1 with $6.1M. So part is the owners' own and part isn't shown to be.
+- Left out of `value.usd`: 34 USDC in Compound (check `compound`), with no debt. No position in the other lenders and exchanges I read.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2026-12-31: read for #6855: whose money it is read again from every payment; a small Compound deposit added.

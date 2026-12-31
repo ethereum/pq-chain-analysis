@@ -223,6 +223,39 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-1
+  call: "0xac499adf00a54044b988a59b19016655c3494b06"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x44ac1031d245d965fe5f016da9ba643cd79f95f3"]
+  is: 4050109985015285556981069
+  says: "the Safe holds 4,050,110 usdSHFmk"
+  for: [what, notes]
+- id: taken-2
+  call: "0x44ac1031d245d965fe5f016da9ba643cd79f95f3"
+  data: "0x6a761202000000000000000000000000ac499adf00a54044b988a59b19016655c3494b060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c0000000000000000000000000000000000000000000359a4e6f8690936c82d4d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008275a1dff19adb219692e899fbd63181b744a19fbcaa6ea3539bd0ba3011d8d272402e3fa7554227e6e2e52521a177c111e675d8231004d2d058d0ba00e725dd661b5125214aa1796098d883ccad4bc2418513833a89d6d04a3f05eca44ff89b02971f1d991805b47c040bac52d91d6c8379ed7c2ba9e3b50cec7bea4985bc1794fc1c000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x44ac1031d245d965fe5f016da9ba643cd79f95f3":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 4,050,110 usdSHFmk to a stranger"
+  for: [what, notes]
+- id: holds-3
+  call: "0x58d97b57bb95320f9a05dc918aef65434969c2b2"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x44ac1031d245d965fe5f016da9ba643cd79f95f3"]
+  is: 940982100683628323464188
+  says: "the Safe holds 940,982 MORPHO"
+  for: [what, notes]
+- id: debt-morpho-ae18
+  call: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+  fn: "position(bytes32,address)(uint256,uint128,uint128)"
+  args: ["0xae1839e7d779b32e91e2128405525b7f38478f38fed74b9a4795e8ed952592b7", "0x44ac1031d245d965fe5f016da9ba643cd79f95f3"]
+  is: [0, 900000000000, 30000000000000000]
+  says: "the Safe owes Morpho in this market: the middle number is its share of the loans"
+  for: [what, justification, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -235,7 +268,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that two of its four owners sign. All four owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 1,522 ynETHx.
+This Safe runs any transaction that two of its four owners sign. All four owners are ECDSA keys. A quantum attacker who derives two of them can take all it holds, above all 4,050,110 usdSHFmk, 1,522 ynETHx and 940,982 MORPHO.
 
 ## Evidence
 
@@ -261,7 +294,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.00 ETH + 2 priced tokens = $21,550
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,575,371 at the block, by those protocols' own prices.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 4,050,110 usdSHFmk ($4.2M), 1,522 ynETHx ($2.6M), 940,982 MORPHO ($1.4M), 19,291,158 SKY staked with Sky ($0.8M), 20.18 bbqXAUTturbo ($72k), 21,556 USDC ($22k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 
 ### Questions
@@ -271,3 +304,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.
