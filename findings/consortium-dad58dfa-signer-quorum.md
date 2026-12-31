@@ -525,6 +525,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: justification is now backed by fx-pa-owner and fx-exec-after (21 fx checks ok); live timelock, Safe 3/5 upgrades the proxy through the guard's one-day route; MEDIUM holds"
   claims: "12698540dbc9d9c9639636b62c27a6600293ad4c67d370c1d707add98c8e437f"
+- who: "skylenet:T-01a2c9ee-3c75-7756-ba29-ea5588636223, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: 9-of-12 ECDSA proofs; the upgrade Safe needs 3 of its 5 owners and two days through guard and timelock, one day with the guard keeper or the proposer key."
+  claims: "7c60741275eeb6558d9f904a841c4a92262853fb56789ea73c01f0a10ccfd517"
 related:
 - consortium-dad58dfa-rotate-signer-before-migrating
 ---

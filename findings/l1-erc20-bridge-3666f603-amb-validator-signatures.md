@@ -391,6 +391,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Gnosis roots pass verifySender (XDaiMessengerWrapper.sol:54-55) on an AMB needing 4 ecrecover signatures (BasicForeignAMB.sol:94); unbonded roots set at once (L1_Bridge.sol:227-244)"
   claims: "4c295cd7b4e2fede6a9e7adf63fece8c1280d1fc959ae6f343aee4cacd89bffd"
+- who: "skylenet:T-01a2c9ee-3c75-7756-ba29-ea5588636223, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: four forged AMB keys fake a Gnosis root; two of the admin Safe's three keys, after a one-day timelock, can swap a wrapper and take all 518,080 USDC."
+  claims: "6d8729da1650ecbc208c9415de8319ecfbd461a9f50c231964b5332f35db9539"
 related:
 - eternalstorageproxy-4c36d291-validator-signatures
 ---

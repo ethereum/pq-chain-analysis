@@ -440,6 +440,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: confirmTransferRoot (L1_Bridge.sol:217-230) trusts the Gnosis wrapper, which trusts the AMB's 4-of-n ecrecover (Message.sol:123); chainBalance[100] caps it; Hashi is not mandatory"
   claims: "3c0a19e8a003feef3ae8e7a0e9bef8e6f2605a58563ac82f3c04341970620907"
+- who: "skylenet:T-01a2c9ee-3c75-7756-ba29-ea5588636223, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: four forged AMB keys fake a Gnosis root; two of the admin Safe's three keys, after a one-day timelock, can swap a wrapper and take all 290,576 DAI."
+  claims: "bff99f82293166c3d5eab5f00e87e1d7e0f701fd8a44805ff91d3e8b79cd9744"
 related:
 - eternalstorageproxy-4c36d291-validator-signatures
 ---

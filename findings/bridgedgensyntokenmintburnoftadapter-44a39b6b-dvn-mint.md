@@ -338,6 +338,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM follows: 5 keys mint 417.5M AI (all current supply); value.usd 0 held, mint potential only in text; delegate sets verifiers; no post-quantum verifier exists"
   claims: "98416ab541b7cd30e533b8de208990bbcd5a6a2cfbaaf0e7906f8ba1ffbe0fff"
+- who: "skylenet:T-01a2c9ee-3c75-7756-ba29-ea5588636223, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold: five forged verifier keys mint 417,547,794 AI; timelock 0x8488dd29 has one proposer key, a seven-day delay and open execution."
+  claims: "48662937ab669975d3a99197b3a43397e0142215f9b521c7b78de40b4a6d8c41"
 related:
 - dvn-3a4636e9-dvn-ecdsa-signers
 - dvn-589dedbd-ecdsa-signer-quorum
