@@ -71,12 +71,12 @@ MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"  # Multicall3, deploye
 def unvalued(address: str) -> str | None:
     """Why ADDRESS is shown to hold nothing, so that valuing it token by token (a balanceOf per token of tools/tokens.json,
     plus every token's and feed's checks) is skipped and its value is 0; None: value it. No ETH, and one Multicall3 of
-    balanceOf over every token of tools/tokens.json answers 0 for each (a failed call counts as 0, as the valuer counts
+    balanceOf over every token of tools/tokens.json, deposits and vault shares too, answers 0 for each (a failed call counts as 0, as the valuer counts
     it): two reads. A reverted multicall values the address in full. An implementation behind a proxy is checked the
     same way: that a proxy runs its code says nothing of what it holds."""
     if int(nf.rpc("eth_getBalance", [address, hex(H)]), 16):
         return None
-    tokens = [t["address"] for t in nf.TOKENS["tokens"]]
+    tokens = [t["address"] for kind in ("tokens", "deposits", "vaults") for t in nf.TOKENS[kind]]
     arg = "000000000000000000000000" + address.lower()[2:]
     data = nf.sel("aggregate3((address,bool,bytes)[])") + encode(
         ["(address,bool,bytes)[]"], [[(t, True, bytes.fromhex(nf.sel("balanceOf(address)") + arg)) for t in tokens]]).hex()
