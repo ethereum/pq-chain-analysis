@@ -1,0 +1,18 @@
+0xf9862efc needs 4
+0x6c927e5b needs 1
+0x8cba0342 needs 3
+apxUSD pool holds 19957318.224082693
+  three keys without the inner Safes: refused
+     the inner Safes approve: False
+  two keys with them: refused
+     the inner Safes approve: True
+  three keys with them name a stranger the rebalancer: passed
+  the stranger takes 19957318.224082693 | left 0
+apyUSD pool holds 5194238.127440488
+  three keys without the inner Safes: refused
+     the inner Safes approve: False
+  two keys with them: refused
+     the inner Safes approve: True
+  three keys with them name a stranger the rebalancer: passed
+  the stranger takes 5194238.127440488 | left 0
+END
