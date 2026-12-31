@@ -1,0 +1,11 @@
+ordering Safe 0x169a99b9 3 of 5 guard 0xe5e3114df218f912f0f03f9b2fad4db8ba7cc1f0
+keys used ['0x192b678f988738e7f5e2641b3ef0cde603566705', '0x6074595197e5637c1b50fde0e6244ff43634289b', '0x7e1fbf7631ecba68d08bc75534c0c56bb5600ad6']
+1. two keys, in a marked block: (['0x1', '0x0'], [0, 1])
+2. three keys, unmarked block: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x95ad9b59', 'data': '0x95ad9b59'}}
+   three keys, marked block: (['0x1', '0x1'], [0, 1])
+3. execute at once: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x5ead8eb5: 06e3344bef155fb469834dced47a7fb0d2c301aeffda09687d0a3c01aba59a2f0000000000000000000000000000000000000000000000000000000000000004', 'data': '0x5ead8eb506e3344bef155fb469834dced47a7fb0d2c301aeffda09687d0a3c01aba59a2f0000000000000000000000000000000000000000000000000000000000000004'}}
+   after a day, by a stranger: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xe2517d3f: 0000000000000000000000002222222222222222222222222222222222222222d8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e53514
+   by one of the three, unmarked block: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x95ad9b59', 'data': '0x95ad9b59'}}
+   by one of the three, marked block: (['0x1', '0x1'], [0, 1])
+   pays True before {'USDT': 4111877.0528, 'USDC': 31074720.0568, 'WETH': 4746.8928, 'wstETH': 11379.4458, 'WBTC': 371.5719, 'USDe': 171215.9389, 'sUSDe': 4329649.4263, 'weETH': 1736.1517, 'cbBTC': 39.2642, 'LBTC': 14.0083, 'XAUt': 206.7621} left {}
+END
