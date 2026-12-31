@@ -1,0 +1,63 @@
+# Native's control contract: what an emergency pause stops (fork of block 26,740,000)
+
+## 1. The Safe orders the allowance, a pauser pauses
+## 83fc28e6 3 keys, guard 00000000
+  pausers ['0x011c99220db1b61d535e4615710cacf158f9911f', '0x347568b9d9343dd4ca8e54afe0b00b5151938f92', '0x9af62da7696d6f8ca701ddb1fc7734beedfbcdbc', '0x773b744c20e5e8a70793e3f51732159e512e28c1']
+  kind 0 proposed True executed False allowance False
+  kind 2 proposed True executed True allowance True
+   the Safe proposes: True
+   pauser 0x011c9922 pauses: True
+      he revokes the proposal: {'err': {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000
+      the Safe executes while paused: GS013
+      the Safe unpauses at once: GS013
+      paused now 1
+      and executes: GS013
+      allowance False
+      takes the WETH: {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}}
+      WETH left 999.4605082703954 of 999.4605082703954
+   the Safe proposes: True
+   pauser 0x347568b9 pauses: True
+      he revokes the proposal: {'err': {'code': 3, 'message': 'execution reverted: Ownable: caller is not the owner', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000
+      the Safe executes while paused: GS013
+      the Safe unpauses at once: GS013
+      paused now 1
+      and executes: GS013
+      allowance False
+      takes the WETH: {'err': {'code': 3, 'message': 'execution reverted', 'data': '0x'}}
+      WETH left 999.4605082703954 of 999.4605082703954
+
+## 2. How long a pause holds
+--- how long a pause holds
+   unpause by 0x347568b9: True
+   unpause by 0x9af62da7: {'err': {'code': 3, 'message': 'execution reverted: Only last pauser can immediate unpause', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000
+   unpause by 0x22222222: {'err': {'code': 3, 'message': 'execution reverted: Only last pauser can immediate unpause', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000
+   while paused: kind 0 32 bytes proposed; after a day executed False paused 1
+   while paused: kind 0 32 bytes proposed; after a day executed False paused 1
+   while paused: kind 6 32 bytes proposed; after a day executed False paused 1
+   while paused: kind 6 32 bytes proposed; after a day executed True paused 1
+   while paused: kind 7 32 bytes proposed; after a day executed False paused 1
+   while paused: kind 7 32 bytes proposed; after a day executed True paused 1
+   day 1 the Safe unpauses False executes the old order False paused 1
+   day 2 the Safe unpauses False executes the old order False paused 1
+   day 3 the Safe unpauses False executes the old order False paused 1
+   day 5 the Safe unpauses False executes the old order False paused 1
+   day 7 the Safe unpauses False executes the old order False paused 1
+   day 10 the Safe unpauses False executes the old order False paused 1
+   day 14 the Safe unpauses False executes the old order False paused 1
+   day 30 the Safe unpauses False executes the old order False paused 1
+   a pauser pauses before: True
+      can the Safe still propose: True
+   a stranger pauses: {'err': {'code': 3, 'message': 'execution reverted: Only emergency pauser or owner', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000
+
+## 3. Which orders still run during a pause (kind 1: CreditPoolUpdated, 6: SignerSet, 7: EpochUpdaterSet in the vault)
+  kind 2 proposed True executed True allowance True
+before ('9b9dc7c56e18cfda57d402ca7ded491b1544dc56', '0000000000000000000000000000000000000000', '83fc28e6962e41e38f7854308eff827e3f6b906b', ['f9911f', '938f92', 'fbcdbc', '2e28c1', "'0x'}}"], 'f00a89', 0)
+kind 1 attacker+true executed True ('9b9dc7c56e18cfda57d402ca7ded491b1544dc56', '0000000000000000000000000000000000000000', '83fc28e6962e41e38f7854308eff827e3f6b906b', ['f9911f', '938f92', 'fbcdbc', '2e28c1', "'0x'}}"], 'f00a89', 1) [('0xe3d41d19', '0x947aca30'), ('0x9b9dc7c5', '0x0e71fde5'), ('0x83fc28e6', '0x442e715f')]
+kind 6 attacker executed True ('9b9dc7c56e18cfda57d402ca7ded491b1544dc56', '0000000000000000000000000000000000000000', '83fc28e6962e41e38f7854308eff827e3f6b906b', ['f9911f', '938f92', 'fbcdbc', '2e28c1', "'0x'}}"], 'f00a89', 1) [('0xe3d41d19', '0x9eaa8975'), ('0x9b9dc7c5', '0x0e71fde5'), ('0x83fc28e6', '0x442e715f')]
+    attacker unpauses False accepts the vault False direct allowance False ('9b9dc7c56e18cfda57d402ca7ded491b1544dc56', '0000000000000000000000000000000000000000', '83fc28e6962e41e38f7854308eff827e3f6b906b', ['f9911f', '938f92', 'fbcdbc', '2e28c1', "'0x'}}"], 'f00a89', 1)
+kind 6 pauser executed True ('9b9dc7c56e18cfda57d402ca7ded491b1544dc56', '0000000000000000000000000000000000000000', '83fc28e6962e41e38f7854308eff827e3f6b906b', ['f9911f', '938f92', 'fbcdbc', '2e28c1', "'0x'}}"], 'f00a89', 1) [('0xe3d41d19', '0x9eaa8975'), ('0x9b9dc7c5', '0x0e71fde5'), ('0x83fc28e6', '0x442e715f')]
+kind 6 attacker+true executed True ('9b9dc7c56e18cfda57d402ca7ded491b1544dc56', '0000000000000000000000000000000000000000', '83fc28e6962e41e38f7854308eff827e3f6b906b', ['f9911f', '938f92', 'fbcdbc', '2e28c1', "'0x'}}"], 'f00a89', 1) [('0xe3d41d19', '0x9eaa8975'), ('0x9b9dc7c5', '0x0e71fde5'), ('0x83fc28e6', '0x442e715f')]
+kind 7 attacker executed True ('9b9dc7c56e18cfda57d402ca7ded491b1544dc56', '0000000000000000000000000000000000000000', '83fc28e6962e41e38f7854308eff827e3f6b906b', ['f9911f', '938f92', 'fbcdbc', '2e28c1', "'0x'}}"], 'f00a89', 1) [('0xe3d41d19', '0x538bd377'), ('0x9b9dc7c5', '0x0e71fde5'), ('0x83fc28e6', '0x442e715f')]
+    attacker unpauses False accepts the vault False direct allowance False ('9b9dc7c56e18cfda57d402ca7ded491b1544dc56', '0000000000000000000000000000000000000000', '83fc28e6962e41e38f7854308eff827e3f6b906b', ['f9911f', '938f92', 'fbcdbc', '2e28c1', "'0x'}}"], 'f00a89', 1)
+kind 7 pauser executed True ('9b9dc7c56e18cfda57d402ca7ded491b1544dc56', '0000000000000000000000000000000000000000', '83fc28e6962e41e38f7854308eff827e3f6b906b', ['f9911f', '938f92', 'fbcdbc', '2e28c1', "'0x'}}"], 'f00a89', 1) [('0xe3d41d19', '0x538bd377'), ('0x9b9dc7c5', '0x0e71fde5'), ('0x83fc28e6', '0x442e715f')]
+kind 7 attacker+true executed True ('9b9dc7c56e18cfda57d402ca7ded491b1544dc56', '0000000000000000000000000000000000000000', '83fc28e6962e41e38f7854308eff827e3f6b906b', ['f9911f', '938f92', 'fbcdbc', '2e28c1', "'0x'}}"], 'f00a89', 1) [('0xe3d41d19', '0x538bd377'), ('0x9b9dc7c5', '0x0e71fde5'), ('0x83fc28e6', '0x442e715f')]
