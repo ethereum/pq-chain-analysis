@@ -2,7 +2,7 @@
 id: safe-3f32bc09-morpho-vault-owner-keys
 format: 2
 title: "Two forged keys can lend away the deposits of four Morpho vaults"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take over the vaults and, days later, the cash in them; the owners can swap to post-quantum signers."
 category: quantum-exposure
@@ -398,7 +398,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: 2-of-3 plain-key owners, no module/guard; four Morpho V2 vaults owned ($59.0M), 3-day cap wait, the sentinel is this Safe and removable at once; refused, one short, swap-run work."
+  claims: "8828482087920c972f1daf5a9575aaf08f7e301325af4ffdbf8422e011eecd3e"
 related: []
 ---
 

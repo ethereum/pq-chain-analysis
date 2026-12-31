@@ -2,7 +2,7 @@
 id: gnosissafe-c65b975d-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-1 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owner can disable the module and change signers."
 category: quantum-exposure
@@ -307,7 +307,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1-of-1 Safe, plain key; DeFi Saver module enabled, `module-off` ok; take, refused, swap-run ok; Aave $1.04M/$0.65M matches. Module route: registry owner Safe, threshold 3. MEDIUM; `operator` fits."
+  claims: "6f5e0f7ca9dca39d8fc1cb4a0efc1e1adcc419ef35534b3389a9185fd736e0c9"
 related: []
 ---
 

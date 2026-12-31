@@ -2,7 +2,7 @@
 id: safe-c77cf843-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can take the money of this 3-of-5 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -243,7 +243,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass: 3-of-5 plain-key owners, no module or guard, taken, refused with real owners and one short, swap-run works; Aave debt $0.89M matches the text; name and code settle."
+  claims: "49022ed0bf043cf69d33eeb421c4f0804c3ae3ab367b42b64d0a00267e0ace22"
 related: []
 ---
 

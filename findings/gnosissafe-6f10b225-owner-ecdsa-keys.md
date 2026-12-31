@@ -2,7 +2,7 @@
 id: gnosissafe-6f10b225-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-1 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owner can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -263,7 +263,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1-of-1 Safe, plain key, no module/guard; take, refused, swap-run ok. Aave $1.84M/$1.66M matches (health 1.016). `operator`: owner's payments ~$174k vs $173k net, service payer shown. MEDIUM."
+  claims: "6bc33d52fcaeb61acfb9e73eaf7733daa933e82c34a6c92017a0d47b3b72a2c7"
 related: []
 ---
 

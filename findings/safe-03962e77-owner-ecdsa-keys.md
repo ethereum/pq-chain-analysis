@@ -2,7 +2,7 @@
 id: safe-03962e77-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can empty this 1-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -212,7 +212,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 1-of-3 Safe, no module or guard, one owner 7702-delegated; taken, refused and swap-run ok; name and code settle; usd 0 with whose=operator is explained and has no contradiction; MEDIUM holds."
+  claims: "48e6de33d85b4995ae1e5b46360db9c6371a5337b9202f8140b1901102941400"
 related: []
 ---
 
