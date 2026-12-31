@@ -2,7 +2,7 @@
 id: gnosissafel2-4e4f73f5-staked-eth-owner-keys
 format: 2
 title: "One forged key can send away this 2-of-2 Safe's staked ETH after 28 days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key gives both approvals after 28 days; the owners can be swapped for post-quantum signers in place."
 category: quantum-exposure
@@ -318,6 +318,185 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f99fd94fc43c3b96f7ece48513d7844dbbae118/validator-withdrawals/who-paid.md"
   says: "where the payers had that ETH from"
   for: [whose, notes]
+- id: src-1inch-v5
+  source: "0x1111111254eeb25477b68fb85ed929f73a960582"
+  file: "AggregationRouterV5.sol"
+  line: 4768
+  has: "contract AggregationRouterV5 is EIP712(\"1inch Aggregation Router\", \"5\"), Ownable,"
+  says: "1inch's AggregationRouterV5 is a verified router"
+  for: [whose, notes]
+- id: pay-1inch-v5
+  tx: "0x1ba27854c688ecab9dd1a93eba85b2a341fbe5b32183d86f7d267780c1199e29"
+  to: "0x1111111254eeb25477b68fb85ed929f73a960582"
+  ok: true
+  says: "AggregationRouterV5 paid the owner 114.56 ETH"
+  for: [whose, notes]
+- id: src-1inch-v4
+  source: "0x1111111254fb6c44bac0bed2854e76f90643097d"
+  file: "AggregationRouterV4.sol"
+  line: 2276
+  has: "contract AggregationRouterV4 is Ownable, EthReceiver, Permitable, UnoswapRouter, UnoswapV3Router, LimitOrderProtocolRFQ, ClipperRouter {"
+  says: "1inch's AggregationRouterV4 is a verified router"
+  for: [whose, notes]
+- id: pay-1inch-v4
+  tx: "0x00274f93b9a4c8ac5d041b949be95328fd1191005dce1c40451667f530c81412"
+  to: "0x1111111254fb6c44bac0bed2854e76f90643097d"
+  ok: true
+  says: "AggregationRouterV4 paid the owner 26.05 ETH"
+  for: [whose, notes]
+- id: src-1inch-v6
+  source: "0x111111125421ca6dc452d289314280a0f8842a65"
+  file: "contracts/networks/AggregationRouterV6.mainnet.sol"
+  line: 5740
+  has: "contract AggregationRouterV6 is EIP712(\"1inch Aggregation Router\", \"6\"), Ownable, Pausable,"
+  says: "1inch's AggregationRouterV6 is a verified router"
+  for: [whose, notes]
+- id: pay-1inch-v6
+  tx: "0xd5ebac7bbe28a875079164e32d77a3ed41784ffaf436e60748adafde4e386a0c"
+  to: "0x00000688768803bbd44095770895ad27ad6b0d95"
+  ok: true
+  says: "AggregationRouterV6 paid the owner 0.46 ETH"
+  for: [whose, notes]
+- id: src-punks
+  source: "0xb47e3cd837ddf8e4c57f05d70ab865de6e193bbb"
+  file: "CryptoPunksMarket.sol"
+  line: 2
+  has: "contract CryptoPunksMarket {"
+  says: "CryptoPunksMarket is the verified NFT market"
+  for: [whose, notes]
+- id: pay-punks
+  tx: "0x5b73f296c381301cc43ab29d0fb46b10c4fa15a83a8bf64510547196938d0424"
+  to: "0xb47e3cd837ddf8e4c57f05d70ab865de6e193bbb"
+  ok: true
+  says: "CryptoPunksMarket paid the owner 80 ETH"
+  for: [whose, notes]
+- id: src-cow
+  source: "0x9008d19f58aabd9ed0d60971565aa8510560ab41"
+  file: "src/contracts/GPv2Settlement.sol"
+  line: 21
+  has: "contract GPv2Settlement is GPv2Signing, ReentrancyGuard, StorageAccessible {"
+  says: "CoW Protocol's GPv2Settlement is a verified settlement contract"
+  for: [whose, notes]
+- id: pay-cow
+  tx: "0x1150ff40a1d3a65c4680e612f3abfab41ba9777d94722a126861f3c5114d7373"
+  to: "0x9008d19f58aabd9ed0d60971565aa8510560ab41"
+  ok: true
+  says: "GPv2Settlement paid the owner 29.21 ETH"
+  for: [whose, notes]
+- id: src-cbridge
+  source: "0x5427fefa711eff984124bfbb1ab6fbf5e3da1820"
+  file: "contracts/Bridge.sol"
+  line: 10
+  has: "contract Bridge is Pool {"
+  says: "Celer's Bridge is a verified bridge contract"
+  for: [whose, notes]
+- id: pay-cbridge
+  tx: "0xb3485f7d0d62cb92ee5aa6dfee7506d5fec7a0551f85a8e9e7e1232d05f97fa4"
+  to: "0x5427fefa711eff984124bfbb1ab6fbf5e3da1820"
+  ok: true
+  says: "Celer's Bridge paid the owner 24.30 ETH"
+  for: [whose, notes]
+- id: src-spoke
+  source: "0x4d9079bb4165aeb4084c526a32695dcfd2f77381"
+  file: "contracts/Ethereum_SpokePool.sol"
+  line: 10
+  has: "contract Ethereum_SpokePool is SpokePool, Ownable {"
+  says: "Across's Ethereum_SpokePool is a verified bridge contract"
+  for: [whose, notes]
+- id: pay-spoke
+  tx: "0x027f2dd59489ba5f4416095ed5b788a46d8f637f79c9e906fdc31a33b542f555"
+  to: "0x4d9079bb4165aeb4084c526a32695dcfd2f77381"
+  ok: true
+  says: "Ethereum_SpokePool paid the owner 7.43 ETH"
+  for: [whose, notes]
+- id: src-wethunwrap
+  source: "0x8290dbccb15b5a516deee2805c58e56075d6605e"
+  file: "contracts/helpers/WethUnwrapper.sol"
+  line: 12
+  has: "contract WethUnwrapper is OnlyWethReceiver, IPostInteractionNotificationReceiver {"
+  says: "WethUnwrapper is a verified unwrapping helper"
+  for: [whose, notes]
+- id: pay-wethunwrap
+  tx: "0x001b3dbdd2e4aa445a2d7ea1fb4d91885a4d87810e8e787bc1a0b31956c6af27"
+  to: "0x1111111254eeb25477b68fb85ed929f73a960582"
+  ok: true
+  says: "WethUnwrapper paid the owner 22 ETH"
+  for: [whose, notes]
+- id: src-etherpred
+  source: "0x8484ef722627bf18ca5ae6bcf031c23e6e922b30"
+  file: "EtherPredicateProxy.sol"
+  line: 163
+  has: "contract EtherPredicateProxy is UpgradableProxy {"
+  says: "EtherPredicateProxy is a verified bridge predicate contract"
+  for: [whose, notes]
+- id: pay-etherpred
+  tx: "0x8e650aa8ebf5be694d6e00a3e9c8c2af89d109b847632f695ea2cbae9cc1802c"
+  to: "0xa0c68c638235ee32657e8f720a23cec1bfc77c77"
+  ok: true
+  says: "EtherPredicateProxy paid the owner 10.53 ETH"
+  for: [whose, notes]
+- id: src-opyn
+  source: "0x9b8f14554f40705de7908879e2228d2ac94fde1a"
+  file: "contracts/core/OpynPerpVault.sol"
+  line: 49
+  has: "contract OpynPerpVault is ERC20, ReentrancyGuard, Ownable {"
+  says: "OpynPerpVault is a verified vault"
+  for: [whose, notes]
+- id: pay-opyn
+  tx: "0x1c9bf704b71c71791085095e9f6edddba540b019c5c0b60fc4bb75ee40708483"
+  to: "0x9b8f14554f40705de7908879e2228d2ac94fde1a"
+  ok: true
+  says: "OpynPerpVault paid the owner 17.96 ETH"
+  for: [whose, notes]
+- id: src-augustus
+  source: "0x6a000f20005980200259b80c5102003040001068"
+  file: "src/AugustusV6.sol"
+  line: 22
+  has: "contract AugustusV6 is Diamond, Routers {"
+  says: "Paraswap's AugustusV6 is a verified router"
+  for: [whose, notes]
+- id: pay-augustus
+  tx: "0x522d7de207f57bfba676305d70c56682dd2875194cac513d3704dbe4303ae4e9"
+  to: "0x6a000f20005980200259b80c5102003040001068"
+  ok: true
+  says: "AugustusV6 paid the owner 14.49 ETH"
+  for: [whose, notes]
+- id: src-swft
+  source: "0x92e929d8b2c8430bcaf4cd87654789578bb2b786"
+  file: "SwftSwap.sol"
+  line: 11
+  has: "contract SwftSwap is ReentrancyGuard, Ownable {"
+  says: "SwftSwap is a verified swap contract"
+  for: [whose, notes]
+- id: pay-swft
+  tx: "0x160f0b3375834f02eea2873609ec058eacab2cd18c6a441fbca884265055d125"
+  to: "0x92e929d8b2c8430bcaf4cd87654789578bb2b786"
+  ok: true
+  says: "SwftSwap paid the owner 3.88 ETH"
+  for: [whose, notes]
+- id: nonce-cad
+  nonce: "0xcad621da75a66c7a8f4ff86d30a2bf981bfc8fdd"
+  min: 1000000
+  says: "0xcad621da has sent over a million transactions, as an account that pays very many accounts"
+  for: [whose, notes]
+- id: pay-cad
+  tx: "0xc6e78139a6dc8e83c08040353b5caa0e5502440268d129db3bce1b71590f6a72"
+  to: "0x5f48f5a16769bba479e162f0b27257c1bfaf0cdc"
+  ok: true
+  says: "0xcad621da paid the owner 8 ETH"
+  for: [whose, notes]
+- id: deposit-1
+  tx: "0xabfe89cc6f084028d112e2fb2254f725fdb252e9aefad80a4ca54a0273c219ca"
+  to: "0xfa5f9eaa65ffb2a75de092eb7f3fc84fc86b5b18"
+  ok: true
+  says: "the owner sent 192 ETH to the AbyssEth2Depositor for this Safe's validators, one of six deposits"
+  for: [whose, notes]
+- id: deposit-2
+  tx: "0x9670b4f57e51fb24b29bd15e6667d9b26af948bba5d2028c681f6dd604c44f04"
+  to: "0xfa5f9eaa65ffb2a75de092eb7f3fc84fc86b5b18"
+  ok: true
+  says: "the owner sent 32 ETH to the AbyssEth2Depositor for this Safe's validators, one of six deposits"
+  for: [whose, notes]
 - id: allowance-eth
   source: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
   file: "/contracts/AlowanceModule.sol"
@@ -338,7 +517,19 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass; one forged key gives both approvals after 28 days, and whose is operator: no outside account gave the owner over half; its ETH came from its own trades."
+  claims: "fba48ef5920a76198a44e9253d937e389922708c1382007d46049209d453872b"
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass; one plain key and the timelock owner can order the Safe's validator to exit or merge after 28 days, and whose is operator: verified service payouts to the owner exceed the 416 ETH it paid in."
+  claims: "a90e98776a382774a5906c9dd8201792e0f7bc8964a8d2324b29f4bbff836e82"
 related: []
 ---
 
@@ -369,7 +560,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - Who can stop it: 0xdec56de6 and 0x00f21b43 may cancel an order in the timelock in the 28 days. The attacker can order again.
 - The Safe holds no ETH; the simulation gives it the 1 wei that an order costs.
-- Who paid the stake's deposits: owner 0x5f48f5a1 416 ETH; the Safe itself 43.2 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: the owners' own. No outside account sent the owner that paid more than half of its ETH. It came from its own trades on exchange contracts and NFT markets from June 2022 on, and 131 ETH in the Safe came from it. Read for the stake, not for what the Safe holds.
+- Who paid the stake's deposits: owner 0x5f48f5a1 416 ETH; the Safe itself 43.2 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: the owners' own. No outside account sent the owner that paid more than half of its ETH. It came from its own trades on exchange contracts and NFT markets from June 2022 on, and 131 ETH in the Safe came from it. Read for the stake, not for what the Safe holds. Checks: the verified services that paid the owner are `src-1inch-v5`, `src-1inch-v4`, `src-1inch-v6`, `src-punks`, `src-cow`, `src-cbridge`, `src-spoke`, `src-wethunwrap`, `src-etherpred`, `src-opyn`, `src-augustus` and `src-swft`, with a payout in `pay-1inch-v5`, `pay-1inch-v4`, `pay-1inch-v6`, `pay-punks`, `pay-cow`, `pay-cbridge`, `pay-spoke`, `pay-wethunwrap`, `pay-etherpred`, `pay-opyn`, `pay-augustus` and `pay-swft`; they paid 577.1 ETH. `nonce-cad` and `pay-cad` show 0xcad621da, an account with over a million transactions, paid 19.5 ETH. Together that is 596.6 ETH, more than the 416 ETH the owner paid in six deposits (`deposit-1`, `deposit-2`, `paid-in`).
 - The module is Safe's AllowanceModule, through which named accounts spend limits that the owners set. It sends ETH without data or a token transfer, and an exit or a merge needs data, so it can't order one.
 
 ### History
