@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 10336825
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -260,6 +260,51 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: funded-1
+  tx: "0xe5acbf0ac5937defea692904c76b7f5ca65b8f21a1c8f5e6ba12e7d7cc42de1c"
+  to: "0x1b4c87add7a98d28910a0e1ab616d71aa4b4ce8b"
+  ok: true
+  says: "Safe 0x1b4c87ad gave owner 0x162a8e51 5 ETH with this transaction"
+  for: [whose, notes]
+- id: funded-1-only
+  nonce: "0x162a8e51e69d72a4ba462220ae9a2e94e44d753f"
+  at: 13018295
+  is: 0
+  says: "one block before owner 0x162a8e51 ran this Safe, it had never sent a transaction"
+  for: [whose, notes]
+- id: ran-1
+  tx: "0xebf2f275b64aee9b287a2a6e06e01c487d21b7271480b9c983da16620e8d64fa"
+  to: "0x9d6a86facdcf24859a38e6b9a2ef87610a4fc157"
+  ok: true
+  says: "owner 0x162a8e51 then ran a transaction of this Safe, its first ever"
+  for: [whose, notes]
+- id: funded-2
+  tx: "0x3f1a1172c3257b720dc720a78474fe85cbc96e1888f287a61a762892c39ce8b8"
+  to: "0x1b4c87add7a98d28910a0e1ab616d71aa4b4ce8b"
+  ok: true
+  says: "Safe 0x1b4c87ad gave owner 0x5a5a8c7e 1 ETH with this transaction"
+  for: [whose, notes]
+- id: funded-2-only
+  nonce: "0x5a5a8c7e8448484cf3458d7f426876e79c529f41"
+  at: 14094466
+  is: 0
+  says: "one block before owner 0x5a5a8c7e ran this Safe, it had never sent a transaction"
+  for: [whose, notes]
+- id: ran-2
+  tx: "0x1ace9ac844e44e672f89f41891cccb24305dbfb7717fc6f97f5e1c4889434636"
+  to: "0x9d6a86facdcf24859a38e6b9a2ef87610a4fc157"
+  ok: true
+  says: "owner 0x5a5a8c7e then ran a transaction of this Safe, its first ever"
+  for: [whose, notes]
+- id: paid-by-1b4c87ad
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000001b4c87add7a98d28910a0e1ab616d71aa4b4ce8b", "0x0000000000000000000000009d6a86facdcf24859a38e6b9a2ef87610a4fc157"]
+  from: 21329594
+  to: 21329594
+  has: "7f8c1b4aeda"
+  says: "Safe 0x1b4c87ad paid 8,764,983 USDC into this Safe in block 21,329,594"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -290,10 +335,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 ### Checks
 
-- eth_getCode at block 26,738,500: 170 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x34cfac646f301356faa8b21e94227e3583fe3f5f
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
-- owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x9d6a86facdcf24859a38e6b9a2ef87610a4fc157: verified, name Proxy
 - Sourcify for 0x34cfac646f301356faa8b21e94227e3583fe3f5f: verified, name GnosisSafe
 - value at block 26,738,500: 0.01 ETH + 4 priced tokens = $10,336,825
@@ -301,12 +343,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, by our price list: LINK worth $10,307,821, USDC worth $28,983, ETH worth $22.
 - The simulation writes test keys into the owner list and changes nothing else.
 - The run moves all the LINK; USDC and ETH stay.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $5k and took out nothing. Other accounts left $301.5M, the largest 0x7a28b8cf with $191.4M. Money that reached an owner from another plain account in the week before it paid in counts as passing through. Nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. Safe 0x1b4c87ad paid in $18.8M, 6% of what came in. It gave owners 0x162a8e51 and 0x5a5a8c7e the only ETH they had when they first ran this Safe, so its money counts with the owners' (checks funded-1 to paid-by-1b4c87ad). Other accounts left $282.7M, the largest 0x7a28b8cf with $191.4M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2026-12-31: `whose` from open to mixed: a paying Safe funded two owners who then ran this one (#6943).
