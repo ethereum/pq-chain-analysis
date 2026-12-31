@@ -2,7 +2,7 @@
 id: safe-22740deb-owner-ecdsa-keys
 format: 2
 title: "Four forged keys can take the money of this Safe owned by other Safes"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys move what it holds; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -383,7 +383,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c2d6-4cac-74ca-a8a6-c5a00e618e71, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run clean: ECDSA owners, a test key set moves the funds, owners can swap in contract signers: class (a), MEDIUM."
+  claims: "42dbf301a55af9c4717f1480878768880c5e89f3a7e7fff8fce243b5d1cf2448"
 related: []
 ---
 
