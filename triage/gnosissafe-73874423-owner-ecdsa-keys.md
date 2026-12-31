@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0x738744237b7fd97af670d9ddf54390c24263cea8'
   name: GnosisSafe
-  project: safe
+  project:
   code: verified
   code_url: https://etherscan.io/address/0xd9db270c1b5e3bd161e8c8503c55ceabee709552#code
   proxy_of: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
@@ -144,6 +144,7 @@ The proxy delegates to the GnosisSafe 1.3.0 singleton. checkNSignatures loops ov
 
 - Header facts: this address alone, at block 26,438,999.
 - Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. The owners, present and former, paid in $2.0M and took out $40.9M, so nothing left is shown to be theirs. Most of what came in is the Safe's own swaps and savings deposits; the largest outside payer is 0x33a47b81 with $124.9M. Nothing shows whose that is.
+- Ruled out: project: the card named safe, but the Safe team does not hold these keys, and nothing shows who runs this multisig, so no project is set.
 
 ### Questions
 
@@ -154,4 +155,4 @@ The proxy delegates to the GnosisSafe 1.3.0 singleton. checkNSignatures loops ov
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
-- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front gives the owners and the threshold.
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front gives the owners and the threshold. The project, safe, is taken out.

@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0x2195cb272e3302dd234867bc85ca67b8560e3cdd'
   name: GnosisSafe
-  project: safe
+  project:
   code: verified
   code_url: https://etherscan.io/address/0xd9db270c1b5e3bd161e8c8503c55ceabee709552#code
   proxy_of: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
@@ -154,6 +154,7 @@ execTransaction calls checkNSignatures, which walks threshold-many 65-byte slots
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Owner list, threshold and modules of this Safe were not read in the checks shown.
 - Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. No owner paid in. 0x5754284f paid in 475 million USDT of the $546.6M that came in, and all but $10,203 has left. Nothing shows whose that is.
+- Ruled out: project: the card named safe, but the Safe team does not hold these keys, and nothing shows who runs this multisig, so no project is set.
 
 ### Questions
 
@@ -164,4 +165,4 @@ execTransaction calls checkNSignatures, which walks threshold-many 65-byte slots
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
-- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front gives the owners and the threshold.
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front gives the owners and the threshold. The project, safe, is taken out.

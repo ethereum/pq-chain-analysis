@@ -13,7 +13,7 @@ block: 26649000
 contract:
   address: "0x693fd0d89a7aeff73f10274899aebe59afba19d3"
   name: "Safe"
-  project: safe
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0x693fd0d89a7aeff73f10274899aebe59afba19d3#code
@@ -95,13 +95,6 @@ checks:
   is: empty
   says: the owner is a key with no code
   for: [what, evidence-2]
-- id: team
-  source: "0x75cf11467937ce3f2f357ce24ffc3dbf8fd5c226"
-  file: "contracts/Safe4337Module.sol"
-  line: 22
-  has: "* @custom:security-contact bounty@safe.global"
-  says: the verified source names the Safe team's security contact at safe.global
-  for: [project]
 - id: signed
   tx: "0x203e78c6cba2ba26a8c4f977bbf26eeb92a192b64f737659e3d437ac96fadab3"
   to: "0x0000000071727De22E5E9d8BAf0edAc6f37da032"
@@ -155,6 +148,7 @@ Safe4337Module.validateUserOp hands the operation to the Safe's checkSignatures 
 - The nonce-2 user operation in tx 0x203e78c6 (block 26,637,364) is signed by owners 0x1efb4136 and 0x3686fbd8; owner 0x1efb4136 has sent transactions (nonce 38), so two of its three owner keys have public keys on chain.
 - It shares owner 0x1efb4136 with Safe 0x8ea2f2f5; their other owners differ.
 - Whose money: read from Etherscan's full lists up to block 26,649,000, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. No owner paid in. One account, 0x08c3e74a, paid in everything.
+- Ruled out: project: the card named safe, but the Safe team does not hold these keys, and nothing shows who runs this multisig, so no project is set.
 
 ### Questions
 
@@ -164,4 +158,4 @@ Safe4337Module.validateUserOp hands the operation to the Safe's checkSignatures 
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26649000.
 - 2026-12-17: judgment written for discover task #3275 by casparschwa's agent.
-- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921).
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The project, safe, is taken out.

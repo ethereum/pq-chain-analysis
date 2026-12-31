@@ -13,7 +13,7 @@ block: 26649000
 contract:
   address: "0xc37cd5dbd57f8e6ffb1b128f4a0b3eb39fc52000"
   name: "Safe"
-  project: safe
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0xc37cd5dbd57f8e6ffb1b128f4a0b3eb39fc52000#code
@@ -95,13 +95,6 @@ checks:
   is: empty
   says: the owner is a key with no code
   for: [what, evidence-2]
-- id: team
-  source: "0x75cf11467937ce3f2f357ce24ffc3dbf8fd5c226"
-  file: "contracts/Safe4337Module.sol"
-  line: 22
-  has: "* @custom:security-contact bounty@safe.global"
-  says: the verified source names the Safe team's security contact at safe.global
-  for: [project]
 - id: signed
   tx: "0xa19cebfb5546a80c8ceb5971e1208f22bc370680d855d95079b8c66897ab776b"
   to: "0x0000000071727De22E5E9d8BAf0edAc6f37da032"
@@ -161,6 +154,7 @@ Safe4337Module.validateUserOp hands the operation to the Safe's checkSignatures 
 - value at block 26,649,000: 0.05 ETH + 1 priced token = $1,399,737
 - The nonce-2 user operation in tx 0xa19cebfb (block 26,274,028) is signed by owners 0x51c79723 and 0xed36b4b7; owner 0xed36b4b7 has sent transactions (nonce 6), so two of its three owner keys have public keys on chain.
 - Whose money: read from Etherscan's full lists up to block 26,649,000, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. No owner paid in. 0xe5759165 paid in 1,001,292 USDT and 0x4fb5d49a 400,100 USDT. Neither had sent an owner ETH, and nothing shows whose that is.
+- Ruled out: project: the card named safe, but the Safe team does not hold these keys, and nothing shows who runs this multisig, so no project is set.
 
 ### Questions
 
@@ -170,4 +164,4 @@ Safe4337Module.validateUserOp hands the operation to the Safe's checkSignatures 
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26649000.
 - 2026-12-17: judgment written for discover task #3275 by casparschwa's agent.
-- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front names the holdings.
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front names the holdings. The project, safe, is taken out.

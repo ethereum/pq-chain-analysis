@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0x748aed55d2a85d84e30558ed4798b0a47cb7dde6'
   name: Safe
-  project: safe
+  project:
   code: verified
   code_url: https://etherscan.io/address/0x41675c099f32341bf84bfc5382af534df5c7461a#code
   proxy_of: '0x41675c099f32341bf84bfc5382af534df5c7461a'
@@ -168,6 +168,7 @@ The proxy delegates to Safe 1.4.1 singleton 0x41675c09. execTransaction calls ch
 
 - Header facts: this address alone, at block 26,438,999.
 - Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. No owner paid in. Five accounts with more than a million transactions each, as services that pay the public have, paid in 90%, and a smart account that one of them owns, 0x2744dfd9, paid the rest. One of the five, 0x267be1c1, sent an owner its first ETH, but a service's payment does not show whose the money is.
+- Ruled out: project: the card named safe, but the Safe team does not hold these keys, and nothing shows who runs this multisig, so no project is set.
 
 ### Questions
 
@@ -178,4 +179,4 @@ The proxy delegates to Safe 1.4.1 singleton 0x41675c09. execTransaction calls ch
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
-- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front names the holdings. The front gives the owners and the threshold.
+- 2026-12-31: back to a candidate with whose empty (users before): the first reading of who paid in shows no answer (#6921). The front names the holdings. The front gives the owners and the threshold. The project, safe, is taken out.
