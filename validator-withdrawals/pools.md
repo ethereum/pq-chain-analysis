@@ -4,7 +4,7 @@ Reads at block 26,740,000 unless another is named. Stake at epoch 499,359 (block
 
 ## EigenPods
 
-563 pods have validators: 2,030,417 ETH, of which 1,997,463 is active. 290 of them have 300 ETH or more (2,009,632 ETH); all 290 name the beacon `0x5a2a4f2f3c18f09179b6703e63d9edd165909073` in their EIP-1967 beacon slot (read at 26,740,000). For all 563, and for every other pod the EigenPodManager `0x91e677b0…` ever deployed (34,742 in all), the creation code contains that beacon address (Xatu, `canonical_execution_contracts.init_code`, blocks 16,800,000 to 26,738,500). A pod's code has no function that changes its beacon. The 290 hold 5,661 ETH themselves and have 290 different owners.
+563 pods have validators: 2,030,417 ETH, in 32,648 validators, of which 1,997,463 is active and not yet exiting (epoch 499,359). `eigenpods.tsv` lists each with its validators, balance and EIP-1967 beacon slot, read at block 26,740,000: **all 563 name the beacon `0x5a2a4f2f3c18f09179b6703e63d9edd165909073`**. A pod can't change that. Its own code (846 bytes) only reads the slot and forwards the call, and the code it runs, `0x706b6196bff23d4294e2fc5d59e4757b277a981a`, holds neither the slot's number nor a DELEGATECALL. For every pod the EigenPodManager `0x91e677b0…` ever deployed (34,742), the creation code contains the beacon's address too (Xatu, `canonical_execution_contracts.init_code`, blocks 16,800,000 to 26,738,500).
 
 The beacon's owner is the Safe `0x369e6f59` (1 of 2). Its two owners:
 
