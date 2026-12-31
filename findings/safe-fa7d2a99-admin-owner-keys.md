@@ -382,6 +382,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: the 5-of-9 Safe is sole admin of both bridges, can grant the payout role, five test keys take 83,329 ETH and 937.5M USDC, and the Timelock's delay is 0."
   claims: "3561c9d31fac9c054681df39a0c308ca775832ffc71c2d47648aa7dd96372d0f"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main is the Timelock role and bridge-owner checks, two logs checks and one 'whose' line; 16 in and 13 out are real transfers by 6 senders and 5 receivers; selector backed; MEDIUM."
+  claims: "a71a2d4c485ad31d1983731eac25339d3304307d6f6eaef538c0b8356562c8d8"
 related: [etherpredicateproxy-8484ef72-checkpoint-validator-keys, erc20predicateproxy-40ec5b33-checkpoint-validator-keys]
 ---
 

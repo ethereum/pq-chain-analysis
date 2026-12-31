@@ -454,6 +454,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 6-of-10 Safe, no module/guard; orders and runs the 10-day timelock that owns the bridge and restaker; canceller Safe needs 4 and has 4 plain keys (I read), can't propose. MEDIUM."
   claims: "76a139cc7af3dc16c643f127573713ad3bc17e930ed4a878f1288d42aed88224"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Node of 30 validators, all 0x02 credentials naming it (read); 57,134 ETH, code/power/root checks, ten-day wait, queues and owners' remedy stated; whose checks ok. MEDIUM stands."
+  claims: "a52e9253919502074af357003f06e32a0b39b89fb76ebd0cd7a09b17b5d98220"
 related: [etherfioftadapterupgradeable-cd2eb13d-dvn-escrow]
 ---
 
