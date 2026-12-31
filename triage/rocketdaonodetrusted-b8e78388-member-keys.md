@@ -314,6 +314,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/47cf763794245ac7d457948a4162f1a8b5b7b6aa/rocket-pool/minipools.tsv"
   says: "their addresses"
   for: [notes]
+- id: holders
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/55a8f3807cafa4bb99d19f97b7ba474cac0644c4/pool-money/README.md"
+  says: "18,283 accounts hold rETH, and 4,177 node operators are registered"
+  for: [whose, notes]
 - id: council
   call: "0x84ae6d61df5c6ba7196b5c76bcb112b8a689ad37"
   fn: "getMemberAt(uint256)(address)"
@@ -403,7 +407,7 @@ Rating: members can be replaced one by one with post-quantum accounts, without a
 - Who can stop it: the security council, in the last seven days. Its one member is the 2-of-3 Safe 0x6c565af3.
 - A node operator's key alone can't order a megapool's exit or merge: the code has no such function.
 - The megapools' own cards are about a stored BLS key and count only what each contract holds.
-- Whose money: rETH holders' and node operators', all of them users.
+- Whose money: rETH holders' and node operators', all of them users. 18,283 accounts hold rETH, the largest 6% of it, and 4,177 operators are registered.
 - The committee also reports prices and balances. What false reports could do wasn't looked at.
 
 ### History
