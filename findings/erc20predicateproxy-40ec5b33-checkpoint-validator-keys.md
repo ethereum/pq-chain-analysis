@@ -418,7 +418,6 @@ So the Timelock guards only the replacement of the code, and it guards that with
 
 ### Checks
 
-- Value: the header's $1,512,148,755 is what this predicate holds in ETH and priced tokens at the block; unpriced tokens are not counted.
 - Not counted in activity: the predicate is called internally; the RootChainManager proxy had 17,403 successful transactions in the 90 days to the block (XATU).
 - The checkpoint check itself is the stake manager's card (same pattern, MEDIUM); this card covers the money it guards here. No card or review row on this address before.
 - Run on a fork at block 26,740,000: five owners approve, the Safe grants the role on both bridges, and the account empties them. With four approvals the Safe refuses (GS020). Record: branch material/one-time-signer-runs, multisig-power/fork/polygon.txt.
