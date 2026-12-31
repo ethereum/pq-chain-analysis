@@ -2,7 +2,7 @@
 id: safe-adf9e6c8-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can take the money of this 1-of-2 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "One forged owner key moves what it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -214,13 +214,7 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "CPerezz:census-01a28342-StampD, Claude"
-  date: 2026-12-31
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: All checks pass: 1-of-2 plain-key owners, no module or guard, taken with one test key and refused with the real owners, swap-run works; owners paid in $4.4M so mixed holds; Aave debt $0.11M matches."
-  claims: "ad2ecbea2532536d057e60c58d932ac62d4fd5efa3ccf29648c708f6559a8cbe"
+reviews: []
 related: []
 ---
 
