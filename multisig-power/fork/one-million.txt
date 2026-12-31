@@ -1,0 +1,715 @@
+Runs on a fork of block 26,740,000: 60 multisigs whose contracts hold $1M to $5M, and those below that reach $0.8M.
+Each run gives the forged approval of the owners, first one key short, then all. "way" is how the multisig reaches the money. Scripts: one-million-*.py.
+Refused with GS020 or "Signatures data too short": one key short. GS013: the inner call failed.
+
+==== auto60
+## 02f5aa2f 3 keys, guard 00000000
+   0x0669bcdc way: Safe > its own upgrade function
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0x0669bcdc before {'ETH': 3186.123} left {} | got {'ETH': 3186.123}
+END
+==== auto60b
+owners with code []
+## ba2906b1 2 keys, guard 00000000
+   0x1e0447b1 NO UPGRADE WAY []
+## bfb6669e 2 keys, guard 00000000
+   0xbcd7254a NO UPGRADE WAY ['0x5924a28caaf1cc016617874a2f0c3710d881f3c1']
+## 8893335c 2 keys, guard 00000000
+   0x713441e6 NO UPGRADE WAY []
+   0xc2e75f4d NO UPGRADE WAY []
+## 83fc28e6 3 keys, guard 00000000
+   0xe3d41d19 NO UPGRADE WAY ['0x9b9dc7c56e18cfda57d402ca7ded491b1544dc56']
+## 82af9d2e 5 keys, guard 00000000
+   0x439cac14 NO UPGRADE WAY []
+## 8165e519 3 keys, guard 00000000
+   0x825e1e13 NO UPGRADE WAY ['0xa50e2fc91964cd4ae0f63fcae8add4db75485906']
+## 545a65a9 3 keys, guard 00000000
+   0xf955c57f way: Safe > proxy admin
+   new code, one key short: refused: execution reverted: Signatures data too short
+   new code: True
+   the new code pays out: True
+     0xf955c57f before {'USDT': 3632555.249, 'USDe': 207364.188, 'WETH': 91.902, 'USDC': 44260.234, 'WBTC': 0.189, 'LINK': 189.077} left {} | got {'USDT': 3632555.249, 'USDe': 207364.188, 'WETH': 91.902, 'USDC': 44260.234, 'WBTC': 0.189, 'LINK': 189.077}
+END
+==== auto60c
+## f2b3e628 OWNERS AssertionError(('0xf2b3e6287d5bd6c9594120a287e9241bc5807bf1', 'too few usable owners')) [('0x922fcdce011ce6aa63d590f2abe8be451fb35313', 'contract'), ('0x663faf9efc9ddc987cda07176e22b27d50277bbf', 'contract'), ('0x247b57471ff9f4c99759ebca3adf59c1a8f3583c', 'contract')]
+## 4e834ca9 2 keys, guard 00000000
+   0x816f7224 way: Safe > proxy admin
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0x816f7224 before {'USDC': 1991273.906, 'USDT': 1417253.92, 'ETH': 138.633} left {} | got {'USDC': 1991273.906, 'USDT': 1417253.92, 'ETH': 138.633}
+## 32da6013 4 keys, guard 00000000
+   0xa4ca04d0 way: Safe > its own upgrade function
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0xa4ca04d0 before {'USDC': 1391276.481, 'USDT': 204506.338, 'weETH': 90.557, 'wstETH': 46.969, 'WETH': 2.749, 'ETH': 0.0} left {} | got {'USDC': 1391276.481, 'USDT': 204506.338, 'weETH': 90.557, 'wstETH': 46.969, 'WETH': 2.749, 'ETH': -0.0}
+   0xaeb0c00d way: Safe > its own upgrade function
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0xaeb0c00d before {'ETH': 1076.933} left {} | got {'ETH': 1076.932}
+## 30506204 3 keys, guard 00000000
+   0x98169228 way: Safe > proxy admin
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0x98169228 before {'ETH': 2176.0} left {} | got {'ETH': 2176.0}
+## aee01705 3 keys, guard 00000000
+   0x98169228 NO UPGRADE WAY []
+## 56121a86 2 keys, guard 00000000
+   0x7b02d139 way: Safe > proxy admin
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0x7b02d139 before {'ETH': 1158.49} left {} | got {'ETH': 1158.49}
+   0xdc166445 way: Safe > proxy admin
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0xdc166445 before {'USDC': 735560.147, 'WBTC': 6.919, 'DAI': 134707.763, 'USDT': 134227.402} left {} | got {'USDC': 735560.147, 'WBTC': 6.919, 'DAI': 134707.763, 'USDT': 134227.402}
+## 47203424 2 keys, guard 00000000
+   0xd7e4b67e NO UPGRADE WAY []
+## 7b2c1cbb 3 keys, guard 00000000
+   0xd7e4b67e way: Safe > its own upgrade function
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0xd7e4b67e before {'ETH': 2016.669} left {} | got {'ETH': 2016.669}
+## b6d22223 1 keys, guard 00000000
+   0x579ecfe4 NO UPGRADE WAY []
+## 07e4909e 3 keys, guard 00000000
+   0x61a7ebc6 way: Safe > its own upgrade function
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0x61a7ebc6 before {'LINK': 515.08, 'UNI': 561.462, 'ETH': 1929.569} left {} | got {'LINK': 515.08, 'UNI': 561.462, 'ETH': 1929.569}
+## 45b977ce 6 keys, guard 00000000
+   0x84ffdc9d way: Safe > timelock 0x1112d5c55670cb5144bf36114c20a122908068b9 604800 > proxy admin
+   order, one key short: GS020
+   order: True
+   run at once: GS013
+   run after the wait: True
+   the new code pays out: True
+     0x84ffdc9d before {'ETH': 519.357} left {} | got {'ETH': 519.357}
+   0x9f0491b3 way: Safe > timelock 0x1112d5c55670cb5144bf36114c20a122908068b9 604800 > proxy admin
+   order, one key short: GS020
+   order: True
+   run at once: GS013
+   run after the wait: True
+   the new code pays out: True
+     0x9f0491b3 before {'ETH': 738.985} left {} | got {'ETH': 1258.342}
+   0xcf5ea1b3 way: Safe > timelock 0x1112d5c55670cb5144bf36114c20a122908068b9 604800 > proxy admin
+   order, one key short: GS020
+   order: True
+   run at once: GS013
+   run after the wait: True
+   the new code pays out: True
+     0xcf5ea1b3 before {'ETH': 528.372} left {} | got {'ETH': 1786.714}
+## 92e0e0b1 6 keys, guard 00000000
+   0x7f82f57f way: Safe > proxy admin
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0x7f82f57f before {'ETH': 1746.916} left {} | got {'ETH': 1746.916}
+## 9437b2a8 5 keys, guard 00000000
+   0x5e362eb2 NO UPGRADE WAY []
+## 9fe65a54 3 keys, guard 00000000
+   0xa1e2481a way: Safe > its own upgrade function
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0xa1e2481a before {'WETH': 1247.218, 'USDT': 694392.392, 'crvUSD': 17609.322, 'USDC': 11216.081, 'UNI': 1161.789} left {} | got {'WETH': 1247.218, 'USDT': 694392.392, 'crvUSD': 17609.322, 'USDC': 11216.081, 'UNI': 1161.789}
+## 57981b1e 2 keys, guard 00000000
+   0x223592a1 NO UPGRADE WAY []
+## 7101b786 5 keys, guard 00000000
+   0xfe89cc7a NO UPGRADE WAY ['0x2acbf518b3759f6e1fa163294eda55bf1d0ae051']
+## 33333333 3 keys, guard 00000000
+   0xc0a85920 NO UPGRADE WAY ['0x1dccd4628d48a50c1a7adea3848bcc869f08f8c2']
+## f5be8b4c 2 keys, guard 00000000
+   0x86fb84e9 NO UPGRADE WAY []
+## b0895da7 2 keys, guard 00000000
+   0xa4b86bcb NO UPGRADE WAY []
+## f56d6601 3 keys, guard 00000000
+   0xde44c213 NO UPGRADE WAY []
+## 141c03ab 4 keys, guard 96278d29
+   0xe0406bee NO UPGRADE WAY ['0xbcfc599bcf30063b5d371a95af7b17c07b95c178']
+## 67f60b08 2 keys, guard 00000000
+   0x1116898d NO UPGRADE WAY []
+## 67b6f699 4 keys, guard 00000000
+   0x3a43aec5 NO UPGRADE WAY ['0x9524e25079b1b04d904865704783a5aa0202d44d']
+   0x5dd8bfa6 NO UPGRADE WAY ['0x9524e25079b1b04d904865704783a5aa0202d44d']
+## f330b5fe 2 keys, guard 00000000
+   0xac0f906e NO UPGRADE WAY []
+## 14bcd9da 3 keys, guard 00000000
+   0x6eaf19b2 NO UPGRADE WAY []
+## 22261b4d 5 keys, guard 00000000
+   0x551d1557 NO UPGRADE WAY ['0x2225dabffc7f862c99477381e971e8b1fdab467e']
+## a52fd396 3 keys, guard 00000000
+   0x7ba7d4b2 NO UPGRADE WAY []
+## e46cfb08 3 keys, guard 00000000
+   0x3582b9ac NO UPGRADE WAY ['0x00939cafb38d103ae3278111634d75e2ec1f9f3e']
+## e7c9a9dd 3 keys, guard 00000000
+   0xc67a8c5f way: Safe > its own upgrade function
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0xc67a8c5f before {'USDC': 1642582.011} left {} | got {'USDC': 1642582.011}
+## 659839c9 3 keys, guard 00000000
+   0x6be7741d NO UPGRADE WAY ['0x631c8209684e5184e1d3f7ef2bef669c3ae67eaa', '0x10a6354f5b1fdb96e7d36678557a55b639ea8aff', '0xbe91e4074ffbbc208faa4d3a3b260ebbea162282']
+## d48b7e87 3 keys, guard 00000000
+   0xef417fce NO UPGRADE WAY ['0x9778d78495cbbfce0b1f6194526a8c3d4b9c3aaf', '0x130ca661b9c0bcbcd1204adf9061a569d5e0ca24']
+## e0b96195 2 keys, guard 00000000
+   0x4f32ab77 NO UPGRADE WAY []
+## 4092a77b OWNERS AssertionError(('0x4092a77baf58fef0309452ceacb09221e556e112', 'too few usable owners')) [('0xc03172263409584f7860c25b6eb4985f0f6f4636', 'contract'), ('0x9eb44da23433b5caa1c87e35594d15fceb08d34d', 'contract')]
+## 145c79a1 3 keys, guard 00000000
+   0xbfd291da NO UPGRADE WAY ['0x4ff0455bcfbb5886607c078e0f43efb5de34def4', '0x17e66b1e0260c930bfa567ff3ab5c71794279b94']
+## 5112eba9 3 keys, guard 00000000
+   0xb8f275fb way: Safe > proxy admin
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0xb8f275fb before {'USDC': 1259775.191, 'WETH': 66.977, 'USDT': 71342.313} left {} | got {'USDC': 1259775.191, 'WETH': 66.977, 'USDT': 71342.313}
+## 271a7839 OWNERS AssertionError(('0x271a78390dc9ba83a6d5c0476108fbd2a85ca335', 'too few usable owners')) [('0x8945e06794d593701bfdb7b2c2a37ba68ba68375', 'contract'), ('0x5a18e7cdb504c271b2afe59189ae5ef44c6d3013', 'contract'), ('0x74492399c1f17e7df163475933ed594c11a5257e', 'contract'), ('0x7ae58e9f97686253b00e68112b0309c06f3d6e3d', 'contract'), ('0x3d002911c854a743b00452e1e0c6a321e55e3991', 'eoa')]
+## c34c24ac 3 keys, guard 00000000
+   0xa5aea6ca NO UPGRADE WAY ['0x894cc200ddc79292c1bbc673706903f83ff9d787']
+## b1748c79 3 keys, guard 00000000
+   0x32467a5f NO UPGRADE WAY []
+## 3a23919d 4 keys, guard 00000000
+   0xec33298a NO UPGRADE WAY []
+  owners with code []
+## 3228f00f 3 keys, guard 00000000
+   0x2171e6d3 way: Safe > proxy admin
+  FAILED TypeError("int() can't convert non-string with explicit base") /repo/.amp/in/orb-backup/dpow3/run.py", line 22, in ms |     n=int(f.sc(m,'transactionCount()'),16); r=f.tx(ow[0],m,cd('submitTransaction(address,uint256,bytes)',(to,0,hb(data)))); assert r['ok'],r |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ | TypeError: int() can't convert non-string with explicit base | 
+## 05ecfa88 2 keys, guard 00000000
+   0xfa0e06b5 NO UPGRADE WAY []
+## 1118e1c0 3 keys, guard 00000000
+   0x01980bd1 way: Safe > its own upgrade function
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0x01980bd1 before {'wstETH': 660.247} left {} | got {'wstETH': 660.247}
+## 5130e9ad 2 keys, guard 00000000
+   0xf907f7c6 NO UPGRADE WAY []
+## 67ca7ca7 5 keys, guard 00000000
+   0x5f6ae08b way: Safe > its own upgrade function
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0x5f6ae08b before {'stETH': 808.631} left {} | got {'stETH': 808.631}
+## 20fdf475 4 keys, guard 00000000
+   0x48c11b86 NO UPGRADE WAY ['0x25eaf579ca2255faa5463c635eec28697b5b8846', '0xba829003e6b5dd858fbed3945719939a6dc3073b']
+## deb53891 3 keys, guard 00000000
+   0x5ae365ac NO UPGRADE WAY []
+## 0a0e559b 5 keys, guard 00000000
+   0xe2324cf1 NO UPGRADE WAY []
+## 246f3777 2 keys, guard 00000000
+   0x28a92dde NO UPGRADE WAY []
+## a75c21c5 2 keys, guard 00000000
+   0x003ca23f NO UPGRADE WAY ['0xc2b66e247dae5ee749ae1d827190115f3653de06']
+## 6c15e4bc 4 keys, guard 00000000
+   0x6cbe98eb way: Safe > its own upgrade function
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0x6cbe98eb before {'WBTC': 22.11} left {} | got {'WBTC': 22.11}
+## 4b55fa10 3 keys, guard 00000000
+   0x7bee381d NO UPGRADE WAY []
+END
+==== auto61
+## 5e89f8d8 3 keys, guard 00000000
+   0x6a11f3e5 NO UPGRADE WAY []
+## 520cf70a 2 keys, guard 00000000
+   0xbca3039a way: Safe > proxy admin
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0xbca3039a before {'USDC': 459615.327, 'USDT': 228384.185, 'WBTC': 2.363, 'USDe': 7004.271, 'PYUSD': 2487.358, 'ETH': 102.078} left {} | got {'USDC': 459615.327, 'USDT': 228384.185, 'WBTC': 2.363, 'USDe': 7004.271, 'PYUSD': 2487.358, 'ETH': 102.078}
+## 51f6696a 3 keys, guard 00000000
+   0x64192819 NO UPGRADE WAY ['0x2cf3cfb17774ce0cfa34bb3f3761904e7fc3fadb']
+  owners with code []
+## 2da02ac5 2 keys, guard 00000000
+   0x64192819 NO UPGRADE WAY []
+## f155a263 2 keys, guard 00000000
+   0x7623e9dc NO UPGRADE WAY []
+## 10ab2d9c 5 keys, guard 00000000
+   0x367e59b5 NO UPGRADE WAY []
+## 0b0a167a 2 keys, guard 00000000
+   0x9c1f0e3d way: Safe > its own upgrade function
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0x9c1f0e3d before {'ETH': 601.897} left {} | got {'ETH': 601.897}
+## 45f16a36 2 keys, guard 00000000
+   0xe3c3a57e NO UPGRADE WAY []
+## 418c1f1f OWNERS AssertionError(('0x418c1f1f83cf34c0ea8bcfce951c5d7531789754', 'too few usable owners')) [('0xf72989cf9630c5b06810b54303b0daece3f77792', 'contract'), ('0x6618c49fbe0e235e2f6fd6ee7d025ce8275881e2', 'contract'), ('0xd20a8eeefe93b728813c3f8fc9b6998b07be51dc', 'eoa'), ('0xc1caf43fb9ac723fef07ea94a1c423880cdf5301', 'contract')]
+## beb28978 6 keys, guard 00000000
+   0x8481a6eb way: Safe > admin itself
+   new code, one key short: refused: execution reverted: Signatures data too short
+   new code: True
+   the new code pays out: True
+     0x8481a6eb before {'USDC': 908726.004} left {} | got {'USDC': 908726.004}
+## 1ec07855 2 keys, guard 00000000
+   0xb8901acb NO UPGRADE WAY ['0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7']
+## 9f8102b1 3 keys, guard 00000000
+   0x33b41fe1 way: Safe > proxy admin
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0x33b41fe1 before {'USDC': 685216.743, 'USDT': 189162.236, 'ETH': 0.159} left {} | got {'USDC': 685216.743, 'USDT': 189162.236, 'ETH': 0.159}
+## 24d07ed5 4 keys, guard 00000000
+   0x2dabcea5 NO UPGRADE WAY ['0x54e44dbb92dba848ace27f44c0cb4268981ef1cc', '0x275ac9c64ef372f528f7c87d3a987d1e3d76ca65']
+## d2f73c7a 3 keys, guard 00000000
+   0xec0377a6 way: Safe > its own upgrade function
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0xec0377a6 before {'USDT': 446906.497, 'USDC': 173275.527, 'ETH': 136.759} left {} | got {'USDT': 446906.497, 'USDC': 173275.527, 'ETH': 136.759}
+## 8044f710 3 keys, guard 00000000
+   0xc81fd894 NO UPGRADE WAY []
+  owners with code []
+## 040007b1 2 keys, guard 00000000
+   0x12ed6935 way: Safe > proxy admin
+   new code, one key short: recorded, not executed
+   new code: True
+   the new code pays out: True
+     0x12ed6935 before {'USDT': 780554.357, 'DAI': 40063.458, 'USDC': 1060.545} left {} | got {'USDT': 780554.357, 'DAI': 40063.458, 'USDC': 1060.545}
+## 65c595ee 3 keys, guard 00000000
+   0x119dd7da NO UPGRADE WAY ['0x4e9be1e46366e0f255ca7578467e3e0bbe7514de', '0x34e8bb9e0fa50d63bfca1d8e83ddba0d9fd5c062', '0x442fc59547ec00018a395c7416ed12d88a9082e6']
+## a08a0dc4 3 keys, guard 00000000
+   0x119dd7da NO UPGRADE WAY ['0x4e9be1e46366e0f255ca7578467e3e0bbe7514de', '0x34e8bb9e0fa50d63bfca1d8e83ddba0d9fd5c062']
+END
+==== man60
+## 8165e519 3 keys, guard 00000000
+  timelock 0x9240f61f843276cf9d269edb2c846dde96184712 wait 1209600
+   order 0, one key short: GS020
+   order 0, all keys: True
+   run at once: refused: execution reverted: custom error 0x5ead8eb5: 0b12387d17eedb6fb7e5dd42252c3824204fc4024f64b9a93511a1051ceae42000000000000
+   run 0 after the wait: True
+   the new code pays out: True
+     0x825e1e13 before {'USDC': 2539407.789, 'USDS': 1560875.619} left {} | got {'USDC': 2539407.789, 'USDS': 1560875.619}
+  owners with code []
+## ba2906b1 2 keys, guard 00000000
+  wait of the wallet 259200
+   one key only, after the wait: refused: execution reverted: TX_NOT_FULLY_CONFIRMED
+   confirm: True
+   run at once: True
+   confirm: True
+   confirm: True
+   run after the wait: refused: execution reverted
+   run after the wait: True
+   run after the wait: True
+     (test money): True
+   approve: True
+   supply 1000000 and borrow everything: True
+     0x1e0447b1 before {'WETH': 1597.956, 'DAI': 1529306.692, 'USDC': 830089.005} left {'USDC': 830090004670} | got {'WETH': 1597.956, 'DAI': 1529306.692, 'USDC': 0.0}
+## bfb6669e 2 keys, guard 00000000
+     (test money): True
+   stake 10,000 LOOKS: True
+   new owner, one key short: GS020
+   new owner, all keys: True
+  share 0.00019094391817439907
+   the new owner sets the rewards: True
+   harvest: True
+     0xbcd7254a before {'WETH': 2854.267} left {'WETH': 2854267465872810025} | got {'WETH': 2851.413}
+## 8893335c 2 keys, guard 00000000
+   new trusted sender, one key short: GS020
+   new trusted sender, all keys: True
+  releases [True, True]
+     0x713441e6 before {'WBTC': 17.593} left {'WBTC': 1741720797} | got {'WBTC': 0.176}
+     attacker [('WBTC', 17593139)]
+   new trusted sender, one key short: GS020
+   new trusted sender, all keys: True
+  releases [True, True]
+     0xc2e75f4d before {'USDT': 3447696.654} left {} | got {'USDT': 3447696.654}
+     attacker [('USDT', 3447696654171)]
+## 83fc28e6 3 keys, guard 00000000
+   allowance at once, one key short: GS020
+   allowance at once, all keys: GS013
+   proposal kind 0 True
+   proposal kind 1 GS013
+   proposal kind 2 True
+   proposal kind 3 True
+   proposal kind 4 GS013
+   proposal kind 5 GS013
+## 47203424 2 keys, guard 00000000
+refused: execution reverted
+['WITHDRAW_AUTHORITY_ROLE']
+   a new withdrawer, one key short: GS020
+   a new withdrawer, all keys: True
+   it withdraws: True
+     0xd7e4b67e before {'ETH': 2016.669} left {} | got {'ETH': 2016.669}
+## a52fd396 3 keys, guard 00000000
+   withdraw stETH, one key short: GS020
+   withdraw stETH, all keys: True
+     0x7ba7d4b2 before {'stETH': 1082.781} left {} | got {'stETH': 1082.781}
+## 14bcd9da 3 keys, guard 00000000
+   withdraw USDC, one key short: GS020
+   withdraw USDC, all keys: True
+     0x6eaf19b2 before {'USDC': 1779996.171} left {} | got {'USDC': 1779996.171}
+## f56d6601 3 keys, guard 00000000
+   withdraw wstETH, one key short: GS020
+   withdraw wstETH, all keys: GS013
+     0xde44c213 before {'wstETH': 1017.712} left {'wstETH': 1017711946885045893610} | got {'wstETH': 0.0}
+## 57981b1e 2 keys, guard 00000000
+  timelock 0x223592a191ecfc7fdc38a9256c3bd96e771539a9 wait 172800
+   order 0, one key short: GS020
+   order 0, all keys: True
+   order 1, one key short: GS020
+   order 1, all keys: True
+   run at once: GS013
+   run 0 after the wait: True
+   run 1 after the wait: True
+     0x223592a1 before {'USDC': 2538740.503, 'WETH': 4.748, 'ETH': 4.203} left {'ETH': 4202972161061518027} | got {'USDC': 2538740.503, 'WETH': 4.748, 'ETH': 0.0}
+## f5be8b4c 2 keys, guard 00000000
+  wait for new settings 604800
+   a trade with its own adapter today: True
+   ask for settings without rules, one key short: refused: execution reverted: Signatures data too short
+   ask for settings without rules, all keys: True
+   switch at once: True
+   switch after the wait: True
+   the trade under the new settings: True
+     0x86fb84e9 before {'stETH': 1492510165411328572092, 'WETH': 1089453830156349509} left {'stETH': 1, 'WETH': 0, 'ETH': 0} adapter got [1492510165411328572090, 1089453830156349509]
+## 659839c9 3 keys, guard 00000000
+  timelock 0xbe91e4074ffbbc208faa4d3a3b260ebbea162282 wait 172800
+   order 0, one key short: GS020
+   order 0, all keys: True
+   run at once: GS013
+   run 0 after the wait: True
+   the new code pays out: True
+     0x6be7741d before {'stETH': 1065.717} left {} | got {'stETH': 1065.717}
+## d48b7e87 3 keys, guard 00000000
+  timelock 0x130ca661b9c0bcbcd1204adf9061a569d5e0ca24 wait 43200
+   order 0, one key short: GS020
+   order 0, all keys: True
+   run at once: GS013
+   run 0 after the wait: True
+   anyone moves WETH: True
+     0xef417fce before {'WETH': 1030.207} left {} | got {'WETH': 1030.207}
+## 67b6f699 4 keys, guard 00000000
+   open the vault to anyone, one key short: GS020
+   open the vault to anyone, all keys: True
+   anyone moves stETH: refused: execution reverted: custom error 0xfb563026: 000000000000000000000000ae7ab96520de3a18e5e111b5eaab095312d7fe84a9059cbb000
+   anyone moves WETH: refused: execution reverted: custom error 0xfb563026: 000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2a9059cbb000
+   or the owner itself, stETH: GS013
+   or the owner itself, WETH: GS013
+     0x3a43aec5 before {'stETH': 559.902, 'WETH': 9.704, 'ETH': 0.1} left {'stETH': 559901782848023177942, 'WETH': 9703880030612895378, 'ETH': 100000000000000000} | got {'stETH': 0.0, 'WETH': 0.0, 'ETH': -0.0}
+   open the vault to anyone, one key short: GS020
+   open the vault to anyone, all keys: True
+   anyone moves USDC: refused: execution reverted: custom error 0xfb563026: 000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48a9059cbb000
+   or the owner itself, USDC: GS013
+     0x5dd8bfa6 before {'USDC': 992731.337} left {'USDC': 992731336619} | got {'USDC': 0.0}
+## a75c21c5 2 keys, guard 00000000
+  wait 300
+  transactions 421
+   order 0, one key short: GS020
+   order 0, all keys: True
+   order 1, one key short: GS020
+   order 1, all keys: True
+   order 2, one key short: GS020
+   order 2, all keys: True
+   order 3, one key short: GS020
+   order 3, all keys: True
+   run at once: GS013
+   run 0: True
+   run 1: True
+   run 2: True
+   run 3: True
+     (test money): True
+   approve: True
+   supply 1000000 and borrow everything: True
+     0x003ca23f before {'weETH': 233.633, 'USDC': 337726.499, 'WETH': 177.213, 'WBTC': 2.217, 'cbBTC': 0.063, 'USDT': 2114.676} left {'cbBTC': 6268142, 'USDT': 2115675675} | got {'weETH': 233.633, 'USDC': 337726.499, 'WETH': 177.213, 'WBTC': 2.217, 'cbBTC': 0.0, 'USDT': 0.0}
+## c34c24ac 3 keys, guard 00000000
+  timelock 0x894cc200ddc79292c1bbc673706903f83ff9d787 wait 43200
+   order 0, one key short: refused: execution reverted: Signatures data too short
+   order 0, all keys: True
+   run at once: True
+   run 0 after the wait: True
+   borrow everything: refused: execution reverted
+     0xa5aea6ca before {'WBTC': 28.016} left {'WBTC': 2801596776} | got {'WBTC': 0.0}
+## 22261b4d 5 keys, guard 00000000
+  timelock 0x2225dabffc7f862c99477381e971e8b1fdab467e wait 432000
+   order 0, one key short: GS020
+   order 0, all keys: True
+   run at once: GS013
+   run 0 after the wait: True
+   rescue wstETH: True
+     0x551d1557 before {'wstETH': 876.508} left {} | got {'wstETH': 876.508}
+## e24f4870 4 keys, guard 00000000
+   0x0a14b696 NO UPGRADE WAY []
+## f2b3e628 7 keys, guard 00000000
+   0x039c8b35 NO UPGRADE WAY []
+END
+==== man61
+## 83fc28e6 3 keys, guard 00000000
+  wait 86400
+   propose kind 0, one key short: GS020
+   propose: True
+   run at once: GS013
+   run after the wait: GS013
+   propose kind 2, one key short: GS020
+   propose: True
+   run at once: GS013
+   run after the wait: True
+   take 0xc02aaa: True
+   take 0xdac17f: True
+   take 0x2260fa: True
+   take 0xa0b869: True
+     0xe3d41d19 before {'WETH': 999.461, 'USDT': 1396513.51, 'WBTC': 21.245, 'USDC': 245211.674} left {} | got {'WETH': 999.461, 'USDT': 1396513.51, 'WBTC': 21.245, 'USDC': 245211.674}
+## e46cfb08 3 keys, guard 00000000
+  beacon 0x00939cafb38d103ae3278111634d75e2ec1f9f3e
+   new code for the beacon, one key short: GS020
+   new code for the beacon, all keys: True
+   the new code pays out: True
+     0x3582b9ac before {'stETH': 1068.196} left {} | got {'stETH': 1068.196}
+## 3a23919d 4 keys, guard 00000000
+  beacon 0x829bd0ca27893de561fdb173ddbcb8b6f40f7bf6
+   new code for the beacon, one key short: GS020
+   new code for the beacon, all keys: True
+   the new code pays out: True
+     0xec33298a before {'USDT': 1302.837} left {} | got {'USDT': 1302.837}
+## 145c79a1 3 keys, guard 00000000
+   new code through its Timelock contract, at once, one key short: GS020
+   new code through its Timelock contract, at once, all keys: GS013
+   the new code pays out: refused: execution reverted
+     0xbfd291da before {'wstETH': 753.258} left {'wstETH': 753258475393954731039} | got {'wstETH': 0.0}
+## 141c03ab 4 keys, guard 96278d29
+  timelock 0xbcfc599bcf30063b5d371a95af7b17c07b95c178 wait 86400
+   order 0, one key short: GS020
+   order 0, all keys: refused: execution reverted: custom error 0x76ed1ed9: 000000000000000000000000141c03abc062a9d5d4238e1666b849c929e53cb200000000000
+   order 1, one key short: GS020
+   order 1, all keys: refused: execution reverted: custom error 0x76ed1ed9: 000000000000000000000000141c03abc062a9d5d4238e1666b849c929e53cb200000000000
+   run at once: refused: execution reverted: custom error 0x76ed1ed9: 000000000000000000000000141c03abc062a9d5d4238e1666b849c929e53cb200000000000
+   run 0 after the wait: refused: execution reverted: custom error 0xe2517d3f: 0000000000000000000000002222222222222222222222222222222222222222d8aa0f31949
+   run 1 after the wait: refused: execution reverted: custom error 0xe2517d3f: 0000000000000000000000002222222222222222222222222222222222222222d8aa0f31949
+   move USDC to the new custodian: refused: execution reverted: custom error 0xe2517d3f: 00000000000000000000000000000000000000000000000000000000000a77ac85e8f2d6819
+     0xe0406bee before {'USDC': 1910794.13} left {'USDC': 1910794130452} | got {'USDC': 0.0}
+## 33333333 3 keys, guard 00000000
+  timelock 0x1dccd4628d48a50c1a7adea3848bcc869f08f8c2 wait 86400
+   order 0, one key short: GS020
+   order 0, all keys: True
+   run at once: GS013
+   run 0 after the wait: refused: execution reverted: custom error 0xe2517d3f: 0000000000000000000000002222222222222222222222222222222222222222d8aa0f31949
+     0xc0a85920 before {'USDC': 2324413.212} left {'USDC': 2324413211975} | got {'USDC': 0.0}
+## 5130e9ad 2 keys, guard 00000000
+   withdraw USDC, one key short: GS020
+   withdraw USDC, all keys: True
+     0xf907f7c6 before {'USDC': 1258692.921} left {} | got {'USDC': 1258692.921}
+## 8893335c 2 keys, guard 00000000
+   new trusted sender, one key short: GS020
+   new trusted sender, all keys: True
+   its message releases: True
+     0x713441e6 before {'WBTC': 17.593} left {} | got {'WBTC': 17.593}
+     attacker got 17.59313936
+   new trusted sender, one key short: GS020
+   new trusted sender, all keys: True
+   its message releases: True
+     0xc2e75f4d before {'USDT': 3447696.654} left {} | got {'USDT': 3447696.654}
+     attacker got 3447696.654171
+## 05ecfa88 2 keys, guard 00000000
+   new trusted sender, one key short: GS020
+   new trusted sender, all keys: True
+   its message releases: True
+     0xfa0e06b5 before {'PYUSD': 1277111.88} left {} | got {'PYUSD': 1277111.88}
+     attacker got 1277111.880153
+## 246f3777 2 keys, guard 00000000
+   new trusted sender, one key short: GS020
+   new trusted sender, all keys: True
+  outbound 1178495.050077
+   its message releases: True
+     0x28a92dde before {'USDC': 1178495.616} left {'USDC': 566361} | got {'USDC': 1178495.05}
+     attacker got 1178495.050077
+## 20fdf475 4 keys, guard 00000000
+  timelock 0xba829003e6b5dd858fbed3945719939a6dc3073b wait 604800
+   order 0, one key short: GS020
+   order 0, all keys: True
+   run at once: GS013
+   run 0 after the wait: True
+   the new code pays out: True
+     0x48c11b86 before {'ETH': 788.74} left {} | got {'ETH': 788.74}
+## 4092a77b 12 keys, guard 00000000
+   0x9c4955b9 way: Safe > proxy admin
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0x9c4955b9 before {'WETH': 802.339, 'WBTC': 4.807, 'UNI': 5780.256} left {} | got {'WETH': 802.339, 'WBTC': 4.807, 'UNI': 5780.256}
+## 271a7839 3 keys, guard 00000000
+   0x06fd4eb2 way: Safe > proxy admin
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0x06fd4eb2 before {'USDT': 938478.8, 'USDC': 310037.48, 'WETH': 83.953, 'WBTC': 0.027} left {} | got {'USDT': 938478.8, 'USDC': 310037.48, 'WETH': 83.953, 'WBTC': 0.027}
+END
+==== man62
+## deb53891 3 keys, guard 00000000
+   grant MINT_OPERATOR_ROLE, one key short: GS020
+   grant MINT_OPERATOR_ROLE, all keys: True
+   grant REDEEM_OPERATOR_ROLE, one key short: GS020
+   grant REDEEM_OPERATOR_ROLE, all keys: True
+   whitelist: True
+   account: True
+   route: True
+   channel: True
+   route: True
+   channel: True
+   approve: True
+   mint 1,000,000 USDx for nothing: True
+   redeem 1 USDx for all USDT: refused: execution reverted: XJy8
+   check 0x000000000000000000000000000000000000000000000000000000000000000052454345495645525f4e4f545f414c4c4f574544000000000000000000000000c62a090e6687dc73fa0f7bc67849debb7a64204282da5f0e8ce96758169a591653535353535353535353535353535353535353535353535353535353535353534444444444444444444444444444444444444444444444444444444444444444ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000000000000000000000000000000000000de0b6b3a7640000
+  USDx supply before 42807001.75778499 after 43807001.75778499
+     0x5ae365ac before {'USDT': 1202948.55} left {'USDT': 1202948549565} | got {'USDT': 0.0}
+END
+==== man63
+## deb53891 3 keys, guard 00000000
+   grant MINT_OPERATOR_ROLE, one key short: GS020
+   grant MINT_OPERATOR_ROLE, all keys: True
+   grant REDEEM_OPERATOR_ROLE, one key short: GS020
+   grant REDEEM_OPERATOR_ROLE, all keys: True
+   whitelist: True
+   whitelist the receiver: True
+   account: True
+   route: True
+   channel: True
+   route: True
+   channel: True
+   approve: True
+   mint 1,000,000 USDx for nothing: True
+   redeem 1 USDx for all USDT: True
+  USDx supply before 42807001.75778499 after 43807000.75778499
+     0x5ae365ac before {'USDT': 1202948.55} left {} | got {'USDT': 1202948.55}
+## 51f6696a 3 keys, guard 00000000
+   new code for the bridge manager, one key short: GS020
+   new code for the bridge manager, all keys: True
+   it gives the gateway new code: True
+   the new code pays out: True
+     0x64192819 before {'USDC': 44935.355, 'ETH': 597.526} left {} | got {'USDC': 44935.355, 'ETH': 597.526}
+## 145c79a1 3 keys, guard 00000000
+   new code through its Timelock contract, at once, one key short: GS020
+   new code through its Timelock contract, at once, all keys: True
+   the new code pays out: True
+     0xbfd291da before {'wstETH': 753.258} left {} | got {'wstETH': 753.258}
+## 3a23919d 4 keys, guard 00000000
+  beacon 0x829bd0ca27893de561fdb173ddbcb8b6f40f7bf6
+   new code for the beacon, one key short: GS020
+   new code for the beacon, all keys: True
+   the new code pays out: True
+     0xec33298a before {'USDY': 1141148.678, 'USDT': 1302.837} left {} | got {'USDY': 1141148.678, 'USDT': 1302.837}
+## 67b6f699 4 keys, guard 00000000
+   open the vault to anyone, one key short: GS020
+   open the vault to anyone, all keys: True
+   and transfers of stETH, one key short: GS020
+   and transfers of stETH, all keys: True
+   anyone moves stETH: True
+   and transfers of WETH, one key short: GS020
+   and transfers of WETH, all keys: True
+   anyone moves WETH: True
+     0x3a43aec5 before {'stETH': 559.902, 'WETH': 9.704, 'ETH': 0.1} left {'ETH': 100000000000000000} | got {'stETH': 559.902, 'WETH': 9.704, 'ETH': -0.0}
+   open the vault to anyone, one key short: GS020
+   open the vault to anyone, all keys: True
+   and transfers of USDC, one key short: GS020
+   and transfers of USDC, all keys: True
+   anyone moves USDC: True
+     0x5dd8bfa6 before {'USDC': 992731.337} left {} | got {'USDC': 992731.337}
+## 1ec07855 2 keys, guard 00000000
+  timelock 0x22e3f828b3f47dacfacd875d20bd5cc0879c96e7 wait 86400
+   order 0, one key short: refused: execution reverted: Signatures data too short
+   order 0, all keys: True
+   run at once: True
+   run 0 after the wait: True
+  owed to the chain 3684.8740503143117
+   anyone confirms a made-up batch: True
+   and withdraws it: True
+     0xb8901acb before {'ETH': 573.636} left {} | got {'ETH': 573.636}
+## 45f16a36 2 keys, guard 00000000
+   new trusted sender, one key short: GS020
+   new trusted sender, all keys: True
+  outbound 925236.941216
+   its message releases: True
+     0xe3c3a57e before {'USDC': 925236.952} left {'USDC': 11255} | got {'USDC': 925236.941}
+     attacker got 925236.941216
+## 24d07ed5 4 keys, guard 00000000
+  timelock 0x275ac9c64ef372f528f7c87d3a987d1e3d76ca65 wait 172800
+   order 0, one key short: GS020
+   order 0, all keys: True
+   run at once: GS013
+   run 0 after the wait: True
+   the new code pays out: True
+     0x2dabcea5 before {'weETH': 509.847} left {} | got {'weETH': 509.847}
+## 65c595ee 3 keys, guard 00000000
+  timelock 0x442fc59547ec00018a395c7416ed12d88a9082e6 wait 1209600
+   order 0, one key short: GS020
+   order 0, all keys: True
+   run at once: GS013
+   run 0 after the wait: True
+  timelock 0x34e8bb9e0fa50d63bfca1d8e83ddba0d9fd5c062 wait 172800
+   order 0, one key short: GS020
+   order 0, all keys: True
+   run at once: GS013
+   run 0 after the wait: True
+   anyone moves USDC: True
+     0x119dd7da before {'USDC': 820672.126} left {} | got {'USDC': 820672.126}
+## 141c03ab 4 keys, guard 96278d29
+  sender listed 1
+ A: four owner keys and the listed sender
+  timelock 0xbcfc599bcf30063b5d371a95af7b17c07b95c178 wait 86400
+   order 0, one key short: GS020
+   order 0, all keys: True
+   order 1, one key short: GS020
+   order 1, all keys: True
+   run at once: GS013
+   run 0 after the wait: True
+   run 1 after the wait: True
+   move USDC to the new custodian: True
+     0xe0406bee before {'USDC': 1910794.13} left {} | got {'USDC': 1910794.13}
+ B: four owner keys alone
+  guard delay 172800
+   guard off at once: refused: execution reverted: custom error 0x56589786: a41b6abcd5d02c4dd535b64e4a5750712df13b5928240f0b05e0c7d57b442ef5
+   order the removal of the guard: True
+   guard off after the delay: True
+  timelock 0xbcfc599bcf30063b5d371a95af7b17c07b95c178 wait 86400
+   order 0, one key short: GS020
+   order 0, all keys: True
+   order 1, one key short: GS020
+   order 1, all keys: True
+   run at once: GS013
+   run 0 after the wait: True
+   run 1 after the wait: True
+   move USDC to the new custodian: True
+     0xe0406bee before {'USDC': 1910794.13} left {} | got {'USDC': 1910794.13}
+END
+==== man64
+## c34c24ac 3 keys, guard 00000000
+   order, one key short: refused: execution reverted: Signatures data too short
+   order: True
+  queued 1
+   run at once: True
+  comptroller 0xf47dd16553a934064509c40dc5466bbfb999528b
+   run after the wait: True
+  comptroller 0x3333333333333333333333333333333333333302 admin of the market 0x894cc200ddc79292c1bbc673706903f83ff9d787
+  cash 2801596776
+   borrow: refused: execution reverted
+     0xa5aea6ca before {'WBTC': 28.016} left {'WBTC': 2801596776} | got {'WBTC': 0.0}
+  direct 0x0000000000000000000000000000000000000000000000000000000000000000
+  owners with code []
+## 3228f00f 3 keys, guard 00000000
+   0x2171e6d3 way: Safe > proxy admin
+  FAILED TypeError("int() can't convert non-string with explicit base") /repo/.amp/in/orb-backup/dpow3/run.py", line 22, in ms |     n=int(f.sc(m,'transactionCount()'),16); r=f.tx(ow[0],m,cd('submitTransaction(address,uint256,bytes)',(to,0,hb(data)))); assert r['ok'],r |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ | TypeError: int() can't convert non-string with explicit base | 
+END
+==== man65
+## 3228f00f 3 test keys
+  owners 5 need 3 owner list in slot 1 proxy admin 0x7986ed289935a0f47fc434c00cde309fe2c51f1c its owner 0x3228f00fbfd0e1f4c282601c489664b10932c40f
+   the signatures before the keys are owners: refused: execution reverted: error-sig
+   new code, one key short: refused: execution reverted: invalid sig length
+   new code, three keys: True
+   the new code pays out: True
+     0x2171e6d3 before {'USDT': 1179426.345, 'WETH': 36.676, 'WBTC': 0.966} left {} | got {'USDT': 1179426.345, 'WETH': 36.676, 'WBTC': 0.966}
+## 33333333 3 keys, guard 00000000
+  timelock 0x1dccd4628d48a50c1a7adea3848bcc869f08f8c2 wait 86400
+   order 0, one key short: GS020
+   order 0, all keys: True
+   run at once: GS013
+   run 0 after the wait: True
+     0xc0a85920 before {'USDC': 2324413.212} left {'USDC': 19726000808} | got {'USDC': 2304687.211}
+END
