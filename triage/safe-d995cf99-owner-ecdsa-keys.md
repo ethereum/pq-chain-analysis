@@ -2,7 +2,7 @@
 id: safe-d995cf99-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-4 Safe"
-status: confirmed
+status: candidate
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can disable the module and change signers."
 category: quantum-exposure
@@ -326,13 +326,7 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews:
-- who: "skylenet:T-01a2b4f2-2cf7-77de-be41-04e0fefdb49b, Claude"
-  date: 2026-12-31
-  by: ai-assisted
-  verdict: confirmed
-  note: "tools/verify_card.py, another model, from --prepare: the Safe's owners and threshold, each owner a plain key, the module read as a side authority the Safe can disable, the forged-owner run, all re-read; whose: mixed, read from the recount on #6709: other accounts paid in and nothing shows whose that is, and nothing on the card or on chain contradicts it; MEDIUM: the owners can disable the module and swap in post-quantum contract owners"
-  claims: "79334c9156af6a97208913886f49b58b85754ba95d903c9b5bf7c2d9dc102ef3"
+reviews: []
 related: []
 ---
 
@@ -373,4 +367,3 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
-- 2026-12-31: #6716: confirmed by a second reader (not the finder): owners, threshold, modules and the forged-owner run re-read; whose read from the recount on #6709, nothing against it; MEDIUM stands.
