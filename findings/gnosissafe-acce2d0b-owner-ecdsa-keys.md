@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0xacce2d0b77bcb844a1b95c64696b071ab8c7ada3'
   name: GnosisSafe
-  project: safe
+  project:
   code: verified
   code_url: https://etherscan.io/address/0xd9db270c1b5e3bd161e8c8503c55ceabee709552#code
   proxy_of: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
@@ -159,10 +159,11 @@ The proxy delegates to the GnosisSafe 1.3.0 singleton. execTransaction calls che
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Contract owners validated by isValidSignature do not depend on ECDSA keys.
 - Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Owner 0x3c9aad80 paid in $80.1M and took out $17.0M. 0xaa158208 left $49.0M, and nothing shows whose that is. The rest of the $2.35 billion is mostly the Safe's own lending and staking, and almost nothing is left. So part is the owners' own and part isn't shown to be.
+- Ruled out: project: the card named safe, but the Safe team does not hold these keys, and nothing shows who runs this multisig, so no project is set.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
-- 2026-12-31: whose users to mixed, from the first reading of who paid in (#6921). The front gives the owners and the threshold.
+- 2026-12-31: whose users to mixed, from the first reading of who paid in (#6921). The front gives the owners and the threshold. The project, safe, is taken out.

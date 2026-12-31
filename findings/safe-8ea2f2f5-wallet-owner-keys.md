@@ -13,7 +13,7 @@ block: 26649000
 contract:
   address: "0x8ea2f2f5997d6fb0e089654c4240eaf217ebc117"
   name: "Safe"
-  project: safe
+  project:
   label:
   code: verified
   code_url: https://etherscan.io/address/0x8ea2f2f5997d6fb0e089654c4240eaf217ebc117#code
@@ -95,13 +95,6 @@ checks:
   is: empty
   says: the owner is a key with no code
   for: [what, evidence-2]
-- id: team
-  source: "0x75cf11467937ce3f2f357ce24ffc3dbf8fd5c226"
-  file: "contracts/Safe4337Module.sol"
-  line: 22
-  has: "* @custom:security-contact bounty@safe.global"
-  says: the verified source names the Safe team's security contact at safe.global
-  for: [project]
 - id: signed
   tx: "0xcb280498cca5ba4716378ff869cb13f1d1dfadfd1e5f59a8d72bd9264b279a0b"
   to: "0x0000000071727De22E5E9d8BAf0edAc6f37da032"
@@ -187,9 +180,10 @@ Safe4337Module.validateUserOp hands the operation to the Safe's checkSignatures 
 - Its user operations at the block are signed by owner 0x4f897b45 (deployment tx 0xe62f1407, changeThreshold tx 0xcb280498); the shared owner 0x1efb4136 has sent transactions (nonce 38) and signed for Safe 0x693fd0d8, so two of its three owner keys have public keys on chain.
 - It shares owner 0x1efb4136 with Safe 0x693fd0d8; their other owners differ.
 - Whose money: read from Etherscan's full lists up to block 26,649,000, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Owner 0x1efb4136 paid in all of it. Most of that bitcoin had sat in the owner's own Aave position from August to December 2026, and none had reached the owner in the week before. So the money is read as the owners' own.
+- Ruled out: project: the card named safe, but the Safe team does not hold these keys, and nothing shows who runs this multisig, so no project is set.
 
 ### History
 
 - 2026-12-17: scaffolded by tools/new_finding.py at block 26649000.
 - 2026-12-17: judgment written for discover task #3275 by casparschwa's agent.
-- 2026-12-31: whose users to operator, from the first reading of who paid in (#6921). The front names the holdings.
+- 2026-12-31: whose users to operator, from the first reading of who paid in (#6921). The front names the holdings. The project, safe, is taken out.

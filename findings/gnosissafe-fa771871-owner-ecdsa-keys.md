@@ -14,7 +14,7 @@ block: 26438999
 contract:
   address: '0xfa771871d3d5c85e156d3d379e2ff7699c4d6a66'
   name: GnosisSafe
-  project: safe
+  project:
   code: verified
   code_url: https://etherscan.io/address/0xd9db270c1b5e3bd161e8c8503c55ceabee709552#code
   proxy_of: '0xd9db270c1b5e3bd161e8c8503c55ceabee709552'
@@ -178,10 +178,11 @@ execTransaction calls checkNSignatures, which loops over threshold-many 65-byte 
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: Contract owners are not exposed through ecrecover; they are validated via isValidSignature or approveHash.
 - Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. The FDUSD token minted 13.07 billion to this Safe and burned 12.89 billion from it, as for an issuer's own wallet; the FDUSD that other accounts send here is handed back to the issuer. So what is left is read as the operator's.
+- Ruled out: project: the card named safe, but the Safe team does not hold these keys, and nothing shows who runs this multisig, so no project is set.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
-- 2026-12-31: whose users to operator, from the first reading of who paid in (#6921). The front gives the owners and the threshold.
+- 2026-12-31: whose users to operator, from the first reading of who paid in (#6921). The front gives the owners and the threshold. The project, safe, is taken out.
