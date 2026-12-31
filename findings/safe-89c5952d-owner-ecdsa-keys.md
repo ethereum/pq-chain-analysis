@@ -2,7 +2,7 @@
 id: safe-89c5952d-owner-ecdsa-keys
 format: 2
 title: "Five forged keys can empty this 3-of-3 Safe, partly owned by Safes"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged keys move all it holds; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -280,7 +280,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 3-of-3 Safe: two plain-key owners and owner Safe 0x070ed364 (3-of-4, four plain keys), so five keys suffice; no module or guard; five test keys send all 41,306,340 USDT, refused one short; whose mixed reading stated."
+  claims: "15bb345f82414dd7dd23ac704db6e9f4ef035f441b5e5ca0f5e90e415f4c6377"
 related: []
 ---
 
