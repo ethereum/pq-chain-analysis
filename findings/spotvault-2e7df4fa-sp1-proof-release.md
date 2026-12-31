@@ -468,6 +468,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The v4 quoter pays 62.2 ETH for all the vault's DRV, the amount its balance check reads. Rest unchanged since my last reading."
   claims: "f92d94a2a69b316faed0fdff77775a55796051da2d316d5a9ee8ad3a0c422dc3"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every second-* check passes (6-of-8 owners, 3-of-5 orderer, 1-day timelock, CredibleSafeGuard with builder-only marking, 7-day guard removal); History and related match the PR head."
+  claims: "c61b046e4b03d0f320b02d875fc23fc43824c65a69b4c7619f85128a4c756b58"
 related:
 - safe-62c004a8-admin-owner-keys
 - sp1verifier-c3c6ddda-sp1-verifier
