@@ -548,6 +548,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Builder condition stated and checked (guard-rule/asks/silence, mark-rule/builder); six-key fallback checked (module who/wait/queue) and run by me: queue, 7 days, a stranger removes the guard. MEDIUM."
   claims: "02a88ced248838d4105bf8d9af2329447c0d4a5fbd9de6ee7bfcbdd13fd67dd9"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Selectors match the code: 6-of-8 0x5f8d runs singleton 0xff51a589 (Safe.sol:270, bytes32), 3-of-5 0x169a99b9 runs 0x41675c09 (Safe.sol:315, bytes); diff is action, checks, History; MEDIUM stands."
+  claims: "5a15adb745e130991b923455f245a8bddc40ce960eb4c3d368dcbec72774d398"
 related: [spotvault-2e7df4fa-sp1-proof-release]
 ---
 
