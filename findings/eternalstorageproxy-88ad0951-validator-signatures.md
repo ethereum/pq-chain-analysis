@@ -185,6 +185,36 @@ checks:
   says: the public chain list names chain 100 Gnosis
   for:
   - what
+- id: second-need
+  call: "0x42f38ec5a75accec50054671233dfac9c0e7a3f6"
+  fn: "getThreshold()(uint256)"
+  is: 8
+  says: "the Safe behind the second route needs 8 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0x88ad09518695c6c3712ac10a214be5109a655671"
+  fn: "upgradeabilityOwner()(address)"
+  is: "0x42f38ec5a75accec50054671233dfac9c0e7a3f6"
+  says: "the bridge obeys the Safe"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0x88ad09518695c6c3712ac10a214be5109a655671"
+  from: "0x42f38ec5a75accec50054671233dfac9c0e7a3f6"
+  data: "0x3ad06d160000000000000000000000000000000000000000000000000000000000000007000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  is: "0x"
+  says: "the Safe can replace the bridge's code at once"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0x88ad09518695c6c3712ac10a214be5109a655671"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x3ad06d160000000000000000000000000000000000000000000000000000000000000007000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/no-wait.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 sources:
 - who: "skylenet:T-01a26074-f07d-72b8-b09c-487647808bac"
   date: 2026-12-10
@@ -197,7 +227,14 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: handleNativeTokens is onlyMediator behind ForeignAMB, which recovers 4 of 7 validators; executionMaxPerTx exceeds the USDC held"
   claims: "8d256e17bdc459c75f2c6df413336130f1ea123e928494aac9387893324b9dd5"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds. Only the new line, second-* checks, related and History changed vs main; the 8-of-15 Safe owns the proxy directly, second-power ok, stranger refused; no wait or timelock."
+  claims: "336c738a1e371a6a5e16e34e8ede3a9cecee32a49c9fb4ead02bbb869f5347ea"
 related:
+- gnosissafe-42f38ec5-admin-owner-keys
 - eternalstorageproxy-4c36d291-validator-signatures
 ---
 
@@ -209,7 +246,7 @@ This Omnibridge holds the tokens users bridge from Ethereum to Gnosis Chain and 
 
 - The [Omnibridge](https://etherscan.io/address/0x8eb3b7d8498a6716904577b2579e1c313d48e347#code) pays native tokens to the recipient a message names, if the message comes through [Gnosis's message bridge](https://etherscan.io/address/0x4c36d2919e407f0cc2ee3c993ccf8ac26d9ce64e).
 - The [message bridge](https://etherscan.io/address/0x098f51bdfb5d6d319dd4fdf06b64773d25bd1316#code) recovers each signature with ecrecover and needs 4 distinct validators out of 7.
-- The Omnibridge holds about 12.7 million [USDC](https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48?a=0x88ad09518695c6c3712ac10a214be5109a655671) and 1.44 million GNO; up to 15 million USDC can leave in one message.
+- The Omnibridge holds about 12.7 million [USDC](https://etherscan.io/token/0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48?a=0x88ad09518695c6c3712ac10a214be5109a655671) and 1.44 million GNO; up to 15 million USDC can leave in one message. Eight forged keys of its upgrade Safe replace the code at once.
 
 ## Reviewer notes
 
@@ -230,3 +267,4 @@ handleNativeTokens and handleNativeTokensAndCall are onlyMediator: msg.sender mu
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26600000.
 - 2026-12-10: checked for #1403 against verified source; added the reads of the guards and names noted in Checks.
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x42f38ec5 reach the same money. Rating unchanged: the owners can swap their keys.

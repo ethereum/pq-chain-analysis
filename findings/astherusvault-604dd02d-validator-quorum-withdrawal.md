@@ -295,6 +295,37 @@ checks:
   has: 'keccak256(bytes("Aster"))'
   says: "the signature domain of the withdrawals is named Aster"
   for: [project]
+- id: second-need
+  call: "0x1fe3fe2ddd19ab58b0c56054a5af217afb27ecea"
+  fn: "getThreshold()(uint256)"
+  is: 4
+  says: "the Safe behind the second route needs 4 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0x604dd02d620633ae427888d41bfd15e38483736e"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xa49807205ce4d355092ef5a8a18f56e8913cf4a201fbe287825b095693c21775", "0x1fe3fe2ddd19ab58b0c56054a5af217afb27ecea"]
+  is: true
+  says: "the Safe holds the role that registers validators"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0x604dd02d620633ae427888d41bfd15e38483736e"
+  from: "0x1fe3fe2ddd19ab58b0c56054a5af217afb27ecea"
+  data: "0x11b9352f0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000a77ac0000000000000000000000000000000000000000000000000000000000000064"
+  is: "0x"
+  says: "the Safe can register a validator of its choice at once, on the path unused today"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0x604dd02d620633ae427888d41bfd15e38483736e"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x11b9352f0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000a77ac0000000000000000000000000000000000000000000000000000000000000064"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/aster.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -330,7 +361,13 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: withdraw needs an operator and two fixed ECDSA signers in an immutable validator; the validator set path is dead (power 0). Fix is a timelocked upgrade by a 4-of-7 Safe: MEDIUM."
   claims: "588d885aac0269d98d3ea36c660a17365c111891cb217592ea2bec5e0b7d03c5"
-related: []
+- who: "skylenet:T-01a2c9ed-fa75-704e-8596-e21d083c76b3, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the two fixed ECDSA signers and operator, the 4-of-7 Safe with ADMIN_ROLE that can register a validator at once, and the fork run where four keys empty the vault."
+  claims: "ec1d4e1e67d40cf7a355db2fee8a610cc5a582dd1066d6118bcce874666c8635"
+related: [gnosissafe-1fe3fe2d-admin-owner-keys]
 ---
 
 ## What happens
@@ -341,7 +378,7 @@ Aster's vault holds users' deposits and pays a withdrawal when one of its operat
 
 - [withdraw](https://etherscan.io/address/0x2cc878ac49c3bf8b0f2b053af7845ba6590eec4f#code) pays once a [second contract](https://etherscan.io/address/0x1006511304aada32ea80a259dcf140a6ecbd30dc#code) has recovered the business and the ledger signer with ECDSA; both are fixed there.
 - Four accounts may send withdrawals, the vault is not paused, and [this one](https://etherscan.io/tx/0x365c363b8957334e9bbb2705b57271e630d876c45e307ffd60711e7f278e4f06) went out that way.
-- [_authorizeUpgrade](https://etherscan.io/address/0x2cc878ac49c3bf8b0f2b053af7845ba6590eec4f#code) accepts only the timelock: a [4-of-7 Safe](https://etherscan.io/address/0x1fe3fe2ddd19ab58b0c56054a5af217afb27ecea) runs it, with a one-day delay.
+- [_authorizeUpgrade](https://etherscan.io/address/0x2cc878ac49c3bf8b0f2b053af7845ba6590eec4f#code) accepts only the timelock: a [4-of-7 Safe](https://etherscan.io/address/0x1fe3fe2ddd19ab58b0c56054a5af217afb27ecea) runs it, with a one-day delay. It can also register validators at once, so four forged keys skip the wait.
 
 ## Reviewer notes
 
@@ -365,3 +402,4 @@ The fix is an upgrade. The Safe proposes and executes on the timelock. Runs have
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-29: rewritten at block 26,738,500 by parithosh:01a257b2-46d3 (#6541): the validator set it described was removed; the second path is the one in use. MEDIUM holds, now with a run of the upgrade.
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x1fe3fe2d reach the same money. Rating unchanged: it rests on the upgrade that fixes the signers, which stays open, not on the timelock's wait.

@@ -56,11 +56,61 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The vault payouts in full are checked at block 26,700,000; the web quotes are gone and the value is unchanged. Rest unchanged since my last reading."
   claims: "f9467f510c1049359b513ca538241c84ef73333c56644d131078ce6541b38dff"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the second-route clause, seven `second-` checks, `related` and one History line differ from main. Safe 5, timelock 3 days, proxy admin, replace-code run re-ran ok. MEDIUM stands."
+  claims: "e11e2d3a635bf7ffacd9899913ab7b0c9fd34dd38ddb525dbaa04982cb8f4a1f"
 related:
+- gnosissafe-242dae44-admin-owner-keys
 - fflonkverifier-12-9b9671db-fflonk-bn254-proof
 - fflonkverifier-0775e113-fflonk-verifier
 - agglayergateway-130efdcb-sp1-proof
 checks:
+- id: second-need
+  call: "0x242dae44f5d8fb54b198d03a94da45b5a4413e21"
+  fn: "getThreshold()(uint256)"
+  is: 5
+  says: "the Safe behind the second route needs 5 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0x0f99738b2fc14d77308337f3e2596b63ae7bcc4a"
+  fn: "owner()(address)"
+  is: "0xef1462451c30ea7ad8555386226059fe837ca4ef"
+  says: "the bridge's proxy admin obeys the timelock"
+  for: [evidence-3, notes]
+- id: second-2
+  call: "0xef1462451c30ea7ad8555386226059fe837ca4ef"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x242dae44f5d8fb54b198d03a94da45b5a4413e21"]
+  is: true
+  says: "the Safe orders what the timelock does"
+  for: [evidence-3, notes]
+- id: second-3
+  call: "0xef1462451c30ea7ad8555386226059fe837ca4ef"
+  fn: "getMinDelay()(uint256)"
+  is: 259200
+  says: "an order waits three days, in seconds"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0x0f99738b2fc14d77308337f3e2596b63ae7bcc4a"
+  from: "0xef1462451c30ea7ad8555386226059fe837ca4ef"
+  data: "0x99a88ec40000000000000000000000002a3dd3eb832af982ec71669e178424b10dca2ede00000000000000000000000066e0120e3c965552a89acc37b03f762624bac5ad"
+  is: "0x"
+  says: "the timelock can replace the bridge's code"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0x0f99738b2fc14d77308337f3e2596b63ae7bcc4a"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x99a88ec40000000000000000000000002a3dd3eb832af982ec71669e178424b10dca2ede00000000000000000000000066e0120e3c965552a89acc37b03f762624bac5ad"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/with-wait.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 - id: claim-guard
   source: "0x66e0120e3c965552a89acc37b03f762624bac5ad"
   file: contracts/AgglayerBridge.sol
@@ -288,7 +338,7 @@ This bridge holds the deposits of every chain on Polygon's rollup manager, vault
 
 - [claimAsset](https://etherscan.io/address/0x66e0120e3c965552a89acc37b03f762624bac5ad#code) proves the deposit against a recorded global exit root, then pays from the bridge's balance.
 - The [rollup manager](https://etherscan.io/address/0x15caf18ded768e3620e0f656221bf6b400ad2618#code) posts a chain's exit root once its verifier passes; rollup 8's [verifier](https://etherscan.io/address/0x9b9671db83cfcb4508bf361942488c5ca2b1286d#code) ends in a BN254 pairing call.
-- A [claim](https://etherscan.io/address/0x66e0120e3c965552a89acc37b03f762624bac5ad#code) only marks its leaf used: no balance per chain limits which chain's root releases the others' deposits.
+- A [claim](https://etherscan.io/address/0x66e0120e3c965552a89acc37b03f762624bac5ad#code) only marks its leaf used: no balance per chain limits which chain's root releases the others' deposits. Five forged keys of its upgrade Safe replace the code after three days.
 
 ## Reviewer notes
 
@@ -308,3 +358,4 @@ claimAsset (AgglayerBridge lines 562-574) calls _verifyLeafBridge (line 581), wh
 - 2026-12-14: filed at block 26,628,000 for #2599 (validity rollups' escrows); the fflonk verifiers are carded.
 - 2026-12-14: confirmed on #2632: rollups 13 and 15 read on the same verifier, and the deposit path checked for whose; rating MEDIUM as the lead ruled on #2599.
 - 2026-12-26: unpriced tokens named for #5394; value unchanged.
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x242dae44 reach the same money. Rating unchanged: the owners can swap their keys.

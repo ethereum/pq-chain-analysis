@@ -106,6 +106,49 @@ checks:
   says: 'the vault is in use: 934.9M sUSDe shares outstanding'
   for:
   - notes
+- id: second-need
+  call: "0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862"
+  fn: "getThreshold()(uint256)"
+  is: 5
+  says: "the Safe behind the second route needs 5 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0x9d39a5de30e57443bff2a8307a4256c8797a3497"
+  fn: "owner()(address)"
+  is: "0xe8dc0fab349ea169283c48ccfd09d797e6db7c94"
+  says: "the timelock owns this contract"
+  for: [evidence-3, notes]
+- id: second-2
+  call: "0xe8dc0fab349ea169283c48ccfd09d797e6db7c94"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc1", "0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862"]
+  is: true
+  says: "the Safe orders what the timelock does"
+  for: [evidence-3, notes]
+- id: second-3
+  call: "0xe8dc0fab349ea169283c48ccfd09d797e6db7c94"
+  fn: "getMinDelay()(uint256)"
+  is: 86400
+  says: "an order waits a day, in seconds"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0x9d39a5de30e57443bff2a8307a4256c8797a3497"
+  from: "0xe8dc0fab349ea169283c48ccfd09d797e6db7c94"
+  data: "0x2f2ff15df988e4fb62b8e14f4820fed03192306ddf4d7dbfa215595ba1c6ba4b76b369ee000000000000000000000000e8dc0fab349ea169283c48ccfd09d797e6db7c94"
+  is: "0x"
+  says: "the timelock can take the role that freezes holders"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0x9d39a5de30e57443bff2a8307a4256c8797a3497"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x2f2ff15df988e4fb62b8e14f4820fed03192306ddf4d7dbfa215595ba1c6ba4b76b369ee000000000000000000000000e8dc0fab349ea169283c48ccfd09d797e6db7c94"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ethena.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -143,7 +186,13 @@ reviews:
     through permit and transferFrom; the permit path cannot change (no proxy, no upgrade), though a live admin holds
     other roles (Claude''s justification fix after the first refuter). Token supply affected (upper bound) about
     $1.18B. Two refuters agree on the final card; Claude read the sheet. Waits for the study lead''s sign-off.'
-related: []
+- who: "skylenet:T-01a2c9ed-fa75-704e-8596-e21d083c76b3, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the immutable ECDSA permit path keeps migrated holders' shares forgeable, and the 5-of-9 Safe behind the timelock can blacklist holders and move their shares after the wait."
+  claims: "0618fe04ebd6545eca54e46ac5eccab457872b1f56013ea8fc488817c1d9d9b2"
+related: [gnosissafe-3b0aaf6e-admin-owner-keys]
 ---
 
 ## What happens
@@ -154,6 +203,7 @@ Ethena's sUSDe vault lets a holder approve a spender by an ECDSA-signed permit a
 
 - [permit](https://etherscan.io/address/0x9d39a5de30e57443bff2a8307a4256c8797a3497#code) recovers the signer with ECDSA, requires it to be the owner and sets the allowance; it never calls isValidSignature.
 - No proxy and no upgrade function in the [contract](https://etherscan.io/address/0x9d39a5de30e57443bff2a8307a4256c8797a3497#code), so the permit code cannot change.
+- A second route: forged owner keys of the [Safe](https://etherscan.io/address/0x3b0aaf6e6fcd4a7ceef8c92c32dfea9e64dc1862) behind the vault's timelock freeze holders and move their shares, after a day or more.
 
 ## Reviewer notes
 
@@ -176,3 +226,4 @@ StakedUSDeV2 inherits OpenZeppelin ERC20Permit (StakedUSDe.sol line 19). permit 
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x3b0aaf6e reach the same money. Rating unchanged: the permit cannot change, whoever holds the timelock.
