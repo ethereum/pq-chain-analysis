@@ -374,6 +374,36 @@ checks:
   says: anyone else is refused the proxy upgrade
   for:
   - notes
+- id: second-need
+  call: "0x4e59e778a0fb77fbb305637435c62faed9aed40f"
+  fn: "getThreshold()(uint256)"
+  is: 6
+  says: "the Safe behind the second route needs 6 of its owners"
+  for: [evidence-3, notes]
+- id: second-1
+  call: "0xca35f8338054739d138884685e08b39ee2217794"
+  fn: "owner()(address)"
+  is: "0x4e59e778a0fb77fbb305637435c62faed9aed40f"
+  says: "the proxy admin obeys the same Safe"
+  for: [evidence-3, notes]
+- id: second-power
+  call: "0xca35f8338054739d138884685e08b39ee2217794"
+  from: "0x4e59e778a0fb77fbb305637435c62faed9aed40f"
+  data: "0x99a88ec4000000000000000000000000c54cb22944f2be476e02decfcd7e3e7d3e15a8fb000000000000000000000000e1399f54ba2597b4eada9e3450c34d393fb131a7"
+  is: "0x"
+  says: "the Safe can replace this contract's code at once"
+  for: [evidence-3, notes]
+- id: second-stranger
+  call: "0xca35f8338054739d138884685e08b39ee2217794"
+  from: "0x9999999999999999999999999999999999999999"
+  data: "0x99a88ec4000000000000000000000000c54cb22944f2be476e02decfcd7e3e7d3e15a8fb000000000000000000000000e1399f54ba2597b4eada9e3450c34d393fb131a7"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: second-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/c1c6fc3e2a84e3f6c6b468de15ce3e75d989bd1e/multisig-power/fork/ten-largest.txt"
+  says: "the run on a fork: the forged owner keys take what the contract holds"
+  for: [evidence-3, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-25
@@ -392,7 +422,13 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: BN254 proof path forgeable; Safe 6-of-14 (live, no guard) runs updateVerifier and ProxyAdmin.upgrade via execTransaction (new checks ok); MEDIUM; $214,443,466 matches 137,520.35 ETH at the feed"
   claims: "4182e58c523b6f854715a4d5a940d4afcbbb1951826a2448878de1806bead7a0"
-related: [opsuccinctl2outputoracle-31d543e7-sp1-proof-release, l1standardbridge-95fc37a2-snark-proof-release]
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-30
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: New line holds: second-need (6), second-1 (ProxyAdmin owner is the Safe), second-power (the Safe's upgrade of this proxy runs, no wait), second-stranger refused; MEDIUM stays."
+  claims: "a6b0fba5bd5bc2e919c1f23e5c7fb343ebade46860fbcd3a32c09a6135b33d81"
+related: [gnosissafe-4e59e778-admin-owner-keys, opsuccinctl2outputoracle-31d543e7-sp1-proof-release, l1standardbridge-95fc37a2-snark-proof-release]
 ---
 
 ## What happens
@@ -403,7 +439,7 @@ This portal pays withdrawals from Mantle, proven against states an oracle stores
 
 - [finalizeWithdrawalTransaction](https://etherscan.io/address/0xe1399f54ba2597b4eada9e3450c34d393fb131a7#code) sends a withdrawal's ETH and MNT once its state in the oracle is 12 hours old. The portal holds 137,520.35 ETH and 345,966,503.63 MNT.
 - [OPSuccinctL2OutputOracle](https://etherscan.io/address/0x4059509ffb703b048d1e9ce3118f90e759076f50#code) stores a state only after its proof check, which ends in a BN254 pairing in SP1's [Plonk verifier](https://etherscan.io/address/0xc3c6dddac8829b233dc6536ec024775a57b0af2a#code).
-- Safe [0x4e59e778](https://etherscan.io/address/0x4e59e778a0fb77fbb305637435c62faed9aed40f), on six signatures, can name another verifier with [updateVerifier](https://etherscan.io/address/0x4059509ffb703b048d1e9ce3118f90e759076f50#code); until a state is final, only the challenger can delete it.
+- Safe [0x4e59e778](https://etherscan.io/address/0x4e59e778a0fb77fbb305637435c62faed9aed40f), on six signatures, can name another verifier with [updateVerifier](https://etherscan.io/address/0x4059509ffb703b048d1e9ce3118f90e759076f50#code); until a state is final, only the challenger can delete it. Six forged keys can also replace this code at once.
 
 ## Reviewer notes
 
@@ -413,11 +449,8 @@ proveWithdrawalTransaction (OptimismPortal line 288) checks a withdrawal against
 
 ### Checks
 
-- eth_getCode at block 26,700,000: 2,055 bytes
 - EIP-1967 implementation slot at block 26,700,000: 0xe1399f54ba2597b4eada9e3450c34d393fb131a7
 - EIP-1967 admin slot at block 26,700,000: 0xca35f8338054739d138884685e08b39ee2217794
-- Sourcify for 0xc54cb22944f2be476e02decfcd7e3e7d3e15a8fb: verified, name Proxy
-- Sourcify for 0xe1399f54ba2597b4eada9e3450c34d393fb131a7: verified, name OptimismPortal
 - value at block 26,700,000: 137,520.35 ETH + 1 priced token = $214,443,466
 - Simulated at blocks 26,699,906 and 26,700,000 with a verifier that accepts any proof in place of the real one, since no real proof can be forged. Unmodified, the false state is refused.
 - MNT has no price in the repository's token list, so value.usd leaves out the 345,966,503.63 MNT.
@@ -428,3 +461,4 @@ proveWithdrawalTransaction (OptimismPortal line 288) checks a withdrawal against
 - 2026-12-25: judgment written for #5321, which found the contract behind SP1's verifier 0xc3c6ddda.
 - 2026-12-25: confirmed (#5347): guards re-read, payouts re-run with balances before and after, MEDIUM kept.
 - 2026-12-27: #5776: checks of who acts on the fix added (#5805's step).
+- 2026-12-30: a second route added (#209): the forged owners of Safe 0x4e59e778 reach the same money. Rating unchanged: the owners can swap their keys.
