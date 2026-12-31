@@ -259,7 +259,7 @@ related: [gnosissafe-a684e47a-staked-eth-owner-keys]
 
 ## What happens
 
-This Safe is the withdrawal address of validators with 30,544 ETH staked. It obeys two of its three ECDSA keys. A quantum attacker who derives two has the stake merged into his own validators over weeks. It also holds 282 ETH. The same owners have one more such Safe: 74,649 ETH in all.
+This Safe is the withdrawal address of validators with 30,544 ETH staked. It obeys two of its three ECDSA keys. A quantum attacker who derives two has the stake merged into his own validators over weeks. It also holds $432,619 itself. The same owners have one more such Safe: 74,649 ETH in all.
 
 ## Evidence
 

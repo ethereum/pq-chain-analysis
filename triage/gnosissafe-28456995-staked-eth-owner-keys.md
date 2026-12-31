@@ -253,7 +253,7 @@ related: []
 
 ## What happens
 
-This Safe is the withdrawal address of validators with 17,844 ETH staked. It obeys two of its three ECDSA keys. A quantum attacker who derives two has the stake merged into his own validators, or exits it to the Safe and takes it, over weeks. It also holds 26.6 ETH.
+This Safe is the withdrawal address of validators with 17,844 ETH staked. It obeys two of its three ECDSA keys. A quantum attacker who derives two has the stake merged into his own validators, or exits it to the Safe and takes it, over weeks. It also holds $40,812 itself.
 
 ## Evidence
 

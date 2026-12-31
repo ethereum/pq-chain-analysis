@@ -231,7 +231,7 @@ related: []
 
 ## What happens
 
-This old multisig wallet is the withdrawal address of validators with 40,007 ETH staked. It obeys three of its five ECDSA keys. A quantum attacker who derives three has the stake merged into his own validators, or exits it to the wallet and takes it, over weeks. It also holds 66.7 ETH.
+This old multisig wallet is the withdrawal address of validators with 40,007 ETH staked. It obeys three of its five ECDSA keys. A quantum attacker who derives three has the stake merged into his own validators, or exits it to the wallet and takes it, over weeks. It also holds $102,212 itself.
 
 ## Evidence
 

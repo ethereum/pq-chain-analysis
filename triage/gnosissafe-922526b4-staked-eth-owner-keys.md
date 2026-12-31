@@ -310,7 +310,7 @@ related: []
 
 ## What happens
 
-This Safe is the withdrawal address of validators with 8,036 ETH staked. It obeys three of its five ECDSA keys. Whoever derives three merges the stake into his own validators over weeks. A recovery key could do it alone after 28 days unless the owners skip the order, but it has never signed.
+This Safe is the withdrawal address of validators with 8,036 ETH staked. It obeys three of its five ECDSA keys. Whoever derives three merges it away over weeks. It also holds $123,545. A recovery key could do it alone after 28 days unless the owners skip the order, but it has never signed.
 
 ## Evidence
 
