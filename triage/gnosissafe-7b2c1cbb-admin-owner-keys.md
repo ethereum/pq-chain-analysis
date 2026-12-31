@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -68,6 +68,17 @@ checks:
   has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
   for: [action, justification, notes]
+- id: sig-bytes
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: "isValidSignature(bytes,bytes)"
+  says: "the Safe code calls a contract owner through the bytes,bytes signature selector"
+  for: [action, notes]
+- id: sig-bytes32-absent
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: "isValidSignature(bytes32,bytes)"
+  absent: true
+  says: "the Safe code has no bytes32,bytes signature selector"
+  for: [action, notes]
 - id: swap
   source: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
   file: "contracts/base/OwnerManager.sol"
@@ -102,7 +113,13 @@ checks:
 - id: owner-2
   code: "0x0706ffc1722d53a85ba90f32807880ccee968fed"
   is: contract
-  says: "this owner is a timelock"
+  says: "this owner is a Safe"
+  for: [what, evidence-1, notes]
+- id: owner-2-safe
+  call: "0x0706ffc1722d53a85ba90f32807880ccee968fed"
+  fn: "getThreshold()(uint256)"
+  is: 1
+  says: "it is a Safe with a one-key threshold"
   for: [what, evidence-1, notes]
 - id: owner-3
   code: "0xdecf20b9213f5d7f16196420377d37ef5f8f9686"

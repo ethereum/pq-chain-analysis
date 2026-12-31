@@ -1,10 +1,10 @@
 ---
 id: gnosissafe-2bb6304c-admin-owner-keys
 format: 2
-title: "Six forged keys can empty an ETH vault through two inner Safes"
+title: "Six forged keys can take a vault's ETH and send away its large stake"
 status: candidate
 severity: MEDIUM
-justification: "Six forged keys take the vault's ETH at once; the Safes behind it can swap to post-quantum owners."
+justification: "Six forged keys replace both contracts' code at once; the Safes behind it can swap to post-quantum owners."
 category: quantum-exposure
 pattern: PQ-12
 study:
@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 15864462
+  usd: 857358241
   whose: users
   basis: escrow
 activity:
@@ -398,6 +398,41 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/owner-keys.json"
   says: "for each owner key, a transaction in which its signature shows the public key"
   for: [what, justification, notes]
+- id: stake-code
+  storage: "0x6be457e04092b28865e0cba84e3b2cfa0f871e67"
+  slot: "0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103"
+  is: "0x000000000000000000000000d491302a6621128f4b5a6a49ce6657230732b0cb"
+  says: "the staking contract has the same proxy admin"
+  for: [what, evidence-2, notes]
+- id: stake-power
+  call: "0xd491302a6621128f4b5a6a49ce6657230732b0cb"
+  data: "0x99a88ec40000000000000000000000006be457e04092b28865e0cba84e3b2cfa0f871e670000000000000000000000001d8d19188ef67eb73d82b01301873f0bffb1784c"
+  from: "0x2bb6304c9b7c96c41be6286cd586538caec104a5"
+  is: "0x"
+  says: "this Safe can replace its code there (here by the code it has)"
+  for: [what, evidence-2, justification, notes]
+- id: stake-stranger
+  call: "0xd491302a6621128f4b5a6a49ce6657230732b0cb"
+  data: "0x99a88ec40000000000000000000000006be457e04092b28865e0cba84e3b2cfa0f871e670000000000000000000000001d8d19188ef67eb73d82b01301873f0bffb1784c"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: stake-root
+  call: "0x000f3df6d732807ef1319fb7b8bb8522d0beac02"
+  data: "0x000000000000000000000000000000000000000000000000000000006b341ed7"
+  is: "0xee2eeb14d50708a5f3168f3aeafe4bb82bcb5f9cc4027bb7b7fd9954be61572d"
+  at: 26738500
+  says: "the beacon block root that the validator records name"
+  for: [what, evidence-3, notes]
+- id: stake-1
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/validators/6be457e0.tsv"
+  says: "each of the contract's 17,078 validators with its balance: 546,607 ETH together"
+  for: [what, evidence-3, notes]
+- id: stake-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/pools-output.txt"
+  says: "on a fork, six keys give the contract new code, which asks for an exit and a merge; one key fewer is refused"
+  for: [what, evidence-3, justification, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -410,13 +445,13 @@ related: []
 
 ## What happens
 
-This Safe can replace the code of a vault that holds 10,305 ETH. It needs both its owners: Safes that obey three of five and three of seven ECDSA keys. A quantum attacker who derives those six installs code that sends him the ETH, at once. Nobody else can stop it.
+This Safe can replace the code of a vault with 10,305 ETH and of a contract that controls 546,607 staked ETH. It needs both its owners: Safes that obey three of five and three of seven ECDSA keys. An attacker who derives those six takes the vault at once and orders the stake away over weeks.
 
 ## Evidence
 
 - [This Safe](https://etherscan.io/address/0x2bb6304c9b7c96c41be6286cd586538caec104a5) needs both its owners: [a 3-of-5 Safe](https://etherscan.io/address/0x7819efb501a85885f420e4e2ada390df8c440752) and [a 3-of-7 Safe](https://etherscan.io/address/0xa9118cc9eaf96086de332f7bbe0175390a784db7), all ECDSA keys.
-- It owns [the proxy admin](https://etherscan.io/address/0xd491302a6621128f4b5a6a49ce6657230732b0cb) of the vault, which can replace its code with no wait.
-- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/no-wait.txt), six forged keys take all 10,305 ETH of [the vault](https://etherscan.io/address/0x19449f0f696703aa3b1485dfa2d855f33659397a). With one key fewer, nothing moves.
+- It owns [the proxy admin](https://etherscan.io/address/0xd491302a6621128f4b5a6a49ce6657230732b0cb) of the vault and of [the staking contract](https://etherscan.io/address/0x6be457e04092b28865e0cba84e3b2cfa0f871e67), which can replace their code with no wait.
+- In [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/no-wait.txt), six forged keys take all 10,305 ETH of [the vault](https://etherscan.io/address/0x19449f0f696703aa3b1485dfa2d855f33659397a). [Another run](https://github.com/ethereum/pq-chain-analysis/blob/5d1819cc428227764d230d6455450b283cb4bb98/validator-withdrawals/pools-output.txt) orders the stake away. With one key fewer, nothing moves.
 
 ## Reviewer notes
 
@@ -424,10 +459,14 @@ This Safe can replace the code of a vault that holds 10,305 ETH. It needs both i
 
 The Safe owns the vault's proxy admin. Its upgrade call sets new code at once. In the run the new code sends the ETH to a test account.
 
+The staking contract: New code in it can ask the beacon chain to exit its validators, and the ETH then arrives in it. Or it asks for a merge into any other validator, and then the ETH never arrives there.
+
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
 ### Checks
 
+- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs four to nine days more. An accepted request can't be taken back. While the owners hold their keys they can put the old code back, which saves what hasn't been requested yet and what still arrives.
+- The staked ETH is counted for all validators, although the run asks for one: the new code works for each.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
@@ -436,3 +475,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: a staking contract behind the same proxy admin added: 546,607 ETH in validators (#209)

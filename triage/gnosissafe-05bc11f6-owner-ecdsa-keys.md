@@ -256,6 +256,27 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: holds-2
+  call: "0x94e7a5dcbe816e498b89ab752661904e2f56c485"
+  fn: "getUserSuppliedAssets(uint256,address)(uint256)"
+  args: [7, "0x05bc11f64c6515bb384b05bfd3e0d0424fa65aa4"]
+  is: 2169929479261
+  says: "the Safe has 2,169,929 USDC in Aave v4"
+  for: [what, notes]
+- id: taken-2
+  call: "0x05bc11f64c6515bb384b05bfd3e0d0424fa65aa4"
+  data: "0x6a76120200000000000000000000000094e7a5dcbe816e498b89ab752661904e2f56c4850000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001e000000000000000000000000000000000000000000000000000000000000000640ad58d2f0000000000000000000000000000000000000000000000000000000000000007000000000000000000000000000000000000000000000000000001f939e0345d00000000000000000000000005bc11f64c6515bb384b05bfd3e0d0424fa65aa4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000104e027055af3e7b04bd3e5c93c2f426329a2e1fcf800237e76f5feb6e7e3ef3e8e349a3955aec3ed0828740c40c1755cf8d4e434c7fcad8e2f0272662cd1a679991b80cbe65a67809070da637a7f82ccb1fecfc240f63343e3b3ccbcf6751706f39f12d3ae0e5f929f9730145b4738fa844bc0c645203926d23036be6b253d2024441c131c207c259e9f641c6460fed532eec35d3f4047a64211ebeaf34c5cdc6f8413624f82bc450a2d41c26b79be422ca4ea4d11809a072aba9b09cd89e1830a6a491cc9012abf2282f6a413075ada152addbcdb061d0f15ecca09454c3415f21ee3cc30b413afc70309d570d45626c52c761bb318e8c10d16eb9884b96b30e9238d1a1b00000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x05bc11f64c6515bb384b05bfd3e0d0424fa65aa4":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x6b6c03202ca0c5ce5f3355faf32a61cc6b9ce1a897a6a51c44ef23b33919c3f1": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x02070375f1c9c69daf9724b72d8e639d300cee89a64c8b7797e2fb1466b58980": "0x0000000000000000000000000000000000000000000000000000000000000001"
+        "0x3dcd3d8d235c2798021d4b970a213f5ca99bb58d6f6db310de2f6515454131c7": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also take 2,169,929 USDC out of Aave v4"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -268,7 +289,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that four of its eight owners sign. All eight owners are ECDSA keys. A quantum attacker who derives four of them can take all it holds, above all 14,469 stETH.
+This Safe runs any transaction that four of its eight owners sign. All eight owners are ECDSA keys. A quantum attacker who derives four of them can take all it holds, above all 14,469 stETH and 2,169,929 USDC in Aave v4.
 
 ## Evidence
 
@@ -294,10 +315,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 0.04 ETH + 2 priced tokens = $22,126,578
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, by our price list: stETH worth $22,126,524, ETH worth $54.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 14,469 stETH ($22.1M), 2,169,929 USDC in Aave v4 ($2.2M), 1,899,728 USDT in Aave v4 ($1.9M), 681 stkAAVE ($62k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $31.7M and took out $9.1M. 0xbc43dbb1 left $2.3M and 0x36e4467c left $264k, and each had sent ETH to an owner who then ran the Safe. Other accounts left $181.0M, the largest 0x75e89d59 with $130.9M. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2026-12-31: the front names the largest holdings, from the scan for #6709.
