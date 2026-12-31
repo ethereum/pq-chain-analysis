@@ -1,0 +1,10 @@
+oracles needed 6 of 11
+vault 0xac0f906e433d58fa868f936e8a43230473652885 manager 0xacdc961c6ddee379b0771d19f08dd9e5d949d7db code at the manager 0
+   the manager alone, no oracles: {'err': {'code': 3, 'message': 'execution reverted: custom error 0xe3626798', 'data': '0xe3626798'}}
+   with six keys that are not oracles: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x274cf401', 'data': '0x274cf401'}}
+   six test keys made oracles, in place of six forged ones
+   five oracles: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x274cf401', 'data': '0x274cf401'}}
+   six oracles, but not the manager: {'err': {'code': 3, 'message': 'execution reverted: custom error 0x4ca88867', 'data': '0x4ca88867'}}
+   six oracles and the manager: True
+   merge request logged under the vault: True
+END

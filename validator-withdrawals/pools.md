@@ -4,7 +4,7 @@ Reads at block 26,740,000 unless another is named. Stake at epoch 499,359 (block
 
 ## EigenPods
 
-563 pods have validators: 2,030,417 ETH, of which 1,997,463 is active. 290 of them have 300 ETH or more (2,009,632 ETH); all 290 name the beacon `0x5a2a4f2f3c18f09179b6703e63d9edd165909073` in their EIP-1967 beacon slot (read at 26,740,000). The other 273 have the same code hash, `0x71d434908b1e…`; their beacon slots weren't read. The 290 hold 5,661 ETH themselves and have 290 different owners.
+563 pods have validators: 2,030,417 ETH, of which 1,997,463 is active. 290 of them have 300 ETH or more (2,009,632 ETH); all 290 name the beacon `0x5a2a4f2f3c18f09179b6703e63d9edd165909073` in their EIP-1967 beacon slot (read at 26,740,000). For all 563, and for every other pod the EigenPodManager `0x91e677b0…` ever deployed (34,742 in all), the creation code contains that beacon address (Xatu, `canonical_execution_contracts.init_code`, blocks 16,800,000 to 26,738,500). A pod's code has no function that changes its beacon. The 290 hold 5,661 ETH themselves and have 290 different owners.
 
 The beacon's owner is the Safe `0x369e6f59` (1 of 2). Its two owners:
 
@@ -22,6 +22,33 @@ The beacon's owner is the Safe `0x369e6f59` (1 of 2). Its two owners:
 EigenLayer's own withdrawal delay doesn't slow the attacker: it lives in code that the new code replaces, and the pod pays out directly. A merge never brings the ETH to the pod.
 
 Who can stop it in the ten days: the Safe `0xbe1685c8` (3 of 6) can cancel the order, and the 9-of-13 Safe can act first. Their owners sign with ECDSA keys too. Against the nine keys nothing waits.
+
+### How long the stake takes to leave
+
+Neither route is one move. README.md reads the churn at that block as 256 ETH an epoch for exits and 418 for merges, after queues of about 20 and 17 days that already exist. At those rates 1,997,463 active ETH needs about 35 days to exit alone, 21 days to merge alone, or 13 days when both are used, each on top of the queue. So the last ETH leaves about a month after the switch at the earliest. The requests themselves fit in days: 31,658 active validators at two merges a block are about 2.2 days, or half that when half of them exit.
+
+What can be done in that time:
+
+- A request the beacon chain has accepted can't be taken back by anyone.
+- The pods' code can be switched back while the real owners still hold their keys: the same Safes own the beacon. An attacker with the keys can switch it again, or first replace the owners of those Safes. A switch back saves the ETH that still arrives in pods, and it stops new requests.
+- A pod owner can exit its validators before the attacker's request, with the validators' own keys. A validator that is already exiting can't be merged. Its ETH still arrives in the pod, so it is safe only if the code is honest again by then. In the ten days of the timelock, an exit alone doesn't get ahead: the queue is longer than that.
+
+## Other pools
+
+`pools.py`, output in `pools-output.txt`; `swise.py`, output in `stakewise-output.txt`. Fork of block 26,740,000. For each: one key fewer is refused, then the exit and the merge are requested with a real validator of the contract, and ETH that arrives is sent on.
+
+| Contract | ETH | Keys | Wait | How |
+|---|---|---|---|---|
+| `0x6be457e0` (owner's name not established) | 546,607 | 6: the Safe `0x2bb6304c` needs both its owners, a 3-of-5 and a 3-of-7 Safe | none | new code through the proxy admin |
+| `0x3a11dfc1` and `0x116ba62f` (Kiln) | 305,737 | 3 of the Safe `0x418c1f1f` | none | new code in the hatcher `0x066b6c3f` |
+| StakeWise vaults of version 5 (18 of the 21) | 254,128 | 7: six of StakeWise's eleven oracles and the vault's manager, a plain account in the 13 vaults checked | none | `consolidateValidators` accepts any target the oracles sign. An exit through the same manager only brings the ETH to the vault |
+| `0x0afd8186` (Liquid Collective) | 241,325 | 4 of 7, Safe `0x8ee3fc0b` | none | new code; the Safe is the proxy's admin itself |
+| `0xd4e11c28` (mETH) | 219,678 | 6 of 14, Safe `0x4e59e778` | 3 days | new code through a timelock |
+| `0x39338706` (ether.fi node) | 57,134 | 6 of 10, Safe `0xcdd57d11` | 10 days | new code for all nodes through a timelock |
+| `0xb3d9cf8e` (Swell) | 10,466 | 4 of 7, Safe `0x20fdf475` | 7 days | new code through a timelock |
+| `0x67428de0` (Ankr) | 8,035 | 3 of 5, Safe `0xa3464e1b` | none | new code through the proxy admin |
+
+The StakeWise run covers one vault, `0xac0f906e`. The manager's call is sent from its own address, which stands for a forged signature or transaction; the oracles' signatures are real signatures of test keys that the Keeper's owner added on the fork. StakeWise's three older vaults (46,506 ETH) weren't run.
 
 ## Lido: no route for forged keys found
 
