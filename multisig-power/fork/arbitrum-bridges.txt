@@ -1,0 +1,112 @@
+Runs on a fork of block 26,740,000, with a gas price above zero: a multisig that may order the owner of an Arbitrum-type bridge.
+The forged approvals go through execTransaction, first one key short, then with enough keys. OB.sol stands for the attacker's outbox.
+
+==== hid1
+## f06e95ef 9 keys, guard 00000000
+   0x8315177a proxy admin 0x554723262467f125ac9e1cdfa9ce15cc53822dbd owner 0x3fffbadaf827559da092217e474760e2b2c3cedd
+   a stranger: refused: execution reverted: AccessControl: account 0x2222222222222222222222222222222222222222 is missing role 0xd8aa0f3194971a2a116679f7c2090f6939c8
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0x8315177a before {'ETH': 792326.297} left {} | got {'ETH': 792326.297}
+   0xa3a7b6f8 proxy admin 0x9ad46fac0cf7f790e5be05a0f15223935a0c0ada owner 0x3fffbadaf827559da092217e474760e2b2c3cedd
+   new code: True
+   the new code pays out: True
+     0xa3a7b6f8 before {'WBTC': 8129.832, 'weETH': 41211.349, 'LINK': 1811893.607, 'UNI': 1092917.182, 'AAVE': 54979.494, 'crvUSD': 762012.536, 'PAXG': 18.487, 'PYUSD': 2518.245} left {} | got {'WBTC': 8129.832, 'weETH': 41211.349, 'LINK': 1811893.607, 'UNI': 1092917.182, 'AAVE': 54979.494, 'crvUSD': 762012.536, 'PAXG': 18.487, 'PYUSD': 2518.245}
+   0xcee284f7 proxy admin 0x9ad46fac0cf7f790e5be05a0f15223935a0c0ada owner 0x3fffbadaf827559da092217e474760e2b2c3cedd
+   new code: True
+   the new code pays out: True
+     0xcee284f7 before {'USDC': 46038103.879, 'USDT': 4566.449} left {} | got {'USDC': 46038103.879, 'USDT': 4566.449}
+  FAILED KeyError(slice(-40, None, None)) kspace/repo/.amp/in/orb-backup/dpow3/hid1.py", line 298, in ue |     print('  ',a[:10],'proxy admin',p,'owner','0x'+f.sc(p,'owner()')[-40:]); d=E('executeCall(address,bytes)',p,hb_(upg(f,p,a))) |                                                    ~~~~~~~~~~~~~~~~~^^^^^^ | KeyError: slice(-40, None, None) | 
+## 7ae50886 7 keys, guard 00000000
+   0xdf875533 proxy admin 0x1232813bdd40aa9d53066a880de78a4be70b90fd owner 0x552603b4bc1f5e896af2854548d6380f45f1b4bf
+   a stranger: refused: execution reverted: AccessControl: account 0x2222222222222222222222222222222222222222 is missing role 0xd8aa0f3194971a2a116679f7c2090f6939c8
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0xdf875533 before {'ETH': 232130.422} left {} | got {'ETH': 232130.422}
+## a4c325e2 3 keys, guard 00000000
+   0xb4968c66 proxy admin 0xe8606a55d105ef857f187c32ae0e9a168af8f497 owner 0x44ec40d86b4643bd5110ed07be188f8473ad2d3a
+   a stranger: refused: execution reverted: AccessControl: account 0x2222222222222222222222222222222222222222 is missing role 0xd8aa0f3194971a2a116679f7c2090f6939c8
+   new code, one key short: GS020
+   new code: True
+   the new code pays out: True
+     0xb4968c66 before {'USDC': 14250467.977} left {} | got {'USDC': 14250467.977}
+END
+==== hid2
+## f06e95ef 9 keys, guard 00000000
+   a stranger names an outbox: refused: execution reverted: AccessControl: account 0x2222222222222222222222222222222222222222 is missing role 0xd8aa0f3194971a2a116679f7c2090f6939c8
+   the Council names an outbox, one key short: GS020
+   the Council names an outbox: True
+   it takes the ETH: True
+    bridge ETH before 792326.2967168639 left 0 got 792326.2966560759
+  gateway 0xa3a7b6f8 holder 0xa3a7b6f8 counterpart 0x09e9222e96e7b4ae2a407b98d48e330053351eee
+      USDC 35595 True left 0 got 35595
+      WBTC 812983204798 True left 0 got 812983204798
+      weETH 41211349411366918490890 True left 0 got 41211349411366918490890
+      sUSDS 56812767962095510079 True left 0 got 56812767962095510079
+      sDAI 53262752224684725892 True left 0 got 53262752224684725892
+      syrupUSDC 31162831333 True left 0 got 31162831333
+      USDG 145372373 True left 0 got 145372373
+      EURC 1147270451 True left 0 got 1147270451
+      rETH 4045430866267777782027 True left 0 got 4045430866267777782027
+      cbETH 182863884185034231614 True left 0 got 182863884185034231614
+      LINK 1811893607185387960374439 True left 0 got 1811893607185387960374439
+      PYUSD 2518245202 True left 0 got 2518245202
+      FDUSD 501221476101356695278 True left 0 got 501221476101356695278
+      USD1 47002509842781550056 True left 0 got 47002509842781550056
+      tBTC 38 True left 0 got 38
+      UNI 1092917181865526413008543 True left 0 got 1092917181865526413008543
+      AAVE 54979494493789146756362 True left 0 got 54979494493789146756362
+      MKR 50400511385170458284 True left 0 got 50400511385170458284
+      SKY 25567596776995557630851 True left 0 got 25567596776995557630851
+      LDO 1728975420464176053064321 True left 0 got 1728975420464176053064321
+      SHIB 272893576894138211055751579 True left 0 got 272893576894138211055751579
+      CRV 20619495892168578261493884 True left 0 got 20619495892168578261493884
+      crvUSD 762012535677856945921558 True left 0 got 762012535677856945921558
+      FRAX 3480138237196117352563 True left 0 got 3480138237196117352563
+      LUSD 68071030151428706921444 True left 0 got 68071030151428706921444
+      TUSD 2420121032606105180702 refused: execution reverted: TrueCurrency: cannot burn from this address
+      ezETH 739530873190922234 True left 0 got 739530873190922234
+      PAXG 18486749909616408471 True left 0 got 18486749909616408471
+      XAUt 102759 True left 0 got 102759
+      COMP 9242769415665291382609 True left 0 got 9242769415665291382609
+      SNX 6851819127587185162156 True left 0 got 6851819127587185162156
+      1INCH 8557653743065016867785 True left 0 got 8557653743065016867785
+      GRT 380892011518897918662103 True left 0 got 380892011518897918662103
+      APE 30178169520237516646235 True left 0 got 30178169520237516646235
+      BNB 6981358980745153505 True left 0 got 6981358980745153505
+      WLFI 193375519017925240130 True left 0 got 193375519017925240130
+      rsETH 10000000000000000 True left 0 got 10000000000000000
+  gateway 0xcee284f7 holder 0xcee284f7 counterpart 0x096760f208390250649e3e8763348e783aef5562
+      USDT 4566448840 True left 0 got 4566448840
+      USDC 46038103878729 True left 0 got 46038103878729
+      SHIB 201316000000000000000000 True left 0 got 201316000000000000000000
+      TUSD 100000000000000 refused: execution reverted: TrueCurrency: cannot burn from this address
+  gateway 0xd92023e9 holder 0xd92023e9 counterpart 0x6c411ad3e74de3e7bd422b94a27770f5b86c623b
+      WETH 700000000000 refused: execution reverted
+  gateway 0xd3b5b600 holder 0xa10c7ce4 counterpart 0x467194771dae2967aef3ecbedd3bf9a310c76c65
+      DAI 10953793701506975515036437 True left 0 got 10953793701506975515036437
+  gateway 0x84b9700e holder 0xa10c7ce4 counterpart 0x13f7f24ca959359a4d710d32c715d4bce273c793
+      sUSDS 426995432173787510251504877 True left 0 got 426995432173787510251504877
+      USDS 559745627536214106411199 True left 0 got 559745627536214106411199
+  gateway 0x0f25c1dc holder 0x0f25c1dc counterpart 0x07d4692291b9e30e326fd31706f686f83f331b82
+      wstETH 48310950784160344140575 True left 0 got 48310950784160344140575
+  gateway 0x01cdc91b holder 0x36aff700 counterpart 0x65e1a5e8946e7e87d9774f5288f41c30a99fd302
+      GRT 2293658901804461235355037017 True left 0 got 2293658901804461235355037017
+  Nova bridge rollup 0xe7e8ccc7c381809bdc4b213ce44016300707b7bd owner 0x3fffbadaf827559da092217e474760e2b2c3cedd
+   Nova: the Council names an outbox: True
+   Nova: it takes the ETH: True
+    Nova ETH before 3428.2362577284803 left 0
+END
+==== hid3
+## 7ae50886 7 keys, guard 00000000
+   a stranger names an outbox: refused: execution reverted: AccessControl: account 0x2222222222222222222222222222222222222222 is missing role 0xd8aa0f3194971a2a116679f7c2090f6939c8
+   the Safe names an outbox, one key short: GS020
+   the Safe names an outbox: True
+   it takes the ETH: True
+    bridge ETH before 232130.4218325696 left 0 got 232130.42177185562
+  gateway counterpart 0xfd9b17206278c16ddaacf6ac8f05dbf97edcb31e inbox 0x1a07cc4bd17e0118bdb54d70990d2158abad7a2d
+      USDT 2656241238 True left 0 got 2656241238
+      USDC 392557573 True left 0 got 392557573
+      wstETH 42816256457339963 True left 0 got 42816256457339963
