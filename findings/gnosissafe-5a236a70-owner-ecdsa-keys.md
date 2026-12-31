@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 16978011
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -273,8 +273,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, by our price list: ETH worth $10,731,802, wstETH worth $5,598,375, UNI worth $541,240, AAVE worth $95,461, LDO worth $11,135.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $13.5M and took out $10.8M. 0x5e6d4795 left $10.7M and 0xa27411e7 left $3.6M, and each had sent ETH to an owner who then ran the Safe. No other account paid in. So the money is read as the owners' own.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $13.5M and took out $10.8M. 0x5e6d4795 left $10.7M, and it had given an owner the ETH that owner then ran the Safe with. 0xa27411e7 left $3.6M. It had sent an owner ETH too, but that owner had spent it before it ran the Safe, so nothing shows whose that money is. No other account paid in. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2026-12-31: `whose` operator to mixed: one payer isn't tied to an owner by the census's ruling on #6753 (#6921).
