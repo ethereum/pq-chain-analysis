@@ -19,6 +19,7 @@ contract:
   upgradeable: 'no'
 value:
   usd: 157
+  whose: users
   basis: escrow
 activity:
   txs_90d: 0
@@ -159,6 +160,24 @@ checks:
   says: the pool's TRANSFER_VERIFIER constant is this verifier
   for:
   - notes
+- id: paid-in
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000047c2162aa3abceb10442d6b51f25bf846a23a920", "0x000000000000000000000000428c850be686e933dd641ee43574ba35f550c94c"]
+  from: 24081327
+  to: 24081327
+  has: "0000000000000000000000000000000000000000000000000000000011e1a300"
+  says: "0x47c2162a, no owner of the Safe, paid 300 USDT into the pool"
+  for: [whose, notes]
+- id: taken-back
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000428c850be686e933dd641ee43574ba35f550c94c", "0x00000000000000000000000047c2162aa3abceb10442d6b51f25bf846a23a920"]
+  from: 24189007
+  to: 24189007
+  has: "000000000000000000000000000000000000000000000000000000001a0de668"
+  says: "and took 437.12 USDT out later"
+  for: [whose, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -219,6 +238,7 @@ Unverified. The verifier carries gnark's compressProof selector and calls precom
 - Ruled out: a setting that swaps the verifier: its address is a constant in the implementation's code.
 - Ruled out: nobody able to fix it: the ProxyAdmin owner is a live 2-of-3 Safe.
 - Ruled out: the withdraw verifier 0xb5ebd94b is the same kind and has its own card (contract-b5ebd94b-snark-verifier).
+- Whose money: the depositors'. By Etherscan's lists 38 accounts paid ETH, USDT or USDC into the pool, and 15 of them took some out again; the largest paid 450 USDT and took 437 back (checks paid-in, taken-back). None is an owner of the Safe or the deployer.
 - Escrow: the pool proxy 0x428c850b names this verifier (tv-const) and holds 0.0304 ETH, 80.42 USDT and 21.46 USDC (pool-eth, pool-usdt, pool-usdc), 157 USD; the withdraw verifier's card carries the same pool, not additive.
 
 ### History
@@ -226,3 +246,4 @@ Unverified. The verifier carries gnark's compressProof selector and calls precom
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: valued at the pool's escrow (was 0, held).
+- 2026-12-31: whose set to users, from who paid into the pool (#7059).

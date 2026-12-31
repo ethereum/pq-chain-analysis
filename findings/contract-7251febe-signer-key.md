@@ -193,8 +193,14 @@ Proxy 0x7251febe (EIP-1967) runs unverified code 0x85461e16. The swap entry 0xec
 - Header facts: this address alone, at block 26,438,999.
 - Ruled out: other users' approvals: every claimTokens call passes CALLER as the source.
 - Ruled out: an ERC-1271 path: no 0x1626ba7e in the code, and the replay with code at the operator fails.
+- Whose money: not shown. The router holds 0.00075 ETH, worth $1, left over from its users' swaps. No function to withdraw it was found in the decompiled code.
+
+### Questions
+
+- Whose is the $1 left in the router: the operator's, or that of the users whose swaps left it? The rating doesn't depend on it.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: whose read again and left open (#7059).

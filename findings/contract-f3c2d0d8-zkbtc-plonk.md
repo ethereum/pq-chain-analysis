@@ -101,6 +101,39 @@ checks:
   says: TEMP_HOLDER_ADDRESS holds no zkBTC at this card's block.
   for:
   - notes
+- id: r2-member
+  call: "0xf90966fd006a5b18cb0e3a0568226010ced426fd"
+  fn: "getRoleMember(bytes32,uint256)(address)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000002", 0]
+  is: "0x23761b22d3677d374713069340b30aa9e3861c32"
+  says: "the holder of the bridge's TEMPORARY_ROLE (role 2)"
+  for: [action, justification, notes]
+- id: r2-n
+  call: "0xf90966fd006a5b18cb0e3a0568226010ced426fd"
+  fn: "getRoleMemberCount(bytes32)(uint256)"
+  args: ["0x0000000000000000000000000000000000000000000000000000000000000002"]
+  is: 1
+  says: "the only one"
+  for: [action, justification, notes]
+- id: upd-dep
+  call: "0xf90966fd006a5b18cb0e3a0568226010ced426fd"
+  data: "0x2d2b65320000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x23761b22d3677d374713069340b30aa9e3861c32"
+  is: "0x"
+  says: "it can point the bridge at another BtcTxVerifier"
+  for: [action, justification, notes]
+- id: upd-stranger
+  call: "0xf90966fd006a5b18cb0e3a0568226010ced426fd"
+  data: "0x2d2b65320000000000000000000000001111111111111111111111111111111111111111"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [justification, notes]
+- id: dep-nonce
+  nonce: "0x23761b22d3677d374713069340b30aa9e3861c32"
+  is: 112
+  says: "it has sent transactions, so the key is in use"
+  for: [action, justification, notes]
 sources:
 - study: top-callers-classification
   who: hand classification (Claude Opus agents reading verified source and bytecode)
@@ -151,3 +184,4 @@ zkBTCBridge.updateRedeem(params, txid, minerReward, proofData) calls BtcTxVerifi
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-22: reviewed again and rewritten from checks that were re-run.
 - 2026-12-09: basis set to escrow (was held): a forged redeem proof's payout path draws from TEMP_HOLDER_ADDRESS's zkBTC, which is unpriced and currently empty, so usd stays 0.
+- 2026-12-31: corrected after a second reading (#7059): checks added for the TEMPORARY_ROLE holder and what it can change.
