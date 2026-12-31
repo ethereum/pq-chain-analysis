@@ -289,7 +289,7 @@ sources:
   verdict: reported
   rating: MEDIUM
 reviews: []
-related: [safeproxy-ecbaba89-owner-ecdsa-keys]
+related: []
 ---
 
 ## What happens
