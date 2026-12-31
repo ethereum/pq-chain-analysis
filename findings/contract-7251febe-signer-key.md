@@ -170,6 +170,12 @@ reviews:
     without a signature check is shut at the block by an owner flag; one live plain account owns both the router
     and its ProxyAdmin and can replace the key by a setting; a forged route reaches only the router''s own ~$1.
     LOW. Re-rated MEDIUM to LOW. The first refuter''s objections were applied; a second round agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: setOperator is owner-only and the entry compares the recovered address with slot 0x9a; the real swap passes and fails with code at the operator; nothing shows whose the $1 is, so it stays a candidate."
+  claims: "46c479c4decfacf827c4f9360e1365227f5f3ac78c5e11fd1f41969d938a979b"
 related: []
 ---
 
