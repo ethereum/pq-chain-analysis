@@ -2,7 +2,7 @@
 id: bot-e4169852-owner-key
 format: 2
 title: "One forged owner key takes this trading bot's tokens"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged key takes everything at once; the key is fixed in the code, and its owner can move the money out."
 category: quantum-exposure
@@ -95,7 +95,13 @@ sources:
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-e7c1-7475-b41c-3c6a5ea25a39, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks show the plain immutable owner passes onlyOwner and onlyAdmin, and its simulated withdraw sends all eight token balances to its new address; no wait or limit."
+  claims: "fc654108f62ac8af4d83f8e74a196e98d7fbe84feebe4c83c4034971330b4ce0"
 related: []
 ---
 
