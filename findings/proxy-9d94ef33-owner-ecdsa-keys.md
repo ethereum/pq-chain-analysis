@@ -2,7 +2,7 @@
 id: proxy-9d94ef33-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -242,7 +242,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds at block 26,738,500. The Safe's 1.0.0 code recovers each approval with ecrecover and only asks whether the address is an owner (lines 727, 729); two of its three owners are enough, none has code, and no module, guard or fallback handler acts without them. With test keys as owners the runs send out all the wstETH and all the GNO; with the real owners, or one test key fewer, they are refused. Two of the three owner keys have sent transactions (nonces 81 and 4), so their public keys are on chain. swapOwner is open only to the Safe itself, so two owners can put a contract in each key's place, and this code asks such an owner through isValidSignature(bytes,bytes) for 0x20c13b0b, the form the action names. No other card covers this address."
+  claims: "feb7b80ad1ac017c993dd75f82ff5b459c8c1277f83deeda9877bff0cd619eb1"
 related: []
 ---
 
