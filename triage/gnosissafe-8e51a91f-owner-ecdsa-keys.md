@@ -287,9 +287,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $4,557,210 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $4.6M of deposits against $1.0M of debt, so $3.5M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-- Whose money: read from an index of the chain up to block 26,738,500, not re-run here. It covers every transfer of 31 priced tokens and of ETH into or out of the Safe, each counted once at the block's prices, and what a protocol paid straight to an owner in the Safe's own transactions. The owners' accounts paid in $10.6M and took out $11.5M. 0xf91dc62e left $2.2M, and it first gave ETH to an account that then ran the Safe. Other accounts left $13.1M, the largest 0x724c9851 with $4.3M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $10.6M and took out $13.0M. 0xf91dc62e left $2.2M and 0xb1510b14 left $335k, and each had sent ETH to an owner who then ran the Safe. Other accounts left $12.7M, the largest 0x724c9851 with $4.3M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
+- 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
