@@ -217,6 +217,24 @@ checks:
   is: [178619081770536, 60238294572657, 81424499179555, 8231, 7931, 2440799028142291528]
   says: "Aave counts $1.8M of this Safe's deposits and $0.6M of its debt"
   for: [what, justification, notes]
+- id: holds-2
+  call: "0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x79c0230b1772ac789cb443e1a23cd725b31bad42"]
+  is: 183190101465615417943
+  says: "the Safe holds 183 aEthWETH"
+  for: [what, notes]
+- id: taken-2
+  call: "0x79c0230b1772ac789cb443e1a23cd725b31bad42"
+  data: "0x6a7612020000000000000000000000004d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e80000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000044a9059cbb000000000000000000000000feb1312cb39018ec31676b3b873e8fe98e86bb4c000000000000000000000000000000000000000000000009ee45fab341c5c257000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041054dfdf6bee54e379ae47287ca3e480b3794eed9f60e34e724c597730a59e27213767e165578838677c0bd1e23a54b06927bc28e457b010812938046cb5bc6aa1c00000000000000000000000000000000000000000000000000000000000000"
+  from: "0x9999999999999999999999999999999999999999"
+  override:
+    "0x79c0230b1772ac789cb443e1a23cd725b31bad42":
+      stateDiff:
+        "0xf777c942d9638e168169ed6af66b3ad72ff4bfc4b40b17add2d654bbbb303500": "0x0000000000000000000000000000000000000000000000000000000000000001"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "with test keys as owners, their signatures also send all 183 aEthWETH to a stranger"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -229,7 +247,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that one of its two owners signs. All two owners are ECDSA keys. A quantum attacker who derives one of them can take what it holds, above all 783 aEthwstETH, less the $0.6M it owes Aave.
+This Safe runs any transaction that one of its two owners signs. Both are ECDSA keys. A quantum attacker who derives one of them can take what it holds, above all 783 aEthwstETH and 183 aEthWETH, less the $0.6M it owes Aave.
 
 ## Evidence
 
@@ -255,7 +273,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
 - value at block 26,738,500: 1.66 ETH + 3 priced tokens = $2,539
 - No module and no guard at the block, so no other key set moves the money.
-- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,786,191 at the block, by those protocols' own prices, before the debt against them.
+- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 783 aEthwstETH ($1.5M), 183 aEthWETH ($0.3M). It owes $0.6M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - Aave counts $1.8M of deposits against $0.6M of debt, so $1.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
 
@@ -268,3 +286,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: `whose` left open again: other accounts paid in too, or the payments cited no longer cover the balance after what left (#6709).
+- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
