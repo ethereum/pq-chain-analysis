@@ -2,7 +2,7 @@
 id: gnosissafe-d1e66263-admin-owner-keys
 format: 2
 title: "Three forged keys can empty Renzo's withdrawal queue after a week"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys take the queue's stETH after a week; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -281,7 +281,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Three of five owners, timelock wait and canceller read; pinned run matches 42,294 stETH and 90 ETH; whose reading not contradicted."
+  claims: "98cfc2f5f4585e5f609b60628141250c70d1c4fa7e3f4790f57f8af98e3bcb84"
 related: []
 ---
 
