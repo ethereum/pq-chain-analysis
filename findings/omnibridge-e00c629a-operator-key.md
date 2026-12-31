@@ -298,6 +298,12 @@ reviews:
     the reader changed nothing. The project stays empty: names in the code point to NEAR''s MPC network but nothing
     checkable names the team. The author''s lead, a rotate-before-migrating notice for the same key, gets its own
     row.'
+- who: "skylenet:T-01a2c9ed-fa75-704e-8596-e21d083c76b3, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the single ECDSA key with an on-chain signature, the 3-of-5 Safe holding DEFAULT_ADMIN_ROLE that can upgrade, and the fork run where three keys empty the bridge."
+  claims: "497a08e88422afc83f3ae63175cf9c15fdf126dbc01a6021797bd8230a9131b0"
 related: [gnosissafe-24686038-admin-owner-keys]
 ---
 

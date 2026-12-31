@@ -135,6 +135,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pinned reads identify both required ECDSA DVNs; quorumChangeAdmin and execute can authenticate forged packets that UsdtOFT._receiveOFT pays, and the delegate can replace the DVNs."
   claims: "6c6076b1b7e061f1378035546c62cbcf6f042b80b32055dc0844bac5b55e25d9"
+- who: "skylenet:T-01a2c9ed-fa75-704e-8596-e21d083c76b3, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the USDT escrow, the two ECDSA DVNs for endpoint 30420, and the 3-of-5 owner Safe whose keys can set a peer and empty the adapter in the fork run."
+  claims: "f8d7e48f34deb98661c602d17544ad64f519de3254c29b1b06e0caceb0465c2c"
 related:
 - safel2-a4e99d8d-admin-owner-keys
 - dvn-3b0531eb-dvn-ecdsa-signers
