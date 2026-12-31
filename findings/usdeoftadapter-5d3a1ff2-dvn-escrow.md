@@ -169,6 +169,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: ULN for Solana (eid 30168) needs 2 required + 2-of-3 optional ECDSA DVNs with quorums 2,1 and 2,1,1; lowest set is 5 keys; adapter holds 1,792,946,946 USDe (read ok)."
   claims: "11bf1b5ac4cb6cb420f6e24ed22e064f70bc413ecb261ed95fc0c6ab11185220"
+- who: "skylenet:T-01a2c9ed-fa75-704e-8596-e21d083c76b3, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the USDe escrow and ECDSA DVNs, and the 5-of-9 Safe behind the one-day timelock that can set a peer and empty the adapter in the fork run."
+  claims: "ffa2b9044cad75e724e969784ecea76bb34c3270b1e27e72aed28b4f40b0d74c"
 related:
 - gnosissafe-3b0aaf6e-admin-owner-keys
 - dvn-589dedbd-ecdsa-signer-quorum

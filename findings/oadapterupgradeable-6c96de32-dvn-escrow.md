@@ -144,6 +144,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Pinned checks establish three required ECDSA DVNs; quorumChangeAdmin and execute permit forged approvals, and OFTAdapterUpgradeable._credit releases USDT to the packet recipient."
   claims: "5044d03e7b99153e99cb6d956d2785698687b3d08a3c10baa080fee4378067bd"
+- who: "skylenet:T-01a2c9ed-fa75-704e-8596-e21d083c76b3, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the USDT escrow and ECDSA DVNs, and the 3-of-5 Safe owning the proxy admin that can replace the adapter's code and empty it in the fork run."
+  claims: "b10a73c6632d1015c3aed495ff9c3d4ab17417bbf3b83ebe6490cd2f4ee4648b"
 related:
 - safe-4dff9b5b-admin-owner-keys
 - dvn-3b0531eb-dvn-ecdsa-signers

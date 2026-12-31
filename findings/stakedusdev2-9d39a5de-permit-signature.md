@@ -186,6 +186,12 @@ reviews:
     through permit and transferFrom; the permit path cannot change (no proxy, no upgrade), though a live admin holds
     other roles (Claude''s justification fix after the first refuter). Token supply affected (upper bound) about
     $1.18B. Two refuters agree on the final card; Claude read the sheet. Waits for the study lead''s sign-off.'
+- who: "skylenet:T-01a2c9ed-fa75-704e-8596-e21d083c76b3, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the immutable ECDSA permit path keeps migrated holders' shares forgeable, and the 5-of-9 Safe behind the timelock can blacklist holders and move their shares after the wait."
+  claims: "0618fe04ebd6545eca54e46ac5eccab457872b1f56013ea8fc488817c1d9d9b2"
 related: [gnosissafe-3b0aaf6e-admin-owner-keys]
 ---
 
