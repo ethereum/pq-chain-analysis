@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 25644545
+  usd: 27327645
   whose: users
   basis: escrow
 activity:
@@ -339,6 +339,50 @@ checks:
   ok: true
   says: "a transaction of this Safe that carries this owner's signature, which shows the public key"
   for: [justification, notes]
+- id: vault-owner
+  call: "0x551d155760ae96050439ad24ae98a96c765d761b"
+  fn: "owner()(address)"
+  is: "0x2225dabffc7f862c99477381e971e8b1fdab467e"
+  says: "the same timelock owns a vault"
+  for: [what, notes]
+- id: vault-held
+  call: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x551d155760ae96050439ad24ae98a96c765d761b"]
+  is: 876507861624149596448
+  says: "the vault holds 877 wstETH"
+  for: [what, notes]
+- id: new-rescuer
+  call: "0x551d155760ae96050439ad24ae98a96c765d761b"
+  data: "0x2ab6004500000000000000000000000000000000000000000000000000000000000a77ac"
+  from: "0x2225dabffc7f862c99477381e971e8b1fdab467e"
+  is: "0x"
+  says: "the timelock can name the account that may take any token out of it"
+  for: [what, notes]
+- id: new-rescuer-stranger
+  call: "0x551d155760ae96050439ad24ae98a96c765d761b"
+  data: "0x2ab6004500000000000000000000000000000000000000000000000000000000000a77ac"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: rescuer
+  call: "0x551d155760ae96050439ad24ae98a96c765d761b"
+  fn: "rescuer()(address)"
+  is: "0x1af329d2c4ceaf45e1d8062c696b09ffaddb933a"
+  says: "the account that may do so today"
+  for: [notes]
+- id: rescues
+  call: "0x551d155760ae96050439ad24ae98a96c765d761b"
+  data: "0xb2118a8d0000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca000000000000000000000000000000000000000000000000000000000000a77ac00000000000000000000000000000000000000000000002f83fd7835a0ad5920"
+  from: "0x1af329d2c4ceaf45e1d8062c696b09ffaddb933a"
+  is: "0x"
+  says: "that account can send all wstETH to anyone"
+  for: [what, notes]
+- id: vault-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1f086af18e2bfbc7ad5b67e269f771f4aa1f7faa/multisig-power/fork/one-million.txt"
+  says: "the run on a fork: five keys, five days, and all wstETH leaves the vault"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -351,7 +395,7 @@ related: []
 
 ## What happens
 
-This Safe runs the timelock that names who commands a strategy behind Treehouse ETH. The strategy holds 14,999 weETH of its holders. The Safe obeys five of its seven ECDSA keys. A quantum attacker who derives five names himself and takes the weETH after five days.
+This Safe runs the timelock that names who commands a strategy behind Treehouse ETH. The strategy holds 14,999 weETH of its holders. The Safe obeys five of its seven ECDSA keys. A quantum attacker who derives five names himself and takes the weETH after five days, and 877 wstETH of a vault with it.
 
 ## Evidence
 
@@ -364,6 +408,8 @@ This Safe runs the timelock that names who commands a strategy behind Treehouse 
 ### Mechanism
 
 The forged owners order setStrategyExecutor in the timelock, for an account of their own. After five days they run it. The new commander calls callExecute, and the strategy runs the code it names by delegatecall, which sends the weETH away.
+
+The same timelock owns the vault 0x551d1557 with 877 wstETH. It can name a new rescuer there, and the rescuer sends any token to anyone.
 
 Rating: the owners can swap to post-quantum signer contracts in place, without a protocol change. MEDIUM.
 
@@ -379,3 +425,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2026-12-31: a vault with 877 wstETH added, which the same timelock controls (#209).
