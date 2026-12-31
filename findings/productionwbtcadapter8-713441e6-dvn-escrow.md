@@ -96,11 +96,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: OFTAdapter._credit safeTransfers escrowed WBTC on lzReceive; node checks show 18.07 WBTC held and a 2-required plus 1-of-2-optional DVN config for eid 30465; delegate can reconfigure. PQ-5 fits."
   claims: "eb137209e8d6bea6b5ed09419e640e5d01b7403a53ae6d128e9d7d8f403f4f32"
-related:
-- dvn-38027580-dvn-ecdsa-signers
-- dvn-589dedbd-ecdsa-signer-quorum
-- dvn-3a4636e9-dvn-ecdsa-signers
-- dvn-58249a2e-dvn-ecdsa-signers
+related: [dvn-38027580-dvn-ecdsa-signers, dvn-589dedbd-ecdsa-signer-quorum, dvn-3a4636e9-dvn-ecdsa-signers, dvn-58249a2e-dvn-ecdsa-signers, safe-8893335c-admin-owner-keys]
 ---
 
 ## What happens

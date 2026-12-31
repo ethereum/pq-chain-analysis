@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -256,7 +256,7 @@ sources:
   verdict: reported
   rating: MEDIUM
 reviews: []
-related: [cometwithextendedassetlist-207158a2-allow-by-sig]
+related: [safe-76a07f14-admin-owner-keys, cometwithextendedassetlist-207158a2-allow-by-sig]
 ---
 
 ## What happens

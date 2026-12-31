@@ -221,8 +221,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: releaseOrMint pays on an off-ramp the router lists, whose messages rest on the commit store's ECDSA signers; limit, ramp-widest and pays read the widest lane and simulate its release at the block"
   claims: "63af85a6d5b60d8eb6b5dfaa044ce9cba5f056c66c9606fa55c3173c26c954d6"
-related:
-- commitstore-9b9ec8e2-rotate-signer-before-migrating
+related: [commitstore-9b9ec8e2-rotate-signer-before-migrating, safe-f9862efc-admin-owner-keys]
 ---
 
 ## What happens

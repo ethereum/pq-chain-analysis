@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so four owners approve them
   for: [action, justification]
 - id: threshold
   call: "0x1e482b60bf19cb1cc859389e0ea3ded153f16bd7"

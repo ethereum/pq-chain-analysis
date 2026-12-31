@@ -299,6 +299,24 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/owner-keys.json"
   says: "for each owner key, a transaction in which its signature shows the public key"
   for: [what, justification, notes]
+- id: users-in
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: [null, "0x0000000000000000000000002a3dd3eb832af982ec71669e178424b10dca2ede"]
+  from: 26732801
+  to: 26740000
+  count: 3
+  says: "in the day before the block there were 3 payments of USDT into the bridge"
+  for: [whose, notes]
+- id: users-out
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000002a3dd3eb832af982ec71669e178424b10dca2ede"]
+  from: 26732801
+  to: 26740000
+  count: 8
+  says: "in the day before the block there were 8 payments of USDT out of the bridge"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -312,6 +330,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 5-of-9 plain-key Safe (no module or guard) holds the timelock's proposer, executor, canceller roles; 72 h delay and proxy-admin upgrade checked; taken run and swap-run ok; MEDIUM fits."
   claims: "3d37465df0305e3166ef80a8ebf0511c54e1fed03cfe37dca78133b78f08cd3f"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff vs main is two logs checks and one 'whose' line; counts 3 in and 8 out are right and the line names the bridge's users; selector backed by contract-owner on d9db270c; MEDIUM holds."
+  claims: "6748d3e0aec2a38efa709d39187d3104432dce222235ea307c83015e2ea5a12d"
 related: [agglayerbridge-2a3dd3eb-snark-proof-release]
 ---
 
@@ -335,6 +359,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the bridge's users'. They lock ETH and tokens to use them on the chains behind it and take them back when they leave.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).

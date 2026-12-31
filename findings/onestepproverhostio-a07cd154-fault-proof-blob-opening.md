@@ -276,6 +276,37 @@ checks:
   is: "15476411321070033573206836"
   says: "at block 26,700,000 it holds 15,476,411.32 PENDLE"
   for: [notes]
+- id: council-need
+  call: "0xf06e95ef589d9c38af242a8aaee8375f14023f85"
+  fn: "getThreshold()(uint256)"
+  is: 9
+  says: "Arbitrum’s Security Council needs nine of its owners"
+  for: [evidence-3, notes]
+- id: council-role
+  call: "0x3fffbadaf827559da092217e474760e2b2c3cedd"
+  fn: "hasRole(bytes32,address)(bool)"
+  args: ["0xd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e63", "0xf06e95ef589d9c38af242a8aaee8375f14023f85"]
+  is: true
+  says: "it may give the upgrade executor any order"
+  for: [evidence-3, notes]
+- id: council-order
+  call: "0x8315177ab297ba92a06054ce80a67ed4dbd7ed3a"
+  data: "0xcee3d728000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x3fffbadaf827559da092217e474760e2b2c3cedd"
+  is: "0x"
+  says: "the executor can put any contract on the bridge’s list of outboxes, which makes the bridge say what that contract wants"
+  for: [evidence-3, notes]
+- id: council-stranger
+  call: "0x8315177ab297ba92a06054ce80a67ed4dbd7ed3a"
+  data: "0xcee3d728000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x9999999999999999999999999999999999999999"
+  reverts: true
+  says: "nobody else can"
+  for: [notes]
+- id: council-run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/f6fac3138a0a6d5eca49d4b2c87da9bb74a50452/multisig-power/fork/arbitrum-bridges.txt"
+  says: "the run on a fork: nine forged keys take the money at once; one fewer is refused"
+  for: [evidence-3, notes]
 sources:
 - who: "CPerezz:01a257fe"
   date: 2026-12-08
@@ -342,7 +373,13 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks re-run ok. The Uniswap quoter pays 113,925 USDT for all 243.6 million APEX, the amount the balance check reads; the pool is the factory's for that pair and fee. Rest unchanged since my last reading."
   claims: "26c79ddfdf85326aff7048ac569348da6c40716214729e4dfbd2b54f15347def"
-related: []
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-run on the node at the block; the nine-key Security Council route to the same escrow is backed by the council checks and the pinned fork run."
+  claims: "e9ec9ba5a8feb9950373e4f65e19c5c7ded1fc3ac9ed4baf6ea940837f5b015e"
+related: [gnosissafe-f06e95ef-admin-owner-keys]
 ---
 
 ## What happens
@@ -353,7 +390,7 @@ Arbitrum One and Nova's fraud proofs read L1 blob data here. A word is accepted 
 
 - Lines 174-192 of the [verified source](https://sourcify.dev/server/repo-ui/1/0xa07cd154340cc74ecf156ffb9fb378ee29ca71cf) accept a word once precompile 0x0a accepts its KZG proof.
 - One's challenge manager and Nova's both chain to this contract as their one-step-proof entry's HostIo prover ([One's manager](https://etherscan.io/address/0xa5565d266c3c3ee90b16be8a5b13d587ef559fb0#readContract), [Nova's](https://etherscan.io/address/0xfe66b18ef1b943f8594a2710376af4b01acfa688#readContract)).
-- One's sequencer posts its batches as blobs ([a batch before the block](https://etherscan.io/tx/0x188ec75d1dbd1aab6f1d4153c496e7048698c4091bb76958d04bdbd3bef0d5b0)).
+- One's sequencer posts its batches as blobs ([a batch before the block](https://etherscan.io/tx/0x188ec75d1dbd1aab6f1d4153c496e7048698c4091bb76958d04bdbd3bef0d5b0)). Nine forged keys of [the Security Council](https://etherscan.io/address/0xf06e95ef589d9c38af242a8aaee8375f14023f85) take the money with no blob and no dispute.
 
 ## Reviewer notes
 
@@ -373,8 +410,7 @@ Arbitrum One and Nova's fraud proofs read L1 blob data here. A word is accepted 
 ### History
 
 - 2026-12-09: reported (KZG openings of blob preimages in Arbitrum's interactive fraud proofs).
-- 2026-12-09: second reading (#338): notes corrected on z, which the offset fixes; LOW unchanged.
 - 2026-12-26: LOW to MEDIUM for #5409 (the owner, 2026-12-26): calldata is not a fix. The batch poster's key is named as a guard; the inbox's setters were read, and none refuses only blobs.
 - 2026-12-26: value from $2,036,671,712 to $2,689,828,922: four custom gateways added.
 - 2026-12-26: value to $2,083,922,926 for #5394: Sky and Lido have their own cards.
-- 2026-12-26: unpriced tokens named for #5394; value unchanged.
+- 2026-12-31: a second route: the forged owners of Safe 0xf06e95ef reach the same money without a dispute (#209). Rating unchanged: the owners can swap their keys.

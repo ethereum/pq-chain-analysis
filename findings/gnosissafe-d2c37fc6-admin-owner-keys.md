@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes32,bytes)."
+action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
 evidence_level: executed
 checks:
 - id: exec
@@ -68,6 +68,17 @@ checks:
   has: "require(ISignatureValidator(currentOwner).isValidSignature(data, contractSignature) == EIP1271_MAGIC_VALUE, \"GS024\");"
   says: "an owner that is a contract is asked through isValidSignature(bytes,bytes)"
   for: [action, justification, notes]
+- id: erc1271-bytes
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: "isValidSignature(bytes,bytes)"
+  says: "the Safe code holds the isValidSignature(bytes,bytes) selector"
+  for: [action]
+- id: erc1271-bytes32
+  selector: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+  fn: "isValidSignature(bytes32,bytes)"
+  absent: true
+  says: "the Safe code holds no isValidSignature(bytes32,bytes) selector"
+  for: [action]
 - id: swap
   source: "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
   file: "contracts/base/OwnerManager.sol"
@@ -278,6 +289,18 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Four of six owners, proxy admin and upgrade read; pinned run matches 4,355 ETH and 2.2M USDC; whose reading not contradicted."
   claims: "5603ef0f554abeae68d9858b1893ae284469b0c6e97950f935821a4b2cce21cd"
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four of six owners, proxy admin and upgrade read; pinned run matches 4,355 ETH and 2.2M USDC; Safe code asks only isValidSignature(bytes,bytes); whose not contradicted."
+  claims: "d6e5af7dcf43e9b5030fae5570b2037a3689a0339566d37dbabc3f5776abf9c3"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Only the action changed, to (bytes,bytes); singleton 0xd9db270c (1.3.0) and contract-owner (GnosisSafe.sol:285, same singleton) back it; no guard or module, swap-run works; MEDIUM stands."
+  claims: "337c3a134dc339a115c72c5a66e5f94cb9089f7b241040f80bc8cc7eea8a322e"
 related: [rooterc20bridgeflowrate-ba5e35e2-message-release]
 ---
 

@@ -260,6 +260,24 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/owner-keys.json"
   says: "for each owner key, a transaction in which its signature shows the public key"
   for: [what, justification, notes]
+- id: users-in
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: [null, "0x000000000000000000000000207158a267cbd2598bb3d611d8cbdee2709f2f8c"]
+  from: 26690001
+  to: 26740000
+  count: 15
+  says: "in the week before the block there were 15 payments of USDC into the market"
+  for: [whose, notes]
+- id: users-out
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000207158a267cbd2598bb3d611d8cbdee2709f2f8c"]
+  from: 26690001
+  to: 26740000
+  count: 25
+  says: "in the week before the block there were 25 payments of USDC out of the market"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -273,6 +291,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 4-of-7 Safe (six plain keys, one Safe owner; no module or guard) owns the market's proxy admin, whose upgrade runs at once; strangers refused; taken, refused, one-short ok; MEDIUM fits."
   claims: "2e1ab4424b2aeb07e1d3313077de783b491b6e154e70c9c9a496f0908082256b"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Diff is two logs checks and one line; both pass: in the week, 15 USDC payments into the market from 12 payers and 25 out to 12 recipients, so the users' line fits; values, rating and whose unchanged."
+  claims: "2f68789e05ddf01667eaf6da47ab05ab2c6852312012160d4bc6a1947f291c39"
 related: [cometwithextendedassetlist-207158a2-allow-by-sig]
 ---
 
@@ -296,6 +320,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
+- Whose money: the market's users'. They supply USDC and pledge collateral, and take both back.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
