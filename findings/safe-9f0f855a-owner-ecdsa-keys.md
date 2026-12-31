@@ -376,4 +376,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` changed from operator to mixed: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
-- 2026-12-31: a check of the debt on Aave v4 added (#6966).
+- 2026-12-31: its Aave v4 debt checked (#6966).
