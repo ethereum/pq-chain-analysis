@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-efca-726d-8a5a-22958802e4c7, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Accepted as a candidate. The card's claims hold at block 26,740,000: the wallet runs WalletSimple at 0xe5dcdc13..., takes the sender as one signer and recovers a second with ecrecover, requires the two to differ, and its three signers (0x322da1f9, 0x87bf6815, 0x0c3b2812) are plain accounts set once by init, which reverts when called again. In simulation, two test signer keys run a USDC approve through the wallet, and one key is refused; two test keys also make the wallet order a validator's exit and merge through the system contracts, and one key is refused. It is the withdrawal address of 21 validators holding 41,731.48 ETH, and the beacon block root the validator record names matches. The open question is whose money the wallet holds and whose stake it is: over its whole life 42,014 of 42,067 ETH came from 0x1157a207, a plain account that at least 926 accounts paid, and the wallet then staked 40,992 ETH, which does not show whose money it is. Status stays candidate with whose open; CRITICAL by #6482 while whose is open."
+  claims: "5123667196f8b02638b7b16238158fa8e8a0ccc95484def3914dc7f2b9dff11c"
 related:
 - walletsimple-a6c3a9ab-fixed-signer-keys
 checks:
@@ -238,6 +244,10 @@ checks:
   reverts: true
   says: "with one key it is refused"
   for: [evidence-3, notes]
+- id: payers
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/45cfc89a654c98c78e89f69ee1cedbdf4166f091/money-owners/deposit-addresses.md'
+  says: "who paid in: 42,014 of 42,067 ETH from one busy account that shows no owner"
+  for: [notes]
 ---
 
 ## What happens
@@ -265,6 +275,7 @@ The wallet is also the withdrawal address of its validators. The system contract
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at block 26,738,500 exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - One of the three signers, 0x0c3b2812, also signs for 17 other wallets of this kind that are withdrawal addresses, 524,841 ETH with this one. With that key, each of them needs one more.
 - Every other check of that card was asked here at block 26,740,000 and gave the card's result: those on the card's address of this address, the others unchanged.
+- Who paid in, over its whole life: 42,014 of 42,067 ETH came from 0x1157a207, a plain account that at least 926 accounts paid; the wallet then staked 40,992 ETH. That doesn't show whose money it is.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Given to the script for this address and asked through the card's checks that name them: its three signers, from the factory's WalletCreated event.
 - Left out here: check all-ether and what rests on it (notes), because it gives FAIL: reverted (eth_call: {'code': 3, 'message': 'execution reverted: Call execu.
@@ -274,3 +285,8 @@ The wallet is also the withdrawal address of its validators. The system contract
 - 2026-12-30: first written by script from another wallet's card (walletsimple-a6c3a9ab-fixed-signer-keys), with its own reads and runs.
 - 2026-12-31: a card of its own: the wallets on this code that are withdrawal addresses follow it.
 - 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).
+- 2026-12-31: moved to findings/ as a candidate, as the parent of its copies; who paid in read, and the open question listed (#7037).
+
+### Questions
+
+- Whose money does this wallet hold, and whose stake is it?
