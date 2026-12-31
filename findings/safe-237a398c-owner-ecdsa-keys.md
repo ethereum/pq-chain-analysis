@@ -247,13 +247,6 @@ checks:
   is: [154615232478939, 139080477265476, 3165536615148, 9300, 9200, 1033877428612380699]
   says: "Spark counts $1.5M of this Safe's deposits and $1.4M of its debt"
   for: [what, justification, notes]
-- id: holds-2
-  call: "0xbd216513d74c8cf14cf4747e6aaa6420ff64ee9e"
-  fn: "ownerOf(uint256)(address)"
-  args: [474674]
-  is: "0x237a398ce090e8f64df9351821f7a1b24cb734b2"
-  says: "the Safe owns Uniswap position 474674, its largest"
-  for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -272,7 +265,7 @@ related: []
 
 ## What happens
 
-This Safe runs any transaction that two of its six owners sign. All six owners are ECDSA keys. A quantum attacker who derives two of them can take what it holds, above all 805 spwstETH and Uniswap positions worth $1.1M, less the $1.4M it owes Spark and $0.2M it owes Aave.
+This Safe runs any transaction that two of its six owners sign. All six owners are ECDSA keys. A quantum attacker who derives two of them can take what it holds, above all 805 spwstETH, less the $0.2M it owes Aave and $1.4M it owes Spark.
 
 ## Evidence
 
@@ -292,13 +285,13 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0x41675c099f32341bf84bfc5382af534df5c7461a
+- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x237a398ce090e8f64df9351821f7a1b24cb734b2: verified, name GnosisSafeProxy
 - Sourcify for 0x41675c099f32341bf84bfc5382af534df5c7461a: verified, name Safe
 - value at block 26,738,500: 0.09 ETH + 5 priced tokens = $230
 - No module and no guard at the block, so no other key set moves the money.
-- What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 805 spwstETH ($1.5M), Uniswap positions worth $1.1M ($1.1M), 103 aEthwstETH ($0.2M). It owes $1.4M to Spark and $0.2M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
-- The Uniswap backs the debt: in the runs none of it could leave before some of the debt is repaid.
+- `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,743,764 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $0.2M of deposits against $0.2M of debt, so $0.0M there is the Safe's own.
 - Spark counts $1.5M of deposits against $1.4M of debt, so $0.2M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
@@ -310,4 +303,3 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` settled from the owners' own payments, by the census's test on #6632.
 - 2026-12-30: `whose` left open again: other accounts paid in too, or the payments cited no longer cover the balance after what left (#6709).
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
-- 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
