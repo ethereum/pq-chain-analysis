@@ -271,6 +271,15 @@ checks:
   has: "0000000000000000000000000000000000000000000076860b1a78e426440ca2"
   says: "0x617c34a9, which isn't shown to be an owner's, paid in 559,712 senRLUSDv2"
   for: [whose, notes]
+- id: paid-wsteth
+  logs: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000040326059f14c9c23e3b9e76c37282b8798138e0f", "0x0000000000000000000000004402fe14c4c3ad83e468b426966b49195257e470"]
+  from: 20461623
+  to: 20461623
+  has: "00000000000000000000000000000000000000000000000474dc3cec2f4bdd9c"
+  says: "0x40326059 paid in 82.2 wstETH"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -323,7 +332,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,463,292 senPYUSDmain ($3.0M), 589,594 senRLUSDv2 ($0.6M), 97,472 MORPHO ($0.1M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here. It covers ETH and every token with a DefiLlama price or a vault's own rate. Owner 0x82b7ab2e paid in $19.6M and took out $16.9M. 0xf05ae39b left $269k, and it had given that owner most of the ETH it then ran the Safe with. 0x617c34a9 left $570k and 0x40326059 $165k. Each had sent that owner ETH too, but only a small part of what it ran the Safe with, so nothing shows whose that money is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, not re-run here. It covers ETH and every token with a DefiLlama price or a vault's own rate. Owner 0x82b7ab2e paid in $19.6M and took out $16.9M. 0xf05ae39b left $269k, and it had given that owner most of the ETH it then ran the Safe with. 0x617c34a9 left $570k and 0x40326059 $165k. The second is 82.2 wstETH it paid in (check paid-wsteth) and about $12k more than it got in a swap, 458,212 steakUSDC for 442,552 stEUR. Each had sent that owner ETH too, but only a small part of what it ran the Safe with, so nothing shows whose that money is. So part is the owners' own and part isn't shown to be.
 
 ### History
 
