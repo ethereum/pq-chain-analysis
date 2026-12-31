@@ -685,8 +685,8 @@ class Value:
         """(total usd or None, eth held, number of priced tokens held, symbol -> usd of the part of the total priced by
         peg, not by a feed). The total includes what the address has on deposit: an Aave or Spark token at 1:1 of its
         underlying, less the debt the address owes that lender and never below zero, and a vault share at the vault's
-        convertToAssets. `self.deposits` is that part, in usd."""
-        self.deposits = 0
+        convertToAssets. `self.deposits` is that part, in usd, and `self.bare` the rest."""
+        self.deposits = self.bare = 0
         eth_usd = self.feed_price("ETH / USD")
         eth = int(rpc("eth_getBalance", [address, self.at]), 16) / 1e18
         if eth_usd is None:
@@ -717,6 +717,7 @@ class Value:
                 self.deposits += int.from_bytes(worth[:32], "big") / 10 ** under["decimals"] * under["usd"]
             held += 1
         self.deposits += sum(max(0, usd - self.debt(lender, address, eth_usd)) for lender, usd in lent.items())
+        self.bare = total
         total += self.deposits
         return total, eth, held, pegged
 
@@ -902,7 +903,7 @@ def read_facts(address: str, block_no: int, names: bool = True, valuer: Value | 
     if valuer is not None:
         usd, f["eth"], f["tokens_held"], pegged = valuer.usd(address)
         f["value_usd"] = None if usd is None else round(usd)
-        f["deposits_usd"] = round(valuer.deposits)
+        f["deposits_usd"], f["bare_usd"] = round(valuer.deposits), round(valuer.bare)
         log.append(f"value: ETH/USD feed unavailable; {f['eth']:,.2f} ETH held" if usd is None
                    else f"value at block {block_no:,}: {f['eth']:,.2f} ETH + {f['tokens_held']} priced token{'s' if f['tokens_held'] != 1 else ''} = ${round(usd):,}"
                    + (f", of it ${f['deposits_usd']:,} on deposit, net of debt" if f["deposits_usd"] else "")
