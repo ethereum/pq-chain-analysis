@@ -548,6 +548,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: circle: GatewayWallet.sol:2 reads \"Copyright 2025 Circle Internet Group, Inc.\"; all 50 checks and the header facts hold on the node"
   claims: "aadba2f5075894630772606647bd1db7505e87e7a9eed2fea31d74af986356ea"
+- who: "skylenet:T-01a2c9f8-16c3-73b2-89dd-15ecfb06dc61, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass at block 26,438,999: the owner is a code-less key that has sent transactions, its upgrade call passes while another account's reverts, the fork record shows that one key swapping the code and taking all 58,222,560 USDC in one transaction, and the batch signer and withdrawal-delay path still holds. MEDIUM by the quantum-exposure rubric: \"Fixable without a protocol change, but the fix is a contract upgrade, a governance vote, a new deployment that users move to, owners migrating their accounts, or several parties acting.\" The owner can upgrade the implementation to a post-quantum signature check, or hand the owner role to a contract with one, so a fix can be counted on."
+  claims: "5c0e68bb58c93a039b39d7fc6445f17265addad4a4a03788e13c13b4f3058345"
 related: []
 ---
 
