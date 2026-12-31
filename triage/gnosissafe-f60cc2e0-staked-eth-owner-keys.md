@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2109769
-  whose:
+  whose: operator
   basis: escrow
 activity:
   txs_90d:
@@ -240,11 +240,31 @@ checks:
 - id: paid-in
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
   says: "who paid the stake's deposits: 1,376 ETH from one account"
-  for: [notes]
+  for: [whose, notes]
 - id: paid-from
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f99fd94fc43c3b96f7ece48513d7844dbbae118/validator-withdrawals/who-paid.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/6cf7f9305ec3fbd9e4ee2658266bb8f6ccfb5aa8/validator-withdrawals/who-paid.md"
   says: "where the payers had that ETH from"
-  for: [notes]
+  for: [whose, notes]
+- id: paid-f60cc2e0-23bec86e
+  tx: "0xd69b96ea679191a806172e27b9f8c3f59f4901a0bd2bbdb002c289830a3bddec"
+  to: "0xf60cc2e0452a21be1b68554d661a114ba2086961"
+  ok: true
+  says: "the largest of 0x23bec86e's payments to the Safe: 991 ETH, block 21,938,689"
+  for: [whose, notes]
+- id: paid-32c2b1de-23bec86e
+  tx: "0x8a72f274b3395e3c9da5d83a0ae270d06a4281475b54e98c35d3232b657f3bd9"
+  to: "0x32c2b1dea3251f05cdede3cc43dc1554f04c506e"
+  ok: true
+  says: "0x23bec86e gave owner 0x32c2b1de 0.5 ETH, all it ever got, block 20,835,379"
+  for: [whose, notes]
+- id: owner-then
+  call: "0xf60cc2e0452a21be1b68554d661a114ba2086961"
+  fn: "isOwner(address)(bool)"
+  args: ["0x32c2b1dea3251f05cdede3cc43dc1554f04c506e"]
+  at: 21938908
+  is: true
+  says: "0x32c2b1de is an owner"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -280,14 +300,11 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 1,376.13 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $53,418 at the block (34.8 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: owner 0x6c999bac 1,376 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Where it came from: the owner got all of it from the Safe, which had been paid 1,344 ETH by `0x23bec86e`, not an owner, just before.
+- Who paid the stake's deposits: owner 0x6c999bac 1,376 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: the owners' own. `0x23bec86e` paid the Safe 1,344 ETH, and the owner staked it. The same account gave owner `0x32c2b1de` the ETH for all seven transactions this owner ever sent, each a run of this Safe, so it counts as the owners'. Read for the stake, not for what the Safe holds.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
-
-### Questions
-
-- Whose money is it: the owners' own, or that of the accounts the ETH came from? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: `whose` was operator, because an owner sent the deposits. The ETH came from elsewhere, so it is open (#7049).
+- 2026-12-31: `whose` is operator now, after the helper's trace on #7039 and a second reading of the same transfers.
