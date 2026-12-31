@@ -1,0 +1,20 @@
+beacon owner 0x369e6f597e22eab55ffb173c6d9cd234bd699111 code now 0x706b6196bff23d4294e2fc5d59e4757b277a981a
+ordering Safe 3 of 5 | council Safe 9 of 13
+before: a stranger asks the pod for an exit: False
+A. three keys, wait 864000 s
+   order with two keys: GS020
+   order with three keys: True
+   run at once: GS013
+   run after the wait, same three keys: True | new code True
+   a stranger gives the orders
+     pod 0xfc1dc93c exit: True | request logged by the system contract: True | to 
+     pod 0xfc1dc93c merge into another validator: True | request logged by the system contract: True | to 958d1b2e82f60dca
+     ETH that arrives in the pod (32 added, as an exit does; it held 136.019557191 ) is sent to the attacker: True 168.019557191
+B. nine keys, no wait
+   eight keys: GS020
+   nine keys: True | new code True
+   a stranger gives the orders
+     pod 0xfc1dc93c exit: True | request logged by the system contract: True | to 
+     pod 0xfc1dc93c merge into another validator: True | request logged by the system contract: True | to 958d1b2e82f60dca
+     ETH that arrives in the pod (32 added, as an exit does; it held 136.019557191 ) is sent to the attacker: True 168.019557191
+END
