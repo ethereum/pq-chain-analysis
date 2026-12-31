@@ -1,0 +1,137 @@
+Every active validator of each wallet ordered to exit with test keys, block 26,738,500 (All.t.sol; 51b4096d by exits-51b4096d.py)
+
+[PASS] test_2bf916f8() (gas: 357551442)
+  wallet: 0x2bf916f8169Ed2a77324d3E168284FC252aE4087
+  keys: 2
+  signed orders: 40
+  fees paid, wei: 5894
+  validators ordered to exit: 5894
+  blocks it took at a fee of 1 wei: 2941
+  held before, ETH: 31668.614264387834856477
+  staked, ETH: 188644.560337978000000000
+  sent to the attacker once the stake has arrived, ETH: 220313.174602365834856477
+
+[PASS] test_c0614578() (gas: 2316270)
+  wallet: 0xc06145782F31030dB1C40B203bE6B0fD53410B6d
+  keys: 4
+  signed orders: 1
+  fees paid, wei: 34
+  validators ordered to exit: 34
+  blocks it took at a fee of 1 wei: 11
+  held before, ETH: 68501.902998958387234358
+  staked, ETH: 69658.038806103000000000
+  sent to the attacker once the stake has arrived, ETH: 138159.941805061387234358
+
+[PASS] test_d19d8ee0() (gas: 103636784)
+  wallet: 0xD19d8Ee0a736bF643F53E3Dc5489aC94e947A482
+  keys: 3
+  signed orders: 12
+  fees paid, wei: 1794
+  validators ordered to exit: 1794
+  blocks it took at a fee of 1 wei: 891
+  held before, ETH: 517.181758535420193115
+  staked, ETH: 57412.628483362000000000
+  sent to the attacker once the stake has arrived, ETH: 57929.810241897420193115
+
+[PASS] test_8306300f() (gas: 75248291)
+  wallet: 0x8306300ffd616049FD7e4b0354a64Da835c1A81C
+  keys: 4
+  signed orders: 9
+  fees paid, wei: 1338
+  validators ordered to exit: 1338
+  blocks it took at a fee of 1 wei: 663
+  held before, ETH: 17.688766312195557020
+  staked, ETH: 42826.236482020000000000
+  sent to the attacker once the stake has arrived, ETH: 42843.925248332195557020
+
+[PASS] test_749141f0() (gas: 1424165)
+  wallet: 0x749141F0F58ff5BBdf7cd8BAaa2fB2B7A4d38108
+  keys: 3
+  signed orders: 1
+  fees paid, wei: 18
+  validators ordered to exit: 18
+  blocks it took at a fee of 1 wei: 3
+  held before, ETH: 212.551418083370538400
+  staked, ETH: 11048.485401387000000000
+  sent to the attacker once the stake has arrived, ETH: 11261.036819470370538400
+
+[PASS] test_220866b1() (gas: 12616123)
+  wallet: 0x220866B1A2219f40e72f5c628B65D54268cA3A9D
+  keys: 4
+  signed orders: 2
+  fees paid, wei: 218
+  validators ordered to exit: 218
+  blocks it took at a fee of 1 wei: 103
+  held before, ETH: 224223.257540588280551814
+  staked, ETH: 6977.569415585000000000
+  sent to the attacker once the stake has arrived, ETH: 231200.826956173280551814
+
+[PASS] test_ab4c505e() (gas: 2030946)
+  wallet: 0xaB4C505e70b9AbED3527911b42d72611A604abb5
+  keys: 2
+  signed orders: 1
+  fees paid, wei: 31
+  validators ordered to exit: 31
+  blocks it took at a fee of 1 wei: 10
+  held before, ETH: 1.648175439999999969
+  staked, ETH: 992.258423370000000000
+  sent to the attacker once the stake has arrived, ETH: 993.906598809999999969
+
+[PASS] test_0621728d() (gas: 1280478)
+  wallet: 0x0621728df694A096A8FA5C7A3F5f0528Df101a10
+  keys: 2
+  signed orders: 1
+  fees paid, wei: 18
+  validators ordered to exit: 18
+  blocks it took at a fee of 1 wei: 3
+  held before, ETH: 13.842496438999999982
+  staked, ETH: 576.143388077000000000
+  sent to the attacker once the stake has arrived, ETH: 589.985884515999999982
+
+[PASS] test_488fb837() (gas: 604791)
+  wallet: 0x488fB8371Ad8b20E39E3CE99D267e26C171B7D10
+  keys: 2
+  signed orders: 1
+  fees paid, wei: 1
+  validators ordered to exit: 1
+  blocks it took at a fee of 1 wei: 1
+  held before, ETH: 77.798656355491951092
+  staked, ETH: 433.691627940000000000
+  sent to the attacker once the stake has arrived, ETH: 511.490284295491951092
+
+[PASS] test_27f0e8be() (gas: 601607)
+  wallet: 0x27f0E8BecCfa594f4b08c24226cE75c535B900Ea
+  keys: 2
+  signed orders: 1
+  fees paid, wei: 1
+  validators ordered to exit: 1
+  blocks it took at a fee of 1 wei: 1
+  held before, ETH: 86.300987628408260673
+  staked, ETH: 300.451079323000000000
+  sent to the attacker once the stake has arrived, ETH: 386.752066951408260673
+
+[PASS] test_9e475717() (gas: 722053)
+  wallet: 0x9E475717FF8226ab919e6a45bd010F96CaB7A756
+  keys: 2
+  signed orders: 1
+  fees paid, wei: 4
+  validators ordered to exit: 4
+  blocks it took at a fee of 1 wei: 1
+  held before, ETH: 26.922223973999999996
+  staked, ETH: 128.035507285000000000
+  sent to the attacker once the stake has arrived, ETH: 154.957731258999999996
+
+0x51b4096d4bde1b883f6d6ca3b1b7eb54dc20b913
+two owners, one validator: requests passed on: 0
+validators 1 to 100 : every request passed on, in order
+validators 1001 to 1100 : every request passed on, in order
+validators 2001 to 2100 : every request passed on, in order
+validators 3001 to 3100 : every request passed on, in order
+validators 4001 to 4100 : every request passed on, in order
+validators 5001 to 5100 : every request passed on, in order
+validators 6001 to 6100 : every request passed on, in order
+three owners: exits ordered 6580 of 6580
+held before, ETH 54965.82449328968
+staked, ETH 210572.11438479202
+sent to the attacker once the stake has arrived, ETH 265537.9388780817
+DONE
