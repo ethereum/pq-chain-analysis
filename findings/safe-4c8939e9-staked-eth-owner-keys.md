@@ -2,7 +2,7 @@
 id: safe-4c8939e9-staked-eth-owner-keys
 format: 2
 title: "Three forged keys can send away the ETH this Safe has staked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys order the stake away over weeks; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -308,7 +308,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 34 checks re-ran ok: 0x4aab0987, tied to owner 0x434cce97, paid 960 of 1,536 ETH; nothing ties the 544 of 0xa0704e4f."
+  claims: "d25a9b5fc9958f0147249971b501309bd45f3cdbfc84e537738046dd88d40f77"
 related: []
 ---
 
