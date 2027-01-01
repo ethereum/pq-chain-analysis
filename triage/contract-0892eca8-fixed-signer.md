@@ -486,6 +486,18 @@ sources:
   by: ai-assisted
   verdict: reported
 related: []
+reviews:
+- who: "skylenet:T-01a2a5c2-fb3d-764f-b11f-9652b1492d93, Anthropic Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 15 signers, threshold 3, no setter (selectors, getSigners); test-key calls: three keys pay with 12 signers given code, a third empty recovery or two signatures revert"
+  claims: "7bb3e9e693ef7dd737f0b918ed7e869a752b8424a58421ac07003394099825aa"
+- who: "CPerezz:lead-01a252b1, Claude"
+  date: 2026-12-24
+  by: ai-assisted
+  verdict: confirmed
+  note: "fixed: the custodian's own account sends every payment and carries the signatures, no signer has ever sent a transaction, and a lock leaves the custodian owing its customers. One party runs the keys and sends, so its signers' wallets vouch first in its own payment."
 ---
 
 ## What happens

@@ -338,6 +338,42 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-fde0ba8e, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: breaks-by-itself: a rated finding is missing - the replay of real mint 0x941486...f4f0 succeeds
+    today and reverts under EIP-8151 alone with no code at either signer (102,458 of 107,563 gas used today, less
+    than the 6,200 two cold recoveries add), so a PQ-18 sender-gas-limits row (LOW, action for the sender 0xCFC4...C6B0
+    that sets the limit) belongs beside this notice; the notice itself can stay.; the bridging-clear check reads
+    slot 1 and calls it the re-entrancy flag: slot 1 is pendingOwner (0x0 (the card was edited after this answer)'
+- who: reader-62, the reader who settled the row (also its author)
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'kept: BridgeMinterTimeLock, verified. bridge() mints only when two signatures recover to the immutable
+    approver 0x5cfd... and notary 0x2c46..., both written in the constructor with no setter and no upgrade, both
+    code-free with nonce 0 at the block; the token''s owner and issuer are this contract, and a real mint 0x941486a3
+    succeeded. PQ-17, INFORMATIONAL: a key whose account takes real code stops minting until the token''s owner
+    (a Safe 1.3.0 that can hand the token over after 48 hours) makes a new minter the issuer. The refuter''s two
+    objections are resolved: (1) its finding that the family''s mint also fails under EIP-8151 with nobody migrating
+    is a separate PQ-18 issue on this address, so I added a sender-gas-limits row for 0xfde0ba8e rather than folding
+    it into this notice; (2) its correction of my check label: the re-entrancy flag packs with the owner in slot
+    0, not slot 1, so the check now reads slot 0 (owner in the low 20 bytes, flag byte zero) and the ruled-out sentence
+    says so. PQ-15 was ruled out: both signatures are checked in the same call that mints.'
+- who: "reader-62"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Verified timelock: two immutable signing keys with no setter, both code-free, mint only when both recover; a key taking real code stops minting until the token's owner (Safe 1.3.0, 48-hour delay) hands the token over. INFORMATIONAL PQ-17; the family's failing gas replay on this address got its own row; the re-entrancy flag was corrected to slot 0."
+  claims: "276c7224ddf98c8c090d95436b4530927cd879064f6baff1489c1af5ff11f330"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Immutable keys set only in the constructor (lines 49-50), bridge open (109-110), GROW mints from here at the block, and the owner Safe can hand the token over after 48 hours"
+  claims: "f08ee44ca2ec9da4bd4255482de2ba28ec3c55dc92f8bfa69aea1bd89e6ecefe"
 - who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

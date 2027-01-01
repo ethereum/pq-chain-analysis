@@ -412,6 +412,32 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r-aa5f2fc2, the row's refuter
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: what-1 and what-2: ''a relay account with real code cannot vouch there'' is false. Its own code
+    can vouch in the same transaction. Say that a user who submits a payout cannot make a relay vouch, so the relay''s
+    signature does not count unless its account vouches in that transaction, and drop the unqualified ''until the
+    admin acts''.; what-3: the card presents the USDT lock as running. Say that the team''s multisig emptied it
+    in October 2021 (about 8.57 million USDT) and that it now holds 10 USDT from  (the card was edited after this
+    answer)'
+- who: reader-189, the reader who settled the row (also its author)
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: moved to rotate-signer-before-migrating (same pattern): Broxus''s bridge proxy stores three relays;
+    token contracts pay or mint on two of their signatures, which anyone submits, and the set changes only by two
+    relay signatures or an upgrade. PQ-17 INFORMATIONAL, liveness, unfixed third-party (owner''s 2026-12-19 ruling).
+    Open but little used: the team emptied the USDT lock in October 2021. Refuter disagreed on three sentences;
+    corrected.'
+- who: "reader-189"
+  date: 2026-12-22
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks and header facts re-ran ok, no duplicate. moved to rotate-signer-before-migrating (same pattern): Broxus's bridge proxy stores three relays; token contracts pay or mint on two of their signatur"
+  claims: "0bc41f44373610ac633980b2d02f2f25055032bedf12fb6db27037a73cc523fe"
 - who: "skylenet:T-01a2bf91-99cb-70cb-8be2-5f00e3de5956, DeepSeek"
   date: 2026-12-29
   by: ai-assisted

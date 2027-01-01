@@ -205,6 +205,37 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: r57-dad58dfa, the row's refuter
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: refuted
+  note: 'disagree: justification / breaks-by-itself: a real mint through this code (tx 0x14f852a8…) reverts under
+    EIP-8151 alone with no validator migrating; the card must not say ''nothing breaks'', and a rated gas finding
+    (PQ-18 sender limit, or PQ-14 if a fixed budget, undecided without a more-gas replay) is missing (the card was
+    edited after this answer)'
+- who: reader-57, the reader who settled the row (also its author)
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 're-rated: Lombard Consortium: proofs need ECDSA signatures from 10 of 14 validators (epoch 22), no ERC-1271
+    path; the current set can install new keys with setNextValidatorSet, otherwise the ProxyAdmin owner upgrades.
+    Re-rated LOW to INFORMATIONAL, PQ-17. Refuter''s objection: LBTC mint 0x14f852a8 reverts under EIP-8151 with
+    nobody migrating; that transaction is sent to LBTC 0x8236a870 at its sender''s gas limit, so it belongs to a
+    gas row for LBTC (added from this address''s gas row), and the justification no longer says nothing breaks.
+    Corrected by reader-57 and resubmitted; whose empty.'
+- who: "reader-57"
+  date: 2026-12-10
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Consortium _checkProof tryRecover, skips mismatches, weight threshold (lines 165-242); setNextValidatorSet needs current set's proof"
+  claims: "1d230e1c49955b95ad8719eac16c88bdf84e765fd928e5c44c8647b262ea40d3"
+- who: "casparschwa:T-01a26d95-246f-7196-9e3e-daa632da0b73, Claude"
+  date: 2026-12-19
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: checkProof and setNextValidatorSet take any caller (Consortium.sol:84-118); epoch 22 has 14 validators, threshold 10; setInitialValidatorSet is closed (66-68)"
+  claims: "16f8df59d487419d4fc205d626adfa8e9b1733be51a2fe0c583e504e4f45a5bd"
 - who: "skylenet:T-01a2bd96-b4b4-77f2-bdcd-5038629a1be2, DeepSeek"
   date: 2026-12-28
   by: ai-assisted

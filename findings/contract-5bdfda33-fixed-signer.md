@@ -395,6 +395,28 @@ sources:
   verdict: reported
 related: []
 reviews:
+- who: RefuterN1, the row's refuter
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  note: agree, no objection
+- who: reader-1, the reader who settled the row
+  date: 2026-12-02
+  by: ai-assisted
+  verdict: confirmed
+  rating: INFORMATIONAL
+  note: 'moved: Hyperlane Base ISM validators are fixed; reroute before they take real code. This Hyperlane ISM
+    passes a Base message when 3 of its 5 validators sign; each is recovered by ECDSA, and the set is fixed in its
+    code. The default route no longer reaches it; if Base is routed back, it fails once 3 validators take real code
+    (EIP-7702 delegations keep working). Before a validator''s account takes real code, route Base to a new ISM
+    without that key via set(8453, …) INFORMATIONAL PQ-17 (confirmed), moved from the old unrated entry. Refuter
+    agreed.'
+- who: "skylenet:T-01a2b3d1-2c6b-7344-831a-627e720d7ecf, Claude"
+  date: 2026-12-26
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks hold at the block; the name and verified reads could not run here and are left to the gate (Etherscan shows a verified minimal proxy of 0x5371942d). The new route checks show two contracts still reach the module through their own modules, so 'no longer reaches it, but can again' was wrong; the notice and INFORMATIONAL stand."
+  claims: "26cc8d8b190c459da7d71707fc31a02f011ab4935c6f459ed9fc0a0a2bdbebba"
 - who: "skylenet:T-01a2be64-ca43-7321-ba2f-02cd1f35788a, DeepSeek"
   date: 2026-12-29
   by: ai-assisted
