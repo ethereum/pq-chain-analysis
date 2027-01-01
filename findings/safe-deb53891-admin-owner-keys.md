@@ -317,6 +317,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the Safe needs 3 of 6 ECDSA owners, is admin of the market and settings, and the run takes all 1,202,948.55 USDT; owners can swap in place."
   claims: "c1f376256ab631784d216a6c2747be94a0e1a8f7ffd199bf3028be86f039b36a"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: paid-0 reads USDT balance of market 0x5ae365ac = 0 after the run, as the new says; same market as held-0-0; only that says changed; (bytes,bytes) on 1.3.0 ok."
+  claims: "ce777b1a97a28640455c34e7a038684b539eee7abd3528080c58f3092a82c5ca"
 related: []
 ---
 

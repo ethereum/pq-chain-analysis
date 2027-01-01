@@ -269,6 +269,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the Safe needs 2 of 3 ECDSA owners, owns the bridge and can name the trusted sender; the run takes all 1,277,112 PYUSD; owners can swap in place."
   claims: "4c178c55b4e8bc36ba4f467e0c1683aa29b2479920f2e4aa17b9c51a006e8f61"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: paid-0 reads PYUSD balance of bridge 0xfa0e06b5 = 0 after the run, as the new says; same bridge as held-0-0; only that says changed; (bytes,bytes) on 1.3.0 ok."
+  claims: "313b7a7de612b92fd0bc2ca41e2792a4d30268f917ce7b57153eaf99a157047a"
 related: [pyusdlocker-fa0e06b5-dvn-escrow]
 ---
 

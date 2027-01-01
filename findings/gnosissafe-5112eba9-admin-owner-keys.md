@@ -275,6 +275,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the Safe needs 3 of 5 ECDSA owners and owns the portal's proxy admin; the run takes 1,259,775 USDC, 66.977 WETH and 71,342 USDT; owners can swap in place."
   claims: "96d327a0ab0c670e39f70338916429f6e68e30cf8ca9485cdd6386e91601681d"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: paid-0 reads USDC, WETH and USDT balances of portal 0xb8f275fb = 0 after the run, as the new says; same portal as held-0-0; only that says changed; (bytes,bytes) on 1.3.0 ok."
+  claims: "7eb5f8ebcf4a172e5690246348578b4a9435a30fdc4633616f6c622cfd4c31ef"
 related: [portal-b8f275fb-mpc-signer]
 ---
 

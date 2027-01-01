@@ -290,6 +290,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the Safe needs 3 of 7 ECDSA owners, owns the claims contract and can withdraw all 1,083 stETH, and the run takes it; owners can swap in place."
   claims: "461f10ddc784576791d7b6b044dcfea4f432de34db144eeaf94b4381ea419746"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: paid-0 reads stETH balance of contract 0x7ba7d4b2 = 1 wei after the run, as the new says; same contract as held-0-0; only that says changed; (bytes,bytes) on 1.3.0 ok."
+  claims: "008d0bea22b692546727bccb25c1126e79a78c221926a090a5fcaa27639fb3f0"
 related: []
 ---
 

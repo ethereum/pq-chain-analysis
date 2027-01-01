@@ -294,6 +294,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the Safe needs 3 of 5 ECDSA owners and owns the no-wait Timelock that replaces the market's code; the run takes all 753 wstETH; owners can swap in place."
   claims: "92576c4709976237493c4cfcb7164674a46007ebc279c9968b93c54a71b3676e"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: paid-0 reads balanceOf(wstETH, market 0xbfd291da) = 0 after the run, as the new says; same market as held-0-0; only that says changed against main; 1.3.0 selector ok."
+  claims: "7fa6562f2787dda2370be797323599fa47bc240917d3aeadb9ad43962b4c0c5c"
 related: []
 ---
 

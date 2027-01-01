@@ -265,6 +265,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the Safe needs all 3 ECDSA owners and can change the vault's beacon at once; the run takes all 1,068 stETH; owners can swap in place."
   claims: "7d7c6bb6c2531b0e0e54e276c6ce0b5fbc2d5f38fb03cab756251506ed23d83d"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: paid-0 reads stETH balance of vault 0x3582b9ac = 1 wei after the run, as the new says; same vault as held-0-0; only that says changed; (bytes,bytes) on 1.3.0 ok."
+  claims: "a869d153846418ca1e244c3f0f47a84b2f6fbfe44193b9fc9c10bad5404d1dc4"
 related: []
 ---
 

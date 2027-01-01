@@ -285,6 +285,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the Safe needs all 5 ECDSA owners and can replace the bridge's code at once; the run takes all 808.63 stETH; owners can swap in place."
   claims: "8cf41046d7b67cb5ff51dbea81774d0329a8c536e6687000e68b61a11a3f5cfd"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: paid-0 reads stETH balance of bridge 0x5f6ae08b = 1 wei after the run, as the new says; same bridge as held-0-0; only that says changed; (bytes,bytes) on 1.3.0 ok."
+  claims: "ed6ad6a1eca543a0b3072d71985580dd66096d19a17d1f47d9e06d850785009c"
 related: []
 ---
 

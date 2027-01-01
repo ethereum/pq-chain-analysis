@@ -199,6 +199,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Checks show the wallet needs 3 of 5 ECDSA owners and owns the bridge's proxy admin; the run takes 1,179,426 USDT, 36.676 WETH and 0.966 WBTC; it can hand over the admin."
   claims: "9e99a9c8001d8222fac4e7a870b14ec803083b32431b9b65fbdb20d49b3a2da4"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: paid-0 reads USDT, WETH and WBTC balances of bridge 0x2171e6d3 = 0 after the run, as the new says; same bridge as held-0-0; only that says changed; no Safe selector in the action."
+  claims: "e432bba64199391b784297633db2be13d4a74072b126440c19c21ed5cfbdf67f"
 related: []
 ---
 
