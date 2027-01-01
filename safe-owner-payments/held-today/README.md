@@ -21,7 +21,7 @@ an account is, the card was read by hand, so a low number here isn't a verdict: 
 
 Added after the census's answer 8271534419: `hop.py` gives a payment's share at each account on the way, `passthru.py` lists
 what had reached an owner in the week before it paid in, and `viaowner.py` keeps the outsiders' part in money that an owner
-took out and put back. `shares.tsv` doesn't include that last step: `gnosissafe-dab45322` is 55% with it, `safe-b9f332ab` 9 to 11%.
+took out and put back. `shares.tsv` doesn't include that last step: `gnosissafe-dab45322` is 55% with it, `safe-b9f332ab` 11.4%, and 0% with the newest money first, so its `whose` is open (#7154).
 
 ## Inputs for four wallets
 

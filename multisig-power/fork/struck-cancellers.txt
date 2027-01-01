@@ -1,0 +1,51 @@
+# Two timelocks whose other cancellers the attacker can remove before he orders anything. Written by struck-cancellers.py on a local fork.
+## Renzo, timelock 0x81f6e991, block 26,740,000, three keys
+  he orders without that
+    the Safe orders a new owner for the proxy admin of the withdrawal queue: done
+     0xadef586efb3287da4d7d1cbe15f12e0be69e0df0 cancels: done
+    after the wait the attacker runs it: refused: 0000000000000000000000000000000000000000000000000000000000000054753303133000000000000000000000000000000000000000000000000000000'}}
+    the proxy admin obeys 0x81f6e9914136da1a1d3b1efd14f7e0761c3d4cc7
+  the attacker strikes the cancellers off first
+    the Safe takes the right from 0xadef586efb3287da4d7d1cbe15f12e0be69e0df0 done
+    the Safe orders a new owner for the proxy admin of the withdrawal queue: done
+     0xadef586efb3287da4d7d1cbe15f12e0be69e0df0 cancels: refused: 6336330313830323539616261366232643035343531653335393161323465353862363232333933373830383537323666373833000000000000000000000000'}}
+    after the wait the attacker runs it: done
+    the proxy admin obeys 0x00000000000000000000000000000000000a77ac
+## FBTC, guard 0x612c5267, block 26,738,500, five keys
+  he orders without that
+    the Safe lets the attacker send its orders: done
+    the Safe schedules him as the bridge of FBTC: done
+     0x2f44bd2a54ac3fb20cd7783cf94334069641dac9 cancels: done
+     0xe1952cae13501ab09ea95afd477be0d186c04f0e cancels: refused: 4696d656c6f636b5361666547756172643a206f7065726174696f6e206e6f7420666f756e640000000000000000000000000000000000000000000000000000'}}
+     0xea6321d38a501c684246ba7a2eb43b680ac34bc7 cancels: refused: 4696d656c6f636b5361666547756172643a206f7065726174696f6e206e6f7420666f756e640000000000000000000000000000000000000000000000000000'}}
+     0xb578dc847e3142a366cf57b409c00fac6f38727d cancels: refused: 4696d656c6f636b5361666547756172643a206f7065726174696f6e206e6f7420666f756e640000000000000000000000000000000000000000000000000000'}}
+     0xbe73dea9c8dcddb6b03f7e5797b85982065fe34e cancels: refused: 4696d656c6f636b5361666547756172643a206f7065726174696f6e206e6f7420666f756e640000000000000000000000000000000000000000000000000000'}}
+    after the wait the attacker runs it: refused: 4696d656c6f636b5361666547756172643a206f7065726174696f6e206973206e6f742072656164790000000000000000000000000000000000000000000000'}}
+    the bridge of FBTC is 0xbee335bb44e75c4794a0b9b54e8027b111395943
+  the attacker strikes the cancellers off first
+    the Safe takes the right from 0x2f44bd2a54ac3fb20cd7783cf94334069641dac9 done
+    the Safe takes the right from 0xe1952cae13501ab09ea95afd477be0d186c04f0e done
+    the Safe takes the right from 0xea6321d38a501c684246ba7a2eb43b680ac34bc7 done
+    the Safe takes the right from 0xb578dc847e3142a366cf57b409c00fac6f38727d done
+    the Safe takes the right from 0xbe73dea9c8dcddb6b03f7e5797b85982065fe34e done
+    the Safe lets the attacker send its orders: done
+    the Safe schedules him as the bridge of FBTC: done
+     0x2f44bd2a54ac3fb20cd7783cf94334069641dac9 cancels: refused: 000000000000000000000002f44bd2a54ac3fb20cd7783cf94334069641dac9fd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783'}}
+     0xe1952cae13501ab09ea95afd477be0d186c04f0e cancels: refused: 00000000000000000000000e1952cae13501ab09ea95afd477be0d186c04f0efd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783'}}
+     0xea6321d38a501c684246ba7a2eb43b680ac34bc7 cancels: refused: 00000000000000000000000ea6321d38a501c684246ba7a2eb43b680ac34bc7fd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783'}}
+     0xb578dc847e3142a366cf57b409c00fac6f38727d cancels: refused: 00000000000000000000000b578dc847e3142a366cf57b409c00fac6f38727dfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783'}}
+     0xbe73dea9c8dcddb6b03f7e5797b85982065fe34e cancels: refused: 00000000000000000000000be73dea9c8dcddb6b03f7e5797b85982065fe34efd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f783'}}
+    after the wait the attacker runs it: done
+    the bridge of FBTC is 0x00000000000000000000000000000000000a77ac
+## FBTC, the same with a pause of the token
+    the Safe takes the right to cancel from 0x2f44bd2a54ac3fb20cd7783cf94334069641dac9 done
+    the Safe takes the right to cancel from 0xe1952cae13501ab09ea95afd477be0d186c04f0e done
+    the Safe takes the right to cancel from 0xea6321d38a501c684246ba7a2eb43b680ac34bc7 done
+    the Safe takes the right to cancel from 0xb578dc847e3142a366cf57b409c00fac6f38727d done
+    the Safe takes the right to cancel from 0xbe73dea9c8dcddb6b03f7e5797b85982065fe34e done
+    the Safe lets his contract send its orders: done
+    the guard lets an unpause of FBTC through without a wait: True , a new bridge: False
+    the Safe schedules his contract as the bridge: done
+     0x120266ac9f9b2841e4815b5302f1de2be2f5c8d5 pauses FBTC through the module, just before the wait ends: done paused 1
+    in one transaction he unpauses, becomes the bridge and mints: done
+    supply before 428.33245647 after 856.66491294 the attacker holds 428.33245647
