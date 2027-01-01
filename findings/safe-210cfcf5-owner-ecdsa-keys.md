@@ -2,7 +2,7 @@
 id: safe-210cfcf5-owner-ecdsa-keys
 format: 2
 title: "Five forged owner keys can empty this 5-of-6 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Five forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -310,7 +310,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: 5-of-6 EOA Safe 1.4.1 (legacy selector), no guard; the module's only delegate is Sky's pause proxy per its chainlog; Sky's spell names it Core Council budget Safe; owners' share 0%, so operator."
+  claims: "4bd4afae51eef8d97e22c8a34ca097352018a5036653d28a43566a74c639127c"
 related: []
 ---
 
