@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
+action: "Swap each owner for a post-quantum signer that answers isValidSignature(bytes,bytes), and removeDelegate each AllowanceModule delegate."
 evidence_level: executed
 checks:
 - id: exec
@@ -250,6 +250,60 @@ checks:
   ok: true
   says: "the largest of its payouts to the owner's own account: 35 ETH, block 18,063,736"
   for: [whose, notes]
+- id: delegates
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getDelegates(address,uint48,uint8)(address[],uint48)"
+  args: ["0x3a4ba64a279aba538cd218e63e009d76db330059", 0, 50]
+  is: [["0xe9d696084a58e16e55df9429e4d01bef54718080"], 0]
+  says: "the module lists one delegate for this Safe"
+  for: [action, notes]
+- id: allowance-1
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x3a4ba64a279aba538cd218e63e009d76db330059", "0xe9d696084a58e16e55df9429e4d01bef54718080", "0x0000000000000000000000000000000000000000"]
+  is: ["3000000000000000000", 0, 10080, 29972196, 4]
+  says: "this delegate may spend 3 ETH every 10,080 minutes, a week; none is spent"
+  for: [action, notes]
+- id: delegate-1
+  code: "0xe9d696084a58e16e55df9429e4d01bef54718080"
+  is: empty
+  says: "the delegate is a plain account, run by an ECDSA key"
+  for: [action, notes]
+- id: remove-1
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  data: "0xdd43a79f000000000000000000000000e9d696084a58e16e55df9429e4d01bef547180800000000000000000000000000000000000000000000000000000000000000001"
+  from: "0x3a4ba64a279aba538cd218e63e009d76db330059"
+  is: "0x"
+  says: "the Safe can remove this delegate"
+  for: [action]
+- id: allowance-order
+  source: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  file: "/contracts/AlowanceModule.sol"
+  lines: [290, 298]
+  has: 'uint256(allowance.resetTimeMin),'
+  says: "the allowance reads as amount, spent, reset time in minutes, last reset, nonce"
+  for: [notes]
+- id: allowance-reset
+  source: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  file: "/contracts/AlowanceModule.sol"
+  lines: [104, 105]
+  has: 'allowance.spent = 0;'
+  says: "the spent amount returns to zero after each period"
+  for: [notes]
+- id: allowance-ecdsa
+  source: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  file: "/contracts/AlowanceModule.sol"
+  lines: [262, 270]
+  has: 'owner = ecrecover(keccak256(transferHashData), v, r, s);'
+  says: "the module takes the delegate's ECDSA signature"
+  for: [action, notes]
+- id: allowance-own
+  source: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  file: "/contracts/AlowanceModule.sol"
+  lines: [243, 244]
+  has: 'expectedDelegate == signer && delegates[address(safe)][uint48(signer)].delegate == signer'
+  says: "the signer only has to be a delegate: no owner signs"
+  for: [action, notes]
 - id: allowance-eth
   source: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
   file: "/contracts/AlowanceModule.sol"
@@ -330,7 +384,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - What the Safe holds itself isn't in `value.usd`: $125 at the block. The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - Who paid for today's stake: the Safe itself 728 ETH, `0xe0c4c483`, not an owner, 704 ETH, and owner `0x517d6253` 64 ETH. Read from Etherscan's lists and the deposit contract's logs up to block 26,738,500; who paid what is in the record stake-today. Whose money: partly an owner's. The owner's 64 ETH had come out of the exchange-type hot wallet `0xa9d1e08c` to its own account. That is 4% of the stake. Nothing ties `0xe0c4c483` to an owner. Safe `0xc359b98d`, which has the same three owners, sent this Safe 720 ETH of what it staked (sister-pays, sister-owners); where that Safe had it from isn't traced here. Read for the stake, not for what the Safe holds.
-- The module is Safe's AllowanceModule, through which named accounts spend limits that the owners set. It sends ETH without data or a token transfer, and an exit or a merge needs data, so it can't order one.
+- The module is Safe's AllowanceModule: one delegate, an ECDSA key, may spend 3 ETH a week. New owners don't stop that; removeDelegate does. The module sends ETH without data or a token transfer, so it can't order an exit or a merge.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### History
