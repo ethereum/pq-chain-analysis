@@ -4,7 +4,7 @@ format: 2
 title: StakeWise's EthVault pays exits on a rewards root forged oracle keys can set
 status: candidate
 severity: MEDIUM
-justification: Six forged oracle keys drain it; the vault's admin can upgrade it once a new Keeper exists.
+justification: Six forged oracle keys could drain it; the vault's admin can upgrade it once a new Keeper exists.
 category: quantum-exposure
 pattern: PQ-5
 study: null
@@ -170,13 +170,13 @@ related:
 
 ## What happens
 
-This staking vault prices its shares on rewards that StakeWise's oracles sign. Six forged ECDSA keys can report a false loss, buy shares cheaply, then report the assets back. The attacker's exit takes ETH that belongs to the other stakers.
+This staking vault prices its shares on rewards that StakeWise's oracles sign. Six forged ECDSA keys can report a false loss, buy shares cheaply, then report the assets back. The attacker's exit would take other stakers' ETH; there is next to none now.
 
 ## Evidence
 
 - The [Keeper](https://etherscan.io/address/0x6b5815467da09daa7dc83db21c9239d98bb487b5#code) recovers each oracle signature with ECDSA and accepts a rewards root signed by six of eleven oracles.
 - The [vault](https://etherscan.io/address/0x927a83c679a5e1a6435d6bfaef7f20d4db23e2cc#code) adds or subtracts whatever that root reports from the assets its shares are priced on.
-- The [vault](https://etherscan.io/address/0x06ec2d731b2fa8895e5a9482c22ee33573f44a13) holds 0.000362 ETH of stakers' money at the block.
+- The [vault](https://etherscan.io/address/0x06ec2d731b2fa8895e5a9482c22ee33573f44a13) holds only 0.000362 ETH, so no stakers' money to speak of is there now.
 
 ## Reviewer notes
 
@@ -198,3 +198,4 @@ The same code family as 0xe6d8d8ac54461b1c5ed15740eee322043f696c08 (the same cod
 - 2026-12-28: Written by script from the reviewed card of the same code (ethvault-e6d8d8ac-forgeable-rewards-root), by tools/copies.py; no reader has read this address.
 - 2026-12-30: a note said whose was left out, though it is filled in; it now names the checks (#209).
 - 2026-12-30: the forgery executed on this vault itself, which the copy had left out (#209).
+- 2026-12-31: the front says that next to nothing is staked here (#209).

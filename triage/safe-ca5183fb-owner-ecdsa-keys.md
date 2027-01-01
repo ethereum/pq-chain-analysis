@@ -107,7 +107,7 @@ checks:
   file: contracts/common/SelfAuthorized.sol
   line: 10
   has: require(msg.sender == address(this), "GS031");
-  says: owner changes need a Safe transaction, so two owners approve them
+  says: owner changes need a Safe transaction, so three owners approve them
   for: [action, justification]
 - id: threshold
   call: "0xca5183fb9997046fbd9ba8113139bf5a5af122a0"
@@ -298,7 +298,7 @@ checks:
   fn: "urns(bytes32,address)(uint256,uint256)"
   args: ["0x4c534556322d534b592d41000000000000000000000000000000000000000000", "0x3d25235b7c414cb67bf09561a33fd6ce62c11dcf"]
   is: [2714074035016521766762592656, 33703387109530258896174304]
-  says: "it holds 2,714,074,035 SKY and carries a debt"
+  says: "it holds 2,714,074,035 SKY and owes 33,703,387 units of debt"
   for: [what, notes]
 - id: taken-2
   call: "0xca5183fb9997046fbd9ba8113139bf5a5af122a0"
@@ -312,6 +312,13 @@ checks:
         "0x02070375f1c9c69daf9724b72d8e639d300cee89a64c8b7797e2fb1466b58980": "0x0000000000000000000000000000000000000000000000000000000000000001"
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also take 678,518,509 SKY out of its stake"
+  for: [what, notes]
+- id: debt-rate
+  call: "0x35d1b3f3d7966a1dfe207aa4514c12a259a0492b"
+  fn: "ilks(bytes32)(uint256,uint256,uint256,uint256,uint256)"
+  args: ["0x4c534556322d534b592d41000000000000000000000000000000000000000000"]
+  is: [64338878280544449438979588, 1227362833563272891544638771, 20833333333333333333333333, 0, 30000000000000000000000000000000000000000000000000]
+  says: "one unit is 1.2274 USDS at the block, so it owes $41.4M"
   for: [what, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
@@ -365,3 +372,4 @@ Rating: the owners can fix it in place, by swapping each key for a contract that
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
+- 2026-12-31: the debt on the front now has a check (#209).
