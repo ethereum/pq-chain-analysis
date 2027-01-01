@@ -268,7 +268,7 @@ checks:
   says: "who paid the stake's deposits: 2,273 ETH from two accounts"
   for: [whose, notes]
 - id: paid-from
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/6cf7f9305ec3fbd9e4ee2658266bb8f6ccfb5aa8/validator-withdrawals/who-paid.md"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/51e7de06479641c3e01bb51c274eb7be96f8b19a/validator-withdrawals/who-paid.md"
   says: "where the payers had that ETH from"
   for: [whose, notes]
 - id: service-d24400ae
@@ -296,6 +296,17 @@ checks:
   has: "require(safe.execTransactionFromModule(token, 0, data, Enum.Operation.Call)"
   says: "or it calls a token to transfer"
   for: [notes]
+- id: service-f5171001
+  nonce: "0xf51710015536957a01f32558402902a2d9c35d82"
+  min: 729000
+  says: "the payer has sent more than 729,000 transactions, so it is a service"
+  for: [whose, notes]
+- id: paid-safe-f5171001
+  tx: "0xab37335171dbfa08f76cde7569f7a518965c7c3e006c2b76464dced85c403a54"
+  to: "0x2bf395b88f160f38af2924cf5db1afe3859096fd"
+  ok: true
+  says: "the largest of its three payments straight into the Safe: 97.65 ETH, block 25,728,572"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -331,7 +342,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 1,230.12 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $1,256,277 at the block (356 PAXG, 0.83 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: owner 0xb1fa18dc 1,312 ETH; the Safe itself 961 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: partly the owner's. It withdrew 1,196 ETH from the service `0xd24400ae` to its own account and staked it. The Safe's part came mostly from a token swap, and nothing shows whose tokens those were. Read for the stake, not for what the Safe holds.
+- Who paid the stake's deposits: owner 0xb1fa18dc 1,312 ETH; the Safe itself 961 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: partly the owner's. It withdrew 1,196 ETH from the service `0xd24400ae` to its own account and staked it. The Safe's part was mostly its own stake come back. The service `0xf5171001` paid 164 ETH straight into it, 7% of the stake, which names no owner. Read for the stake, not for what the Safe holds.
 - The module is Safe's AllowanceModule, through which named accounts spend limits that the owners set. It sends ETH without data or a token transfer, and an exit or a merge needs data, so it can't order one.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
@@ -340,3 +351,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: `whose` was operator, because an owner sent the deposits. The ETH came from elsewhere, so it is open; their total was 2,593 ETH, because the source repeats rows (#7049).
 - 2026-12-31: `whose` is mixed now, after the helper's trace on #7039 and a second reading of the same transfers.
+- 2027-01-01: the shares of the stake added, after the helper's recheck (#6921).
