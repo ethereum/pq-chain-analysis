@@ -631,6 +631,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: 4-of-7 Safe, plain ECDSA owners; four test keys make a stranger curator, refused with real owners; nine vaults, waits and guardian Safe read; run totals $36.5M; users/escrow fit."
   claims: "77a2077a41f7379f5a634819924358bb67843aa5c059a0d3f3acfc0c099f7bcd"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Run record matches MetaMorpho: guardian cancels caps, replacement, shorter wait; a cancelled cap is re-ordered at once; setFee, setFeeRecipient onlyOwner, max 50%. Four owners, amounts, MEDIUM kept."
+  claims: "cd94896dea4a2fdcfcf28cd375b0735069d89cfebfc136dfc1369ae6a2cd3f03"
 related: []
 ---
 
