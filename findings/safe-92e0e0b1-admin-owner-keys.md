@@ -334,6 +334,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Six of ten owners sign, nine ECDSA keys and one Safe; the Safe owns the portal's proxy admin and its upgrade passes from the Safe, not a stranger; the run takes all 1,746.92 ETH; no guard, module or wait."
   claims: "5c79986e8db12971231073bd556f71847f8cee936fc98026260f1afd6a0206fe"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Line 29 of MegaETH's doc lists OptimismPortal 0x7f82f57f; node: its EIP-1967 admin is 0x15fcb012, owned by this Safe; power-1 runs the upgrade as the Safe. Only the says and a History line changed."
+  claims: "2c0b192b329204ce5ff6e693aff2d42b02dff3f18eca1b91bed8ae0db3dbd132"
 related: [optimismportal2-7f82f57f-kailua-blob-opening]
 ---
 

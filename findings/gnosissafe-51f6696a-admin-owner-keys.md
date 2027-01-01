@@ -269,6 +269,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Three test keys replace the bridge manager's code, and through it the bridge's; the ETH and USDC leave with no wait."
   claims: "2429b8f56d902214665b6a4971d4028b86f2ff281f4927930abb31a9f02b5ed1"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Pinned line 49 is `_multisigEth = 0x51F6696A\u2026` (this Safe, 'ETH Multisig'); pa-1 and pa-2 link it to the manager and gateway on the node; project backing holds. Only the anchor, says, History changed."
+  claims: "2d05504db793358eb68abbcfd1f9fb3b3287b542f4f9a352374c3444a878563c"
 related: [mainchaingatewayv3-64192819-operator-signatures]
 ---
 
