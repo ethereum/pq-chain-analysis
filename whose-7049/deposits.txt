@@ -1,0 +1,160 @@
+
+##### 1038411e 0x1038411e16a3349929a3a5868aa9a3883588ca6d owners 4 former 0 window 25072425-25625370
+   out 25072425 0x40b00b3c9f 32.0 ETH {'tied payer': '99%', 'other 0x0fe49012': '0%', 'other 0xc7ff50c0': '0%', 'other 0x7e9d7fc7': '0%'}
+   out 25560614 0xb8d8b71b5b 1.0 ETH {'tied payer': '99%', 'other 0xf2f5c73f': '0%', 'other 0x0fe49012': '0%', 'other 0xc7ff50c0': '0%'}
+   out 25561690 0x3253925e73 110.1 ETH {'tied payer': '100%', 'other 0xf2f5c73f': '0%', 'other 0x0fe49012': '0%', 'other 0xc7ff50c0': '0%'}
+   out 25580911 0x58081eb99d 312.1 ETH {'tied payer': '98%', 'from TransparentUpgrade 0x095bfa': '2%', 'other 0x48390f8c': '0%', 'from OssifiableProxy 0x889edc': '0%'}
+   out 25625370 0xc4caa0cc85 4.5 ETH {'from TransparentUpgrade 0x831517': '88%', 'tied payer': '12%', 'from TransparentUpgrade 0x095bfa': '0%', 'other 0x48390f8c': '0%'}
+  new prop: out 459.7 ETH {'tied payer': '97.7%', 'from TransparentUpgrade 0x095bfa': '1.1%', 'from TransparentUpgrade 0x831517': '0.9%', 'other 0x48390f8c': '0.3%', 'other 0x0fe49012': '0.0%', 'other 0xc7ff50c0': '0.0%', 'other 0x7e9d7fc7': '0.0%'}
+  new newest: out 459.7 ETH {'tied payer': '97.8%', 'from TransparentUpgrade 0x095bfa': '1.1%', 'from TransparentUpgrade 0x831517': '0.9%', 'other 0x48390f8c': '0.3%', 'from OssifiableProxy 0x889edc': '0.0%', 'other 0xf2f5c73f': '0.0%'}
+  ret prop: out 459.7 ETH {'tied payer': '97.7%', 'from TransparentUpgrade 0x095bfa': '1.1%', 'from TransparentUpgrade 0x831517': '0.9%', 'other 0x48390f8c': '0.3%', 'other 0x0fe49012': '0.0%', 'other 0xc7ff50c0': '0.0%', 'other 0x7e9d7fc7': '0.0%'}
+  ret newest: out 459.7 ETH {'tied payer': '97.8%', 'from TransparentUpgrade 0x095bfa': '1.1%', 'from TransparentUpgrade 0x831517': '0.9%', 'other 0x48390f8c': '0.3%', 'from OssifiableProxy 0x889edc': '0.0%', 'other 0xf2f5c73f': '0.0%'}
+
+##### 2a2eb5aa 0x2a2eb5aa8b6911f6b87ab2dbb37d3e9edd153947 owners 2 former 1 window 23555404-24912179
+   out 23555404 0xc42fbb2028 1,297.6 ETH {'from GPv2Settlement 0x9008d1': '27%', 'from FluidLiquidityProx 0x52aa89': '20%', 'other 0xb0365fe6': '17%', 'other 0xae2d4617': '11%'}
+   out 23555501 0xd47feb5381 1,299.6 ETH {'from GPv2Settlement 0x9008d1': '27%', 'from FluidLiquidityProx 0x52aa89': '20%', 'other 0xb0365fe6': '17%', 'other 0xae2d4617': '11%'}
+   out 23785640 0x46614dec2f 549.3 ETH {'from GPv2Settlement 0x9008d1': '27%', 'from FluidLiquidityProx 0x52aa89': '20%', 'other 0xb0365fe6': '17%', 'other 0xae2d4617': '11%'}
+   out 23785659 0x871a0b2fd4 549.3 ETH {'from GPv2Settlement 0x9008d1': '27%', 'from FluidLiquidityProx 0x52aa89': '20%', 'other 0xb0365fe6': '17%', 'other 0xae2d4617': '11%'}
+   out 23792438 0x934e063552 100.0 ETH {'from GPv2Settlement 0x9008d1': '27%', 'from FluidLiquidityProx 0x52aa89': '20%', 'other 0xb0365fe6': '17%', 'other 0xae2d4617': '11%'}
+   out 23827133 0x2c6cc088b2 572.0 ETH {'other 0xf30ba13e': '22%', 'from GPv2Settlement 0x9008d1': '21%', 'from FluidLiquidityProx 0x52aa89': '16%', 'other 0xb0365fe6': '13%'}
+   out 23827392 0xabf1cc7df4 474.9 ETH {'other 0xb0365fe6': '30%', 'other 0xf30ba13e': '18%', 'from GPv2Settlement 0x9008d1': '17%', 'from FluidLiquidityProx 0x52aa89': '13%'}
+   out 23844428 0x6ecac00c53 497.2 ETH {'from FluidLiquidityProx 0x52aa89': '30%', 'other 0xb0365fe6': '24%', 'other 0xf30ba13e': '14%', 'from GPv2Settlement 0x9008d1': '13%'}
+   out 23851224 0x1b588a5953 300.1 ETH {'other 0x05ff6964': '24%', 'from FluidLiquidityProx 0x52aa89': '23%', 'other 0xb0365fe6': '19%', 'other 0xf30ba13e': '11%'}
+   out 23851249 0x684941e029 287.7 ETH {'other 0x05ff6964': '24%', 'from FluidLiquidityProx 0x52aa89': '23%', 'other 0xb0365fe6': '19%', 'other 0xf30ba13e': '11%'}
+   out 23949979 0x4cdc017e9d 91.4 ETH {'other 0x05ff6964': '24%', 'from FluidLiquidityProx 0x52aa89': '23%', 'other 0xb0365fe6': '19%', 'other 0xf30ba13e': '11%'}
+   out 23969455 0xd956d55e09 55.5 ETH {'other 0x05ff6964': '23%', 'from FluidLiquidityProx 0x52aa89': '23%', 'other 0xb0365fe6': '21%', 'other 0xf30ba13e': '11%'}
+   out 23969488 0x8b97f0e2e6 253.4 ETH {'other 0x05ff6964': '23%', 'from FluidLiquidityProx 0x52aa89': '23%', 'other 0xb0365fe6': '21%', 'other 0xf30ba13e': '11%'}
+   out 23971492 0xa81fa88f90 220.1 ETH {'from FluidLiquidityProx 0x52aa89': '30%', 'other 0x05ff6964': '21%', 'other 0xb0365fe6': '18%', 'other 0xf30ba13e': '10%'}
+   out 23980040 0xaca9a65b74 182.7 ETH {'from FluidLiquidityProx 0x52aa89': '28%', 'other 0xb0365fe6': '25%', 'other 0x05ff6964': '19%', 'other 0xf30ba13e': '9%'}
+   out 23985183 0x9d51b19fbf 72.0 ETH {'from FluidLiquidityProx 0x52aa89': '27%', 'other 0xb0365fe6': '25%', 'other 0x05ff6964': '19%', 'from GPv2Settlement 0x9008d1': '9%'}
+   out 24085144 0x09b8566abb 100.0 ETH {'from FluidLiquidityProx 0x52aa89': '26%', 'other 0xb0365fe6': '24%', 'other 0x05ff6964': '17%', 'from GPv2Settlement 0x9008d1': '11%'}
+   out 24085163 0x35722c92c5 261.4 ETH {'from FluidLiquidityProx 0x52aa89': '26%', 'other 0xb0365fe6': '24%', 'other 0x05ff6964': '17%', 'from GPv2Settlement 0x9008d1': '11%'}
+   out 24164111 0x6b83659184 175.2 ETH {'from FluidLiquidityProx 0x52aa89': '29%', 'other 0xb0365fe6': '22%', 'other 0x05ff6964': '15%', 'from GPv2Settlement 0x9008d1': '11%'}
+   out 24270143 0x1858960164 400.9 ETH {'from FluidLiquidityProx 0x52aa89': '28%', 'other 0xb0365fe6': '22%', 'other 0x05ff6964': '16%', 'from GPv2Settlement 0x9008d1': '11%'}
+   out 24270161 0xbbcafe02c3 375.0 ETH {'from FluidLiquidityProx 0x52aa89': '33%', 'other 0xb0365fe6': '19%', 'other 0x05ff6964': '14%', 'from GPv2Settlement 0x9008d1': '9%'}
+   out 24276563 0x83687dabbd 350.2 ETH {'from FluidLiquidityProx 0x52aa89': '29%', 'other 0xb0365fe6': '20%', 'other 0x05ff6964': '15%', 'from GPv2Settlement 0x9008d1': '11%'}
+   out 24276798 0x1499f3308b 425.9 ETH {'from FluidLiquidityProx 0x52aa89': '29%', 'other 0xb0365fe6': '20%', 'other 0x05ff6964': '15%', 'from GPv2Settlement 0x9008d1': '11%'}
+   out 24343211 0x7b580ef191 35.6 ETH {'from FluidLiquidityProx 0x52aa89': '30%', 'other 0xb0365fe6': '20%', 'other 0x05ff6964': '15%', 'from GPv2Settlement 0x9008d1': '11%'}
+   out 24344899 0x690ec2e6ab 45.7 ETH {'from FluidLiquidityProx 0x52aa89': '31%', 'other 0xb0365fe6': '20%', 'other 0x05ff6964': '15%', 'from GPv2Settlement 0x9008d1': '10%'}
+   out 24344988 0xba255cb984 18.3 ETH {'from FluidLiquidityProx 0x52aa89': '32%', 'other 0xb0365fe6': '19%', 'other 0x05ff6964': '14%', 'from GPv2Settlement 0x9008d1': '10%'}
+   out 24353180 0x9569956fc6 18.7 ETH {'from FluidLiquidityProx 0x52aa89': '33%', 'other 0xb0365fe6': '19%', 'other 0x05ff6964': '14%', 'from GPv2Settlement 0x9008d1': '10%'}
+   out 24356476 0x82798cd607 103.5 ETH {'from FluidLiquidityProx 0x52aa89': '36%', 'other 0xb0365fe6': '18%', 'other 0x05ff6964': '14%', 'from GPv2Settlement 0x9008d1': '10%'}
+   out 24357050 0xbe0a51a106 104.5 ETH {'from FluidLiquidityProx 0x52aa89': '39%', 'other 0xb0365fe6': '17%', 'other 0x05ff6964': '13%', 'from GPv2Settlement 0x9008d1': '9%'}
+   out 24367337 0xbdde5f9f5a 200.1 ETH {'from FluidLiquidityProx 0x52aa89': '45%', 'other 0xb0365fe6': '16%', 'other 0x05ff6964': '12%', 'from GPv2Settlement 0x9008d1': '8%'}
+   out 24378008 0x377a42ce51 200.1 ETH {'from FluidLiquidityProx 0x52aa89': '50%', 'other 0xb0365fe6': '14%', 'other 0x05ff6964': '11%', 'from GPv2Settlement 0x9008d1': '8%'}
+   out 24378055 0xece16174ae 200.1 ETH {'from FluidLiquidityProx 0x52aa89': '49%', 'other 0xb0365fe6': '15%', 'other 0x05ff6964': '11%', 'from GPv2Settlement 0x9008d1': '8%'}
+   out 24378100 0x9a9bde6667 276.7 ETH {'from FluidLiquidityProx 0x52aa89': '48%', 'other 0xb0365fe6': '15%', 'other 0x05ff6964': '11%', 'from GPv2Settlement 0x9008d1': '8%'}
+   out 24378280 0x0f56ebec8f 100.0 ETH {'from FluidLiquidityProx 0x52aa89': '47%', 'other 0xb0365fe6': '15%', 'other 0x05ff6964': '11%', 'from GPv2Settlement 0x9008d1': '8%'}
+   out 24393678 0x0e867a8ab3 556.1 ETH {'from FluidLiquidityProx 0x52aa89': '38%', 'other 0xf30ba13e': '17%', 'other 0xb0365fe6': '13%', 'other 0x05ff6964': '9%'}
+   out 24393714 0x6c9f1a404e 187.4 ETH {'from FluidLiquidityProx 0x52aa89': '42%', 'other 0xf30ba13e': '16%', 'other 0xb0365fe6': '13%', 'other 0x05ff6964': '9%'}
+   out 24393747 0xcc698e7fb8 80.0 ETH {'from FluidLiquidityProx 0x52aa89': '44%', 'other 0xf30ba13e': '15%', 'other 0xb0365fe6': '12%', 'other 0x05ff6964': '8%'}
+   out 24394053 0xd48abc84cb 277.2 ETH {'from FluidLiquidityProx 0x52aa89': '45%', 'other 0xb0365fe6': '16%', 'other 0xf30ba13e': '13%', 'other 0x05ff6964': '7%'}
+   out 24399582 0x43ecda7442 326.1 ETH {'from FluidLiquidityProx 0x52aa89': '43%', 'other 0xb0365fe6': '17%', 'other 0xf30ba13e': '12%', 'other 0x05ff6964': '8%'}
+   out 24442131 0xf4b18fba20 626.4 ETH {'from FluidLiquidityProx 0x52aa89': '46%', 'other 0xb0365fe6': '15%', 'other 0xf30ba13e': '10%', 'from GPv2Settlement 0x9008d1': '8%'}
+   out 24442171 0x4393d5420f 100.0 ETH {'from FluidLiquidityProx 0x52aa89': '46%', 'other 0xb0365fe6': '15%', 'other 0xf30ba13e': '10%', 'from GPv2Settlement 0x9008d1': '8%'}
+   out 24442278 0xff783c7b15 450.2 ETH {'from FluidLiquidityProx 0x52aa89': '44%', 'other 0xb0365fe6': '15%', 'other 0x05ff6964': '10%', 'other 0xf30ba13e': '9%'}
+   out 24463921 0x2849e8e5f6 300.1 ETH {'from FluidLiquidityProx 0x52aa89': '43%', 'other 0xb0365fe6': '15%', 'other 0x05ff6964': '11%', 'other 0xf30ba13e': '9%'}
+   out 24463952 0xbff445eae3 46.0 ETH {'from FluidLiquidityProx 0x52aa89': '42%', 'other 0xb0365fe6': '16%', 'other 0x05ff6964': '12%', 'from GPv2Settlement 0x9008d1': '9%'}
+   out 24464000 0x36a9bd6fd6 426.4 ETH {'from FluidLiquidityProx 0x52aa89': '42%', 'other 0xb0365fe6': '16%', 'other 0x05ff6964': '12%', 'from GPv2Settlement 0x9008d1': '9%'}
+   out 24492507 0x490dd95fcd 151.1 ETH {'from FluidLiquidityProx 0x52aa89': '42%', 'other 0xb0365fe6': '16%', 'other 0x05ff6964': '12%', 'from GPv2Settlement 0x9008d1': '9%'}
+   out 24507269 0xbdeb9bf242 501.1 ETH {'from FluidLiquidityProx 0x52aa89': '38%', 'other 0xf30ba13e': '17%', 'other 0xb0365fe6': '14%', 'other 0x05ff6964': '11%'}
+   out 24507389 0x649a65bae5 7.2 ETH {'from FluidLiquidityProx 0x52aa89': '38%', 'other 0xf30ba13e': '17%', 'other 0xb0365fe6': '14%', 'other 0x05ff6964': '11%'}
+   out 24514229 0x6bef93f20b 263.4 ETH {'from FluidLiquidityProx 0x52aa89': '40%', 'other 0xb0365fe6': '18%', 'other 0xf30ba13e': '15%', 'other 0x05ff6964': '10%'}
+   out 24516560 0xe17f834847 135.1 ETH {'from FluidLiquidityProx 0x52aa89': '38%', 'other 0xb0365fe6': '22%', 'other 0xf30ba13e': '14%', 'other 0x05ff6964': '9%'}
+   out 24524713 0x192b762031 40.0 ETH {'from FluidLiquidityProx 0x52aa89': '41%', 'other 0xb0365fe6': '21%', 'other 0xf30ba13e': '13%', 'other 0x05ff6964': '9%'}
+   out 24524728 0xf7503350b5 41.0 ETH {'from FluidLiquidityProx 0x52aa89': '41%', 'other 0xb0365fe6': '21%', 'other 0xf30ba13e': '13%', 'other 0x05ff6964': '9%'}
+   out 24524756 0xac6a0cf30a 305.1 ETH {'from FluidLiquidityProx 0x52aa89': '41%', 'other 0xb0365fe6': '21%', 'other 0xf30ba13e': '13%', 'other 0x05ff6964': '9%'}
+   out 24637302 0x48de28fb83 333.2 ETH {'from FluidLiquidityProx 0x52aa89': '37%', 'other 0xb0365fe6': '20%', 'from GPv2Settlement 0x9008d1': '11%', 'other 0xf30ba13e': '10%'}
+   out 24637314 0xc43c9a5094 333.2 ETH {'from FluidLiquidityProx 0x52aa89': '37%', 'other 0xb0365fe6': '20%', 'from GPv2Settlement 0x9008d1': '11%', 'other 0xf30ba13e': '10%'}
+   out 24637322 0x11bf7ccc54 334.2 ETH {'from FluidLiquidityProx 0x52aa89': '37%', 'other 0xb0365fe6': '20%', 'from GPv2Settlement 0x9008d1': '11%', 'other 0xf30ba13e': '10%'}
+   out 24814218 0xc81acfa891 330.2 ETH {'from FluidLiquidityProx 0x52aa89': '37%', 'other 0xb0365fe6': '20%', 'from GPv2Settlement 0x9008d1': '11%', 'other 0xf30ba13e': '10%'}
+   out 24814268 0x46259c6d13 671.8 ETH {'from FluidLiquidityProx 0x52aa89': '37%', 'other 0xb0365fe6': '20%', 'from GPv2Settlement 0x9008d1': '11%', 'other 0xf30ba13e': '10%'}
+   out 24911668 0x99fcf936ba 2.2 ETH {'from FluidLiquidityProx 0x52aa89': '37%', 'other 0xb0365fe6': '20%', 'from GPv2Settlement 0x9008d1': '11%', 'other 0xf30ba13e': '10%'}
+   out 24912179 0x8f4b1010b9 323.5 ETH {'from FluidLiquidityProx 0x52aa89': '37%', 'other 0xb0365fe6': '20%', 'from GPv2Settlement 0x9008d1': '11%', 'other 0xf30ba13e': '10%'}
+  new prop: out 17,343.1 ETH {'from FluidLiquidityProx 0x52aa89': '31.7%', 'other 0xb0365fe6': '18.3%', 'from GPv2Settlement 0x9008d1': '13.7%', 'other 0x05ff6964': '8.9%', 'other 0xf30ba13e': '8.4%', 'minted/unlinked': '5.9%', 'other 0xae2d4617': '5.7%'}
+  new newest: out 17,343.1 ETH {'from FluidLiquidityProx 0x52aa89': '33.7%', 'other 0xb0365fe6': '19.1%', 'other 0x05ff6964': '15.7%', 'from GPv2Settlement 0x9008d1': '10.2%', 'other 0xf30ba13e': '6.7%', 'minted/unlinked': '4.9%', 'other 0xae2d4617': '3.4%'}
+  ret prop: out 17,343.1 ETH {'from FluidLiquidityProx 0x52aa89': '36.9%', 'from GPv2Settlement 0x9008d1': '17.3%', 'other 0x05ff6964': '9.6%', 'other 0xf30ba13e': '8.5%', 'other 0xae2d4617': '7.9%', 'minted/unlinked': '6.9%', 'other 0x267be1c1': '5.1%'}
+  ret newest: out 17,343.1 ETH {'from FluidLiquidityProx 0x52aa89': '43.2%', 'other 0x05ff6964': '16.4%', 'from GPv2Settlement 0x9008d1': '14.2%', 'other 0xf30ba13e': '6.7%', 'minted/unlinked': '6.5%', 'other 0xae2d4617': '5.2%', 'from InitializableImmut 0x98c23e': '3.0%'}
+
+##### 446c183d 0x446c183d25559c2953673c0b2f53824bc7955437 owners 5 former 2 window 25539026-25950353
+   out 25539026 0xfa69880ee8 1.0 ETH {'other 0x41e8a234': '73%', 'other 0x77030066': '15%', 'other 0x1844dcb9': '13%', 'owner': '0%'}
+   out 25545780 0x6d627b49ff 72.4 ETH {'other 0x41e8a234': '73%', 'other 0x77030066': '15%', 'other 0x1844dcb9': '13%', 'owner': '0%'}
+   out 25552990 0xaa882cc6b7 49.0 ETH {'other 0x41e8a234': '73%', 'other 0x77030066': '15%', 'other 0x1844dcb9': '13%', 'owner': '0%'}
+   out 25552994 0x9c4ba77efb 49.0 ETH {'other 0x41e8a234': '73%', 'other 0x77030066': '15%', 'other 0x1844dcb9': '13%', 'owner': '0%'}
+   out 25552999 0x8b34b7bc5a 49.0 ETH {'other 0x41e8a234': '73%', 'other 0x77030066': '15%', 'other 0x1844dcb9': '13%', 'owner': '0%'}
+   out 25882962 0x6949376a87 80.2 ETH {'other 0xbea9f7fd': '100%', 'from Disperse 0x4bbe9b': '0%', 'other 0x41e8a234': '0%', 'other 0x77030066': '0%'}
+   out 25882971 0xd98f8f0249 104.6 ETH {'other 0xbea9f7fd': '100%', 'from Disperse 0x4bbe9b': '0%', 'other 0x41e8a234': '0%', 'other 0x77030066': '0%'}
+   out 25882985 0x01e0634fcd 104.5 ETH {'other 0xbea9f7fd': '100%', 'from Disperse 0x4bbe9b': '0%', 'other 0x41e8a234': '0%', 'other 0x77030066': '0%'}
+   out 25882995 0x5ac6f11568 104.6 ETH {'other 0xbea9f7fd': '100%', 'from Disperse 0x4bbe9b': '0%', 'other 0x41e8a234': '0%', 'other 0x77030066': '0%'}
+   out 25950342 0x424404a083 9.3 ETH {'other 0xbea9f7fd': '100%', 'from no source 0xfeeeee': '0%', 'from Disperse 0x4bbe9b': '0%', 'other 0x41e8a234': '0%'}
+   out 25950346 0x57bd9d63d7 9.3 ETH {'other 0xbea9f7fd': '100%', 'from no source 0xfeeeee': '0%', 'from Disperse 0x4bbe9b': '0%', 'other 0x41e8a234': '0%'}
+   out 25950351 0x236df11cfe 9.3 ETH {'other 0xbea9f7fd': '100%', 'from no source 0xfeeeee': '0%', 'from Disperse 0x4bbe9b': '0%', 'other 0x41e8a234': '0%'}
+   out 25950353 0xf35b6b4134 9.3 ETH {'other 0xbea9f7fd': '100%', 'from no source 0xfeeeee': '0%', 'from Disperse 0x4bbe9b': '0%', 'other 0x41e8a234': '0%'}
+  new prop: out 651.6 ETH {'other 0xbea9f7fd': '66.2%', 'other 0x41e8a234': '24.6%', 'other 0x77030066': '5.0%', 'other 0x1844dcb9': '4.2%', 'from Disperse 0x4bbe9b': '0.0%', 'from no source 0xfeeeee': '0.0%', 'other 0x95222290': '0.0%'}
+  new newest: out 651.6 ETH {'other 0xbea9f7fd': '66.2%', 'other 0x41e8a234': '24.6%', 'other 0x77030066': '5.0%', 'other 0x1844dcb9': '4.2%', 'from Disperse 0x4bbe9b': '0.0%', 'from no source 0xfeeeee': '0.0%'}
+  ret prop: out 651.6 ETH {'other 0xbea9f7fd': '66.2%', 'other 0x41e8a234': '24.6%', 'other 0x77030066': '5.0%', 'other 0x1844dcb9': '4.2%', 'from Disperse 0x4bbe9b': '0.0%', 'from no source 0xfeeeee': '0.0%', 'other 0x95222290': '0.0%'}
+  ret newest: out 651.6 ETH {'other 0xbea9f7fd': '66.2%', 'other 0x41e8a234': '24.6%', 'other 0x77030066': '5.0%', 'other 0x1844dcb9': '4.2%', 'from Disperse 0x4bbe9b': '0.0%', 'from no source 0xfeeeee': '0.0%'}
+
+##### 55c62e88 0x55c62e885ca982dffa6779279bdf835895458b05 owners 6 former 2 window 22477745-23665050
+   out 22527002 0xebfe3efe54 255.1 ETH {'from DepositContract 0x000000': '63%', 'other 0xc62cba8e': '13%', 'other 0x7b8df0e0': '9%', 'other 0x69901d0e': '6%'}
+   out 22649266 0xbeab7c0854 1.0 ETH {'tied payer': '63%', 'from DepositContract 0x000000': '20%', 'other 0x4838b106': '5%', 'other 0xc62cba8e': '4%'}
+   out 23665050 0xef24a9aa23 7.7 ETH {'other 0x49f98183': '94%', 'from DeoracleizedFeeDis 0xc72cf0': '2%', 'tied payer': '2%', 'from DepositContract 0x000000': '1%'}
+  new prop: out 263.8 ETH {'from DepositContract 0x000000': '61.2%', 'other 0xc62cba8e': '12.5%', 'other 0x7b8df0e0': '9.1%', 'other 0x69901d0e': '6.2%', 'other 0x7ee370ea': '6.0%', 'other 0x49f98183': '2.7%', 'from HotWallet 0xa9d1e0': '1.1%'}
+  new newest: out 263.8 ETH {'from DepositContract 0x000000': '70.2%', 'other 0x7b8df0e0': '9.9%', 'other 0x7ee370ea': '6.5%', 'other 0xc62cba8e': '6.1%', 'other 0x49f98183': '2.7%', 'from HotWallet 0xa9d1e0': '1.4%', 'from WalletSimple 0x3fda25': '1.3%'}
+  ret prop: out 263.8 ETH {'from DepositContract 0x000000': '61.2%', 'other 0xc62cba8e': '12.5%', 'other 0x7b8df0e0': '9.1%', 'other 0x69901d0e': '6.2%', 'other 0x7ee370ea': '6.0%', 'other 0x49f98183': '2.7%', 'from HotWallet 0xa9d1e0': '1.1%'}
+  ret newest: out 263.8 ETH {'from DepositContract 0x000000': '70.2%', 'other 0x7b8df0e0': '9.9%', 'other 0x7ee370ea': '6.5%', 'other 0xc62cba8e': '6.1%', 'other 0x49f98183': '2.7%', 'from HotWallet 0xa9d1e0': '1.4%', 'from WalletSimple 0x3fda25': '1.3%'}
+
+##### 5e834523 0x5e834523d203077b8565caf7ab7d1a3a89e60e7e owners 3 former 0 window 23464877-25631379
+   out 23464877 0xa70a481130 235.3 ETH {'from DepositContract 0x000000': '100%', 'other 0x95222290': '0%', 'other 0x4838b106': '0%', 'from TransparentUpgrade 0xadfb8d': '0%'}
+   out 25631379 0xcad9cd1c3f 58.0 ETH {'tied payer': '51%', 'other 0x21134002': '48%', 'from DepositContract 0x000000': '0%', 'other 0xdadb0d80': '0%'}
+  new prop: out 293.3 ETH {'from DepositContract 0x000000': '79.9%', 'tied payer': '10.2%', 'other 0x21134002': '9.5%', 'other 0x95222290': '0.2%', 'other 0x4838b106': '0.1%', 'from TransparentUpgrade 0xadfb8d': '0.0%', 'other 0x6adb3bab': '0.0%'}
+  new newest: out 293.3 ETH {'from DepositContract 0x000000': '79.9%', 'tied payer': '10.2%', 'other 0x21134002': '9.5%', 'other 0x95222290': '0.2%', 'other 0x4838b106': '0.1%', 'from TransparentUpgrade 0xadfb8d': '0.0%', 'other 0x6adb3bab': '0.0%'}
+  ret prop: out 293.3 ETH {'from DepositContract 0x000000': '79.9%', 'tied payer': '10.2%', 'other 0x21134002': '9.5%', 'other 0x95222290': '0.2%', 'other 0x4838b106': '0.1%', 'from TransparentUpgrade 0xadfb8d': '0.0%', 'other 0x6adb3bab': '0.0%'}
+  ret newest: out 293.3 ETH {'from DepositContract 0x000000': '79.9%', 'tied payer': '10.2%', 'other 0x21134002': '9.5%', 'other 0x95222290': '0.2%', 'other 0x4838b106': '0.1%', 'from TransparentUpgrade 0xadfb8d': '0.0%', 'other 0x6adb3bab': '0.0%'}
+
+##### 857f74fb 0x857f74fb6415a2c06aa8288c959738074dc27834 owners 5 former 4 window 22646908-22646908
+   out 22646908 0xe12028eed8 45.0 ETH {'from DepositContract 0x000000': '100%', 'other 0xbd5a8c94': '0%'}
+  new prop: out 45.0 ETH {'from DepositContract 0x000000': '99.8%', 'other 0xbd5a8c94': '0.2%'}
+  new newest: out 45.0 ETH {'from DepositContract 0x000000': '100.0%'}
+  ret prop: out 45.0 ETH {'from DepositContract 0x000000': '99.8%', 'other 0xbd5a8c94': '0.2%'}
+  ret newest: out 45.0 ETH {'from DepositContract 0x000000': '100.0%'}
+
+##### c3e925b3 0xc3e925b3614e9714b75a67801edbe4603a54bd3e owners 3 former 5 window 19193204-19632555
+   out 19213079 0x01f1ce41c3 32.0 ETH {'owner': '87%', 'minted/unlinked': '9%', 'from GPv2Settlement 0x9008d1': '3%', 'unfunded': '1%'}
+   out 19276418 0x36c465390d 289.1 ETH {'owner': '89%', 'minted/unlinked': '10%', 'unfunded': '1%', 'from GPv2Settlement 0x9008d1': '0%'}
+   out 19632544 0x0b7b50ef10 320.1 ETH {'owner': '89%', 'minted/unlinked': '10%', 'unfunded': '1%', 'from DepositContract 0x000000': '0%'}
+  new prop: out 641.3 ETH {'owner': '89.1%', 'minted/unlinked': '9.7%', 'unfunded': '0.8%', 'from GPv2Settlement 0x9008d1': '0.2%', 'from DepositContract 0x000000': '0.2%', 'other 0x3af2acb6': '0.0%'}
+  new newest: out 641.3 ETH {'owner': '99.0%', 'unfunded': '0.9%', 'from GPv2Settlement 0x9008d1': '0.1%', 'from DepositContract 0x000000': '0.0%'}
+  ret prop: out 641.3 ETH {'owner': '89.1%', 'minted/unlinked': '9.7%', 'unfunded': '0.8%', 'from GPv2Settlement 0x9008d1': '0.2%', 'from DepositContract 0x000000': '0.2%', 'other 0x3af2acb6': '0.0%'}
+  ret newest: out 641.3 ETH {'owner': '99.0%', 'unfunded': '0.9%', 'from GPv2Settlement 0x9008d1': '0.1%', 'from DepositContract 0x000000': '0.0%'}
+
+##### d286b452 0xd286b4528cc5475febc962ea8e1392f166a97cdd owners 1 former 3 window 22898541-22918541
+   out 22918517 0x6215ca5a57 1,203.6 ETH {'from DepositContract 0x000000': '99%', 'other 0x99351ccf': '0%', 'other 0xde6bce21': '0%', 'other 0x95222290': '0%'}
+  new prop: out 1,203.6 ETH {'from DepositContract 0x000000': '99.4%', 'other 0x99351ccf': '0.4%', 'other 0xde6bce21': '0.1%', 'other 0x95222290': '0.0%', 'other 0x4838b106': '0.0%', 'other 0xdadb0d80': '0.0%', 'other 0x420399ad': '0.0%'}
+  new newest: out 1,203.6 ETH {'from DepositContract 0x000000': '99.4%', 'other 0x99351ccf': '0.4%', 'other 0xde6bce21': '0.1%', 'other 0x95222290': '0.0%', 'other 0x4838b106': '0.0%', 'other 0xdadb0d80': '0.0%', 'other 0x420399ad': '0.0%'}
+  ret prop: out 1,203.6 ETH {'from DepositContract 0x000000': '99.4%', 'other 0x99351ccf': '0.4%', 'other 0xde6bce21': '0.1%', 'other 0x95222290': '0.0%', 'other 0x4838b106': '0.0%', 'other 0xdadb0d80': '0.0%', '?': '0.0%'}
+  ret newest: out 1,203.6 ETH {'from DepositContract 0x000000': '99.4%', 'other 0x99351ccf': '0.4%', 'other 0xde6bce21': '0.1%', 'other 0x95222290': '0.0%', 'other 0x4838b106': '0.0%', 'other 0xdadb0d80': '0.0%', '?': '0.0%'}
+
+##### d8cff6c6 0xd8cff6c6f6b022cc220c22d4002113819c1e9bd3 owners 3 former 2 window 21211449-22126116
+   out 21230944 0x8bf662599b 32.1 ETH {'other 0x0733c8d2': '75%', 'other 0x4160ad71': '25%', 'owner': '0%'}
+   out 22126003 0x7066dc8e0c 352.2 ETH {'other 0x0733c8d2': '75%', 'other 0x4160ad71': '25%', 'from DepositContract 0x000000': '0%', 'owner': '0%'}
+  new prop: out 384.3 ETH {'other 0x0733c8d2': '75.1%', 'other 0x4160ad71': '24.9%', 'from DepositContract 0x000000': '0.1%', 'owner': '0.0%'}
+  new newest: out 384.3 ETH {'other 0x0733c8d2': '78.6%', 'other 0x4160ad71': '21.3%', 'from DepositContract 0x000000': '0.1%'}
+  ret prop: out 384.3 ETH {'other 0x0733c8d2': '75.1%', 'other 0x4160ad71': '24.9%', 'from DepositContract 0x000000': '0.1%', 'owner': '0.0%'}
+  ret newest: out 384.3 ETH {'other 0x0733c8d2': '78.6%', 'other 0x4160ad71': '21.3%', 'from DepositContract 0x000000': '0.1%'}
+
+##### d9658436 0xd965843689d87d0765d9c8cb900194ab9fca6c66 owners 3 former 0 window 24048469-24140888
+   out 24068365 0x8ef3855f69 512.2 ETH {'other 0xf30ba13e': '100%'}
+   out 24140875 0x8f20f7d028 256.1 ETH {'other 0xf30ba13e': '100%'}
+  new prop: out 768.4 ETH {'other 0xf30ba13e': '100.0%'}
+  new newest: out 768.4 ETH {'other 0xf30ba13e': '100.0%'}
+  ret prop: out 768.4 ETH {'other 0xf30ba13e': '100.0%'}
+  ret newest: out 768.4 ETH {'other 0xf30ba13e': '100.0%'}
+
+##### ede48ff3 0xede48ff31ddc94072da0f50839a4ba7fd0029b30 owners 3 former 1 window 24284393-24284445
+   out 24284393 0x154301b884 1.0 ETH {'from DepositContract 0x000000': '67%', 'owner': '32%', 'other 0xef1771b6': '1%', 'other 0x4838b106': '0%'}
+   out 24284445 0xb064af12c8 1,119.5 ETH {'from DepositContract 0x000000': '67%', 'owner': '32%', 'other 0xef1771b6': '1%', 'other 0x4838b106': '0%'}
+  new prop: out 1,120.5 ETH {'from DepositContract 0x000000': '67.2%', 'owner': '31.9%', 'other 0xef1771b6': '0.6%', 'other 0x4838b106': '0.2%', 'other 0x95222290': '0.1%', 'other 0x1f9090aa': '0.0%', 'other 0xbd3afb0b': '0.0%'}
+  new newest: out 1,120.5 ETH {'from DepositContract 0x000000': '56.8%', 'owner': '42.7%', 'other 0x95222290': '0.2%', 'other 0x4838b106': '0.1%', 'other 0x1f9090aa': '0.1%', 'other 0xbd3afb0b': '0.1%', 'other 0x74cbcba8': '0.0%'}
+  ret prop: out 1,120.5 ETH {'from DepositContract 0x000000': '67.2%', 'owner': '31.9%', 'other 0xef1771b6': '0.6%', 'other 0x4838b106': '0.2%', 'other 0x95222290': '0.1%', 'other 0x1f9090aa': '0.0%', 'other 0xbd3afb0b': '0.0%'}
+  ret newest: out 1,120.5 ETH {'from DepositContract 0x000000': '56.8%', 'owner': '42.7%', 'other 0x95222290': '0.2%', 'other 0x4838b106': '0.1%', 'other 0x1f9090aa': '0.1%', 'other 0xbd3afb0b': '0.1%', '?': '0.0%'}

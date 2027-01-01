@@ -1,0 +1,5 @@
+Owners'-withdrawals-first: what the Safe sends to an owner comes out of the owners' side first, the rest in proportion. Block 26,738,500.
+
+4d540d0a withdrawals-first: held $2,855,597 {'rest': '89.1%', 'owner': '10.6%', 'tied payer': '0.3%'} | sources {'from InitializableImmut 0x0b925e': '75.9%', 'owner': '10.6%', 'other 0x6e94cea0': '3.3%', 'other 0xdfd5293d': '2.5%', 'from GPv2Settlement 0x9008d1': '2.2%', 'other 0xc564ee9f': '1.3%', 'other 0x02ea50fd': '1.1%', 'other 0x28c6c062': '0.9%'}
+3217b819 withdrawals-first: held $7,322,214 {'rest': '70.7%', 'owner': '29.3%'} | sources {'from GPv2Settlement 0x9008d1': '34.8%', 'owner': '29.3%', 'other 0x55bc991b': '10.4%', 'from Vault 0xba1222': '9.7%', 'from AdminUpgradeabilit 0x4b92d1': '6.5%', 'other 0x2cb7a007': '2.2%', 'minted/unlinked': '1.7%', 'other 0x7bd3e2f6': '1.4%'}
+5e834523 withdrawals-first: held $592 {'tied payer': '48.9%', 'rest': '51.1%'} | sources {'tied payer': '48.9%', 'other 0x21134002': '45.7%', 'from no source 0xfeeeee': '4.8%'}

@@ -1,0 +1,32 @@
+Where owners' stake deposits came from, and the ties read by hand. Archive node and Etherscan, up to block 26,738,500.
+
+## f63ea0c0: owner 0x8b3ecac5861686dff850399d358a693743ad426d staked 640 ETH for the Safe's validators
+txlist of the owner, in full up to 18,455,079:
+  17810060 0xb4dc25d40a2223835dac8c03c4c848d4aac0640dd4df7cb89787289e4201a399 0x932b9c04 -> owner 641.0 ETH
+  17811253 two zero-value transactions to itself
+  17817795 0xc8214af75dc321c4c44c696158035c37dd4762a4b867f3f14ad3937c72ae37fa owner -> 0xfa5f9eaa65ffb2a75de092eb7f3fc84fc86b5b18 640.0 ETH (20 DepositEvent logs, BLS credentials)
+  18455079 0x36fea1870c98910f52b9f9c070f53df045422f5b182b32748b8f1e236d9c64f0 owner -> 0xfa5f9eaa65ffb2a75de092eb7f3fc84fc86b5b18 640.0 ETH (20 DepositEvent logs, BLS credentials)
+txlistinternal and tokentx of the owner between 18,440,000 and 18,455,079: none.
+txsBeaconWithdrawal of the owner between 18,440,000 and 18,455,079: 20 full withdrawals of about 32.035 ETH each, validators 864000 to 864019, from block 18,455,057.
+Owner's balance (Multicall3 getEthBalance): 0.989 ETH at 18,455,056; 641.774 ETH at 18,455,078; 1.765 ETH at 18,455,079.
+So the owner held the 641 ETH for 88 days in 20 validators that paid out to himself, and staked what they paid out for the Safe 22 blocks later.
+txsBeaconWithdrawal of the Safe: 1,000 withdrawals (first page), 24.5 ETH, all from validators 991677 to 991696, blocks 18,840,628 to 21,940,403. Validator 991677 is the one staked today (validators/f63ea0c0.tsv).
+
+## 5e834523: 0xac397143d80df19317b4ddf189168206bc676d09 funds the owners
+  17631766 0x56e61b56... ac397143 -> Safe 0.1 ETH
+  17636514 0x97a881b552285f0dff5300566c1cd869012d05a95bdcadbbfb2d917c5054c3ad ac397143 -> owner 0x202fc52c 0.2 ETH
+  17636517 0xb7898e9d... ac397143 -> owner 0x45f48c06 0.2 ETH
+  17636521 0x64450b81... ac397143 -> owner 0x3c7ed21c 0.2 ETH
+  18374223 0xee3896c8... ac397143 -> owner 0x45f48c06 32.0 ETH (staked by 0x45f48c06 at 18,374,314)
+Owner 0x202fc52c's transactions: the 0.2 ETH above is its only ETH in; it then runs the Safe (execTransaction at 19,006,422, 23,169,683, 23,184,239, 25,631,379).
+The Safe's last deposit: 25628276 0x4af2471689654a09cfd932c60700c441a0787ea8fc452dba2ba4d7b672fd245a ac397143 -> Safe 30 ETH; 25628480 0xd3a1d42acf2311869e0535904202958f22e4ccf20d1c3456f766bd656524a454 0x21134002 -> Safe 28 ETH; 25631379 0xcad9cd1c3f68e09520... Safe -> 0xcd7a6c118a 58 ETH (deposit).
+Safe balance: 0.373 ETH at 25,628,275; 30.373 at 25,628,276; 58.373 at 25,628,480; 0.373 at 25,631,379.
+23391756: the Safe sent 32.1 ETH to 0xf9875c16, which staked 32 ETH at 23,391,921.
+
+## Owners' deposits that passed through (read, not counted as the owners' own)
+2557c9be owner 0x04d3d9d2, 96 ETH at 17,308,533-17,342,877: balance 0.1 ETH a day before; in the week before: 32.0 from 0xda4dedf1, 32.0 from the Safe itself, 32.0 from 0xda761703.
+5734e15c owner 0x63b1f9ab, 96 ETH at 11,762,098: balance 0 a day before; 97.0 ETH from 0xe8b94b75 at 11,762,080.
+52e1e8f2 owner 0x26b9b0bb, 558 ETH at 11,767,051-24,238,853: in from 0x91f61d55 (a contract wallet) 460.0, the Safe itself 268.9, Coinbase's hot wallet 39.0.
+
+## ede48ff3: 0x72b6e127afc658452f3629874721287a18fb6373
+It sent the 32 ETH deposits at 17,382,788 to 17,382,814. isOwner(0x72b6e127...) on the Safe is false at blocks 17,382,700, 20,000,000, 24,284,393 and 26,738,500, and the Safe's only AddedOwner event adds 0x121a9019 at 17,156,048. The stakers table calls it "an owner later".

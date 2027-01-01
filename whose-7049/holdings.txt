@@ -1,0 +1,157 @@
+== recheck2 12:45
+self-test 0x4353e2df tokentx lost 218 want 218
+self-test 0x7dc3b586 tokentx lost 6 want 6
+self-test 0x8795c32b tokentx lost 1805 want 1805
+self-test 0x4353e2df txlistinternal lost 210 want 210
+3217b819 same lost: []
+09ce944d same lost: []
+4d540d0a same lost: []
+f05d66f3 same lost: [('txlistinternal', '0xf05d66f3', 70)]
+ede48ff3 same lost: []
+d286b452 same lost: []
+974eb987 same lost: []
+2a2eb5aa same lost: []
+520a5370 same lost: []
+5734e15c same lost: []
+446c183d same lost: []
+d9658436 same lost: []
+55c62e88 same lost: []
+c3e925b3 same lost: []
+1d00477e same lost: []
+2557c9be same lost: []
+52e1e8f2 same lost: []
+5b082bfa same lost: []
+73017ba6 same lost: []
+857f74fb same lost: []
+a3a5ef80 same lost: []
+d8cff6c6 same lost: []
+1038411e same lost: []
+5e834523 same lost: []
+f63ea0c0 same lost: []
+== shares5 12:53
+    sources new prop {'from GPv2Settlement 0x9008d1': '33.7%', 'owner': '31.9%', 'other 0x55bc991b': '10.4%', 'from Vault 0xba1222': '8.7%', 'from AdminUpgradeabilit 0x4b92d1': '6.5%', 'other 0x2cb7a007': '2.1%', 'minted/unlinked': '1.6%', 'other 0x7bd3e2f6': '1.4%'}
+    sources new newest {'owner': '33.3%', 'from GPv2Settlement 0x9008d1': '31.8%', 'other 0x55bc991b': '10.4%', 'from Vault 0xba1222': '8.9%', 'from AdminUpgradeabilit 0x4b92d1': '6.5%', 'minted/unlinked': '1.8%', 'other 0x2cb7a007': '1.6%', 'other 0x7bd3e2f6': '1.4%'}
+    sources ret prop {'from GPv2Settlement 0x9008d1': '33.7%', 'owner': '31.9%', 'other 0x55bc991b': '10.4%', 'from Vault 0xba1222': '8.7%', 'from AdminUpgradeabilit 0x4b92d1': '6.5%', 'other 0x2cb7a007': '2.1%', 'minted/unlinked': '1.6%', 'other 0x7bd3e2f6': '1.4%'}
+    sources ret newest {'owner': '33.3%', 'from GPv2Settlement 0x9008d1': '31.8%', 'other 0x55bc991b': '10.4%', 'from Vault 0xba1222': '8.9%', 'from AdminUpgradeabilit 0x4b92d1': '6.5%', 'minted/unlinked': '1.8%', 'other 0x2cb7a007': '1.6%', 'other 0x7bd3e2f6': '1.4%'}
+3217b819 at 26738500 held $7,322,214 | returns new: owner=31.9% / owner=33.3% | returns own: owner=31.9% / owner=33.3% | ties [] services [] run-by-signers [] | NODE DIFFERS stETH replay $2,982,495 node $3,265,160 ; node check prop 1 token(s) differ node total $7,604,879
+    sources new prop {'from DepositContract 0x000000': '99.7%'}
+    sources new newest {'from DepositContract 0x000000': '99.7%'}
+    sources ret prop {'from DepositContract 0x000000': '99.7%'}
+    sources ret newest {'from DepositContract 0x000000': '99.7%'}
+09ce944d at 26738500 held $4,546,360 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $4,546,411
+    sources new prop {'from InitializableImmut 0x0b925e': '75.7%', 'owner': '10.9%', 'other 0x6e94cea0': '3.3%', 'other 0xdfd5293d': '2.5%', 'from GPv2Settlement 0x9008d1': '2.1%', 'other 0xc564ee9f': '1.2%', 'other 0x02ea50fd': '1.1%', 'other 0x28c6c062': '0.9%'}
+    sources new newest {'from InitializableImmut 0x0b925e': '75.8%', 'owner': '10.9%', 'other 0x6e94cea0': '3.3%', 'other 0xdfd5293d': '2.4%', 'from GPv2Settlement 0x9008d1': '2.2%', 'other 0xc564ee9f': '1.3%', 'other 0x02ea50fd': '1.0%', 'other 0x28c6c062': '0.9%'}
+    sources ret prop {'from InitializableImmut 0x0b925e': '75.7%', 'owner': '10.9%', 'other 0x6e94cea0': '3.3%', 'other 0xdfd5293d': '2.5%', 'from GPv2Settlement 0x9008d1': '2.1%', 'other 0xc564ee9f': '1.2%', 'other 0x02ea50fd': '1.1%', 'other 0x28c6c062': '0.9%'}
+    sources ret newest {'from InitializableImmut 0x0b925e': '75.8%', 'owner': '10.9%', 'other 0x6e94cea0': '3.3%', 'other 0xdfd5293d': '2.4%', 'from GPv2Settlement 0x9008d1': '2.2%', 'other 0xc564ee9f': '1.3%', 'other 0x02ea50fd': '1.0%', 'other 0x28c6c062': '0.9%'}
+4d540d0a at 26738500 held $2,855,597 | returns new: owner=10.9% tied payer=0.3% / owner=10.9% tied payer=0.5% | returns own: owner=10.9% tied payer=0.3% / owner=10.9% tied payer=0.5% | ties [('tied payer', '0xddcbfa92')] services [] run-by-signers [] | node check prop OK node total $2,844,522
+    sources new prop {'from DepositContract 0x000000': '100.0%'}
+    sources new newest {'from DepositContract 0x000000': '100.0%'}
+    sources ret prop {'from DepositContract 0x000000': '100.0%'}
+    sources ret newest {'from DepositContract 0x000000': '100.0%'}
+f05d66f3 at 26738500 held $388 | returns new: none / none | returns own: none / none | ties [('tied payer', '0x0ddf840a')] services [] run-by-signers [] | node check prop OK node total $388
+    sources new prop {'from DepositContract 0x000000': '66.8%', 'owner': '31.7%', 'other 0xef1771b6': '0.5%'}
+    sources new newest {'owner': '98.4%', 'from HotWallet 0xa9d1e0': '1.0%'}
+    sources ret prop {'from DepositContract 0x000000': '66.8%', 'owner': '31.7%', 'other 0xef1771b6': '0.5%'}
+    sources ret newest {'owner': '98.4%', 'from HotWallet 0xa9d1e0': '1.0%'}
+ede48ff3 at 26738500 held $111,214 | returns new: owner=31.7% / owner=98.4% | returns own: owner=31.7% / owner=98.4% | ties [('tied payer', '0xe8d6c0a2')] services [] run-by-signers [] | node check prop OK node total $114,628
+    sources new prop {'from no source 0xfeeeee': '52.0%', 'other 0xdadb0d80': '20.0%', 'other 0x4838b106': '14.8%', 'other 0x39634336': '6.4%', 'other 0x95222290': '2.9%', 'from DepositContract 0x000000': '1.6%', 'other 0x5b626921': '1.3%'}
+    sources new newest {'from no source 0xfeeeee': '52.0%', 'other 0xdadb0d80': '20.0%', 'other 0x4838b106': '14.8%', 'other 0x39634336': '6.4%', 'other 0x95222290': '2.9%', 'from DepositContract 0x000000': '1.6%', 'other 0x5b626921': '1.3%'}
+    sources ret prop {'from no source 0xfeeeee': '52.0%', 'other 0xdadb0d80': '20.0%', 'other 0x4838b106': '14.8%', 'other 0x39634336': '6.4%', 'other 0x95222290': '2.9%', 'from DepositContract 0x000000': '1.6%', 'other 0x5b626921': '1.3%'}
+    sources ret newest {'from no source 0xfeeeee': '52.0%', 'other 0xdadb0d80': '20.0%', 'other 0x4838b106': '14.8%', 'other 0x39634336': '6.4%', 'other 0x95222290': '2.9%', 'from DepositContract 0x000000': '1.6%', 'other 0x5b626921': '1.3%'}
+d286b452 at 26738500 held $4,787 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $4,711
+    sources new prop {'from DepositContract 0x000000': '98.4%', 'from no source 0xfeeeee': '1.6%'}
+    sources new newest {'from DepositContract 0x000000': '98.4%', 'from no source 0xfeeeee': '1.6%'}
+    sources ret prop {'from DepositContract 0x000000': '98.4%', 'from no source 0xfeeeee': '1.6%'}
+    sources ret newest {'from DepositContract 0x000000': '98.4%', 'from no source 0xfeeeee': '1.6%'}
+974eb987 at 26738500 held $4,195 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $4,243
+    sources new prop {'from FluidLiquidityProx 0x52aa89': '28.4%', 'other 0xb0365fe6': '14.2%', 'from Proxy 0x3b4d79': '12.0%', 'other 0xf30ba13e': '10.6%', 'from GPv2Settlement 0x9008d1': '9.6%', 'other 0x05ff6964': '5.4%', 'from InitializableImmut 0x98c23e': '5.3%', 'minted/unlinked': '4.2%'}
+    sources new newest {'from FluidLiquidityProx 0x52aa89': '56.2%', 'other 0x267be1c1': '20.9%', 'other 0xb0365fe6': '15.7%', 'other 0xae2d4617': '5.0%', 'from DepositContract 0x000000': '0.8%', 'minted/unlinked': '0.6%', 'from FluidWallet 0xdeb7bf': '0.6%'}
+    sources ret prop {'from FluidLiquidityProx 0x52aa89': '32.8%', 'from GPv2Settlement 0x9008d1': '12.3%', 'from Proxy 0x3b4d79': '12.0%', 'other 0xf30ba13e': '10.6%', 'other 0x05ff6964': '6.0%', 'other 0xae2d4617': '5.6%', 'from InitializableImmut 0x98c23e': '5.3%', 'minted/unlinked': '4.9%'}
+    sources ret newest {'from FluidLiquidityProx 0x52aa89': '56.4%', 'other 0x267be1c1': '35.1%', 'other 0xae2d4617': '5.1%', 'from DepositContract 0x000000': '1.3%', 'minted/unlinked': '1.2%', 'from FluidWallet 0xdeb7bf': '0.7%'}
+2a2eb5aa at 26738500 held $3,040,955 | returns new: none / none | returns own: none / none | ties [] services ['0x267be1c1', '0x4838b106', '0xdadb0d80'] run-by-signers [] | NODE DIFFERS ETH replay $3,040,955 node $103 ; node check prop 1 token(s) differ node total $103
+    sources new prop {'from DepositContract 0x000000': '99.8%'}
+    sources new newest {'from DepositContract 0x000000': '100.0%'}
+    sources ret prop {'from DepositContract 0x000000': '99.8%'}
+    sources ret newest {'from DepositContract 0x000000': '100.0%'}
+520a5370 at 26738500 held $310,611 | returns new: none / none | returns own: none / none | ties [('tied payer', '0x8c173d85')] services [] run-by-signers [] | node check prop OK node total $311,035
+    sources new prop {'from DepositContract 0x000000': '49.6%', 'from no source 0xfeeeee': '49.4%'}
+    sources new newest {'from no source 0xfeeeee': '54.9%', 'from DepositContract 0x000000': '33.2%', 'other 0xea92aafb': '11.2%'}
+    sources ret prop {'from DepositContract 0x000000': '49.6%', 'from no source 0xfeeeee': '49.4%'}
+    sources ret newest {'from no source 0xfeeeee': '54.9%', 'from DepositContract 0x000000': '33.2%', 'other 0xea92aafb': '11.2%'}
+5734e15c at 26738500 held $7,137 | returns new: tied payer=0.4% / owner=0.1% | returns own: tied payer=0.4% / owner=0.1% | ties [('tied payer', '0x46980d6e')] services [] run-by-signers [] | node check prop OK node total $7,603
+    sources new prop {'from no source 0xfeeeee': '63.4%', 'other 0xbea9f7fd': '36.4%'}
+    sources new newest {'from no source 0xfeeeee': '63.4%', 'other 0x77030066': '22.7%', 'other 0x1844dcb9': '10.0%', 'other 0x95222290': '2.4%', 'other 0xbea9f7fd': '0.7%', 'owner': '0.6%'}
+    sources ret prop {'from no source 0xfeeeee': '63.4%', 'other 0xbea9f7fd': '36.4%'}
+    sources ret newest {'from no source 0xfeeeee': '63.4%', 'other 0x77030066': '22.7%', 'other 0x1844dcb9': '10.0%', 'other 0x95222290': '2.4%', 'other 0xbea9f7fd': '0.7%', 'owner': '0.6%'}
+446c183d at 26738500 held $427 | returns new: none / owner=0.6% | returns own: none / owner=0.6% | ties [] services [] run-by-signers [] | node check prop OK node total $428
+    sources new prop {'other 0xf30ba13e': '56.4%', 'minted/unlinked': '24.5%', 'from InitializableImmut 0xaa6e91': '8.1%', 'from DepositContract 0x000000': '5.5%', 'owner': '3.8%', 'from GPv2Settlement 0x9008d1': '1.3%'}
+    sources new newest {'other 0xf30ba13e': '58.7%', 'minted/unlinked': '25.3%', 'from InitializableImmut 0xaa6e91': '8.4%', 'owner': '3.8%', 'from DepositContract 0x000000': '2.0%', 'from GPv2Settlement 0x9008d1': '1.3%'}
+    sources ret prop {'other 0xf30ba13e': '56.4%', 'minted/unlinked': '24.5%', 'from InitializableImmut 0xaa6e91': '8.1%', 'from DepositContract 0x000000': '5.5%', 'owner': '3.8%', 'from GPv2Settlement 0x9008d1': '1.3%'}
+    sources ret newest {'other 0xf30ba13e': '58.7%', 'minted/unlinked': '25.3%', 'from InitializableImmut 0xaa6e91': '8.4%', 'owner': '3.8%', 'from DepositContract 0x000000': '2.0%', 'from GPv2Settlement 0x9008d1': '1.3%'}
+d9658436 at 26738500 held $252,541 | returns new: owner=3.8% / owner=3.8% | returns own: owner=3.8% / owner=3.8% | ties [] services ['0xf30ba13e'] run-by-signers [] | node check prop OK node total $252,541
+    sources new prop {'from DepositContract 0x000000': '61.6%', 'other 0xc62cba8e': '12.6%', 'other 0x7b8df0e0': '9.2%', 'other 0x69901d0e': '6.2%', 'other 0x7ee370ea': '6.1%', 'other 0x49f98183': '2.2%', 'from HotWallet 0xa9d1e0': '1.1%'}
+    sources new newest {'from DepositContract 0x000000': '100.0%'}
+    sources ret prop {'from DepositContract 0x000000': '61.6%', 'other 0xc62cba8e': '12.6%', 'other 0x7b8df0e0': '9.2%', 'other 0x69901d0e': '6.2%', 'other 0x7ee370ea': '6.1%', 'other 0x49f98183': '2.2%', 'from HotWallet 0xa9d1e0': '1.1%'}
+    sources ret newest {'from DepositContract 0x000000': '100.0%'}
+55c62e88 at 26738500 held $0 | returns new: tied payer=0.2% / none | returns own: tied payer=0.2% / none | ties [('tied payer', '0x64e75f3b')] services [] run-by-signers [] | node check prop OK node total $0
+    sources new prop {'from DepositContract 0x000000': '100.0%'}
+    sources new newest {'from DepositContract 0x000000': '99.9%'}
+    sources ret prop {'from DepositContract 0x000000': '100.0%'}
+    sources ret newest {'from DepositContract 0x000000': '99.9%'}
+c3e925b3 at 26738500 held $9,685 | returns new: none / owner=0.1% | returns own: none / owner=0.1% | ties [] services [] run-by-signers [] | node check prop OK node total $9,685
+    sources new prop {'other 0x28bd7845': '100.0%'}
+    sources new newest {'other 0x28bd7845': '100.0%'}
+    sources ret prop {'other 0x28bd7845': '100.0%'}
+    sources ret newest {'other 0x28bd7845': '100.0%'}
+1d00477e at 26738500 held $918,435 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $924,595
+    sources new prop {'from DepositContract 0x000000': '100.0%'}
+    sources new newest {'from DepositContract 0x000000': '100.0%'}
+    sources ret prop {'from DepositContract 0x000000': '100.0%'}
+    sources ret newest {'from DepositContract 0x000000': '100.0%'}
+2557c9be at 26738500 held $613 | returns new: none / none | returns own: none / none | ties [('tied payer', '0x78d5054d'), ('tied payer', '0x7a2b06e9')] services [] run-by-signers [] | node check prop OK node total $656
+    sources new prop {'from DepositContract 0x000000': '100.0%'}
+    sources new newest {'from DepositContract 0x000000': '100.0%'}
+    sources ret prop {'from DepositContract 0x000000': '100.0%'}
+    sources ret newest {'from DepositContract 0x000000': '100.0%'}
+52e1e8f2 at 26738500 held $10,024 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $10,024
+    sources new prop {'from DepositContract 0x000000': '98.0%', 'from no source 0xfeeeee': '1.0%'}
+    sources new newest {'from DepositContract 0x000000': '96.7%', 'from no source 0xfeeeee': '1.4%', 'other 0x95222290': '0.8%', 'other 0x39634336': '0.6%'}
+    sources ret prop {'from DepositContract 0x000000': '98.0%', 'from no source 0xfeeeee': '1.0%'}
+    sources ret newest {'from DepositContract 0x000000': '96.7%', 'from no source 0xfeeeee': '1.4%', 'other 0x95222290': '0.8%', 'other 0x39634336': '0.6%'}
+5b082bfa at 26738500 held $15,132 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $15,787
+    sources new prop {'from DepositContract 0x000000': '100.0%'}
+    sources new newest {'from DepositContract 0x000000': '100.0%'}
+    sources ret prop {'from DepositContract 0x000000': '100.0%'}
+    sources ret newest {'from DepositContract 0x000000': '100.0%'}
+73017ba6 at 26738500 held $3,766 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $2,232
+    sources new prop {'from DepositContract 0x000000': '99.8%'}
+    sources new newest {'from DepositContract 0x000000': '89.4%', 'other 0xbd5a8c94': '10.6%'}
+    sources ret prop {'from DepositContract 0x000000': '99.8%'}
+    sources ret newest {'from DepositContract 0x000000': '89.4%', 'other 0xbd5a8c94': '10.6%'}
+857f74fb at 26738500 held $1,438 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $1,438
+    sources new prop {'from DepositContract 0x000000': '100.0%'}
+    sources new newest {'from DepositContract 0x000000': '100.0%'}
+    sources ret prop {'from DepositContract 0x000000': '100.0%'}
+    sources ret newest {'from DepositContract 0x000000': '100.0%'}
+a3a5ef80 at 26738500 held $9,532 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $9,594
+    sources new prop {'from DepositContract 0x000000': '46.8%', 'other 0x0733c8d2': '39.5%', 'other 0x4160ad71': '13.1%', 'from no source 0xfeeeee': '0.6%'}
+    sources new newest {'other 0x4160ad71': '52.6%', 'from DepositContract 0x000000': '46.8%', 'from no source 0xfeeeee': '0.6%'}
+    sources ret prop {'from DepositContract 0x000000': '46.8%', 'other 0x0733c8d2': '39.5%', 'other 0x4160ad71': '13.1%', 'from no source 0xfeeeee': '0.6%'}
+    sources ret newest {'other 0x4160ad71': '52.6%', 'from DepositContract 0x000000': '46.8%', 'from no source 0xfeeeee': '0.6%'}
+d8cff6c6 at 26738500 held $52,556 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $52,836
+    sources new prop {'tied payer': '94.4%', 'from TransparentUpgrade 0x831517': '4.0%', 'from TransparentUpgrade 0x095bfa': '1.0%'}
+    sources new newest {'tied payer': '90.7%', 'from TransparentUpgrade 0x831517': '7.1%', 'from TransparentUpgrade 0x095bfa': '1.6%'}
+    sources ret prop {'tied payer': '94.4%', 'from TransparentUpgrade 0x831517': '4.0%', 'from TransparentUpgrade 0x095bfa': '1.0%'}
+    sources ret newest {'tied payer': '90.7%', 'from TransparentUpgrade 0x831517': '7.1%', 'from TransparentUpgrade 0x095bfa': '1.6%'}
+1038411e at 26738500 held $151,740 | returns new: tied payer=94.4% / tied payer=90.7% | returns own: tied payer=94.4% / tied payer=90.7% | ties [('tied payer', '0xa9d1e08c')] services [] run-by-signers [] | node check prop OK node total $152,170
+    sources new prop {'tied payer': '48.9%', 'other 0x21134002': '45.7%', 'from no source 0xfeeeee': '4.8%'}
+    sources new newest {'from DepositContract 0x000000': '40.4%', 'tied payer': '23.3%', 'other 0xdadb0d80': '12.3%', 'other 0x95222290': '8.8%', 'other 0x4838b106': '5.2%', 'from no source 0xfeeeee': '4.8%', 'other 0x6adb3bab': '4.0%', 'other 0x39634336': '1.1%'}
+    sources ret prop {'tied payer': '48.9%', 'other 0x21134002': '45.7%', 'from no source 0xfeeeee': '4.8%'}
+    sources ret newest {'from DepositContract 0x000000': '40.4%', 'tied payer': '23.3%', 'other 0xdadb0d80': '12.3%', 'other 0x95222290': '8.8%', 'other 0x4838b106': '5.2%', 'from no source 0xfeeeee': '4.8%', 'other 0x6adb3bab': '4.0%', 'other 0x39634336': '1.1%'}
+5e834523 at 26738500 held $592 | returns new: tied payer=48.9% / tied payer=23.3% | returns own: tied payer=48.9% / tied payer=23.3% | ties [('tied payer', '0xac397143')] services [] run-by-signers [] | node check prop OK node total $600
+    sources new prop {'from DepositContract 0x000000': '100.0%'}
+    sources new newest {'from DepositContract 0x000000': '100.0%'}
+    sources ret prop {'from DepositContract 0x000000': '100.0%'}
+    sources ret newest {'from DepositContract 0x000000': '100.0%'}
+f63ea0c0 at 26738500 held $6,918 | returns new: none / none | returns own: none / none | ties [] services [] run-by-signers [] | node check prop OK node total $6,918
+== done 12:58
