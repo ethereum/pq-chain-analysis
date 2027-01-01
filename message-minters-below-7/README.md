@@ -6,4 +6,4 @@ Run: `RPC=<archive node> forge test -vv --match-contract MintersBelow3` with `vi
 
 Each test first delivers a message with one verifier short, which must be refused. It then forges every verifier the route requires, writing test keys into each LayerZero DVN's signer set, and delivers a transfer of the whole supply to a stranger.
 
-`test_befc7d6a` (TAC's adapter) asks for 1,000,000 TAC, because the supply here is zero. The token refuses it: the adapter lacks the minter role at this block.
+`test_befc7d6a` (brBTC's adapter, on the route from TAC) asks for 1,000,000 brBTC, because the supply here is zero. The token refuses it: the adapter lacks the minter role at this block.
