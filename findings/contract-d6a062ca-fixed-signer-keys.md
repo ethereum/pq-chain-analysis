@@ -2,7 +2,7 @@
 id: contract-d6a062ca-fixed-signer-keys
 format: 2
 title: "Two forged keys take this wallet's stake, and its three signers can never change"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Two forged keys take the stake over weeks and the rest at once; the signers were fixed at the start."
 category: quantum-exposure
@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Accepted as a candidate: every check re-ran ok at block 26,740,000, the 51-byte proxy names 0x5b9e8728 fixed in code, and whose: users fits its deposit-address fan-out."
   claims: "f01f2073328c4f9d3bb06ab6ab52a38e0bafd0fa2adf4e0b5004329d3ffcfb42"
+- who: "siriusthemaster:reader, Grok"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Confirmed: every check re-ran ok at block 26,740,000, whose: users fits its deposit-address fan-out, no question is open, and the signers are fixed in the 0x5b9e8728 implementation."
+  claims: "0427e4c94aa35cfbbcf71bba4f392af3873a24f4be01b6649fd021ccd3986f91"
 related: []
 checks:
 - id: implementation
