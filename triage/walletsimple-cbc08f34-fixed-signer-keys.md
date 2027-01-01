@@ -3,8 +3,8 @@ id: walletsimple-cbc08f34-fixed-signer-keys
 format: 2
 title: "Two forged keys take this wallet's stake, and its three signers can never change"
 status: candidate
-severity: CRITICAL
-justification: "Two forged keys take the stake over weeks and the rest at once; the signers were fixed at the start."
+severity: MEDIUM
+justification: "Two forged keys take everything; the signers' own money is safe once they move it to another wallet."
 category: quantum-exposure
 pattern: PQ-12
 study: null
@@ -24,7 +24,7 @@ contract:
   admin: null
 value:
   usd: 689719
-  whose: null
+  whose: operator
   basis: escrow
 activity:
   txs_90d: null
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cae1-61fd-7188-b1af-3e74b5fad06c, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 24 checks hold at block 26,740,000: the payer 0xf4a7c24e paid 609.25 of 611.19 ETH in, gave the signer his first 0.1 ETH, and the signer set up this wallet with it and staked 608 ETH; whose is operator."
+  claims: "2aa8e168af7bbbf489d349143c42ae86276f9ca3457d7324f6e44a8f068130ca"
 related:
 - walletsimple-8c6bbdef-fixed-signer-keys
 checks:
@@ -238,6 +244,54 @@ checks:
   reverts: true
   says: "with one key it is refused"
   for: [evidence-3, notes]
+- id: signer-new
+  nonce: "0x157dd902ba96c476c12694cb1a207546ea57505d"
+  at: 23075621
+  is: 0
+  says: "before the payer paid it, this signer had never sent a transaction"
+  for: [whose, notes]
+- id: signer-empty
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x157dd902ba96c476c12694cb1a207546ea57505d"]
+  is: "0"
+  at: 23075621
+  says: "and held nothing"
+  for: [whose, notes]
+- id: signer-funded
+  tx: "0xc535911159bbf04b57292a5cdcd770b88d3fe0a51faf05660d3b344cf48c430e"
+  to: "0xf4a7c24e5c42dcb14afb068f78afa23952987b00"
+  ok: true
+  says: "then the payer, the wallet 0xf4a7c24e, makes a payment"
+  for: [whose, notes]
+- id: signer-first
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x157dd902ba96c476c12694cb1a207546ea57505d"]
+  is: "100000000000000000"
+  at: 23075622
+  says: "in that block the signer got its first 0.1 ETH"
+  for: [whose, notes]
+- id: signer-deployed
+  tx: "0x03d8cb91d87d10e98fbb654fb0a702eece8105a4dcaf6df6899f14850e58473a"
+  to: "0xa7198f48c58e91f01317e70cd24c5cce475c1555"
+  ok: true
+  says: "with it the signer sets up this wallet 269 blocks later"
+  for: [whose, notes]
+- id: payer-paid
+  logs: "0xcbc08f344371b409193ef098f645cacc2ea3a19a"
+  topic: "0x6e89d517057028190560dd200cf6bf792842861353d1173761dfa362e1c133f0"
+  from: 23076359
+  to: 23076359
+  has: "0xf4a7c24e5c42dcb14afb068f78afa23952987b00"
+  says: "the deposit of 608 ETH names the payer"
+  for: [whose, notes]
+- id: signer-staked
+  tx: "0xb21412e520ad5eef25c5d906dfd45ddea5290fbe5bf6f6a814116026effbe524"
+  to: "0xcbc08f344371b409193ef098f645cacc2ea3a19a"
+  ok: true
+  says: "the signer has the wallet stake the 608 ETH, in block 23,077,049"
+  for: [whose, notes]
 ---
 
 ## What happens
@@ -254,7 +308,7 @@ This wallet is the withdrawal address of validators with 448 ETH staked, and hol
 
 ### Mechanism
 
-The same code family as 0xa6c3a9abca3b67b51efb860fdc60a15467a15c46 (the same code), whose reviewed card (walletsimple-a6c3a9ab-fixed-signer-keys) gives the path through the code and the judgment.
+The same code family as 0xa6c3a9abca3b67b51efb860fdc60a15467a15c46 (the same code), whose reviewed card (walletsimple-a6c3a9ab-fixed-signer-keys) gives the path through the code.
 
 The wallet is also the withdrawal address of its validators. The system contracts take orders from that address alone, without the validator's own key: exit (EIP-7002), after which the ETH arrives in the wallet, or merge into another validator (EIP-7251), which may be a stranger's. A validator's withdrawal address never changes, so the same two orders are the team's only way to bring the stake to safety.
 
@@ -262,23 +316,19 @@ The wallet is also the withdrawal address of its validators. The system contract
 
 - `value.usd` is the stake that can be ordered out, 448.02 ETH at $1,539.49. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the wallet holds itself isn't in `value.usd`: $4,547, in ETH and tokens the tool prices. The same keys take it at once.
-- How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at block 26,738,500 exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
+- How fast it goes, by the consensus spec: at block 26,738,500 exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - eth_getCode at block 26,740,000: 45 bytes
 - EIP-1167 clone of 0xe5dcdc13b628c2df813db1080367e929c1507ca0 (fixed in the code)
 - the clone's target: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,740,000: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0xcbc08f344371b409193ef098f645cacc2ea3a19a: not verified; Etherscan shows only a Similar Match of 0x63863008d18b5bc4bcde71c092a1591cd1ab731d, a lead
 - Sourcify for 0xe5dcdc13b628c2df813db1080367e929c1507ca0: verified, name WalletSimple
 - value at block 26,740,000: 2.95 ETH + 1 priced token = $4,547
 - The simulations add two test keys to the signers and clear the wallet's list of used sequence numbers with an override; the wallet runs its real code.
-- Rated CRITICAL by the owner's ruling of 2026-12-29 (#6482): nobody can change the check or the signers, and the signers paying the money out is no fix. It would be MEDIUM if the money is shown to be the signers' own.
-
-### Questions
-
-- Whose money does this wallet hold, and whose stake is it?
+- Whose money: the signers' own. 0xf4a7c24e, a wallet of the same kind, paid in 609.25 of the 611.19 ETH that ever came in as payments; the rest is block rewards. It had given signer 0x157dd902 his first ETH, and he set this wallet up with it and staked the 608 ETH (signer-new to signer-staked). That ties the payer to a signer (the census's tie 3, #6497).
+- Rated MEDIUM by step 3 (the census on #6482): nobody can change the check or the signers, but the money reads as the signers' own, and moving it to another wallet saves it for them.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
-- 2026-12-31: Written by script from the reviewed card of the same code (walletsimple-8c6bbdef-fixed-signer-keys), with its own reads and runs; no reader has read this address.
 - 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).
+- 2027-01-01: CRITICAL to MEDIUM by step 3: the account that paid for the stake also paid for the signer's first run, so `whose` is operator (#7037). The fix is the signers moving their own funds, the rubric's row for owners migrating their accounts (the census on #7186). A card of its own from here, no longer a copy.
