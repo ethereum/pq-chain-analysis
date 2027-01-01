@@ -1,0 +1,30 @@
+
+Ran 3 tests for test/ZkEscrows.t.sol:ZkEscrows
+[PASS] test_forged_empties_both() (gas: 2902672)
+Logs:
+  before
+  Lido's bridge, wei of wstETH left: 127666743665259694181
+  USDC bridge, 6 decimals, left: 153518249751
+  attacker, wei of wstETH: 0
+  attacker, USDC: 0
+  three false messages: refused before the order
+  keys forged: 9
+  after the order and three false messages from an account with no role
+  Lido's bridge, wei of wstETH left: 0
+  USDC bridge, 6 decimals, left: 303449
+  attacker, wei of wstETH: 127666743665259694181
+  attacker, USDC: 153517946302
+
+[PASS] test_one_council_member_short() (gas: 1052297)
+Logs:
+  keys: 8
+  five of eight council members: refused, and the false messages too
+
+[PASS] test_one_foundation_key_short() (gas: 928981)
+Logs:
+  keys: 8
+  two of three foundation signatures: refused
+
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 399.56s (386.02s CPU time)
+
+Ran 1 test suite in 399.61s (399.56s CPU time): 3 tests passed, 0 failed, 0 skipped (3 total tests)
