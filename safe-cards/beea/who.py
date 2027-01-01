@@ -64,6 +64,8 @@ def run(a):
                     z=decode(['address[]'],x[1])[0]
                     if z and set(z)<=tied: tied.add(p)
                 except Exception: pass
+    # a Safe or other contract that paid in counts as the owners' only by its own owners' share, which isn't read here: leave it out
+    half=[p for p in tied if p not in own and p not in fm and 23<code(p)];tied-=set(half)
     wal={z['hash'] for z in d['tx']}
     for h in {z['hash'] for z in d['tok'] if z['from']==H.Z and z['to']==a and z['hash'] not in wal and val(z)>500}: H.TXS[h]=rr('eth_getTransactionByHash',[h])['from']
     res={}
@@ -77,7 +79,7 @@ def run(a):
             if f is None: miss+=x;continue
             v+=x;o+=x*f;top.append((round(x),round(f,4),t[:10],round(s/q,2)))
         res[m]=dict(sh=o/v if v else None,held=round(v),miss=round(miss),unk=round(S.unk),top=sorted(top,reverse=True)[:5],ot=[(k,round(x)) for k,x in S.ot.most_common(8) if x>1000],out=sorted(((round(sum(l[0] for l in L)),p[:12],round(sum(l[0]*l[1] for l in L)/max(1e-9,sum(l[0] for l in L)),3)) for p,L in S.c.items() if sum(l[0] for l in L)>1e5),reverse=True)[:6])
-    R=dict(a=a,owners=own,former=fm,fund=fund,tied=sorted(tied),V={p:[round(x) for x in v]+[CODE.get(p),None] for p,v in sorted(V.items(),key=lambda q:-sum(q[1])) if sum(v)>1000},**res);W(f'{G}R/{a[2:10]}.json',R);return R
+    R=dict(a=a,half=half,owners=own,former=fm,fund=fund,tied=sorted(tied),V={p:[round(x) for x in v]+[CODE.get(p),None] for p,v in sorted(V.items(),key=lambda q:-sum(q[1])) if sum(v)>1000},**res);W(f'{G}R/{a[2:10]}.json',R);return R
 def AL(a): return list(decode(['address[]'],mc([(a,bytes.fromhex('a0e67e2b'))])[0])[0])
 if __name__=='__main__':
     for a in sys.argv[1:]:

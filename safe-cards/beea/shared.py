@@ -15,7 +15,7 @@ for a in open(sys.argv[1]).read().split():
     for b,(n,_) in cand.items():
         if b==a or not own&{y.lower() for y in _}: continue
         r=mc([(b,sel('getThreshold()')),(b,sel('getOwners()'))]);o=[y.lower() for y in decode(['address[]'],r[1])[0]] if r[1] else [];tb=I(r[0]);k=len(own&set(o))
-        if o and k>=max(t,tb): L.append((b,n,tb,o,k))
+        if o and tb and k>=max(t,tb): L.append((b,n,tb,o,k))
     if not L: print(a[:10],'none');continue
     f=glob.glob(f'{W}/triage/*{a[2:10]}-owner-ecdsa-keys.md')[0];s=open(f).read()
     if 'id: shared-1\n' in s: print(a[:10],'done before');continue
@@ -24,6 +24,7 @@ for a in open(sys.argv[1]).read().split():
         c+=q(f'shared-{i}',[f'call: "{b}"','fn: "getOwners()(address[])"','is: ['+', '.join(f'"{y}"' for y in o)+']'],f'Safe {b[:10]} has {WD[k]} of the same owners','what, notes')+q(f'shared-{i}-need',[f'call: "{b}"','fn: "getThreshold()(uint256)"',f'is: {tb}'],f'and needs {WD[tb]} signatures','what, notes')
         v=US.get(b);N.append(b[:10]+(f' ({n})' if n else '')+(f', {M(v)}' if v else ''))
     add=f" {WD[need].capitalize()} of the same keys also open{'' if need>1 else 's'} {WD[len(L)] if len(L)<13 else len(L)} more Safe{'s' if len(L)>1 else ''}."
+    if need==1 and len(own)==1: add=add.replace(' One of the same keys',' The same key')
     w=re.search(r'## What happens\n\n(.*?)\n\n## Ev',s,re.S)[1];w2=w+add
     if len(w2)>300: w2=w.replace(' runs any transaction that',' obeys').replace(' sign.','.').replace('A quantum attacker who derives','Whoever derives')+add
     assert len(w2)<=300,(a,len(w2));s=s.replace(w,w2,1).replace('\nsources:\n','\n'+c+'sources:\n',1)

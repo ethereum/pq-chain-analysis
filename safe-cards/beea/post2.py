@@ -12,11 +12,13 @@ for a in open(sys.argv[2]).read().split():
     L=f"- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). "
     L+=(f"{WD[len(pay)]} owners paid in {M(I)} and took out {M(U)}, {pay[0][1][:10]} the most. " if len(pay)>1 else f"The owner {pay[0][1][:10]} paid in {M(I)}; the owners took out {M(U)}. ") if pay else 'No owner paid in. '
     for v,p in sorted(fu,reverse=True)[:2]: L+=f"{p[:10]} paid in {M(v)}, and gave an owner most of its ETH before that owner ran the Safe. "
+    hf=sorted(((V[p][0],p) for p in R.get('half',[]) if p in V and V[p][0]>1000),reverse=True)
+    if hf: L+=f"{hf[0][1][:10]}, a wallet contract tied to the owners, paid in {M(hf[0][0])}; where that came from isn't read, so it doesn't count as theirs. "
     if R['former']: L+=f"{WD[len(R['former'])]} former owner{'s' if len(R['former'])>1 else ''} count{'s' if len(R['former'])==1 else ''} as owner{'s' if len(R['former'])>1 else ''}. "
     else: L+='No owner was ever removed. '
     if lo>.99: who='operator';L+=(f"Other accounts left {M(sum(v for _,v in R['prop']['ot']))}, under 1%. " if sum(v for _,v in R['prop']['ot'])>1000 else "No other account left money here. ")+"So the money is read as the owners' own."
     elif lo>.01 and hi<.99: who='mixed';L+=f"Of what it holds today, {lo*100:.0f} to {hi*100:.0f}% is the owners' by three ways of counting. The rest came from other accounts, the most from {', '.join(f'{p[:10]} ({M(v)})' for p,v in ot[:3])}; nothing shows whose it is. So part is the owners' own and part isn't shown to be."
-    else: who='';L+=f"Of what it holds today, {lo*100:.0f} to {hi*100:.0f}% is the owners' by three ways of counting. The rest came from other accounts, the most from {', '.join(f'{p[:10]} ({M(v)})' for p,v in ot[:3])}. Nothing shows whose that is."
+    else: who='';L+=f"Of what it holds today, {'none' if hi<.001 else 'under 1%' if hi<.01 else f'{lo*100:.0f} to {hi*100:.0f}%'} is shown to be the owners'. The rest came from other accounts"+(f", the most from {', '.join(f'{p[:10]} ({M(v)})' for p,v in ot[:3])}" if ot else '')+". Nothing shows whose that is."
     k='### Questions' if '### Questions' in s else '### History';s=s.replace('\n\n'+k,'\n'+L+'\n\n'+k,1);s=re.sub(r'(?m)^  whose:.*$','  whose: '+who if who else '  whose:',s,count=1)
     ck=f'- id: who-paid\n  ref: "https://github.com/ethereum/pq-chain-analysis/blob/{SHA}/safe-cards/whose/{DIR}.md"\n  says: "who paid in and took out, and the owners\' share of what it holds today"\n  for: [{"whose, " if who else ""}notes]\n'
     s=s.replace('\nsources:\n','\n'+ck+'sources:\n',1)

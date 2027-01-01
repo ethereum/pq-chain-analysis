@@ -1,6 +1,6 @@
 # Who paid into these Safes, and the owners' share of what they hold today
 
-Read from Etherscan's full lists (ETH, internal transfers, tokens) up to block 26,740,000 by `held/who.py`, a driver for `../../safe-owner-payments/held-today/held.py`. Amounts are at the block's prices, for tokens with a price. The three shares: an outflow takes every source in proportion; the newest money leaves first; what goes to the owners comes off the owners' part first. "Owner side" is the owners now and before, and an account that gave an owner more than half of its ETH when that owner ran the Safe. Money that an exchange's hot wallet sent straight to the Safe counts as an outsider's, because nothing names who asked for it.
+A Safe or other contract that paid in and is tied to the owners is left out of their share, because where its own money came from is not read here. Read from Etherscan's full lists (ETH, internal transfers, tokens) up to block 26,740,000 by `held/who.py`, a driver for `../../safe-owner-payments/held-today/held.py`. Amounts are at the block's prices, for tokens with a price. The three shares: an outflow takes every source in proportion; the newest money leaves first; what goes to the owners comes off the owners' part first. "Owner side" is the owners now and before, and an account that gave an owner more than half of its ETH when that owner ran the Safe. Money that an exchange's hot wallet sent straight to the Safe counts as an outsider's, because nothing names who asked for it.
 
 ## 0xde56f2d0485b3643c91c13e09e37e764ecd93d50
 
@@ -27,16 +27,16 @@ Not the owners', by the first count: `0x9b063a42d10a48f528e1591e3750c52219ee2ab8
 
 ## 0x1b9cef6bdd029f378c511e5e6c20ee556b6781b9
 
-Holds $11,992,226 in priced tokens. Owners' share: 39.4%, 45.8%, 39.4%. Former owners: 0xd2facf6bdd096f0a23a260eb9cc83c96a722df70.
+Holds $11,992,226 in priced tokens. Owners' share: 0.0%, 0.0%, 0.0%. Former owners: 0xd2facf6bdd096f0a23a260eb9cc83c96a722df70.
 
 | Account | Side | Paid in | Took out | Code, bytes |
 |---|---|--:|--:|--:|
 | `0xc2110f2bc454f73cf8f1405ceaa49261b953b0e2` |  | $34,181 | $109,620,151 | 100 |
-| `0x78605df79524164911c144801f41e9811b7db73d` | owner side | $78,410,023 | $0 | 100 |
-| `0x34cafa03d9750124102059ee35619a9c5d5af7df` | owner side | $53,819,759 | $3,078,972 | 100 |
+| `0x78605df79524164911c144801f41e9811b7db73d` |  | $78,410,023 | $0 | 100 |
+| `0x34cafa03d9750124102059ee35619a9c5d5af7df` |  | $53,819,759 | $3,078,972 | 100 |
 | `0x3dc5fcb0ad5835c6059112e51a75b57dba668eb8` | owner | $16 | $11,753,052 | 0 |
 | `0x61ca90679ebf73f592115b5d3ca21532059cb3fc` |  | $9,997,410 | $0 | 0 |
-| `0x164cf077d3004bc1f26e7a46ad8fa54df4449e3f` | owner side | $9,997,410 | $0 | 100 |
+| `0x164cf077d3004bc1f26e7a46ad8fa54df4449e3f` |  | $9,997,410 | $0 | 100 |
 | `0x2f44bd2a54ac3fb20cd7783cf94334069641dac9` |  | $637,652 | $5,551,407 | 100 |
 | `0x3addba5d30cfb3b36349ed060f1cab138cd0d516` |  | $0 | $4,583,073 | 0 |
 | `0xffb94c81d9a283ab4373ab4ba3534dc4fb8d1295` |  | $1,768,759 | $1,793,769 | 4857 |
@@ -51,7 +51,7 @@ Holds $11,992,226 in priced tokens. Owners' share: 39.4%, 45.8%, 39.4%. Former o
 
 Gave an owner most of its ETH: `0x4a95a67de2229fa6e4dabd9724497e5ceb1d530b` to `0xb7e13876e18ea164f0cb3bcc25741d1ae18d1ef4` (5 of its 8 runs); `0xcc401649651a98ad9aede0146b89fa567c98bbb3` to `0x721ab4894c6c869b35276c2be101e660d052c1f4` (80 of its 80 runs); `0xa2af528689e9df84ea482fbb1ab7685a9cf1e9f9` to `0x3dc5fcb0ad5835c6059112e51a75b57dba668eb8` (11 of its 63 runs); `0x78605df79524164911c144801f41e9811b7db73d` to `0x3dc5fcb0ad5835c6059112e51a75b57dba668eb8` (9 of its 63 runs); `0xeb835bab287b92160d700a47f987b1c670aa4a8a` to `0x915dc866e2e5e64f912a5ac1d40e3be4597f172a` (35 of its 35 runs); `0x511e67f5a29f97014d6ef296cb027db69b3695a6` to `0x61af7a48b0eea8481e5a055a35f829d0e8505fe3` (3 of its 30 runs); `0x3dc5fcb0ad5835c6059112e51a75b57dba668eb8` to `0x61af7a48b0eea8481e5a055a35f829d0e8505fe3` (4 of its 30 runs).
 
-Not the owners', by the first count: `0x61ca90679ebf73f592115b5d3ca21532059cb3fc` $9,997,410.
+Not the owners', by the first count: `0x78605df79524164911c144801f41e9811b7db73d` $78,410,023, `0x34cafa03d9750124102059ee35619a9c5d5af7df` $50,740,787, `0x61ca90679ebf73f592115b5d3ca21532059cb3fc` $9,997,410, `0x164cf077d3004bc1f26e7a46ad8fa54df4449e3f` $9,997,410.
 
 ## 0xf719b46c9ca0f5e6eb51f07a980cc67939a1e3bd
 
@@ -152,12 +152,12 @@ Not the owners', by the first count: `0x993a41fdc27065801515916d6c42322f6183d5e7
 
 ## 0x3557bd3d422300198719710cc3f00194e1c20a46
 
-Holds $10,135,331 in priced tokens. Owners' share: 52.1%, 47.8%, 43.3%. Former owners: 0x7cb5e97fbcddf3e4218a59339beee65e5f886c76, 0xb7c7124c1edf51378994f877d2a17ecd6b7901a3, 0x9edaeaa0ccacb4313c8761b8d00750028f9c487d, 0x1826565611d62ac1822ec98d59611d6b8eb7ac70.
+Holds $10,135,331 in priced tokens. Owners' share: 5.1%, 4.5%, 0.0%. Former owners: 0x7cb5e97fbcddf3e4218a59339beee65e5f886c76, 0xb7c7124c1edf51378994f877d2a17ecd6b7901a3, 0x9edaeaa0ccacb4313c8761b8d00750028f9c487d, 0x1826565611d62ac1822ec98d59611d6b8eb7ac70.
 
 | Account | Side | Paid in | Took out | Code, bytes |
 |---|---|--:|--:|--:|
 | `0x55d31f68975e446a40a2d02ffa4b0e1bfb233c2f` |  | $3,347,981 | $2,688,219 | 9079 |
-| `0x00738c1d1ea10b2524e2e974c5f72e8ea06e3a3d` | owner side | $5,217,878 | $0 | 100 |
+| `0x00738c1d1ea10b2524e2e974c5f72e8ea06e3a3d` |  | $5,217,878 | $0 | 100 |
 | `0x74c3ca9431c009dc35587591dc90780078174f8a` |  | $3,722,415 | $0 | 9375 |
 | `0xd3b1617c0fbec30ad3451f113fddc9380815e1a7` | owner side | $0 | $2,422,751 | 0 |
 | `0x1826565611d62ac1822ec98d59611d6b8eb7ac70` | former owner | $1,207 | $2,281,090 | 0 |
@@ -189,7 +189,7 @@ Holds $10,135,331 in priced tokens. Owners' share: 52.1%, 47.8%, 43.3%. Former o
 
 Gave an owner most of its ETH: `0xd3b1617c0fbec30ad3451f113fddc9380815e1a7` to `0xbdd9171211b3eb8b45158fd76d909cf79e0f121b` (9 of its 52 runs); `0xc6c5dc218e535e0d6783aadb83dffeb232c17058` to `0xbdd9171211b3eb8b45158fd76d909cf79e0f121b` (1 of its 52 runs); `0xe6c085016c3c7eb4600daf4b4bf32df0a5b8cc4b` to `0xbdd9171211b3eb8b45158fd76d909cf79e0f121b` (38 of its 52 runs); `0xcc734cebf6bd685e1d74ac6b09bf2fca867d7791` to `0x1826565611d62ac1822ec98d59611d6b8eb7ac70` (6 of its 6 runs).
 
-Not the owners', by the first count: `0x74c3ca9431c009dc35587591dc90780078174f8a` $3,722,415, `0xa2550dd20ccdc16f24cc60cf89a8e8067ef675a2` $1,692,023, `0xbf1c2c17cc77e7dec3466b96f46f93c09f02ab07` $1,195,435, `0x4a14347083b80e5216ca31350a2d21702ac3650d` $1,130,022, `0x8d90113a1e286a5ab3e496fbd1853f265e5913c6` $609,243, `0xfd6c2d2499b1331101726a8ac68ccc9da3fab54f` $326,995, `0x5041ed759dd4afc3a72b8192c143f72f4724081a` $113,831, `0x794d28ac31bcb136294761a556b68d2634094153` $75,246.
+Not the owners', by the first count: `0x00738c1d1ea10b2524e2e974c5f72e8ea06e3a3d` $5,217,878, `0x74c3ca9431c009dc35587591dc90780078174f8a` $3,722,415, `0xa2550dd20ccdc16f24cc60cf89a8e8067ef675a2` $1,692,023, `0xbf1c2c17cc77e7dec3466b96f46f93c09f02ab07` $1,195,435, `0x4a14347083b80e5216ca31350a2d21702ac3650d` $1,130,022, `0x8d90113a1e286a5ab3e496fbd1853f265e5913c6` $609,243, `0xfd6c2d2499b1331101726a8ac68ccc9da3fab54f` $326,995, `0x5041ed759dd4afc3a72b8192c143f72f4724081a` $113,831.
 
 ## 0xc613aa485900ad69a2b53a6f24ee76ee64644976
 
@@ -391,7 +391,7 @@ Not the owners', by the first count: `0xc56c476889e2d04a7277f059ce1ca4b4e4031908
 
 ## 0x9d9820615298380d2f51b3f8c9abefb676da3263
 
-Holds $7,670,394 in priced tokens. Owners' share: 34.7%, 34.7%, 34.7%. Former owners: none.
+Holds $7,670,394 in priced tokens. Owners' share: 0.0%, 0.0%, 0.0%. Former owners: none.
 
 | Account | Side | Paid in | Took out | Code, bytes |
 |---|---|--:|--:|--:|
@@ -402,16 +402,16 @@ Holds $7,670,394 in priced tokens. Owners' share: 34.7%, 34.7%, 34.7%. Former ow
 | `0xc83a0610523c4f8c964e23da02788ec754f95976` |  | $0 | $7,997,928 | 0 |
 | `0x37305b1cd40574e4c5ce33f8e8306be057fd7341` |  | $7,660,856 | $0 | 0 |
 | `0xdd50c053c096cb04a3e3362e2b622529ec5f2e8a` |  | $2,570,563 | $2,749,199 | 680 |
-| `0x8ee03eea321b87d7ee8e9e25220ab056afe3cd6a` | owner side | $5,198,783 | $0 | 100 |
-| `0x57fe3697e87782ec82ef872f0d266cdf479ada66` | owner side | $4,998,705 | $0 | 100 |
+| `0x8ee03eea321b87d7ee8e9e25220ab056afe3cd6a` |  | $5,198,783 | $0 | 100 |
+| `0x57fe3697e87782ec82ef872f0d266cdf479ada66` |  | $4,998,705 | $0 | 100 |
 | `0xce43851485f437005ef3c1821e250c4d3c53b946` |  | $4,998,705 | $0 | 209 |
 | `0x95f00391cb5eebcd190eb58728b4ce23dbfa6ac1` |  | $2,460,751 | $2,460,751 | 45 |
 | `0x4dece678ceceb27446b35c672dc7d61f30bad69e` |  | $2,405,495 | $2,396,479 | 45 |
 | `0x7e3e117d5ec7cb84f4d0669b232c81a70af1fd3f` |  | $0 | $4,527,107 | 0 |
-| `0x86f4d92b25bd0838f36ee1168296def9b904e1f9` | owner side | $4,234,344 | $0 | 100 |
+| `0x86f4d92b25bd0838f36ee1168296def9b904e1f9` |  | $4,234,344 | $0 | 100 |
 | `0x90455bd11ce8a67c57d467e634dc142b8e4105aa` |  | $1,959,290 | $1,995,678 | 23635 |
 | `0x00000688768803bbd44095770895ad27ad6b0d95` |  | $1,858,716 | $1,861,325 | 519 |
-| `0xded5f427562bc5d0b77fb820179b5cc6fd76141a` | owner side | $2,650,461 | $0 | 100 |
+| `0xded5f427562bc5d0b77fb820179b5cc6fd76141a` |  | $2,650,461 | $0 | 100 |
 | `0xdf596281875feb7837351c70d11f2338c7e45435` |  | $0 | $2,498,103 | 0 |
 | `0x989aeb4d175e16225e39e87d0d97a3360524ad80` |  | $0 | $2,460,751 | 13397 |
 | `0xf403c135812408bfbe8713b5a23a04b3d48aae31` |  | $2,460,751 | $0 | 14398 |
@@ -428,7 +428,7 @@ Holds $7,670,394 in priced tokens. Owners' share: 34.7%, 34.7%, 34.7%. Former ow
 
 Gave an owner most of its ETH: `0x9de6de21007312eeb6cd90500ffecafec297b70d` to `0x31dc6d8afd5a379ea168c21da87f376d67c4ebf5` (28 of its 29 runs); `0x8ee03eea321b87d7ee8e9e25220ab056afe3cd6a` to `0x9de6de21007312eeb6cd90500ffecafec297b70d` (3 of its 4 runs).
 
-Not the owners', by the first count: `0xce43851485f437005ef3c1821e250c4d3c53b946` $4,998,705, `0x434d2b9dba6401ae9b344d1b4ad46d659c4efca4` $4,893, `0x69c37539dacd497dd42b1d43a4d5d479e8f63aa6` $4,091, `0x5341202eec8b1183d2fbb798811d89670d7666a9` $3,332.
+Not the owners', by the first count: `0x8ee03eea321b87d7ee8e9e25220ab056afe3cd6a` $5,198,783, `0x57fe3697e87782ec82ef872f0d266cdf479ada66` $4,998,705, `0xce43851485f437005ef3c1821e250c4d3c53b946` $4,998,705, `0x86f4d92b25bd0838f36ee1168296def9b904e1f9` $4,234,344, `0xded5f427562bc5d0b77fb820179b5cc6fd76141a` $2,650,461, `0x434d2b9dba6401ae9b344d1b4ad46d659c4efca4` $4,893, `0x69c37539dacd497dd42b1d43a4d5d479e8f63aa6` $4,091, `0x5341202eec8b1183d2fbb798811d89670d7666a9` $3,332.
 
 ## 0xc6c49b04310f2178f4e8db6095e28b1fee8ca0aa
 
