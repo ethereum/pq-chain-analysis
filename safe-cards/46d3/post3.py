@@ -16,7 +16,7 @@ for a in open(sys.argv[2]).read().split():
     if R['former']: L+=f"{WD[len(R['former'])]} former owner{'s' if len(R['former'])>1 else ''} count{'s' if len(R['former'])==1 else ''} as owner{'s' if len(R['former'])>1 else ''}. "
     else: L+='No owner was ever removed. '
     for v,q in R.get('same',[])[:2]: L+=f"{q[:10]}, a Safe under the same owners, paid in {M(v)}; where that came from isn't read, so it doesn't count as theirs. "
-    if R.get('passed',0)>1000: L+=f"{M(R['passed'])} of the {M(R['paid'])} that the owners' side paid in had reached the payer from other accounts in the week before, the most from {R['frm'][0][0][:10]}, and counts as theirs. "
+    if R.get('passed',0)>1000: L+=f"{M(R['passed'])} of the {M(R['paid'])} that the owners' side paid in had reached the payer from other accounts in the week before, the most from {R['frm'][0][0][:10]}, so it doesn't count as the owners'. "
     if lo>.99: who='operator';L+=("No other account left money here. " if sum(v for _,v in ot0)<1000 else 'What others left is under 1%. ')+"So the money is read as the owners' own."
     elif lo>.01 and hi<.99: who='mixed';L+=f"Of what it holds today, {lo*100:.0f} to {hi*100:.0f}% is the owners' by three ways of counting. The rest came from other accounts, the most from {', '.join(f'{p[:10]} ({M(v)})' for p,v in ot[:3])}; nothing shows whose it is. So part is the owners' own and part isn't shown to be."
     else: who='';L+=f"Of what it holds today, {lo*100:.0f} to {hi*100:.0f}% is the owners' by three ways of counting. The rest came from other accounts, the most from {', '.join(f'{p[:10]} ({M(v)})' for p,v in ot[:3])}. Nothing shows whose that is."
