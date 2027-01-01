@@ -7,7 +7,7 @@ severity: CRITICAL
 justification: "Two forged keys take the stake over weeks and the rest at once; the signers were fixed at the start."
 category: quantum-exposure
 pattern: PQ-12
-study:
+study: null
 as_of: 2026-12-30
 block: 26740000
 contract:
@@ -33,14 +33,13 @@ impact: funds-loss
 action: "Merge the stake into validators that pay out to a post-quantum wallet, or exit them, and move the rest there, before keys can be recovered."
 evidence_level: executed
 sources:
-- who: "parithosh:01a25a43-beea, Claude"
-  date: 2026-12-31
+- who: parithosh:01a25a43-beea, Claude
+  date: 2026-12-30
   by: ai-assisted
   verdict: reported
-  rating: CRITICAL
 reviews: []
 related:
-- walletsimple-a6c3a9ab-fixed-signer-keys
+- walletsimple-8c6bbdef-fixed-signer-keys
 checks:
 - id: recover
   source: '0xe5dcdc13b628c2df813db1080367e929c1507ca0'
@@ -281,4 +280,5 @@ The wallet is also the withdrawal address of its validators. The system contract
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
+- 2026-12-31: Written by script from the reviewed card of the same code (walletsimple-8c6bbdef-fixed-signer-keys), with its own reads and runs; no reader has read this address.
 - 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).

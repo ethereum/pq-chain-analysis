@@ -4,7 +4,7 @@ format: 2
 title: StakeWise's EthVault pays exits on a rewards root forged oracle keys can set
 status: candidate
 severity: MEDIUM
-justification: Six forged oracle keys could drain it; the vault's admin can upgrade it once a new Keeper exists.
+justification: "Six forged oracle keys drain it; the vault's admin can upgrade it once a new Keeper exists."
 category: quantum-exposure
 pattern: PQ-5
 study: null

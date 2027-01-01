@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 156694
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -237,6 +237,86 @@ checks:
   is: [297068003107338, 209313374742047, 31311707774896, 8400, 8100, 1192169983966326776]
   says: "Aave counts $3.0M of this Safe's deposits and $2.1M of its debt"
   for: [what, justification, notes]
+- id: payer-owners
+  call: "0x5429d8c7fd14023f3c414126f94bbe25a05fc018"
+  fn: "getOwners()(address[])"
+  is: ["0x732d5f9155a524c29fe7b17a45c794c4f48abb9e", "0xa8c3c4b6ae7f31193057a6d8833980853ef71f85", "0xc3f8ebc47a4c47d91b643a4c64d34ea7b2584260", "0x26f8034babfbca2233350a0dca1ccce3d01fa41f", "0x7b4273f9291aeac9ea85f44093aca5fc873a7cf5"]
+  at: 25581574
+  says: "Safe 0x5429d8c7 had these five owners when it paid"
+  for: [whose, notes]
+- id: payer-need
+  call: "0x5429d8c7fd14023f3c414126f94bbe25a05fc018"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  at: 25581574
+  says: "and needed three"
+  for: [whose, notes]
+- id: same-owners
+  call: "0x8b43b2852fc5031d01ddfcdf702973d93a2ff593"
+  fn: "getOwners()(address[])"
+  is: ["0x732d5f9155a524c29fe7b17a45c794c4f48abb9e", "0xa8c3c4b6ae7f31193057a6d8833980853ef71f85", "0xc3f8ebc47a4c47d91b643a4c64d34ea7b2584260", "0x26f8034babfbca2233350a0dca1ccce3d01fa41f", "0x7b4273f9291aeac9ea85f44093aca5fc873a7cf5"]
+  at: 25581574
+  says: "this Safe had the same five owners then"
+  for: [whose, notes]
+- id: same-need
+  call: "0x8b43b2852fc5031d01ddfcdf702973d93a2ff593"
+  fn: "getThreshold()(uint256)"
+  is: 3
+  at: 25581574
+  says: "and needed three too"
+  for: [whose, notes]
+- id: launch-paid
+  tx: "0xb0f0a2cf33e9b8ee6bd7c0c5a51a6bd7ddc526d2e9ff7d1ac7fd2b82d3f23c86"
+  ok: true
+  says: "the FOLD launch contract paid Safe 0x5429d8c7 392.96 ETH with this transaction"
+  for: [whose, notes]
+- id: paid-eth
+  tx: "0xf37f7f44c1873874a98ab012b61afe172bae71ab1bcede7cd71ac8d3de8357a2"
+  ok: true
+  says: "Safe 0x5429d8c7 then paid 392.95 ETH into this Safe"
+  for: [whose, notes]
+- id: auction
+  tx: "0x8f39fe63f4929979253e53aaeb2cbf2e34e606e9f5e369cadebbfb73d281cbfa"
+  to: "0x5429d8c7fd14023f3c414126f94bbe25a05fc018"
+  ok: true
+  says: "Safe 0x5429d8c7 created an auction of the token FOLD"
+  for: [whose, notes]
+- id: auction-pays
+  call: "0xfa63c5b9220a7f0d21e156490ec0b296838e6605"
+  fn: "fundsRecipient()(address)"
+  is: "0x5429d8c7fd14023f3c414126f94bbe25a05fc018"
+  says: "the auction pays its proceeds to that Safe"
+  for: [whose, notes]
+- id: auction-paid
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000fa63c5b9220a7f0d21e156490ec0b296838e6605", "0x0000000000000000000000005429d8c7fd14023f3c414126f94bbe25a05fc018"]
+  from: 25789804
+  to: 25789804
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000000007bf6ffae53"
+  says: "the auction paid it 532,425 USDC"
+  for: [whose, notes]
+- id: paid-usdc
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000005429d8c7fd14023f3c414126f94bbe25a05fc018", "0x0000000000000000000000008b43b2852fc5031d01ddfcdf702973d93a2ff593"]
+  from: 25875535
+  to: 25875535
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000000005cf93fcb62"
+  says: "and it paid 399,319 USDC of that into this Safe"
+  for: [whose, notes]
+- id: outside-paid
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000fbe874e5d9bc5afd18880232f97b3c2c34045f64", "0x0000000000000000000000008b43b2852fc5031d01ddfcdf702973d93a2ff593"]
+  from: 25401658
+  to: 25401658
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000000003a35294400"
+  says: "Safe 0xfbe874e5, tied to no owner, paid in 250,000 USDT"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -278,11 +358,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $2,970,680 at the block, by those protocols' own prices, before the debt against them.
 - Aave counts $3.0M of deposits against $2.1M of debt, so $0.9M there is the Safe's own.
 - The simulation writes test keys into the owner list and changes nothing else. A transfer of the whole balance fails, because the deposit backs a debt; the amount in the simulation is what passed, not the most that can leave.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, not re-run here beyond the checks. Safe 0x5429d8c7 has the same five owners as this Safe and needs three, so it is the same operator (payer-owners to same-need). It paid in the proceeds of its own sale of the token FOLD: the launch's ETH, and the part of the auction's USDC it had left (launch-paid to paid-usdc). It had received no other money of value. An issuer's sale proceeds are its own (census rulings, #6922 and #6753). By another session's replay, 27% of what this Safe holds today comes from there, by both accountings. Accounts tied to no owner paid in too (outside-paid). So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
+- 2026-12-31: who paid in read; `whose` stays open until the census answers (#6753).
+- 2027-01-01: `whose` from open to mixed, by the census's ruling on #6753.

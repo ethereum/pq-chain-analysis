@@ -268,6 +268,20 @@ checks:
   is: 921357222734
   says: "the Safe holds 921,357 aEthUSDT"
   for: [what, notes]
+- id: holds-note-1
+  call: "0xd11c452fc99cf405034ee446803b6f6c1f6d5ed8"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xbd03f945bb0a6f12b005c6bdb6f6a4928e7e28c0"]
+  is: 17239104742952788938
+  says: "the Safe holds 17.24 tETH"
+  for: [notes]
+- id: holds-note-2
+  call: "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xbd03f945bb0a6f12b005c6bdb6f6a4928e7e28c0"]
+  is: 33196776063
+  says: "the Safe holds 33,197 aEthUSDC"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30

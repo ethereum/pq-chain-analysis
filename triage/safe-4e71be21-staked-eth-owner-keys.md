@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 6281112
-  whose:
+  whose: mixed
   basis: escrow
 activity:
   txs_90d:
@@ -254,7 +254,25 @@ checks:
 - id: paid-in
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
   says: "who paid the stake's deposits: 2,496 ETH from one account"
-  for: [notes]
+  for: [whose, notes]
+- id: paid-from
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/51e7de06479641c3e01bb51c274eb7be96f8b19a/validator-withdrawals/who-paid.md"
+  says: "where the payers had that ETH from"
+  for: [whose, notes]
+- id: sister-owners
+  call: "0xb9cae3a1b5b204a83f34efdee17d0354d11d0d9c"
+  fn: "isOwner(address)(bool)"
+  args: ["0xf274b459dc892f7eb919cabdc5126f0dfd1f010d"]
+  at: 23285177
+  is: true
+  says: "the paying Safe had this Safe's four owners when it paid"
+  for: [whose, notes]
+- id: paid-b9cae3a1-f274b459
+  tx: "0xac5ac0be5cb179a7a6f6fc2883d76585285fa356ba1780b6ebcfc52910ad6328"
+  to: "0xb9cae3a1b5b204a83f34efdee17d0354d11d0d9c"
+  ok: true
+  says: "the owner's largest payment into that Safe: 3,000 ETH, block 13,193,734"
+  for: [whose, notes]
 - id: recovery-run
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/19826af2d9dfab21547854874f970950b5f9ab26/validator-withdrawals/recovery_key-output.txt"
   says: "on a fork, the recovery key alone orders the exit and the merge after the wait"
@@ -337,15 +355,13 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 4,096.96 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $50,362 at the block (32.8 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: 0xf30fbf7a, not an owner, 2,496 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
+- Who paid the stake's deposits: 0xf30fbf7a, not an owner, 2,496 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: partly the owners'. 2,048 ETH came from Safe `0xb9cae3a1`, which had the same four owners when it paid. Owner `0xf274b459` had put 3,014 ETH into that Safe; services had paid it about 1,300 ETH directly. The owners are behind 35% to 55% of what that Safe sent. Read for the stake, not for what the Safe holds.
 - The module 0x414b4701 is a Zodiac Delay: a recovery key, 0xc50d0e9a, may queue any order, which runs after 56 days. The owners can stop it by skipping the order, if they notice in time. That key has sent transactions, so its public key is known.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
-
-### Questions
-
-- Whose money is it: the owners' own, or that of whoever paid the stake in? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them; their total was 2,560 ETH, because the source repeats rows (#7049).
+- 2026-12-31: `whose` is mixed now, after the helper's trace on #7039 and a second reading of the same transfers.
+- 2027-01-01: the shares of the stake added, after the helper's recheck (#6921).
