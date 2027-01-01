@@ -133,6 +133,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: manualSettleTrade pays the stored trader by a 2,300-gas push in the house's call; the replay fails with code at the trader, and the balance is the last unsettled stake. The PQ-17 card is another issue."
   claims: "d74ad46685c3c58a5c2e2739c5c4a882e878e19a7f57e9f7ee4b94ac7ffec44a"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Calls after the last trade (block 16,617,990) are 16,617,994, 17,662,326 and 17,938,932, all failed, none since to 26,752,100; balance 0.03621 ETH; the rest holds; INFORMATIONAL fits."
+  claims: "5dd09908b2e630c9bbc78c8502d3f223ac5fb972a157a90da007caf525549b3f"
 related: []
 ---
 
