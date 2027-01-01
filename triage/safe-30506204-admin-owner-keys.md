@@ -13,7 +13,7 @@ block: 26740000
 contract:
   address: "0x3050620423f4db43e1904815e898c466526387b8"
   name: "Safe"
-  project: 
+  project: bedrock
   label:
   code: verified
   code_url: https://etherscan.io/address/0x3050620423f4db43e1904815e898c466526387b8#code
@@ -178,7 +178,7 @@ checks:
   args: ["0x98169228cb99ed26c1043ed8ca53a5cb371d3b8d"]
   is: 2176000000000000000000
   says: "the contract holds 2,176 ETH"
-  for: [evidence-3, notes]
+  for: [whose, what, evidence-3, notes]
 - id: paid-0
   call: "0x3050620423f4db43e1904815e898c466526387b8"
   data: "0x82ad56cb00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000240000000000000000000000000a5f2b6ab5b38b88ba221741b3a189999b4c889c600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000004499a88ec400000000000000000000000098169228cb99ed26c1043ed8ca53a5cb371d3b8d00000000000000000000000033333333333333333333333333333333333333010000000000000000000000000000000000000000000000000000000000000000000000000000000098169228cb99ed26c1043ed8ca53a5cb371d3b8d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000064191ba4ed000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000a77ac000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000244d2301cc00000000000000000000000098169228cb99ed26c1043ed8ca53a5cb371d3b8d00000000000000000000000000000000000000000000000000000000"
@@ -272,6 +272,26 @@ checks:
   reverts: true
   says: "with the real owners the same signatures are refused"
   for: [notes]
+- id: project
+  source: "0x9ca778c263cfae78a5f7d10f12e6be25cb3c5f8c"
+  file: redeem.sol
+  line: 29
+  has: "return \"Bedrock Claimable ETH\";"
+  says: "the contract names itself Bedrock Claimable ETH"
+  for: [project, notes]
+- id: claimants
+  source: "0x9ca778c263cfae78a5f7d10f12e6be25cb3c5f8c"
+  file: redeem.sol
+  line: 41
+  has: "require(balances[msg.sender] >= amount"
+  says: "an account claims the ETH credited to it"
+  for: [whose, notes]
+- id: claimable
+  call: "0x98169228cb99ed26c1043ed8ca53a5cb371d3b8d"
+  fn: "totalSupply()(uint256)"
+  is: 2176000000000000000000
+  says: "all 2,176 ETH is credited to claimants"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -302,14 +322,17 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
-- What the Safe holds itself, about $2,121,299 at block 26,738,500, isn't in `value.usd`: wstETH $1,201,738, ETH $331,824, stETH $325,750, uniEfrxE-gauge $147,588, uniETH $110,165 and smaller amounts. The tool doesn't price uniEfrxE-gauge, uniETH; those are DefiLlama's or the vaults' own prices. The same keys send it away at once; the run does it for wstETH.
+- Whose money: the claimants'. Every ETH in the contract is credited to an account that redeemed, and that account alone can claim it (`claimants`, `claimable`). This is about the contract, not what the Safe holds itself.
+- What the Safe holds itself, about $2,134,192, isn't in `value.usd`: wstETH $1,209,836, ETH $333,271, stETH $328,291, uniEfrxE-gauge $147,987, uniETH $110,553 and smaller amounts. The tool doesn't price uniEfrxE-gauge, uniETH; those are DefiLlama's or the vaults' own prices. The same keys send it away at once; the run does it for wstETH.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Another Safe, 0xaee01705 (3 of 5), owns the contract itself. It can only hand that on, so it can't take the ETH.
-- Not established: which team runs the contract. Its source names it Redeem only.
+- The contract is Bedrock's: its source names it Bedrock Claimable ETH.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
 
 ### History
 
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: what the Safe holds itself added to the front and the notes (#6922).
+- 2026-12-31: whose money the contract holds and which team it belongs to, both from its source (#209).
+- 2027-01-01: what the Safe holds itself priced at the card's block; its balances were the same at the earlier one (#209).

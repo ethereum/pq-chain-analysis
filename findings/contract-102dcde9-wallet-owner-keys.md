@@ -2,7 +2,7 @@
 id: contract-102dcde9-wallet-owner-keys
 format: 2
 title: Quantum computer could forge the ECDSA keys that control this wallet
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Forging the ECDSA owner key runs any call from the account; the owner can move the funds to a post-quantum
   wallet.
@@ -423,6 +423,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card's facts, bytecode and node calls hold on the re-run checks after the unbacked header clauses were dropped."
   claims: "95a9a98b04a8115acdfea46f994a6324d7ebd0396b69a748c70b1ddce30f1575"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the stored owner's execute runs any call and others are refused; the signed call recovers with ecrecover and accepts only the account itself; both keys are plain and the owner can hand over."
+  claims: "33cb11118d0c4a41ee99310a53b20bf3492607765218a517f50870a1c95ff77e"
 related: []
 ---
 
@@ -456,3 +462,4 @@ This account runs wallet logic by an EIP-7702 delegation. Its stored owner and t
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-18: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

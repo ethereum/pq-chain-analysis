@@ -252,6 +252,20 @@ checks:
   is: 1512185843885
   says: "the Safe holds 1,512,186 cUSDCv3"
   for: [what, notes]
+- id: holds-note-2
+  call: "0x6b175474e89094c44da98b954eedeac495271d0f"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6ee72a8a7923bd134c9655aed0b08d1a17b35a8c"]
+  is: 1371059901792634447624719
+  says: "the Safe holds 1,371,060 DAI"
+  for: [notes]
+- id: holds-note-3
+  call: "0x6dc58a0fdfc8d694e571dc59b9a52eeea780e6bf"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x6ee72a8a7923bd134c9655aed0b08d1a17b35a8c"]
+  is: 498003660356627684276288
+  says: "the Safe holds 498,004 senRLUSDv2"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30

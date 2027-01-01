@@ -230,3 +230,4 @@ The proxy runs unverified implementation 0x18864afa (EIP-1967 slot). Selector 0x
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: the contract runs new code (0x10de76e2) since block 26,742,068. It still recovers signers with ecrecover and never asks a signer with code (ERC-1271) (#209).

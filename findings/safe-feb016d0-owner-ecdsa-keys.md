@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 55987
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -274,6 +274,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: sGho $11.85M (rate 1.0276), 10,058,532 aEthUSDtb $10.06M, 3,570,865 aEthEURC $3.79M (EUR/USD 1.0627) match the node; no Aave/Spark debt; the run moves all aEthUSDtb; checks hold."
   claims: "d934b9921074b6a89ba6f89c43c6d05fab08ab1bd2cd68688eb636557774763a"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mixed follows: 0x1db3439a sent owner 0x399f0116 0.1 ETH, after 0.05 from owner 0xd8da6bf2: 67% proportional, ~9% newest-first (balance 0.05), so it doesn't count; owners paid $29.7M of $31M."
+  claims: "02645f3b6f5bdafcf64b519dfe981c47b4ca0b3c19cdb4114473ee10875e8ed1"
 related: []
 ---
 
@@ -308,7 +314,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 11,534,186 sGho ($11.8M), 10,058,532 aEthUSDtb ($10.1M), 3,570,865 aEthEURC ($3.8M), 3,725,364 aEthPYUSD ($3.7M), 1,009,663 aEthLUSD ($1.0M), 388,138 svZCHF ($0.5M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $29.7M and took out $3k. 0x1db3439a left $1.2M, and it had sent ETH to an owner who then ran the Safe. Other accounts left $158k, less than 1% of what came in. So the money is read as the owners' own.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $29.7M and took out $3k. 0x1db3439a left $1.2M. It had sent an owner 0.1 ETH, but nothing shows that this was most of what the owner ran the Safe with, or whose the $1.2M is. Other accounts left $158k. So part is the owners' own and part isn't shown to be.
 
 ### History
 
@@ -316,3 +322,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` read from the Safe's whole life, by the census's ruling on #6709.
 - 2026-12-31: `whose` kept, amounts recounted: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
+- 2026-12-31: `whose` operator to mixed: one payer isn't tied to an owner by the census's rulings on #6753 and #6921.

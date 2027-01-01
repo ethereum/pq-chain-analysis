@@ -73,6 +73,7 @@ checks:
   has: plyr_[_pID].addr.transfer(_eth);
   says: withdraw pays the player's own address
   for:
+  - whose
   - evidence-1
 - id: payout-2
   source: '0x2b6dde72b505341df0aa98b98bb765c6daa0f031'
@@ -131,7 +132,7 @@ related:
 
 ## What happens
 
-FoMo3DUnlimited is a FoMo3D-style game that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses callers that have code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
+FoMo3DUnlimited is a FoMo3D-style game, empty today, that keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses callers that have code. A player whose account moves to code can never withdraw again, and the game's code cannot change.
 
 ## Evidence
 
@@ -145,6 +146,7 @@ The same code family as 0x39ffccecc551f35f8dfcb52c8c01060919aed1ea (the same cod
 
 ### Checks
 
+- Whose money: the players'. withdraw pays each player's own winnings to the player's address (`payout-1`). The contract holds nothing at the block.
 - Every other check of that card was asked here at block 26,653,800 and gave the card's result: those on the card's address of this address, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
 - Left out here: check player-id and what rests on it (evidence-2), because it gives FAIL: 0.
@@ -157,3 +159,4 @@ The same code family as 0x39ffccecc551f35f8dfcb52c8c01060919aed1ea (the same cod
 
 - 2026-12-24: first written by tools/copies.py from fomo3dunlimited-39ffccec-withdraw-needs-no-code.
 - 2026-12-30: a card of its own: it no longer follows the card it was copied from, whose other facts do not hold here. Still to be confirmed by a reader (#209).
+- 2026-12-31: the front says it is empty, and whose money it handles (#209).

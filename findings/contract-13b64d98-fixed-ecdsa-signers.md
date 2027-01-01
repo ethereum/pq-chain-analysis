@@ -2,7 +2,7 @@
 id: contract-13b64d98-fixed-ecdsa-signers
 format: 2
 title: Multisig wallet with five fixed ECDSA signers that can never be replaced
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Signers are set once and the code cannot change, so the only fix is the signers moving the funds
   to a new wallet.
@@ -302,6 +302,12 @@ reviews:
     ETH and has sent nothing since April 2025, which the card says. Its signer set is its own, not the big wallets''
     (Claude''s read of the setup block; isSigner, code and nonce checks). After the first refuter''s dormancy objection
     the card was corrected; a fresh refuter agrees with no objection. Claude read the sheet.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: three of five fixed plain-key signers move what it holds: init can't run again, the dispatcher has no signer setter, and both recovered addresses must be signers."
+  claims: "d47a7f49f834555a9577f466c277f46be12acbced19207ca5632df5f2bda34a9"
 related: []
 ---
 
@@ -335,3 +341,4 @@ The address is a 45-byte EIP-1167 clone of unverified 0x0d424072 (no DELEGATECAL
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

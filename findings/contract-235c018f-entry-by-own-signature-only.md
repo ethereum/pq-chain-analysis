@@ -2,7 +2,7 @@
 id: contract-235c018f-entry-by-own-signature-only
 format: 2
 title: Loans stop starting when the borrower's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The lending contract's operator sends the loan call; a borrower whose account takes real code cannot
   vouch.
@@ -118,6 +118,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All cited checks re-ran on the node and the source supports every claim; no other card covers this contract."
   claims: "e22e662483673598dad4c2d767d6dad0cdc15ee9098e7b83b308f9248ac4fed0"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the implementation takes 0x6e764a3c only from the lending contract and compares the recovered address with the borrower in slot 0; the borrower isn't the sender."
+  claims: "1ffb0029299d8ed3119712ca56fa8639cbc2569eef1b8abbefaa65bd55e14d10"
 related: []
 ---
 
@@ -150,3 +156,4 @@ The clone runs implementation 0xdab506b3; selector 0x6e764a3c recovers the borro
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

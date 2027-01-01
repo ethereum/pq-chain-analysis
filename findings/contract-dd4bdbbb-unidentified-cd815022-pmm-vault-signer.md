@@ -2,7 +2,7 @@
 id: contract-dd4bdbbb-unidentified-cd815022-pmm-vault-signer
 format: 2
 title: Market-maker vault trusts an operator ECDSA key a quantum computer could forge
-status: candidate
+status: confirmed
 severity: LOW
 justification: 'LOW: the owner Safe can unflag the operator by calling setOperator, a setting, not an upgrade.'
 category: quantum-exposure
@@ -155,6 +155,12 @@ reviews:
     owner Safe''s setOperator (checked live) can unflag the operator, closing the forgeable path by a setting: LOW,
     as 0x807cf9a7; the operator can also unwrap the vault''s WETH directly (at most 0.1 ETH per 30 minutes). Re-rated
     MEDIUM to LOW. The first refuter''s objections were applied by the author; a second round agreed.'
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: re-run: with a test key flagged as operator its signature gets the ERC-1271 answer and another key's doesn't; the 2-of-5 owner Safe can unflag it; the unwrap is capped at 0.1 ETH."
+  claims: "4f24276fb1f5506487ad4f9a202162b7892ebed719090f4bd3d0521c92ad18bf"
 related: []
 ---
 
@@ -185,3 +191,4 @@ EIP-1967 proxy over implementation 0x1bdb1d6bbe6d3bd03ec2897bcce530926493680f. i
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-12-01: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

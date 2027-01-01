@@ -238,9 +238,23 @@ checks:
   says: "the Safe holds aEthwstETH worth $252,033 at its lender's or vault's own rate"
   for: [notes]
 - id: paid-in
-  ref: "https://github.com/ethereum/pq-chain-analysis/blob/19826af2d9dfab21547854874f970950b5f9ab26/validator-withdrawals/deposits.tsv"
-  says: "who sent the stake's deposits: 512 ETH from one account"
-  for: [whose, notes]
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
+  says: "who paid the stake's deposits: 512 ETH from one account"
+  for: [notes]
+- id: holds-1
+  call: "0x0b925ed163218f6662a35e0f0371ac234f9e9371"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xd965843689d87d0765d9c8cb900194ab9fca6c66"]
+  is: 131503403185012226046
+  says: "the Safe holds 131.50 aEthwstETH, a deposit in Aave"
+  for: [what, notes]
+- id: aave-account
+  call: "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2"
+  fn: "getUserAccountData(address)(uint256,uint256,uint256,uint256,uint256,uint256)"
+  args: ["0xd965843689d87d0765d9c8cb900194ab9fca6c66"]
+  is: [25277588117028, 12458322879710, 7510971732742, 8200, 7900, 1663757028622254614]
+  says: "on Aave it has $252,776 of deposits and $124,583 of debt"
+  for: [what, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -276,14 +290,16 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 777.82 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $127,693 at the block, of it $127,450 on deposit with lenders or vaults, net of debt. The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake in: 0x0c560e8b 512 ETH, by the deposit contract's logs. It is an owner.
+- Who paid the stake's deposits: owner 0x0c560e8b 512 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
 - The module 0x7407974d is DeFi Saver's automation, which obeys three keys of another Safe. It wasn't tested here.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### Questions
 
-- Whose money is the rest of the stake? The owners sent every deposit that names this Safe, 512 ETH, but the stake is larger. The rating doesn't depend on it.
+- Whose money is the rest of the stake? Owners paid 512 ETH of deposits, but the stake is larger. The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
+- 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them (#7049).
+- 2026-12-31: checks for its deposit and debt on Aave (#209).

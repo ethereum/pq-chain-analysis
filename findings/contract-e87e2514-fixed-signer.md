@@ -2,7 +2,7 @@
 id: contract-e87e2514-fixed-signer
 format: 2
 title: Green-list mints stop if the fixed signer's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the fixed signer's account takes real code; the mint then reverts and the key cannot
   be replaced.
@@ -285,6 +285,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Claims hold for unverified code at the block: signer() is 0x17ee (slot 2, EOA nonce 0), owner is 0xc0f9 (EOA nonce 280), mint_green (0x4c289dc7) zeroes the output word, STATICCALLs ecrecover, compares with slot 2, and reverts Invalid GM secret when false; no signer setter or upgrade selector; window slots 10/11 ended in 2022 and setGM/setPM let the owner reopen; unfixed: third-party is right. Candidate because the code is unverified."
   claims: "c68cb28fba1d6ab19ad8919663b9879cca625559a1eecce08818f7a58e67e131"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: mint_green compares the recovered address with the signer in slot 2, and no function replaces it; the window ended in 2022 and only the live owner can reopen it."
+  claims: "7d430bd08ef72099646eb430bef8aba56262640692292b459aebba9a87acd9df"
 related: []
 ---
 
@@ -318,3 +324,4 @@ The runtime code is unverified. The dispatcher exposes mint_green(uint256,(addre
 
 - 2026-12-20: reported by study ecrecover-caller-census.
 - 2026-12-22: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

@@ -134,7 +134,7 @@ related:
 
 ## What happens
 
-This FoMo3D-style game keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw what the game keeps for it.
+This FoMo3D-style game, nearly empty today, keeps players' winnings, dividends and referral rewards and pays them only in withdraw, which refuses a caller that has code. A player whose account moves to code can no longer withdraw what the game keeps for it.
 
 ## Evidence
 
@@ -171,3 +171,4 @@ The same code family as 0x8fc3f0970c82f2741730bb0d8e33b83fc646014d (the same cod
 
 - 2026-12-19: first written by tools/copies.py from fomo3dquick-8fc3f097-withdraw-needs-no-code.
 - 2026-12-30: a card of its own: it no longer follows the card it was copied from, whose other facts do not hold here. Still to be confirmed by a reader (#209).
+- 2026-12-31: the front says that it is nearly empty (#209).
