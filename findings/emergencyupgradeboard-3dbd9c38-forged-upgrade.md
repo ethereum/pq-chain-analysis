@@ -23,7 +23,7 @@ contract:
   upgradeable: "no"
   admin:
 value:
-  usd: 86497058
+  usd: 86895216
   whose: users
   basis: escrow
 activity:
@@ -235,6 +235,66 @@ checks:
   has: _token.safeTransferFrom(_from, address(this), _amount);
   says: "a deposit pulls the token from the user into the vault"
   for: [whose]
+- id: chains-owner
+  call: "0xc2ee6b6af7d616f6e27ce7f4a451aedc2b0f5f5c"
+  fn: "owner()(address)"
+  is: "0xe30dca3047b37dc7d88849de4a4dc07937ad5ab3"
+  says: "the handler owns the contract that sets Era's code"
+  for: [notes]
+- id: lido-asks
+  call: "0x41527b2d03844db6b0945f25702cb958b6d55989"
+  fn: "zkSync()(address)"
+  is: "0x32400084C286CF3E17e7B677ea9583e60a000324"
+  says: "Lido's bridge pays out on what ZKsync Era's contract says"
+  for: [notes]
+- id: lido-held
+  call: "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x41527b2d03844db6b0945f25702cb958b6d55989"]
+  is: 127666743665259694181
+  says: "Lido's bridge holds 127.67 wstETH"
+  for: [notes]
+- id: lido-depositors
+  source: "0x43a66b32c9adca1a59b273e69b61da5197c21ccd"
+  file: "zksync/l1/contracts/L1ERC20Bridge.sol"
+  line: 215
+  has: "_token.safeTransferFrom(_from, address(this), _amount);"
+  says: "users pay the wstETH in to have it on Era"
+  for: [whose, notes]
+- id: usdc-asks
+  call: "0xf553e6d903aa43420ed7e3bc2313be9286a8f987"
+  fn: "BRIDGE_HUB()(address)"
+  is: "0x303a465b659cbb0ab36ee643ea362c509eeb5213"
+  says: "the USDC bridge pays out on what the Bridgehub says"
+  for: [notes]
+- id: hub-owner
+  call: "0x303a465b659cbb0ab36ee643ea362c509eeb5213"
+  fn: "owner()(address)"
+  is: "0xe30dca3047b37dc7d88849de4a4dc07937ad5ab3"
+  says: "the handler owns the Bridgehub"
+  for: [notes]
+- id: usdc-held
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xf553e6d903aa43420ed7e3bc2313be9286a8f987"]
+  is: 153518249751
+  says: "the USDC bridge holds 153,518 USDC"
+  for: [notes]
+- id: usdc-depositors
+  source: "0x2ccd5486ea1b2a52dcd387c01314f6a328f66cbb"
+  file: "src/L1USDCBridge.sol"
+  line: 158
+  has: "_token.safeTransferFrom(_from, address(this), _amount);"
+  says: "users pay the USDC in to have it on other chains"
+  for: [whose, notes]
+- id: run-2
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/eecbceacdd231431dd27233ad52300f083e4c1c7/multisig-power/fork/other-escrows/zksync.txt"
+  says: "a second run on a fork: the same nine keys empty both bridges through false messages; eight do not"
+  for: [what, justification, notes]
+- id: run-2-test
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/eecbceacdd231431dd27233ad52300f083e4c1c7/multisig-power/fork/other-escrows/ZkEscrows.t.sol"
+  says: "the test that made it"
+  for: [notes]
 - id: run
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/8f026dc1ff82eb993fbd3257bad87a4750c8e234/message-owners/zksync-run.txt"
   says: "the run on a fork: nine test keys empty the vault's ETH and USDC, and eight do not"
@@ -449,6 +509,8 @@ Rating: the fix needs no protocol change, but several parties act: three of the 
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0x3dbd9c38cc4a0d380fe9e32ace0d2b147ad29ff1: verified, name EmergencyUpgradeBoard
 - `value.usd` is what the shared vault 0xbed1eb54 holds at the block, by tools/new_finding.py: ETH and 30 priced tokens. The board holds nothing. The vault's own card counts the same money.
+- Also in `value.usd`, from [a second run](https://github.com/ethereum/pq-chain-analysis/blob/eecbceacdd231431dd27233ad52300f083e4c1c7/multisig-power/fork/other-escrows/zksync.txt): Lido's wstETH bridge to Era, `0x41527b2d`, $244,680, and a USDC bridge to other ZKsync chains, `0xf553e6d9`, $153,478 (no card for either). They pay out when Era's contract or the Bridgehub calls a message true. The nine keys make both say yes to any, and three false messages empty them.
+- Whose money: users', who pay it in (checks deposit, lido-depositors and usdc-depositors).
 - The run adds test keys to six council Safes and to the Foundation's Safe; every contract runs its real code. Refused: five council members, or two Foundation signatures.
 - The run takes ETH and USDC. The vault's other tokens can leave the same way; they were not moved in the run.
 - Not read: the slower upgrade path, which needs a vote on ZKsync Era.
@@ -458,3 +520,4 @@ Rating: the fix needs no protocol change, but several parties act: three of the 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found by listing the contracts that act as owner on a signature or another chain's message (#209); judgment, checks and the run written.
 - 2026-12-30: after skylenet's reading (#6595), the owners of all nine Safes are read and the keys counted from them: nine stands. The project and the vault's ETH now have checks.
+- 2027-01-01: two bridges that believe ZKsync's contracts added, each from a run: value 86,497,058 to 86,895,216 (#209). MEDIUM stands.
