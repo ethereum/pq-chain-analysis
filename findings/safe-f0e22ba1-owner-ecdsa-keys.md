@@ -2,7 +2,7 @@
 id: safe-f0e22ba1-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-6 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -253,7 +253,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run ok: 2-of-6 Safe, five plain keys, no module or guard; two test keys send all 2.6M USDS, one or the real owners revert GS026; Sky's page at a3fcfb2e names it the foundation's ops multisig"
+  claims: "c61a1bddd8f6d861e2bfac1eaef13f964acc30e6e66c7ab6f17ed8cfc90c575c"
 related: []
 ---
 
@@ -294,3 +300,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
 - 2027-01-01: the team's name rests on Sky's own page now, not on a third party's list (#6677).
+- 2027-01-01: confirmed for #7346; its name and code read with a working source lookup, and its team from the copy of Sky's own page.
