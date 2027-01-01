@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2163220
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -238,6 +238,38 @@ checks:
   ref: "https://github.com/sparkdotfi/spark-address-registry/blob/494f592c4522ec6571164416a1f1828f345b1a58/src/Ethereum.sol#L200"
   says: "Spark's own list of addresses calls this Safe the Spark Foundation's multisig"
   for: [project, whose, notes]
+- id: payer-spark
+  ref: "https://github.com/sparkdotfi/spark-address-registry/blob/494f592c4522ec6571164416a1f1828f345b1a58/src/Ethereum.sol#L19"
+  says: "Spark's own list names 0x3300f198, the largest payer, as its proxy contract"
+  for: [whose, notes]
+- id: paid-spark
+  logs: "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000003300f198988e4c9c63f75df86de36421f06af8c4", "0x00000000000000000000000092e4629a4510af5819d7d1601464c233599ff5ec"]
+  from: 26708801
+  to: 26708801
+  count: 1
+  has: "b72bbe7429953aa00000"
+  says: "865,000 USDS from 0x3300f198, its latest payment"
+  for: [whose, notes]
+- id: payer-sky
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a3fcfb2e307ce1bbcee8100df6e04c66f7f3f721/money-owners/project-pages/sky.md"
+  says: "Sky's own page names 0xf0e22ba1 as the Sky Frontier Foundation's operational multisig"
+  for: [whose, notes]
+- id: paid-sky
+  logs: "0xdc035d45d973e3ec169d2276ddab16f1e407384f"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000f0e22ba1368f90e54dfd68b1442aa5aecdf6ce6a", "0x00000000000000000000000092e4629a4510af5819d7d1601464c233599ff5ec"]
+  from: 25250255
+  to: 25250255
+  count: 1
+  has: "3f870857a3e0e3800000"
+  says: "300,000 USDS from 0xf0e22ba1"
+  for: [whose, notes]
+- id: shares
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/7ed12e0a3bf9ac8482d9b554b58df15db2a4889b/money-owners/spark-foundation.md"
+  says: "each payer's share of what the Safe holds today, counted three ways"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -278,8 +310,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: USDS $2.13M, sUSDS $33k, USDC $2k.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). No owner paid in. 0x3c5142f2, a wallet contract tied to the owners, paid in $486k; where that came from isn't read, so it doesn't count as theirs. No owner was ever removed. Of what it holds today, none is shown to be the owners'. The rest came from other accounts, the most from 0xf057afee ($3.7M), 0x28cb0a37 ($1.2M), 0x3c5142f2 ($486k). Spark's own list of addresses calls this Safe the Spark Foundation's multisig (check named). So the money is read as the foundation's own.
+- Whose money: mostly Spark's. Spark's own list of addresses calls this Safe the Spark Foundation's multisig (check named) and names its largest payer, 0x3300f198, as Spark's proxy contract (payer-spark). That contract paid in $25.1M. Counted three ways, 99.6%, 90.5% and 99.6% of today's money is from it. Part is not Spark's: 0xf0e22ba1, the Sky Frontier Foundation's multisig by Sky's own page, paid in $300k, which is 0.3%, 9.5% and 0.3% of today's money. The ways are: an outflow takes every source in proportion; the newest money leaves first; an outflow comes off that payer's part first. Read from Etherscan's full lists up to block 26,740,000 (who-paid, shares).
 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-01: `whose` from `operator` to `mixed`: a Safe of the Sky Frontier Foundation paid in part of it (the census on #7365).
