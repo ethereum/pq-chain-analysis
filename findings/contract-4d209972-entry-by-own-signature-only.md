@@ -2,7 +2,7 @@
 id: contract-4d209972-entry-by-own-signature-only
 format: 2
 title: Orders stop being placed when a user's account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: The owner sends the signed swap order; a user whose account takes real code cannot vouch there.
 category: migration-notice
@@ -128,6 +128,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All cited checks re-ran on the node and the source supports every claim; no other card covers this contract."
   claims: "9be57cf3e8fd8ab8d9d740dee2e9c150c808a9167ccdbed26e0e77475d04940f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the implementation recovers the order signer and reverts InvalidSignature on an empty recovery; the owner sends the order, not the signer; a real order succeeded."
+  claims: "dd5a8e5bf3e4f32fdcdb34941f96deb7ab04da84a8618465cfb106fac3a8f376"
 related: []
 ---
 
@@ -161,3 +167,4 @@ The 209-byte EIP-1967 proxy 0x4d209972 delegates to implementation 0x3c1a0ce9 (2
 
 - 2026-12-19: reported by study ecrecover-caller-census.
 - 2026-12-21: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: confirmed by a second reader, outside its finders' sessions (#209).

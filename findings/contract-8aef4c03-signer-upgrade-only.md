@@ -2,7 +2,7 @@
 id: contract-8aef4c03-signer-upgrade-only
 format: 2
 title: Bridge imports stop if the trusted signer account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Breaks only if the signer takes real code; only a proxy upgrade replaces the key and users cannot
   make it vouch.
@@ -257,6 +257,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim re-ran ok at the block: the proxy's implementation recovers bridge-import messages with ECDSA and compares the signer with a fixed constant; the sender submits the import and cannot make the signer vouch, so unfixed third-party fits; the admin EOA can upgrade the proxy to replace the signer; candidate because the code is unverified bytecode; no other card covers this contract."
   claims: "ca4e9d791bdaf0fe6ce256a6e17e5c8b056c711cd67588c5c74f108006dccbaf"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the recovered address is compared with a constant; the real import passes one block earlier and only for its named sender; the live admin can upgrade, others can't."
+  claims: "8fadb70449875d62f06523ac01ba780d5aaacc282fae3e59b6be10f33531e8e8"
 related: []
 ---
 

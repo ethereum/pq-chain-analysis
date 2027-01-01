@@ -2,7 +2,7 @@
 id: dvfdepositcontract-bca3039a-authorized-key-withdraws-pool
 format: 2
 title: A bridge escrow releases its pool to any of four authorized keys
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: Four authorized EOAs each move any held token or ETH to any address; a 2-of-3 Safe of ECDSA keys re-points them.
 category: quantum-exposure
@@ -248,6 +248,15 @@ checks:
   says: the escrow is not paused at the block
   for:
   - notes
+  - what
+- id: payout-pause
+  source: "0xec62213d6fcd1b21a46f083308a5ba6b6f4472b7"
+  file: contracts/DVFDepositContract.sol
+  lines: [270, 272]
+  has: whenNotPaused
+  says: withdrawV2 pays out only while the escrow isn't paused, then only for an authorized account
+  for:
+  - what
 sources:
 - who: "skylenet:T-01a269d8-1fa6-74e6-9622-61b3a591c773"
   date: 2026-12-12
@@ -272,11 +281,17 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The card describes the current implementation 0xec62213d (impl-slot): payouts sit behind _isAuthorized (lines 122-128, 270-275), four plain keys listed, owner Safe 2-of-3; MEDIUM holds."
   claims: "314e278d1e33edbc68cfb4672cf45cd60fe6ce7998c63fe703a5b5c4502165b7"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Rewrite holds: payouts run only while not paused (withdrawV2 whenNotPaused, `payout-pause`; not paused at the block). 28 checks ok; text is 294 chars. Four plain keys, 2-of-3 Safe, MEDIUM stand."
+  claims: "cba41d64e00a6aebfebb87382b63c3d54e9c8f748a06d369a227079ea18d7a89"
 related: [gnosissafe-520cf70a-admin-owner-keys]
 ---
 ## What happens
 
-This escrow holds ETH and tokens. Its withdrawV2 and the other payouts send any token to any address for an account the owner lists as authorized, with no other gate. Four plain keys are listed; whoever holds one drains the pool, and a quantum computer derives each from public transactions.
+This escrow holds ETH and tokens. While it isn't paused, its withdrawV2 and the other payouts send any token to any address for an account the owner lists as authorized. Four plain keys are listed; whoever holds one drains the pool, and a quantum computer derives each from public transactions.
 
 ## Evidence
 
@@ -306,3 +321,4 @@ Users deposit with depositWithId or depositNativeWithId. withdrawV2 (270-275), t
 - 2026-12-12: #2094: second reader: reviewer rejected 'ECDSA keys' as unproven (owner-members lists addresses, no check reads their code); added owner1-code, owner2-code, owner3-code (`code: empty` for each of the Safe's three owners, confirmed at the block) backing evidence-3, justification and notes.
 - 2026-12-26: value recounted with the prices of #5500.
 - 2026-12-29: #6492: the proxy was upgraded at block 26,650,910 to 0xec62213d; re-read at block 26,737,400: four authorized keys, a pause that only the owner lifts, vault payouts. Rating MEDIUM kept; the claims changed, so it needs a new check.
+- 2026-12-31: on confirming, "with no other gate" became "while it isn't paused", with payout-pause (#6506).

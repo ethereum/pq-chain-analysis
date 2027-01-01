@@ -2,7 +2,7 @@
 id: contract-3ad48113-fixed-signer
 format: 2
 title: Token launches stop if either fixed signer account takes real code
-status: candidate
+status: confirmed
 severity: INFORMATIONAL
 justification: Launches need two fixed signer keys; if either takes real code, launches fail and no function replaces
   them.
@@ -292,6 +292,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: launch recovers two ECDSA signatures and compares them with two constants in the code; a user submitting a launch cannot make either signer vouch if its account takes real code (third-party)."
   claims: "a8b16095c84309ba2d5ea528c6cd5df5b3aef2097b6f78cb0f72139dc59f094f"
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: both signers are constants, and a valid signature from another key is refused with ADMISSION_SIGNATURES; no setter or proxy; both keys have no code."
+  claims: "af32fee2012343ed1c6282208fc8694c1d39023cf19673ba9a083e4112291958"
 related: []
 ---
 
