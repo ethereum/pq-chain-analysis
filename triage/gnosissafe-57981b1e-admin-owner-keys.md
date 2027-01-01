@@ -156,7 +156,7 @@ checks:
   from: "0x57981b1eafe4b18ec97f8b10859b40207b364662"
   is: "0x"
   says: "on its owners' approval it can put a contract in an owner's place"
-  for: [justification, action]
+  for: [justification, action, notes]
 - id: swap-stranger
   call: "0x57981b1eafe4b18ec97f8b10859b40207b364662"
   data: "0xe318b52b00000000000000000000000000000000000000000000000000000000000000010000000000000000000000005d13c850f3e8eb925b8ab73155b8d8b610e16e5a000000000000000000000000ca11bde05977b3631167028862be2a173976ca11"
@@ -276,6 +276,10 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/dbd005c6aeb13da06400e4b8c172eec807456598/pool-money/README.md"
   says: "who paid the USDC in: 2,665,916 of 3,182,379 came from this Safe"
   for: [whose, notes]
+- id: owners-replaced
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/34f9a3952ff39c0edb694968c5234769f20ce993/multisig-power/fork/replaced-owners.txt"
+  says: "on a fork, as many forged keys as the Safe needs replace all its owners in one block; the old owners' next order is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -309,7 +313,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - Whose money: the project's own treasury. 84% of the USDC came from this Safe, which had got it after the timelock handed it 7.4 million AMPL; 500,000 came from another Safe, and 11,600 as fees.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Who can stop it: only this Safe can cancel an order.
+- Who can stop it: nobody. Only this Safe can cancel an order, and the forged keys can first put new owners in the real ones' places, with no wait (swap-run).
 - The timelock's 4.2 ETH isn't counted; the run left it.
 - Each key-seen check names a transaction whose signatures show an owner's public key.
 
@@ -318,3 +322,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: Ampleforth named, whose USDC it is, and checks for who can cancel (#6869).
 - 2026-12-31: the check of the amount now names the part it backs (#209).
+- 2027-01-01: the card counted on this Safe's real owners to cancel. The same forged keys can replace them first (#6869).
