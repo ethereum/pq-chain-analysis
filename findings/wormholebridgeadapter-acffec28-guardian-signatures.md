@@ -353,7 +353,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Only the value changed: the hub portal this adapter can release from holds 178,361,967 M at the block (balance check), counted at M's $1 peg; the rest of the card is as before."
   claims: "2901d38f81ad49c8c55d4df78d35c26457935c6bf4de2eab2c301932b848a0e7"
-related: []
+related: [safe-48670b46-admin-owner-keys]
 ---
 
 ## What happens

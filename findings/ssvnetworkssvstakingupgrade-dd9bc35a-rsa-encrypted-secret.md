@@ -461,7 +461,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Shares emitted under RSA-2048 keys (SSV source, SDK ref); owner Safe 5-of-9 runs upgradeTo via execTransaction; value $55,200,004 = 39,840 x $1,385.54 at the block; MEDIUM per #3609"
   claims: "0e2cfd77b86cba096597183069cb15c36d181af41fe8f430815dee11ec787e63"
-related: []
+related: [gnosissafe-b35096b0-admin-owner-keys]
 ---
 
 ## What happens

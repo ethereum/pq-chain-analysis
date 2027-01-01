@@ -308,3 +308,4 @@ Read from bytecode; names are ours. A player opens a match (0xcb4480b5) with the
 - 2026-12-26: scaffolded by tools/new_finding.py at block 26717100.
 - 2026-12-26: found by #5641's scan and written from bytecode and simulated matches.
 - 2026-12-27: skylenet found (#5741) that the notes gave the last upgrade's block as the deployment block; corrected, and four repeated notes removed.
+- 2026-12-31: the contract runs new code (0x10de76e2) since block 26,742,068. With that code in place at the card's block, the winner's claim still passes with both signatures and is still refused when the opponent's recovers nobody (#209).

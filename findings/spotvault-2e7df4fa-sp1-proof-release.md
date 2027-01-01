@@ -474,9 +474,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every second-* check passes (6-of-8 owners, 3-of-5 orderer, 1-day timelock, CredibleSafeGuard with builder-only marking, 7-day guard removal); History and related match the PR head."
   claims: "c61b046e4b03d0f320b02d875fc23fc43824c65a69b4c7619f85128a4c756b58"
-related:
-- safe-62c004a8-admin-owner-keys
-- sp1verifier-c3c6ddda-sp1-verifier
+related: [safe-62c004a8-admin-owner-keys, sp1verifier-c3c6ddda-sp1-verifier, gnosissafe-cafef00d-admin-owner-keys, safe-169a99b9-admin-owner-keys]
 ---
 
 ## What happens

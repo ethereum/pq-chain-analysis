@@ -24,7 +24,7 @@ contract:
   admin: "0x8a34639888991ba9ee35602dcb97619456195779"
 value:
   usd: 10876682
-  whose: 
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -210,6 +210,33 @@ checks:
   is: 153311432912
   says: "Chainlink's price for ETH at the block"
   for: [notes]
+- id: guardian-added
+  logs: "0x9d58779365b067d5d3fcc6e92d237acd06f1e6a1"
+  topic: "0xbc3292102fa77e083913064b282926717cdfaede4d35f553d66366c0a3da755a"
+  topics: ["0x00000000000000000000000061feb91701f1dcf14737a58d28ced4f43ad78aa8", "0x000000000000000000000000cc29d4e150e7de2e1616f699263277047c506838"]
+  from: 14386218
+  to: 14386218
+  count: 1
+  says: "0xcc29d4e1 became a guardian of this wallet"
+  for: [notes, whose]
+- id: guardian-funds
+  tx: "0x2b584fa7485949fdd70a16f699a3917fdaa1c7fc88d5d832b21ce2780549fdb4"
+  to: "0x500a4f1280a0b63f47862d658b6c335cc939aaed"
+  ok: true
+  says: "guardian 0xcc29d4e1 sent 5,720 ETH to 0x500a4f12"
+  for: [notes, whose]
+- id: guardian-money-in
+  tx: "0xa83b1fa3633b4f283f6a91c16e6e09877adea2c031c3ec832514bd4ae1f70e72"
+  to: "0x61feb91701f1dcf14737a58d28ced4f43ad78aa8"
+  ok: true
+  says: "0x500a4f12 paid 5,869.9 ETH into this wallet, after taking 2,150 ETH out"
+  for: [notes, whose]
+- id: other-money-in
+  tx: "0x5016f284d18a736907839b84f062764114145c17aac1ab462f89985c4263ad7a"
+  to: "0x61feb91701f1dcf14737a58d28ced4f43ad78aa8"
+  ok: true
+  says: "0xa910f92a, no signer of this wallet, paid in 329.99 ETH, one of its eleven payments"
+  for: [notes, whose]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -250,12 +277,10 @@ Rated MEDIUM like other wallets (PQ-12): the owner makes the fix. Naming a contr
 - Sourcify for 0x61feb91701f1dcf14737a58d28ced4f43ad78aa8: verified, name Proxy
 - value at block 26,738,500: 283.51 ETH + 2 priced tokens = $10,876,682
 - Which keys signed was recovered from the relayed calls by the module's own hash, then checked with ecrecover for one of them.
-
-### Questions
-
-- Whose money is it? Other accounts paid it in, and who they are was not read.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, not re-run here. Guardian 0xcc29d4e1 is one of the signers that must approve a payment at once, so its money counts as a signer's own (census ruling on #6854). It sent 5,720 ETH to 0x500a4f12, which put 3,720 ETH more into this wallet than it took out. The other 2,806 ETH came from 0xa910f92a, which serves the public, so nothing shows whose that is. 0xcc29d4e1 is no shared service: it was made a guardian once, of this wallet, at block 14,386,218, after it had sent that ETH.
 
 ### History
 
 - 2026-12-31: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-31: judgment and checks written from the count of contracts that obey one plain key (#209).
+- 2026-12-31: `whose` set to mixed: a guardian that must co-sign counts as a signer (#6854).

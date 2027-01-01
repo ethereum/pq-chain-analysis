@@ -216,7 +216,7 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: With only the first fixed key swapped, one signature moves all 438,298 USDC at the block; the code reads no storage, and the admin Safe's upgrade runs."
   claims: "469b4961bab6f21229b4b4817eed14c1533d4894676867f7dcf8941d3e04d09b"
-related: [contract-33b41fe1-signer-upgrade-only]
+related: [contract-33b41fe1-signer-upgrade-only, gnosissafe-9f8102b1-admin-owner-keys]
 ---
 
 ## What happens

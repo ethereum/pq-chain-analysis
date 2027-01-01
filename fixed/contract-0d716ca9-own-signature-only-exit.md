@@ -301,3 +301,4 @@ At the study block the core (EIP-1967 proxy, implementation 0x9d307cddef0b23f521
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-03: reviewed again and rewritten from checks that were re-run.
+- 2026-12-31: the core runs new code (0x36a79e3d) since block 26,740,689. It still sends the request to the same library, 0x552e07be. It held 4,850 USDC at block 26,752,100 (#209).
