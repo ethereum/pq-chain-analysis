@@ -2,7 +2,7 @@
 id: safe-4d540d0a-staked-eth-owner-keys
 format: 2
 title: "Two forged keys can empty this Safe and send away its staked ETH"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged keys take what it holds at once and the stake over weeks; the owners can swap in post-quantum signers."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2806841
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -281,13 +281,72 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/b231195c2cbec0d1d86050b26e2885fd98c913b4/validator-withdrawals/stakers.md"
   says: "who paid for the validators staked today, matched by public key"
   for: [notes]
+- id: whose-reading
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/afd6a6fec430a47058f5a976d07ae0adeb62c8f2/whose-7049/README.md"
+  says: "the owners' share under three accountings and what they left; untied payers left over 1%"
+  for: [whose, notes]
+- id: whose-holdings
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/afd6a6fec430a47058f5a976d07ae0adeb62c8f2/whose-7049/holdings.txt"
+  says: "what the Safe holds by source, in proportion and newest first"
+  for: [whose, notes]
+- id: whose-ties
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/afd6a6fec430a47058f5a976d07ae0adeb62c8f2/whose-7049/ties.txt"
+  says: "what the owners and each payer paid in and took out"
+  for: [whose, notes]
+- id: former-owner
+  logs: "0x4d540d0a975351dbfe82b3af77ac9e52eecb54f3"
+  topic: "0xf8d49fc529812e9a7c5c50e69c20f0dccc0db8fa95c98bc58cc9a4f1c1299eaf"
+  topics: ["0x0000000000000000000000003e5e68cc7cf9f1ac5ed19e59c9796e43dfb901b3"]
+  from: 23326913
+  to: 23326913
+  count: 1
+  says: "0x3e5e68cc was an owner until block 23,326,913"
+  for: [whose, notes]
+- id: former-owner-paid
+  tx: "0x840d009638690f9b4167f0bce3bc75fd9c1496f69cd1ab03556caaa2ecd7a72f"
+  to: "0x4d540d0a975351dbfe82b3af77ac9e52eecb54f3"
+  ok: true
+  says: "the former owner's payment of 932 ETH into the Safe at block 23,728,931"
+  for: [whose, notes]
+- id: former-owner-paid-after
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x4d540d0a975351dbfe82b3af77ac9e52eecb54f3"]
+  at: 23728931
+  is: 938521991596853942423
+  says: "the Safe held 938.5 ETH after that payment"
+  for: [whose, notes]
+- id: former-owner-paid-before
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0x4d540d0a975351dbfe82b3af77ac9e52eecb54f3"]
+  at: 23728930
+  is: 6521991596853942423
+  says: "and 6.5 ETH the block before"
+  for: [whose, notes]
+- id: untied-paid
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000dfd5293d8e347dfe59e90efd55b2956a1343963d", "0x0000000000000000000000004d540d0a975351dbfe82b3af77ac9e52eecb54f3"]
+  from: 20842967
+  to: 20842967
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000000001797e1c371"
+  says: "0xdfd5293d, no owner, paid 101,332 USDT into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "CPerezz:helper-01a2b9b9, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All 45 checks ran; the node ones pass. Whose is mixed: owners hold about 11% under all three accountings, and untied payers hold over 1%."
+  claims: "39e26ac2f2b28f282104b5cf972381c93a0d2e215015567b2bfceb55a84dcbb2"
 related: []
 ---
 
@@ -317,14 +376,12 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - It holds 1,123 wstETH, 10.6 WBTC, 10,837 LINK, 13,311 UNI.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - Who paid for the validators staked today, matched by public key (stakers): the Safe itself 1,024 ETH; 0x6e94cea0, never an owner, 12 ETH.
+- Whose money it holds, read by the census's rulings (whose-reading): mixed. The owners, former ones included, hold 10.9% of it by proportion and newest first, and 10.6% with their withdrawals taken first. They paid in $3.85M and took out $1.80M; 0x3e5e68cc, an owner until block 23,326,913, paid in 932 ETH after that. Untied accounts hold more than 1% under every accounting: 0x6e94cea0 3.3% and 0xdfd5293d 2.5%; 0xdfd5293d paid in 101,332 USDT at block 20,842,967. About 76% came from the contract 0x0b925ed1, which the replay can't trace further.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
-
-### Questions
-
-- Whose money does the Safe hold: the owners' own, or other people's? The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them (#7049).
 - 2027-01-01: who paid is read for the validators staked today, and by who owned the wallet then (#7054).
+- 2027-01-01: whose money it holds is read as mixed, under three accountings and by what the owners left (#7049).
