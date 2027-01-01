@@ -2,7 +2,7 @@
 id: gnosissafe-b3696a81-admin-owner-keys
 format: 2
 title: "Six forged keys can empty Kelp's deposit pool after ten days"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Six forged keys take the pool's stETH after ten days; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -312,7 +312,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2cad3-def3-7759-9ac1-da1ff570de1f, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Six of ten ECDSA owners, timelock order and cancel and ten-day wait read; pinned run matches 61,165 stETH and 306 ETH; Safe asks isValidSignature(bytes,bytes); whose users backed by rsETH mint."
+  claims: "7f1d1c9a4e1d21d07cb5f4ae5f113f411e5c8cb08416697bf1a0d9d6a244318a"
 related: []
 ---
 
