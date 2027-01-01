@@ -2,7 +2,7 @@
 id: lockreleasetokenpool-d1b3015c-ccip-commit-signers
 format: 2
 title: "Forged CCIP messages release BYTES from an old Polygon pool"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged signer keys take what it holds; the current pool does not serve Polygon, so dropping this one is no fix."
 category: quantum-exposure
@@ -144,7 +144,7 @@ checks:
   line: 253
   has: 'address signer = ecrecover(h, uint8(rawVs[i]) + 27, rs[i], ss[i]);'
   says: "the v1.2 commit store recovers each commit signature with ECDSA"
-  for: [what, evidence-3, justification]
+  for: [what, evidence-3, justification, action]
 - id: quorum
   source: "0xd37a60e8c36e802d2e1a6321832ee85556beeb76"
   file: "src/v0.8/ccip/ocr/OCR2Base.sol"
@@ -183,7 +183,13 @@ sources:
   date: 2026-12-30
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: the old Polygon off-ramp has it release all 1.01 BYTES; the current pool doesn't serve Polygon and nothing shows that closing the route strands nobody: MEDIUM."
+  claims: "a4a6a6f900fa60d5b45fde662662449b18d57b5dc608864115ddc682f9459a6c"
 related: [commitstore-d37a60e8-ocr-don-ecdsa-signers]
 ---
 
@@ -222,3 +228,4 @@ Rating: the fix is a pool with a post-quantum check that serves Polygon, once on
 
 - 2026-12-30: scaffolded by tools/new_finding.py at block 26738500.
 - 2026-12-30: found from parithosh's list of old pools that v1.2 off-ramps still name (#6611, comment 8219654383); judgment and checks written.
+- 2026-12-31: confirmed by a second reader, outside its finder's sessions (#7094).

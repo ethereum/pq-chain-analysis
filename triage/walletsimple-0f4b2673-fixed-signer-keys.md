@@ -40,7 +40,7 @@ sources:
   rating: CRITICAL
 reviews: []
 related:
-- walletsimple-63b69ff1-fixed-signer-keys
+- walletsimple-004c2681-walletsimple-ecdsa-signers
 checks:
 - id: recover
   source: '0xe8e847cf573fc8ed75621660a36affd18c543d7e'
@@ -281,4 +281,5 @@ The wallet is also the withdrawal address of its validators. The system contract
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
+- 2026-12-31: Written by script from the reviewed card of the same code (walletsimple-004c2681-walletsimple-ecdsa-signers), with its own reads and runs; no reader has read this address.
 - 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).
