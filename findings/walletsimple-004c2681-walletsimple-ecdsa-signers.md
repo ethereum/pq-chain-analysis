@@ -262,6 +262,17 @@ checks:
   reverts: true
   says: "with one key it is refused"
   for: [evidence-3, notes]
+- id: payers
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/45cfc89a654c98c78e89f69ee1cedbdf4166f091/money-owners/deposit-addresses.md'
+  says: "who paid in: two wallets of the same kind, whose ETH came from a common account of a service"
+  for: [notes]
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Accepted as a candidate: every check re-ran ok at block 26,740,000, payers are traced over the wallet's whole life, and the open owner question is listed."
+  claims: "66b77927dc8fc9a31b84d37d7965f4572d46dc1f7517a3e59f11161dd190a26f"
 ---
 
 ## What happens
@@ -278,7 +289,7 @@ This wallet is the withdrawal address of validators with 21,894 ETH that can sti
 
 ### Mechanism
 
-sendMultiSig is open to a signer (onlySigner). It hashes the destination, value, data, expiry and sequence number, recovers the second signer from the 65-byte signature, refuses the sender's own, and runs the call. sendMultiSigToken pays tokens the same way. The hash names no wallet, so an approval for one wallet also fits another with the same two signers.
+sendMultiSig is open to a signer (onlySigner). It hashes the destination, value, data, expiry and sequence number, recovers the second signer from the 65-byte signature, refuses the sender's own, and runs the call. sendMultiSigToken pays tokens the same way.
 
 A signer's account that moves to a post-quantum key inside a smart account can still send, but its approval stays an ECDSA recovery. So the old keys keep working here until the money has left.
 
@@ -288,12 +299,12 @@ The wallet is also the withdrawal address of its validators. The system contract
 
 - `value.usd` is the stake that can be ordered out, 21,893.98 ETH at $1,539.49. The order works the same for each validator.
 - What the wallet holds itself isn't in `value.usd`: $3,266,529, in ETH and tokens the tool prices. The same keys take it at once.
-- How fast it goes: at block 26,738,500 exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
+- How fast it goes: at block 26,738,500 exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more.
 - Not counted: 1,696 ETH in 53 validators that already exit or can't take an order yet. What exits arrives in the wallet.
 - EIP-1167 clone of 0xe8e847cf573fc8ed75621660a36affd18c543d7e (fixed in the code)
 - value at block 26,740,000: 2,121.83 ETH + 1 priced token = $3,266,529
-- The simulations add two test keys to the signers and clear the wallet's list of used sequence numbers with an override; the wallet runs its real code.
-- Who paid in, by value (Etherscan, the last 1,000 transfers of each kind): 0x70b2128d 99.7% (a wallet sharing one of its three signers with this one). None of this ties the balance to a signer, by the test of #6497.
+- The simulations add two test keys to the signers and clear the wallet's list of used sequence numbers.
+- Who paid in, over its whole life: 71,168 ETH from 0x70b2128d and 9,324 from 0x10a9309c, wallets of the same kind; the first ETH was the latter's (block 16,543,847). That one's came from 0x941b4fdb, a service's common account (6,045 payers, 6,862 paid). Whether this stake is its customers' or its own isn't shown.
 - Rated CRITICAL by the owner's ruling of 2026-12-29 (#6482): nobody can change the check or the signers, and the signers paying the money out is no fix. It would be MEDIUM if the money is shown to be the signers' own.
 
 ### History
@@ -303,6 +314,7 @@ The wallet is also the withdrawal address of its validators. The system contract
 - 2026-12-12: value.whose set to users and backed by the source line that sends the wallet's value to the signed recipient (task #2225).
 - 2026-12-30: HIGH to CRITICAL (step 4 and #6482, the census on #6612): `whose: users` rested on where a payout goes, not on whose money it is. Checks, runs and value written again at block 26,740,000; back to a candidate.
 - 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).
+- 2026-12-31: moved to findings/ as a candidate, as the parent of its copies; payers traced over the wallet's whole life (#7037).
 
 ### Questions
 

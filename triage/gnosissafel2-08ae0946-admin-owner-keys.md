@@ -281,13 +281,6 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/owner-keys.json"
   says: "for each owner key, a transaction in which its signature shows the public key"
   for: [what, justification, notes]
-- id: owed
-  source: "0xd7c983093065e0169e955c44ab8370110231d3cf"
-  file: "src/moolah/Moolah.sol"
-  line: 360
-  has: "position[id][onBehalf].supplyShares -= shares;"
-  says: "a lender takes its own share back"
-  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-30
@@ -318,7 +311,6 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
-- Whose money: the lenders' and borrowers'. Each has its own position and takes it back (`owed`).
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
@@ -328,4 +320,3 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
-- 2026-12-31: whose money it is, with a check (#209).

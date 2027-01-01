@@ -571,7 +571,115 @@ checks:
   for: [notes]
 - id: holders
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/55a8f3807cafa4bb99d19f97b7ba474cac0644c4/pool-money/README.md"
-  says: "the 563 pods have 563 different owners, and 33,451 accounts paid stETH into the strategy"
+  says: "33,451 accounts paid stETH into the strategy"
+  for: [whose, notes]
+- id: pod-owners
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/a21005a2ed02e638f9c31fa4ad83bc20771dbd2a/validator-withdrawals/eigenpod-owners.tsv"
+  says: "the owner of each of the 563 pods and the code it runs: 258 with 1,751,426 ETH are ether.fi's, 4 with 143,336 ETH are Kelp's"
+  for: [whose, notes]
+- id: pod-owner-1
+  call: "0xfc1dc93c70576684ceae71213c6cbd39bd9ea16f"
+  fn: "podOwner()(address)"
+  is: "0x7779ebb3ce29261fa60d738c3bab35a05d8d6f65"
+  says: "the owner of the largest pod, with 259,147 ETH staked"
+  for: [whose, notes]
+- id: node-beacon
+  storage: "0x7779ebb3ce29261fa60d738c3bab35a05d8d6f65"
+  slot: "0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50"
+  is: "0x0000000000000000000000003c55986cfee455e2533f4d29006634ecf9b7c03f"
+  says: "that owner takes its code from this beacon, as 257 others do"
+  for: [whose, notes]
+- id: node-code
+  call: "0x3c55986cfee455e2533f4d29006634ecf9b7c03f"
+  fn: "implementation()(address)"
+  is: "0x73df4a005332525fb0a0b2cf067352a9b706f233"
+  says: "the beacon names ether.fi's node, whose source is cited"
+  for: [whose, notes]
+- id: node-pays
+  source: "0x73df4a005332525fb0a0b2cf067352a9b706f233"
+  file: "src/staking/EtherFiNode.sol"
+  line: 361
+  has: 'payable(address(liquidityPool)).call{value: balance'
+  says: "a node hands its ETH to ether.fi's pool"
+  for: [whose, notes]
+- id: node-pool
+  call: "0x7779ebb3ce29261fa60d738c3bab35a05d8d6f65"
+  fn: "liquidityPool()(address)"
+  is: "0x308861a430be4cce5502d0a12724771fc6daf216"
+  says: "that pool"
+  for: [whose, notes]
+- id: pool-code
+  storage: "0x308861a430be4cce5502d0a12724771fc6daf216"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x00000000000000000000000017a16747d03006c9754548ac0d0aff48783a4a45"
+  says: "the code the pool runs, whose source is cited"
+  for: [whose, notes]
+- id: pool-share
+  source: "0x17a16747d03006c9754548ac0d0aff48783a4a45"
+  file: "src/core/LiquidityPool.sol"
+  line: 592
+  has: 'eETH.mintShares(_recipient, share);'
+  says: "a depositor gets eETH, a share of the pool"
+  for: [whose, notes]
+- id: pool-back
+  source: "0x17a16747d03006c9754548ac0d0aff48783a4a45"
+  file: "src/core/LiquidityPool.sol"
+  line: 314
+  has: 'function requestWithdraw(address recipient, uint256 amount)'
+  says: "a holder of eETH asks for its ETH back"
+  for: [whose, notes]
+- id: pool-paid
+  tx: "0xa5a29ce274ab644cd34dd11e6dc5f534e9902936a41b67072d2e6db2487dee13"
+  to: "0x7d5706f6ef3f89b3951e23e557cdfbc3239d4e2c"
+  ok: true
+  says: "a holder collects such a withdrawal, block 26,715,346"
+  for: [whose, notes]
+- id: pool-books
+  call: "0x308861a430be4cce5502d0a12724771fc6daf216"
+  fn: "totalValueOutOfLp()(uint128)"
+  is: 2341869771951126058386976
+  says: "the pool counts 2,341,870 ETH staked for its holders, more than these pods have"
+  for: [whose, notes]
+- id: pod-owner-2
+  call: "0xda3a73f0e56b6f97204031f278f43d2175b6f50d"
+  fn: "podOwner()(address)"
+  is: "0x79f17234746344e0365d40be50d8d43db9082c32"
+  says: "the owner of the second largest pod, with 95,206 ETH staked"
+  for: [whose, notes]
+- id: kelp-code
+  storage: "0x79f17234746344e0365d40be50d8d43db9082c32"
+  slot: "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+  is: "0x000000000000000000000000a86f75549c21f815f61053a39b0d97062ff6dc53"
+  says: "that owner runs Kelp's node delegator"
+  for: [whose, notes]
+- id: kelp-name
+  ref: "https://github.com/Kelp-DAO/LRT-rsETH/blob/3dded885f6f797f5959aff449c3a30c5cbb6ce23/README.md"
+  says: "Kelp DAO's own repository lists rsETH, 0xa1290d69, as its token"
+  for: [whose, notes]
+- id: kelp-token
+  call: "0x947cb49334e6571ccbfef1f1f1178d8469d65ec7"
+  fn: "rsETH()(address)"
+  is: "0xa1290d69c65a6fe4df752f95823fae25cb99e5a7"
+  says: "the delegator's config names rsETH as its token"
+  for: [whose, notes]
+- id: kelp-config
+  call: "0x79f17234746344e0365d40be50d8d43db9082c32"
+  fn: "lrtConfig()(address)"
+  is: "0x947cb49334e6571ccbfef1f1f1178d8469d65ec7"
+  says: "that config"
+  for: [whose, notes]
+- id: kelp-share
+  source: "0xea38dfa108318288f36f13d06e821a64acda8320"
+  file: "contracts/LRTDepositPool.sol"
+  line: 689
+  has: 'IRSETH(rsethToken).mint(msg.sender, rsethAmountToMint);'
+  says: "a depositor gets rsETH, a share of that pool"
+  for: [whose, notes]
+- id: kelp-paid
+  tx: "0x2047386ab48f858cad758a5ba3b1e23c5e007b051fd289e322d70e0f800382cf"
+  to: "0x62de59c08eb5dae4b7e6f7a8cad3006d6965ec16"
+  ok: true
+  says: "a holder of rsETH collects its withdrawal in ETH, block 26,733,312"
   for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
@@ -607,12 +715,12 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 ### Checks
 
-- Whose money: the stakers'. The 563 pods have 563 different owners, and 33,451 accounts paid stETH into the strategy.
-- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: one upgrade reaches every pod, but each validator's exit or merge is a request of its own, at the system contracts' rates and in the beacon chain's queues, about 20 days for exits and 17 for merges at that block. This stake needs 13 to 35 days more. An accepted request can't be taken back. If the owners put the old code back, that saves what wasn't requested yet and the ETH still arriving in pods, not stake already merged away.
+- Whose money: depositors' and stakers', by who owns the pods. ether.fi's pool owns 86.3% of the staked ETH and Kelp's 7.1%; their depositors hold eETH and rsETH and can ask for their ETH back. Swell, Bedrock and Puffer own 1.4%. The last 5.3% is mostly 281 plain accounts' own pods, the largest 0.9%. 33,451 accounts paid the stETH into the strategy.
+- The validators were read at epoch 499,359, state root 0x2f2fad061f610da6cc20d0c6aa7e5dea3ae8419b6f9cab85fae02665b1e79a22.
+- How fast it goes, by the consensus spec, since a fork can't run the beacon chain: one upgrade reaches every pod, but each validator's exit or merge is a request of its own, at the system contracts' rates and in the beacon chain's queues, about 20 days for exits and 17 for merges at that block. This stake needs 13 to 35 days more. If the owners put the old code back, that saves what wasn't requested yet and the ETH still arriving in pods, not stake already merged away.
 - The count takes all 563 pods with a validator, although the run uses one: each names the beacon in its storage at the block, and no function of a pod changes that. The pods hold 5,661 ETH more themselves, which isn't counted.
-- `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
+- `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
-- Every owner key used has shown its public key in a transaction (owner-keys).
 - Who can stop it: on the long way the 3-of-6 Safe 0xbe1685c8 may cancel, and the 9-of-13 Safe can act first. Nobody can on the short way.
 - EigenLayer's other strategies obey the same proxy admin if they are behind it; only this one holds $10 million or more of a priced token.
 
@@ -622,3 +730,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: the 3-of-5 Safe 0x461854d8, which orders the timelock, has a card of its own; its owners alone can close that way (#209).
 - 2026-12-31: all EigenPods added: 2,030,417 ETH in validators (#209)
 - 2026-12-31: whose stake it is, read from the pool's own books and its holders (#7003).
+- 2026-12-31: who owns the pods, with checks, and the epoch and state root (#6898).

@@ -24,7 +24,7 @@ contract:
   admin: null
 value:
   usd: 1576758
-  whose: null
+  whose: users
   basis: escrow
 activity:
   txs_90d: null
@@ -38,7 +38,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: CRITICAL
-reviews: []
+reviews:
+- who: "siriusthemaster:reader, Grok"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Accepted as a candidate: every check re-ran ok at block 26,740,000, the signers are fixed, and whose: users fits its deposit-address fan-out of thousands of payers and payees."
+  claims: "9d4862fdd189f95c7adf62af170b73a15bbed41d47b817bc292d258a15f42f1e"
 related: []
 checks:
 - id: recover
@@ -257,6 +263,10 @@ checks:
   reverts: true
   says: "with one key it is refused"
   for: [evidence-3, notes]
+- id: payers
+  ref: 'https://github.com/ethereum/pq-chain-analysis/blob/45cfc89a654c98c78e89f69ee1cedbdf4166f091/money-owners/deposit-addresses.md'
+  says: "the wallet made 50,086 deposit addresses; 1,868 accounts paid in, 288 of them were paid too"
+  for: [whose, notes]
 ---
 
 ## What happens
@@ -273,7 +283,7 @@ This wallet is the withdrawal address of validators with 1,024 ETH staked, and h
 
 ### Mechanism
 
-sendMultiSig is open to a signer (onlySigner). It hashes the destination, value, data, expiry and sequence number, recovers the second signer from the 65-byte signature, refuses the sender's own, and runs the call. sendMultiSigToken pays tokens the same way. The hash names no wallet, so an approval for one wallet also fits another with the same two signers.
+sendMultiSig is open to a signer (onlySigner). It hashes the destination, value, data, expiry and sequence number, recovers the second signer from the 65-byte signature, refuses the sender's own, and runs the call. sendMultiSigToken pays tokens the same way.
 
 A signer's account that moves to a post-quantum key inside a smart account can still send, but its approval stays an ECDSA recovery. So the old keys keep working here until the money has left.
 
@@ -283,21 +293,18 @@ The wallet is also the withdrawal address of its validators. The system contract
 
 - `value.usd` is the stake that can be ordered out, 1,024.21 ETH at $1,539.49. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the wallet holds itself isn't in `value.usd`: $70,546, in ETH and tokens the tool prices. The same keys take it at once.
-- How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at block 26,738,500 merges had a queue of about 17 days. This stake needs less than a day more. An accepted request can't be taken back.
+- How fast it goes, by the consensus spec: at block 26,738,500 merges had a queue of about 17 days. This stake needs less than a day more. An accepted request can't be taken back.
 - eth_getCode at block 26,740,000: 3,575 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() and admin() at block 26,740,000: no answer
 - Sourcify and Etherscan (a Similar Match only) for 0x212b32f8ab8a1b5751632ba0729149c5db98348a: not verified; Etherscan shows only a Similar Match of 0xa43a5fa43f1c4fe1211508494ec85b6c72202a00, a lead
 - value at block 26,740,000: 45.81 ETH + 2 priced tokens = $70,546
 - The simulations add two test keys to the signers and clear the wallet's list of used sequence numbers with an override; the wallet runs its real code.
-- Rated CRITICAL by the owner's ruling of 2026-12-29 (#6482): nobody can change the check or the signers, and the signers paying the money out is no fix. It would be MEDIUM if the money is shown to be the signers' own.
-
-### Questions
-
-- Whose money does this wallet hold, and whose stake is it?
+- Whose money: users'. The wallet made 50,086 deposit addresses, 1,868 accounts paid into them, and it paid 3,485 accounts, 288 of them payers. It sent 1,056 ETH of it to staking. How much is the service's own isn't shown.
+- Rated CRITICAL by the owner's ruling of 2026-12-29 (#6482): nobody can change the check or the signers, and the signers paying the money out is no fix.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).
+- 2026-12-31: whose money it is read from who paid in and was paid, over its whole life (#7037).

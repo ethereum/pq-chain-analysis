@@ -2,7 +2,7 @@
 id: gnosissafe-98d8899c-admin-owner-keys
 format: 2
 title: "Four forged keys can empty Mezo's bridge at once"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Four forged keys take the bridge's tokens at once; the owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -320,7 +320,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2caef-535e-74f2-9bd3-064745bed36a, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Four of seven ECDSA owners sign; the Safe owns the proxy admin of Mezo's bridge, so upgradeAndCall replaces its code and takes 83.60 tBTC ($4.0M) and six other priced tokens."
+  claims: "85c64d3e02362869c01d5a02c5e44d6d1a0e5fb8e7410d8055a5e0e53ae68bf5"
 related: [mezobridge-f6680ea3-validator-signatures]
 ---
 
@@ -358,3 +364,5 @@ Rating: the owners can swap to post-quantum signer contracts in place. MEDIUM.
 ### History
 
 - 2026-12-31: found by reading who controls the contracts of the cards on main (#209).
+
+- 2026-12-31: read and confirmed for #6922.
