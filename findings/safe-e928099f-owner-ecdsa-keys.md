@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2800191
-  whose: operator
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -213,6 +213,36 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: paid-by-owner
+  logs: "0xfa82580c16a31d0c1bc632a36f82e83efef3eec0"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000a7218a037f3713c0ce03a1caa3c471a95880e608", "0x000000000000000000000000e928099fc939af47f8658b4bc50d961364d29c1d"]
+  from: 23526021
+  to: 23526021
+  min: 1
+  has: "0000000000000000000000000000000000000000000752a9ef080d43dd0ecc86"
+  says: "owner 0xa7218a03 paid 8,852,850 aEthRLUSD into the Safe"
+  for: [whose, notes]
+- id: came-from-outside
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x00000000000000000000000048b5373313d36678753ec1b7446ee057af37ef66", "0x000000000000000000000000a7218a037f3713c0ce03a1caa3c471a95880e608"]
+  from: 21775086
+  to: 21775086
+  min: 1
+  has: "000000000000000000000000000000000000000000000000000001d1a94a2000"
+  says: "0x48b53733 paid owner 0xa7218a03 2,000,000 USDC"
+  for: [whose, notes]
+- id: passed-on
+  logs: "0xbeef01735c132ada46aa9aa4c54623caa92a64cb"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000a7218a037f3713c0ce03a1caa3c471a95880e608", "0x000000000000000000000000e928099fc939af47f8658b4bc50d961364d29c1d"]
+  from: 21775113
+  to: 21775113
+  min: 1
+  has: "000000000000000000000000000000000000000000018b0394d2d50dca7e5c4b"
+  says: "27 blocks later the owner paid 1,865,401 steakUSDC into the Safe"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -226,6 +256,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every check and header fact re-reads; two ECDSA owners, no module or guard; owners can swap in contract signers, so MEDIUM; whose operator per the owners' own payments."
   claims: "070904e892eb1c6b1491b29cb65be1458eac4937c896c814393a8d7a1e06bf33"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Owners, threshold 2, legacy check, holdings and both pass-through checks hold; 0x48b53733 (an account paying 195+ recipients) paid the owner $9.4M, so part is untied and mixed stands."
+  claims: "48920054f468c8c6125826527cb7970b267eb5f44fc2be8e3fede0b55e9dbe98"
 related: []
 ---
 
@@ -260,9 +296,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $20,301,800 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Lender and pool positions, read at block 26,738,500 by read-only calls (#6709): no supply or debt on the 14 Aave v4 Spokes of its four hubs, Aave v2 or v3, Spark, Compound v3 USDC or WETH, Liquity v1 or Maker, and no Liquity v2, Fluid or Uniswap v3 or v4 position NFT. Its own 18 transactions name it in events of the Steakhouse ETH vault, Euler's vault connector and three Euler vaults, two Aave tokens and Merkl's distributor: it holds no Steakhouse or Euler shares and has no Euler loan.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $66.8M and took out $44.0M. No other account paid in. So the money is read as the owners' own.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $66.8M and took out $44.0M. $11.0M of what they paid in had come to an owner within a week before from 0x48b53733, which gave no owner most of its ETH apart from that money, so nothing shows whose that part is (checks came-from-outside, passed-on). No other account paid in. So part is the owners' own (check paid-by-owner) and part isn't shown to be.
 
 ### History
 
 - 2026-12-30: filed for #6610, from the list of Safes with large deposits (#209).
 - 2026-12-31: `whose` changed from open to operator: payers read again by full address, equal payments each counted (#6709).
+- 2026-12-31: `whose` from operator to mixed: part of what an owner paid in was others' money passing through (#6921).
