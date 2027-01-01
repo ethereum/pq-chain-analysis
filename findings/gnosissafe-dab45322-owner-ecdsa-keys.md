@@ -270,6 +270,10 @@ checks:
   at: 24119502
   says: "afterwards it held 640.76 ETH, and no account had sent it any in between"
   for: [whose, notes]
+- id: held-today
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/98167a8c6cc62f9a84cdd898d841d091996e0f12/safe-owner-payments/held-today/README.md"
+  says: "the owners' share of what this Safe holds now is 55%"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -314,7 +318,6 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 
 - eth_getCode at block 26,738,500: 171 bytes
 - Safe proxy: slot 0 at block 26,738,500 holds the singleton 0xd9db270c1b5e3bd161e8c8503c55ceabee709552
-- not a proxy: a DELEGATECALL opcode or an upgrade selector is present; upgradeable left empty
 - owner() and admin() at block 26,738,500: no answer
 - Sourcify for 0xdab45322d6407d174807bb7d8340e9c6093442ea: verified, name GnosisSafeProxy
 - Sourcify for 0xd9db270c1b5e3bd161e8c8503c55ceabee709552: verified, name GnosisSafe
@@ -322,7 +325,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - `value.usd` counts only the tokens our tool prices. The Safe's deposits in Aave, Spark or large vaults were worth about $1,972,512 at the block, by those protocols' own prices.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. It covers ETH and every token with a DefiLlama price at the block. The owners' accounts paid in $16.8M, counting what they supplied for the Safe, and took out $16.8M. Owner 0xaa025d09 also staked 320 ETH ($0.5M) for the Safe, and it came back into the Safe (checks owner-staked to stake-back). 0xb2a551d9, an owner before, left $56k. Other accounts left $4.4M, the largest 0xdbdbd871 with $2.6M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. It covers ETH and every token with a DefiLlama price at the block. The owners' accounts paid in $16.8M, counting what they supplied for the Safe, and took out $16.8M. Owner 0xaa025d09 also staked 320 ETH ($0.5M) for the Safe, and it came back into the Safe (checks owner-staked to stake-back). 0xb2a551d9, an owner before, left $56k. Other accounts left $4.4M, the largest 0xdbdbd871 with $2.6M, and nothing shows whose that is. Of what it holds now, 54.9%, 55.6% and 54.9% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part (held-today). That counts others' money that an owner took out and put back as still theirs; otherwise it is 100%. So part is the owners' own and part isn't shown to be.
 
 ### History
 
@@ -331,3 +334,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-30: `whose` left open again: other accounts paid in too, or the payments cited no longer cover the balance after what left (#6709).
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: `whose` kept, for a better reason: the first count had missed what the Safe paid back and an owner's own stake (#6921).
+- 2027-01-01: the owners' share of today's holdings added, by the census's rulings on #6921; `mixed` stands.

@@ -272,6 +272,10 @@ checks:
   is: "0x0000000000000000000000000000000000000000000000000000000000000001"
   says: "with test keys as owners, their signatures also send all 455,933 aEthUSDC to a stranger"
   for: [what, notes]
+- id: held-today
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/98167a8c6cc62f9a84cdd898d841d091996e0f12/safe-owner-payments/held-today/shares.tsv"
+  says: "the owners' share of what this Safe holds now: 65.9%, 76.2% and 40.9%"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -330,7 +334,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,459,942 aEthUSDT ($1.5M), 455,933 aEthUSDC ($0.5M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. 0x9e9c84b0 left $34.4M, and it was an owner before. Other accounts left $34.6M, the largest 0x21525b13 with $33.5M, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. 0x9e9c84b0 left $34.4M, and it was an owner before. Other accounts left $34.6M, the largest 0x21525b13 with $33.5M, and nothing shows whose that is. Of what it holds now, 65.9%, 76.2% and 40.9% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part (held-today). So part is the owners' own and part isn't shown to be.
 
 ### History
 
@@ -338,3 +342,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` kept: 0xa9457a9e left out of the owners' side, because less than half of the ETH a signer ran the Safe with was theirs (#6921).
+- 2027-01-01: the owners' share of today's holdings added, by the census's rulings on #6921; `mixed` stands.

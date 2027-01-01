@@ -232,6 +232,10 @@ checks:
   reverts: true
   says: "nobody else can"
   for: [action, notes]
+- id: held-today
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/98167a8c6cc62f9a84cdd898d841d091996e0f12/safe-owner-payments/held-today/shares.tsv"
+  says: "the owners' share of what this Safe holds now: 47.0%, 47.7% and 42.1%"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -284,9 +288,10 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, by our price list: stETH worth $4,852,857, wstETH worth $3,782,938, ETH worth $2,850,945.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $2.9M and took out $2.1M. 0x405237f3, whose ETH was most of the ETH an owner ran the Safe with, left $3.8M. Other accounts left $11.2M, the largest 0xebe1495e with $4.6M. Money that reached an owner from another plain account in the week before it paid in counts as passing through. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $2.9M and took out $2.1M. 0x405237f3, whose ETH was most of the ETH an owner ran the Safe with, left $3.8M. Other accounts left $11.2M, the largest 0xebe1495e with $4.6M. Money that reached an owner from another plain account in the week before it paid in counts as passing through. Of what it holds now, 47.0%, 47.7% and 42.1% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part (held-today). So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
 - 2026-12-31: `whose` kept: 0xebe1495e and 0xa3802a0a left out of the owners' side, because less than half of the ETH a signer ran the Safe with was theirs (#6921).
+- 2027-01-01: the owners' share of today's holdings added, by the census's rulings on #6921; `mixed` stands.
