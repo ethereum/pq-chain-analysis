@@ -2,7 +2,7 @@
 id: safeproxy-3faf5eb0-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -166,8 +166,8 @@ checks:
   call: "0x3faf5eb06b4896bde90264d61a91c2b2f8cffb43"
   fn: "nonce()(uint256)"
   is: 0
-  says: "the Safe has run 0 transactions, so its owners act"
-  for: [action, notes]
+  says: "the Safe has run no transaction yet"
+  for: [notes]
 - id: no-modules
   call: "0x3faf5eb06b4896bde90264d61a91c2b2f8cffb43"
   fn: "getModulesPaginated(address,uint256)(address[],address)"
@@ -242,7 +242,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d1e9-fd12-726d-a3c5-747e19d1ea67, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 2-of-3 Safe on 1.5.0, three owners (one EIP-7702 delegation), no module or guard, 2,485 ETH matches; the 19% owners' share supports mixed."
+  claims: "571c40b44cc9959496d305c0891ccd0be016de7726bc814444d3b2d06a85ec57"
 related: []
 ---
 

@@ -2,7 +2,7 @@
 id: safe-62c7d15d-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -235,7 +235,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d1e9-fd12-726d-a3c5-747e19d1ea67, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: 2-of-3 Safe on 1.4.1, three plain ECDSA owners, no module or guard, 2,548,624 sUSDS and 817 wstETH match; the 99.9% owners' share supports operator."
+  claims: "1e9b79f2bf5041d7b5ad7c5773ea4671b31b666d56e752b739da2c56d65121b6"
 related: []
 ---
 
