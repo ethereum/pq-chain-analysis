@@ -2,7 +2,7 @@
 id: zfistaking-b9939dc6-forged-slash
 format: 2
 title: "Forged votes cost a bridge node its bond and pay a tenth of it to the forger"
-status: candidate
+status: confirmed
 severity: HIGH
 justification: "One forged node key takes that node's bond; nobody can change the check, and a bond is locked for about a year."
 category: quantum-exposure
@@ -13,7 +13,7 @@ block: 26750000
 contract:
   address: "0xb9939dc65adcf5ea9d383b1f61b46f25ea6bb101"
   name: "ZFIStaking"
-  project:
+  project: zerofi
   label:
   code: verified
   code_url: https://etherscan.io/address/0xb9939dc65adcf5ea9d383b1f61b46f25ea6bb101#code
@@ -24,7 +24,7 @@ contract:
   admin: "none"
 value:
   usd: 0
-  whose:
+  whose: operator
   basis: held
 activity:
   txs_90d:
@@ -114,8 +114,80 @@ checks:
   file: "ZFIStaking.sol"
   lines: [103, 104]
   has: "if (registry != address(0)) revert RegistrySet();"
-  says: "the deployer's only link to the registry is set once"
+  says: "the deployer's link to the registry is set once"
   for: [notes, action, justification]
+- id: "token-link"
+  source: "0xb9939dc65adcf5ea9d383b1f61b46f25ea6bb101"
+  file: "ZFIStaking.sol"
+  lines: [108, 113]
+  has: "if (zxmr != address(0)) revert ZxmrSet();"
+  says: "the deployer's link to the token is set once"
+  for: [notes, action, justification]
+- id: "deployer-powers"
+  source: "0xb9939dc65adcf5ea9d383b1f61b46f25ea6bb101"
+  file: "ZFIStaking.sol"
+  lines: [90, 99]
+  has: "function setAllowed(address[] calldata accounts, bool value) external {"
+  says: "the deployer sets who may stake until it opens the contract to all"
+  for: [notes, justification]
+- id: "stake-pull"
+  source: "0xb9939dc65adcf5ea9d383b1f61b46f25ea6bb101"
+  file: "ZFIStaking.sol"
+  line: 148
+  has: "zfi.transferFrom(msg.sender, address(this), bond);"
+  says: "a node pays its own bond in when it stakes"
+  for: [what, notes, whose]
+- id: "registry-linked"
+  call: "0xb9939dc65adcf5ea9d383b1f61b46f25ea6bb101"
+  fn: "registry()(address)"
+  is: "0xa59bc21366b4dd229353926f86f6a10c55212d36"
+  says: "the staking contract is linked to the custody registry"
+  for: [notes, justification, action]
+- id: "token-linked"
+  call: "0xb9939dc65adcf5ea9d383b1f61b46f25ea6bb101"
+  fn: "zxmr()(address)"
+  is: "0x6a704e4cf233269a77fed8fea9fa2f311a114338"
+  says: "the staking contract is linked to the zXMR bridge token"
+  for: [what, notes, justification]
+- id: "token-name"
+  call: "0x6a704e4cf233269a77fed8fea9fa2f311a114338"
+  fn: "name()(string)"
+  is: "zXMR"
+  says: "the linked token is the zXMR bridge token"
+  for: [what, notes]
+- id: "member-held"
+  call: "0xa59bc21366b4dd229353926f86f6a10c55212d36"
+  fn: "checkRelease(address)"
+  args: ["0x5757115554b345caf45b1447f4d81f68702d9df5"]
+  reverts_with: "0x80c756c1"
+  says: "the registry refuses to release a committee member's bond"
+  for: [notes, justification]
+- id: "registry-epoch"
+  call: "0xa59bc21366b4dd229353926f86f6a10c55212d36"
+  fn: "tipEpoch()(uint64)"
+  is: 0
+  says: "the registry's committee has not been replaced"
+  for: [notes, justification]
+- id: "pool"
+  logs: "0x3ece7b782024c85248998b6fae7758cf7009bfb7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000803ba3fd8c412d53ea2e9b7211d058545964bc6a", "0x000000000000000000000000b9939dc65adcf5ea9d383b1f61b46f25ea6bb101"]
+  from: 26490000
+  to: 26750000
+  count: 1
+  has: "14adf4b7320334b90000000"
+  says: "the deployer sent the 400,000,000 ZFI reward pool before the nodes staked"
+  for: [notes, whose, justification]
+- id: "team"
+  ref: "https://github.com/Zerofi-io/znode/blob/c59ed5b2d59161db67aafd05fa71cd5289c4c3d8/docs/whitepaper.md#L3"
+  says: "ZeroFi's own whitepaper names the ZeroFi team and its four contracts"
+  for: [project]
+- id: "token-bond-name"
+  call: "0x3ece7b782024c85248998b6fae7758cf7009bfb7"
+  fn: "name()(string)"
+  is: "ZeroFi"
+  says: "the bond token is named ZeroFi"
+  for: [project, notes]
 - id: "no-owner"
   call: "0xb9939dc65adcf5ea9d383b1f61b46f25ea6bb101"
   fn: "owner()(address)"
@@ -175,7 +247,13 @@ sources:
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d28f-daa6-77f7-82c4-598ce697d4f3, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,750,000: kinds 1 and 2 recover one bonded node and pay a tenth; lock, wait and the registry hold the bond; no owner, upgrade or pause; the bonds are the nodes' own."
+  claims: "6b8d97727d2659a01c65a6199c1e1ff45829064fc071f91e68293184eb7a9958"
 related:
 - custodyregistry-a59bc213-committee-quorum
 - custodyregistry-a59bc213-rotate-signer-before-migrating
@@ -195,11 +273,11 @@ This contract holds the bonds of a Monero bridge's nodes. Whoever shows two conf
 
 ### Mechanism
 
-slash takes two votes and two signatures from any caller, recovers both signers, requires the same account and a held bond, and then pays and burns (lines 239 to 259). A pair of a signed freeze and a later vote counts as conflicting too (line 244). The node is also barred from staking again. Delegators keep their money, and the ZFI kept for rewards stays. The forger gains a tenth; the node's operator loses all of it. No price for ZFI is approved here, so the amounts are in units.
+slash has no caller check, no round window and no cap per round: it takes two conflicting votes and their signatures (kind 1), or a signed freeze and a vote at a later height (kind 2), recovers both signers, requires one account and a held bond, and pays and burns (lines 234 to 261). The node is barred from staking again; delegators and the reward ZFI keep theirs. The forger gains a tenth; the operator loses the rest. ZFI has no price here, so amounts are in units.
 
-Who can fix it: nobody. There is no owner, upgrade or pause, and the deployer can only link the registry, once. A node that moves its account to code is no safer: its old key still signs votes here. Leaving comes too late. A bond is locked for about a year, and none here can leave before block 29,122,010, about 25 November 2027. Then the node waits 5,263 blocks, and forged votes still take the bond while it waits. A member of the bridge's committee can't take its bond at all until a quorum of the committee's signatures replaces it. No committee has been replaced yet.
+Who can fix it: nobody. There is no owner, upgrade or pause. The deployer can link the registry and the token once, and while the contract is not open to all it can set who is allowed and open it to all; none of that changes the vote check or closes slash. Moving the node account to code does not help: its old key still signs votes. Leaving comes too late: a bond is locked about a year and none can leave before block 29,122,010 (25 November 2027); then the node waits 5,263 blocks, and forged votes still take the bond while it waits. A member of the bridge's committee can't take its bond until a quorum of the committee's signatures replaces it; it has not been replaced.
 
-Rated HIGH (the census on #7316): the key can't be changed, and the lock and the wait keep the bond within a forger's reach. Not CRITICAL, because each key reaches only its own operator's bond.
+Rated HIGH (census on #7316): the key can't be changed, and the lock and the wait keep the bond within a forger's reach; not CRITICAL, since each key reaches only its own operator's bond.
 
 ### Checks
 
@@ -208,11 +286,17 @@ Rated HIGH (the census on #7316): the key can't be changed, and the lock and the
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
 - owner() and admin() at block 26,750,000: no answer
 - Sourcify for 0xb9939dc65adcf5ea9d383b1f61b46f25ea6bb101: verified, name ZFIStaking
+- Nodes: twenty accounts bonded, staked at blocks 26,494,010 to 26,494,102, 1,000,000 ZFI each.
+- Slash: external, no caller check, no round window, no cap per round; kinds 1 and 2 recover one account; a held bond is required.
+- Exit: release needs the 2,628,000-block lock and the 5,263-block wait; earliest leave 26,494,010 + 2,628,000 = 29,122,010. The registry refuses a committee member's release until replaced; not replaced.
+- Whose: the bonds are the nodes' own; the rest is the reward pool the deployer sent. ZFI is unpriced, so value.usd is 0 and whose is operator.
+- Team: ZeroFi; the bond token is named ZeroFi and ZeroFi's whitepaper names the team.
 - value at block 26,750,000: 0.00 ETH + 0 priced tokens = $0
-- Ruled out: doing it today. A vote counts only for the account that its signature recovers to, an invalid signature is refused, and the votes carry this contract's address in what is signed.
+- Ruled out: doing it today. A vote counts only for the account its signature recovers to, an invalid signature is refused, and the votes carry this contract's address.
 - The run gives a test account a node's place in storage for one read-only call; no real node's key is used.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26750000.
-- 2027-01-01: the way out read and run on a fork; HIGH by the census's answer on #7316, and the question on the rating is closed.
+- 2027-01-01: the way out read and run on a fork; HIGH by the census on #7316; rating question closed.
+- 2027-01-01: node set, slash guards, exit, registry hold, value and team read.
