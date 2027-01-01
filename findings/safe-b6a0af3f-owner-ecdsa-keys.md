@@ -2,7 +2,7 @@
 id: safe-b6a0af3f-owner-ecdsa-keys
 format: 2
 title: "Two forged owner keys can empty this 2-of-3 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 13074089
-  whose:
+  whose: mixed
   basis: held
 activity:
   txs_90d:
@@ -275,13 +275,172 @@ checks:
   is: 12145577030688
   says: "what 0x888e47c0 holds in USDT, the group's largest holding"
   for: [what, notes]
+- id: paid-by-tied
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000c95c4e809fc3e977061886ec872beea3f686f5f2", "0x000000000000000000000000b6a0af3f5d1c4682e2179e5224d19020b4e357a7"]
+  from: 24276294
+  to: 24276294
+  count: 1
+  has: "000000000000000000000000000000000000000000000000000007060d6ce43e"
+  says: "0xc95c4e80 paid 7,722,576.44 USDT into the Safe"
+  for: [whose, notes]
+- id: paid-by-tied-test
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000c95c4e809fc3e977061886ec872beea3f686f5f2", "0x000000000000000000000000b6a0af3f5d1c4682e2179e5224d19020b4e357a7"]
+  from: 24276231
+  to: 24276231
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000000000007270e00"
+  says: "0xc95c4e80 had paid a 120 USDT test first"
+  for: [whose, notes]
+- id: paid-back
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000b6a0af3f5d1c4682e2179e5224d19020b4e357a7", "0x000000000000000000000000c95c4e809fc3e977061886ec872beea3f686f5f2"]
+  from: 24276284
+  to: 24276284
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000000000003473bc0"
+  says: "the Safe sent 55 USDT back to 0xc95c4e80"
+  for: [whose, notes]
+- id: paid-by-other-1
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008773a1c3a0b81fc6f9f7cb680286b92cbabe3993", "0x000000000000000000000000b6a0af3f5d1c4682e2179e5224d19020b4e357a7"]
+  from: 24462944
+  to: 24462944
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000000009b5041f230"
+  says: "0x8773a1c3 paid 667,066.43 USDT into the Safe"
+  for: [whose, notes]
+- id: paid-by-other-2
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008773a1c3a0b81fc6f9f7cb680286b92cbabe3993", "0x000000000000000000000000b6a0af3f5d1c4682e2179e5224d19020b4e357a7"]
+  from: 24641841
+  to: 24641841
+  count: 1
+  has: "000000000000000000000000000000000000000000000000000000f30d090d70"
+  says: "0x8773a1c3 paid 1,043,895.75 USDT into the Safe"
+  for: [whose, notes]
+- id: paid-by-other-3
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008773a1c3a0b81fc6f9f7cb680286b92cbabe3993", "0x000000000000000000000000b6a0af3f5d1c4682e2179e5224d19020b4e357a7"]
+  from: 24949646
+  to: 24949646
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000057142b5960"
+  says: "0x8773a1c3 paid 374,000.54 USDT into the Safe"
+  for: [whose, notes]
+- id: paid-by-other-4
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008773a1c3a0b81fc6f9f7cb680286b92cbabe3993", "0x000000000000000000000000b6a0af3f5d1c4682e2179e5224d19020b4e357a7"]
+  from: 25090995
+  to: 25090995
+  count: 1
+  has: "000000000000000000000000000000000000000000000000000000fd20dfbe20"
+  says: "0x8773a1c3 paid 1,087,178.26 USDT into the Safe"
+  for: [whose, notes]
+- id: paid-by-other-5
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008773a1c3a0b81fc6f9f7cb680286b92cbabe3993", "0x000000000000000000000000b6a0af3f5d1c4682e2179e5224d19020b4e357a7"]
+  from: 25341836
+  to: 25341836
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000000001632c08bc0"
+  says: "0x8773a1c3 paid 95,340.76 USDT into the Safe"
+  for: [whose, notes]
+- id: paid-by-other-6
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008773a1c3a0b81fc6f9f7cb680286b92cbabe3993", "0x000000000000000000000000b6a0af3f5d1c4682e2179e5224d19020b4e357a7"]
+  from: 25544828
+  to: 25544828
+  count: 1
+  has: "000000000000000000000000000000000000000000000000000000b38bae9360"
+  says: "0x8773a1c3 paid 771,142.62 USDT into the Safe"
+  for: [whose, notes]
+- id: paid-by-other-7
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008773a1c3a0b81fc6f9f7cb680286b92cbabe3993", "0x000000000000000000000000b6a0af3f5d1c4682e2179e5224d19020b4e357a7"]
+  from: 25983336
+  to: 25983336
+  count: 1
+  has: "0000000000000000000000000000000000000000000000000000002c623c73d0"
+  says: "0x8773a1c3 paid 190,626.69 USDT into the Safe"
+  for: [whose, notes]
+- id: paid-by-other-8
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008773a1c3a0b81fc6f9f7cb680286b92cbabe3993", "0x000000000000000000000000b6a0af3f5d1c4682e2179e5224d19020b4e357a7"]
+  from: 26399824
+  to: 26399824
+  count: 1
+  has: "000000000000000000000000000000000000000000000000000000c074357020"
+  says: "0x8773a1c3 paid 826,583.38 USDT into the Safe"
+  for: [whose, notes]
+- id: paid-by-other-9
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008773a1c3a0b81fc6f9f7cb680286b92cbabe3993", "0x000000000000000000000000b6a0af3f5d1c4682e2179e5224d19020b4e357a7"]
+  from: 26636849
+  to: 26636849
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000047de22ca60"
+  says: "0x8773a1c3 paid 308,669.50 USDT into the Safe"
+  for: [whose, notes]
+- id: funded
+  tx: "0x6dc73fe23d4979625a7fff73c9f300d3f995e0c88139eb798ac55569aed14be5"
+  to: "0xc65234606924b2cf833dc91d87f25480bc2cb541"
+  ok: true
+  says: "0xc95c4e80 gave owner 0xc6523460 its first ETH, 0.10 ETH, in block 24,269,089"
+  for: [whose, notes]
+- id: owner-new
+  nonce: "0xc65234606924b2cf833dc91d87f25480bc2cb541"
+  at: 24269088
+  is: 0
+  says: "before that payment the owner had sent no transaction"
+  for: [whose, notes]
+- id: owner-ran
+  tx: "0x6bd95ea9452793a4de8933c6b2f13e5abcccf6cc292de9cb81048124c04f48a1"
+  to: "0x4e1dcf7ad4e460cfd30791ccc4f9c8a4f820ec67"
+  ok: true
+  says: "the owner then deployed this Safe, in block 24,276,122"
+  for: [whose, notes]
+- id: funder-busy
+  nonce: "0xbb4d1dc5c1abec4ea11166ec97e714862863ad1d"
+  is: 178405
+  says: "0xbb4d1dc5 has sent 178,405 transactions"
+  for: [whose, notes]
+- id: funder-paid
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000bb4d1dc5c1abec4ea11166ec97e714862863ad1d", "0x0000000000000000000000008773a1c3a0b81fc6f9f7cb680286b92cbabe3993"]
+  from: 25090984
+  to: 25090984
+  count: 1
+  has: "00000000000000000000000000000000000000000000000000000274a48a7800"
+  says: "0xbb4d1dc5 paid 0x8773a1c3 2,700,000 USDT"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d091-b659-7459-b08d-d7936412775f, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Every claim holds: a 2-of-3 Safe of plain-key owners with no module or guard, holding 13,087,045 USDT; two test keys move it, the real owners refuse and the owner swap re-reads. whose=mixed is backed: the tied payer supplied 59%, the rest is untied."
+  claims: "f7d28372ca745fecc0234584bf53ed8b68cd0b96e5dd3fbe195c460a3cebc5d8"
 related: [safe-cdf7f7f4-owner-ecdsa-keys]
 ---
 
@@ -316,12 +475,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, by our price list: USDT worth $13,074,089.
 - Shared keys: one forgery reaches these Safes too, with their holdings by our price list at the block: 0xcdf7f7f4 $22.3M, 0x990bc091 $12.2M, 0x888e47c0 $12.1M. With this one's $13.1M, $59.7M in all.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. No owner paid in. Other accounts left $13.1M, the largest 0xc95c4e80 with $7.7M. Nothing shows whose that is.
-
-### Questions
-
-- Whose money is it: the owners' own, or deposits of other people? The chain does not show it. The rating does not depend on it, because the owners can change the signers.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here beyond the checks. It covers ETH and the tokens of our price list. No owner paid in. 0xc95c4e80 paid in 7,722,696.44 USDT, 55 of it sent back, and gave owner 0xc6523460 its first ETH, 0.10 ETH, when the owner had sent no transaction; the owner then deployed this Safe (checks paid-by-tied, paid-by-tied-test, paid-back, funded, owner-new, owner-ran). So that payer's money is the owners'. 0x8773a1c3, not an owner, paid in 5,364,503.93 USDT in nine transfers (checks paid-by-other-1 to -9), and its USDT came from 0xbb4d1dc5, an account with 178,405 transactions (checks funder-paid, funder-busy); nothing shows that part is the owners'. Of what the Safe holds now, 59% is the owners' by all three accountings: in proportion, newest money first, and the owners' withdrawals taken from the owners' part. So `whose` is mixed.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-01: `whose` settled as mixed: 0xc95c4e80, which funded an owner's deployment, paid in 59% of what it holds (#6921).
