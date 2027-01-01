@@ -470,7 +470,34 @@ checks:
   from: 23588255
   to: 23588255
   has: "000000000000000000000000000000000000000000000000000000005ba311d3"
-  says: "0x651fac18, which isn't shown to be an owner's, paid in 1,537.41 XAUt"
+  says: "0x651fac18 paid in 1,537.41 XAUt, part of the 6,000 the wallet holds"
+  for: [whose, notes]
+- id: sent-1
+  logs: "0xae7ab96520de3a18e5e111b5eaab095312d7fe84"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000cde525bd723090284ee2f958c729d83cf117aff9", "0x000000000000000000000000651fac183d2ac9753bec39f7530adf1b873f0314"]
+  from: 19131538
+  to: 19131538
+  has: "0000000000000000000000000000000000000000000000d8d726b7177a800000"
+  says: "the wallet sent 0x651fac18 4,000 stETH, more than a year before that account paid in the XAUt"
+  for: [whose, notes]
+- id: sent-2
+  logs: "0xd5f7838f5c461feff7fe49ea5ebaf7728bb0adfa"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000cde525bd723090284ee2f958c729d83cf117aff9", "0x000000000000000000000000651fac183d2ac9753bec39f7530adf1b873f0314"]
+  from: 19203169
+  to: 19203169
+  has: "0000000000000000000000000000000000000000000000dff05acdabd5944125"
+  says: "the wallet sent 0x651fac18 4,130.94 mETH, more than a year before that account paid in the XAUt"
+  for: [whose, notes]
+- id: paid-3
+  logs: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000008196e0648cb16e9151c2920618a58605706b5836", "0x000000000000000000000000cde525bd723090284ee2f958c729d83cf117aff9"]
+  from: 17631721
+  to: 17631721
+  has: "000000000000000000000000000000000000000000000000000000e8d4a51000"
+  says: "0x8196e064, which isn't shown to be an owner's, paid in 1,000,000 USDC"
   for: [whose, notes]
 - id: funded-1
   tx: "0xdb562b9f6a06f31cffdb2fb9772297e260d8382e83f99f7b38a71e0a2b77f84a"
@@ -564,11 +591,11 @@ execTransaction (line 145) increments the nonce and calls checkSignatures, which
 - Ruled out: the contract-signature and approved-hash paths as a defence: they let contract owners sign, but the submitter picks each slot's v byte, so a forged ECDSA signature still counts for an owner without code (lines 257-301).
 - Ruled out: a guard or module that could stop a forged transaction: the guard slot is empty and getModulesPaginated returns none.
 - Ruled out: a singleton swap as the fix: 1.3.0 has no changeMasterCopy; a delegatecall Safe transaction can rewrite slot 0, but the ECDSA owners stay.
-- Whose money: read from Etherscan's full lists up to block 26,438,999, by full address, not re-run here; it covers ETH and the tokens our list or Aave's oracle prices. Owners 0x261fca35 and 0xdf6bb6cf paid in $27.3M. 0x651fac18 paid $42.6M, the 6,000 XAUt among it, and 0x8196e064 $20.7M. Both had sent the owners ETH too, but nothing shows that the owners ran the Safe with it, or whose that money is. The rest, mETH, came from staking 4,000 ETH of the Safe's own. No owner paid in money it had received from others in the week before. So part is the owners' own and part isn't shown to be.
+- Whose money: from Etherscan's full lists up to block 26,438,999, not re-run here; ETH and priced tokens only. Owners 0x261fca35 and 0xdf6bb6cf paid in 13,298 ETH and $3.0M. What an account sends back counts as the Safe's own, up to what the Safe had sent it before, at that day's prices. 0x651fac18 was sent $52.0M and returned $46.9M, the 6,000 XAUt among it. 0x8196e064 was sent $19.0M and returned $19.9M, but its first 1M USDC came before the Safe had sent it anything, and nothing shows whose that is. Both had sent an owner ETH too, but nothing shows it ran the Safe with it. Replayed in order, owners are behind 91 to 93% of what the Safe holds now, and 0x8196e064 behind 6 to 8%. So part isn't shown to be the owners' own.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-13: whose: users (task #2283).
-- 2026-12-31: whose users to mixed, from the first reading of who paid in (#6921) and the census's ruling on funded signers (#6753). The front names the holdings.
+- 2027-01-01: whose users to mixed, from who paid in (#6921), money sent back netted as the census ruled.
