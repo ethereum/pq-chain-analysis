@@ -410,6 +410,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Six of nine owners, timelock wait and role power read; pinned run matches 231 WBTC and 3,392 wstETH; whose reading not contradicted."
   claims: "a8cc6135c7c287cbaa5ea36713aeb72d3b2ee82389318b0918690cbf991233a3"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Chain and amounts reproduce: timelock owns the stability pool's proxy admin, 3-day delay; USDC 9.20M in the pool + 10.44M in the Aave strategy = $19,640,599 at the USDC feed, exactly the added value."
+  claims: "2c5cc5dc2d631c676e2c31b7018dda04989857b87d2c4592e82e1b60131f3f4a"
 related: []
 ---
 

@@ -44,6 +44,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: MEDIUM holds: the 2-of-3 plain-key wallet owns the WBTC adapter and is its LayerZero delegate; hand-owner/hand-delegate run from it, stranger refused; the 768.16 WBTC stay in the adapter."
   claims: "94eef422aa998396d7dea17b6c9e0dca6c4286e51da5a7daf34bb46d49425547"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The wallet owns the bridge and is its LayerZero delegate; 768.16 WBTC is $37,007,612 at the feeds; the run moves all of it with two keys and none with one; the deposit line backs users."
+  claims: "434ccf048ae016b62e4c068172a5293b51e3dbc176578ecb227840cc6cbfb8cc"
 related:
 - wbtcoftadapter-0555e30d-dvn-escrow
 checks:

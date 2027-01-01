@@ -367,6 +367,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Two test keys order a false messenger at the block; the timelock's code holds it a day and only this Safe can cancel; then all 574 ETH leaves."
   claims: "d5b89774c3985c5df5184f2d0d85d850b1f0d5cf20dad93fa5f6d320f476af32"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The timelock governs all four bridges; balances and the run record match, each bridge has a deposit check, the named cards exist, and the 1.1.1 legacy signer check holds."
+  claims: "4cd331ed3f3d4e0de5e6451e1c1da89eefa15e21f1e4e095ba7aa8798a1345b7"
 related: [l1-eth-bridge-b8901acb-amb-validator-signatures]
 ---
 

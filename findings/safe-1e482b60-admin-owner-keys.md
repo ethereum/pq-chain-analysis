@@ -373,6 +373,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Four of six ECDSA owners sign; the Safe owns CCIP's USDf pool and its owner names the rebalancer, who withdraws all 165,289,909.61 USDf at once; no guard, module or wait."
   claims: "e6991174b9ceca26f9aeba1bd9c3abce5336274c2cc965051ae0f9ba5a2aeefc"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Chain and amounts reproduce: the Safe owns the proxy admin of Falcon's staking contract; its 3,823,652 sUSDf price to $4,369,752 at block 26,738,500, exactly the added value; pool $164.65M unchanged."
+  claims: "2aeaefbe54e98c9d89a3df866fe3363bf3eb9a546776238b0b0ffdad4d2a0374"
 related: [lockreleasetokenpool-ecf61d6f-ccip-commit-signers]
 ---
 
