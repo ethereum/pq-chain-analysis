@@ -2,7 +2,7 @@
 id: contract-4d9d888e-signer-quorum
 format: 2
 title: "Two forged keys can empty this USDC bridge of its users' deposits"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Two forged signatures pay out everything the bridge holds; its admin Safe can put in another check by an upgrade."
 category: quantum-exposure
@@ -37,7 +37,13 @@ sources:
   date: 2026-12-31
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "skylenet:T-01a2bc74-4995-72fa-b9a0-62f0934e9237, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Checks re-run: three ECDSA signers need two signatures to pay out; only the admin Safe (2 of 3) can upgrade the code; the fork run pays the whole balance and refuses one signature changed."
+  claims: "1506d1ed3f5b1b6b2c1b61bb597312679869e563ecb566a6c41ebb49c16bcbd4"
 related: []
 checks:
 - id: signer-1
@@ -183,11 +189,26 @@ checks:
   ok: true
   says: "a user collected a payout with the signers' signatures"
   for: [what, notes]
+- id: init-refused
+  call: "0x4d9d888e934c35663756220bdb75fe51505fffdc"
+  fn: "initializeBridge()"
+  from: "0x995adff6c955e1d4222d311f63de26452e18e308"
+  reverts: true
+  says: "the only writer of the signer list cannot run again, even from its deployer"
+  for: [notes]
+- id: run
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/17d96ec82e4365bca590e7ae5f54e4af011f3af3/signer-quorum-4d9d888e/run.txt"
+  says: "the run on a fork: two test keys in signers' places pay out the whole USDC balance, and the same call with one signature changed is refused"
+  for: [what, evidence-2, justification, notes]
+- id: run-test
+  ref: "https://github.com/skylenet/pq-chain-analysis/blob/17d96ec82e4365bca590e7ae5f54e4af011f3af3/signer-quorum-4d9d888e/SignerQuorumBridge.t.sol"
+  says: "the test that made it"
+  for: [evidence-2, notes]
 ---
 
 ## What happens
 
-This bridge holds the USDC that users deposit to use on another chain. It pays out on the signatures of two of its three signers, all ECDSA keys. A quantum attacker who derives two of them sends himself a payout of everything the bridge holds.
+This bridge holds the USDC that users deposit to use on another chain. It pays out on the signatures of two of its three signers, all ECDSA keys. A quantum attacker who recovers two of those keys sends himself a payout of everything the bridge holds.
 
 ## Evidence
 
@@ -199,27 +220,24 @@ This bridge holds the USDC that users deposit to use on another chain. It pays o
 
 ### Mechanism
 
-Read from bytecode; the function names come from a signature database where it knows them. A user calls deposit(token, amount) and gets the USDC on the other chain. For the way back, release (0x530e3436) takes an id, a receiver, an amount and two signatures over digest(id, receiver, amount). It recovers both with ecrecover, wants two different signers in ascending order, marks the id as used and pays. Anyone may send the call.
+Read from bytecode. deposit(token, amount) sends the USDC to the other chain. release (0x530e3436) takes an id, a receiver, an amount and two signatures over digest(id, receiver, amount), an EIP-712 digest over this chain, contract and halt count. It recovers both with ecrecover, requires two different listed signers in ascending order, marks the id used and pays; anyone may call it. Guards: the id is non-zero and unused; the receiver is neither zero nor the bridge; the amount is above zero, at most 100,000 USDC and at most the balance; not halted; an hourly token bucket of 100,000 USDC covers the amount; each signature is 65 bytes with low s. A signer can halt the bridge; the count it increments is in the domain, so older signatures stop counting. Only the halter can resume, clearing the flag and leaving the count.
 
-The three signers stand in the code; initializeBridge() stores them once. No function was found that changes them, so a new check takes an upgrade by the proxy's admin.
-
-Rating: one team can fix it with an upgrade. MEDIUM.
+The three signers stand in the code; initializeBridge() stores them once and cannot run again. No function writes the signer list, so a new check takes an upgrade by the proxy's admin Safe, two of its three owners. Rating: one team can fix it with an upgrade. MEDIUM.
 
 ### Checks
 
-- eth_getCode at block 26,752,100: 2,147 bytes
-- EIP-1967 implementation slot at block 26,752,100: 0xa2be6e792e117d3e98b8e717f112427d0384377c
-- EIP-1967 admin slot at block 26,752,100: 0x152424643f89499518c6c25157bb279e4c641711
-- Sourcify and Etherscan for 0x4d9d888e934c35663756220bdb75fe51505fffdc: not verified
-- Sourcify and Etherscan for 0xa2be6e792e117d3e98b8e717f112427d0384377c: not verified
-- value at block 26,752,100: 0.00 ETH + 1 priced token = $17,661
-- Limits, read: at most 100,000 USDC an hour leaves, and at most 1,000,000 USDC may lie in it. Both are above what it holds, so they don't slow the attacker.
-- Whose money: users'. 180 accounts made 264 deposits by the block (Etherscan's logs), and 94 accounts collected a payout.
-- The simulation writes test keys into the bridge's list of signers, which stands for forged signatures.
-- The bridge opened on 2026-12-29 (block 26,739,131). Two older test contracts of the same kind, 0x1b79939b and 0xe876beda, stood behind another proxy, 0x8e470fcd, which holds nothing.
+- eth_getCode at block 26,752,100: 2,147 bytes; EIP-1967 implementation 0xa2be6e792e117d3e98b8e717f112427d0384377c; admin 0x152424643f89499518c6c25157bb279e4c641711.
+- Signers at the block: the three addresses in the mapping at slot 2 read 1, and none has code; the code names the same three in initializeBridge. Two test keys pass; one key's signature twice is refused.
+- Who can change them: initializeBridge, the only writer of the signer list, reverts when called again; no other function writes the list; the proxy admin (the Safe, 2 of 3 owners) can call upgradeTo, and others cannot.
+- Sourcify, Etherscan, Routescan and Blockscout: no verified source for proxy or implementation; name and team stay empty.
+- value at block 26,752,100: 0.00 ETH + 1 priced token = $17,661.
+- Limits: at most 100,000 USDC an hour leaves (a token bucket), and at most 1,000,000 USDC may lie in it. Both are above what it holds, so they don't slow the attacker.
+- Whose money: users'. 180 accounts made 264 deposits (68,773.20 USDC) by the block; 118 releases paid 51,108.57 USDC to 95 accounts; the 17,664.63 USDC held is what remains of those deposits. No operator money paid in.
+- The fork run: with two test keys in signers' places, release pays the whole 17,664.63 USDC to a stranger; one byte of one signature changed is refused, as are one key twice, out-of-order signers, a non-signer, a reused id, a halt, more than the balance and 100,000 USDC + 1.
+- The bridge opened on 2026-12-29 (block 26,739,131). Two older test copies, 0x1b79939b and 0xe876beda, stood behind another proxy, 0x8e470fcd, which holds nothing.
 - Not established: who runs it. Nothing on chain names a team.
 
 ### History
 
-- 2026-12-31: scaffolded by tools/new_finding.py at block 26752100.
-- 2026-12-31: found by the scan of code created since block 26,731,354 (#209).
+- 2026-12-31: scaffolded by tools/new_finding.py at block 26752100; found by the scan of code created since block 26,731,354 (#209).
+- 2027-01-01: confirmed at MEDIUM for #7110.
