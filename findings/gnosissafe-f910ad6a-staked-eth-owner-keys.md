@@ -2,7 +2,7 @@
 id: gnosissafe-f910ad6a-staked-eth-owner-keys
 format: 2
 title: "Three forged keys can send away the ETH this Safe has staked"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged keys order the stake away over weeks; the owners can swap to post-quantum signers in place."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 1425574
-  whose:
+  whose: mixed
   basis: escrow
 activity:
   txs_90d:
@@ -259,7 +259,31 @@ checks:
 - id: paid-in
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/9f6a692467bff9725ed508718ebfb4259b6913ab/validator-withdrawals/paid.tsv"
   says: "who paid the stake's deposits: 224 ETH from one account"
-  for: [notes]
+  for: [whose, notes]
+- id: other-deposit-1
+  tx: "0x009bbf0e047faccce5b2e4902bb4f9fc33bea31f841c3dbea4d1b7b6c1c647e7"
+  to: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  ok: true
+  says: "0x92d7737e sent 32 ETH to the deposit contract"
+  for: [whose, notes]
+- id: other-deposit-2
+  tx: "0x5c212df6edb3feba1fcbb08b74922c5d44a2857c791babde668111ac8aee1d13"
+  to: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  ok: true
+  says: "0x6a64f3c0 sent 32 ETH to the deposit contract"
+  for: [whose, notes]
+- id: other-deposit-3
+  tx: "0xe0e2fda093ad7ea13df0d58e61bda5abe7a18ea711c556da8110ab507e19548d"
+  to: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  ok: true
+  says: "0xfe32fbf3 sent 32 ETH to the deposit contract"
+  for: [whose, notes]
+- id: other-deposit-4
+  tx: "0x42cc24301c2aa819db89825da3c7bd01b8bc4045558481eb63a6dd4413b15979"
+  to: "0x00000000219ab540356cbb839cbe05303d7705fa"
+  ok: true
+  says: "0xf65ed197 sent 32 ETH to the deposit contract"
+  for: [whose, notes]
 - id: allowance-eth
   source: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
   file: "/contracts/AlowanceModule.sol"
@@ -280,7 +304,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2c9f8-2568-7686-b8d3-a18a7f0e29c5, DeepSeek"
+  date: 2026-12-31
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks pass; the 3-of-6 ECDSA owners can order exit or merge, and whose is mixed: 316.9 ETH from owner 0x68586754 and 576 ETH from non-owner deposit accounts."
+  claims: "20a791fddb9f9c01589ab392709c43b69487790d18d8ce919aaf2cf680dd9d4e"
 related: []
 ---
 
@@ -309,15 +339,13 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is the stake that can be ordered out, 929.86 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
 - What the Safe holds itself isn't in `value.usd`: $2,458 at the block (1.6 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
-- Who paid the stake's deposits: owner 0x68586754 224 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else.
+- Who paid the stake's deposits: owner 0x68586754 224 ETH naming the Safe (blocks 17,529,440–17,558,360) and 92.9 ETH in top-ups (blocks 22,506,567–22,555,138); accounts that are not owners paid 576 ETH in earlier deposits to validators whose credentials now point at this Safe: 0x6a64f3c0 224 ETH, 0xfe32fbf3 224 ETH, 0xf65ed197 96 ETH, 0x92d7737e 32 ETH. The deposits total 892.9 ETH.
+- Whose money: `mixed`. Owners' part 316.9 of 892.9 ETH: owner 0x68586754's payments; 160.1 ETH of the 224 came from the exchange account 0xa9d1e08c just before (blocks 17,525,207–17,525,227), and the Safe got 30.8 ETH from the same account before the top-ups. Accounts that are not owners paid 576 ETH (64.5%). Read to block 26,738,500.
 - The module is Safe's AllowanceModule, through which named accounts spend limits that the owners set. It sends ETH without data or a token transfer, and an exit or a merge needs data, so it can't order one.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
-
-### Questions
-
-- Whose money is the rest of the stake? Owners paid 224 ETH of deposits, but the stake is larger. The rating doesn't depend on it.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them; their total was 384 ETH, because the source repeats rows (#7049).
+- 2026-12-31: `whose` read as `mixed` from the payers' sources (#7049).
