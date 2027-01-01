@@ -248,6 +248,10 @@ checks:
   is: 313730432202329082170244
   says: "the Safe holds 313,730 steakEURCV"
   for: [what, notes]
+- id: held-today
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/98167a8c6cc62f9a84cdd898d841d091996e0f12/safe-owner-payments/held-today/shares.tsv"
+  says: "the owners' share of what this Safe holds now: 99.4%, 99.4% and 96.0%"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-30
@@ -273,6 +277,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Owners, threshold 2, legacy signer check, holdings (senRLUSDv2 1.62M) and runs hold; mixed follows the replay: owners 99.4/99.4/95.96% today, about 4% untied under owners'-withdrawals-first."
   claims: "c0a25ce6d3074e624231d3caec598f2671c2523f3e561b2b1e52d2c1d747e0aa"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sentence matches the row (0.9944/0.9944/0.9596 = 99.4, 99.4, 96.0%); untied 0.56%, 0.56% and 4.0%: mixed by the #7102 rule (some untied under one accounting) though not above 1% in all three."
+  claims: "3cd453ce1d8f520d8a2f4e13ae31294aec0af5830981b7de214018535a77a0ec"
 related: []
 ---
 
@@ -306,7 +316,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 1,615,460 senRLUSDv2 ($1.6M), 248,277 senPYUSDmain ($0.5M), 313,730 steakEURCV ($0.3M). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $5.3M and took out $4.2M. 0x617c34a9, whose ETH was most of the ETH an owner ran the Safe with, left $963k. Other accounts left $93k, the largest 0xf05ae39b with $66k, and nothing shows whose that is. So part is the owners' own and part isn't shown to be.
+- Whose money: read from an index of the chain up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and about 280 tokens at the block's prices, what a protocol paid straight to an owner, and what others supplied for the Safe. The owners' accounts paid in $5.3M and took out $4.2M. 0x617c34a9, whose ETH was most of the ETH an owner ran the Safe with, left $963k. Other accounts left $93k, the largest 0xf05ae39b with $66k, and nothing shows whose that is. Of what it holds now, 99.4%, 99.4% and 96.0% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part (held-today). So part is the owners' own and part isn't shown to be.
 
 ### History
 
@@ -314,3 +324,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-31: `whose` changed from open to mixed: payers read again by full address, equal payments each counted (#6709).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` kept: 0x82b7ab2e left out of the owners' side, because less than half of the ETH a signer ran the Safe with was theirs (#6921).
+- 2027-01-01: the owners' share of today's holdings added, by the census's rulings on #6921; `mixed` stands.
