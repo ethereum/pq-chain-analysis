@@ -1,0 +1,7 @@
+
+[PASS] test_taiko_fix() (gas: 3797255)
+Logs:
+  four signers vote five contracts in and themselves out
+  an old signer's key is refused
+  four of the contracts approve an order, and it runs
+
