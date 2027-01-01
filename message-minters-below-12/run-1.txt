@@ -1,0 +1,48 @@
+Compiling 1 files with Solc 0.8.39
+Solc 0.8.39 finished in 619.57ms
+Compiler run successful!
+
+Ran 2 tests for test/MintersBelow10.t.sol:MintersBelow10
+[PASS] test_31a5a9f6() (gas: 1362526)
+Logs:
+  vault shares, whole: 3
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 3
+  RAW GOT: 3678907168023194823
+  supply grew, raw: 3678907168023194823
+
+[PASS] test_358cfacf() (gas: 1362409)
+Logs:
+  vault shares, whole: 1337
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+  one verifier short: refused
+  required: 2
+  optional needed: 0
+    DVN forged: 0x589dEDbD617e0CBcB916A9223F4d1300c294236b
+      quorum: 2
+    DVN forged: 0xa59BA433ac34D2927232918Ef5B2eaAfcF130BA5
+      quorum: 1
+  signer keys forged: 1
+  every verifier forged from keys: 1
+  forger got, whole tokens: 1337
+  RAW GOT: 1337897086
+  supply grew, raw: 1337897086
+
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 241.88ms (453.84ms CPU time)
+
+Ran 1 test suite in 242.39ms (241.88ms CPU time): 2 tests passed, 0 failed, 0 skipped (2 total tests)
