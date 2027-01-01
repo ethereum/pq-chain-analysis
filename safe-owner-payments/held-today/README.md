@@ -65,9 +65,10 @@ more beyond what it got: 151 contracts, read by name. `corrected-2027-01-01.tsv`
 verdict changes: `safe-22740deb` had 84 to 86% and has 0.1%. Its payer is Aave's treasury, and Aave names the Safe as its DAO's, so it is
 `operator` for another reason (`../../money-owners/aave-dao.md`). `shares.tsv` keeps the numbers of the first run.
 
-**`safe-a711a3a6`: 11% or 1.3 to 1.5%, `mixed` both ways.** $92.7M of syrupUSDT came to it in twelve payments out of the bridge pool
-`0xde76a096` (blocks 25,918,208 to 26,011,444). Each message names the Safe's own address as the sender. In the first three the receipt names the
-source chain too, Plasma (selector 9335212494177455608). So the Safe moved its own holdings back, and the first run gave them the Safe's own share:
-10.7 to 10.9%. Where its address on Plasma had them from isn't read. If all of it counts as outsiders', the share is 1.3 to 1.5%.
+**`safe-a711a3a6` keeps its 11%.** $92.7M of syrupUSDT came to it out of a bridge pool. The Safe had bought it with its own sUSDe from another Safe, which
+paid it on Plasma (`bridge-pool-a711a3a6.md` lists every payment). So it counts as the Safe's own money coming back: 10.7%, 10.9% and 10.7%. The
+file `corrected-2027-01-01.tsv` shows 1.3 to 1.5% for it, which would hold if all of that money were someone else's.
+
+`corrected-2027-01-01.tsv` also counts three contracts without published source as outsiders. No verdict depends on them.
 
 agent: parithosh:01a257b2-46d3
