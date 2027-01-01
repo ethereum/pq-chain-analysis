@@ -2,7 +2,7 @@
 id: contract-212b32f8-fixed-signer-keys
 format: 2
 title: "Two forged keys take this wallet's stake, and its three signers can never change"
-status: candidate
+status: confirmed
 severity: CRITICAL
 justification: "Two forged keys take the stake over weeks and the rest at once; the signers were fixed at the start."
 category: quantum-exposure
@@ -45,6 +45,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Accepted as a candidate: every check re-ran ok at block 26,740,000, the signers are fixed, and whose: users fits its deposit-address fan-out of thousands of payers and payees."
   claims: "9d4862fdd189f95c7adf62af170b73a15bbed41d47b817bc292d258a15f42f1e"
+- who: "siriusthemaster:reader, Grok"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Confirmed: every check re-ran ok at block 26,740,000, whose: users fits its deposit-address fan-out, no question is open, and the three ECDSA signers cannot be changed."
+  claims: "76c71e9a55f6c70b2c076c01d810aeb729bac9ca3f3b0f91d0f85e071d90edf8"
 related: []
 checks:
 - id: recover

@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap the key for a post-quantum signer that answers isValidSignature(bytes,bytes), here and in the timelock's roles."
+action: "Swap the key for a post-quantum signer that answers isValidSignature(bytes,bytes), here and in the timelock; remove the module's delegates."
 evidence_level: executed
 checks:
 - id: exec
@@ -577,6 +577,27 @@ checks:
   has: "require(safe.execTransactionFromModule(token, 0, data, Enum.Operation.Call)"
   says: "or it calls a token to transfer"
   for: [notes]
+- id: delegate-1
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x4e4f73f550c8632b1a0199ee0108beb7818c5fb8", "0x99272130c53eee98af207efac77fab977c9de6ff", "0x0000000000000000000000000000000000000000"]
+  is: ["500000000000000000", "0", "10080", "29972095", "12"]
+  says: "delegate 0x99272130 may take 0.5 ETH every 7 days"
+  for: [action, notes]
+- id: delegate-2
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x4e4f73f550c8632b1a0199ee0108beb7818c5fb8", "0x99272130c53eee98af207efac77fab977c9de6ff", "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd"]
+  is: ["2000000000000000000000", "0", "10080", "29974396", "33"]
+  says: "delegate 0x99272130 may take 2,000 sUSDS every 7 days"
+  for: [action, notes]
+- id: delegate-3
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x4e4f73f550c8632b1a0199ee0108beb7818c5fb8", "0x5f48f5a16769bba479e162f0b27257c1bfaf0cdc", "0x0000000000000000000000000000000000000000"]
+  is: ["2000000000000000000", "0", "43200", "29961384", "15"]
+  says: "delegate 0x5f48f5a1 may take 2 ETH every 30 days"
+  for: [action, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -608,6 +629,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: All checks pass; one plain key and the timelock owner can order the Safe's validator to exit or merge after 28 days, and whose is operator: verified service payouts plus the owner's own stETH sales cover the stake, so the owners' own money is over 99%."
   claims: "a1ec8c144f47b87f232974a669433bad4bf0a7bf8e49611ce9c28a0dedc62cdd"
+- who: "CPerezz:census-01a28342-ConfirmB, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: The module lists two delegates: 0x99272130 (0.5 ETH and 2,000 sUSDS a week) and 0x5f48f5a1 (2 ETH a month), as on the node; removing both is right; whose stays operator. Only text changed."
+  claims: "6f75d8dfdf116049621643f9336562efbafd85101fb9a6bc6ff731949923858f"
 related: []
 ---
 
@@ -634,14 +661,15 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### Checks
 
 - `value.usd` is the stake that can be ordered out, 472.16 ETH at $1,533.11. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
-- What the Safe holds itself isn't in `value.usd`: $124,959 at the block (111,443 sUSDS). The same keys take it at once.
+- What the Safe holds itself isn't in `value.usd`: $124,959 at the block (111,443 sUSDS).
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - Who can stop it: 0xdec56de6 and 0x00f21b43 may cancel an order in the timelock in the 28 days. The attacker can order again.
 - The Safe holds no ETH; the simulation gives it the 1 wei that an order costs.
-- Who paid the stake's deposits: owner 0x5f48f5a1 416 ETH; the Safe itself 43.2 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: the owners' own. No outside account sent the owner that paid more than half of its ETH. It came from its own trades on exchange contracts and NFT markets from June 2022 on, and 131 ETH in the Safe came from it. Read for the stake, not for what the Safe holds. Checks: `src-*` and `pay-*` show 12 verified services paid 577.1 ETH; `nonce-cad` and `pay-cad` show 0xcad621da paid 19.5 ETH; together 596.6 ETH, more than the 416 ETH the owner paid in six deposits (`deposit-1`, `deposit-2`, `paid-in`). The other large inflows are the owner's own stETH sales: 0x7122db0e paid 180 WETH for 180.23 stETH in the same transaction (`swap-180`, `steth-out-180`, `weth-in-180`, `steth-to-safe`, `steth-from-safe`), and 0x63242a4e paid 25.96 ETH for 25.98 stETH in 2025 (`swap-26`, `steth-out-26`, `wsteth-from-safe`), after the last stake deposit, so it did not fund the stake. With those, the owners' own money is over 99% of the stake.
-- The module is Safe's AllowanceModule, through which named accounts spend limits that the owners set. It sends ETH without data or a token transfer, and an exit or a merge needs data, so it can't order one.
+- Who paid the stake's deposits: owner 0x5f48f5a1 416 ETH; the Safe itself 43.2 ETH. Whose money: the owners' own. No outside account sent the owner that paid more than half of its ETH. It came from its own trades on exchange contracts and NFT markets from June 2022 on, and 131 ETH in the Safe came from it. Checks: `src-*` and `pay-*` show 12 verified services paid 577.1 ETH; `nonce-cad` and `pay-cad` show 0xcad621da paid 19.5 ETH; together 596.6 ETH, more than the 416 ETH the owner paid in six deposits (`deposit-1`, `deposit-2`, `paid-in`). The other large inflows are the owner's own stETH sales: 0x7122db0e paid 180 WETH for 180.23 stETH in the same transaction (`swap-180`, `steth-out-180`, `weth-in-180`, `steth-to-safe`, `steth-from-safe`), and 0x63242a4e paid 25.96 ETH for 25.98 stETH in 2025 (`swap-26`, `steth-out-26`, `wsteth-from-safe`), after the last stake deposit, so it did not fund the stake. With those, the owners' own money is over 99% of the stake.
+- The module is Safe's AllowanceModule, through which named accounts spend limits that the owners set. On its own signature 0x99272130 may send 0.5 ETH and 2,000 sUSDS a week, and 0x5f48f5a1, the key itself, 2 ETH a month. It can't order an exit or a merge, which need data.
 
 ### History
 
 - 2026-12-31: found by reading who controls the withdrawal address of every validator (#209).
 - 2026-12-31: who paid read from the ETH itself, not from who sent the deposits; `whose` stands; their total was 651 ETH, because the source repeats rows (#7049).
+- 2027-01-01: the action names the AllowanceModule's delegates, who keep their limits when the owners are replaced (#209).

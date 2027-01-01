@@ -346,6 +346,25 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/fa753d7109cbec47389149e65ede87978d15efe4/multisig-power/fork/other-escrows/Rollups.t.sol"
   says: "the script that made it"
   for: [notes]
+- id: gateway-inbox
+  call: "0x85001cc4867c5e1c22da4b79bb8852b9e2a06da0"
+  fn: "inbox()(address)"
+  is: "0x1a07cc4bd17e0118bdb54d70990d2158abad7a2d"
+  says: "the token gateway takes messages through this inbox"
+  for: [evidence-3, notes]
+- id: inbox-bridge
+  call: "0x1a07cc4bd17e0118bdb54d70990d2158abad7a2d"
+  fn: "bridge()(address)"
+  is: "0xdf8755334ce7a73ccf6b581c02ea649ae3e864b3"
+  says: "which belongs to the bridge that the Safe controls"
+  for: [evidence-3, notes]
+- id: gateway-strk
+  call: "0xca14007eff0db1f8135f4c25b34de49ab0d42766"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0x85001cc4867c5e1c22da4b79bb8852b9e2a06da0"]
+  is: 3561021598692426766080150
+  says: "the gateway also holds 3,561,022 STRK"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -377,6 +396,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: The gateway's tokens ($501.7k priced, UNI $476k; sum $357,863,830), its trust of this chain's bridge, the run paying all nine tokens, the split line and its named card hold; the rest is unchanged."
   claims: "42a8eb1ddd87dfe4f08539e8b380330c8f6c26a5f7c48ac0b327352830deff1e"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: gateway.inbox() is the bridge's inbox and inbox.bridge() is the bridge the Safe controls; the gateway holds 3,561,022 STRK, which the run pays; STRK has no entry in tokens.json."
+  claims: "382d6049a568736b7ad3e25529d182ed6572c2853e61a40f7d08c8e891039bd9"
 related: [bridge-df875533-fault-proof-blob-opening, l1erc20gateway-85001cc4-fault-proof-blob-opening]
 ---
 
@@ -405,7 +430,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Who can stop it: nobody. The order runs in one transaction. A 6-of-8 Safe, 0xbfc2b535, can order the same executor through a timelock of seven days.
-- Other contracts' money in `value.usd`: the chain's token gateway 0x85001cc4 ($0.5M in priced tokens, also on l1erc20gateway-85001cc4-fault-proof-blob-opening).
+- Other contracts' money in `value.usd`: the chain's token gateway 0x85001cc4 ($0.5M in priced tokens, also on l1erc20gateway-85001cc4-fault-proof-blob-opening). Its 3.6 million STRK goes too; STRK has no approved price and isn't counted.
 - Whose chain 4663 is isn't established: neither the source nor the chain names a team.
 - Whose money: users'. The bridge's ETH came in through the chain's inbox 0x1a07cc4b, from 20,716 accounts in 87,685 calls, in the indexed call record of the whole life; no owner of this Safe sent the bridge or the inbox any ETH.
 - One of the seven keys, 0xb89c85be, hasn't shown its public key on chain by the block. Until it signs, an attacker needs the other six and three keys of the 3-of-7 Safe 0x0fc5c640. Each key-seen check names a transaction whose signatures show an owner's public key.
@@ -417,3 +442,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: #6884: confirmed by a second reader (not the finder): the 3-of-7 Safe's seven owners read; MEDIUM stands.
 - 2027-01-01: a check for the ETH on the front and one for whose money it is (#6884).
 - 2027-01-01: the run now covers the other escrows that the same keys open (#209). `value.usd` from 357,361,516 to 357,863,830. The rating stands.
+- 2027-01-01: the census's small notes on #7187: the link from the gateway to the bridge has checks, and the STRK is named.

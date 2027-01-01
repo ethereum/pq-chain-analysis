@@ -284,6 +284,10 @@ checks:
   is: 1899727599758
   says: "the Safe has 1,899,728 USDT in Aave v4"
   for: [what, notes]
+- id: held-today
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/98167a8c6cc62f9a84cdd898d841d091996e0f12/safe-owner-payments/held-today/shares.tsv"
+  says: "the owners' share of what this Safe holds now: 79.6%, 83.2% and 73.0%"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2026-12-31
@@ -303,6 +307,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: mixed holds: held-today gives owners 80/83/73% of $22.2M, over 1% in all three, 17-27% not theirs; payer 0x75e89d59 $131M and owners' $31.9M/$9.1M reproduce on Etherscan."
   claims: "d7af1ba483520cceb9cd290c36892a033ac897bdb8e9db00fb136afe98fd97d4"
+- who: "CPerezz:census-01a28342-StampD, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Sentence matches the row (0.7958/0.8325/0.7301 = 79.6, 83.2, 73.0%); untied 17-27% under all three, so mixed holds; the $183.6M 'other' sum equals the old three lines added; nothing else changed."
+  claims: "1fc0578c68050ca60610f6a0daeefb723191f36580c948c94b38a3072be5e021"
 related: []
 ---
 
@@ -336,10 +346,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 14,469 stETH ($22.1M), 2,169,929 USDC in Aave v4 ($2.2M), 1,899,728 USDT in Aave v4 ($1.9M), 681 stkAAVE ($62k). `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $31.7M and took out $9.1M. Other accounts left $183.6M, the largest 0x75e89d59 with $130.9M. So part is the owners' own and part isn't shown to be.
+- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and the tokens of our price list. The owners' accounts paid in $31.7M and took out $9.1M. Other accounts left $183.6M, the largest 0x75e89d59 with $130.9M. Of what it holds now, 79.6%, 83.2% and 73.0% is the owners', by three accountings: in proportion, newest money first, and owners' withdrawals from their own part (held-today). So part is the owners' own and part isn't shown to be.
 
 ### History
 
 - 2026-12-31: filed for #6610, from the search of contracts by what they hold (#209).
 - 2026-12-31: the front names the largest holdings, from the scan for #6709.
 - 2026-12-31: `whose` kept: 0xbc43dbb1 and 0x36e4467c left out of the owners' side, because less than half of the ETH a signer ran the Safe with was theirs (#6921).
+- 2027-01-01: the owners' share of today's holdings added, by the census's rulings on #6921; `mixed` stands.

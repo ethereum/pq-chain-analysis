@@ -23,7 +23,7 @@ contract:
   upgradeable:
   admin:
 value:
-  usd: 77142393
+  usd: 77483607
   whose: users
   basis: escrow
 activity:
@@ -337,6 +337,65 @@ checks:
   reverts: true
   says: "with one test key fewer it is refused too"
   for: [notes]
+- id: validators-owner
+  call: "0xed84a648b3c51432ad0fd1c2cd2c45677e9d4064"
+  fn: "owner()(address)"
+  is: "0x42f38ec5a75accec50054671233dfac9c0e7a3f6"
+  says: "this Safe names the validators of Gnosis Chain's message bridge"
+  for: [what, notes]
+- id: hop-eth
+  call: "0x80466247e0e3d56f95a0910e52c82c374f7d65cd"
+  fn: "ambBridge()(address)"
+  is: "0x4C36d2919e407f0Cc2Ee3c993ccF8ac26d9CE64e"
+  says: "Hop's ETH bridge takes messages from Gnosis through it"
+  for: [notes]
+- id: hop-usdc
+  call: "0xd0bf9465e71a9011ac5b12a4a8cafac491283874"
+  fn: "ambBridge()(address)"
+  is: "0x4C36d2919e407f0Cc2Ee3c993ccF8ac26d9CE64e"
+  says: "Hop's USDC bridge takes messages from Gnosis through it"
+  for: [notes]
+- id: hop-dai
+  call: "0xc3d56808907f6a45042c7e81a8a7db72c5f7f9f6"
+  fn: "ambBridge()(address)"
+  is: "0x4C36d2919e407f0Cc2Ee3c993ccF8ac26d9CE64e"
+  says: "Hop's DAI bridge takes messages from Gnosis through it"
+  for: [notes]
+- id: hop-usdt
+  call: "0x8796860ca1677bf5d54ce5a348fe4b779a8212f3"
+  fn: "ambBridge()(address)"
+  is: "0x4C36d2919e407f0Cc2Ee3c993ccF8ac26d9CE64e"
+  says: "Hop's USDT bridge takes messages from Gnosis through it"
+  for: [notes]
+- id: hop-depositors
+  source: "0x3666f603cc164936c1b87e207f36beba4ac5f18a"
+  file: "contracts/bridges/L1_ERC20_Bridge.sol"
+  line: 30
+  has: "l1CanonicalToken.safeTransferFrom(from, address(this), amount);"
+  says: "users pay the USDC, DAI and USDT into Hop's bridges"
+  for: [whose, notes]
+- id: hop-eth-depositors
+  source: "0xb8901acb165ed027e32754e0ffe830802919727f"
+  file: "contracts/bridges/L1_ETH_Bridge.sol"
+  line: 23
+  has: "require(msg.value == amount,"
+  says: "and the ETH into Hop's ETH bridge"
+  for: [whose, notes]
+- id: dai-depositors
+  source: "0x12dd0632428e02cfba0fe834a6969fdc9c28219e"
+  file: "ForeignMultiAMBErc20ToErc677.sol"
+  line: 2088
+  has: "token.transferFrom(msg.sender, to, _value);"
+  says: "and the DAI into the older bridge"
+  for: [whose, notes]
+- id: run-2
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1152437da3ae9d010ce307e4b4e9dec20040ebd3/multisig-power/fork/second-escrows-gnosis-safe.txt"
+  says: "a second run on a fork: the same eight keys add four validators, whose messages take Gnosis's share of Hop and 38,079 DAI; seven are refused"
+  for: [what, notes]
+- id: run-2-script
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1152437da3ae9d010ce307e4b4e9dec20040ebd3/multisig-power/fork/second-escrows-gnosis.py"
+  says: "the script that made it"
+  for: [notes]
 - id: run
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/1fa1138554aef44da6b2c6e8c268f9926d674ed1/multisig-power/fork/no-wait.txt"
   says: "the run on a fork: the owners’ keys, and everything with a price leaves"
@@ -386,6 +445,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Diff vs main is two logs checks and one 'whose' line; 38 USDC payments in (15 senders) and 7 out (5 receivers) at the Omnibridge are real; line matches; action selector backed; MEDIUM holds."
   claims: "42e5f96a973dee668e1f63e64f8d25a7fa30ffc790e1af7a1a14b99ee76e7047"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Trust chain holds: the Safe owns the AMB validators; each Hop wrapper for chain 100 uses that AMB; chainBalance(100) gives $303,083 (card $303,126); older DAI bridge $38,088; named cards exist."
+  claims: "2a4dd3a6803fc37348d652b10ad6122fb1123e34a16a2d94491b82c2da657ed8"
 related: [eternalstorageproxy-4aa42145-validator-signatures, eternalstorageproxy-88ad0951-validator-signatures]
 ---
 
@@ -411,6 +476,7 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 
 - Whose money: the bridges' users'. They lock tokens to use them on Gnosis Chain and take them back when they leave.
 - `value.usd` is what the simulated runs took, or could take in full, in ETH and tokens with a price on chain, by the tool's own feeds. The Safe holds none of it. Cards of the contracts it reaches count the same money.
+- Counted: the xDAI bridge and the Omnibridge, $77.1 million, and what the message bridge they share can release elsewhere: Gnosis's share of four Hop bridges, $303,126, and an older bridge, `0x95d4fae5`, $38,088 (no card). In [a second run](https://github.com/ethereum/pq-chain-analysis/blob/1152437da3ae9d010ce307e4b4e9dec20040ebd3/multisig-power/fork/second-escrows-gnosis-safe.txt) the same eight keys add four validators, whose messages take both. Hop's cards (l1-eth-bridge-b8901acb-amb-validator-signatures and three more), gnosissafe-1ec07855-admin-owner-keys and eternalstorageproxy-4c36d291-validator-signatures count the same Hop money.
 - The run gives each owner's approval from its own account, which stands for a forged signature. taken-over shows the same with ECDSA signatures by test keys in one call.
 - Every owner key used has shown its public key in a transaction (owner-keys).
 - The owner that is a Safe needs two of its three keys. The run doesn't use it.
@@ -418,3 +484,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 ### History
 
 - 2026-12-30: found by reading who controls every contract that holds $10M or more (#209).
+- 2027-01-01: Gnosis's share of Hop and an older DAI bridge added, each from a run: value 77,142,393 to 77,483,607 (#209). MEDIUM stands: the same swap of owners fixes all.

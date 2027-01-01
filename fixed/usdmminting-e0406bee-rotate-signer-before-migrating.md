@@ -22,6 +22,7 @@ contract:
   admin: '0xbcfc599bcf30063b5d371a95af7b17c07b95c178'
 value:
   usd: 1594662
+  whose: users
   basis: held
 activity: {}
 impact: liveness
@@ -230,6 +231,27 @@ checks:
   says: ecrecover returns nothing for an account with real code; an EIP-7702 delegation still recovers
   for:
   - what
+- id: claims
+  ref: https://github.com/ethereum/pq-chain-analysis/blob/b054bb59d40d2a4634c6db222dfc8c58433b83f3/usdm-claims/README.md
+  says: 20,385,148 USDm issued against orders here and not redeemed by the block, against 1,593,458 USDC
+  for: [whose, notes]
+- id: owed
+  source: '0xe0406bee6d58bcd7c1ca78191b6fde9ca060f6f2'
+  file: src/USDmMinting.sol
+  line: 327
+  has: usdm.burnFrom(order.benefactor, order.usdm_amount);
+  says: a redemption burns USDm and pays its holder
+  for: [whose, notes]
+- id: bridged-returns
+  logs: "0xec2af1c8b110a61fd9c3fa6a554a031ca9943926"
+  topic: "0xefed6d3500546b29533b128a29e3a94d70788727f0507505ac12eaf2e578fd9c"
+  topics: ["0x66ad65e8bd2e1cc289c4be6d4d071c6499fb9b1fd1c97be5600bd007fa35d2ff", "0x00000000000000000000000064471d103a7f77262529383d53bdd28b260b1ae8"]
+  from: 26407083
+  to: 26407083
+  min: 1
+  has: "0000000000000000000000000000000000000000000003f1735cd904d8f98000"
+  says: "USDm comes back over the bridge and is minted here again, 18,621 USDm at block 26,407,083"
+  for: [whose, notes]
 sources:
 - study: eip-8151-impact
   who: Claude (families read, judged from bytecode or placed by measured rules; active ones replayed on real transactions)
@@ -244,6 +266,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifyOrder (USDmMinting.sol:512-516) trusts a stored delegate; benefactors replace it by direct setDelegatedSigner (357-360); no other path signs for a delegate"
   claims: "d205a2db869e09cc8dd317d948a0bde902be7ed07e8a259220c239f1f41c7e17"
+- who: "skylenet:T-01a2d09f-2588-7597-ac78-f2fe64b47251, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: whose=users: 20,385,148 USDm issued and unredeemed at the block exceeds the 1,593,458 USDC held; redeem burns USDm and pays out USDC, and bridged USDm returned before the block."
+  claims: "85196d71210c194bfb1d27e7c1ec8e6ca62be5e33c5502a524d90d777facc6fe"
 related: [safe-141c03ab-admin-owner-keys]
 ---
 
@@ -269,10 +297,11 @@ mint and mintWETH are minter-only (241, 277) and redeem redeemer-only (315); eac
 - Ruled out: a direct path: mint and redeem need the minter or redeemer role (241, 315), so this is not a signed-shortcut notice.
 - Ruled out: a break with nobody migrating: OpenZeppelin ECDSA calls ecrecover with all remaining gas.
 - Ruled out: delegates in use: not listable without DelegatedSignerAdded logs; the notice holds either way.
-- Ruled out: whose: whether the USDC is the team's or backs holders is not shown, so whose is empty.
+- Whose money: the USDm holders'. A redemption burns USDm and pays out USDC (owed). Issued here and not redeemed at the block were 20.4 million USDm, against 1.59 million USDC held (claims). Most of it is on another chain and can come back to redeem (bridged-returns).
 - Ruled out: recent use: no call in the last 90 days was read; use rests on the USDC held and the whitelist.
 
 ### History
 
 - 2026-11-19: reported by study eip-8151-impact.
 - 2026-12-10: reviewed again and rewritten from checks that were re-run.
+- 2027-01-01: whose money it is, measured by the USDm issued and not redeemed (the census's ruling on #6877).

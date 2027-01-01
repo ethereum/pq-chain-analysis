@@ -29,6 +29,41 @@ action: Upgrade OmniBridge to check a post-quantum signature or proof on transfe
   ECDSA key does not help.
 evidence_level: source
 checks:
+- id: holds-aurora
+  call: "0xaaaaaa20d9e0e2461697782ef11675f668207961"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe00c629afaccb0510995a2b95560e446a24c85b9"]
+  is: "766579978771611233497640500"
+  says: "the contract holds 766.6 million AURORA"
+  for: [evidence-2, notes]
+- id: sends-aurora
+  call: "0xaaaaaa20d9e0e2461697782ef11675f668207961"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee0000000000000000000000000000000000000000027a199feb1c8037e33bee34"
+  from: "0xe00c629afaccb0510995a2b95560e446a24c85b9"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its AURORA to anyone"
+  for: [evidence-2, notes]
+- id: holds-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  fn: "balanceOf(address)(uint256)"
+  args: ["0xe00c629afaccb0510995a2b95560e446a24c85b9"]
+  is: "14534154338454"
+  says: "the contract holds 14.5 million USDC"
+  for: [evidence-2, notes]
+- id: sends-usdc
+  call: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+  data: "0xa9059cbb000000000000000000000000000000000000000000000000000000000a77acee00000000000000000000000000000000000000000000000000000d37ff1b4096"
+  from: "0xe00c629afaccb0510995a2b95560e446a24c85b9"
+  is: "0x0000000000000000000000000000000000000000000000000000000000000001"
+  says: "the token lets the contract send all of its USDC to anyone"
+  for: [evidence-2, notes]
+- id: holds-native
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  fn: "getEthBalance(address)(uint256)"
+  args: ["0xe00c629afaccb0510995a2b95560e446a24c85b9"]
+  is: "2191192625406083648656"
+  says: "the contract holds 2,191 ETH"
+  for: [evidence-2, notes]
 - id: recover-fin
   source: '0x53785920165fbdf33b3f56885dbc8d12854ac414'
   file: OmniBridge.sol
@@ -304,6 +339,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: Every claim holds: the single ECDSA key with an on-chain signature, the 3-of-5 Safe holding DEFAULT_ADMIN_ROLE that can upgrade, and the fork run where three keys empty the bridge."
   claims: "497a08e88422afc83f3ae63175cf9c15fdf126dbc01a6021797bd8230a9131b0"
+- who: "skylenet:T-01a2d0ac-c4d9-763e-8797-cb2b059ba4d8, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks re-ran: one ECDSA key with an on-chain signature, the 3-of-5 Safe admin that can upgrade, and 766.6M AURORA, 14.5M USDC and 2,191 ETH held and transferable."
+  claims: "ce3c21f0f86bc5a292ed61f60fb04f092c25b9701571cfa9f85af7b1d85cd9c1"
 related: [gnosissafe-24686038-admin-owner-keys]
 ---
 
@@ -314,7 +355,7 @@ OmniBridge pays out the ETH and tokens it holds, and mints bridged tokens, on tr
 ## Evidence
 
 - [finTransfer](https://etherscan.io/address/0x53785920165fbdf33b3f56885dbc8d12854ac414#code) sends ETH, mints or transfers tokens once `ECDSA.recover` equals the stored `nearBridgeDerivedAddress`.
-- The stored key signed this [transfer](https://etherscan.io/tx/0xae81f997a37ebcfd8a83df1e9d427504d6d995b2152999417ccf659849c63749), so its public key is known.
+- The stored key signed this [transfer](https://etherscan.io/tx/0xae81f997a37ebcfd8a83df1e9d427504d6d995b2152999417ccf659849c63749), so its public key is known. The bridge holds 766.6 million AURORA, 14.5 million USDC and 2,191 ETH.
 - A 3-of-5 [Safe](https://etherscan.io/address/0x2468603819bf09ed3fb6f3efeff24b1955f3cde1) holds the admin role, which can upgrade the contract; the key setter swaps one ECDSA key for another. Three forged keys of that Safe's owners replace the code at once too.
 
 ## Reviewer notes
@@ -326,8 +367,6 @@ The proxy (EIP-1967 slot) delegates to OmniBridge 0x5378...c414. finTransfer (li
 ### Checks
 
 - Header facts: this address alone, at block 26,438,999.
-- Ruled out: erc1271: finTransfer and deployToken compare ECDSA.recover with nearBridgeDerivedAddress only (lines 107, 216); no ERC-1271 or code-size branch.
-- Ruled out: unused-implementation/wrong-code: the proxy's EIP-1967 slot holds 0x5378...c414 (verified OmniBridge); tx 0xae81f997 called finTransfer here and succeeded.
 - Ruled out: key-state: nearBridgeDerivedAddress() is 0x22eb...7490 (no code) at the block; the finTransfer signature of tx 0xae81f997 recovers to it, so it is the checked key and its public key is on-chain.
 - Ruled out: path-closed: pausedFlags() is 0, so finTransfer is open; the admin or pausable admin can pause it, but that halts payouts, it does not fix the check.
 - Ruled out: setter: setNearBridgeDerivedAddress only swaps in another ECDSA-checked address; the upgrade path is live (hasRole(DEFAULT_ADMIN_ROLE, Safe) true, Safe threshold 3 of 5).
@@ -335,9 +374,11 @@ The proxy (EIP-1967 slot) delegates to OmniBridge 0x5378...c414. finTransfer (li
 - Ruled out: value-whose: value is what this proxy holds (2,191.19 ETH, 14.53M USDC, others); the first study's $50.9M also counted unpriced AURORA. Some ETH may be relayer fees; the bulk is bridged users' escrow.
 - Ruled out: A migration notice sits beside this: replay of tx 0xae88af19 passes under EIP-8151 and reverts with code at the signer; the admin can rotate the key first. Belongs to rotate-signer-before-migrating.
 - Ruled out: Who holds the key: variable names and an 'aurora' storage namespace suggest NEAR's MPC network, and the fee recipient in tx 0xae81f997 is omni-relayer.bridge.near, but nothing checkable names the team; project left out.
+- Not in `value.usd`, at DefiLlama's prices of block 26,738,500, which no check re-runs: AURORA $17.3M. So large a holding may not sell at that price.
 
 ### History
 
 - 2026-11-04: reported by study top-callers-classification.
 - 2026-11-20: reviewed again and rewritten from checks that were re-run.
 - 2026-12-30: a second route added (#209): the forged owners of Safe 0x24686038 reach the same money. Rating unchanged: the owners can swap their keys.
+- 2026-12-31: its largest holdings named (#209).

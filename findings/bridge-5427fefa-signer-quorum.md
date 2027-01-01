@@ -8,8 +8,8 @@ justification: "Forged signer keys empty the bridge; Celer's governance can hand
 category: quantum-exposure
 pattern: PQ-5
 study:
-as_of: 2026-12-10
-block: 26598000
+as_of: 2026-12-30
+block: 26740000
 contract:
   address: "0x5427fefa711eff984124bfbb1ab6fbf5e3da1820"
   name: "Bridge"
@@ -23,9 +23,9 @@ contract:
   upgradeable: "no"
   admin: "0xf380166f8490f24af32bf47d1aa217fba62b6575"
 value:
-  usd: 1504792
+  usd: 5082715
   whose: users
-  basis: held
+  basis: escrow
 activity:
   txs_90d:
   last:
@@ -163,6 +163,47 @@ checks:
   - action
   - evidence-3
   - notes
+- id: run
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1152437da3ae9d010ce307e4b4e9dec20040ebd3/multisig-power/fork/second-escrows-celer.txt"
+  says: "on a fork, withdrawals three test signers sign empty both vaults' priced tokens, within their caps; two of three are refused"
+  for: [what, evidence-2, justification, notes]
+- id: run-script
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/1152437da3ae9d010ce307e4b4e9dec20040ebd3/multisig-power/fork/second-escrows-2.py"
+  says: "the script that made it"
+  for: [notes]
+- id: vault-2-asks
+  call: "0x7510792a3b1969f9307f3845ce88e39578f2bae1"
+  fn: "sigsVerifier()(address)"
+  is: "0x5427fefa711eff984124bfbb1ab6fbf5e3da1820"
+  says: "this vault pays out on the signers of the cBridge"
+  for: [what, notes]
+- id: vault-1-asks
+  call: "0xb37d31b2a74029b5951a2778f959282e2d518595"
+  fn: "sigsVerifier()(address)"
+  is: "0x5427fefa711eff984124bfbb1ab6fbf5e3da1820"
+  says: "this vault pays out on the signers of the cBridge"
+  for: [what, evidence-2, notes]
+- id: vault-2-depositors
+  source: "0x7510792a3b1969f9307f3845ce88e39578f2bae1"
+  file: "contracts/pegged-bridge/OriginalTokenVaultV2.sol"
+  line: 81
+  has: "IERC20(_token).safeTransferFrom(msg.sender, address(this), _amount);"
+  says: "users pay in what that vault locks"
+  for: [whose, notes]
+- id: vault-1-depositors
+  source: "0xb37d31b2a74029b5951a2778f959282e2d518595"
+  file: "contracts/pegged/OriginalTokenVault.sol"
+  line: 75
+  has: "IERC20(_token).safeTransferFrom(msg.sender, address(this), _amount);"
+  says: "and in the other vault too"
+  for: [whose, notes]
+- id: providers
+  source: "0x5427fefa711eff984124bfbb1ab6fbf5e3da1820"
+  file: "contracts/Pool.sol"
+  line: 53
+  has: "IERC20(_token).safeTransferFrom(msg.sender, address(this), _amount);"
+  says: "liquidity providers pay in the cBridge's own tokens"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a257ba-645f, Claude"
   date: 2026-12-10
@@ -187,6 +228,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: verifySigs recovers ECDSA over >2/3 power (Signers.sol 100-122), relay pays (Bridge.sol 118); no upgrade; owner-governance handover is the one-time-signer fix per 2026-12-26; no $ in claims"
   claims: "b4b4cf3f63f0d304ab8da1fcfd257df6ea9a3f4e5919116817f14fd0ca140105"
+- who: "CPerezz:census-01a28342-ConfirmA, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: Both vaults' sigsVerifier() is the cBridge; their priced holdings reprice to $2,711,341 and $732,420 exactly, plus $1,638,954 = $5,082,715; run empties them, two of three refused; sibling cards exist."
+  claims: "1900f0e7391e5fcde83164f1704a31dccf9fb82eb48c15933772629d2d813dd5"
 related:
 - bridge-5427fefa-rotate-signer-before-migrating
 - originaltokenvaultv2-7510792a-signer-quorum
@@ -195,37 +242,37 @@ related:
 
 ## What happens
 
-Celer's cBridge holds liquidity providers' tokens and pays out only when signers with over two thirds of the signing power sign with ECDSA. A quantum attacker who derives those keys can drain it. Celer's governance can put another check in control of the signers.
+Celer's cBridge and two vaults that trust it hold $5.1 million of users. They pay out when signers with over two thirds of the signing power sign with ECDSA. A quantum attacker who derives those keys can drain them. Celer's governance can put another check in control of the signers.
 
 ## Evidence
 
 - [verifySigs](https://etherscan.io/address/0x5427fefa711eff984124bfbb1ab6fbf5e3da1820#code) recovers each signer's signature with ECDSA and needs over two thirds of the signing power.
-- [relay](https://etherscan.io/address/0x5427fefa711eff984124bfbb1ab6fbf5e3da1820#code) then sends the signed amount to the signed receiver.
+- [relay](https://etherscan.io/address/0x5427fefa711eff984124bfbb1ab6fbf5e3da1820#code) then sends the signed amount to the signed receiver. Two vaults, [one](https://etherscan.io/address/0xb37d31b2a74029b5951a2778f959282e2d518595) and [another](https://etherscan.io/address/0x7510792a3b1969f9307f3845ce88e39578f2bae1), do the same: in [a run on a fork](https://github.com/ethereum/pq-chain-analysis/blob/1152437da3ae9d010ce307e4b4e9dec20040ebd3/multisig-power/fork/second-escrows-celer.txt) three test keys empty them.
 - The bridge has no upgrade. In a [fork run](https://github.com/ethereum/pq-chain-analysis/blob/8ae11e676f178e34766380c8be089b355617ace6/README.md) Celer's [governance](https://etherscan.io/address/0xf380166f8490f24af32bf47d1aa217fba62b6575) handed the cBridge to a contract that needs a hash-based signature for each batch, and it paid out the USDC.
 
 ## Reviewer notes
 
 ### Mechanism
 
-relay(_relayRequest, sigs, signers, powers) checks keccak256(signers, powers) against the stored ssHash, recovers each signature with ECDSA over the eth_sign hash of (domain, request) and sums powers until over two thirds (Signers.sol 88-123), records the transfer id, applies volume caps and delays above a threshold, and sends the token (Pool._sendToken). Pool.withdraw (liquidity removal and refunds) uses the same check. The signer set changes by updateSigners signed by the current set, or by resetSigners from the owner after a notice period; both take addresses, so the check stays ECDSA. Governors can pause and set caps and delays, which bound but do not stop forged payouts.
+relay(_relayRequest, sigs, signers, powers) checks keccak256(signers, powers) against the stored ssHash, recovers each signature with ECDSA over the eth_sign hash of (domain, request) and sums powers until over two thirds (Signers.sol 88-123), records the transfer id, applies volume caps and delays above a threshold, and sends the token (Pool._sendToken). Pool.withdraw (liquidity removal and refunds) uses the same check. The signer set changes by updateSigners signed by the current set, or by resetSigners from the owner after a notice period; both take addresses, so the check stays ECDSA. Governors can pause and set caps and delays, which slow forged payouts.
 
 ### Checks
 
-- eth_getCode at block 26,598,000: 20,574 bytes
+- eth_getCode at block 26,740,000: 20,574 bytes
 - EIP-1967, EIP-1822, beacon and ZeppelinOS slots empty; not an EIP-1167 clone
 - not a proxy: no DELEGATECALL opcode and no upgradeTo, upgradeToAndCall or upgrade selector
-- owner() at block 26,598,000: 0xf380166f8490f24af32bf47d1aa217fba62b6575
+- owner() at block 26,740,000: 0xf380166f8490f24af32bf47d1aa217fba62b6575
 - Sourcify/Blockscout for 0x5427fefa711eff984124bfbb1ab6fbf5e3da1820: verified, name Bridge
-- value at block 26,598,000: 10.53 ETH + 8 priced tokens = $1,504,792
-- Not upgradeable (header); the owner is 0xf380166f. Volume caps and delay thresholds per token were not read; they slow, not stop, a forged quorum.
-- Value: the header's $1,504,792 counts ETH and priced tokens; unpriced tokens are not counted.
-- Separate issues on this contract: the PQ-17 and PQ-18 cards.
+- value at block 26,740,000: 10.53 ETH + 9 priced tokens = $1,638,954
+- Not upgradeable (header); the owner is 0xf380166f.
+- Value: $5,082,715, counted as escrow: what the cBridge holds itself, $1,638,954, and what its signers release from two vaults, $2,711,341 (card originaltokenvault-b37d31b2-signer-quorum) and $732,420 (card originaltokenvaultv2-7510792a-signer-quorum). Those cards count the same money. Caps slow a thief: the largest holding took 102 hours in the run. $20,961 in FRAX, LUSD and dust sits behind a cap of 1 wei and isn't counted, nor are unpriced tokens. Whose money: users', who lock it in the vaults or lend it to the cBridge.
 - Rated MEDIUM (exposure rubric, R1; the one-time-signer route, the owner, 2026-12-26). The code can't change and a payout the signers sign is not a fix, but Celer's governance, four of its six voters, can hand the cBridge to a new contract that installs a throwaway signer, pays and removes it in one transaction. The voters' own keys are ECDSA, so they have to act before those can be derived; afterwards they have no power.
-- Run at block 26,700,000: one batch every seven days, for all three Celer pools together; after six days it was refused. Two batches paid out the pools' USDC, the only token run, with the volume caps lifted by the same contract. A changed receiver was refused, and so was the throwaway signer's signature sent straight to a vault. The ownership transfer was sent as the governance contract; its vote was not run. The contract's owner, governor and pauser functions were called by their roles and moved no token; a payout with no signature or one short of the quorum was refused.
-- At block 26,700,000 the set is 12 key accounts, and the five strongest are enough. Caps slow a forger: 500,000 USDC and 500,000 USDT per six hours, with payouts above 450,000 held six hours.
+- Run at block 26,700,000: one batch every seven days, for all three Celer pools together; after six days it was refused. Two batches paid out the pools' USDC, the only token run, with the volume caps lifted by the same contract. The governance vote was not run.
+- At block 26,700,000 the set is 12 key accounts, and the five strongest are enough.
 
 ### History
 
 - 2026-12-10: scaffolded by tools/new_finding.py at block 26598000.
 - 2026-12-10: checked at block 26,598,000 and moved to findings.
 - 2026-12-26: read for #5330: nobody can move the pool or change the scheme, but its administration can take the one-time-signer route (the owner, 2026-12-26). MEDIUM kept.
+- 2027-01-01: two vaults that ask the same signers added, from a run, and the block moved to 26,740,000: value 1,504,792 to 5,082,715 (#209). MEDIUM stands.
