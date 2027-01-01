@@ -281,6 +281,20 @@ checks:
   has: "00000000000000000000000000000000000000000000065a4da25d3016c00000"
   says: "owner 0xc6badce2 paid 30,000 aEthwstETH into the Safe"
   for: [whose, notes]
+- id: bridged-in
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000006c96de32cea08842dcc4058c14d3aaad7fa41dee", "0x0000000000000000000000007ee29373f075ee1d83b1b93b4fe94ae242df5178"]
+  from: 24026601
+  to: 24026601
+  min: 1
+  has: "0000000000000000000000000000000000000000000000000001c6a45482f0e5"
+  says: "499,884,071 USDT came in through USDT0's bridge contract"
+  for: [whose, notes]
+- id: who-paid
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/e8e6f19c0272111647a609692a7b310909bb8fc1/safe-cards/whose/safe-7ee29373.md"
+  says: "who paid in and took out, and the owners' share of what it holds today, with and without the bridged USDT"
+  for: [whose, notes]
 - id: holds-note-1
   call: "0xa3fe5c7596024e6811e14f029937d5bd8ae485b3"
   fn: "balanceOf(address)(uint256)"
@@ -362,7 +376,7 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - No module and no guard at the block, so no other key set moves the money.
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: 80,604 wstETH in Morpho ($154.5M), 36,440 ctwstETH+ ($69.8M), 29,697 aEthweETH ($50.6M), 39,987,070 thUSD ($39.9M). It owes $52.3M to Morpho and $14.8M to Aave. `value.usd` counts only ETH and the tokens our tool prices. The other prices are DefiLlama's or the protocols' own at the block.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,738,500, by full address, every transfer counted once, not re-run here. It covers ETH and every token with a DefiLlama price at the block. The owners paid in $473.4M and took out nothing. Others left $666.9M: 0xb00ec5f7 $101.4M and 0x0156ca47 $86.9M the most. So part is the owners' own and part isn't shown to be.
+- Whose money: owner 0xc6badce2 paid in aEthwstETH, worth $474.3M at the block's prices; paid-by-1 is one payment. 499,884,071 USDT came in over a bridge from another chain (bridged-in), and nothing shows who sent it there. Of what the Safe holds today, 48% is the owners' by three ways of counting if that USDT was someone else's, and 99% if it was theirs (who-paid). So part is the owners' own and part isn't shown to be.
 
 ### History
 
@@ -371,4 +385,4 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - 2026-12-13: whose: users (task #2283).
 - 2026-12-31: written again at block 26,738,500, with a check for each owner and a run with test keys (#6709).
 - 2026-12-31: the front names the largest holdings and the debt, from the scan for #6709.
-- 2026-12-31: `whose` changed from users to mixed, now with a reading of who paid in (#6921).
+- 2026-12-31: `whose` changed from users to mixed, with a reading of who paid in (#6921); 2027-01-01: read again against what it holds today.
