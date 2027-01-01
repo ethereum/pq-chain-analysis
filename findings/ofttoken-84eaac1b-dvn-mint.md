@@ -2,7 +2,7 @@
 id: ofttoken-84eaac1b-dvn-mint
 format: 2
 title: "Forged bridge messages mint CAMP without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -24,7 +24,7 @@ contract:
   admin: "0xcc3eb2fff2e1ac23c1bcb253e18e2df2773e284a"
 value:
   usd: 5
-  whose:
+  whose: users
   basis: held
 activity:
   txs_90d:
@@ -130,18 +130,72 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/352375a88505867ab8b52dfebfbc219c88d8a07a/message-minters-below-6/MintersBelow2.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0xcc3eb2fff2e1ac23c1bcb253e18e2df2773e284a"
+  fn: "getOwners()(address[])"
+  is: ["0xa703218f6b271fdbb98133433b7fb27d5b71e113", "0x9f3319b10d342d2e3e9e91de3b3db117c73e4deb", "0x1964e16b5e5f3803acc9260456dcc9c6388a12a2"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0xa703218f6b271fdbb98133433b7fb27d5b71e113"
+  is: delegation
+  says: "this owner has only a delegation; its ECDSA key still acts"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0x9f3319b10d342d2e3e9e91de3b3db117c73e4deb"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-3"
+  code: "0x1964e16b5e5f3803acc9260456dcc9c6388a12a2"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "home-peer"
+  call: "0x84eaac1b2dc3f84d92ff84c3ec205b1fa74671fc"
+  fn: "peers(uint32)(bytes32)"
+  args: [30381]
+  is: "0x00000000000000000000000040368666eff4add443cef30bbad2eacae5f2cbe8"
+  says: "the contract on Camp that this one sends to"
+  for: [what, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d130515743b22f79ae1f9d187b0d36dbf94774ed/minter-homes/README.md"
+  says: "the contract on Camp locks 5.4 billion CAMP and pays all of it out on a genuine message from here"
+  for: [what, notes]
+- id: "home-shut"
+  call: "0x84eaac1b2dc3f84d92ff84c3ec205b1fa74671fc"
+  data: "0x3b6f743b0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000076ad00000000000000000000000099999999999999999999999999999999999999990000000000000000000000000000000000000000000000000de0b6b3a7640000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000120000000000000000000000000000000000000000000000000000000000000014000000000000000000000000000000000000000000000000000000000000000160003010011010000000000000000000000000003d0900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+  reverts_with: "0xc3baa0b700000000000000000000000000000000000000000000000000000000000076ad"
+  says: "a quote to send CAMP home is refused: LayerZero's executor does not serve that chain"
+  for: [what, notes]
+- id: "stray"
+  logs: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x000000000000000000000000ff8cb6e1932c614e0ea57fe0258c982ed3fe51bc", "0x00000000000000000000000084eaac1b2dc3f84d92ff84c3ec205b1fa74671fc"]
+  from: 23228209
+  to: 23228209
+  min: 1
+  has: "00000000000000000000000000000000000000000000000000000000004c4b40"
+  says: "0xff8cb6e1 sent this contract 5 USDT, all it holds that has a price"
+  for: [whose, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: CAMP: two verifiers, three keys; a 2-of-3 Safe of keys can switch them; the run mints the supply again; Camp's lock pays out, but the way home is shut today"
+  claims: "95b88077868fe2224b51a92797f3dbfb5956ae4dce13f41e805d0351d5da9eac"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of CAMP: it mints CAMP when a message from Camp says so. The message counts once two verifiers have signed it with ECDSA keys. A quantum attacker who recovers three keys mints CAMP at will.
+This contract is the LayerZero bridge of CAMP: it mints CAMP when a message from Camp says so. It counts once two verifiers have signed it with ECDSA keys. Whoever recovers three keys mints CAMP at will. The 5.4 billion CAMP locked on Camp can be released with them once the way home reopens.
 
 ## Evidence
 
@@ -170,8 +224,12 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: two keys of that Safe can name other verifiers at once (switch), and are ECDSA too. That is fewer than the three keys the verifiers need.
+- Where forged CAMP can go: its home contract on Camp locks 5.4 billion CAMP and pays out to whoever sends CAMP home, with no further key (home). The way home is shut today: LayerZero's executor does not serve Camp, so the quote to send is refused (home-shut). The delegate can name another executor, and LayerZero can serve Camp again.
+- Whose money: the 5 USDT here came from 0xff8cb6e1, in one payment that nothing asked for (stray). That account is not the owner, so it is read as a user's.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the shorter way in (#7379).

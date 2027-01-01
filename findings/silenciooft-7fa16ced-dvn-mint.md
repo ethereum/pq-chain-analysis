@@ -2,7 +2,7 @@
 id: silenciooft-7fa16ced-dvn-mint
 format: 2
 title: "Forged bridge messages mint SLC without backing"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Forged verifier keys mint tokens at will; a setting switches verifiers, but none resists a quantum computer."
 category: quantum-exposure
@@ -136,18 +136,71 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/352375a88505867ab8b52dfebfbc219c88d8a07a/message-minters-below-6/MintersBelow2.t.sol"
   says: "the test that made it"
   for: [evidence-3, notes]
+- id: "delegate-owners"
+  call: "0x809e9fa94c4b39a2cb24691c9a69853fee4146bb"
+  fn: "getOwners()(address[])"
+  is: ["0xa729a97cb9f716242dac7c072ffc30100f8a3cb1", "0xd1fc4ee69888a521f647bf746269ab947ce1de6d", "0x1a155e027cdae85907efcb869f51d73cbe023f16", "0xc5942255077497f5c11356904c3c27038d00646e", "0x7f6f4252652c64aa0a14514565ea0c28c9b5b3bb", "0x042a46d89afde616fd7355295a9969b30adc658e"]
+  says: "the owners of that Safe"
+  for: [notes]
+- id: "delegate-owner-1"
+  code: "0xa729a97cb9f716242dac7c072ffc30100f8a3cb1"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-2"
+  code: "0xd1fc4ee69888a521f647bf746269ab947ce1de6d"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-3"
+  code: "0x1a155e027cdae85907efcb869f51d73cbe023f16"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-4"
+  code: "0xc5942255077497f5c11356904c3c27038d00646e"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-5"
+  code: "0x7f6f4252652c64aa0a14514565ea0c28c9b5b3bb"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "delegate-owner-6"
+  code: "0x042a46d89afde616fd7355295a9969b30adc658e"
+  is: empty
+  says: "this owner is a plain ECDSA key"
+  for: [notes]
+- id: "home-peer"
+  call: "0x7fa16ced60019ade15edd0cdb03d689d557b6d1e"
+  fn: "peers(uint32)(bytes32)"
+  args: [30302]
+  is: "0x0000000000000000000000007fa16ced60019ade15edd0cdb03d689d557b6d1e"
+  says: "the contract on peaq that this one sends to"
+  for: [what, notes]
+- id: "home"
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/d130515743b22f79ae1f9d187b0d36dbf94774ed/minter-homes/README.md"
+  says: "the contract on peaq locks 12.9 billion SLC and pays all of it out on a genuine message from here"
+  for: [what, notes]
 sources:
 - who: "CPerezz:helper-01a2b9b9, Claude"
   date: 2027-01-01
   by: ai-assisted
   verdict: reported
-reviews: []
+reviews:
+- who: "parithosh:01a257b2-46d3, Claude"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: SLC: three verifiers, four keys; a 3-of-6 Safe of keys can switch them; the run mints the supply again; peaq's contract pays out its locked tokens"
+  claims: "9bf2f0017603c004db40afd22c45b5d707d8a0831855eec8023fa5f3abe5612d"
 related: []
 ---
 
 ## What happens
 
-This contract is the LayerZero bridge of SLC: it mints SLC when a message from Base says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints SLC at will.
+This contract is the LayerZero bridge of SLC: it mints SLC when a message from Base says so. The message counts once three verifiers have signed it with ECDSA keys. A quantum attacker who recovers four keys mints SLC at will. Sent home to peaq, they release the 12.9 billion SLC locked there.
 
 ## Evidence
 
@@ -176,8 +229,11 @@ Rating: that is one setting, but no verifier checks post-quantum signatures toda
 - `value.usd` is what the contract itself holds. The run minted the supply again; what the tokens would sell for was not measured.
 - Refused in the run: the same message with one verifier missing.
 - Not run: the other routes, and a pause by the team.
+- A shorter way in: three keys of that Safe can name other verifiers at once (switch), and are ECDSA too. That is fewer than the four keys the verifiers need.
+- Where forged SLC can go: its home contract on peaq locks 12.9 billion SLC and pays out to whoever sends SLC home. That message is genuine, so no further key is needed (home, read on that chain on 1 January 2027). So a forger takes the originals too, not only new tokens.
 
 ### History
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26740000.
 - 2027-01-01: found in the list of contracts that minted on a message from another chain (#209, #6611); judgment, checks and run written.
+- 2027-01-01: confirmed by a second reader, who added where the forged tokens can go and the shorter way in (#7379).
