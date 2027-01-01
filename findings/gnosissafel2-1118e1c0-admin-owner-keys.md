@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner of this Safe for a post-quantum signer contract that answers isValidSignature(bytes,bytes)."
+action: "Swap each owner for a post-quantum signer that answers isValidSignature(bytes,bytes), and remove the AllowanceModule's delegate."
 evidence_level: executed
 checks:
 - id: exec
@@ -303,7 +303,7 @@ checks:
   args: ["0x1118e1c057211306a40a4d7006c040dbfe1370cb", "0xf9e5af16243041ce3141284d225cafc0fc749a10", "0x0000000000000000000000000000000000000000"]
   is: [2000000000000000000, 0, 10080, 29975022, 10]
   says: "that account may send 2 ETH each 10,080 minutes, a week"
-  for: [evidence-1, notes]
+  for: [action, evidence-1, notes]
 - id: module-tokens
   call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
   fn: "getTokens(address,address)(address[])"
@@ -405,3 +405,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: found by reading who controls every contract that holds $1M or more (#209).
 - 2026-12-31: what the Safe holds itself added to the front and the notes (#6922).
 - 2027-01-01: the card had said there is no module; what it allows added. The Safe's own holdings read at the card's block, stSPK included; they were $102,422 (the census, #6969).
+- 2027-01-01: the action names the AllowanceModule's delegates, who keep their limits when the owners are replaced (#209).
