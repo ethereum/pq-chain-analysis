@@ -41,6 +41,16 @@ reviews: []
 related:
 - walletsimple-8c6bbdef-fixed-signer-keys
 checks:
+- id: held
+  call: '0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9'
+  fn: balanceOf(address)(uint256)
+  args:
+  - '0xeb037e834f34ec8d0a22d00c4923bf747a222901'
+  is: 9225221280800000000000
+  says: "the wallet itself holds 9,225 AAVE at the block, its largest holding"
+  for:
+  - what
+  - notes
 - id: recover
   source: '0xe5dcdc13b628c2df813db1080367e929c1507ca0'
   file: contracts/WalletSimple.sol
@@ -261,7 +271,7 @@ The wallet is also the withdrawal address of its validators. The system contract
 ### Checks
 
 - `value.usd` is the stake that can be ordered out, 4,736.55 ETH at $1,539.49. The simulation orders one validator; the same order works for each, because the withdrawal address is all that is checked (EIP-7002 and EIP-7251).
-- What the wallet holds itself isn't in `value.usd`: $1,042,618, in ETH and tokens the tool prices. The same keys take it at once.
+- What the wallet holds itself isn't in `value.usd`: $1,042,618: 9,225 AAVE and 130 ETH. The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at block 26,738,500 exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - Every other check of that card was asked here at block 26,740,000 and gave the card's result: those on the card's address of this address, the others unchanged.
 - Header facts read at this address by tools/new_finding.py; not read here: activity.
@@ -272,3 +282,4 @@ The wallet is also the withdrawal address of its validators. The system contract
 
 - 2026-12-31: Written by script from the reviewed card of the same code (walletsimple-8c6bbdef-fixed-signer-keys), with its own reads and runs; no reader has read this address.
 - 2026-12-31: the validators' stake added, which two keys can order away; the rating stays (#209).
+- 2027-01-01: a check added for the wallet's largest holding (#209).
