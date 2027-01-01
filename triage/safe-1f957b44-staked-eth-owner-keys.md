@@ -30,7 +30,7 @@ activity:
   txs_90d:
   last:
 impact: funds-loss
-action: "Swap each owner for a post-quantum signer that answers isValidSignature(bytes32,bytes), and the recovery key too."
+action: "Swap each owner and the recovery key for post-quantum signers (isValidSignature(bytes32,bytes)); removeDelegate in the AllowanceModule."
 evidence_level: executed
 checks:
 - id: name
@@ -327,6 +327,32 @@ checks:
   is: 92
   says: "the recovery key has sent 92 transactions"
   for: [what, notes]
+- id: delegate-1
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  fn: "getTokenAllowance(address,address,address)(uint256[5])"
+  args: ["0x1f957b448f6606a5efbb686d6e96a27e7bcd25d5", "0x726135882d10c6f93c032060b14a9d490f69a5b4", "0x0000000000000000000000000000000000000000"]
+  is: ["40000000000000000000", "2637972553682007307", "43200", "29974475", "23"]
+  says: "delegate 0x72613588 may take 40 ETH every 30 days"
+  for: [what, action, notes]
+- id: delegate-run
+  call: "0xca11bde05977b3631167028862be2a173976ca11"
+  data: "0x82ad56cb0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000260000000000000000000000000cfbfac74c26f8647cbdb8c5caf80bb5b32e431340000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000001844515641a0000000000000000000000001f957b448f6606a5efbb686d6e96a27e7bcd25d50000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000000000000000000000000f0864bd2a11a400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008c00f9f87910b5309bfa9456ea62ea4718e1679c000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000418d39b53cb77dc9b8c6ea689ab1d4e8f7bfa8350c5b7a801bc5831292c3a30d9c3b8b946d69a7911581885b89f77abad20bff72c9fc6fdefdbb767e2883dc626c1b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ca11bde05977b3631167028862be2a173976ca110000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000244d2301cc000000000000000000000000bebebebebebebebebebebebebebebebebebebebe00000000000000000000000000000000000000000000000000000000"
+  from: "0xbebebebebebebebebebebebebebebebebebebebe"
+  override:
+    "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134":
+      stateDiff:
+        "0xb44d5f5ae9f65260377087218db79fb252211a1cc3cbab9a2072f637de6d94cf": "0x0000000000000000000000008c00f9f87910b5309bfa9456ea62ea4718e1679c"
+        "0xd2ec164146ad1dd4a356b27c56c701e4eda4cd0aea586ad5700352de909b368f": "0x001701c95fcba8c000000000249bf60f9d72350b000000022b1c8c1227a00000"
+  is: "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000f0864bd2a11a400"
+  says: "with a test key in the delegate's place, its signature alone moves 1.08 ETH from the Safe to an attacker"
+  for: [what, notes]
+- id: delegate-refused
+  call: "0xcfbfac74c26f8647cbdb8c5caf80bb5b32e43134"
+  data: "0x4515641a0000000000000000000000001f957b448f6606a5efbb686d6e96a27e7bcd25d50000000000000000000000000000000000000000000000000000000000000000000000000000000000000000bebebebebebebebebebebebebebebebebebebebe0000000000000000000000000000000000000000000000000f0864bd2a11a40000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000726135882d10c6f93c032060b14a9d490f69a5b4000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000418d39b53cb77dc9b8c6ea689ab1d4e8f7bfa8350c5b7a801bc5831292c3a30d9c3b8b946d69a7911581885b89f77abad20bff72c9fc6fdefdbb767e2883dc626c1b00000000000000000000000000000000000000000000000000000000000000"
+  from: "0xbebebebebebebebebebebebebebebebebebebebe"
+  reverts: true
+  says: "with the real delegate the test key's signature is refused"
+  for: [notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2026-12-31
@@ -339,7 +365,7 @@ related: []
 
 ## What happens
 
-This Safe is the withdrawal address of validators with 3,200 ETH staked. It obeys two of its three ECDSA keys. Whoever derives two merges it away over weeks. It also holds $1,661. One more key, the recovery key, can order the same alone after 56 days, unless the owners skip its order.
+This Safe is the withdrawal address of validators with 3,200 ETH staked. Whoever derives two of its three ECDSA keys merges it away over weeks; the recovery key alone does so after 56 days unless the owners skip it. One owner's key alone takes up to 40 ETH a month from the Safe, which holds 1.08 ETH and gets the rewards.
 
 ## Evidence
 
@@ -363,8 +389,8 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - What the Safe holds itself isn't in `value.usd`: $1,661 at the block (1.1 ETH). The same keys take it at once.
 - How fast it goes, by the consensus spec, since no simulation runs the beacon chain: at that block exits had a queue of about 20 days and merges one of about 17. This stake needs less than a day more. An accepted request can't be taken back.
 - Who paid the stake's deposits: 0xcd60766e, not an owner, 2,400 ETH; 0x7bff2ffd, not an owner, 800 ETH. That is the ETH each account gave in the deposit transactions; who sent them can be someone else. Whose money: partly an owner's. Owner `0x72613588` sent `0xcd60766e` 2,205 ETH just before it staked, out of its own stake that had come back. The other 995 ETH came out of a privacy pool to accounts that aren't owners. The owner's part is 69% of the stake. Read for the stake, not for what the Safe holds.
-- The module 0xcfbfac74 is Safe's AllowanceModule, through which named accounts spend limits that the owners set. It sends ETH without data or a token transfer, and an exit or a merge needs data, so it can't order one.
-- The module 0xcc74e0f6 is a Zodiac Delay: a recovery key, 0x291489ab, may queue any order, which runs after 56 days. The owners can stop it by skipping the order, if they notice in time. That key has sent transactions, so its public key is known.
+- The module 0xcfbfac74 is Safe's AllowanceModule, through which named accounts spend limits that the owners set. Owner `0x72613588` is its one delegate and may take 40 ETH every 30 days on his own signature; replacing him as an owner doesn't end that, `removeDelegate` does. It sends ETH without data or a token transfer, and an exit or a merge needs data, so it can't order one.
+- The module 0xcc74e0f6 is a Zodiac Delay: a recovery key, 0x291489ab, may queue any order, which runs after 56 days. The owners can stop it by skipping the order, if they notice in time. Its public key is known from its transactions.
 - The test keys take owners' places in the Safe's storage and sign with real ECDSA signatures. The Safe pays 1 wei with each order.
 
 ### History
@@ -373,3 +399,4 @@ Rating: the owners can swap to post-quantum signer contracts in place, without a
 - 2026-12-31: who paid the deposits read from the ETH itself, not from who sent them (#7049).
 - 2026-12-31: `whose` is mixed now, after the helper's trace on #7039 and a second reading of the same transfers.
 - 2027-01-01: the shares of the stake added, after the helper's recheck (#6921).
+- 2027-01-01: one owner's key takes what the Safe holds through the AllowanceModule, with a run; the action names it (#7039).
