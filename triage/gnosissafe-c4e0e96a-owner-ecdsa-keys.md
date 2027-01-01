@@ -24,7 +24,7 @@ contract:
   admin:
 value:
   usd: 2729316
-  whose: operator
+  whose:
   basis: held
 activity:
   txs_90d:
@@ -232,7 +232,16 @@ checks:
 - id: who-paid
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/c7e7d199fee57707267209896f2a9cf67ee63f48/safe-cards/whose/group-46d3-4.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
-  for: [whose, notes]
+  for: [notes]
+- id: claim
+  logs: "0x8236a87084f8b84306f72007f36f2618a5634494"
+  topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+  topics: ["0x0000000000000000000000000000000000000000000000000000000000000000", "0x000000000000000000000000c4e0e96a44a63735283bbfa85373deea2c0d78e6"]
+  from: 21379973
+  to: 21379973
+  count: 1
+  says: "the Safe's first money was LBTC minted to it"
+  for: [notes]
 sources:
 - who: "parithosh:01a257b2-46d3, Claude"
   date: 2027-01-01
@@ -271,7 +280,11 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for its positions in the main lending, staking and pool contracts: WBTC $2.7M, ETH $30k, WETH $4k; $2.7M in all. `value.usd` counts only ETH and the tokens our tool prices.
 - Shared keys: one forgery reaches these Safes too, with their holdings by our price list at the block: 0xc613aa48 $8.6M. With this one's $2.7M, $11.3M in all.
 - The simulation writes test keys into the owner list and changes nothing else.
-- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xea99b4cd paid in $5.8M; the owners took out $5.7M. No owner was ever removed. What others left is under 1%. So the money is read as the owners' own.
+- Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). All of it traces to 118.466 LBTC that the Safe claimed for itself in block 21,379,973 (claim). Lombard mints LBTC against bitcoin, and who sent the bitcoin isn't shown. The owner 0xea99b4cd got the same 118.466 back as eBTC in block 23,282,090 and returned it 92 blocks later, so that isn't a payment of his own.
+
+### Questions
+
+- Whose money is it: the owners' own, or deposits of other people? The chain does not show who sent the bitcoin behind it. The rating does not depend on it, because the owners can change the signers.
 
 ### History
 
