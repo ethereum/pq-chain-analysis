@@ -1,0 +1,16 @@
+Mainnet fork at block 26,740,000. Made by Native.t.sol (forge test -vvv). Each owner approves from its own account, which stands for a forged signature.
+
+[PASS] test_native() (gas: 2788842)
+Logs:
+  three forged keys order a new owner for the vault
+  with the same three keys he replaces all five owners, with no wait
+  three old owners try to revoke:
+     an approval is refused: GS030
+     an approval is refused: GS030
+     an approval is refused: GS030
+     the Safe refuses: GS025
+  a day later the order runs, and he owns the vault
+  WETH held before: 999460508270395446541
+  WETH left: 0
+  WETH he got: 999460508270395446541
+
