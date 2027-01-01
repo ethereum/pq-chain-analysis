@@ -2,7 +2,7 @@
 id: gnosissafe-f3dbf5be-owner-ecdsa-keys
 format: 2
 title: "One forged owner key can empty this 1-of-1 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "One forged owner key moves all it holds; its owner can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -215,6 +215,40 @@ checks:
   ref: "https://github.com/ethereum/pq-chain-analysis/blob/8f90216fbad25747c8ac06cb2bb5aaf2bd021521/safe-cards/whose/group-3.md"
   says: "who paid in and took out, and the owners' share of what it holds today"
   for: [whose, notes]
+- id: whose-read
+  ref: "https://github.com/ethereum/pq-chain-analysis/blob/18a1cc20103e5327078e1dc4f7e9a3d5df4ccf2b/whose-7282/f3dbf5be.txt"
+  says: "the owner's payments, the prediction-market position they bought, its payouts, and where the owner's WETH came from"
+  for: [whose, notes]
+- id: owner-in
+  tx: "0xf9f96f1fc24cfa7e931e5dcb3ffcd54975c936dfab91137c8aa7c7e653ba1130"
+  to: "0xf3dbf5be1021b47df9d907c03bf29d11ed87a099"
+  ok: true
+  says: "the owner runs the Safe to pay in 3,023.38 WETH and put it into market maker 0x00031c96, block 11,347,389"
+  for: [whose, notes]
+- id: market-ct
+  call: "0x00031c96aae99eb00376e273e10c82d0ee77305d"
+  fn: "conditionalTokens()(address)"
+  is: "0xc59b0e4de5f1248c1140964e0ff287b192407e0c"
+  says: "that market maker's positions are held in ConditionalTokens 0xc59b0e4d"
+  for: [whose, notes]
+- id: market-weth
+  call: "0x00031c96aae99eb00376e273e10c82d0ee77305d"
+  fn: "collateralToken()(address)"
+  is: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+  says: "and it pays out in WETH"
+  for: [whose, notes]
+- id: payout
+  tx: "0xb534269566346777aacdcde768ae6eaa8891294b29d2f7229c8a9ef0f64c985e"
+  to: "0xf3dbf5be1021b47df9d907c03bf29d11ed87a099"
+  ok: true
+  says: "the owner runs the Safe to collect 3,203.20 WETH from ConditionalTokens, block 15,889,270"
+  for: [whose, notes]
+- id: uni-sale
+  tx: "0x0bdf0f77a740b97d6de0fd5a9be3caa2edb311c1693c954a2e1106378acdf2cd"
+  to: "0x11111254369792b2ca5d084ab5eea397ca8fa48b"
+  ok: true
+  says: "the owner sells UNI he claimed from Uniswap's staking for 426.51 ETH through 1inch, block 11,139,830"
+  for: [whose, notes]
 sources:
 - who: "parithosh:01a25a43-beea, Claude"
   date: 2027-01-01
@@ -256,7 +290,9 @@ Rating: the owners can fix it in place by swapping each key for a contract that 
 - What it holds, read for every token it ever received and for positions in the main lending, staking and pool contracts, at the block's prices: WETH $5.01M.
 - The simulation writes test keys into the owner list and changes nothing else.
 - Whose money: read from Etherscan's full lists up to block 26,740,000, by full address, not re-run here (table: check who-paid). The owner 0xa7b12101 paid in $6.2M; the owners took out $1.3M. One former owner counts as owner. With 3,023 WETH of that, at block 11,347,389, the Safe bought shares in a prediction market (0x00031c96), and it holds the 3,203 WETH they paid out at block 15,889,270 (0xc59b0e4d, Gnosis's ConditionalTokens). No other account paid in more than $2k. So the money is read as the owners' own.
+- The position, read again (whose-read, owner-in, market-ct, market-weth, payout): the owner's 500, 50 and 3,023.38 WETH went through the Safe into the market maker, whose positions ConditionalTokens holds in WETH. ConditionalTokens paid back 524 WETH that went on to him, then 3,203.20 and 49.67 WETH, which the Safe holds. His 500 and 50 WETH were the proceeds of UNI he earned on Uniswap's staking and sold (uni-sale), and nothing reached him in the week before the 3,023.38. So all of it is the owner's, with the position's gains on it.
 
 ### History
 
 - 2027-01-01: filed for #6610, from the search of contracts by what they hold (#209).
+- 2027-01-01: confirmed; the WETH it holds is the payout of a position bought with the owner's own WETH (#7268).
