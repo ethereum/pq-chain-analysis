@@ -2,7 +2,7 @@
 id: safe-0a671a76-owner-ecdsa-keys
 format: 2
 title: "Three forged owner keys can empty this 3-of-7 Safe"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Three forged owner keys move all it holds; its owners can swap in post-quantum signer contracts."
 category: quantum-exposure
@@ -250,7 +250,13 @@ sources:
   by: ai-assisted
   verdict: reported
   rating: MEDIUM
-reviews: []
+reviews:
+- who: "skylenet:T-01a2d23f-23d7-7421-8551-26a0f1546c98, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold on the node: 3-of-7 Safe of ECDSA owners, no module or guard, 31,858 AAVE taken by test keys; whose mixed backed by the payer table."
+  claims: "ab903c5dbe13fbdc75df2b265bc3c32759d225b89f3707de74672b35cd1bf98b"
 related: []
 ---
 
