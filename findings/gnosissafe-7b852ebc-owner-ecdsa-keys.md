@@ -380,6 +380,12 @@ reviews:
   verdict: confirmed
   note: "tools/verify_card.py, another model, from --prepare: One test owner key sends 1,014 aEthweETH at the block; the Safe can hand over its three Liquity loans, 21.7M of collateral, and nobody else can."
   claims: "74c347f039f563b5d3f27ec2ab6a23a9307042d8ef721aa7aee148b764158ed3"
+- who: "skylenet:T-01a2d197-d46a-762c-bbf4-9c0a90add90e, DeepSeek"
+  date: 2027-01-01
+  by: ai-assisted
+  verdict: confirmed
+  note: "tools/verify_card.py, another model, from --prepare: All checks hold at block 26,738,500: the owner's share is 99.8%, 99.8% and 89.6-98.0% by the three accountings the census ruled on, so whose is mixed."
+  claims: "6ffe12e16b2cf316d42deb778681bcb071f85c6e596944ff3ae5d1d526f62618"
 related: []
 ---
 
