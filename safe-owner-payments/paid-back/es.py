@@ -20,4 +20,5 @@ def allp(action,addr,**x):
             if k in seen: continue
             out.append(t)
         if not r: return out
+        if len(r)>=900 and r[0]['blockNumber']==r[-1]['blockNumber']: raise SystemExit('one block over 1000 rows: '+r[0]['blockNumber'])
         nb=int(r[-1]['blockNumber']);nb=nb if len(r)>=900 and nb>sb else nb+1;seen={json.dumps({a:b for a,b in t.items() if a!='confirmations'},sort_keys=True) for t in out if int(t['blockNumber'])==nb};sb=nb
