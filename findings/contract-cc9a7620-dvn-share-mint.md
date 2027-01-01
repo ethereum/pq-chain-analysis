@@ -2,7 +2,7 @@
 id: contract-cc9a7620-dvn-share-mint
 format: 2
 title: "Forged bridge messages could mint ether.fi dollar shares once a route reopens"
-status: candidate
+status: confirmed
 severity: MEDIUM
 justification: "Shut today, but holders on other chains have no way back, so it's rated as open; no verifier resists a quantum computer."
 category: quantum-exposure
@@ -156,6 +156,32 @@ checks:
   is: true
   says: "the same Safe may name who sets the verifiers"
   for: [justification, action, notes]
+- id: no-delegate
+  call: "0x1a44076050125825900e736c501f859c50fe728c"
+  fn: "delegates(address)(address)"
+  args: ["0xcc9a7620d0358a521a068b444846e3d5debea8fa"]
+  is: "0x0000000000000000000000000000000000000000"
+  says: "no delegate is set on LayerZero's endpoint, so the Safe names one before any verifier changes"
+  for: [justification, action, notes]
+- id: authority-owner
+  call: "0x83da0eabc45b14bbfaec94a1f4de0901db6b9633"
+  fn: "owner()(address)"
+  is: "0xcea8039076e35a825854c5c2f85659430b06ec96"
+  says: "the same Safe owns the contract that says who may call what"
+  for: [notes]
+- id: safe-no-module
+  call: "0xcea8039076e35a825854c5c2f85659430b06ec96"
+  fn: "getModulesPaginated(address,uint256)(address[],address)"
+  args: ["0x0000000000000000000000000000000000000001", 10]
+  is: [[], "0x0000000000000000000000000000000000000001"]
+  says: "the Safe has no module"
+  for: [notes]
+- id: safe-no-guard
+  storage: "0xcea8039076e35a825854c5c2f85659430b06ec96"
+  slot: "0x4a204f620c8c5ccdca3fd54d003badd85ba500436a431f0cbda4f558c93c34c8"
+  is: 0
+  says: "and no guard, so nothing delays what four owners sign"
+  for: [notes]
 - id: redeem
   call: "0x83da0eabc45b14bbfaec94a1f4de0901db6b9633"
   fn: "canCall(address,address,bytes4)(bool)"
@@ -218,6 +244,8 @@ lzReceive accepts a message that the endpoint delivers from the known sender of 
 
 What must be forged from Optimism: four verifiers, six signer keys (0x38027580, 0x589dedbd, 0xa4fe5a5b, 0xa59ba433). Scroll needs the same four, with a limit of 200 shares.
 
+No delegate is set on LayerZero's endpoint (no-delegate). The Safe, which also owns the authority (authority-owner), names one in one call (switch), and that delegate sets the verifiers. The Safe has no module or guard, so no delay stands in the way (safe-no-module, safe-no-guard).
+
 Rating: both routes are shut, at block 26,006,950, and the Safe can reopen them. About 129,000 shares are left on Optimism, where messages to Ethereum are stopped too, so keeping the routes shut strands their holders. So it is rated as open, as the other shut minters are. The Safe can switch the verifiers, but none checks post-quantum signatures today ("A setting with nothing to switch to"): MEDIUM.
 
 ### Checks
@@ -236,3 +264,4 @@ Rating: both routes are shut, at block 26,006,950, and the Safe can reopen them.
 
 - 2027-01-01: scaffolded by tools/new_finding.py at block 26738500.
 - 2027-01-01: judgment, checks and runs written for #6611, from skylenet's reading of who may set the verifiers.
+- 2027-01-01: confirmed at MEDIUM; the Safe can switch the verifiers, so the minter ruling's HIGH row doesn't apply (#7322).
